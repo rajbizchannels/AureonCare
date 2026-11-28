@@ -44,6 +44,25 @@ async function loadPractice(pool, practiceId) {
   return p;
 }
 
+/**
+ * The practice's country (ISO 3166-1 alpha-2) for its Stripe account: Clinic Settings, else its
+ * primary location. Never guessed (a currency such as EUR spans many countries).
+ */
+async function practiceCountry(pool, p) {
+  const { normaliseCountry } = require('../utils/practiceRegion');
+  const own = normaliseCountry(p.country);
+  if (own) return own;
+  try {
+    const { rows: [t] } = await pool.query("SELECT schema_name FROM control.tenants WHERE practice_id = $1 AND status = 'active'", [p.id]);
+    if (t && /^[a-z_][a-z0-9_]*$/.test(t.schema_name)) {
+      const { rows: [l] } = await pool.query(
+        `SELECT country FROM ${t.schema_name}.locations WHERE country IS NOT NULL AND country <> '' ORDER BY is_primary DESC NULLS LAST, created_at LIMIT 1`);
+      if (l) return normaliseCountry(l.country);
+    }
+  } catch (_) { /* no locations table */ }
+  return null;
+}
+
 const view = (p) => ({
   connected: Boolean(p.stripe_account_id),
   accountId: p.stripe_account_id || null,
@@ -52,13 +71,16 @@ const view = (p) => ({
   detailsSubmitted: Boolean(p.stripe_details_submitted),
   // ready = patients can pay; anything else means "finish setting up in Stripe".
   ready: Boolean(p.stripe_account_id && p.stripe_charges_enabled),
+  country: p._country !== undefined ? p._country : (p.country || null),
   updatedAt: p.stripe_account_updated_at || null,
   platformConfigured: platformBilling.isConfigured(),
   feeBps: feeBps(),
 });
 
 async function status(pool, practiceId) {
-  return view(await loadPractice(pool, practiceId));
+  const p = await loadPractice(pool, practiceId);
+  if (!p.stripe_account_id) p._country = await practiceCountry(pool, p);
+  return view(p);
 }
 
 // Stripe Accounts v2 (POST /v2/core/accounts): Stripe no longer accepts Accounts v1 for new Connect
@@ -107,17 +129,24 @@ async function fetchAndSave(pool, accountId) {
  * then returns a one-time Stripe onboarding link where the practice enters its business and bank
  * details.
  */
-async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email } = {}) {
+async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email, country: chosen } = {}) {
   const stripe = platformBilling.stripe();
   const p = await loadPractice(pool, practiceId);
   let accountId = p.stripe_account_id;
   if (!accountId) {
-    const country = /^[A-Z]{2}$/.test(String(p.country || '').toUpperCase()) ? String(p.country).toUpperCase() : undefined;
+    // Stripe needs the country the practice is registered in before it can take payments, and it
+    // cannot be changed later. Taken from the screen, else Clinic Settings / the primary location.
+    const { normaliseCountry } = require('../utils/practiceRegion');
+    if (chosen && !normaliseCountry(chosen)) throw err(400, 'Choose the country your practice is registered in.', 'country_invalid');
+    const country = normaliseCountry(chosen) || await practiceCountry(pool, p);
+    if (!country) throw err(409, 'Choose the country your practice is registered in, then connect Stripe.', 'country_required');
+    // Remember it in Clinic Settings when none was set there.
+    await pool.query("UPDATE public.practices SET country = $2 WHERE id::text = $1::text AND (country IS NULL OR country = '')", [practiceId, country]);
     const contact = email || p.email;
     const account = await stripe.v2.core.accounts.create({
       ...(p.name ? { display_name: p.name } : {}),
       ...(contact ? { contact_email: contact } : {}),
-      ...(country ? { identity: { country } } : {}),
+      identity: { country },
       dashboard: 'full',
       defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
       configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },

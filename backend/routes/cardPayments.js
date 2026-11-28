@@ -54,7 +54,7 @@ router.post('/connect', async (req, res) => {
   try {
     const back = `${appUrl()}/?card_payments=1`;
     const out = await connect.startOnboarding(req.app.locals.pool, practiceOf(req), {
-      returnUrl: `${back}&stripe=return`, refreshUrl: `${back}&stripe=refresh`, email: req.user && req.user.email,
+      returnUrl: `${back}&stripe=return`, refreshUrl: `${back}&stripe=refresh`, email: req.user && req.user.email, country: req.body && req.body.country,
     });
     res.json(out);
   } catch (e) { fail(res, e, 'start Stripe onboarding'); }

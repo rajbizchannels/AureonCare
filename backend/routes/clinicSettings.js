@@ -89,20 +89,24 @@ router.post('/', adminOnly, async (req, res) => {
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Practice name is required.' });
     if (npi && !/^\d{10}$/.test(String(npi))) return res.status(400).json({ error: 'NPI must be 10 digits.' });
     if (currency && !/^[A-Za-z]{3}$/.test(String(currency))) return res.status(400).json({ error: 'Currency must be a 3-letter code.' });
-    const countryCode = country === undefined ? undefined : normaliseCountry(country);
-    if (country && !countryCode) return res.status(400).json({ error: 'Country must be a 2-letter ISO code (e.g. US, DE).' });
+    // Address and country are required: the country decides tax, national identifiers and the
+    // practice's Stripe account; the address appears on invoices and the public page.
+    if (!address || !String(address).trim()) return res.status(400).json({ error: 'Address is required.', field: 'address' });
+    const countryCode = normaliseCountry(country);
+    if (!country || !String(country).trim()) return res.status(400).json({ error: 'Country is required.', field: 'country' });
+    if (!countryCode) return res.status(400).json({ error: 'Country must be a 2-letter ISO code (e.g. US, DE).', field: 'country' });
     if (npi && !isValidNpi(npi)) return res.status(400).json({ error: 'That is not a valid NPI (10 digits with a check digit).' });
 
     const { rowCount } = await pool.query(
       `UPDATE public.practices
           SET name = $1, tax_id = $2, phone = $3, email = $4, address = $5::jsonb,
               npi = $6, website = $7, currency = $8,
-              country = CASE WHEN $10::boolean THEN $11 ELSE country END,
+              country = $10,
               updated_at = CURRENT_TIMESTAMP
         WHERE id::text = $9::text`,
       [String(name).trim(), taxId || null, phone || null, email || null,
-       JSON.stringify({ street: address || '' }), npi || null, website || null,
-       (currency || 'USD').toUpperCase(), practiceId, country !== undefined, countryCode || null]);
+       JSON.stringify({ street: String(address).trim() }), npi || null, website || null,
+       (currency || 'USD').toUpperCase(), practiceId, countryCode]);
     if (!rowCount) return res.status(404).json({ error: 'Practice not found.' });
     res.json({ success: true, message: 'Clinic settings saved successfully' });
   } catch (error) {

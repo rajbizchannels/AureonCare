@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CreditCard, ExternalLink, Loader2, CheckCircle, AlertTriangle, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../../api/apiService';
+import { countryOptions } from '../../utils/practiceRegion';
 
 /**
  * Settings → Card payments: the practice connects ITS OWN Stripe account so patients can pay
@@ -16,8 +17,9 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
 
-  const call = useCallback(async (path, method = 'GET') => {
-    const r = await apiFetch(`/card-payments${path}`, { method });
+  const [country, setCountry] = useState('');
+  const call = useCallback(async (path, method = 'GET', payload) => {
+    const r = await apiFetch(`/card-payments${path}`, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(body.error || `Request failed (${r.status})`);
     return body;
@@ -41,7 +43,12 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
     setBusy(what); setError('');
     try { await fn(); } catch (e) { setError(e.message); addNotification?.('alert', e.message); } finally { setBusy(''); }
   };
-  const connect = () => run('connect', async () => { const { url } = await call('/connect', 'POST'); window.location.assign(url); });
+  const connect = () => run('connect', async () => {
+    if (s && !s.connected && !country) throw new Error('Choose the country your practice is registered in.');
+    const { url } = await call('/connect', 'POST', s && !s.connected ? { country } : undefined);
+    window.location.assign(url);
+  });
+  useEffect(() => { if (s && s.country && !country) setCountry(s.country); }, [s, country]);
   const refresh = () => run('refresh', async () => setS(await call('/refresh', 'POST')));
   const disconnect = () => {
     if (!window.confirm('Stop taking card payments in AureonCare? Your Stripe account, its payments and payouts are not affected.')) return;
@@ -70,6 +77,13 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
           ) : !s.connected ? (
             <>
               <p className={`text-sm ${text}`}>Connect a Stripe account to start. You can sign in to an existing Stripe account or open a new one; Stripe asks for your business and bank details.</p>
+              <label className={`mt-4 block text-sm font-medium ${text}`} htmlFor="card-payments-country">Country your practice is registered in</label>
+              <select id="card-payments-country" value={country} onChange={(e) => setCountry(e.target.value)} data-testid="card-payments-country"
+                className={`mt-1 w-full max-w-sm rounded-lg border px-3 py-2 text-sm ${dark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}>
+                <option value="">Choose a country…</option>
+                {countryOptions(typeof navigator !== 'undefined' ? (navigator.language || 'en').slice(0, 2) : 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+              </select>
+              <p className={`mt-1 text-xs ${muted}`}>Stripe uses this for your account and it cannot be changed later. It is also saved to Clinic Settings if none is set there.</p>
               <button type="button" onClick={connect} disabled={!!busy} className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-60">
                 {busy === 'connect' ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Connect Stripe
               </button>

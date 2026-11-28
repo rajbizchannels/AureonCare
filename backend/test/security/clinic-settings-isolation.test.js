@@ -69,9 +69,9 @@ const report = (err) => {
     return { t, token: obj((await api('POST', '/auth/login', null, { email, password: PW })).body).token };
   };
   const A = await mk('Alpha'); const B = await mk('Beta');
-  const saveA = await api('POST', '/clinic-settings', A.token, { name: `Alpha Clinic ${RUN}`, npi: '1234567893', currency: 'gbp', phone: '+44 20 0000 0001', taxId: 'TAX-A', website: 'https://alpha.example' });
+  const saveA = await api('POST', '/clinic-settings', A.token, { name: `Alpha Clinic ${RUN}`, npi: '1234567893', currency: 'gbp', phone: '+44 20 0000 0001', taxId: 'TAX-A', website: 'https://alpha.example', address: '1 High St, Springfield', country: 'US' });
   check(`practice A saves its settings (got ${saveA.status})`, saveA.status === 200);
-  const saveB = await api('POST', '/clinic-settings', B.token, { name: `Beta Clinic ${RUN}`, npi: '1245319599', currency: 'EUR', phone: '+44 20 0000 0002', taxId: 'TAX-B' });
+  const saveB = await api('POST', '/clinic-settings', B.token, { name: `Beta Clinic ${RUN}`, npi: '1245319599', currency: 'EUR', phone: '+44 20 0000 0002', taxId: 'TAX-B', address: '2 Low St, Springfield', country: 'US' });
   check('practice B saves its settings', saveB.status === 200);
   const a = obj((await api('GET', '/clinic-settings', A.token)).body);
   const b = obj((await api('GET', '/clinic-settings', B.token)).body);
@@ -81,8 +81,8 @@ const report = (err) => {
   check('clinic info (letterheads, headers) is the practice\'s own', infoA.name === `Alpha Clinic ${RUN}` && infoA.source === 'practice');
   const { rows: [pa] } = await pool.query('SELECT name, npi FROM public.practices WHERE id = $1', [A.t.practiceId]);
   check('stored on the practice row itself', pa.name === `Alpha Clinic ${RUN}` && pa.npi === '1234567893');
-  check('bad NPI refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', npi: '12ab' })).status === 400);
-  check('bad currency refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', currency: 'POUNDS' })).status === 400);
-  check('name required (400)', (await api('POST', '/clinic-settings', A.token, { name: ' ' })).status === 400);
+  check('bad NPI refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', npi: '12ab', address: '1 High St', country: 'US' })).status === 400);
+  check('bad currency refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', currency: 'POUNDS', address: '1 High St', country: 'US' })).status === 400);
+  check('name required (400)', (await api('POST', '/clinic-settings', A.token, { name: ' ', address: '1 High St', country: 'US' })).status === 400);
   report();
 })().catch((e) => report(e));

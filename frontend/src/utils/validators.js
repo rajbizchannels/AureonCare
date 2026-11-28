@@ -261,6 +261,15 @@ export const validateClinicSettings = (settings) => {
     errors.website = urlValidation.error;
   }
 
+  // Required: the country decides tax, identifiers and the practice's Stripe account; the address
+  // appears on invoices and the public page.
+  if (!String(settings.address || '').trim()) {
+    errors.address = 'Address is required';
+  }
+  if (!/^[A-Za-z]{2}$/.test(String(settings.country || '').trim())) {
+    errors.country = 'Country is required';
+  }
+
   const taxIdValidation = validateTaxId(settings.taxId);
   if (!taxIdValidation.isValid) {
     errors.taxId = taxIdValidation.error;

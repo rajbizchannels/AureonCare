@@ -87,7 +87,7 @@ const http = require('http');
     await pool.query(`INSERT INTO public.medical_codes (code, description, code_type, is_active)
       SELECT $1::text, $1::text, $2::text, true WHERE NOT EXISTS (SELECT 1 FROM public.medical_codes WHERE code = $1::text AND code_type = $2::text)`, [code, type]);
   }
-  await api('POST', '/clinic-settings', A.admin.token, { name: `Scrub Clinic ${RUN}`, npi: '1234567893', taxId: '12-3456789' });
+  await api('POST', '/clinic-settings', A.admin.token, { name: `Scrub Clinic ${RUN}`, npi: '1234567893', taxId: '12-3456789', address: '1 Main St, Springfield', country: 'US' });
   const { rows: [P] } = await pool.query(`INSERT INTO ${A.T}.insurance_payers (payer_id, name, electronic_payer_id, timely_filing_limit, prior_authorization_required, is_active)
     VALUES ('SH', 'Stub Health', '87726', 90, false, true) RETURNING id`);
   const { rows: [Q] } = await pool.query(`INSERT INTO ${A.T}.insurance_payers (payer_id, name, prior_authorization_required, is_active)

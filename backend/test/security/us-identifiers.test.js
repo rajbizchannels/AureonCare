@@ -78,14 +78,18 @@ const report = (err) => {
   const DE = await mk('Deu', ['admin']);
 
   // ── Clinic Settings country ──
-  const s1 = await api('POST', '/clinic-settings', US.admin.token, { name: `US Clinic ${RUN}`, country: 'US', currency: 'USD' });
+  const s1 = await api('POST', '/clinic-settings', US.admin.token, { name: `US Clinic ${RUN}`, country: 'US', currency: 'USD', address: '1 Main St, Springfield' });
   check(`US practice saves country (got ${s1.status})`, s1.status === 200);
   check('...and its settings say US identifiers apply', obj((await api('GET', '/clinic-settings', US.admin.token)).body).usIdentifiers === true);
-  await api('POST', '/clinic-settings', DE.admin.token, { name: `DE Praxis ${RUN}`, country: 'de', currency: 'EUR' });
+  await api('POST', '/clinic-settings', DE.admin.token, { name: `DE Praxis ${RUN}`, country: 'de', currency: 'EUR', address: 'Hauptstr. 1, Berlin' });
   const de = obj((await api('GET', '/clinic-settings', DE.admin.token)).body);
   check('German practice: country stored as DE, US identifiers off', de.country === 'DE' && de.usIdentifiers === false);
-  check('bad country refused (400)', (await api('POST', '/clinic-settings', DE.admin.token, { name: 'X', country: 'Germany1' })).status === 400);
-  check('practice NPI with a wrong check digit refused (400)', (await api('POST', '/clinic-settings', US.admin.token, { name: 'X', npi: '1234567890' })).status === 400);
+  const noCountry = await api('POST', '/clinic-settings', DE.admin.token, { name: 'X', address: 'Hauptstr. 1' });
+  check('clinic settings without a country are refused (400)', noCountry.status === 400 && /Country is required/.test(JSON.stringify(noCountry.body)));
+  const noAddress = await api('POST', '/clinic-settings', DE.admin.token, { name: 'X', country: 'DE', address: '   ' });
+  check('...and without an address (400)', noAddress.status === 400 && /Address is required/.test(JSON.stringify(noAddress.body)));
+  check('bad country refused (400)', (await api('POST', '/clinic-settings', DE.admin.token, { name: 'X', country: 'Germany1', address: 'Hauptstr. 1' })).status === 400);
+  check('practice NPI with a wrong check digit refused (400)', (await api('POST', '/clinic-settings', US.admin.token, { name: 'X', npi: '1234567890', country: 'US', address: '1 Main St' })).status === 400);
 
   // ── personal NPI / DEA on users ──
   const bad = await api('PUT', `/users/${US.doctor.id}`, US.admin.token, { npi: '1234567890' });
