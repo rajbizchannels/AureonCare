@@ -1801,16 +1801,21 @@ const AdminPanelView = ({
           <label
             className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}
           >
-            Address
+            Address *
           </label>
           <textarea
             value={clinicSettings.address}
             onChange={(e) => updateClinicSetting('address', e.target.value)}
             rows={3}
+            required
+            aria-invalid={Boolean(validationErrors.address)}
             className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'
-            }`}
+              theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'
+            } ${validationErrors.address ? 'border-red-500' : theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}
           />
+          {validationErrors.address && (
+            <p className="text-red-500 text-sm mt-1">{validationErrors.address}</p>
+          )}
         </div>
 
         <div>
@@ -1839,17 +1844,21 @@ const AdminPanelView = ({
 
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            {t.country || 'Country'}
+            {t.country || 'Country'} *
           </label>
-          {/* Decides which national identifiers apply — NPI and DEA are US-only. */}
+          {/* Decides which national identifiers apply — NPI and DEA are US-only — and the country of
+              the practice's Stripe account for card payments. */}
           <ThemedSelect
             theme={theme}
             value={clinicSettings.country || ''}
             onChange={(e) => updateClinicSetting('country', e.target.value)}
           >
-            <option value="">{t.notSet || 'Not set'}</option>
+            <option value="">{t.chooseCountry || 'Choose a country…'}</option>
             {countryOptions(language || 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
           </ThemedSelect>
+          {validationErrors.country && (
+            <p className="text-red-500 text-sm mt-1">{validationErrors.country}</p>
+          )}
         </div>
 
         {usIdentifiersApply(clinicSettings) && (
