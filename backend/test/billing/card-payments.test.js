@@ -2,7 +2,8 @@
 //
 // Proves: invoices, payments and their numbers live in each practice's own schema — a practice
 // that is not the default one invoices its own patients, and never sees another's invoices; a
-// practice connects its OWN Stripe account (Standard, onboarding link), and only once Stripe has
+// practice connects its OWN Stripe account (Accounts v2 merchant with the full dashboard, onboarding
+// link; account changes arrive as v2 thin events and are re-read from Stripe), and only once Stripe has
 // enabled charges can it make a pay link; the link is a Checkout Session created ON the
 // practice's account (direct charge), for the balance, naming only the invoice number, with the
 // optional platform fee; a new link expires the old one; the Connect webhook (own secret) records
@@ -23,24 +24,40 @@ process.env.AC_PW_BREACH_CHECK = 'false';
 process.env.FRONTEND_URL = 'https://app.example.test';
 process.env.AC_STRIPE_SK = 'sk_test_connect_stub';
 process.env.AC_STRIPE_CONNECT_WHS = 'whsec_connect_test';
+process.env.AC_STRIPE_CONNECT_THIN_WHS = 'whsec_connect_thin_test';
 process.env.AC_CONNECT_FEE_BPS = '100';
 const BASE = `http://127.0.0.1:${process.env.PORT}`;
 
 const calls = [];
 const accounts = {};
 let failConnect = false;
+// A v2 Account as Stripe returns it with include: configuration.merchant, requirements.
+const v2Account = (id, cards, payouts, userDue) => ({ id, object: 'v2.core.account',
+  configuration: { merchant: { applied: true, capabilities: { card_payments: { status: cards, status_details: [] }, stripe_balance: { payouts: { status: payouts, status_details: [] } } } } },
+  requirements: { entries: userDue ? [{ awaiting_action_from: 'user', description: 'business details' }] : [] } });
 const origRequire = Module.prototype.require;
 Module.prototype.require = function (id) {
   if (id === 'stripe') {
     return function StripeStub() {
       return {
+        // Stripe refuses Accounts v1 for new Connect platforms; the app must use v2.
         accounts: {
-          create: async (p) => {
-            if (failConnect) { const e = new Error("You can only create new accounts if you've signed up for Connect, which you can do at https://dashboard.stripe.com/connect."); e.type = 'StripeInvalidRequestError'; e.statusCode = 400; throw e; }
-            const id = 'acct_' + crypto.randomBytes(5).toString('hex'); accounts[id] = { id, charges_enabled: false, payouts_enabled: false, details_submitted: false }; calls.push(['accounts.create', p]); return accounts[id]; },
-          retrieve: async (id) => { calls.push(['accounts.retrieve', id]); return accounts[id]; },
+          create: async () => { const e = new Error('Stripe no longer recommends Accounts v1 for new Connect integrations. Create connected accounts with POST /v2/core/accounts instead.'); e.type = 'StripeInvalidRequestError'; e.statusCode = 400; throw e; },
         },
-        accountLinks: { create: async (p) => { calls.push(['accountLinks.create', p]); return { url: `https://connect.stripe.example/setup/${p.account}` }; } },
+        v2: {
+          core: {
+            accounts: {
+              create: async (p) => {
+                if (failConnect) { const e = new Error("You can only create new accounts if you've signed up for Connect, which you can do at https://dashboard.stripe.com/connect."); e.type = 'StripeInvalidRequestError'; e.statusCode = 400; throw e; }
+                const id = 'acct_' + crypto.randomBytes(5).toString('hex');
+                accounts[id] = v2Account(id, 'pending', 'pending', true);
+                calls.push(['v2.accounts.create', p]); return accounts[id];
+              },
+              retrieve: async (id, p) => { calls.push(['v2.accounts.retrieve', id, p]); return accounts[id]; },
+            },
+            accountLinks: { create: async (p) => { calls.push(['v2.accountLinks.create', p]); return { object: 'v2.core.account_link', url: `https://connect.stripe.example/setup/${p.account}` }; } },
+          },
+        },
         checkout: {
           sessions: {
             create: async (p, o) => { const id = 'cs_' + crypto.randomBytes(6).toString('hex'); calls.push(['checkout.create', p, o]); return { id, url: `https://checkout.stripe.example/${id}` }; },
@@ -129,22 +146,34 @@ const report = (err) => {
   const early = await call('POST', `/api/billing/invoices/${invA.body.id}/pay-link`, A.token);
   check(`no pay link before Stripe is connected (got ${early.status})`, early.status === 409 && early.body.code === 'not_connected');
   const con = await call('POST', '/api/card-payments/connect', A.token);
-  const created = calls.find((c) => c[0] === 'accounts.create');
-  check(`connect makes a Standard account for the practice and returns Stripe's onboarding page (got ${con.status})`,
-    con.status === 200 && /connect\.stripe\.example/.test(con.body.url) && created && created[1].type === 'standard'
-    && created[1].metadata.practice_id === String(A.practiceId) && created[1].country === 'IE');
-  const link = calls.find((c) => c[0] === 'accountLinks.create');
-  check('...returning to the Card payments screen', link && link[1].type === 'account_onboarding' && /card_payments=1/.test(link[1].return_url));
+  const created = calls.find((c) => c[0] === 'v2.accounts.create');
+  check(`connect makes an Accounts v2 merchant account for the practice and returns Stripe's onboarding page (got ${con.status} ${JSON.stringify(con.body).slice(0, 120)})`,
+    con.status === 200 && /connect\.stripe\.example/.test(con.body.url) && created
+    && created[1].configuration.merchant.capabilities.card_payments.requested === true && created[1].dashboard === 'full'
+    && created[1].defaults.responsibilities.fees_collector === 'stripe' && created[1].defaults.responsibilities.losses_collector === 'stripe'
+    && created[1].metadata.practice_id === String(A.practiceId) && created[1].identity.country === 'IE');
+  const link = calls.find((c) => c[0] === 'v2.accountLinks.create');
+  check('...onboarding the merchant configuration, returning to the Card payments screen', link && link[1].use_case.type === 'account_onboarding'
+    && link[1].use_case.account_onboarding.configurations.includes('merchant') && /card_payments=1/.test(link[1].use_case.account_onboarding.return_url));
   await call('POST', '/api/card-payments/connect', A.token);
-  check('connecting again re-uses the same account', calls.filter((c) => c[0] === 'accounts.create').length === 1);
+  check('connecting again re-uses the same account', calls.filter((c) => c[0] === 'v2.accounts.create').length === 1);
   const acct = con.body.accountId;
   check('a non-admin cannot change it', (await call('POST', '/api/card-payments/connect', null)).status === 401);
   const notReady = await call('POST', `/api/billing/invoices/${invA.body.id}/pay-link`, A.token);
   check('no pay link until Stripe enables charges', notReady.status === 409 && notReady.body.code === 'not_ready');
-  accounts[acct].charges_enabled = true; accounts[acct].payouts_enabled = true; accounts[acct].details_submitted = true;
-  const upd = await hook({ id: 'evt_1', type: 'account.updated', account: acct, data: { object: accounts[acct] } });
-  check(`account.updated (Connect webhook) records that the practice can take payments (got ${upd.status})`, upd.status === 200
-    && (await call('GET', '/api/card-payments', A.token)).body.ready === true);
+  const st1 = (await call('GET', '/api/card-payments', A.token)).body;
+  check('...the screen says details are still needed', st1.connected === true && st1.ready === false && st1.detailsSubmitted === false);
+
+  // Stripe enables card payments; it says so with an Accounts v2 THIN event (only the account id).
+  accounts[acct] = v2Account(acct, 'active', 'active', false);
+  const thin = (secret) => hook({ id: 'evt_v2_1', object: 'v2.core.event', type: 'v2.core.account[configuration.merchant].capability_status_updated',
+    created: new Date().toISOString(), related_object: { id: acct, type: 'v2.core.account', url: `/v2/core/accounts/${acct}` } }, secret);
+  check('a thin event signed with an unknown secret is refused', (await thin('whsec_wrong')).status === 400);
+  const upd = await thin('whsec_connect_thin_test');
+  const after = (await call('GET', '/api/card-payments', A.token)).body;
+  check(`a v2 account event (thin, own destination secret) re-reads the account from Stripe (got ${upd.status} ${JSON.stringify(upd.body)})`, upd.status === 200 && upd.body.handled === true
+    && calls.some((c) => c[0] === 'v2.accounts.retrieve' && c[1] === acct && c[2].include.includes('configuration.merchant'))
+    && after.ready === true && after.payoutsEnabled === true && after.detailsSubmitted === true);
   check('a webhook with a wrong signature is refused', (await hook({ type: 'account.updated', account: acct, data: { object: {} } }, 'whsec_wrong')).status === 400);
 
   // ── pay links ───────────────────────────────────────────────────────────────────

@@ -1,6 +1,7 @@
 // Card payments from patients, through Stripe Connect (migration 110).
 //
-// Each practice connects ITS OWN Stripe account (a Standard connected account): the practice
+// Each practice connects ITS OWN Stripe account (an Accounts v2 "merchant" with the full Stripe
+// Dashboard — the v2 form of a Standard account): the practice
 // is the merchant, its name is on the patient's card statement, the money lands in its own
 // Stripe balance and it handles its own refunds and disputes in its own Stripe dashboard.
 // AureonCare never holds patient money and never sees a card: the patient pays on Stripe's
@@ -60,19 +61,51 @@ async function status(pool, practiceId) {
   return view(await loadPractice(pool, practiceId));
 }
 
+// Stripe Accounts v2 (POST /v2/core/accounts): Stripe no longer accepts Accounts v1 for new Connect
+// platforms. The practice's account is a "merchant" (it is the merchant of record for direct
+// charges), with the full Stripe Dashboard, and Stripe collects its fees and covers losses — the
+// v2 equivalent of a Standard account. Its acct_… id works with the v1 payment APIs as before.
+const V2_INCLUDE = ['configuration.merchant', 'requirements'];
+
+/** The account's state, from a v2 Account (or a v1 one, for an account connected before v2). */
+function accountState(a) {
+  if (!a) return null;
+  if (a.object === 'v2.core.account' || a.configuration !== undefined || a.requirements?.entries !== undefined) {
+    const caps = (a.configuration && a.configuration.merchant && a.configuration.merchant.capabilities) || {};
+    const status = (c) => (c && c.status) || null;
+    const entries = (a.requirements && a.requirements.entries) || [];
+    return {
+      id: a.id,
+      charges: status(caps.card_payments) === 'active',
+      payouts: status(caps.stripe_balance && caps.stripe_balance.payouts) === 'active',
+      // Nothing left for the practice to fill in (Stripe may still be verifying).
+      submitted: !entries.some((e) => e.awaiting_action_from === 'user'),
+    };
+  }
+  return { id: a.id, charges: Boolean(a.charges_enabled), payouts: Boolean(a.payouts_enabled), submitted: Boolean(a.details_submitted) };
+}
+
 async function saveAccount(pool, account) {
+  const st = accountState(account);
+  if (!st || !st.id) return null;
   const { rows: [p] } = await pool.query(
     `UPDATE public.practices SET stripe_charges_enabled = $2, stripe_payouts_enabled = $3,
             stripe_details_submitted = $4, stripe_account_updated_at = now()
       WHERE stripe_account_id = $1 RETURNING *`,
-    [account.id, Boolean(account.charges_enabled), Boolean(account.payouts_enabled), Boolean(account.details_submitted)]);
+    [st.id, st.charges, st.payouts, st.submitted]);
   return p || null;
 }
 
+/** Read the account from Stripe (v2) and store its state. */
+async function fetchAndSave(pool, accountId) {
+  const account = await platformBilling.stripe().v2.core.accounts.retrieve(accountId, { include: V2_INCLUDE });
+  return saveAccount(pool, account);
+}
+
 /**
- * Connect (or finish connecting) the practice's Stripe account. Creates the Standard account on
- * first use, then returns a one-time Stripe onboarding link. The practice can sign in to an
- * existing Stripe account on that page or open a new one.
+ * Connect (or finish connecting) the practice's Stripe account. Creates the account on first use,
+ * then returns a one-time Stripe onboarding link where the practice enters its business and bank
+ * details.
  */
 async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email } = {}) {
   const stripe = platformBilling.stripe();
@@ -80,12 +113,16 @@ async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email 
   let accountId = p.stripe_account_id;
   if (!accountId) {
     const country = /^[A-Z]{2}$/.test(String(p.country || '').toUpperCase()) ? String(p.country).toUpperCase() : undefined;
-    const account = await stripe.accounts.create({
-      type: 'standard',
-      ...(country ? { country } : {}),
-      ...((email || p.email) ? { email: email || p.email } : {}),
-      business_profile: { name: p.name || undefined },
+    const contact = email || p.email;
+    const account = await stripe.v2.core.accounts.create({
+      ...(p.name ? { display_name: p.name } : {}),
+      ...(contact ? { contact_email: contact } : {}),
+      ...(country ? { identity: { country } } : {}),
+      dashboard: 'full',
+      defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
+      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
       metadata: { practice_id: String(p.id) },
+      include: V2_INCLUDE,
     });
     accountId = account.id;
     // Only set it if still empty, so two admins clicking at once keep the first account.
@@ -93,9 +130,14 @@ async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email 
       `UPDATE public.practices SET stripe_account_id = $2, stripe_account_updated_at = now()
         WHERE id::text = $1::text AND stripe_account_id IS NULL RETURNING stripe_account_id`, [practiceId, accountId]);
     if (!rows[0]) accountId = (await loadPractice(pool, practiceId)).stripe_account_id;
+    else await saveAccount(pool, account);
   }
-  const link = await stripe.accountLinks.create({
-    account: accountId, type: 'account_onboarding', return_url: returnUrl, refresh_url: refreshUrl || returnUrl,
+  const link = await stripe.v2.core.accountLinks.create({
+    account: accountId,
+    use_case: {
+      type: 'account_onboarding',
+      account_onboarding: { configurations: ['merchant'], return_url: returnUrl, refresh_url: refreshUrl || returnUrl },
+    },
   });
   return { url: link.url, accountId };
 }
@@ -104,8 +146,7 @@ async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email 
 async function refresh(pool, practiceId) {
   const p = await loadPractice(pool, practiceId);
   if (!p.stripe_account_id) return view(p);
-  const account = await platformBilling.stripe().accounts.retrieve(p.stripe_account_id);
-  return view((await saveAccount(pool, account)) || p);
+  return view((await fetchAndSave(pool, p.stripe_account_id)) || p);
 }
 
 /**
@@ -273,4 +314,4 @@ async function recordRefund(pool, event) {
   }
 }
 
-module.exports = { recordRefund, status, startOnboarding, refresh, disconnect, createPayLink, recordCheckoutPayment, saveAccount, toMinor, fromMinor, feeBps };
+module.exports = { recordRefund, fetchAndSave, accountState, status, startOnboarding, refresh, disconnect, createPayLink, recordCheckoutPayment, saveAccount, toMinor, fromMinor, feeBps };

@@ -13,20 +13,40 @@ const router = express.Router();
  *   checkout.session.completed / checkout.session.async_payment_succeeded → payment on the invoice
  *   charge.refunded → the refund on the card payment and its invoice
  *   account.updated → whether the practice can take card payments yet
+ *
+ * Accounts v2 (how practices' accounts are created now) reports account changes as THIN events —
+ * v2.core.account[...] — from a second Stripe event destination (payload style "Thin") pointed at
+ * this same URL, with its own signing secret in AC_STRIPE_CONNECT_THIN_WHS. A thin event names only
+ * the account, so its state is re-read from Stripe rather than taken from the payload.
  * Mounted with express.raw() before the JSON parser, for the signature check.
  */
 router.post('/', async (req, res) => {
   const pool = req.app.locals.pool;
-  const secret = (process.env.AC_STRIPE_CONNECT_WHS || '').trim() || null;
+  // One secret per Stripe destination (snapshot events, thin events); either may sign a delivery.
+  const secrets = [process.env.AC_STRIPE_CONNECT_WHS, process.env.AC_STRIPE_CONNECT_THIN_WHS]
+    .flatMap((v) => String(v || '').split(',')).map((v) => v.trim()).filter(Boolean);
+  const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body || '');
   let event;
-  try {
-    event = verifyAndParseEvent(Buffer.isBuffer(req.body) ? req.body.toString('utf8') : String(req.body || ''), req.headers['stripe-signature'], secret);
-  } catch (e) {
-    console.error('[stripe-connect] verification failed:', e.message);
-    return res.status(400).json({ error: e.message });
+  let lastError = new Error('Webhook secret not configured');
+  for (const secret of secrets) {
+    try { event = verifyAndParseEvent(raw, req.headers['stripe-signature'], secret); break; } catch (e) { lastError = e; }
+  }
+  if (!event) {
+    console.error('[stripe-connect] verification failed:', lastError.message);
+    return res.status(400).json({ error: lastError.message });
   }
   try {
     let result = { handled: false };
+    // Accounts v2 thin event: re-read the account it names.
+    if (event.object === 'v2.core.event' && /^v2\.core\.account/.test(String(event.type))) {
+      const ref = event.related_object;
+      const id = ref && ref.type === 'v2.core.account' ? ref.id : null;
+      if (id && /^acct_[A-Za-z0-9]+$/.test(id)) {
+        const known = (await pool.query('SELECT 1 FROM public.practices WHERE stripe_account_id = $1', [id])).rowCount > 0;
+        if (known) { await connect.fetchAndSave(pool, id); result = { handled: true }; }
+      }
+      return res.json({ received: true, ...result });
+    }
     switch (event.type) {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded':

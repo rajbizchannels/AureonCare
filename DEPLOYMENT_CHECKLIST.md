@@ -1269,10 +1269,17 @@ bills practices for AureonCare, as before.
    `AC_STRIPE_SK` (`sk_test_…` → https://dashboard.stripe.com/test/connect, `sk_live_…` →
    https://dashboard.stripe.com/connect). Until then "Connect Stripe" answers *Card payments are not switched
    on for AureonCare yet* and the server log says `Stripe Connect is not enabled on the platform Stripe account`.
-2. **Webhook:** Developers → Webhooks → Add endpoint → `https://<api host>/api/stripe-connect-webhook`,
-   **"Listen to events on Connected accounts"**, events `checkout.session.completed`,
-   `checkout.session.async_payment_succeeded`, `account.updated`, `charge.refunded`. Copy its signing secret.
-3. **Vercel env (Production):** `AC_STRIPE_CONNECT_WHS` = that signing secret. `AC_STRIPE_SK` is reused (the
+2. **Webhooks — two destinations, same URL** `https://<api host>/api/stripe-connect-webhook`
+   (Developers → Webhooks → Add destination, both with **Connected accounts**):
+   - **Snapshot** destination — events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+     `charge.refunded`. Its signing secret → `AC_STRIPE_CONNECT_WHS`.
+   - **Thin** destination (payload style "Thin") — events `v2.core.account[configuration.merchant].capability_status_updated`,
+     `v2.core.account[requirements].updated`, `v2.core.account.updated`. Its signing secret → `AC_STRIPE_CONNECT_THIN_WHS`.
+   Practices' accounts are created with Stripe **Accounts v2** (Stripe no longer accepts v1 for new Connect
+   platforms); v2 reports account changes only as thin events. The app re-reads the account from Stripe on each,
+   and the Card payments screen also re-checks Stripe while setup is unfinished, so the thin destination makes
+   the status update immediately rather than being strictly required.
+3. **Vercel env (Production):** `AC_STRIPE_CONNECT_WHS` and `AC_STRIPE_CONNECT_THIN_WHS` = the two signing secrets. `AC_STRIPE_SK` is reused (the
    platform key creates the connected accounts and the Checkout Sessions on them). Optional
    `AC_CONNECT_FEE_BPS` — a platform fee per payment in basis points (100 = 1 %); leave unset for none.
 4. Redeploy, then in a practice: Settings → Card payments → Connect Stripe, finish Stripe's form, and check the

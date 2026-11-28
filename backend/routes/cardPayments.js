@@ -37,7 +37,16 @@ const fail = (res, e, what) => {
 };
 
 router.get('/', async (req, res) => {
-  try { res.json(await connect.status(req.app.locals.pool, practiceOf(req))); } catch (e) { fail(res, e, 'load card payments'); }
+  try {
+    const pool = req.app.locals.pool;
+    let st = await connect.status(pool, practiceOf(req));
+    // Still setting up: ask Stripe (at most every 30 s), so the screen is current even before a
+    // webhook arrives.
+    if (st.connected && !st.ready && st.platformConfigured && (!st.updatedAt || Date.now() - new Date(st.updatedAt) > 30000)) {
+      try { st = await connect.refresh(pool, practiceOf(req)); } catch (e) { console.warn('[card-payments] status refresh failed:', e.message); }
+    }
+    res.json(st);
+  } catch (e) { fail(res, e, 'load card payments'); }
 });
 
 // Start, or finish, connecting Stripe. Returns Stripe's onboarding page to send the admin to.
