@@ -156,8 +156,19 @@ const report = (err) => {
   check('...onboarding the merchant configuration, returning to the Card payments screen', link && link[1].use_case.type === 'account_onboarding'
     && link[1].use_case.account_onboarding.configurations.includes('merchant') && /card_payments=1/.test(link[1].use_case.account_onboarding.return_url));
   await call('POST', '/api/card-payments/connect', A.token);
-  check('connecting again re-uses the same account', calls.filter((c) => c[0] === 'v2.accounts.create').length === 1);
+  check('connecting again re-uses the same account', calls.filter((c) => c[0] === 'v2.accounts.create' && c[1].metadata.practice_id === String(A.practiceId)).length === 1);
   const acct = con.body.accountId;
+  // A practice with no country anywhere (production's case): Stripe needs one, the app never guesses.
+  await pool.query("UPDATE public.practices SET country = NULL WHERE id::text = $1", [B.practiceId]);
+  const noCountry = await call('POST', '/api/card-payments/connect', B.token);
+  check(`without a country, connecting asks for one (got ${noCountry.status} ${JSON.stringify(noCountry.body)})`, noCountry.status === 409 && noCountry.body.code === 'country_required'
+    && (await call('GET', '/api/card-payments', B.token)).body.country === null);
+  const badCountry = await call('POST', '/api/card-payments/connect', B.token, { country: 'Germany!' });
+  check('...a malformed country is refused', badCountry.status === 400 && badCountry.body.code === 'country_invalid');
+  const withCountry = await call('POST', '/api/card-payments/connect', B.token, { country: 'de' });
+  const createdB = calls.filter((c) => c[0] === 'v2.accounts.create').pop();
+  check(`...the chosen country goes to Stripe and into Clinic Settings (got ${withCountry.status})`, withCountry.status === 200
+    && createdB[1].identity.country === 'DE' && (await pool.query('SELECT country FROM public.practices WHERE id::text = $1', [B.practiceId])).rows[0].country === 'DE');
   check('a non-admin cannot change it', (await call('POST', '/api/card-payments/connect', null)).status === 401);
   const notReady = await call('POST', `/api/billing/invoices/${invA.body.id}/pay-link`, A.token);
   check('no pay link until Stripe enables charges', notReady.status === 409 && notReady.body.code === 'not_ready');
