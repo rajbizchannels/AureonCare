@@ -18,8 +18,8 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
   const [error, setError] = useState('');
 
   const [country, setCountry] = useState('');
-  const call = useCallback(async (path, method = 'GET', body) => {
-    const r = await apiFetch(`/card-payments${path}`, { method, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const call = useCallback(async (path, method = 'GET', payload) => {
+    const r = await apiFetch(`/card-payments${path}`, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) });
     const body = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(body.error || `Request failed (${r.status})`);
     return body;
