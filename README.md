@@ -130,7 +130,7 @@ Edit `backend/.env` — the essentials:
 | `AC_SM_H`, `AC_SM_P`, `AC_SM_U`, `AC_SM_W` | SMTP for email (optional in development) |
 | `AC_GG_CSK`, `AC_MS_CSK` + `REACT_APP_GG_CID`, `REACT_APP_MS_CID` | Google / Microsoft sign-in |
 | `AC_STRIPE_SK`, `AC_STRIPE_WHS` | platform billing (optional) |
-| `AC_STRIPE_CONNECT_WHS`, `AC_CONNECT_FEE_BPS` | card payments from patients via Stripe Connect (optional; fee in basis points, default 0) |
+| `AC_STRIPE_CONNECT_WHS`, `AC_STRIPE_CONNECT_THIN_WHS`, `AC_CONNECT_FEE_BPS` | card payments from patients via Stripe Connect (optional; fee in basis points, default 0) |
 
 `docs/engineering/SETUP.md` lists every variable and the optional ones.
 
