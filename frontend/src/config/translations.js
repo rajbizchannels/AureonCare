@@ -2218,6 +2218,19 @@ export const translations = {
     providerListingNoPhoto: 'No photo yet.',
     providerListingUpload: 'Upload',
     providerListingSave: 'Save listing',
+    // Card payments, data import, sick notes, practice chooser, NPI/DEA checks
+    billsTab: 'Bills',
+    cardPayments: 'Card payments',
+    cardPaymentsNavDescription: 'Patients pay invoices by card, into your own Stripe account',
+    chooseCountry: 'Choose a country…',
+    current: 'current',
+    dataImport: 'Import Data',
+    dataImportNavDescription: 'Patients, stock, services and more — CSV, Excel or API',
+    invalidDea: 'Not a valid DEA number (2 letters, 7 digits).',
+    invalidNpi: 'Not a valid NPI (10 digits with a check digit).',
+    practiceChooseTitle: 'Which practice are you working in?',
+    profileIdentityNote: 'To change your name, date of birth or email, contact your practice — they are how your practice and sign-in recognise you.',
+    sickNotes: 'Sick Notes',
   },
   es: {
     // AI integrations (Integrations page)
@@ -4438,6 +4451,19 @@ export const translations = {
     providerListingNoPhoto: 'Aún no hay foto.',
     providerListingUpload: 'Subir',
     providerListingSave: 'Guardar publicación',
+    // Card payments, data import, sick notes, practice chooser, NPI/DEA checks
+    billsTab: 'Facturas',
+    cardPayments: 'Pagos con tarjeta',
+    cardPaymentsNavDescription: 'Los pacientes pagan las facturas con tarjeta, directamente en su propia cuenta de Stripe',
+    chooseCountry: 'Elija un país…',
+    current: 'actual',
+    dataImport: 'Importar datos',
+    dataImportNavDescription: 'Pacientes, existencias, servicios y más: CSV, Excel o API',
+    invalidDea: 'No es un número DEA válido (2 letras y 7 dígitos).',
+    invalidNpi: 'No es un NPI válido (10 dígitos con dígito de control).',
+    practiceChooseTitle: '¿En qué consulta está trabajando?',
+    profileIdentityNote: 'Para cambiar su nombre, fecha de nacimiento o correo electrónico, póngase en contacto con su consulta: son los datos con los que su consulta y el inicio de sesión le identifican.',
+    sickNotes: 'Bajas médicas',
   },
   fr: {
     // AI integrations (Integrations page)
@@ -6658,6 +6684,19 @@ export const translations = {
     providerListingNoPhoto: 'Pas encore de photo.',
     providerListingUpload: 'Téléverser',
     providerListingSave: 'Enregistrer le référencement',
+    // Card payments, data import, sick notes, practice chooser, NPI/DEA checks
+    billsTab: 'Factures',
+    cardPayments: 'Paiements par carte',
+    cardPaymentsNavDescription: 'Les patients règlent leurs factures par carte, directement sur votre propre compte Stripe',
+    chooseCountry: 'Choisissez un pays…',
+    current: 'actuel',
+    dataImport: 'Importer des données',
+    dataImportNavDescription: 'Patients, stock, prestations et plus encore — CSV, Excel ou API',
+    invalidDea: 'Numéro DEA non valide (2 lettres, 7 chiffres).',
+    invalidNpi: 'NPI non valide (10 chiffres dont un chiffre de contrôle).',
+    practiceChooseTitle: 'Dans quel cabinet travaillez-vous ?',
+    profileIdentityNote: 'Pour modifier votre nom, votre date de naissance ou votre e-mail, contactez votre cabinet : ce sont les informations qui permettent à votre cabinet et à la connexion de vous reconnaître.',
+    sickNotes: 'Arrêts de travail',
   },
   de: {
     // AI integrations (Integrations page)
@@ -8878,6 +8917,19 @@ export const translations = {
     providerListingNoPhoto: 'Noch kein Foto.',
     providerListingUpload: 'Hochladen',
     providerListingSave: 'Eintrag speichern',
+    // Card payments, data import, sick notes, practice chooser, NPI/DEA checks
+    billsTab: 'Rechnungen',
+    cardPayments: 'Kartenzahlungen',
+    cardPaymentsNavDescription: 'Patienten zahlen Rechnungen per Karte – direkt auf Ihr eigenes Stripe-Konto',
+    chooseCountry: 'Land auswählen…',
+    current: 'aktuell',
+    dataImport: 'Daten importieren',
+    dataImportNavDescription: 'Patienten, Bestand, Leistungen und mehr – CSV, Excel oder API',
+    invalidDea: 'Keine gültige DEA-Nummer (2 Buchstaben, 7 Ziffern).',
+    invalidNpi: 'Keine gültige NPI (10 Ziffern mit Prüfziffer).',
+    practiceChooseTitle: 'In welcher Praxis arbeiten Sie gerade?',
+    profileIdentityNote: 'Um Ihren Namen, Ihr Geburtsdatum oder Ihre E-Mail-Adresse zu ändern, wenden Sie sich an Ihre Praxis – daran erkennen Ihre Praxis und die Anmeldung Sie.',
+    sickNotes: 'Krankmeldungen',
   },
   ar: {
     // AI integrations (Integrations page)
@@ -11098,6 +11150,19 @@ export const translations = {
     providerListingNoPhoto: 'لا توجد صورة بعد.',
     providerListingUpload: 'رفع',
     providerListingSave: 'حفظ الإدراج',
+    // Card payments, data import, sick notes, practice chooser, NPI/DEA checks
+    billsTab: 'الفواتير',
+    cardPayments: 'المدفوعات بالبطاقة',
+    cardPaymentsNavDescription: 'يدفع المرضى الفواتير بالبطاقة مباشرة إلى حساب Stripe الخاص بك',
+    chooseCountry: 'اختر دولة…',
+    current: 'الحالية',
+    dataImport: 'استيراد البيانات',
+    dataImportNavDescription: 'المرضى والمخزون والخدمات وغير ذلك — CSV أو Excel أو API',
+    invalidDea: 'رقم DEA غير صالح (حرفان و7 أرقام).',
+    invalidNpi: 'رقم NPI غير صالح (10 أرقام مع رقم تحقق).',
+    practiceChooseTitle: 'في أي عيادة تعمل الآن؟',
+    profileIdentityNote: 'لتغيير اسمك أو تاريخ ميلادك أو بريدك الإلكتروني، تواصل مع عيادتك، فهذه هي البيانات التي تتعرف بها عليك العيادة وتسجيل الدخول.',
+    sickNotes: 'الإجازات المرضية',
   }
 };
 
