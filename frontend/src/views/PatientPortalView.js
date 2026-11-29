@@ -1836,11 +1836,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 value={profileData.language || 'English'}
                 onChange={(e) => setProfileData({...profileData, language: e.target.value})}
               >
-                <option value="English">English</option>
-                <option value="Spanish">Spanish</option>
-                <option value="French">French</option>
-                <option value="German">German</option>
-                <option value="Arabic">Arabic</option>
+                <option value="English">{languageName('en', 'English')}</option>
+                <option value="Spanish">{languageName('es', 'Spanish')}</option>
+                <option value="French">{languageName('fr', 'French')}</option>
+                <option value="German">{languageName('de', 'German')}</option>
+                <option value="Arabic">{languageName('ar', 'Arabic')}</option>
               </ThemedSelect>
             </div>
             <div>
@@ -1969,7 +1969,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </div>
               {preferredPharmacies.length > 0 && (
                 <div className="mt-4">
-                  <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Current Preferred Pharmacy:</p>
+                  <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.ptPortalCurrentPreferredPharmacy || 'Current Preferred Pharmacy:'}</p>
                   {preferredPharmacies.map((pharmacy) => (
                     <div key={pharmacy.id} className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-100'}`}>
                       <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{pharmacy.pharmacyName || pharmacy.name || pharmacy.chainName}</p>
@@ -2765,7 +2765,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     title={t.ptPortalPrintPrescription || 'Print Prescription'}
                   >
                     <Printer className="w-4 h-4" />
-                    <span className="text-xs font-medium">Print</span>
+                    <span className="text-xs font-medium">{t.qrPrint || 'Print'}</span>
                   </button>
                 </div>
               </div>

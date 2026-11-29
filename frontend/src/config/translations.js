@@ -3381,6 +3381,8 @@ export const translations = {
     eRxSendCount: 'Send {count} Prescription(s) to Pharmacy',
     eRxCreateCount: 'Create {count} Prescription(s)',
     eRxRemoveRx: 'Remove Prescription',
+    // Patient portal (rest)
+    ptPortalCurrentPreferredPharmacy: 'Current Preferred Pharmacy:',
   },
   es: {
     // AI integrations (Integrations page)
@@ -6764,6 +6766,8 @@ export const translations = {
     eRxSendCount: 'Enviar {count} receta(s) a la farmacia',
     eRxCreateCount: 'Crear {count} receta(s)',
     eRxRemoveRx: 'Eliminar receta',
+    // Patient portal (rest)
+    ptPortalCurrentPreferredPharmacy: 'Farmacia preferida actual:',
   },
   fr: {
     // AI integrations (Integrations page)
@@ -10147,6 +10151,8 @@ export const translations = {
     eRxSendCount: 'Envoyer {count} ordonnance(s) à la pharmacie',
     eRxCreateCount: 'Créer {count} ordonnance(s)',
     eRxRemoveRx: 'Supprimer l\'ordonnance',
+    // Patient portal (rest)
+    ptPortalCurrentPreferredPharmacy: 'Pharmacie préférée actuelle :',
   },
   de: {
     // AI integrations (Integrations page)
@@ -13530,6 +13536,8 @@ export const translations = {
     eRxSendCount: '{count} Rezept(e) an Apotheke senden',
     eRxCreateCount: '{count} Rezept(e) erstellen',
     eRxRemoveRx: 'Rezept entfernen',
+    // Patient portal (rest)
+    ptPortalCurrentPreferredPharmacy: 'Aktuelle bevorzugte Apotheke:',
   },
   ar: {
     // AI integrations (Integrations page)
@@ -16913,6 +16921,8 @@ export const translations = {
     eRxSendCount: 'إرسال {count} وصفة (وصفات) إلى الصيدلية',
     eRxCreateCount: 'إنشاء {count} وصفة (وصفات)',
     eRxRemoveRx: 'إزالة الوصفة',
+    // Patient portal (rest)
+    ptPortalCurrentPreferredPharmacy: 'الصيدلية المفضلة الحالية:',
   }
 };
 
