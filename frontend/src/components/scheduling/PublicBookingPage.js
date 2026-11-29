@@ -4,6 +4,10 @@ import { format, addDays, startOfWeek, addWeeks, subWeeks, isSameDay, parseISO }
 
 import api from '../../api/apiService';
 import { formatCurrency } from '../../utils/formatters';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * The page behind a provider's public booking link (/book/<slug>).
@@ -13,6 +17,7 @@ import { formatCurrency } from '../../utils/formatters';
  * books as a guest.
  */
 const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
+    const t = useT();
     const [step, setStep] = useState(1); // 1: Select Type, 2: Select Date/Time, 3: Enter Info, 4: Confirmation
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -196,7 +201,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="text-center">
                     <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-                    <p className="mt-4 text-gray-600">Loading booking page...</p>
+                    <p className="mt-4 text-gray-600">{t.publicBookingLoading || 'Loading booking page...'}</p>
                 </div>
             </div>
         );
@@ -207,7 +212,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
             <div className="min-h-screen flex items-center justify-center bg-gray-50">
                 <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
                     <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-                    <h2 className="text-2xl font-bold text-center mb-2">Booking Unavailable</h2>
+                    <h2 className="text-2xl font-bold text-center mb-2">{t.publicBookingUnavailable || 'Booking Unavailable'}</h2>
                     <p className="text-gray-600 text-center">{error}</p>
                 </div>
             </div>
@@ -219,39 +224,39 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
             <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
                 <div className="max-w-2xl w-full bg-white rounded-lg shadow-lg p-8">
                     <CheckCircle className="w-20 h-20 text-green-500 mx-auto mb-6" />
-                    <h2 className="text-3xl font-bold text-center mb-4">{requested ? 'Request sent' : 'Appointment Confirmed!'}</h2>
+                    <h2 className="text-3xl font-bold text-center mb-4">{requested ? (t.publicBookingRequestSent || 'Request sent') : (t.publicBookingConfirmed || 'Appointment Confirmed!')}</h2>
                     <p className="text-gray-600 text-center mb-8">
                         {requested
-                            ? 'The practice will confirm your appointment by email. The time below is held for you until then.'
-                            : 'Your appointment has been successfully booked. You will receive a confirmation email shortly.'}
+                            ? (t.publicBookingRequestNote || 'The practice will confirm your appointment by email. The time below is held for you until then.')
+                            : (t.publicBookingConfirmedNote || 'Your appointment has been successfully booked. You will receive a confirmation email shortly.')}
                     </p>
 
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
-                        <h3 className="font-semibold text-lg mb-4">Appointment Details</h3>
+                        <h3 className="font-semibold text-lg mb-4">{t.publicBookingDetails || 'Appointment Details'}</h3>
                         <div className="space-y-3">
                             <div className="flex items-start gap-3">
                                 <User className="w-5 h-5 text-gray-400 mt-1" />
                                 <div>
-                                    <div className="text-sm text-gray-600">Provider</div>
-                                    <div className="font-medium">Dr. {provider.first_name} {provider.last_name}</div>
+                                    <div className="text-sm text-gray-600">{t.provider || 'Provider'}</div>
+                                    <div className="font-medium">{(t.publicBookingDoctor || 'Dr. {name}').replace('{name}', `${provider.first_name} ${provider.last_name}`)}</div>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
                                 <Calendar className="w-5 h-5 text-gray-400 mt-1" />
                                 <div>
-                                    <div className="text-sm text-gray-600">Date & Time</div>
+                                    <div className="text-sm text-gray-600">{t.dateAndTime || 'Date & Time'}</div>
                                     <div className="font-medium">
-                                        {format(parseISO(bookedAppointment.start_time), 'EEEE, MMMM d, yyyy')}
-                                        {' at '}
-                                        {format(parseISO(bookedAppointment.start_time), 'h:mm a')}
+                                        {(t.publicBookingDateAtTime || '{date} at {time}')
+                                            .replace('{date}', format(parseISO(bookedAppointment.start_time), 'EEEE, MMMM d, yyyy'))
+                                            .replace('{time}', format(parseISO(bookedAppointment.start_time), 'h:mm a'))}
                                     </div>
                                 </div>
                             </div>
                             <div className="flex items-start gap-3">
                                 <Clock className="w-5 h-5 text-gray-400 mt-1" />
                                 <div>
-                                    <div className="text-sm text-gray-600">Duration</div>
-                                    <div className="font-medium">{bookedAppointment.duration_minutes} minutes</div>
+                                    <div className="text-sm text-gray-600">{t.duration || 'Duration'}</div>
+                                    <div className="font-medium">{(t.publicBookingMinutes || '{n} minutes').replace('{n}', bookedAppointment.duration_minutes)}</div>
                                 </div>
                             </div>
                         </div>
@@ -262,7 +267,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                             onClick={() => window.location.reload()}
                             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                         >
-                            Book Another Appointment
+                            {t.publicBookingAnother || 'Book Another Appointment'}
                         </button>
                     </div>
                 </div>
@@ -281,15 +286,15 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                         </div>
                         <div className="flex-1 min-w-0">
                             <h1 className="text-2xl font-bold text-gray-900">
-                                Dr. {provider.first_name} {provider.last_name}
+                                {(t.publicBookingDoctor || 'Dr. {name}').replace('{name}', `${provider.first_name} ${provider.last_name}`)}
                             </h1>
-                            <p className="text-gray-600">Book an appointment</p>
+                            <p className="text-gray-600">{t.publicBookingSubtitle || 'Book an appointment'}</p>
                         </div>
 
                         {patient ? (
                             <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-green-50 border border-green-200 text-green-700 text-sm font-medium flex-shrink-0">
                                 <CheckCircle className="w-4 h-4" />
-                                Booking as {patient.first_name || patient.firstName}
+                                {(t.publicBookingAs || 'Booking as {name}').replace('{name}', patient.first_name || patient.firstName)}
                             </div>
                         ) : onSignIn ? (
                             <button
@@ -297,7 +302,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 className="flex items-center gap-2 px-4 py-2 rounded-lg border border-blue-200 text-blue-700 hover:bg-blue-50 text-sm font-medium flex-shrink-0"
                             >
                                 <LogIn className="w-4 h-4" />
-                                Existing patient? Sign in
+                                {t.publicBookingExistingPatient || 'Existing patient? Sign in'}
                             </button>
                         ) : null}
                     </div>
@@ -305,9 +310,9 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                     {/* Progress Steps */}
                     <div className="flex items-center justify-center mt-6 gap-4">
                         {[
-                            { num: 1, label: 'Select Type' },
-                            { num: 2, label: 'Choose Time' },
-                            { num: 3, label: 'Your Info' }
+                            { num: 1, label: t.publicBookingStepType || 'Select Type' },
+                            { num: 2, label: t.publicBookingStepTime || 'Choose Time' },
+                            { num: 3, label: t.publicBookingStepInfo || 'Your Info' }
                         ].map((s, i) => (
                             <React.Fragment key={s.num}>
                                 <div className={`flex items-center gap-2 ${
@@ -339,7 +344,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                 {/* Step 1: Select Appointment Type */}
                 {step === 1 && (
                     <div className="bg-white rounded-lg shadow-lg p-6">
-                        <h2 className="text-xl font-bold mb-4">Select Appointment Type</h2>
+                        <h2 className="text-xl font-bold mb-4">{t.publicBookingSelectType || 'Select Appointment Type'}</h2>
                         <div className="grid md:grid-cols-2 gap-4">
                             {appointmentTypes.map(type => (
                                 <button
@@ -357,7 +362,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                     <div className="flex items-center gap-4 text-sm text-gray-500">
                                         <span className="flex items-center gap-1">
                                             <Clock className="w-4 h-4" />
-                                            {type.duration_minutes} min
+                                            {(t.publicBookingMin || '{n} min').replace('{n}', type.duration_minutes)}
                                         </span>
                                         {type.price > 0 && (
                                             <span>{formatCurrency(type.price, provider?.currency)}</span>
@@ -378,9 +383,9 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
                             >
                                 <ChevronLeft className="w-5 h-5" />
-                                Back
+                                {t.back || 'Back'}
                             </button>
-                            <h2 className="text-xl font-bold">Select Date & Time</h2>
+                            <h2 className="text-xl font-bold">{t.publicBookingSelectDateTime || 'Select Date & Time'}</h2>
                             <div className="w-20"></div>
                         </div>
 
@@ -412,7 +417,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                         {selectedDate && (
                             <div>
                                 <h3 className="font-semibold mb-4">
-                                    Available times for {format(selectedDate, 'EEEE, MMMM d')}
+                                    {(t.publicBookingAvailableTimes || 'Available times for {date}').replace('{date}', format(selectedDate, 'EEEE, MMMM d'))}
                                 </h3>
                                 {loading ? (
                                     <div className="text-center py-8">
@@ -420,7 +425,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                     </div>
                                 ) : availableSlots.length === 0 ? (
                                     <p className="text-gray-500 text-center py-8">
-                                        No available time slots for this date
+                                        {t.publicBookingNoSlots || 'No available time slots for this date'}
                                     </p>
                                 ) : (
                                     <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -452,9 +457,9 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 className="flex items-center gap-2 text-gray-600 hover:text-gray-900"
                             >
                                 <ChevronLeft className="w-5 h-5" />
-                                Back
+                                {t.back || 'Back'}
                             </button>
-                            <h2 className="text-xl font-bold">Your Information</h2>
+                            <h2 className="text-xl font-bold">{t.publicBookingYourInformation || 'Your Information'}</h2>
                             <div className="w-20"></div>
                         </div>
 
@@ -462,7 +467,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                             <div className="grid md:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        First Name *
+                                        {t.publicBookingFirstName || 'First Name *'}
                                     </label>
                                     <input
                                         type="text"
@@ -474,7 +479,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Last Name *
+                                        {t.publicBookingLastName || 'Last Name *'}
                                     </label>
                                     <input
                                         type="text"
@@ -489,7 +494,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                             <div className="grid md:grid-cols-2 gap-4 mb-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Email *
+                                        {t.publicBookingEmail || 'Email *'}
                                     </label>
                                     <input
                                         type="email"
@@ -501,7 +506,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Phone *
+                                        {t.publicBookingPhone || 'Phone *'}
                                     </label>
                                     <input
                                         type="tel"
@@ -515,7 +520,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
 
                             <div className="mb-4">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Date of Birth (Optional)
+                                    {t.publicBookingDob || 'Date of Birth (Optional)'}
                                 </label>
                                 <input
                                     type="date"
@@ -527,14 +532,14 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
 
                             <div className="mb-6">
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Reason for Visit (Optional)
+                                    {t.publicBookingReason || 'Reason for Visit (Optional)'}
                                 </label>
                                 <textarea
                                     value={patientInfo.reason}
                                     onChange={(e) => setPatientInfo({ ...patientInfo, reason: e.target.value })}
                                     rows="4"
                                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                    placeholder="Please describe the reason for your appointment..."
+                                    placeholder={t.publicBookingReasonPlaceholder || 'Please describe the reason for your appointment...'}
                                 />
                             </div>
 
@@ -543,7 +548,7 @@ const PublicBookingPage = ({ providerSlug, patient = null, onSignIn }) => {
                                 disabled={loading || !patientInfo.firstName || !patientInfo.lastName || !patientInfo.email || !patientInfo.phone}
                                 className="w-full py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
-                                {loading ? 'Booking...' : 'Confirm Booking'}
+                                {loading ? (t.publicBookingBooking || 'Booking...') : (t.publicBookingConfirm || 'Confirm Booking')}
                             </button>
                         </div>
                     </div>

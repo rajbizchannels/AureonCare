@@ -1,5 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * Landing page after Stripe Checkout.
@@ -9,6 +13,7 @@ import { CheckCircle, Loader2, AlertCircle } from 'lucide-react';
  * workspace, and someone who guesses this URL gets nothing.
  */
 const SignupCompletePage = ({ theme = 'light', intentId, onSignIn }) => {
+  const t = useT();
   const dark = theme === 'dark';
   const [state, setState] = useState('waiting'); // waiting | ready | failed | timeout
   const api = require('../../api/apiService').default;
@@ -46,9 +51,9 @@ const SignupCompletePage = ({ theme = 'light', intentId, onSignIn }) => {
         {state === 'waiting' && (
           <>
             <Loader2 className="animate-spin mx-auto text-blue-600" size={40} />
-            <h1 className={`mt-4 text-2xl font-semibold ${text}`}>Setting up your workspace…</h1>
+            <h1 className={`mt-4 text-2xl font-semibold ${text}`}>{t.signupDoneSettingUp || 'Setting up your workspace…'}</h1>
             <p className={`mt-2 ${muted}`}>
-              Payment received. We are creating your practice — this usually takes a few seconds.
+              {t.signupDonePaymentReceived || 'Payment received. We are creating your practice — this usually takes a few seconds.'}
             </p>
           </>
         )}
@@ -56,10 +61,10 @@ const SignupCompletePage = ({ theme = 'light', intentId, onSignIn }) => {
         {state === 'ready' && (
           <>
             <CheckCircle className="mx-auto text-green-600" size={40} />
-            <h1 className={`mt-4 text-2xl font-semibold ${text}`}>Your workspace is ready</h1>
-            <p className={`mt-2 ${muted}`}>Sign in with the email and password you just chose.</p>
+            <h1 className={`mt-4 text-2xl font-semibold ${text}`}>{t.signupDoneReady || 'Your workspace is ready'}</h1>
+            <p className={`mt-2 ${muted}`}>{t.signupDoneSignInHint || 'Sign in with the email and password you just chose.'}</p>
             <button onClick={onSignIn} className="mt-6 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
-              Sign in
+              {t.directorySignIn || 'Sign in'}
             </button>
           </>
         )}
@@ -68,14 +73,13 @@ const SignupCompletePage = ({ theme = 'light', intentId, onSignIn }) => {
           <>
             <AlertCircle className="mx-auto text-amber-600" size={40} />
             <h1 className={`mt-4 text-2xl font-semibold ${text}`}>
-              {state === 'timeout' ? 'This is taking longer than usual' : 'We could not finish setting up'}
+              {state === 'timeout' ? (t.signupDoneTimeout || 'This is taking longer than usual') : (t.signupDoneFailed || 'We could not finish setting up')}
             </h1>
             <p className={`mt-2 ${muted}`}>
-              Your payment went through. Please contact support with this reference and we will
-              finish the setup — you will not be charged twice.
+              {t.signupDoneContactSupport || 'Your payment went through. Please contact support with this reference and we will finish the setup — you will not be charged twice.'}
             </p>
             <code className={`mt-3 inline-block px-3 py-1.5 rounded ${dark ? 'bg-gray-800' : 'bg-gray-200'} ${text} text-sm`}>
-              {intentId || 'unknown'}
+              {intentId || t.signupDoneUnknown || 'unknown'}
             </code>
           </>
         )}
