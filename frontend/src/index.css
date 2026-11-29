@@ -72,3 +72,8 @@ body > [role="dialog"] {
 }
 /* An inline form scrolled into view (components/common/InlineFormScroller.js) clears the top bar. */
 form { scroll-margin-top: 5rem; }
+
+/* Public pages (PublicPageShell): leave room for the language footer so it stays on
+   screen without scrolling, even though each page keeps its own full-height layout. */
+.public-page-footer { min-height: 3.5rem; }
+.public-page-content > .min-h-screen { min-height: calc(100vh - 3.5rem); }

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AureonCare — Practice Management &amp; Telehealth Software for Medical Clinics</title>
+  <title data-i18n="aboutTitle">AureonCare — Practice Management &amp; Telehealth Software for Medical Clinics</title>
   <meta name="description" content="AureonCare is practice management and telehealth software for medical clinics: appointment scheduling, patient records, e-prescribing, billing, and Google Meet video visits." />
   <link rel="icon" type="image/png" href="/assets/aureoncare-logo.png" />
   <style>
@@ -50,49 +50,49 @@
 
   <div class="wrap">
     <div class="hero">
-      <h2>Practice management and telehealth software for medical clinics</h2>
-      <p>
+      <h2 data-i18n="heroTitle">Practice management and telehealth software for medical clinics</h2>
+      <p data-i18n="heroText">
         AureonCare is a web-based platform that healthcare providers and clinic staff use to run
         their day-to-day practice — scheduling appointments, maintaining patient records,
         e-prescribing medication, submitting insurance claims, and conducting telehealth video
         visits with patients.
       </p>
-      <a class="cta" href="/">Sign in to AureonCare</a>
+      <a data-i18n="heroCta" class="cta" href="/">Sign in to AureonCare</a>
     </div>
 
     <section>
-      <h3>What AureonCare does</h3>
+      <h3 data-i18n="whatTitle">What AureonCare does</h3>
       <div class="grid">
         <div class="card">
-          <h4>Appointment scheduling</h4>
-          <p>Providers manage availability, patients book online, and staff handle waitlists and reminders.</p>
+          <h4 data-i18n="f1Title">Appointment scheduling</h4>
+          <p data-i18n="f1Text">Providers manage availability, patients book online, and staff handle waitlists and reminders.</p>
         </div>
         <div class="card">
-          <h4>Patient records</h4>
-          <p>Clinical notes, diagnoses, medical documents, and history stored in a HIPAA-aligned record system.</p>
+          <h4 data-i18n="f2Title">Patient records</h4>
+          <p data-i18n="f2Text">Clinical notes, diagnoses, medical documents, and history stored in a HIPAA-aligned record system.</p>
         </div>
         <div class="card">
-          <h4>Telehealth visits</h4>
-          <p>Clinicians launch secure video consultations with patients directly from the appointment record.</p>
+          <h4 data-i18n="f3Title">Telehealth visits</h4>
+          <p data-i18n="f3Text">Clinicians launch secure video consultations with patients directly from the appointment record.</p>
         </div>
         <div class="card">
-          <h4>E-prescribing</h4>
-          <p>Prescriptions are created and routed to the patient's preferred pharmacy.</p>
+          <h4 data-i18n="f4Title">E-prescribing</h4>
+          <p data-i18n="f4Text">Prescriptions are created and routed to the patient's preferred pharmacy.</p>
         </div>
         <div class="card">
-          <h4>Billing &amp; claims</h4>
-          <p>Invoices, insurance claims, payment posting, and patient statements.</p>
+          <h4 data-i18n="f5Title">Billing &amp; claims</h4>
+          <p data-i18n="f5Text">Invoices, insurance claims, payment posting, and patient statements.</p>
         </div>
         <div class="card">
-          <h4>Patient portal</h4>
-          <p>Patients view upcoming visits, prescriptions, records, and join telehealth sessions.</p>
+          <h4 data-i18n="f6Title">Patient portal</h4>
+          <p data-i18n="f6Text">Patients view upcoming visits, prescriptions, records, and join telehealth sessions.</p>
         </div>
       </div>
     </section>
 
     <section>
-      <h3>How AureonCare uses Google APIs</h3>
-      <p>
+      <h3 data-i18n="googleTitle">How AureonCare uses Google APIs</h3>
+      <p data-i18n="googleText">
         Connecting a Google account to AureonCare is optional. A clinic administrator may connect
         one so that telehealth appointments booked in AureonCare automatically get a Google Meet
         video link. The connection is made once, from
@@ -102,12 +102,12 @@
 
       <table>
         <thead>
-          <tr><th style="width:42%">Scope requested</th><th>Why AureonCare needs it</th></tr>
+          <tr><th data-i18n="scopeHeader" style="width:42%">Scope requested</th><th data-i18n="whyHeader">Why AureonCare needs it</th></tr>
         </thead>
         <tbody>
           <tr>
             <td><code>https://www.googleapis.com/auth/calendar</code></td>
-            <td>
+            <td data-i18n="scopeCalendar">
               To create a Google Calendar event containing a Meet conference link when a clinician
               schedules a telehealth appointment. AureonCare only creates and manages events it
               generated itself — it does not read, edit, or delete a user's pre-existing calendar
@@ -116,7 +116,7 @@
           </tr>
           <tr>
             <td><code>https://www.googleapis.com/auth/meetings.space.created</code></td>
-            <td>
+            <td data-i18n="scopeMeet">
               To create the Meet space for a telehealth session, retrieve its join link so the
               provider and patient can enter the visit from AureonCare, and end the space when the
               session finishes. Access is limited to Meet spaces AureonCare created.
@@ -125,7 +125,7 @@
         </tbody>
       </table>
 
-      <p style="margin-top:16px">
+      <p data-i18n="googleData" style="margin-top:16px">
         AureonCare does not record meetings, does not access meeting content or participant lists,
         and does not read calendars or contacts unrelated to appointments it created. Google user
         data is never sold, shared with third parties, or used for advertising or to train AI
@@ -135,18 +135,18 @@
     </section>
 
     <section>
-      <h3>Who uses AureonCare</h3>
+      <h3 data-i18n="whoTitle">Who uses AureonCare</h3>
       <ul>
-        <li><strong>Physicians and clinicians</strong> — consult with patients, document visits, prescribe medication</li>
-        <li><strong>Clinic administrators</strong> — manage staff accounts, integrations, and practice settings</li>
-        <li><strong>Front-desk and billing staff</strong> — book appointments, verify insurance, process payments</li>
-        <li><strong>Patients</strong> — book visits, view records, and join telehealth sessions through the patient portal</li>
+        <li data-i18n="who1"><strong>Physicians and clinicians</strong> — consult with patients, document visits, prescribe medication</li>
+        <li data-i18n="who2"><strong>Clinic administrators</strong> — manage staff accounts, integrations, and practice settings</li>
+        <li data-i18n="who3"><strong>Front-desk and billing staff</strong> — book appointments, verify insurance, process payments</li>
+        <li data-i18n="who4"><strong>Patients</strong> — book visits, view records, and join telehealth sessions through the patient portal</li>
       </ul>
     </section>
 
     <section>
-      <h3>Contact</h3>
-      <p>
+      <h3 data-i18n="contactTitle">Contact</h3>
+      <p data-i18n="contactText">
         For questions about this application, data handling, or the Google integration, contact
         <a href="mailto:support@aureoncare.tech" style="color:#16a34a">support@aureoncare.tech</a>.
       </p>
@@ -155,11 +155,13 @@
 
   <footer>
     <div class="wrap">
-      <a href="/">Sign in</a>
-      <a href="/privacy.html">Privacy Policy &amp; HIPAA Notice</a>
-      <a href="/terms.html">Terms of Service</a>
-      <div style="margin-top:14px">&copy; AureonCare. All rights reserved.</div>
+      <a data-i18n="footSignIn" href="/">Sign in</a>
+      <a data-i18n="footPrivacyHipaa" href="/privacy.html">Privacy Policy &amp; HIPAA Notice</a>
+      <a data-i18n="footTerms" href="/terms.html">Terms of Service</a>
+      <div data-i18n="footRights" style="margin-top:14px">&copy; AureonCare. All rights reserved.</div>
+      <div id="ac-lang-switch" style="margin-top:14px"></div>
     </div>
   </footer>
+  <script src="/assets/public-i18n.js" defer></script>
 </body>
 </html>

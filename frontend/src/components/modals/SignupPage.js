@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Check, Loader2, Tag, CreditCard, AlertCircle, Mail, Sparkles } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 // Prices in the plan's own currency (the platform catalogue decides it).
 const money = (amount, currency) => {
@@ -17,6 +21,8 @@ const money = (amount, currency) => {
  * or Stripe's webhook confirms payment.
  */
 const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
+  const t = useT();
+  const BILLING_LABELS = { monthly: t.monthly || 'monthly', yearly: t.signupYearly || 'yearly' };
   const dark = theme === 'dark';
   const [plans, setPlans] = useState([]);
   const [planId, setPlanId] = useState(null);
@@ -58,7 +64,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
           return first ? first.id : null;
         });
       })
-      .catch(() => { if (alive) setError('Could not load plans. Please try again shortly.'); })
+      .catch(() => { if (alive) setError(t.signupLoadPlansFailed || 'Could not load plans. Please try again shortly.'); })
       .finally(() => { if (alive) setLoadingPlans(false); });
     return () => { alive = false; };
   }, [planCountry]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,7 +78,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
     try {
       setPromo(await api.checkPromoCode(form.promoCode.trim()));
     } catch (e) {
-      setPromoError(e.message || 'That code is not valid.');
+      setPromoError(e.message || t.signupPromoInvalid || 'That code is not valid.');
     } finally {
       setCheckingPromo(false);
     }
@@ -81,10 +87,10 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
   const submit = async (e, how) => {
     e.preventDefault();
     setError('');
-    if (form.password !== form.confirmPassword) return setError('Passwords do not match.');
+    if (form.password !== form.confirmPassword) return setError(t.signupPasswordsMismatch || 'Passwords do not match.');
     // Mirrors the server-side policy so the customer is told before a round trip; the
     // server enforces it regardless.
-    if (form.password.length < 12) return setError('Password must be at least 12 characters.');
+    if (form.password.length < 12) return setError(t.signupPasswordTooShort || 'Password must be at least 12 characters.');
     const chosen = plans.find((p) => p.id === planId);
     const mode = how || (chosen && (chosen.can_trial || chosen.can_list) ? 'trial' : 'pay');
 
@@ -99,7 +105,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         });
         setTrialSent({ email: form.email, trialDays: out.trialDays, listing: out.listing });
       } catch (err) {
-        setError(err.message || 'Could not start the trial. Please try again.');
+        setError(err.message || t.signupTrialFailed || 'Could not start the trial. Please try again.');
       } finally { setSubmitting(false); }
       return;
     }
@@ -118,7 +124,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
       // Leaves our origin entirely — card entry happens on Stripe.
       window.location.assign(checkoutUrl);
     } catch (err) {
-      setError(err.message || 'Signup failed. Please try again.');
+      setError(err.message || t.signupFailed || 'Signup failed. Please try again.');
       setSubmitting(false);
     }
   };
@@ -131,17 +137,19 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
 
   const selected = plans.find((p) => p.id === planId);
 
+  const [sentLinkPre, sentLinkPost] = (t.signupSentLink || 'We sent a link to {email}.').split('{email}');
+
   if (trialSent) {
     return (
       <div className={`min-h-screen ${bg} py-10 px-4`}>
         <div className={`max-w-md mx-auto p-6 rounded-xl border ${card}`} role="status">
           <Mail className="text-blue-600" size={28} />
-          <h1 className={`text-2xl font-semibold mt-3 ${text}`}>Check your email</h1>
-          <p className={`mt-2 ${muted}`}>We sent a link to <strong className={text}>{trialSent.email}</strong>. {trialSent.listing
-            ? 'Click it and your free listing is ready in seconds — your public page and online booking requests, free for as long as you like.'
-            : `Click it and your workspace is ready in seconds — ${trialSent.trialDays} days free, no card needed.`}</p>
-          <p className={`mt-3 text-sm ${muted}`}>The link works once, for 24 hours. Nothing there? Check spam, or go back and try again.</p>
-          {onSignIn && <button type="button" onClick={onSignIn} className="mt-5 text-blue-600 hover:underline text-sm">Go to sign in</button>}
+          <h1 className={`text-2xl font-semibold mt-3 ${text}`}>{t.signupCheckEmail || 'Check your email'}</h1>
+          <p className={`mt-2 ${muted}`}>{sentLinkPre}<strong className={text}>{trialSent.email}</strong>{sentLinkPost} {trialSent.listing
+            ? (t.signupClickListing || 'Click it and your free listing is ready in seconds — your public page and online booking requests, free for as long as you like.')
+            : (t.signupClickWorkspace || 'Click it and your workspace is ready in seconds — {days} days free, no card needed.').replace('{days}', trialSent.trialDays)}</p>
+          <p className={`mt-3 text-sm ${muted}`}>{t.signupLinkNote || 'The link works once, for 24 hours. Nothing there? Check spam, or go back and try again.'}</p>
+          {onSignIn && <button type="button" onClick={onSignIn} className="mt-5 text-blue-600 hover:underline text-sm">{t.signupGoToSignIn || 'Go to sign in'}</button>}
         </div>
       </div>
     );
@@ -152,13 +160,13 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
       <div className="max-w-4xl mx-auto">
         {onBack && (
           <button onClick={onBack} className={`flex items-center gap-2 mb-6 ${muted} hover:underline`}>
-            <ArrowLeft size={16} /> Back
+            <ArrowLeft size={16} /> {t.back || 'Back'}
           </button>
         )}
 
-        <h1 className={`text-3xl font-semibold ${text}`}>Start your practice on AureonCare</h1>
+        <h1 className={`text-3xl font-semibold ${text}`}>{t.signupTitle || 'Start your practice on AureonCare'}</h1>
         <p className={`mt-2 ${muted}`}>
-          Your own isolated workspace. Start with a free trial — no card needed — or subscribe straight away.
+          {t.signupSubtitle || 'Your own isolated workspace. Start with a free trial — no card needed — or subscribe straight away.'}
         </p>
 
         {error && (
@@ -170,11 +178,11 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         <div className="grid md:grid-cols-2 gap-6 mt-8">
           {/* Plans */}
           <section>
-            <h2 className={`font-medium mb-3 ${text}`}>Choose a plan</h2>
+            <h2 className={`font-medium mb-3 ${text}`}>{t.signupChoosePlan || 'Choose a plan'}</h2>
             {loadingPlans ? (
-              <div className={`flex items-center gap-2 ${muted}`}><Loader2 className="animate-spin" size={16} /> Loading plans…</div>
+              <div className={`flex items-center gap-2 ${muted}`}><Loader2 className="animate-spin" size={16} /> {t.signupLoadingPlans || 'Loading plans…'}</div>
             ) : plans.length === 0 ? (
-              <p className={muted}>No plans are available for self-serve signup right now.</p>
+              <p className={muted}>{t.signupNoPlans || 'No plans are available for self-serve signup right now.'}</p>
             ) : plans.map((p) => (
               <button
                 type="button"
@@ -191,68 +199,74 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
                   </div>
                   <div className={`text-right ${text}`}>
                     <div className="text-xl font-semibold">{money(p.price, p.currency)}</div>
-                    <div className={`text-xs ${muted}`}>{p.billing_cycle || 'monthly'}</div>
+                    <div className={`text-xs ${muted}`}>{BILLING_LABELS[p.billing_cycle || 'monthly'] || p.billing_cycle}</div>
                   </div>
                 </div>
                 {p.included_providers != null && (
                   <div className={`mt-2 text-xs ${muted}`}>
-                    {p.included_providers} provider{p.included_providers === 1 ? '' : 's'} included{p.extra_provider_price > 0 ? ` (+${money(p.extra_provider_price, p.currency)} each)` : ''}
-                    {' · '}{p.included_locations} location{p.included_locations === 1 ? '' : 's'}{p.extra_location_price > 0 ? ` (+${money(p.extra_location_price, p.currency)} each)` : ''}
-                    {' · '}unlimited staff
+                    {(p.included_providers === 1 ? (t.signupProviderOne || '{n} provider included') : (t.signupProviderOther || '{n} providers included')).replace('{n}', p.included_providers)}{p.extra_provider_price > 0 ? ` ${(t.signupExtraEach || '(+{price} each)').replace('{price}', money(p.extra_provider_price, p.currency))}` : ''}
+                    {' · '}{(p.included_locations === 1 ? (t.signupLocationOne || '{n} location') : (t.signupLocationOther || '{n} locations')).replace('{n}', p.included_locations)}{p.extra_location_price > 0 ? ` ${(t.signupExtraEach || '(+{price} each)').replace('{price}', money(p.extra_location_price, p.currency))}` : ''}
+                    {' · '}{t.signupUnlimitedStaff || 'unlimited staff'}
                   </div>
                 )}
                 {p.can_list && (
-                  <div className="mt-2 text-xs text-green-600 font-medium">Free for as long as you like · public page and booking requests</div>
+                  <div className="mt-2 text-xs text-green-600 font-medium">{t.signupFreeListingBadge || 'Free for as long as you like · public page and booking requests'}</div>
                 )}
                 {p.trial_days > 0 && p.can_trial && (
-                  <div className="mt-2 text-xs text-green-600 font-medium">{p.trial_days}-day free trial · no card needed</div>
+                  <div className="mt-2 text-xs text-green-600 font-medium">{(t.signupTrialBadge || '{days}-day free trial · no card needed').replace('{days}', p.trial_days)}</div>
                 )}
-                {planId === p.id && <div className="mt-2 flex items-center gap-1 text-blue-600 text-sm"><Check size={14} /> Selected</div>}
+                {planId === p.id && <div className="mt-2 flex items-center gap-1 text-blue-600 text-sm"><Check size={14} /> {t.signupSelected || 'Selected'}</div>}
               </button>
             ))}
           </section>
 
           {/* Details */}
           <section>
-            <h2 className={`font-medium mb-3 ${text}`}>Your details</h2>
+            <h2 className={`font-medium mb-3 ${text}`}>{t.signupYourDetails || 'Your details'}</h2>
             <form onSubmit={(e) => submit(e)} className={`p-5 rounded-xl border ${card} space-y-3`}>
-              <input className={input} placeholder="Practice name" required
+              <input className={input} placeholder={t.signupPracticeName || 'Practice name'} required
                      value={form.practiceName} onChange={set('practiceName')} />
               <div className="grid grid-cols-2 gap-3">
-                <input className={input} placeholder="First name" value={form.firstName} onChange={set('firstName')} />
-                <input className={input} placeholder="Last name" value={form.lastName} onChange={set('lastName')} />
+                <input className={input} placeholder={t.signupFirstName || 'First name'} value={form.firstName} onChange={set('firstName')} />
+                <input className={input} placeholder={t.signupLastName || 'Last name'} value={form.lastName} onChange={set('lastName')} />
               </div>
-              <input className={input} type="email" placeholder="Work email" required autoComplete="username"
+              <input className={input} type="email" placeholder={t.signupWorkEmail || 'Work email'} required autoComplete="username"
                      value={form.email} onChange={set('email')} />
-              <input className={input} type="password" placeholder="Password (12+ characters)" required
+              <input className={input} type="password" placeholder={t.signupPasswordPlaceholder || 'Password (12+ characters)'} required
                      autoComplete="new-password" value={form.password} onChange={set('password')} />
-              <input className={input} type="password" placeholder="Confirm password" required
+              <input className={input} type="password" placeholder={t.signupConfirmPassword || 'Confirm password'} required
                      autoComplete="new-password" value={form.confirmPassword} onChange={set('confirmPassword')} />
-              <input className={input} maxLength={2} placeholder="Country code (e.g. US)"
+              <input className={input} maxLength={2} placeholder={t.signupCountryCode || 'Country code (e.g. US)'}
                      value={form.country} onChange={set('country')} />
 
               {selected && selected.can_trial && !selected.can_list ? (
                 <label className={`flex items-start gap-2 text-sm ${muted}`}>
                   <input type="checkbox" className="mt-1" checked={withSamples} onChange={(e) => setWithSamples(e.target.checked)} />
-                  <span>Add sample patients, appointments, services and stock so I can explore. You can remove them any time.</span>
+                  <span>{t.signupSampleData || 'Add sample patients, appointments, services and stock so I can explore. You can remove them any time.'}</span>
                 </label>
               ) : null}
 
               {selected && selected.can_checkout ? (<>
               <div className="flex gap-2">
-                <input className={input} placeholder="Coupon code (optional)"
+                <input className={input} placeholder={t.signupCouponPlaceholder || 'Coupon code (optional)'}
                        value={form.promoCode} onChange={set('promoCode')} />
                 <button type="button" onClick={applyPromo} disabled={checkingPromo}
                         className={`px-3 rounded-lg border ${card} ${text} shrink-0`}>
-                  {checkingPromo ? <Loader2 className="animate-spin" size={16} /> : 'Apply'}
+                  {checkingPromo ? <Loader2 className="animate-spin" size={16} /> : (t.signupApply || 'Apply')}
                 </button>
               </div>
               {promo && (
                 <div className="flex items-center gap-2 text-sm text-green-700">
                   <Tag size={14} />
-                  {promo.percentOff ? `${promo.percentOff}% off` : `${money(promo.amountOff, selected && selected.currency)} off`}
-                  {promo.durationInMonths ? ` for ${promo.durationInMonths} months` : promo.duration === 'forever' ? ', forever' : ''}
-                  {' '}applied.
+                  {(promo.durationInMonths
+                    ? (t.signupPromoAppliedMonths || '{off} for {months} months applied.')
+                    : promo.duration === 'forever'
+                      ? (t.signupPromoAppliedForever || '{off}, forever applied.')
+                      : (t.signupPromoApplied || '{off} applied.'))
+                    .replace('{off}', promo.percentOff
+                      ? (t.signupPercentOff || '{value}% off').replace('{value}', promo.percentOff)
+                      : (t.signupAmountOff || '{value} off').replace('{value}', money(promo.amountOff, selected && selected.currency)))
+                    .replace('{months}', promo.durationInMonths)}
                 </div>
               )}
               {promoError && <div className="text-sm text-red-600">{promoError}</div>}
@@ -262,14 +276,14 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
                 <button type="submit" disabled={submitting || !planId || loadingPlans}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-60">
                   {submitting ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
-                  {submitting ? 'Creating…' : 'Create my free listing'}
+                  {submitting ? (t.signupCreating || 'Creating…') : (t.signupCreateListing || 'Create my free listing')}
                 </button>
               ) : null}
               {selected && selected.can_trial ? (
                 <button type="submit" disabled={submitting || !planId || loadingPlans}
                         className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-60">
                   {submitting ? <Loader2 className="animate-spin" size={16} /> : <Sparkles size={16} />}
-                  {submitting ? 'Starting…' : `Start ${selected.trial_days}-day free trial — no card`}
+                  {submitting ? (t.signupStarting || 'Starting…') : (t.signupStartTrial || 'Start {days}-day free trial — no card').replace('{days}', selected.trial_days)}
                 </button>
               ) : null}
               {selected && selected.can_checkout ? (
@@ -277,17 +291,17 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
                         disabled={submitting || !planId || loadingPlans}
                         className={`w-full flex items-center justify-center gap-2 py-2.5 rounded-lg font-medium disabled:opacity-60 ${selected.can_trial ? `border ${card} ${text}` : 'bg-blue-600 text-white'}`}>
                   {submitting && !selected.can_trial ? <Loader2 className="animate-spin" size={16} /> : <CreditCard size={16} />}
-                  {`Subscribe now — ${money(selected.price, selected.currency)} / ${selected.billing_cycle === 'yearly' ? 'year' : 'month'}`}
+                  {(selected.billing_cycle === 'yearly' ? (t.signupSubscribeYear || 'Subscribe now — {price} / year') : (t.signupSubscribeMonth || 'Subscribe now — {price} / month')).replace('{price}', money(selected.price, selected.currency))}
                 </button>
               ) : null}
               <p className={`text-xs text-center ${muted}`}>
-                {selected && selected.can_list ? 'No card, no end date. Start a free trial of a paid plan from inside the app whenever you like.'
-                  : selected && selected.can_checkout ? 'Payment is handled by Stripe. Your card details never reach our servers.' : 'No card needed for the trial. Choose a plan inside the app when you are ready.'}
+                {selected && selected.can_list ? (t.signupNoteListing || 'No card, no end date. Start a free trial of a paid plan from inside the app whenever you like.')
+                  : selected && selected.can_checkout ? (t.signupNoteStripe || 'Payment is handled by Stripe. Your card details never reach our servers.') : (t.signupNoteTrial || 'No card needed for the trial. Choose a plan inside the app when you are ready.')}
               </p>
               {onSignIn && (
                 <p className={`text-sm text-center ${muted}`}>
-                  Already have an account?{' '}
-                  <button type="button" onClick={onSignIn} className="text-blue-600 hover:underline">Sign in</button>
+                  {t.signupHaveAccount || 'Already have an account?'}{' '}
+                  <button type="button" onClick={onSignIn} className="text-blue-600 hover:underline">{t.directorySignIn || 'Sign in'}</button>
                 </p>
               )}
             </form>

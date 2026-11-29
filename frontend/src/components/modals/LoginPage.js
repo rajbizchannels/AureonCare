@@ -5,8 +5,13 @@ import { Sun, Moon, Loader2 } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
 import { microsoftOAuthConfig } from '../../config/oauthConfig';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule, onCreatePractice }) => {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
@@ -35,7 +40,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     setUser({ ...portal.patient, role: 'patient' });
     setIsAuthenticated(true);
     setCurrentModule('patientPortal');
-    await addNotification('success', 'Welcome to your patient portal');
+    await addNotification('success', t.loginWelcomePortal || 'Welcome to your patient portal');
   };
 
   const handleLogin = async (e) => {
@@ -54,13 +59,13 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
       // Route user based on their role
       routeUserByRole(response.user);
 
-      await addNotification('success', 'Login successful');
+      await addNotification('success', t.loginSuccessful || 'Login successful');
     } catch (error) {
       // The password was right and a second factor is wanted. Reveal the code field and
       // keep the password the user already typed, rather than making them start over.
       if (error.mfaRequired) {
         setNeedsMfa(true);
-        setLoginError(error.message || 'Login failed');
+        setLoginError(error.message || t.loginFailed || 'Login failed');
         return;
       }
       // One sign-in box for everyone: not a staff account (or a patient account) -> try the
@@ -77,7 +82,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           return;
         }
       }
-      setLoginError(error.message || 'Login failed');
+      setLoginError(error.message || t.loginFailed || 'Login failed');
     } finally {
       // Both paths: a rejected sign-in has to leave the button usable, or a mistyped
       // password would need a page reload to try again.
@@ -105,13 +110,13 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         // Route user based on their role
         routeUserByRole(response.user);
 
-        await addNotification('success', 'Logged in with Google');
+        await addNotification('success', t.loginLoggedInGoogle || 'Logged in with Google');
       } catch (error) {
-        setLoginError(error.message || 'Google login failed');
+        setLoginError(error.message || t.loginGoogleFailed || 'Google login failed');
       }
     },
     onError: (error) => {
-      setLoginError('Google login failed');
+      setLoginError(t.loginGoogleFailed || 'Google login failed');
       console.error('Google login error:', error);
     }
   });
@@ -137,9 +142,9 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
       // Route user based on their role
       routeUserByRole(response.user);
 
-      await addNotification('success', 'Logged in with Microsoft');
+      await addNotification('success', t.loginLoggedInMicrosoft || 'Logged in with Microsoft');
     } catch (error) {
-      setLoginError(error.message || 'Microsoft login failed');
+      setLoginError(error.message || t.loginMicrosoftFailed || 'Microsoft login failed');
       console.error('Microsoft login error:', error);
     }
   };
@@ -151,7 +156,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           <div className="flex justify-center mb-4">
             <img
               src="/assets/aureoncare-logo.png"
-              alt="AureonCare Logo"
+              alt={t.loginLogoAlt || 'AureonCare Logo'}
               className="h-16 w-auto object-contain"
               style={{ aspectRatio: '1/1' }}
             />
@@ -164,17 +169,16 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             AureonCare
           </h1>
           <p className={`mt-2 text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Practice management &amp; telehealth for medical clinics
+            {t.loginTagline || 'Practice management & telehealth for medical clinics'}
           </p>
           <p className={`mt-1.5 text-xs leading-relaxed ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-            Appointment scheduling, patient records, e-prescribing, billing,
-            and secure video visits — in one platform.
+            {t.loginDescription || 'Appointment scheduling, patient records, e-prescribing, billing, and secure video visits — in one platform.'}
           </p>
 
           <div className={`my-6 h-px ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
 
           <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Sign in to your account
+            {t.loginSignInToAccount || 'Sign in to your account'}
           </p>
         </div>
 
@@ -187,7 +191,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Email Address
+              {t.loginEmailAddress || 'Email Address'}
             </label>
             <input
               type="email"
@@ -199,13 +203,13 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="your.email@example.com"
+              placeholder={t.loginEmailPlaceholder || 'your.email@example.com'}
             />
           </div>
 
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Password
+              {t.password || 'Password'}
             </label>
             <input
               type="password"
@@ -217,7 +221,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="Enter your password"
+              placeholder={t.loginPasswordPlaceholder || 'Enter your password'}
             />
           </div>
 
@@ -226,7 +230,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           {needsMfa && (
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                Authentication code
+                {t.loginAuthCode || 'Authentication code'}
               </label>
               <input
                 type="text"
@@ -241,11 +245,10 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
                 required
-                placeholder="6-digit code, or a recovery code"
+                placeholder={t.loginAuthCodePlaceholder || '6-digit code, or a recovery code'}
               />
               <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                From your authenticator app. If you have lost your device, use one of the
-                recovery codes you saved.
+                {t.loginAuthCodeHelp || 'From your authenticator app. If you have lost your device, use one of the recovery codes you saved.'}
               </p>
             </div>
           )}
@@ -253,14 +256,14 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           <div className="flex items-center justify-between">
             <label className="flex items-center">
               <input type="checkbox" className="form-checkbox h-4 w-4 text-cyan-500 rounded" />
-              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Remember me</span>
+              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.loginRememberMe || 'Remember me'}</span>
             </label>
             <button
               type="button"
               onClick={() => setShowForgotPassword(true)}
               className="text-sm text-cyan-500 hover:text-cyan-400 transition-colors"
             >
-              Forgot password?
+              {t.loginForgotPassword || 'Forgot password?'}
             </button>
           </div>
 
@@ -273,7 +276,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             }`}
           >
             {signingIn && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-            {signingIn ? 'Signing in…' : 'Sign In'}
+            {signingIn ? (t.loginSigningIn || 'Signing in…') : (t.loginSignIn || 'Sign In')}
           </button>
         </form>
 
@@ -284,7 +287,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             </div>
             <div className="relative flex justify-center text-sm">
               <span className={`px-2 ${theme === 'dark' ? 'bg-slate-900 text-slate-400' : 'bg-white text-gray-600'}`}>
-                Or continue with
+                {t.loginOrContinueWith || 'Or continue with'}
               </span>
             </div>
           </div>
@@ -301,20 +304,20 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
               administrator, patients by their practice (SEC-39 — the old self-registration
               page could not create a working account). */}
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Joining a practice? Ask your administrator to send you an invitation.
+            {t.loginJoiningPractice || 'Joining a practice? Ask your administrator to send you an invitation.'}
           </p>
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Looking for a doctor?{' '}
-            <a href="/find" className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors">Find a practice</a>
+            {t.loginLookingForDoctor || 'Looking for a doctor?'}{' '}
+            <a href="/find" className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors">{t.directoryTitle || 'Find a practice'}</a>
           </p>
           {onCreatePractice && (
             <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Running a practice?{' '}
+              {t.loginRunningPractice || 'Running a practice?'}{' '}
               <button
                 onClick={onCreatePractice}
                 className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors"
               >
-                Start a subscription
+                {t.loginStartSubscription || 'Start a subscription'}
               </button>
             </p>
           )}
@@ -323,21 +326,21 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             className={`text-sm ${theme === 'dark' ? 'text-slate-400 hover:text-slate-300' : 'text-gray-600 hover:text-gray-700'}`}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 inline mr-1" /> : <Moon className="w-4 h-4 inline mr-1" />}
-            {theme === 'dark' ? 'Light' : 'Dark'} Mode
+            {theme === 'dark' ? (t.lightMode || 'Light Mode') : (t.darkMode || 'Dark Mode')}
           </button>
           {/* Real anchor links, not JS-only modals, so reviewers and crawlers can
               reach these pages without signing in. */}
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
             <a href="/about.html" className="hover:text-cyan-500 transition-colors underline">
-              About
+              {t.pubProfileAbout || 'About'}
             </a>
             <span className="mx-1.5">&bull;</span>
             <a href="/privacy.html" className="hover:text-purple-500 transition-colors underline">
-              Privacy Policy
+              {t.loginPrivacyPolicy || 'Privacy Policy'}
             </a>
             <span className="mx-1.5">&bull;</span>
             <a href="/terms.html" className="hover:text-cyan-500 transition-colors underline">
-              Terms of Service
+              {t.loginTermsOfService || 'Terms of Service'}
             </a>
           </p>
         </div>
