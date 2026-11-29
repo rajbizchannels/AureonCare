@@ -2,8 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { FileCheck, X, Save } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onSuccess, addNotification }) => {
+  const t = useT();
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patient_id: editingConsent?.patient_id || '',
@@ -31,21 +36,21 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
   }, [editingConsent, logFormView, startAction]);
 
   const consentTypes = [
-    { id: 'treatment', name: 'Treatment Consent' },
-    { id: 'privacy', name: 'Privacy & HIPAA' },
-    { id: 'release_of_information', name: 'Release of Information' },
-    { id: 'financial', name: 'Financial Responsibility' },
-    { id: 'research', name: 'Research Participation' },
-    { id: 'telehealth', name: 'Telehealth Services' },
-    { id: 'custom', name: 'Custom Consent' }
+    { id: 'treatment', name: t.consentFormTypeTreatment || 'Treatment Consent' },
+    { id: 'privacy', name: t.consentFormTypePrivacy || 'Privacy & HIPAA' },
+    { id: 'release_of_information', name: t.consentFormTypeRelease || 'Release of Information' },
+    { id: 'financial', name: t.consentFormTypeFinancial || 'Financial Responsibility' },
+    { id: 'research', name: t.consentFormTypeResearch || 'Research Participation' },
+    { id: 'telehealth', name: t.consentFormTypeTelehealth || 'Telehealth Services' },
+    { id: 'custom', name: t.consentFormTypeCustom || 'Custom Consent' }
   ];
 
   const statusOptions = [
-    { id: 'pending', name: 'Pending Signature' },
-    { id: 'signed', name: 'Signed' },
-    { id: 'declined', name: 'Declined' },
-    { id: 'expired', name: 'Expired' },
-    { id: 'revoked', name: 'Revoked' }
+    { id: 'pending', name: t.consentFormStatusPending || 'Pending Signature' },
+    { id: 'signed', name: t.consentFormStatusSigned || 'Signed' },
+    { id: 'declined', name: t.campOutcomeDeclined || 'Declined' },
+    { id: 'expired', name: t.invExpired || 'Expired' },
+    { id: 'revoked', name: t.consentFormStatusRevoked || 'Revoked' }
   ];
 
   useEffect(() => {
@@ -93,8 +98,8 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Consent form updated successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.consentFormPatientFallback || 'patient');
+        await addNotification('success', (t.consentFormUpdatedFor || 'Consent form updated successfully for {name}').replace('{name}', patientName));
       } else {
         result = await api.createConsentForm(consentData);
 
@@ -110,14 +115,14 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Consent form created successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.consentFormPatientFallback || 'patient');
+        await addNotification('success', (t.consentFormCreatedFor || 'Consent form created successfully for {name}').replace('{name}', patientName));
       }
 
       onSuccess(result);
     } catch (err) {
       console.error('Error saving consent form:', err);
-      await addNotification('error', editingConsent ? 'Failed to update consent form' : 'Failed to create consent form');
+      await addNotification('error', editingConsent ? (t.consentFormUpdateFailed || 'Failed to update consent form') : (t.consentFormCreateFailed || 'Failed to create consent form'));
 
       // Log error
       logError('NewConsentFormForm', 'form', err.message || `Failed to ${editingConsent ? 'update' : 'create'} consent form`, {
@@ -138,7 +143,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
             <FileCheck className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
           </div>
           <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {editingConsent ? 'Edit Consent Form' : 'New Consent Form'}
+            {editingConsent ? (t.consentFormEditTitle || 'Edit Consent Form') : (t.consentFormNewTitle || 'New Consent Form')}
           </h2>
         </div>
         {!processing && (
@@ -153,7 +158,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient <span className="text-red-400">*</span>
+                {t.patient || 'Patient'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -163,7 +168,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
                 value={formData.patient_id}
                 onChange={(e) => setFormData({...formData, patient_id: e.target.value})}
               >
-                <option value="">Select Patient</option>
+                <option value="">{t.selectPatient || 'Select Patient'}</option>
                 {patients.map(p => (
                   <option key={p.id} value={p.id}>{p.first_name} {p.last_name} - {p.mrn}</option>
                 ))}
@@ -172,7 +177,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Consent Type <span className="text-red-400">*</span>
+                {t.consentFormTypeLabel || 'Consent Type'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -191,7 +196,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Consent Title <span className="text-red-400">*</span>
+              {t.consentFormTitleLabel || 'Consent Title'} <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -199,28 +204,28 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
               disabled={processing}
               value={formData.consent_title}
               onChange={(e) => setFormData({...formData, consent_title: e.target.value})}
-              placeholder="e.g., Informed Consent for Treatment"
+              placeholder={t.consentFormTitlePlaceholder || 'e.g., Informed Consent for Treatment'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Description
+              {t.description || 'Description'}
             </label>
             <textarea
               disabled={processing}
               value={formData.consent_description}
               onChange={(e) => setFormData({...formData, consent_description: e.target.value})}
               rows="2"
-              placeholder="Brief description of the consent form..."
+              placeholder={t.consentFormDescPlaceholder || 'Brief description of the consent form...'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Consent Content <span className="text-red-400">*</span>
+              {t.consentFormContentLabel || 'Consent Content'} <span className="text-red-400">*</span>
             </label>
             <textarea
               required
@@ -228,7 +233,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
               value={formData.consent_content}
               onChange={(e) => setFormData({...formData, consent_content: e.target.value})}
               rows="8"
-              placeholder="Enter the full text of the consent form..."
+              placeholder={t.consentFormContentPlaceholder || 'Enter the full text of the consent form...'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
@@ -236,7 +241,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Version <span className="text-red-400">*</span>
+                {t.version || 'Version'} <span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -244,14 +249,14 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
                 disabled={processing}
                 value={formData.version}
                 onChange={(e) => setFormData({...formData, version: e.target.value})}
-                placeholder="e.g., 1.0, 2.1"
+                placeholder={t.consentFormVersionPlaceholder || 'e.g., 1.0, 2.1'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
             </div>
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status <span className="text-red-400">*</span>
+                {t.status || 'Status'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -278,7 +283,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
               processing ? 'opacity-50 cursor-not-allowed' : ''
             } ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="submit"
@@ -290,12 +295,12 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
             {processing ? (
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                Saving...
+                {t.saving || 'Saving...'}
               </>
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                {editingConsent ? 'Update Consent' : 'Create Consent'}
+                {editingConsent ? (t.consentFormUpdateBtn || 'Update Consent') : (t.consentFormCreateBtn || 'Create Consent')}
               </>
             )}
           </button>

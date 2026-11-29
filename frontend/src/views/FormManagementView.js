@@ -13,9 +13,24 @@ import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { FORM_CATEGORIES } from '../data/formTemplates';
 import { useShellTab } from '../hooks/useShellTab';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { getTranslations } from '../config/translations';
+import { getCurrentLanguage } from '../utils/language';
+
+const getStatusLabels = (t) => ({
+  draft: t.formMgmtStatusDraft || 'draft',
+  submitted: t.formMgmtStatusSubmitted || 'submitted',
+  reviewed: t.formMgmtStatusReviewed || 'reviewed',
+  approved: t.formMgmtStatusApproved || 'approved',
+  rejected: t.formMgmtStatusRejected || 'rejected',
+  active: t.formMgmtStatusActive || 'active',
+  inactive: t.formMgmtStatusInactive || 'inactive',
+  signed: t.formMgmtStatusSigned || 'signed',
+});
 
 // ─── PDF Export ────────────────────────────────────────────────────────────
 const exportToPDF = async (template, submission, signatures) => {
+  const t = getTranslations(getCurrentLanguage());
+  const statusLabels = getStatusLabels(t);
   try {
     const { jsPDF } = await import('jspdf');
     const doc = new jsPDF();
@@ -24,7 +39,7 @@ const exportToPDF = async (template, submission, signatures) => {
 
     doc.setFontSize(16);
     doc.setFont('helvetica', 'bold');
-    doc.text(template.name || 'Form', pageW / 2, y, { align: 'center' });
+    doc.text(template.name || t.formMgmtPdfFormFallback || 'Form', pageW / 2, y, { align: 'center' });
     y += 8;
 
     if (template.description) {
@@ -41,9 +56,9 @@ const exportToPDF = async (template, submission, signatures) => {
     if (submission) {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Patient: ${submission.patient_name || 'N/A'}`, 14, y); y += 5;
-      doc.text(`Date: ${submission.submitted_at ? new Date(submission.submitted_at).toLocaleDateString() : 'N/A'}`, 14, y); y += 5;
-      doc.text(`Status: ${submission.status || 'draft'}`, 14, y); y += 8;
+      doc.text(`${t.formMgmtPdfPatient || 'Patient:'} ${submission.patient_name || t.notApplicable || 'N/A'}`, 14, y); y += 5;
+      doc.text(`${t.formMgmtPdfDate || 'Date:'} ${submission.submitted_at ? new Date(submission.submitted_at).toLocaleDateString() : (t.notApplicable || 'N/A')}`, 14, y); y += 5;
+      doc.text(`${t.formMgmtPdfStatus || 'Status:'} ${statusLabels[submission.status || 'draft'] || submission.status}`, 14, y); y += 8;
     }
 
     const fields = template.fields || [];
@@ -86,15 +101,15 @@ const exportToPDF = async (template, submission, signatures) => {
       doc.addPage(); y = 20;
       doc.setFontSize(12);
       doc.setFont('helvetica', 'bold');
-      doc.text('Signatures', 14, y); y += 8;
+      doc.text(t.formMgmtPdfSignatures || 'Signatures', 14, y); y += 8;
       doc.line(14, y, pageW - 14, y); y += 8;
 
       for (const sig of signatures) {
         doc.setFontSize(9);
         doc.setFont('helvetica', 'bold');
-        doc.text(`${sig.signer_name} (${sig.signer_role || 'signer'})`, 14, y); y += 5;
+        doc.text(`${sig.signer_name} (${sig.signer_role || t.formMgmtPdfSigner || 'signer'})`, 14, y); y += 5;
         doc.setFont('helvetica', 'normal');
-        doc.text(`Signed: ${sig.signed_at ? new Date(sig.signed_at).toLocaleString() : 'N/A'}`, 14, y); y += 5;
+        doc.text(`${t.formMgmtPdfSigned || 'Signed:'} ${sig.signed_at ? new Date(sig.signed_at).toLocaleString() : (t.notApplicable || 'N/A')}`, 14, y); y += 5;
         if (sig.signature_data && sig.signature_data.startsWith('data:image')) {
           try {
             doc.addImage(sig.signature_data, 'PNG', 14, y, 80, 25);
@@ -114,7 +129,8 @@ const exportToPDF = async (template, submission, signatures) => {
 };
 
 // ─── Status Badge ───────────────────────────────────────────────────────────
-const StatusBadge = ({ status }) => {
+const StatusBadge = ({ status, t = {} }) => {
+  const statusLabels = getStatusLabels(t);
   const cfg = {
     draft: { bg: 'bg-gray-100 text-gray-700', icon: Clock },
     submitted: { bg: 'bg-blue-100 text-blue-700', icon: Send },
@@ -128,7 +144,7 @@ const StatusBadge = ({ status }) => {
   const Icon = cfg.icon;
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${cfg.bg}`}>
-      <Icon className="w-3 h-3" /> {status}
+      <Icon className="w-3 h-3" /> {statusLabels[status] || status}
     </span>
   );
 };
@@ -220,11 +236,11 @@ const FormManagementView = ({
       setSubmissions(subData);
       setStats(statsData);
     } catch (e) {
-      addNotification && addNotification({ type: 'error', message: 'Failed to load form data' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtLoadFailed || 'Failed to load form data' });
     } finally {
       setLoading(false);
     }
-  }, [api, addNotification]);
+  }, [api, addNotification, t]);
 
   const loadAuditLogs = useCallback(async () => {
     const logs = await api.getFormAuditLogs({ limit: 200 }).catch(() => []);
@@ -255,12 +271,12 @@ const FormManagementView = ({
           sent_by: user?.id
         }
       });
-      addNotification && addNotification({ type: 'success', message: `"${sendModal.name}" sent to patient successfully` });
+      addNotification && addNotification({ type: 'success', message: (t.formMgmtSentToPatient || '"{name}" sent to patient successfully').replace('{name}', sendModal.name) });
       setSendModal(null);
       setSendPatientId('');
       loadData();
     } catch (err) {
-      addNotification && addNotification({ type: 'error', message: 'Failed to send form to patient' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtSendFailed || 'Failed to send form to patient' });
     } finally {
       setSendingForm(false);
     }
@@ -331,7 +347,7 @@ const FormManagementView = ({
       if (f.required && !['heading', 'paragraph'].includes(f.type)) {
         const val = data[f.id];
         if (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0)) {
-          errs[f.id] = 'This field is required';
+          errs[f.id] = t.formMgmtFieldRequired || 'This field is required';
         }
       }
     });
@@ -343,7 +359,7 @@ const FormManagementView = ({
     const validationErrors = validateForm(selectedTemplate.fields, submissionFormData);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
-      addNotification && addNotification({ type: 'error', message: 'Please fill in all required fields.' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtFillRequired || 'Please fill in all required fields.' });
       return;
     }
     setErrors({});
@@ -369,26 +385,26 @@ const FormManagementView = ({
       }
 
       await loadData();
-      addNotification && addNotification({ type: 'success', message: 'Form submitted successfully.' });
+      addNotification && addNotification({ type: 'success', message: t.formMgmtSubmitted || 'Form submitted successfully.' });
       setSubView(null);
       setSelectedTemplate(null);
     } catch (e) {
-      addNotification && addNotification({ type: 'error', message: 'Failed to submit form.' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtSubmitFailed || 'Failed to submit form.' });
     }
   };
 
   const handleExportPDF = async (template, submission) => {
     const sigs = submission ? await api.getFormSignatures(submission.id).catch(() => []) : signatures;
     const ok = await exportToPDF(template, submission || { form_data: submissionFormData }, sigs);
-    if (ok) addNotification && addNotification({ type: 'success', message: 'PDF exported successfully.' });
-    else addNotification && addNotification({ type: 'error', message: 'PDF export failed.' });
+    if (ok) addNotification && addNotification({ type: 'success', message: t.formMgmtPdfExported || 'PDF exported successfully.' });
+    else addNotification && addNotification({ type: 'error', message: t.formMgmtPdfFailed || 'PDF export failed.' });
   };
 
   // ─── Builder actions ───────────────────────────────────────────────────
 
   const handleSaveTemplate = async () => {
     if (!builderSettings.name.trim()) {
-      addNotification && addNotification({ type: 'error', message: 'Template name is required.' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtNameRequired || 'Template name is required.' });
       return;
     }
     try {
@@ -398,32 +414,32 @@ const FormManagementView = ({
           fields: builderFields,
           change_summary: 'Updated via form builder'
         });
-        addNotification && addNotification({ type: 'success', message: 'Template updated.' });
+        addNotification && addNotification({ type: 'success', message: t.formMgmtTemplateUpdated || 'Template updated.' });
       } else {
         await api.createFormTemplate({
           ...builderSettings,
           fields: builderFields,
         });
-        addNotification && addNotification({ type: 'success', message: 'Template created.' });
+        addNotification && addNotification({ type: 'success', message: t.formMgmtTemplateCreated || 'Template created.' });
       }
       await loadData();
       setEditingTemplate(null);
       setActiveTab('templates');
       setSubView(null);
     } catch (e) {
-      addNotification && addNotification({ type: 'error', message: 'Failed to save template.' });
+      addNotification && addNotification({ type: 'error', message: t.formMgmtSaveFailed || 'Failed to save template.' });
     }
   };
 
   // ─── Filtered templates ────────────────────────────────────────────────
 
-  const filteredTemplates = templates.filter(t => {
-    if (filterCategory !== 'all' && t.category_slug !== filterCategory) return false;
+  const filteredTemplates = templates.filter(tpl => {
+    if (filterCategory !== 'all' && tpl.category_slug !== filterCategory) return false;
     if (search) {
       const q = search.toLowerCase();
-      return (t.name || '').toLowerCase().includes(q) ||
-        (t.description || '').toLowerCase().includes(q) ||
-        (t.subcategory || '').toLowerCase().includes(q);
+      return (tpl.name || '').toLowerCase().includes(q) ||
+        (tpl.description || '').toLowerCase().includes(q) ||
+        (tpl.subcategory || '').toLowerCase().includes(q);
     }
     return true;
   });
@@ -465,13 +481,13 @@ const FormManagementView = ({
               ))}
             </ThemedSelect>
             <button onClick={() => handleExportPDF(selectedTemplate, null)} className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm border transition-colors ${dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-              <Download className="w-4 h-4" /> Export PDF
+              <Download className="w-4 h-4" /> {t.formMgmtExportPdf || 'Export PDF'}
             </button>
             <button onClick={() => handleSubmitForm('draft')} className={`px-3 py-2 rounded-lg text-sm border transition-colors ${dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-              Save Draft
+              {t.formMgmtSaveDraft || 'Save Draft'}
             </button>
             <button onClick={() => handleSubmitForm('submitted')} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium">
-              Submit Form
+              {t.formMgmtSubmitForm || 'Submit Form'}
             </button>
           </div>
         </div>
@@ -481,7 +497,7 @@ const FormManagementView = ({
             {Object.keys(errors).length > 0 && (
               <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 text-sm text-red-700">
                 <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                Please fill in all required fields before submitting.
+                {t.formMgmtFillRequiredBefore || 'Please fill in all required fields before submitting.'}
               </div>
             )}
             <DynamicFormRenderer
@@ -498,12 +514,12 @@ const FormManagementView = ({
 
             {selectedTemplate.require_signature && signatures.length === 0 && (
               <div className="mt-6">
-                <h3 className={`font-medium mb-3 ${dark ? 'text-slate-200' : 'text-gray-800'}`}>Signature Required</h3>
+                <h3 className={`font-medium mb-3 ${dark ? 'text-slate-200' : 'text-gray-800'}`}>{t.formMgmtSignatureRequired || 'Signature Required'}</h3>
                 <SignatureCapture
                   onSave={(sigData) => setSignatures(prev => [...prev, { ...sigData, signer_role: user?.role || 'patient' }])}
                   signerName={user?.name || ''}
                   theme={theme}
-                  label="Patient Signature"
+                  label={t.formMgmtPatientSignature || 'Patient Signature'}
                   required
                 />
               </div>
@@ -512,7 +528,7 @@ const FormManagementView = ({
             {signatures.length > 0 && (
               <div className={`mt-4 p-3 rounded-lg ${dark ? 'bg-green-900/20 border border-green-700' : 'bg-green-50 border border-green-200'} flex items-center gap-2`}>
                 <CheckCircle className="w-4 h-4 text-green-600" />
-                <span className={`text-sm ${dark ? 'text-green-400' : 'text-green-700'}`}>Signature captured</span>
+                <span className={`text-sm ${dark ? 'text-green-400' : 'text-green-700'}`}>{t.formMgmtSignatureCaptured || 'Signature captured'}</span>
               </div>
             )}
           </div>
@@ -529,10 +545,10 @@ const FormManagementView = ({
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h2 className={`text-lg font-semibold flex-1 ${dark ? 'text-slate-100' : 'text-gray-900'}`}>
-            Preview: {selectedTemplate.name}
+            {t.tplLibPreview || 'Preview'}: {selectedTemplate.name}
           </h2>
           <button onClick={() => openTemplateForSubmission(selectedTemplate)} className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">
-            Fill This Form
+            {t.formMgmtFillForm || 'Fill This Form'}
           </button>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-6">
@@ -559,14 +575,14 @@ const FormManagementView = ({
             <ArrowLeft className="w-5 h-5" />
           </button>
           <h2 className={`font-semibold ${dark ? 'text-slate-100' : 'text-gray-900'}`}>
-            {editingTemplate ? 'Edit Template' : 'New Template'}
+            {editingTemplate ? (t.formMgmtEditTemplate || 'Edit Template') : (t.tplLibNewTemplate || 'New Template')}
           </h2>
           <div className="flex gap-2 ml-auto">
             <button onClick={() => setBuilderPreview(p => !p)} className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm border ${builderPreview ? 'bg-blue-600 border-blue-600 text-white' : dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 hover:bg-gray-50'}`}>
-              <Eye className="w-4 h-4" /> {builderPreview ? 'Back to Editor' : 'Preview'}
+              <Eye className="w-4 h-4" /> {builderPreview ? (t.formMgmtBackToEditor || 'Back to Editor') : (t.tplLibPreview || 'Preview')}
             </button>
             <button onClick={handleSaveTemplate} className="flex items-center gap-2 px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm">
-              <Check className="w-4 h-4" /> Save Template
+              <Check className="w-4 h-4" /> {t.formMgmtSaveTemplate || 'Save Template'}
             </button>
           </div>
         </div>
@@ -574,41 +590,41 @@ const FormManagementView = ({
         <div className="flex-1 overflow-hidden flex gap-0">
           {/* Settings panel */}
           <div className={`w-72 flex-shrink-0 border-r overflow-y-auto p-4 space-y-3 ${dark ? 'border-slate-700 bg-slate-800/50' : 'border-gray-200 bg-gray-50'}`}>
-            <p className={`text-xs font-semibold ${dark ? 'text-slate-400' : 'text-gray-500'}`}>FORM SETTINGS</p>
+            <p className={`text-xs font-semibold ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{t.formMgmtSettings || 'FORM SETTINGS'}</p>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Form Name *</label>
-              <input type="text" value={builderSettings.name} onChange={e => setBuilderSettings(p => ({...p, name: e.target.value}))} className={`${inputCls} w-full`} placeholder="Form name" />
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.formMgmtFormName || 'Form Name *'}</label>
+              <input type="text" value={builderSettings.name} onChange={e => setBuilderSettings(p => ({...p, name: e.target.value}))} className={`${inputCls} w-full`} placeholder={t.formMgmtFormNamePlaceholder || 'Form name'} />
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Description</label>
-              <textarea value={builderSettings.description} onChange={e => setBuilderSettings(p => ({...p, description: e.target.value}))} rows={2} className={`${inputCls} w-full resize-none`} placeholder="Brief description" />
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.description || 'Description'}</label>
+              <textarea value={builderSettings.description} onChange={e => setBuilderSettings(p => ({...p, description: e.target.value}))} rows={2} className={`${inputCls} w-full resize-none`} placeholder={t.formMgmtBriefDescription || 'Brief description'} />
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Category</label>
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.tplLibCategory || 'Category'}</label>
               <ThemedSelect
                 theme={theme} value={builderSettings.category_slug} onChange={e => setBuilderSettings(p => ({...p, category_slug: e.target.value}))}>
                 {FORM_CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Template Type</label>
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.formMgmtTemplateType || 'Template Type'}</label>
               <ThemedSelect
                 theme={theme} value={builderSettings.template_type} onChange={e => setBuilderSettings(p => ({...p, template_type: e.target.value}))}>
-                {['onboarding','medical','consent','privacy','billing','scheduling','clinical','communication','legal','feedback','specialized','operational'].map(t => (
-                  <option key={t} value={t}>{t}</option>
+                {['onboarding','medical','consent','privacy','billing','scheduling','clinical','communication','legal','feedback','specialized','operational'].map(tt => (
+                  <option key={tt} value={tt}>{tt}</option>
                 ))}
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Specialty</label>
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.specialty || 'Specialty'}</label>
               <ThemedSelect
                 theme={theme} value={builderSettings.specialty} onChange={e => setBuilderSettings(p => ({...p, specialty: e.target.value}))}>
-                <option value="">General</option>
+                <option value="">{t.formMgmtGeneral || 'General'}</option>
                 {['behavioral_health','dentistry','pediatrics','cardiology','orthopedics','oncology','dermatology'].map(s => <option key={s} value={s}>{s}</option>)}
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Languages</label>
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.formMgmtLanguages || 'Languages'}</label>
               <div className="flex flex-wrap gap-2">
                 {[{code:'en',label:'English'},{code:'es',label:'Español'},{code:'fr',label:'Français'},{code:'de',label:'Deutsch'},{code:'ar',label:'العربية'}].map(({code,label}) => (
                   <label key={code} className="flex items-center gap-1 text-xs cursor-pointer">
@@ -625,7 +641,7 @@ const FormManagementView = ({
               </div>
             </div>
             <div>
-              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Compliance Tags</label>
+              <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>{t.formMgmtComplianceTags || 'Compliance Tags'}</label>
               <div className="flex flex-wrap gap-2">
                 {['HIPAA','GDPR','CMS','JCAHO'].map(tag => (
                   <label key={tag} className="flex items-center gap-1 text-xs cursor-pointer">
@@ -643,9 +659,9 @@ const FormManagementView = ({
             </div>
             <div className="space-y-2">
               {[
-                { key: 'require_signature', label: 'Require Signature' },
-                { key: 'require_witness', label: 'Require Witness' },
-                { key: 'intake_flow_eligible', label: 'Intake Flow Eligible' },
+                { key: 'require_signature', label: t.tplLibRequireSignature || 'Require Signature' },
+                { key: 'require_witness', label: t.formMgmtRequireWitness || 'Require Witness' },
+                { key: 'intake_flow_eligible', label: t.formMgmtIntakeEligible || 'Intake Flow Eligible' },
               ].map(({key, label}) => (
                 <label key={key} className="flex items-center gap-2 cursor-pointer">
                   <input type="checkbox" checked={builderSettings[key] || false}
@@ -662,7 +678,7 @@ const FormManagementView = ({
           <div className="flex-1 overflow-y-auto p-4">
             {builderPreview ? (
               <div className={`max-w-2xl mx-auto ${card} p-6`}>
-                <h2 className={`text-lg font-semibold mb-1 ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{builderSettings.name || 'Untitled Form'}</h2>
+                <h2 className={`text-lg font-semibold mb-1 ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{builderSettings.name || t.formMgmtUntitled || 'Untitled Form'}</h2>
                 {builderSettings.description && <p className={`text-sm mb-4 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{builderSettings.description}</p>}
                 <DynamicFormRenderer fields={builderFields} formData={{}} readOnly theme={theme} userRole="patient" />
               </div>
@@ -695,7 +711,7 @@ const FormManagementView = ({
               onClick={() => { setBuilderFields([]); setBuilderSettings({name:'',description:'',category_slug:'onboarding',template_type:'onboarding',require_signature:false,require_witness:false,languages:['en'],compliance_tags:[],specialty:'',intake_flow_eligible:true,role_visibility:['admin','provider','staff','patient']}); setEditingTemplate(null); setActiveTab('builder'); }}
               className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium"
             >
-              <Plus className="w-4 h-4" /> New Template
+              <Plus className="w-4 h-4" /> {t.tplLibNewTemplate || 'New Template'}
             </button>
           </div>
         </div>
@@ -703,10 +719,10 @@ const FormManagementView = ({
         {/* Stats row */}
         <div className="grid grid-cols-4 gap-3 mb-4">
           {[
-            { label: 'Templates', value: templates.length, icon: FileText, color: 'text-blue-600' },
-            { label: 'Submissions', value: submissions.length, icon: ClipboardList, color: 'text-emerald-600' },
-            { label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: 'text-amber-600' },
-            { label: 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: 'text-purple-600' },
+            { label: t.formMgmtTemplates || 'Templates', value: templates.length, icon: FileText, color: 'text-blue-600' },
+            { label: t.formMgmtSubmissions || 'Submissions', value: submissions.length, icon: ClipboardList, color: 'text-emerald-600' },
+            { label: t.formMgmtPendingReview || 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: 'text-amber-600' },
+            { label: t.formMgmtSignedForms || 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: 'text-purple-600' },
           ].map(s => (
             <div key={s.label} className={`rounded-xl border p-3 flex items-center gap-3 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
               <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? 'bg-slate-700' : 'bg-gray-50'}`}>
@@ -724,9 +740,9 @@ const FormManagementView = ({
         {!tabsInShell && (
         <div className="flex gap-1">
           {[
-            { id: 'templates', label: 'Templates', icon: FileText },
-            { id: 'submissions', label: 'Submissions', icon: ClipboardList },
-            { id: 'audit', label: 'Audit Logs', icon: History },
+            { id: 'templates', label: t.formMgmtTemplates || 'Templates', icon: FileText },
+            { id: 'submissions', label: t.formMgmtSubmissions || 'Submissions', icon: ClipboardList },
+            { id: 'audit', label: t.auditLogs || 'Audit Logs', icon: History },
           ].map(tab => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={tabBtn(activeTab === tab.id)}>
               <span className="flex items-center gap-1.5">
@@ -742,20 +758,20 @@ const FormManagementView = ({
       <div className={`flex-shrink-0 flex items-center gap-3 px-6 py-3 border-b ${dark ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-gray-100'}`}>
         <div className="relative flex-1 max-w-md">
           <Search className={`absolute left-3 top-2.5 w-4 h-4 ${dark ? 'text-slate-400' : 'text-gray-400'}`} />
-          <input type="text" placeholder={activeTab === 'templates' ? 'Search templates...' : 'Search submissions...'} value={search} onChange={e => setSearch(e.target.value)} className={`${inputCls} w-full pl-9`} />
+          <input type="text" placeholder={activeTab === 'templates' ? (t.tplLibSearch || 'Search templates...') : (t.formMgmtSearchSubmissions || 'Search submissions...')} value={search} onChange={e => setSearch(e.target.value)} className={`${inputCls} w-full pl-9`} />
         </div>
         {activeTab === 'templates' && (
           <ThemedSelect
             theme={theme} value={filterCategory} onChange={e => setFilterCategory(e.target.value)}>
-            <option value="all">All Categories</option>
+            <option value="all">{t.tplLibAllCategories || 'All Categories'}</option>
             {FORM_CATEGORIES.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
           </ThemedSelect>
         )}
         {activeTab === 'submissions' && (
           <ThemedSelect
             theme={theme} value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-            <option value="all">All Statuses</option>
-            {['draft','submitted','reviewed','approved','rejected'].map(s => <option key={s} value={s}>{s}</option>)}
+            <option value="all">{t.allStatuses || 'All Statuses'}</option>
+            {['draft','submitted','reviewed','approved','rejected'].map(s => <option key={s} value={s}>{getStatusLabels(t)[s] || s}</option>)}
           </ThemedSelect>
         )}
         {activeTab === 'templates' && (
@@ -785,7 +801,7 @@ const FormManagementView = ({
                 onCreateNew={() => { setBuilderFields([]); setBuilderSettings({name:'',description:'',category_slug:'onboarding',template_type:'onboarding',require_signature:false,require_witness:false,languages:['en'],compliance_tags:[],specialty:'',intake_flow_eligible:true,role_visibility:['admin','provider','staff','patient']}); setEditingTemplate(null); setActiveTab('builder'); }}
                 onPreview={openTemplatePreview}
                 onEdit={openTemplateEdit}
-                onSendToPatient={patients && patients.length > 0 ? (t) => { setSendModal(t); setSendPatientId(''); } : null}
+                onSendToPatient={patients && patients.length > 0 ? (tpl) => { setSendModal(tpl); setSendPatientId(''); } : null}
                 theme={theme}
                 showStats
                 onSelectionChange={null}
@@ -802,8 +818,8 @@ const FormManagementView = ({
                 {filteredSubmissions.length === 0 && (
                   <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
                     <ClipboardList className="w-12 h-12 mx-auto mb-3" />
-                    <p className="text-base font-medium">No submissions yet</p>
-                    <p className="text-sm">Fill out a template from the Templates tab</p>
+                    <p className="text-base font-medium">{t.formMgmtNoSubmissions || 'No submissions yet'}</p>
+                    <p className="text-sm">{t.formMgmtFillFromTemplates || 'Fill out a template from the Templates tab'}</p>
                   </div>
                 )}
                 {filteredSubmissions.map(sub => (
@@ -814,22 +830,22 @@ const FormManagementView = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <p className={`font-medium text-sm ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{sub.template_name}</p>
-                        <StatusBadge status={sub.status} />
-                        {sub.is_signed && <StatusBadge status="signed" />}
+                        <StatusBadge status={sub.status} t={t} />
+                        {sub.is_signed && <StatusBadge status="signed" t={t} />}
                       </div>
                       <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
-                        {sub.patient_name && `Patient: ${sub.patient_name} · `}
-                        {sub.submitted_at ? `Submitted: ${new Date(sub.submitted_at).toLocaleDateString()}` : `Created: ${new Date(sub.created_at).toLocaleDateString()}`}
+                        {sub.patient_name && `${t.patient || 'Patient'}: ${sub.patient_name} · `}
+                        {sub.submitted_at ? `${t.formMgmtSubmittedLabel || 'Submitted'}: ${new Date(sub.submitted_at).toLocaleDateString()}` : `${t.intakeViewCreated || 'Created'}: ${new Date(sub.created_at).toLocaleDateString()}`}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={async () => {
-                          const template = templates.find(t => t.id === sub.template_id || t.slug === sub.template_id) || { name: sub.template_name, fields: [] };
+                          const template = templates.find(tpl => tpl.id === sub.template_id || tpl.slug === sub.template_id) || { name: sub.template_name, fields: [] };
                           await handleExportPDF(template, sub);
                         }}
                         className={`p-2 rounded-lg border transition-colors ${dark ? 'border-slate-600 hover:bg-slate-700 text-slate-400' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}`}
-                        title="Export PDF"
+                        title={t.formMgmtExportPdf || 'Export PDF'}
                       >
                         <Download className="w-4 h-4" />
                       </button>
@@ -838,11 +854,11 @@ const FormManagementView = ({
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'approved' }).then(loadData)}
                             className="px-3 py-1.5 text-xs rounded-lg bg-green-600 hover:bg-green-700 text-white"
-                          >Approve</button>
+                          >{t.formMgmtApprove || 'Approve'}</button>
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'rejected' }).then(loadData)}
                             className="px-3 py-1.5 text-xs rounded-lg bg-red-600 hover:bg-red-700 text-white"
-                          >Reject</button>
+                          >{t.formMgmtReject || 'Reject'}</button>
                         </>
                       )}
                     </div>
@@ -854,11 +870,11 @@ const FormManagementView = ({
             {/* Audit Tab */}
             {activeTab === 'audit' && (
               <div className="space-y-2">
-                <p className={`text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{auditLogs.length} audit entries</p>
+                <p className={`text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{(t.formMgmtAuditEntries || '{count} audit entries').replace('{count}', auditLogs.length)}</p>
                 {auditLogs.length === 0 && (
                   <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
                     <History className="w-12 h-12 mx-auto mb-3" />
-                    <p className="text-base font-medium">No audit logs yet</p>
+                    <p className="text-base font-medium">{t.formMgmtNoAudit || 'No audit logs yet'}</p>
                   </div>
                 )}
                 {auditLogs.map(log => (
@@ -870,7 +886,7 @@ const FormManagementView = ({
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-sm font-medium ${dark ? 'text-slate-200' : 'text-gray-800'}`}>{log.action}</span>
                         <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>{log.resource_type}</span>
-                        {log.actor_name && <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>by {log.actor_name}</span>}
+                        {log.actor_name && <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{t.formMgmtBy || 'by'} {log.actor_name}</span>}
                       </div>
                       {log.notes && <p className={`text-xs mt-0.5 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{log.notes}</p>}
                     </div>
@@ -904,7 +920,7 @@ const FormManagementView = ({
           <div className={`max-w-md w-full rounded-xl shadow-2xl border ${dark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
             <div className={`flex items-center justify-between p-5 border-b ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
               <div>
-                <h3 className={`font-semibold text-lg ${dark ? 'text-slate-100' : 'text-gray-900'}`}>Send Form to Patient</h3>
+                <h3 className={`font-semibold text-lg ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{t.formMgmtSendTitle || 'Send Form to Patient'}</h3>
                 <p className={`text-sm mt-0.5 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{sendModal.name}</p>
               </div>
               <button onClick={() => setSendModal(null)} className={`p-2 rounded-lg ${dark ? 'hover:bg-slate-700 text-slate-400' : 'hover:bg-gray-100 text-gray-500'}`}>
@@ -913,7 +929,7 @@ const FormManagementView = ({
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Select Patient <span className="text-red-400">*</span></label>
+                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>{t.selectPatient || 'Select Patient'} <span className="text-red-400">*</span></label>
                 <ThemedSelect
                   theme={theme}
                   focusClass="focus:ring-2 focus:ring-blue-500"
@@ -921,7 +937,7 @@ const FormManagementView = ({
                   value={sendPatientId}
                   onChange={e => setSendPatientId(e.target.value)}
                 >
-                  <option value="">-- Select a patient --</option>
+                  <option value="">{t.formMgmtSelectPatientOption || '-- Select a patient --'}</option>
                   {(patients || []).map(p => (
                     <option key={p.id} value={p.id}>
                       {p.name || `${p.first_name || ''} ${p.last_name || ''}`.trim()} {p.mrn ? `(${p.mrn})` : ''}
@@ -931,7 +947,7 @@ const FormManagementView = ({
               </div>
               <div className={`p-3 rounded-lg text-sm ${dark ? 'bg-blue-900/20 border border-blue-700/40 text-blue-300' : 'bg-blue-50 border border-blue-200 text-blue-700'}`}>
                 <Send className="w-4 h-4 inline mr-1.5" />
-                The patient will see this form under "Forms Requested" in their portal and can fill it out online.
+                {t.formMgmtSendNotice || 'The patient will see this form under "Forms Requested" in their portal and can fill it out online.'}
               </div>
             </div>
             <div className={`flex gap-3 p-5 border-t ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
@@ -941,13 +957,13 @@ const FormManagementView = ({
                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium text-sm transition-colors"
               >
                 {sendingForm ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                {sendingForm ? 'Sending...' : 'Send Form'}
+                {sendingForm ? (t.formMgmtSending || 'Sending...') : (t.formMgmtSendForm || 'Send Form')}
               </button>
               <button
                 onClick={() => setSendModal(null)}
                 className={`px-4 py-2.5 rounded-lg text-sm font-medium transition-colors ${dark ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
               >
-                Cancel
+                {t.cancel || 'Cancel'}
               </button>
             </div>
           </div>
@@ -958,7 +974,7 @@ const FormManagementView = ({
       {showVersionHistory && (
         <div className={`fixed inset-y-0 right-0 w-80 shadow-2xl border-l flex flex-col z-50 ${dark ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
           <div className={`flex items-center justify-between p-4 border-b ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
-            <h3 className={`font-semibold ${dark ? 'text-slate-100' : 'text-gray-900'}`}>Version History</h3>
+            <h3 className={`font-semibold ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{t.versionHistory || 'Version History'}</h3>
             <button onClick={() => setShowVersionHistory(false)} className={`p-1.5 rounded-lg ${dark ? 'hover:bg-slate-700 text-slate-400' : 'hover:bg-gray-100 text-gray-500'}`}>
               <X className="w-4 h-4" />
             </button>
@@ -968,26 +984,26 @@ const FormManagementView = ({
               <div key={v.id} className={`rounded-lg border p-3 ${dark ? 'border-slate-700 bg-slate-800' : 'border-gray-200'}`}>
                 <div className="flex items-center justify-between mb-1">
                   <span className={`font-medium text-sm ${dark ? 'text-slate-200' : 'text-gray-800'}`}>v{v.version}</span>
-                  {v.is_published && <span className="text-xs text-green-600">Published</span>}
+                  {v.is_published && <span className="text-xs text-green-600">{t.formMgmtPublished || 'Published'}</span>}
                 </div>
                 {v.change_summary && <p className={`text-xs mb-1 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{v.change_summary}</p>}
                 <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{new Date(v.created_at).toLocaleString()}</p>
-                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>by {v.changed_by_name}</p>}
+                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{t.formMgmtBy || 'by'} {v.changed_by_name}</p>}
                 <button
                   onClick={async () => {
                     if (!selectedTemplate || selectedTemplate._seed) return;
                     await api.restoreFormTemplateVersion(selectedTemplate.id, v.id);
                     await loadData();
                     setShowVersionHistory(false);
-                    addNotification && addNotification({ type: 'success', message: `Restored to version ${v.version}` });
+                    addNotification && addNotification({ type: 'success', message: (t.formMgmtRestored || 'Restored to version {version}').replace('{version}', v.version) });
                   }}
                   className={`mt-2 text-xs px-2 py-1 rounded border transition-colors ${dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
                 >
-                  Restore this version
+                  {t.formMgmtRestoreVersion || 'Restore this version'}
                 </button>
               </div>
             ))}
-            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>No version history</p>}
+            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{t.formMgmtNoVersions || 'No version history'}</p>}
           </div>
         </div>
       )}

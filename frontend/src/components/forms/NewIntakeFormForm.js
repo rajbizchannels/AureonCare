@@ -2,8 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { FileText, X, Save } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSuccess, addNotification }) => {
+  const t = useT();
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patient_id: editingForm?.patient_id || '',
@@ -38,19 +43,19 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
   }, [editingForm, logFormView, startAction]);
 
   const formTypes = [
-    { id: 'general', name: 'General Intake' },
-    { id: 'medical_history', name: 'Medical History' },
-    { id: 'insurance', name: 'Insurance Information' },
-    { id: 'emergency_contact', name: 'Emergency Contact' },
-    { id: 'custom', name: 'Custom Form' }
+    { id: 'general', name: t.intakeFormTypeGeneral || 'General Intake' },
+    { id: 'medical_history', name: t.medicalHistory || 'Medical History' },
+    { id: 'insurance', name: t.insuranceInformation || 'Insurance Information' },
+    { id: 'emergency_contact', name: t.emergencyContact || 'Emergency Contact' },
+    { id: 'custom', name: t.intakeFormTypeCustom || 'Custom Form' }
   ];
 
   const statusOptions = [
-    { id: 'draft', name: 'Draft' },
-    { id: 'submitted', name: 'Submitted' },
-    { id: 'reviewed', name: 'Reviewed' },
-    { id: 'approved', name: 'Approved' },
-    { id: 'rejected', name: 'Rejected' }
+    { id: 'draft', name: t.draft || 'Draft' },
+    { id: 'submitted', name: t.intakeFormStatusSubmitted || 'Submitted' },
+    { id: 'reviewed', name: t.intakeFormStatusReviewed || 'Reviewed' },
+    { id: 'approved', name: t.invStatusApproved || 'Approved' },
+    { id: 'rejected', name: t.aiReviewStatus_rejected || 'Rejected' }
   ];
 
   // ESC key handler
@@ -97,8 +102,8 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
       let result;
       if (editingForm) {
         result = await api.updateIntakeForm(editingForm.id, intakeFormData);
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Intake form updated successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.intakeFormPatientFallback || 'patient');
+        await addNotification('success', (t.intakeFormUpdatedFor || 'Intake form updated successfully for {name}').replace('{name}', patientName));
 
         // Log successful update
         logUpdate('NewIntakeFormForm', editingForm, intakeFormData, {
@@ -112,8 +117,8 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
         });
       } else {
         result = await api.createIntakeForm(intakeFormData);
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Intake form created successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.intakeFormPatientFallback || 'patient');
+        await addNotification('success', (t.intakeFormCreatedFor || 'Intake form created successfully for {name}').replace('{name}', patientName));
 
         // Log successful creation
         logCreate('NewIntakeFormForm', intakeFormData, {
@@ -130,7 +135,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
       onSuccess(result);
     } catch (err) {
       console.error('Error saving intake form:', err);
-      await addNotification('error', editingForm ? 'Failed to update intake form' : 'Failed to create intake form');
+      await addNotification('error', editingForm ? (t.intakeFormUpdateFailed || 'Failed to update intake form') : (t.intakeFormCreateFailed || 'Failed to create intake form'));
 
       // Log error
       logError('NewIntakeFormForm', 'form', err.message || 'Failed to save intake form', {
@@ -151,7 +156,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
             <FileText className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
           </div>
           <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {editingForm ? 'Edit Intake Form' : 'New Intake Form'}
+            {editingForm ? (t.intakeFormEditTitle || 'Edit Intake Form') : (t.intakeFormNewTitle || 'New Intake Form')}
           </h2>
         </div>
         {!processing && (
@@ -167,7 +172,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient <span className="text-red-400">*</span>
+                {t.patient || 'Patient'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -176,7 +181,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
                 value={formData.patient_id}
                 onChange={(e) => setFormData({...formData, patient_id: e.target.value})}
               >
-                <option value="">Select Patient</option>
+                <option value="">{t.selectPatient || 'Select Patient'}</option>
                 {patients.map(p => (
                   <option key={p.id} value={p.id}>{p.first_name} {p.last_name} - {p.mrn}</option>
                 ))}
@@ -185,7 +190,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Form Type <span className="text-red-400">*</span>
+                {t.intakeFormTypeLabel || 'Form Type'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -204,7 +209,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Form Name <span className="text-red-400">*</span>
+                {t.intakeFormNameLabel || 'Form Name'} <span className="text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -212,14 +217,14 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
                 disabled={processing}
                 value={formData.form_name}
                 onChange={(e) => setFormData({...formData, form_name: e.target.value})}
-                placeholder="e.g., New Patient Intake - John Doe"
+                placeholder={t.intakeFormNamePlaceholder || 'e.g., New Patient Intake - John Doe'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
             </div>
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status <span className="text-red-400">*</span>
+                {t.status || 'Status'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -238,34 +243,34 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           {/* Form Fields */}
           <div className={`mt-6 pt-6 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
             <h3 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              Patient Information
+              {t.intakeFormPatientInfo || 'Patient Information'}
             </h3>
 
             <div className="space-y-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Chief Complaint
+                  {t.intakeFormChiefComplaint || 'Chief Complaint'}
                 </label>
                 <textarea
                   disabled={processing}
                   value={formData.chief_complaint}
                   onChange={(e) => setFormData({...formData, chief_complaint: e.target.value})}
                   rows="2"
-                  placeholder="What brings the patient in today?"
+                  placeholder={t.intakeFormChiefPlaceholder || 'What brings the patient in today?'}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
               </div>
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Medical History
+                  {t.medicalHistory || 'Medical History'}
                 </label>
                 <textarea
                   disabled={processing}
                   value={formData.medical_history}
                   onChange={(e) => setFormData({...formData, medical_history: e.target.value})}
                   rows="3"
-                  placeholder="Previous medical conditions, surgeries, etc."
+                  placeholder={t.intakeFormHistoryPlaceholder || 'Previous medical conditions, surgeries, etc.'}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
               </div>
@@ -273,28 +278,28 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Current Medications
+                    {t.currentMedications || 'Current Medications'}
                   </label>
                   <textarea
                     disabled={processing}
                     value={formData.current_medications}
                     onChange={(e) => setFormData({...formData, current_medications: e.target.value})}
                     rows="3"
-                    placeholder="List all current medications"
+                    placeholder={t.intakeFormMedsPlaceholder || 'List all current medications'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Allergies
+                    {t.allergies || 'Allergies'}
                   </label>
                   <textarea
                     disabled={processing}
                     value={formData.allergies}
                     onChange={(e) => setFormData({...formData, allergies: e.target.value})}
                     rows="3"
-                    placeholder="List all known allergies"
+                    placeholder={t.intakeFormAllergiesPlaceholder || 'List all known allergies'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -303,21 +308,21 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Emergency Contact Name
+                    {t.emergencyContactName || 'Emergency Contact Name'}
                   </label>
                   <input
                     type="text"
                     disabled={processing}
                     value={formData.emergency_contact_name}
                     onChange={(e) => setFormData({...formData, emergency_contact_name: e.target.value})}
-                    placeholder="Full name"
+                    placeholder={t.intakeFormFullName || 'Full name'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Emergency Contact Phone
+                    {t.emergencyContactPhone || 'Emergency Contact Phone'}
                   </label>
                   <input
                     type="tel"
@@ -333,28 +338,28 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Insurance Provider
+                    {t.insuranceProvider || 'Insurance Provider'}
                   </label>
                   <input
                     type="text"
                     disabled={processing}
                     value={formData.insurance_provider}
                     onChange={(e) => setFormData({...formData, insurance_provider: e.target.value})}
-                    placeholder="e.g., Blue Cross Blue Shield"
+                    placeholder={t.intakeFormInsurerPlaceholder || 'e.g., Blue Cross Blue Shield'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Insurance Policy Number
+                    {t.intakeFormPolicyNumber || 'Insurance Policy Number'}
                   </label>
                   <input
                     type="text"
                     disabled={processing}
                     value={formData.insurance_policy_number}
                     onChange={(e) => setFormData({...formData, insurance_policy_number: e.target.value})}
-                    placeholder="Policy or member ID"
+                    placeholder={t.intakeFormPolicyPlaceholder || 'Policy or member ID'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -365,14 +370,14 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           {/* Notes */}
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Additional Notes
+              {t.additionalNotes || 'Additional Notes'}
             </label>
             <textarea
               disabled={processing}
               value={formData.notes}
               onChange={(e) => setFormData({...formData, notes: e.target.value})}
               rows="3"
-              placeholder="Add any additional notes..."
+              placeholder={t.intakeFormNotesPlaceholder || 'Add any additional notes...'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
@@ -389,7 +394,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
                 : ''
             } ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="submit"
@@ -401,12 +406,12 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
             {processing ? (
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                Saving...
+                {t.saving || 'Saving...'}
               </>
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                {editingForm ? 'Update Form' : 'Create Form'}
+                {editingForm ? (t.intakeFormUpdateBtn || 'Update Form') : (t.intakeFormCreateBtn || 'Create Form')}
               </>
             )}
           </button>

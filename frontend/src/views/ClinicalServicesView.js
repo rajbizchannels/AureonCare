@@ -52,7 +52,7 @@ const ClinicalServicesView = ({
       setPharmacies(data);
     } catch (error) {
       console.error('Error loading pharmacies:', error);
-      addNotification('alert', 'Failed to load pharmacies');
+      addNotification('alert', t.clinicalSvcLoadPharmaciesFailed || 'Failed to load pharmacies');
     } finally {
       setLoading(false);
     }
@@ -65,7 +65,7 @@ const ClinicalServicesView = ({
       setLaboratories(data);
     } catch (error) {
       console.error('Error loading laboratories:', error);
-      addNotification('alert', 'Failed to load laboratories');
+      addNotification('alert', t.clinicalSvcLoadLabsFailed || 'Failed to load laboratories');
     } finally {
       setLoading(false);
     }
@@ -79,7 +79,7 @@ const ClinicalServicesView = ({
       setFhirResources(data);
     } catch (error) {
       console.error('Error loading FHIR resources:', error);
-      addNotification('alert', 'Failed to load FHIR resources');
+      addNotification('alert', t.clinicalSvcLoadFhirFailed || 'Failed to load FHIR resources');
     } finally {
       setLoading(false);
     }
@@ -111,12 +111,12 @@ const ClinicalServicesView = ({
 
     try {
       await api.deletePharmacy(deletePharmacyConfirm.id);
-      await addNotification('success', `Pharmacy "${deletePharmacyConfirm.pharmacyName}" deleted successfully`);
+      await addNotification('success', (t.clinicalSvcPharmacyDeleted || 'Pharmacy "{name}" deleted successfully').replace('{name}', deletePharmacyConfirm.pharmacyName));
       setDeletePharmacyConfirm(null);
       await loadPharmacies();
     } catch (error) {
       console.error('Error deleting pharmacy:', error);
-      addNotification('alert', 'Failed to delete pharmacy');
+      addNotification('alert', t.clinicalSvcPharmacyDeleteFailed || 'Failed to delete pharmacy');
     }
   };
 
@@ -125,12 +125,12 @@ const ClinicalServicesView = ({
 
     try {
       await api.deleteLaboratory(deleteLabConfirm.id);
-      await addNotification('success', `Laboratory "${deleteLabConfirm.labName}" deleted successfully`);
+      await addNotification('success', (t.clinicalSvcLabDeleted || 'Laboratory "{name}" deleted successfully').replace('{name}', deleteLabConfirm.labName));
       setDeleteLabConfirm(null);
       await loadLaboratories();
     } catch (error) {
       console.error('Error deleting laboratory:', error);
-      addNotification('alert', 'Failed to delete laboratory');
+      addNotification('alert', t.clinicalSvcLabDeleteFailed || 'Failed to delete laboratory');
     }
   };
 
@@ -138,11 +138,11 @@ const ClinicalServicesView = ({
     try {
       setSyncing(true);
       await api.syncPatientToFhir(patientId);
-      addNotification('success', 'Patient synced to FHIR successfully');
+      addNotification('success', t.clinicalSvcSynced || 'Patient synced to FHIR successfully');
       loadFhirResources();
     } catch (error) {
       console.error('Error syncing patient:', error);
-      addNotification('alert', 'Failed to sync patient to FHIR');
+      addNotification('alert', t.clinicalSvcSyncFailed || 'Failed to sync patient to FHIR');
     } finally {
       setSyncing(false);
     }
@@ -159,10 +159,10 @@ const ClinicalServicesView = ({
       link.download = `fhir-bundle-${patientId}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      addNotification('success', 'FHIR bundle downloaded successfully');
+      addNotification('success', t.clinicalSvcBundleDownloaded || 'FHIR bundle downloaded successfully');
     } catch (error) {
       console.error('Error downloading bundle:', error);
-      addNotification('alert', 'Failed to download FHIR bundle');
+      addNotification('alert', t.clinicalSvcBundleFailed || 'Failed to download FHIR bundle');
     }
   };
 
@@ -206,18 +206,18 @@ const ClinicalServicesView = ({
 
   const getPatientName = (patientId) => {
     const patient = patients.find(p => p.id === patientId);
-    return patient ? `${patient.first_name} ${patient.last_name}` : 'Unknown';
+    return patient ? `${patient.first_name} ${patient.last_name}` : (t.unknown || 'Unknown');
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return 'N/A';
+    if (!dateString) return t.notApplicable || 'N/A';
     return new Date(dateString).toLocaleDateString();
   };
 
   const tabs = [
-    { id: 'pharmacies', label: 'Pharmacies', icon: Pill, count: pharmacies.length },
-    { id: 'laboratories', label: 'Laboratories', icon: Microscope, count: laboratories.length },
-    { id: 'fhir', label: 'FHIR Resources', icon: Database, count: fhirResources.length }
+    { id: 'pharmacies', label: t.pharmacies || 'Pharmacies', icon: Pill, count: pharmacies.length },
+    { id: 'laboratories', label: t.laboratories || 'Laboratories', icon: Microscope, count: laboratories.length },
+    { id: 'fhir', label: t.fhirResources || 'FHIR Resources', icon: Database, count: fhirResources.length }
   ];
 
   const renderPharmacies = () => (
@@ -231,7 +231,7 @@ const ClinicalServicesView = ({
           type="text"
           value={pharmacySearchQuery}
           onChange={(e) => setPharmacySearchQuery(e.target.value)}
-          placeholder="Search pharmacies by name, chain, city, or state..."
+          placeholder={t.clinicalSvcSearchPharmacies || 'Search pharmacies by name, chain, city, or state...'}
           className={`flex-1 bg-transparent border-none outline-none ${
             theme === 'dark' ? 'text-white placeholder-slate-400' : 'text-gray-900 placeholder-gray-500'
           }`}
@@ -265,7 +265,7 @@ const ClinicalServicesView = ({
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
           <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Loading pharmacies...
+            {t.loadingPharmacies || 'Loading pharmacies...'}
           </p>
         </div>
       ) : filteredPharmacies.length === 0 ? (
@@ -273,8 +273,8 @@ const ClinicalServicesView = ({
           theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-600'
         }`}>
           <Pill className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p className="text-lg font-medium">No pharmacies found</p>
-          <p className="text-sm mt-2">Add your first pharmacy to get started.</p>
+          <p className="text-lg font-medium">{t.clinicalSvcNoPharmacies || 'No pharmacies found'}</p>
+          <p className="text-sm mt-2">{t.clinicalSvcAddFirstPharmacy || 'Add your first pharmacy to get started.'}</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -302,11 +302,11 @@ const ClinicalServicesView = ({
                     )}
                     {pharmacy.isActive ? (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                        Active
+                        {t.active || 'Active'}
                       </span>
                     ) : (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400">
-                        Inactive
+                        {t.inactive || 'Inactive'}
                       </span>
                     )}
                   </div>
@@ -340,16 +340,16 @@ const ClinicalServicesView = ({
 
                   <div className="flex items-center gap-3 flex-wrap text-xs">
                     {pharmacy.acceptsErx && (
-                      <span className="text-green-600 dark:text-green-400">✓ eRx Enabled</span>
+                      <span className="text-green-600 dark:text-green-400">✓ {t.clinicalSvcErxEnabled || 'eRx Enabled'}</span>
                     )}
                     {pharmacy.is24Hours && (
-                      <span className="text-blue-600 dark:text-blue-400">✓ 24 Hours</span>
+                      <span className="text-blue-600 dark:text-blue-400">✓ {t.clinicalSvc24Hours || '24 Hours'}</span>
                     )}
                     {pharmacy.deliveryAvailable && (
-                      <span className="text-purple-600 dark:text-purple-400">✓ Delivery</span>
+                      <span className="text-purple-600 dark:text-purple-400">✓ {t.clinicalSvcDelivery || 'Delivery'}</span>
                     )}
                     {pharmacy.driveThrough && (
-                      <span className="text-orange-600 dark:text-orange-400">✓ Drive-Through</span>
+                      <span className="text-orange-600 dark:text-orange-400">✓ {t.clinicalSvcDriveThrough || 'Drive-Through'}</span>
                     )}
                   </div>
                 </div>
@@ -365,7 +365,7 @@ const ClinicalServicesView = ({
                         ? 'hover:bg-blue-900/30 text-blue-400'
                         : 'hover:bg-blue-100 text-blue-700'
                     }`}
-                    title="Edit Pharmacy"
+                    title={t.clinicalSvcEditPharmacy || 'Edit Pharmacy'}
                   >
                     <Edit className="w-4 h-4" />
                   </button>
@@ -376,7 +376,7 @@ const ClinicalServicesView = ({
                         ? 'hover:bg-red-900/30 text-red-400'
                         : 'hover:bg-red-50 text-red-600'
                     }`}
-                    title="Delete"
+                    title={t.delete || 'Delete'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -400,7 +400,7 @@ const ClinicalServicesView = ({
           type="text"
           value={labSearchQuery}
           onChange={(e) => setLabSearchQuery(e.target.value)}
-          placeholder="Search laboratories by name, specialty, city, or state..."
+          placeholder={t.clinicalSvcSearchLabs || 'Search laboratories by name, specialty, city, or state...'}
           className={`flex-1 bg-transparent border-none outline-none ${
             theme === 'dark' ? 'text-white placeholder-slate-400' : 'text-gray-900 placeholder-gray-500'
           }`}
@@ -434,7 +434,7 @@ const ClinicalServicesView = ({
         <div className="text-center py-12">
           <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
           <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Loading laboratories...
+            {t.clinicalSvcLoadingLabs || 'Loading laboratories...'}
           </p>
         </div>
       ) : filteredLaboratories.length === 0 ? (
@@ -442,8 +442,8 @@ const ClinicalServicesView = ({
           theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-600'
         }`}>
           <Microscope className="w-12 h-12 mx-auto mb-4 opacity-50" />
-          <p className="text-lg font-medium">No laboratories found</p>
-          <p className="text-sm mt-2">Add your first laboratory to get started.</p>
+          <p className="text-lg font-medium">{t.clinicalSvcNoLabs || 'No laboratories found'}</p>
+          <p className="text-sm mt-2">{t.clinicalSvcAddFirstLab || 'Add your first laboratory to get started.'}</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -471,11 +471,11 @@ const ClinicalServicesView = ({
                     )}
                     {lab.isActive ? (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                        Active
+                        {t.active || 'Active'}
                       </span>
                     ) : (
                       <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400">
-                        Inactive
+                        {t.inactive || 'Inactive'}
                       </span>
                     )}
                   </div>
@@ -514,7 +514,7 @@ const ClinicalServicesView = ({
 
                   <div className="flex items-center gap-3 flex-wrap text-xs">
                     {lab.acceptsElectronicOrders && (
-                      <span className="text-blue-600 dark:text-blue-400">✓ Electronic Orders</span>
+                      <span className="text-blue-600 dark:text-blue-400">✓ {t.clinicalSvcElectronicOrders || 'Electronic Orders'}</span>
                     )}
                     {lab.website && (
                       <a
@@ -523,7 +523,7 @@ const ClinicalServicesView = ({
                         rel="noopener noreferrer"
                         className="text-cyan-600 dark:text-cyan-400 hover:underline"
                       >
-                        🌐 Website
+                        🌐 {t.website || 'Website'}
                       </a>
                     )}
                   </div>
@@ -540,7 +540,7 @@ const ClinicalServicesView = ({
                         ? 'hover:bg-blue-900/30 text-blue-400'
                         : 'hover:bg-blue-100 text-blue-700'
                     }`}
-                    title="Edit Laboratory"
+                    title={t.clinicalSvcEditLab || 'Edit Laboratory'}
                   >
                     <Edit className="w-4 h-4" />
                   </button>
@@ -551,7 +551,7 @@ const ClinicalServicesView = ({
                         ? 'hover:bg-red-900/30 text-red-400'
                         : 'hover:bg-red-50 text-red-600'
                     }`}
-                    title="Delete"
+                    title={t.delete || 'Delete'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -570,7 +570,7 @@ const ClinicalServicesView = ({
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
           <div className="flex items-center justify-between mb-2">
-            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Total Resources</h3>
+            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.clinicalSvcTotalResources || 'Total Resources'}</h3>
             <Database className={`w-5 h-5 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`} />
           </div>
           <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{fhirResources.length}</p>
@@ -578,7 +578,7 @@ const ClinicalServicesView = ({
 
         <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
           <div className="flex items-center justify-between mb-2">
-            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patients</h3>
+            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patients || 'Patients'}</h3>
             <User className={`w-5 h-5 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`} />
           </div>
           <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -588,7 +588,7 @@ const ClinicalServicesView = ({
 
         <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
           <div className="flex items-center justify-between mb-2">
-            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>FHIR Version</h3>
+            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.clinicalSvcFhirVersion || 'FHIR Version'}</h3>
             <Check className={`w-5 h-5 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
           </div>
           <p className={`text-3xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>R4</p>
@@ -596,17 +596,17 @@ const ClinicalServicesView = ({
 
         <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
           <div className="flex items-center justify-between mb-2">
-            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</h3>
+            <h3 className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</h3>
             <Activity className={`w-5 h-5 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`} />
           </div>
-          <p className={`text-lg font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>Active</p>
+          <p className={`text-lg font-bold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>{t.active || 'Active'}</p>
         </div>
       </div>
 
       {/* Patient Sync Section */}
       <div className={`bg-gradient-to-br rounded-xl p-6 border mb-6 ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
         <h3 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Sync Patients to FHIR
+          {t.clinicalSvcSyncPatients || 'Sync Patients to FHIR'}
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {patients.slice(0, 6).map((patient) => (
@@ -627,14 +627,14 @@ const ClinicalServicesView = ({
                   onClick={() => handleSyncPatient(patient.id)}
                   disabled={syncing}
                   className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-400' : 'bg-purple-100 hover:bg-purple-200 text-purple-700'} disabled:opacity-50`}
-                  title="Sync to FHIR"
+                  title={t.clinicalSvcSyncToFhir || 'Sync to FHIR'}
                 >
                   <Upload className="w-4 h-4" />
                 </button>
                 <button
                   onClick={() => handleDownloadBundle(patient.id)}
                   className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'bg-pink-500/20 hover:bg-pink-500/30 text-pink-400' : 'bg-pink-100 hover:bg-pink-200 text-pink-700'}`}
-                  title="Download FHIR Bundle"
+                  title={t.clinicalSvcDownloadBundle || 'Download FHIR Bundle'}
                 >
                   <Download className="w-4 h-4" />
                 </button>
@@ -647,7 +647,7 @@ const ClinicalServicesView = ({
       {/* Filters */}
       <div className="flex items-center gap-4 mb-6">
         <label className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-          Resource Type:
+          {t.resourceType || 'Resource Type'}:
         </label>
         <div className="flex flex-wrap gap-2">
           {resourceTypes.map((type) => (
@@ -671,7 +671,7 @@ const ClinicalServicesView = ({
       {/* FHIR Resources List */}
       <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
         <h3 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          FHIR Resources ({filteredFhirResources.length})
+          {t.fhirResources || 'FHIR Resources'} ({filteredFhirResources.length})
         </h3>
 
         {loading ? (
@@ -682,7 +682,7 @@ const ClinicalServicesView = ({
           <div className="text-center py-12">
             <AlertCircle className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
             <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              No FHIR resources found. Sync patients to create resources.
+              {t.clinicalSvcNoFhir || 'No FHIR resources found. Sync patients to create resources.'}
             </p>
           </div>
         ) : (
@@ -703,11 +703,11 @@ const ClinicalServicesView = ({
                         {resource.resource_type} - {resource.resource_id}
                       </p>
                       <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {resource.patient_id && `Patient: ${getPatientName(resource.patient_id)}`}
+                        {resource.patient_id && `${t.patient || 'Patient'}: ${getPatientName(resource.patient_id)}`}
                         {' · '}
-                        Updated: {formatDate(resource.last_updated)}
+                        {t.clinicalSvcUpdated || 'Updated'}: {formatDate(resource.last_updated)}
                         {' · '}
-                        Version: {resource.fhir_version}
+                        {t.version || 'Version'}: {resource.fhir_version}
                       </p>
                     </div>
                   </div>
@@ -725,7 +725,7 @@ const ClinicalServicesView = ({
                     className={`px-4 py-2 rounded-lg text-sm transition-colors flex items-center gap-2 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                   >
                     <Download className="w-4 h-4" />
-                    Download
+                    {t.clinicalSvcDownload || 'Download'}
                   </button>
                 </div>
               );
@@ -744,11 +744,11 @@ const ClinicalServicesView = ({
         isOpen={!!deletePharmacyConfirm}
         onClose={() => setDeletePharmacyConfirm(null)}
         onConfirm={handleDeletePharmacy}
-        title="Delete Pharmacy"
-        message={`Are you sure you want to delete "${deletePharmacyConfirm?.pharmacyName}"? This action cannot be undone.`}
+        title={t.clinicalSvcDeletePharmacy || 'Delete Pharmacy'}
+        message={(t.clinicalSvcConfirmDelete || 'Are you sure you want to delete "{name}"? This action cannot be undone.').replace('{name}', deletePharmacyConfirm?.pharmacyName)}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <ConfirmationModal
@@ -756,11 +756,11 @@ const ClinicalServicesView = ({
         isOpen={!!deleteLabConfirm}
         onClose={() => setDeleteLabConfirm(null)}
         onConfirm={handleDeleteLaboratory}
-        title="Delete Laboratory"
-        message={`Are you sure you want to delete "${deleteLabConfirm?.labName}"? This action cannot be undone.`}
+        title={t.clinicalSvcDeleteLab || 'Delete Laboratory'}
+        message={(t.clinicalSvcConfirmDelete || 'Are you sure you want to delete "{name}"? This action cannot be undone.').replace('{name}', deleteLabConfirm?.labName)}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <div className="space-y-6">
@@ -780,7 +780,7 @@ const ClinicalServicesView = ({
               }`}
             >
               <RefreshCw className="w-4 h-4" />
-              Refresh
+              {t.refresh || 'Refresh'}
             </button>
             {activeTab !== 'fhir' && (
               <button
@@ -788,7 +788,7 @@ const ClinicalServicesView = ({
                 className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all"
               >
                 <Plus className="w-4 h-4" />
-                Add {activeTab === 'pharmacies' ? 'Pharmacy' : 'Laboratory'}
+                {activeTab === 'pharmacies' ? (t.clinicalSvcAddPharmacy || 'Add Pharmacy') : (t.clinicalSvcAddLab || 'Add Laboratory')}
               </button>
             )}
           </div>

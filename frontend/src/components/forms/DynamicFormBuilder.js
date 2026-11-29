@@ -3,22 +3,26 @@ import ThemedSelect from './ThemedSelect';
 import {
   Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Copy, Eye, Type, AlignLeft, List, CheckSquare, Calendar, Hash, Mail, Phone, PenLine, Heading, FileText
 } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
-const FIELD_TYPES = [
-  { type: 'text', label: 'Text Input', icon: Type },
-  { type: 'textarea', label: 'Text Area', icon: AlignLeft },
-  { type: 'select', label: 'Dropdown', icon: ChevronDown },
-  { type: 'radio', label: 'Radio Buttons', icon: List },
-  { type: 'checkbox', label: 'Checkbox', icon: CheckSquare },
-  { type: 'checkboxes', label: 'Multi-Checkbox', icon: CheckSquare },
-  { type: 'date', label: 'Date', icon: Calendar },
-  { type: 'number', label: 'Number', icon: Hash },
-  { type: 'email', label: 'Email', icon: Mail },
-  { type: 'phone', label: 'Phone', icon: Phone },
-  { type: 'scale', label: 'Rating Scale', icon: Hash },
-  { type: 'signature', label: 'Signature', icon: PenLine },
-  { type: 'heading', label: 'Section Heading', icon: Heading },
-  { type: 'paragraph', label: 'Paragraph Text', icon: FileText },
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
+
+const getFieldTypes = (t) => [
+  { type: 'text', label: t.dynFormTypeText || 'Text Input', icon: Type },
+  { type: 'textarea', label: t.dynFormTypeTextarea || 'Text Area', icon: AlignLeft },
+  { type: 'select', label: t.dynFormTypeDropdown || 'Dropdown', icon: ChevronDown },
+  { type: 'radio', label: t.dynFormTypeRadio || 'Radio Buttons', icon: List },
+  { type: 'checkbox', label: t.dynFormTypeCheckbox || 'Checkbox', icon: CheckSquare },
+  { type: 'checkboxes', label: t.dynFormTypeMultiCheckbox || 'Multi-Checkbox', icon: CheckSquare },
+  { type: 'date', label: t.date || 'Date', icon: Calendar },
+  { type: 'number', label: t.dynFormTypeNumber || 'Number', icon: Hash },
+  { type: 'email', label: t.email || 'Email', icon: Mail },
+  { type: 'phone', label: t.phone || 'Phone', icon: Phone },
+  { type: 'scale', label: t.dynFormTypeScale || 'Rating Scale', icon: Hash },
+  { type: 'signature', label: t.sigLabel || 'Signature', icon: PenLine },
+  { type: 'heading', label: t.dynFormTypeHeading || 'Section Heading', icon: Heading },
+  { type: 'paragraph', label: t.dynFormTypeParagraph || 'Paragraph Text', icon: FileText },
 ];
 
 const ROLES = ['admin', 'provider', 'staff', 'patient'];
@@ -49,6 +53,23 @@ const DynamicFormBuilder = ({
   theme = 'light',
   onPreview
 }) => {
+  const t = useT();
+  const FIELD_TYPES = getFieldTypes(t);
+  const ROLE_LABELS = {
+    admin: t.dynFormRoleAdmin || 'admin',
+    provider: t.dynFormRoleProvider || 'provider',
+    staff: t.dynFormRoleStaff || 'staff',
+    patient: t.dynFormRolePatient || 'patient',
+  };
+  const OPERATOR_LABELS = {
+    equals: t.dynFormOpEquals || 'equals',
+    not_equals: t.dynFormOpNotEquals || 'not equals',
+    contains: t.dynFormOpContains || 'contains',
+    not_empty: t.dynFormOpNotEmpty || 'not empty',
+    is_empty: t.dynFormOpIsEmpty || 'is empty',
+    gt: t.dynFormOpGt || 'gt',
+    lt: t.dynFormOpLt || 'lt',
+  };
   const [editingFieldId, setEditingFieldId] = useState(null);
   const [dragOver, setDragOver] = useState(null);
   const [dragging, setDragging] = useState(null);
@@ -116,7 +137,7 @@ const DynamicFormBuilder = ({
     <div className={`flex gap-4 h-full`}>
       {/* Field type picker */}
       <div className={`w-48 flex-shrink-0 rounded-xl border p-3 space-y-1 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
-        <p className={`text-xs font-semibold mb-2 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>ADD FIELD</p>
+        <p className={`text-xs font-semibold mb-2 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{t.dynFormAddField || 'ADD FIELD'}</p>
         {FIELD_TYPES.map(({ type, label, icon: Icon }) => (
           <button
             key={type}
@@ -134,7 +155,7 @@ const DynamicFormBuilder = ({
             onClick={onPreview}
             className="w-full flex items-center gap-2 px-2 py-1.5 text-xs rounded-lg text-left mt-4 bg-blue-600 text-white hover:bg-blue-700"
           >
-            <Eye className="w-3.5 h-3.5" /> Preview Form
+            <Eye className="w-3.5 h-3.5" /> {t.dynFormPreview || 'Preview Form'}
           </button>
         )}
       </div>
@@ -144,11 +165,11 @@ const DynamicFormBuilder = ({
         {fields.length === 0 && (
           <div className={`flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed ${dark ? 'border-slate-700 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
             <Plus className="w-8 h-8 mb-2" />
-            <p className="text-sm">Click a field type to add it</p>
+            <p className="text-sm">{t.dynFormEmpty || 'Click a field type to add it'}</p>
           </div>
         )}
         {fields.map((field, idx) => {
-          const FieldIcon = FIELD_TYPES.find(t => t.type === field.type)?.icon || Type;
+          const FieldIcon = FIELD_TYPES.find(ft => ft.type === field.type)?.icon || Type;
           const isEditing = editingFieldId === field.id;
           return (
             <div
@@ -198,35 +219,35 @@ const DynamicFormBuilder = ({
               {isEditing && (
                 <div className={`border-t px-4 pb-4 pt-3 grid grid-cols-2 gap-3 ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
                   <div className="col-span-2">
-                    <label className={labelCls}>Label</label>
+                    <label className={labelCls}>{t.dynFormLabel || 'Label'}</label>
                     <input type="text" value={field.label} onChange={e => updateField(field.id, { label: e.target.value })} className={inputCls} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>Placeholder</label>
+                    <label className={labelCls}>{t.dynFormPlaceholder || 'Placeholder'}</label>
                     <input type="text" value={field.placeholder || ''} onChange={e => updateField(field.id, { placeholder: e.target.value })} className={inputCls} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>Section</label>
-                    <input type="text" value={field.section || ''} onChange={e => updateField(field.id, { section: e.target.value })} className={inputCls} placeholder="Group name" />
+                    <label className={labelCls}>{t.dynFormSection || 'Section'}</label>
+                    <input type="text" value={field.section || ''} onChange={e => updateField(field.id, { section: e.target.value })} className={inputCls} placeholder={t.dynFormGroupName || 'Group name'} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>FHIR Mapping</label>
-                    <input type="text" value={field.fhir_mapping || ''} onChange={e => updateField(field.id, { fhir_mapping: e.target.value })} className={inputCls} placeholder="e.g. Patient.name.given" />
+                    <label className={labelCls}>{t.dynFormFhirMapping || 'FHIR Mapping'}</label>
+                    <input type="text" value={field.fhir_mapping || ''} onChange={e => updateField(field.id, { fhir_mapping: e.target.value })} className={inputCls} placeholder={t.dynFormFhirPlaceholder || 'e.g. Patient.name.given'} />
                   </div>
 
                   <div>
-                    <label className={labelCls}>Help Text</label>
+                    <label className={labelCls}>{t.dynFormHelpText || 'Help Text'}</label>
                     <input type="text" value={field.helpText || ''} onChange={e => updateField(field.id, { helpText: e.target.value })} className={inputCls} />
                   </div>
 
                   <div className="col-span-2">
-                    <label className={labelCls}>Translations</label>
+                    <label className={labelCls}>{t.dynFormTranslations || 'Translations'}</label>
                     <div className="grid grid-cols-2 gap-2">
                       {['es', 'fr', 'de', 'ar'].map(lang => (
-                        <input key={lang} type="text" placeholder={`${lang.toUpperCase()} label`}
+                        <input key={lang} type="text" placeholder={(t.dynFormLangLabel || '{lang} label').replace('{lang}', lang.toUpperCase())}
                           value={(field.translations || {})[lang] || ''}
                           onChange={e => updateField(field.id, { translations: { ...(field.translations || {}), [lang]: e.target.value } })}
                           className={inputCls} />
@@ -236,7 +257,7 @@ const DynamicFormBuilder = ({
 
                   {(field.type === 'select' || field.type === 'radio' || field.type === 'checkboxes') && (
                     <div className="col-span-2">
-                      <label className={labelCls}>Options (one per line)</label>
+                      <label className={labelCls}>{t.dynFormOptions || 'Options (one per line)'}</label>
                       <textarea
                         value={(field.options || []).join('\n')}
                         onChange={e => updateField(field.id, { options: e.target.value.split('\n').filter(o => o.trim()) })}
@@ -249,11 +270,11 @@ const DynamicFormBuilder = ({
                   {(field.type === 'number' || field.type === 'scale') && (
                     <div className="col-span-2 grid grid-cols-2 gap-2">
                       <div>
-                        <label className={labelCls}>Min</label>
+                        <label className={labelCls}>{t.dynFormMin || 'Min'}</label>
                         <input type="number" value={field.min ?? ''} onChange={e => updateField(field.id, { min: e.target.value !== '' ? Number(e.target.value) : null })} className={inputCls} />
                       </div>
                       <div>
-                        <label className={labelCls}>Max</label>
+                        <label className={labelCls}>{t.dynFormMax || 'Max'}</label>
                         <input type="number" value={field.max ?? ''} onChange={e => updateField(field.id, { max: e.target.value !== '' ? Number(e.target.value) : null })} className={inputCls} />
                       </div>
                     </div>
@@ -261,7 +282,7 @@ const DynamicFormBuilder = ({
 
                   {/* Conditional logic */}
                   <div className="col-span-2">
-                    <label className={labelCls}>Conditional Visibility</label>
+                    <label className={labelCls}>{t.dynFormConditional || 'Conditional Visibility'}</label>
                     <ThemedSelect
                       theme={theme}
                       value={field.conditional ? field.conditional.field : ''}
@@ -270,7 +291,7 @@ const DynamicFormBuilder = ({
                         else updateField(field.id, { conditional: { field: e.target.value, operator: 'equals', value: '' } });
                       }}
                     >
-                      <option value="">Always visible</option>
+                      <option value="">{t.dynFormAlwaysVisible || 'Always visible'}</option>
                       {fields.filter(f => f.id !== field.id && !['heading', 'paragraph', 'signature'].includes(f.type)).map(f => (
                         <option key={f.id} value={f.id}>{f.label}</option>
                       ))}
@@ -283,14 +304,14 @@ const DynamicFormBuilder = ({
                           onChange={e => updateField(field.id, { conditional: { ...field.conditional, operator: e.target.value } })}
                         >
                           {['equals', 'not_equals', 'contains', 'not_empty', 'is_empty', 'gt', 'lt'].map(op => (
-                            <option key={op} value={op}>{op.replace(/_/g, ' ')}</option>
+                            <option key={op} value={op}>{OPERATOR_LABELS[op] || op.replace(/_/g, ' ')}</option>
                           ))}
                         </ThemedSelect>
                         <input
                           type="text"
                           value={field.conditional.value}
                           onChange={e => updateField(field.id, { conditional: { ...field.conditional, value: e.target.value } })}
-                          placeholder="Value to compare"
+                          placeholder={t.dynFormValueToCompare || 'Value to compare'}
                           className={inputCls}
                         />
                       </div>
@@ -299,7 +320,7 @@ const DynamicFormBuilder = ({
 
                   {/* Role visibility */}
                   <div className="col-span-2">
-                    <label className={labelCls}>Visible to Roles</label>
+                    <label className={labelCls}>{t.dynFormVisibleRoles || 'Visible to Roles'}</label>
                     <div className="flex gap-3 flex-wrap">
                       {ROLES.map(role => (
                         <label key={role} className="flex items-center gap-1.5 cursor-pointer">
@@ -316,7 +337,7 @@ const DynamicFormBuilder = ({
                             }}
                             className="w-3.5 h-3.5 text-blue-600 rounded"
                           />
-                          <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-600'}`}>{role}</span>
+                          <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-600'}`}>{ROLE_LABELS[role] || role}</span>
                         </label>
                       ))}
                     </div>
@@ -325,11 +346,11 @@ const DynamicFormBuilder = ({
                   <div className="col-span-2 flex gap-4 flex-wrap">
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input type="checkbox" checked={field.required} onChange={e => updateField(field.id, { required: e.target.checked })} className="w-4 h-4 text-blue-600 rounded" />
-                      <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Required</span>
+                      <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-700'}`}>{t.dynFormRequired || 'Required'}</span>
                     </label>
                     <label className="flex items-center gap-1.5 cursor-pointer">
                       <input type="checkbox" checked={field.fullWidth || false} onChange={e => updateField(field.id, { fullWidth: e.target.checked })} className="w-4 h-4 text-blue-600 rounded" />
-                      <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Full width</span>
+                      <span className={`text-xs ${dark ? 'text-slate-300' : 'text-gray-700'}`}>{t.dynFormFullWidth || 'Full width'}</span>
                     </label>
                   </div>
                 </div>

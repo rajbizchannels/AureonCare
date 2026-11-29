@@ -57,12 +57,13 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
         setCategories(cats || []);
       } catch (error) {
         console.error('Error loading service categories:', error);
-        addNotification('alert', 'Failed to load service categories');
+        addNotification('alert', t.offeringFormLoadCategoriesFailed || 'Failed to load service categories');
       } finally {
         setLoadingCategories(false);
       }
     };
     loadCategories();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, addNotification]);
 
   useEffect(() => {
@@ -140,7 +141,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
     e.preventDefault();
 
     if (!formData.name.trim()) {
-      addNotification('alert', 'Please enter offering name');
+      addNotification('alert', t.offeringFormNameRequired || 'Please enter offering name');
       return;
     }
 
@@ -197,7 +198,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
           },
         });
 
-        addNotification('success', t.offeringUpdatedSuccessfully || 'Healthcare offering updated successfully');
+        addNotification('success', t.offeringFormUpdatedSuccess || 'Healthcare offering updated successfully');
       } else {
         result = await api.createOffering(offeringData);
 
@@ -212,7 +213,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
           },
         });
 
-        addNotification('success', t.offeringCreatedSuccessfully || 'Healthcare offering created successfully');
+        addNotification('success', t.offeringCreated || 'Healthcare offering created successfully');
       }
       onSuccess(result);
     } catch (error) {
@@ -224,7 +225,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
         metadata: { formData: offeringData },
       });
 
-      addNotification('alert', error.message || `Failed to ${editingOffering ? 'update' : 'create'} healthcare offering`);
+      addNotification('alert', error.message || (editingOffering ? (t.offeringFormUpdateFailed || 'Failed to update healthcare offering') : (t.offeringFormCreateFailed || 'Failed to create healthcare offering')));
     } finally {
       setLoading(false);
     }
@@ -238,7 +239,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
         title={editingOffering ? (t.updateOffering || 'Update Offering') : (t.createOffering || 'Create Offering')}
-        message={editingOffering ? 'Are you sure you want to update this healthcare offering?' : 'Are you sure you want to create this healthcare offering?'}
+        message={editingOffering ? (t.offeringFormConfirmUpdate || 'Are you sure you want to update this healthcare offering?') : (t.offeringFormConfirmCreate || 'Are you sure you want to create this healthcare offering?')}
         type="confirm"
         confirmText={editingOffering ? (t.updateOffering || 'Update Offering') : (t.createOffering || 'Create Offering')}
         cancelText={t.cancel || 'Cancel'}
@@ -304,7 +305,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     onChange={(e) => setFormData({...formData, categoryId: e.target.value})}
                     disabled={loadingCategories}
                   >
-                    <option value="">{loadingCategories ? t.loading || 'Loading...' : t.selectCategory || 'Select category'}</option>
+                    <option value="">{loadingCategories ? t.aiLoading || 'Loading...' : t.offeringFormSelectCategory || 'Select category'}</option>
                     {categories.map(cat => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
@@ -337,7 +338,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     value={formData.imageUrl}
                     onChange={(e) => setFormData({...formData, imageUrl: e.target.value})}
                     className={`w-full px-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder={t.enterImageUrl || 'Enter image URL (optional)'}
+                    placeholder={t.offeringFormImageUrlOptional || 'Enter image URL (optional)'}
                   />
                 </div>
               </div>
@@ -356,8 +357,8 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                   value={formData.cptCodes}
                   onChange={(codes) => setFormData({...formData, cptCodes: codes})}
                   codeType="cpt"
-                  label={t.cptCodes || 'CPT Procedure Codes'}
-                  placeholder={t.searchCptCodes || 'Search for CPT codes by code or description...'}
+                  label={t.offeringFormCptCodes || 'CPT Procedure Codes'}
+                  placeholder={t.offeringFormSearchCpt || 'Search for CPT codes by code or description...'}
                 />
 
                 <MedicalCodeMultiSelect
@@ -366,8 +367,8 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                   value={formData.icdCodes}
                   onChange={(codes) => setFormData({...formData, icdCodes: codes})}
                   codeType="icd"
-                  label={t.icdCodes || 'ICD-10 Diagnosis Codes'}
-                  placeholder={t.searchIcdCodes || 'Search for ICD codes by code or description...'}
+                  label={t.offeringFormIcdCodes || 'ICD-10 Diagnosis Codes'}
+                  placeholder={t.offeringFormSearchIcd || 'Search for ICD codes by code or description...'}
                 />
               </div>
             </div>
@@ -376,7 +377,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
             <div>
               <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 <Shield className="w-5 h-5 inline mr-2" />
-                {t.eligibilityRequirements || 'Eligibility & Requirements'}
+                {t.offeringFormEligibility || 'Eligibility & Requirements'}
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -389,7 +390,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     onChange={(e) => setFormData({...formData, minAge: e.target.value})}
                     className={`w-full px-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                     min="0"
-                    placeholder={t.anyAge || 'Any'}
+                    placeholder={t.any || 'Any'}
                   />
                 </div>
 
@@ -403,7 +404,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     onChange={(e) => setFormData({...formData, maxAge: e.target.value})}
                     className={`w-full px-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                     min="0"
-                    placeholder={t.anyAge || 'Any'}
+                    placeholder={t.any || 'Any'}
                   />
                 </div>
 
@@ -431,7 +432,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     value={formData.contraindications}
                     onChange={(e) => setFormData({...formData, contraindications: e.target.value})}
                     className={`w-full px-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-900 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
-                    placeholder={t.enterContraindications || 'List any contraindications or restrictions'}
+                    placeholder={t.offeringFormContraindications || 'List any contraindications or restrictions'}
                     rows={2}
                   />
                 </div>
@@ -490,14 +491,14 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                 <div className="space-y-3">
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Select Consent Form Template
+                      {t.offeringFormSelectConsentTemplate || 'Select Consent Form Template'}
                     </label>
                     <ThemedSelect
                       theme={theme}
                       value={formData.consentFormId}
                       onChange={(e) => setFormData({ ...formData, consentFormId: e.target.value })}
                     >
-                      <option value="">— Select a consent form —</option>
+                      <option value="">{t.offeringFormSelectConsent || '— Select a consent form —'}</option>
                       {CONSENT_FORM_OPTIONS.map(tpl => (
                         <option key={tpl.id} value={tpl.id}>
                           {tpl.name}{tpl.subcategory ? ` (${tpl.subcategory})` : ''}
@@ -505,7 +506,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                       ))}
                     </ThemedSelect>
                     {formData.consentFormId && (() => {
-                      const selected = CONSENT_FORM_OPTIONS.find(t => t.id === formData.consentFormId);
+                      const selected = CONSENT_FORM_OPTIONS.find(opt => opt.id === formData.consentFormId);
                       return selected?.description ? (
                         <p className="mt-1 text-xs text-gray-500">{selected.description}</p>
                       ) : null;
@@ -513,7 +514,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                   </div>
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      {t.consentFormUrl || 'Or enter external consent form URL (optional)'}
+                      {t.offeringFormConsentUrl || 'Or enter external consent form URL (optional)'}
                     </label>
                     <input
                       type="text"

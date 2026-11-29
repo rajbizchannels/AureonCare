@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { showToast } from '../utils/toast';
 import { useApp } from '../context/AppContext';
+import { getTranslations } from '../config/translations';
 import api from '../api/apiService';
 import { formatCurrency } from '../utils/formatters';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
@@ -12,7 +13,8 @@ import ThemedSelect from '../components/forms/ThemedSelect';
 import { Package, FolderTree, DollarSign, Users, Star, Tag, TrendingUp, Plus, Edit2, Trash2, Eye, EyeOff, Search, Filter, X, Check, Clock, Calendar, Award, BarChart3, ShoppingCart, ClipboardList, ToggleLeft, ToggleRight } from 'lucide-react';
 
 const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
-  const { user, theme, currency } = useApp();
+  const { user, theme, currency, language } = useApp();
+  const t = getTranslations(language || 'en');
   const [activeTab, setActiveTab, tabsInShell] = useShellTab(shellTab, onTabChange, 'offerings');
   const [offerings, setOfferings] = useState([]);
   const [packages, setPackages] = useState([]);
@@ -188,7 +190,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       fetchData();
     } catch (error) {
       console.error('Error saving:', error);
-      showToast('alert', 'Failed to save: ' + error.message);
+      showToast('alert', (t.offeringMgmtSaveFailed || 'Failed to save: {error}').replace('{error}', error.message));
     } finally {
       setLoading(false);
     }
@@ -252,8 +254,8 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       ]);
       setOfferingLinkedForms(linked);
       // Merge DB templates with seed templates, deduplicating by slug/id
-      const apiIds = new Set(apiTemplates.map(t => t.slug || t.id));
-      const seedOnly = FORM_TEMPLATES.filter(t => !apiIds.has(t.id));
+      const apiIds = new Set(apiTemplates.map(tpl => tpl.slug || tpl.id));
+      const seedOnly = FORM_TEMPLATES.filter(tpl => !apiIds.has(tpl.id));
       setAvailableFormTemplates([...apiTemplates, ...seedOnly]);
     } catch (error) {
       console.error('Error loading forms:', error);
@@ -324,11 +326,11 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
           setDeleteInfo({ id: null, type: null });
         }}
         onConfirm={handleDelete}
-        title="Delete Item"
-        message={`Are you sure you want to delete this ${deleteInfo.type}? This action cannot be undone.`}
+        title={t.offeringMgmtDeleteItem || 'Delete Item'}
+        message={(t.offeringMgmtDeleteConfirm || 'Are you sure you want to delete this {type}? This action cannot be undone.').replace('{type}', ({ offering: t.offeringMgmtTypeOfferingLower || 'offering', package: t.offeringMgmtTypePackageLower || 'package', category: t.offeringMgmtTypeCategoryLower || 'category', promotion: t.offeringMgmtTypePromotionLower || 'promotion' })[deleteInfo.type] || deleteInfo.type)}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <div className={`p-6 ${theme === 'dark' ? 'bg-gray-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
@@ -337,11 +339,11 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       <div className="mb-6 border-b border-gray-200 dark:border-gray-700">
         <nav className="flex space-x-8">
           {[
-            { id: 'offerings', label: 'Services', icon: Package },
-            { id: 'packages', label: 'Packages', icon: ShoppingCart },
-            { id: 'categories', label: 'Categories', icon: FolderTree },
-            { id: 'promotions', label: 'Promotions', icon: Tag },
-            { id: 'statistics', label: 'Statistics', icon: BarChart3 }
+            { id: 'offerings', label: t.services || 'Services', icon: Package },
+            { id: 'packages', label: t.packages || 'Packages', icon: ShoppingCart },
+            { id: 'categories', label: t.categories || 'Categories', icon: FolderTree },
+            { id: 'promotions', label: t.promotions || 'Promotions', icon: Tag },
+            { id: 'statistics', label: t.statistics || 'Statistics', icon: BarChart3 }
           ].map(tab => {
             const Icon = tab.icon;
             return (
@@ -376,7 +378,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               fetchData();
             }}
             addNotification={(type, message) => console.log(type, message)}
-            t={{}}
+            t={t}
           />
         </div>
       )}
@@ -393,6 +395,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             theme={theme}
             categories={categories}
             offerings={offerings}
+            t={t}
           />
         </div>
       )}
@@ -409,6 +412,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             theme={theme}
             categories={categories}
             offerings={offerings}
+            t={t}
           />
         </div>
       )}
@@ -425,6 +429,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             theme={theme}
             categories={categories}
             offerings={offerings}
+            t={t}
           />
         </div>
       )}
@@ -437,7 +442,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
                 type="text"
-                placeholder="Search..."
+                placeholder={t.offeringMgmtSearch || 'Search...'}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className={`pl-10 pr-4 py-2 border rounded-lg ${
@@ -454,7 +459,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
               >
-                <option value="all">All Categories</option>
+                <option value="all">{t.tplLibAllCategories || 'All Categories'}</option>
                 {categories.map(cat => (
                   <option key={cat.id} value={cat.id}>{cat.name}</option>
                 ))}
@@ -472,7 +477,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               }`}
             >
               <Filter className="w-4 h-4" />
-              {showActiveOnly ? 'Active Only' : 'Show All'}
+              {showActiveOnly ? (t.offeringMgmtActiveOnly || 'Active Only') : (t.offeringMgmtShowAll || 'Show All')}
             </button>
           </div>
 
@@ -483,7 +488,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add New Service
+                {t.offeringMgmtAddService || 'Add New Service'}
               </button>
             )}
             {activeTab === 'packages' && (
@@ -492,7 +497,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add New Package
+                {t.offeringMgmtAddPackage || 'Add New Package'}
               </button>
             )}
             {activeTab === 'categories' && (
@@ -501,7 +506,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add New Category
+                {t.offeringMgmtAddCategory || 'Add New Category'}
               </button>
             )}
             {activeTab === 'promotions' && (
@@ -510,7 +515,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
-                Add New Promotion
+                {t.offeringMgmtAddPromotion || 'Add New Promotion'}
               </button>
             )}
           </div>
@@ -536,6 +541,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 onToggle={handleToggleFormLink}
                 onClose={closeFormsPanel}
                 theme={theme}
+                t={t}
               />
             )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -549,11 +555,12 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   onToggleStatus={() => toggleStatus(offering.id, 'offering', offering.is_active)}
                   onManageForms={() => openFormsPanel(offering)}
                   isFormsActive={showFormsPanel && selectedOfferingForForms?.id === offering.id}
+                  t={t}
                 />
               ))}
               {filteredOfferings.length === 0 && (
                 <div className="col-span-full text-center py-12 text-gray-500">
-                  No offerings found. Click "Add New" to create one.
+                  {t.offeringMgmtNoOfferings || 'No offerings found. Click "Add New" to create one.'}
                 </div>
               )}
             </div>
@@ -571,11 +578,12 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   onEdit={() => openModal('package', pkg)}
                   onDelete={() => handleDeleteClick(pkg.id, 'package')}
                   onToggleStatus={() => toggleStatus(pkg.id, 'package', pkg.is_active)}
+                  t={t}
                 />
               ))}
               {filteredPackages.length === 0 && (
                 <div className="col-span-full text-center py-12 text-gray-500">
-                  No packages found. Click "Add New" to create one.
+                  {t.offeringMgmtNoPackages || 'No packages found. Click "Add New" to create one.'}
                 </div>
               )}
             </div>
@@ -592,11 +600,12 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   onEdit={() => openModal('category', category)}
                   onDelete={() => handleDeleteClick(category.id, 'category')}
                   onToggleStatus={() => toggleStatus(category.id, 'category', category.is_active)}
+                  t={t}
                 />
               ))}
               {filteredCategories.length === 0 && (
                 <div className="col-span-full text-center py-12 text-gray-500">
-                  No categories found.
+                  {t.offeringMgmtNoCategories || 'No categories found.'}
                 </div>
               )}
             </div>
@@ -612,11 +621,12 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   theme={theme}
                   onEdit={() => openModal('promotion', promo)}
                   onToggleStatus={() => toggleStatus(promo.id, 'promotion', promo.is_active)}
+                  t={t}
                 />
               ))}
               {filteredPromotions.length === 0 && (
                 <div className="text-center py-12 text-gray-500">
-                  No promotions found. Click "Add New" to create one.
+                  {t.offeringMgmtNoPromotions || 'No promotions found. Click "Add New" to create one.'}
                 </div>
               )}
             </div>
@@ -624,7 +634,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
 
           {/* Statistics Tab */}
           {activeTab === 'statistics' && statistics && (
-            <StatisticsView statistics={statistics} theme={theme} currency={currency} />
+            <StatisticsView statistics={statistics} theme={theme} currency={currency} t={t} />
           )}
         </>
       )}
@@ -634,7 +644,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
 };
 
 // Offering Card Component
-const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive }) => (
+const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive, t = {} }) => (
   <div className={`rounded-lg border p-6 ${
     theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
   } ${isFormsActive ? 'ring-2 ring-teal-500' : ''}`}>
@@ -661,7 +671,7 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
       <div className="flex gap-2">
         <button
           onClick={onManageForms}
-          title="Manage triggered forms"
+          title={t.offeringMgmtManageForms || 'Manage triggered forms'}
           className={`${isFormsActive ? 'text-teal-500' : 'text-gray-400 hover:text-teal-500'}`}
         >
           <ClipboardList className="w-5 h-5" />
@@ -684,7 +694,7 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
       {offering.duration_minutes && (
         <div className="flex items-center gap-2 text-gray-600">
           <Clock className="w-4 h-4" />
-          <span>{offering.duration_minutes} minutes</span>
+          <span>{(t.offeringMgmtMinutes || '{count} minutes').replace('{count}', offering.duration_minutes)}</span>
         </div>
       )}
       {offering.pricing_options && offering.pricing_options.length > 0 && (
@@ -699,20 +709,20 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
       {offering.average_rating > 0 && (
         <div className="flex items-center gap-2 text-gray-600">
           <Star className="w-4 h-4 text-yellow-500" />
-          <span>{offering.average_rating.toFixed(1)} ({offering.review_count} reviews)</span>
+          <span>{offering.average_rating.toFixed(1)} ({(t.offeringMgmtReviews || '{count} reviews').replace('{count}', offering.review_count)})</span>
         </div>
       )}
     </div>
 
     <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between text-xs text-gray-500">
-      <span>{offering.view_count} views</span>
-      <span>{offering.booking_count} bookings</span>
+      <span>{(t.offeringMgmtViews || '{count} views').replace('{count}', offering.view_count)}</span>
+      <span>{(t.offeringMgmtBookings || '{count} bookings').replace('{count}', offering.booking_count)}</span>
     </div>
   </div>
 );
 
 // Package Card Component
-const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) => (
+const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus, t = {} }) => (
   <div className={`rounded-lg border p-6 ${
     theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
   }`}>
@@ -758,7 +768,7 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
           <>
             <span className="text-sm line-through text-gray-400">${pkg.base_price}</span>
             <span className="text-xs bg-green-100 text-green-800 px-2 py-1 rounded">
-              {pkg.discount_percentage}% OFF
+              {(t.offeringMgmtPercentOff || '{percent}% OFF').replace('{percent}', pkg.discount_percentage)}
             </span>
           </>
         )}
@@ -767,7 +777,7 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
 
     {pkg.included_offerings && pkg.included_offerings.length > 0 && (
       <div className="mb-4">
-        <p className="text-xs font-semibold text-gray-600 mb-2">Includes:</p>
+        <p className="text-xs font-semibold text-gray-600 mb-2">{t.offeringMgmtIncludes || 'Includes:'}</p>
         <ul className="text-xs text-gray-500 space-y-1">
           {pkg.included_offerings.slice(0, 3).map((offering, idx) => (
             <li key={idx} className="flex items-start gap-1">
@@ -776,7 +786,7 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
             </li>
           ))}
           {pkg.included_offerings.length > 3 && (
-            <li className="text-blue-500">+{pkg.included_offerings.length - 3} more</li>
+            <li className="text-blue-500">{(t.offeringMgmtMore || '+{count} more').replace('{count}', pkg.included_offerings.length - 3)}</li>
           )}
         </ul>
       </div>
@@ -785,15 +795,15 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
     <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 flex justify-between text-xs text-gray-500">
       <span className="flex items-center gap-1">
         <Calendar className="w-3 h-3" />
-        {pkg.validity_days} days
+        {(t.offeringMgmtDays || '{count} days').replace('{count}', pkg.validity_days)}
       </span>
-      <span>{pkg.enrollment_count} enrollments</span>
+      <span>{(t.offeringMgmtEnrollments || '{count} enrollments').replace('{count}', pkg.enrollment_count)}</span>
     </div>
   </div>
 );
 
 // Category Card Component
-const CategoryCard = ({ category, theme, onEdit, onDelete, onToggleStatus }) => (
+const CategoryCard = ({ category, theme, onEdit, onDelete, onToggleStatus, t = {} }) => (
   <div
     className={`rounded-lg border p-4 ${
       theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
@@ -810,7 +820,7 @@ const CategoryCard = ({ category, theme, onEdit, onDelete, onToggleStatus }) => 
         </div>
         <div>
           <h3 className="font-semibold">{category.name}</h3>
-          <p className="text-xs text-gray-500">{category.offering_count || 0} offerings</p>
+          <p className="text-xs text-gray-500">{(t.offeringMgmtOfferingCount || '{count} offerings').replace('{count}', category.offering_count || 0)}</p>
         </div>
       </div>
       <div className="flex gap-1">
@@ -832,7 +842,7 @@ const CategoryCard = ({ category, theme, onEdit, onDelete, onToggleStatus }) => 
 );
 
 // Promotion Card Component
-const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
+const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus, t = {} }) => (
   <div className={`rounded-lg border p-6 ${
     theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
   }`}>
@@ -853,7 +863,7 @@ const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
 
         <div className="grid grid-cols-2 gap-4 text-sm">
           <div>
-            <span className="text-gray-500">Discount:</span>
+            <span className="text-gray-500">{t.offeringMgmtDiscountLabel || 'Discount:'}</span>
             <p className="font-semibold">
               {promotion.discount_type === 'percentage'
                 ? `${promotion.discount_value}%`
@@ -861,7 +871,7 @@ const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
             </p>
           </div>
           <div>
-            <span className="text-gray-500">Usage:</span>
+            <span className="text-gray-500">{t.offeringMgmtUsage || 'Usage:'}</span>
             <p className="font-semibold">
               {promotion.current_uses || 0}
               {promotion.max_uses && ` / ${promotion.max_uses}`}
@@ -869,7 +879,7 @@ const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
           </div>
           {promotion.valid_from && (
             <div>
-              <span className="text-gray-500">Valid From:</span>
+              <span className="text-gray-500">{t.offeringMgmtValidFrom || 'Valid From:'}</span>
               <p className="font-semibold">
                 {new Date(promotion.valid_from).toLocaleDateString()}
               </p>
@@ -877,7 +887,7 @@ const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
           )}
           {promotion.valid_until && (
             <div>
-              <span className="text-gray-500">Valid Until:</span>
+              <span className="text-gray-500">{t.offeringMgmtValidUntil || 'Valid Until:'}</span>
               <p className="font-semibold">
                 {new Date(promotion.valid_until).toLocaleDateString()}
               </p>
@@ -899,46 +909,46 @@ const PromotionCard = ({ promotion, theme, onEdit, onToggleStatus }) => (
 );
 
 // Statistics View Component
-const StatisticsView = ({ statistics, theme, currency }) => (
+const StatisticsView = ({ statistics, theme, currency, t = {} }) => (
   <div className="space-y-6">
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       <StatCard
-        title="Active Offerings"
+        title={t.offeringMgmtActiveOfferings || 'Active Offerings'}
         value={statistics.overview.active_offerings}
         icon={Package}
         color="blue"
         theme={theme}
       />
       <StatCard
-        title="Active Packages"
+        title={t.offeringMgmtActivePackages || 'Active Packages'}
         value={statistics.overview.active_packages}
         icon={ShoppingCart}
         color="purple"
         theme={theme}
       />
       <StatCard
-        title="Active Enrollments"
+        title={t.offeringMgmtActiveEnrollments || 'Active Enrollments'}
         value={statistics.overview.active_enrollments}
         icon={Users}
         color="green"
         theme={theme}
       />
       <StatCard
-        title="Total Revenue"
+        title={t.offeringMgmtTotalRevenue || 'Total Revenue'}
         value={formatCurrency(parseFloat(statistics.overview.total_revenue || 0), currency)}
         icon={DollarSign}
         color="emerald"
         theme={theme}
       />
       <StatCard
-        title="Total Reviews"
+        title={t.offeringMgmtTotalReviews || 'Total Reviews'}
         value={statistics.overview.total_reviews}
         icon={Star}
         color="yellow"
         theme={theme}
       />
       <StatCard
-        title="Average Rating"
+        title={t.offeringMgmtAverageRating || 'Average Rating'}
         value={parseFloat(statistics.overview.average_rating || 0).toFixed(1)}
         icon={Award}
         color="orange"
@@ -952,7 +962,7 @@ const StatisticsView = ({ statistics, theme, currency }) => (
       }`}>
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <TrendingUp className="w-5 h-5" />
-          Top Offerings
+          {t.offeringMgmtTopOfferings || 'Top Offerings'}
         </h3>
         <div className="space-y-3">
           {statistics.top_offerings.map((offering, idx) => (
@@ -962,8 +972,8 @@ const StatisticsView = ({ statistics, theme, currency }) => (
                 <span className="text-sm">{offering.name}</span>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold">{offering.booking_count} bookings</p>
-                <p className="text-xs text-gray-500">{offering.view_count} views</p>
+                <p className="text-sm font-semibold">{(t.offeringMgmtBookings || '{count} bookings').replace('{count}', offering.booking_count)}</p>
+                <p className="text-xs text-gray-500">{(t.offeringMgmtViews || '{count} views').replace('{count}', offering.view_count)}</p>
               </div>
             </div>
           ))}
@@ -975,7 +985,7 @@ const StatisticsView = ({ statistics, theme, currency }) => (
       }`}>
         <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
           <Award className="w-5 h-5" />
-          Top Packages
+          {t.offeringMgmtTopPackages || 'Top Packages'}
         </h3>
         <div className="space-y-3">
           {statistics.top_packages.map((pkg, idx) => (
@@ -985,7 +995,7 @@ const StatisticsView = ({ statistics, theme, currency }) => (
                 <span className="text-sm">{pkg.name}</span>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold">{pkg.enrollment_count} enrollments</p>
+                <p className="text-sm font-semibold">{(t.offeringMgmtEnrollments || '{count} enrollments').replace('{count}', pkg.enrollment_count)}</p>
               </div>
             </div>
           ))}
@@ -1024,12 +1034,21 @@ const StatCard = ({ title, value, icon: Icon, color, theme }) => {
 };
 
 // Inline Form Modal Component (without overlay)
-const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, categories, offerings }) => {
+const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, categories, offerings, t = {} }) => {
+  const typeLabels = {
+    offering: t.offeringMgmtTypeOffering || 'Offering',
+    package: t.offeringMgmtTypePackage || 'Package',
+    category: t.offeringMgmtTypeCategory || 'Category',
+    promotion: t.offeringMgmtTypePromotion || 'Promotion',
+  };
+  const typeLabel = typeLabels[type] || (type.charAt(0).toUpperCase() + type.slice(1));
   return (
     <div className={`rounded-xl shadow-lg border ${theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'}`}>
       <div className={`p-6 border-b ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'} flex justify-between items-center`}>
         <h2 className="text-xl font-bold">
-          {formData.id ? 'Edit' : 'Create'} {type.charAt(0).toUpperCase() + type.slice(1)}
+          {formData.id
+            ? (t.offeringMgmtEditType || 'Edit {type}').replace('{type}', typeLabel)
+            : (t.offeringMgmtCreateType || 'Create {type}').replace('{type}', typeLabel)}
         </h2>
         <button onClick={onClose} className={`text-gray-400 hover:text-gray-600 p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-gray-700' : 'hover:bg-gray-100'}`}>
           <X className="w-6 h-6" />
@@ -1038,16 +1057,16 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
 
       <div className="p-6 space-y-4 overflow-y-auto max-h-[70vh]">
         {type === 'offering' && (
-          <OfferingForm formData={formData} setFormData={setFormData} categories={categories} theme={theme} />
+          <OfferingForm formData={formData} setFormData={setFormData} categories={categories} theme={theme} t={t} />
         )}
         {type === 'package' && (
-          <PackageForm formData={formData} setFormData={setFormData} categories={categories} offerings={offerings} theme={theme} />
+          <PackageForm formData={formData} setFormData={setFormData} categories={categories} offerings={offerings} theme={theme} t={t} />
         )}
         {type === 'category' && (
-          <CategoryForm formData={formData} setFormData={setFormData} theme={theme} />
+          <CategoryForm formData={formData} setFormData={setFormData} theme={theme} t={t} />
         )}
         {type === 'promotion' && (
-          <PromotionForm formData={formData} setFormData={setFormData} theme={theme} />
+          <PromotionForm formData={formData} setFormData={setFormData} theme={theme} t={t} />
         )}
       </div>
 
@@ -1060,13 +1079,13 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
               : 'border-gray-300 text-gray-700 hover:bg-gray-50'
           }`}
         >
-          Cancel
+          {t.cancel || 'Cancel'}
         </button>
         <button
           onClick={onSave}
           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
         >
-          Save
+          {t.save || 'Save'}
         </button>
       </div>
     </div>
@@ -1075,61 +1094,62 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
 
 
 // Offering Form
-const OfferingForm = ({ formData, setFormData, categories, theme }) => (
+const OfferingForm = ({ formData, setFormData, categories, theme, t = {} }) => (
   <>
-    <InputField label="Service Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
-    <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
-    <InputField label="Duration (minutes)" type="number" value={formData.duration_minutes} onChange={(v) => setFormData({...formData, duration_minutes: parseInt(v)})} theme={theme} />
-    <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
-    <CheckboxField label="Featured" checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
-    <CheckboxField label="Available Online" checked={formData.available_online} onChange={(v) => setFormData({...formData, available_online: v})} theme={theme} />
+    <InputField label={t.offeringMgmtServiceName || 'Service Name'} value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
+    <TextAreaField label={t.description || 'Description'} value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
+    <SelectField label={t.offeringMgmtCategory || 'Category'} value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} t={t} />
+    <InputField label={t.durationMinutes || 'Duration (minutes)'} type="number" value={formData.duration_minutes} onChange={(v) => setFormData({...formData, duration_minutes: parseInt(v)})} theme={theme} />
+    <CheckboxField label={t.active || 'Active'} checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
+    <CheckboxField label={t.featured || 'Featured'} checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
+    <CheckboxField label={t.availableOnline || 'Available Online'} checked={formData.available_online} onChange={(v) => setFormData({...formData, available_online: v})} theme={theme} />
   </>
 );
 
 // Package Form
-const PackageForm = ({ formData, setFormData, categories, offerings, theme }) => (
+const PackageForm = ({ formData, setFormData, categories, offerings, theme, t = {} }) => (
   <>
-    <InputField label="Package Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
-    <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
-    <InputField label="Base Price" type="number" step="0.01" value={formData.base_price} onChange={(v) => setFormData({...formData, base_price: parseFloat(v)})} theme={theme} required />
-    <InputField label="Discount %" type="number" value={formData.discount_percentage} onChange={(v) => setFormData({...formData, discount_percentage: parseFloat(v)})} theme={theme} />
-    <InputField label="Validity (days)" type="number" value={formData.validity_days} onChange={(v) => setFormData({...formData, validity_days: parseInt(v)})} theme={theme} />
-    <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
-    <CheckboxField label="Featured" checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
+    <InputField label={t.offeringMgmtPackageName || 'Package Name'} value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
+    <TextAreaField label={t.description || 'Description'} value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
+    <SelectField label={t.offeringMgmtCategory || 'Category'} value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} t={t} />
+    <InputField label={t.offeringMgmtBasePrice || 'Base Price'} type="number" step="0.01" value={formData.base_price} onChange={(v) => setFormData({...formData, base_price: parseFloat(v)})} theme={theme} required />
+    <InputField label={t.offeringMgmtDiscountPercent || 'Discount %'} type="number" value={formData.discount_percentage} onChange={(v) => setFormData({...formData, discount_percentage: parseFloat(v)})} theme={theme} />
+    <InputField label={t.offeringMgmtValidityDays || 'Validity (days)'} type="number" value={formData.validity_days} onChange={(v) => setFormData({...formData, validity_days: parseInt(v)})} theme={theme} />
+    <CheckboxField label={t.active || 'Active'} checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
+    <CheckboxField label={t.featured || 'Featured'} checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
   </>
 );
 
 // Category Form
-const CategoryForm = ({ formData, setFormData, theme }) => (
+const CategoryForm = ({ formData, setFormData, theme, t = {} }) => (
   <>
-    <InputField label="Category Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
-    <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <InputField label="Color" type="color" value={formData.color} onChange={(v) => setFormData({...formData, color: v})} theme={theme} />
-    <InputField label="Display Order" type="number" value={formData.display_order} onChange={(v) => setFormData({...formData, display_order: parseInt(v)})} theme={theme} />
-    <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
+    <InputField label={t.offeringMgmtCategoryName || 'Category Name'} value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
+    <TextAreaField label={t.description || 'Description'} value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
+    <InputField label={t.color || 'Color'} type="color" value={formData.color} onChange={(v) => setFormData({...formData, color: v})} theme={theme} />
+    <InputField label={t.displayOrder || 'Display Order'} type="number" value={formData.display_order} onChange={(v) => setFormData({...formData, display_order: parseInt(v)})} theme={theme} />
+    <CheckboxField label={t.active || 'Active'} checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
   </>
 );
 
 // Promotion Form
-const PromotionForm = ({ formData, setFormData, theme }) => (
+const PromotionForm = ({ formData, setFormData, theme, t = {} }) => (
   <>
-    <InputField label="Promotion Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
-    <InputField label="Promo Code" value={formData.promo_code} onChange={(v) => setFormData({...formData, promo_code: v.toUpperCase()})} theme={theme} />
-    <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
+    <InputField label={t.offeringMgmtPromotionName || 'Promotion Name'} value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
+    <InputField label={t.offeringMgmtPromoCode || 'Promo Code'} value={formData.promo_code} onChange={(v) => setFormData({...formData, promo_code: v.toUpperCase()})} theme={theme} />
+    <TextAreaField label={t.description || 'Description'} value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
     <SelectField
-      label="Discount Type"
+      label={t.discountType || 'Discount Type'}
       value={formData.discount_type}
       onChange={(v) => setFormData({...formData, discount_type: v})}
       options={[
-        {value: 'percentage', label: 'Percentage'},
-        {value: 'fixed_amount', label: 'Fixed Amount'}
+        {value: 'percentage', label: t.offeringMgmtPercentage || 'Percentage'},
+        {value: 'fixed_amount', label: t.offeringMgmtFixedAmount || 'Fixed Amount'}
       ]}
       theme={theme}
+      t={t}
     />
-    <InputField label="Discount Value" type="number" step="0.01" value={formData.discount_value} onChange={(v) => setFormData({...formData, discount_value: parseFloat(v)})} theme={theme} required />
-    <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
+    <InputField label={t.discountValue || 'Discount Value'} type="number" step="0.01" value={formData.discount_value} onChange={(v) => setFormData({...formData, discount_value: parseFloat(v)})} theme={theme} required />
+    <CheckboxField label={t.active || 'Active'} checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
   </>
 );
 
@@ -1170,7 +1190,7 @@ const TextAreaField = ({ label, value, onChange, theme }) => (
   </div>
 );
 
-const SelectField = ({ label, value, onChange, options, theme }) => (
+const SelectField = ({ label, value, onChange, options, theme, t = {} }) => (
   <div>
     <label className="block text-sm font-medium mb-1">{label}</label>
     <ThemedSelect
@@ -1178,7 +1198,7 @@ const SelectField = ({ label, value, onChange, options, theme }) => (
       value={value || ''}
       onChange={(e) => onChange(e.target.value)}
     >
-      <option value="">Select...</option>
+      <option value="">{t.offeringMgmtSelect || 'Select...'}</option>
       {options.map(opt => (
         <option key={opt.value} value={opt.value}>{opt.label}</option>
       ))}
@@ -1203,7 +1223,7 @@ const CheckboxField = ({ label, checked, onChange, theme }) => (
 );
 
 // Offering Forms Panel — assign form templates that auto-trigger on order
-const OfferingFormsPanel = ({ offering, linkedForms, availableTemplates, loading, onToggle, onClose, theme }) => {
+const OfferingFormsPanel = ({ offering, linkedForms, availableTemplates, loading, onToggle, onClose, theme, t = {} }) => {
   const linkedIds = new Set(linkedForms.flatMap(f => [f.form_template_id, f.id].filter(Boolean)));
 
   return (
@@ -1212,10 +1232,10 @@ const OfferingFormsPanel = ({ offering, linkedForms, availableTemplates, loading
         <div>
           <h2 className="text-lg font-bold flex items-center gap-2">
             <ClipboardList className="w-5 h-5 text-teal-500" />
-            Triggered Forms — {offering.name}
+            {(t.offeringMgmtTriggeredForms || 'Triggered Forms — {name}').replace('{name}', offering.name)}
           </h2>
           <p className="text-sm text-gray-500 mt-1">
-            Selected forms will automatically be sent to the patient when they order this offering.
+            {t.offeringMgmtTriggeredHelp || 'Selected forms will automatically be sent to the patient when they order this offering.'}
           </p>
         </div>
         <button
@@ -1233,7 +1253,7 @@ const OfferingFormsPanel = ({ offering, linkedForms, availableTemplates, loading
           </div>
         ) : availableTemplates.length === 0 ? (
           <p className="text-sm text-gray-500 text-center py-8">
-            No form templates found. Create templates in the Form Management module first.
+            {t.offeringMgmtNoTemplates || 'No form templates found. Create templates in the Form Management module first.'}
           </p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -1278,7 +1298,9 @@ const OfferingFormsPanel = ({ offering, linkedForms, availableTemplates, loading
 
         {!loading && linkedForms.length > 0 && (
           <p className="mt-4 text-xs text-gray-500">
-            {linkedForms.length} form{linkedForms.length !== 1 ? 's' : ''} will be triggered when a patient orders this offering.
+            {linkedForms.length !== 1
+              ? (t.offeringMgmtFormsTriggeredOther || '{count} forms will be triggered when a patient orders this offering.').replace('{count}', linkedForms.length)
+              : (t.offeringMgmtFormsTriggeredOne || '{count} form will be triggered when a patient orders this offering.').replace('{count}', linkedForms.length)}
           </p>
         )}
       </div>

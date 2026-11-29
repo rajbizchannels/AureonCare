@@ -1,5 +1,9 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { PenLine, RotateCcw, Check, Type } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const SignatureCapture = ({
   onSave,
@@ -7,9 +11,10 @@ const SignatureCapture = ({
   signerName = '',
   signerRole = 'patient',
   theme = 'light',
-  label = 'Signature',
+  label,
   required = false
 }) => {
+  const t = useT();
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [mode, setMode] = useState('draw'); // 'draw' | 'type'
@@ -122,7 +127,7 @@ const SignatureCapture = ({
     <div className={`rounded-xl border p-4 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
       <div className="flex items-center justify-between mb-3">
         <span className={`text-sm font-medium ${dark ? 'text-slate-200' : 'text-gray-700'}`}>
-          {label}{required && <span className="text-red-500 ml-1">*</span>}
+          {label || t.sigLabel || 'Signature'}{required && <span className="text-red-500 ml-1">*</span>}
         </span>
         <div className={`flex rounded-lg overflow-hidden border ${dark ? 'border-slate-600' : 'border-gray-200'}`}>
           <button
@@ -133,7 +138,7 @@ const SignatureCapture = ({
                 : dark ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-white text-gray-600 hover:bg-gray-50'
             }`}
           >
-            <PenLine className="w-3 h-3" /> Draw
+            <PenLine className="w-3 h-3" /> {t.sigDraw || 'Draw'}
           </button>
           <button
             onClick={() => setMode('type')}
@@ -143,7 +148,7 @@ const SignatureCapture = ({
                 : dark ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-white text-gray-600 hover:bg-gray-50'
             }`}
           >
-            <Type className="w-3 h-3" /> Type
+            <Type className="w-3 h-3" /> {t.type || 'Type'}
           </button>
         </div>
       </div>
@@ -168,7 +173,7 @@ const SignatureCapture = ({
           />
           {!hasSignature && (
             <div className={`absolute inset-0 flex items-center justify-center pointer-events-none text-sm ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-              Sign here
+              {t.sigSignHere || 'Sign here'}
             </div>
           )}
         </div>
@@ -178,7 +183,7 @@ const SignatureCapture = ({
             type="text"
             value={typedName}
             onChange={e => setTypedName(e.target.value)}
-            placeholder="Type your full name"
+            placeholder={t.sigTypeFullName || 'Type your full name'}
             className={`w-full text-2xl text-center italic bg-transparent border-none outline-none ${dark ? 'text-slate-200 placeholder-slate-600' : 'text-gray-800 placeholder-gray-300'}`}
             style={{ fontFamily: 'Georgia, serif' }}
           />
@@ -187,7 +192,7 @@ const SignatureCapture = ({
       )}
 
       <p className={`text-xs mt-2 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-        By signing, you agree that this electronic signature is legally binding.
+        {t.sigLegalNotice || 'By signing, you agree that this electronic signature is legally binding.'}
       </p>
 
       <div className="flex gap-2 mt-3">
@@ -198,7 +203,7 @@ const SignatureCapture = ({
               dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'
             }`}
           >
-            <RotateCcw className="w-3 h-3" /> Clear
+            <RotateCcw className="w-3 h-3" /> {t.sigClear || 'Clear'}
           </button>
         )}
         {onCancel && (
@@ -208,7 +213,7 @@ const SignatureCapture = ({
               dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'
             }`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
         )}
         <button
@@ -220,7 +225,7 @@ const SignatureCapture = ({
               : dark ? 'bg-slate-700 text-slate-500 cursor-not-allowed' : 'bg-gray-100 text-gray-400 cursor-not-allowed'
           }`}
         >
-          <Check className="w-3 h-3" /> Apply Signature
+          <Check className="w-3 h-3" /> {t.sigApply || 'Apply Signature'}
         </button>
       </div>
     </div>

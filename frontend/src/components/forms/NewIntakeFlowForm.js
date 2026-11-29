@@ -2,8 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { GitBranch, X, Save } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSuccess, addNotification }) => {
+  const t = useT();
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patient_id: editingFlow?.patient_id || '',
@@ -18,17 +23,17 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
   const [processing, setProcessing] = useState(false);
 
   const flowTypes = [
-    { id: 'new_patient', name: 'New Patient Onboarding' },
-    { id: 'annual_checkup', name: 'Annual Checkup' },
-    { id: 'pre_surgery', name: 'Pre-Surgery Preparation' },
-    { id: 'custom', name: 'Custom Workflow' }
+    { id: 'new_patient', name: t.intakeFlowTypeNewPatient || 'New Patient Onboarding' },
+    { id: 'annual_checkup', name: t.intakeFlowTypeAnnual || 'Annual Checkup' },
+    { id: 'pre_surgery', name: t.intakeFlowTypePreSurgery || 'Pre-Surgery Preparation' },
+    { id: 'custom', name: t.intakeFlowTypeCustom || 'Custom Workflow' }
   ];
 
   const statusOptions = [
-    { id: 'in_progress', name: 'In Progress' },
-    { id: 'completed', name: 'Completed' },
-    { id: 'abandoned', name: 'Abandoned' },
-    { id: 'expired', name: 'Expired' }
+    { id: 'in_progress', name: t.inProgress || 'In Progress' },
+    { id: 'completed', name: t.completed || 'Completed' },
+    { id: 'abandoned', name: t.intakeFlowStatusAbandoned || 'Abandoned' },
+    { id: 'expired', name: t.invExpired || 'Expired' }
   ];
 
   // Log form view on mount
@@ -89,8 +94,8 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Intake flow updated successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.intakeFlowPatientFallback || 'patient');
+        await addNotification('success', (t.intakeFlowUpdatedFor || 'Intake flow updated successfully for {name}').replace('{name}', patientName));
       } else {
         result = await api.createIntakeFlow(flowData);
 
@@ -106,8 +111,8 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Intake flow created successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.intakeFlowPatientFallback || 'patient');
+        await addNotification('success', (t.intakeFlowCreatedFor || 'Intake flow created successfully for {name}').replace('{name}', patientName));
       }
 
       onSuccess(result);
@@ -121,7 +126,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
         metadata: { formData: flowData },
       });
 
-      await addNotification('error', editingFlow ? 'Failed to update intake flow' : 'Failed to create intake flow');
+      await addNotification('error', editingFlow ? (t.intakeFlowUpdateFailed || 'Failed to update intake flow') : (t.intakeFlowCreateFailed || 'Failed to create intake flow'));
     } finally {
       setProcessing(false);
     }
@@ -135,7 +140,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
             <GitBranch className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
           </div>
           <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {editingFlow ? 'Edit Intake Flow' : 'New Intake Flow'}
+            {editingFlow ? (t.intakeFlowEditTitle || 'Edit Intake Flow') : (t.intakeFlowNewTitle || 'New Intake Flow')}
           </h2>
         </div>
         {!processing && (
@@ -150,7 +155,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient <span className="text-red-400">*</span>
+                {t.patient || 'Patient'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -160,7 +165,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
                 value={formData.patient_id}
                 onChange={(e) => setFormData({...formData, patient_id: e.target.value})}
               >
-                <option value="">Select Patient</option>
+                <option value="">{t.selectPatient || 'Select Patient'}</option>
                 {patients.map(p => (
                   <option key={p.id} value={p.id}>{p.first_name} {p.last_name} - {p.mrn}</option>
                 ))}
@@ -169,7 +174,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Flow Type <span className="text-red-400">*</span>
+                {t.intakeFlowTypeLabel || 'Flow Type'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -188,7 +193,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Flow Name <span className="text-red-400">*</span>
+              {t.intakeFlowNameLabel || 'Flow Name'} <span className="text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -196,7 +201,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
               disabled={processing}
               value={formData.flow_name}
               onChange={(e) => setFormData({...formData, flow_name: e.target.value})}
-              placeholder="e.g., New Patient Onboarding - John Doe"
+              placeholder={t.intakeFlowNamePlaceholder || 'e.g., New Patient Onboarding - John Doe'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
@@ -204,7 +209,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Total Steps <span className="text-red-400">*</span>
+                {t.intakeFlowTotalSteps || 'Total Steps'} <span className="text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -220,7 +225,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Current Step <span className="text-red-400">*</span>
+                {t.intakeFlowCurrentStep || 'Current Step'} <span className="text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -236,7 +241,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status <span className="text-red-400">*</span>
+                {t.status || 'Status'} <span className="text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -255,14 +260,14 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Notes
+              {t.notes || 'Notes'}
             </label>
             <textarea
               disabled={processing}
               value={formData.notes}
               onChange={(e) => setFormData({...formData, notes: e.target.value})}
               rows="4"
-              placeholder="Add notes about the workflow progress..."
+              placeholder={t.intakeFlowNotesPlaceholder || 'Add notes about the workflow progress...'}
               className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             />
           </div>
@@ -277,7 +282,7 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
               processing ? 'opacity-50 cursor-not-allowed' : ''
             } ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="submit"
@@ -289,12 +294,12 @@ const NewIntakeFlowForm = ({ theme, api, patients, editingFlow, onClose, onSucce
             {processing ? (
               <>
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                Saving...
+                {t.saving || 'Saving...'}
               </>
             ) : (
               <>
                 <Save className="w-5 h-5" />
-                {editingFlow ? 'Update Flow' : 'Create Flow'}
+                {editingFlow ? (t.intakeFlowUpdateBtn || 'Update Flow') : (t.intakeFlowCreateBtn || 'Create Flow')}
               </>
             )}
           </button>

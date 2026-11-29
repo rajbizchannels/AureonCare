@@ -83,10 +83,11 @@ const PatientIntakeView = ({
       setConsentForms(consentsData || []);
     } catch (error) {
       console.error('Error fetching intake data:', error);
-      addNotification('error', 'Failed to load intake data');
+      addNotification('error', t.intakeViewLoadFailed || 'Failed to load intake data');
     } finally {
       setLoading(false);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, addNotification]);
 
   useEffect(() => {
@@ -156,7 +157,7 @@ const PatientIntakeView = ({
             type="text"
             value={intakeFormSearch}
             onChange={(e) => setIntakeFormSearch(e.target.value)}
-            placeholder="Search intake forms by name, patient, type, or status..."
+            placeholder={t.intakeViewSearchForms || 'Search intake forms by name, patient, type, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -177,7 +178,7 @@ const PatientIntakeView = ({
               {/* AI pulls structured fields out of the submitted form; staff confirm before filing */}
               <AIAssistButton featureKey="document_extraction" theme={theme} t={t}
                 patientId={viewingIntakeForm.patient_id || null} entityType="intake_form" entityId={viewingIntakeForm.id || null}
-                labelKey="aiExtractFields" label="Extract fields"
+                labelKey="aiExtractFields" label={t.aiExtractFields || 'Extract fields'}
                 getInput={() => {
                   const { id, patient_id, ...rest } = viewingIntakeForm;
                   return Object.entries(rest)
@@ -195,19 +196,19 @@ const PatientIntakeView = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingIntakeForm.patient_name}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Form Type</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.intakeFormTypeLabel || 'Form Type'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingIntakeForm.form_type}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(viewingIntakeForm.status)}`}>
                   {viewingIntakeForm.status}
@@ -215,14 +216,14 @@ const PatientIntakeView = ({
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Created At</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.intakeViewCreatedAt || 'Created At'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {formatDate(viewingIntakeForm.created_at)}
               </div>
             </div>
             {viewingIntakeForm.notes && (
               <div className="md:col-span-2">
-                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Notes</label>
+                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.notes || 'Notes'}</label>
                 <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                   {viewingIntakeForm.notes}
                 </div>
@@ -236,7 +237,7 @@ const PatientIntakeView = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredIntakeForms.length === 0 ? (
           <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            {intakeFormSearch ? 'No intake forms found matching your search' : 'No intake forms yet'}
+            {intakeFormSearch ? (t.intakeViewNoFormsMatch || 'No intake forms found matching your search') : (t.intakeViewNoForms || 'No intake forms yet')}
           </div>
         ) : (
           filteredIntakeForms.map((form) => (
@@ -259,8 +260,8 @@ const PatientIntakeView = ({
               </div>
 
               <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                <div>Type: {form.form_type}</div>
-                <div>Created: {formatDate(form.created_at)}</div>
+                <div>{t.type || 'Type'}: {form.form_type}</div>
+                <div>{t.intakeViewCreated || 'Created'}: {formatDate(form.created_at)}</div>
               </div>
 
               <div className="flex gap-2">
@@ -272,7 +273,7 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'}`}
                 >
                   <Eye className="w-4 h-4" />
-                  View
+                  {t.view || 'View'}
                 </button>
                 <button
                   onClick={() => {
@@ -283,23 +284,23 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-blue-500/20 hover:bg-blue-500/30 text-blue-400' : 'bg-blue-100 hover:bg-blue-200 text-blue-600'}`}
                 >
                   <Edit className="w-4 h-4" />
-                  Edit
+                  {t.edit || 'Edit'}
                 </button>
                 <button
                   onClick={() => {
                     setConfirmModal({
                       isOpen: true,
-                      title: 'Delete Intake Form',
-                      message: 'Are you sure you want to delete this intake form? This action cannot be undone.',
+                      title: t.intakeViewDeleteFormTitle || 'Delete Intake Form',
+                      message: t.intakeViewDeleteFormMsg || 'Are you sure you want to delete this intake form? This action cannot be undone.',
                       type: 'danger',
                       onConfirm: async () => {
                         try {
                           await api.deleteIntakeForm(form.id);
                           setIntakeForms(prev => prev.filter(f => f.id !== form.id));
-                          await addNotification('success', 'Intake form deleted successfully');
+                          await addNotification('success', t.intakeViewFormDeleted || 'Intake form deleted successfully');
                         } catch (err) {
                           console.error('Error deleting intake form:', err);
-                          addNotification('error', 'Failed to delete intake form');
+                          addNotification('error', t.intakeViewFormDeleteFailed || 'Failed to delete intake form');
                         }
                         setConfirmModal({ ...confirmModal, isOpen: false });
                       }
@@ -327,7 +328,7 @@ const PatientIntakeView = ({
             type="text"
             value={flowSearch}
             onChange={(e) => setFlowSearch(e.target.value)}
-            placeholder="Search intake flows by name, patient, type, or status..."
+            placeholder={t.intakeViewSearchFlows || 'Search intake flows by name, patient, type, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -353,25 +354,25 @@ const PatientIntakeView = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingFlow.patient_name}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Flow Type</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.intakeFlowTypeLabel || 'Flow Type'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingFlow.flow_type}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Progress</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.intakeViewProgress || 'Progress'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
-                Step {viewingFlow.current_step} of {viewingFlow.total_steps}
+                {(t.intakeViewStepOf || 'Step {current} of {total}').replace('{current}', viewingFlow.current_step).replace('{total}', viewingFlow.total_steps)}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(viewingFlow.status)}`}>
                   {viewingFlow.status}
@@ -386,7 +387,7 @@ const PatientIntakeView = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredFlows.length === 0 ? (
           <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            {flowSearch ? 'No intake flows found matching your search' : 'No intake flows yet'}
+            {flowSearch ? (t.intakeViewNoFlowsMatch || 'No intake flows found matching your search') : (t.intakeViewNoFlows || 'No intake flows yet')}
           </div>
         ) : (
           filteredFlows.map((flow) => (
@@ -409,8 +410,8 @@ const PatientIntakeView = ({
               </div>
 
               <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                <div>Type: {flow.flow_type}</div>
-                <div>Progress: Step {flow.current_step} of {flow.total_steps}</div>
+                <div>{t.type || 'Type'}: {flow.flow_type}</div>
+                <div>{t.intakeViewProgress || 'Progress'}: {(t.intakeViewStepOf || 'Step {current} of {total}').replace('{current}', flow.current_step).replace('{total}', flow.total_steps)}</div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
                   <div
                     className="bg-green-500 h-2 rounded-full transition-all"
@@ -428,7 +429,7 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'}`}
                 >
                   <Eye className="w-4 h-4" />
-                  View
+                  {t.view || 'View'}
                 </button>
                 <button
                   onClick={() => {
@@ -439,23 +440,23 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-green-500/20 hover:bg-green-500/30 text-green-400' : 'bg-green-100 hover:bg-green-200 text-green-600'}`}
                 >
                   <Edit className="w-4 h-4" />
-                  Edit
+                  {t.edit || 'Edit'}
                 </button>
                 <button
                   onClick={() => {
                     setConfirmModal({
                       isOpen: true,
-                      title: 'Delete Intake Flow',
-                      message: 'Are you sure you want to delete this intake flow? This action cannot be undone.',
+                      title: t.intakeViewDeleteFlowTitle || 'Delete Intake Flow',
+                      message: t.intakeViewDeleteFlowMsg || 'Are you sure you want to delete this intake flow? This action cannot be undone.',
                       type: 'danger',
                       onConfirm: async () => {
                         try {
                           await api.deleteIntakeFlow(flow.id);
                           setIntakeFlows(prev => prev.filter(f => f.id !== flow.id));
-                          await addNotification('success', 'Intake flow deleted successfully');
+                          await addNotification('success', t.intakeViewFlowDeleted || 'Intake flow deleted successfully');
                         } catch (err) {
                           console.error('Error deleting intake flow:', err);
-                          addNotification('error', 'Failed to delete intake flow');
+                          addNotification('error', t.intakeViewFlowDeleteFailed || 'Failed to delete intake flow');
                         }
                         setConfirmModal({ ...confirmModal, isOpen: false });
                       }
@@ -483,7 +484,7 @@ const PatientIntakeView = ({
             type="text"
             value={consentSearch}
             onChange={(e) => setConsentSearch(e.target.value)}
-            placeholder="Search consent forms by title, patient, type, or status..."
+            placeholder={t.intakeViewSearchConsents || 'Search consent forms by title, patient, type, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -509,19 +510,19 @@ const PatientIntakeView = ({
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingConsent.patient_name}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Consent Type</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.consentFormTypeLabel || 'Consent Type'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 {viewingConsent.consent_type}
               </div>
             </div>
             <div>
-              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</label>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(viewingConsent.status)}`}>
                   {viewingConsent.status}
@@ -530,7 +531,7 @@ const PatientIntakeView = ({
             </div>
             {viewingConsent.signed_at && (
               <div>
-                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Signed At</label>
+                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.intakeViewSignedAt || 'Signed At'}</label>
                 <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                   {formatDate(viewingConsent.signed_at)}
                 </div>
@@ -538,7 +539,7 @@ const PatientIntakeView = ({
             )}
             {viewingConsent.consent_description && (
               <div className="md:col-span-2">
-                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Description</label>
+                <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.description || 'Description'}</label>
                 <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                   {viewingConsent.consent_description}
                 </div>
@@ -552,7 +553,7 @@ const PatientIntakeView = ({
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredConsents.length === 0 ? (
           <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-            {consentSearch ? 'No consent forms found matching your search' : 'No consent forms yet'}
+            {consentSearch ? (t.intakeViewNoConsentsMatch || 'No consent forms found matching your search') : (t.intakeViewNoConsents || 'No consent forms yet')}
           </div>
         ) : (
           filteredConsents.map((consent) => (
@@ -575,9 +576,9 @@ const PatientIntakeView = ({
               </div>
 
               <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                <div>Type: {consent.consent_type}</div>
-                <div>Version: {consent.version}</div>
-                {consent.signed_at && <div>Signed: {formatDate(consent.signed_at)}</div>}
+                <div>{t.type || 'Type'}: {consent.consent_type}</div>
+                <div>{t.version || 'Version'}: {consent.version}</div>
+                {consent.signed_at && <div>{t.consentFormStatusSigned || 'Signed'}: {formatDate(consent.signed_at)}</div>}
               </div>
 
               <div className="flex gap-2">
@@ -589,7 +590,7 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600' : 'bg-gray-100 hover:bg-gray-200'}`}
                 >
                   <Eye className="w-4 h-4" />
-                  View
+                  {t.view || 'View'}
                 </button>
                 <button
                   onClick={() => {
@@ -600,23 +601,23 @@ const PatientIntakeView = ({
                   className={`flex-1 px-3 py-2 rounded-lg transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'bg-purple-500/20 hover:bg-purple-500/30 text-purple-400' : 'bg-purple-100 hover:bg-purple-200 text-purple-600'}`}
                 >
                   <Edit className="w-4 h-4" />
-                  Edit
+                  {t.edit || 'Edit'}
                 </button>
                 <button
                   onClick={() => {
                     setConfirmModal({
                       isOpen: true,
-                      title: 'Delete Consent Form',
-                      message: 'Are you sure you want to delete this consent form? This action cannot be undone.',
+                      title: t.intakeViewDeleteConsentTitle || 'Delete Consent Form',
+                      message: t.intakeViewDeleteConsentMsg || 'Are you sure you want to delete this consent form? This action cannot be undone.',
                       type: 'danger',
                       onConfirm: async () => {
                         try {
                           await api.deleteConsentForm(consent.id);
                           setConsentForms(prev => prev.filter(c => c.id !== consent.id));
-                          await addNotification('success', 'Consent form deleted successfully');
+                          await addNotification('success', t.intakeViewConsentDeleted || 'Consent form deleted successfully');
                         } catch (err) {
                           console.error('Error deleting consent form:', err);
-                          addNotification('error', 'Failed to delete consent form');
+                          addNotification('error', t.intakeViewConsentDeleteFailed || 'Failed to delete consent form');
                         }
                         setConfirmModal({ ...confirmModal, isOpen: false });
                       }
@@ -639,9 +640,9 @@ const PatientIntakeView = ({
       {/* Tabs */}
       <div className={`flex gap-2 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
         {[
-          { id: 'forms', label: 'Intake Forms', icon: FileText, count: intakeForms.length },
-          { id: 'flows', label: 'Intake Flows', icon: GitBranch, count: intakeFlows.length },
-          { id: 'consents', label: 'Consent Forms', icon: FileCheck, count: consentForms.length }
+          { id: 'forms', label: t.intakeForms || 'Intake Forms', icon: FileText, count: intakeForms.length },
+          { id: 'flows', label: t.intakeViewTabFlows || 'Intake Flows', icon: GitBranch, count: intakeFlows.length },
+          { id: 'consents', label: t.intakeViewTabConsents || 'Consent Forms', icon: FileCheck, count: consentForms.length }
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -679,7 +680,7 @@ const PatientIntakeView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
-            New Intake Form
+            {t.intakeFormNewTitle || 'New Intake Form'}
           </button>
         )}
         {activeTab === 'flows' && (
@@ -691,7 +692,7 @@ const PatientIntakeView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
           >
             <GitBranch className="w-4 h-4" />
-            New Intake Flow
+            {t.intakeFlowNewTitle || 'New Intake Flow'}
           </button>
         )}
         {activeTab === 'consents' && (
@@ -703,7 +704,7 @@ const PatientIntakeView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
-            New Consent Form
+            {t.consentFormNewTitle || 'New Consent Form'}
           </button>
         )}
       </div>
@@ -723,10 +724,10 @@ const PatientIntakeView = ({
             onSuccess={(form) => {
               if (editingIntakeForm) {
                 setIntakeForms(intakeForms.map(f => f.id === form.id ? form : f));
-                addNotification('success', 'Intake form updated successfully');
+                addNotification('success', t.intakeViewFormUpdated || 'Intake form updated successfully');
               } else {
                 setIntakeForms([form, ...intakeForms]);
-                addNotification('success', 'Intake form created successfully');
+                addNotification('success', t.intakeViewFormCreated || 'Intake form created successfully');
               }
               setShowIntakeFormForm(false);
               setEditingIntakeForm(null);
@@ -750,10 +751,10 @@ const PatientIntakeView = ({
             onSuccess={(flow) => {
               if (editingFlow) {
                 setIntakeFlows(intakeFlows.map(f => f.id === flow.id ? flow : f));
-                addNotification('success', 'Intake flow updated successfully');
+                addNotification('success', t.intakeViewFlowUpdated || 'Intake flow updated successfully');
               } else {
                 setIntakeFlows([flow, ...intakeFlows]);
-                addNotification('success', 'Intake flow created successfully');
+                addNotification('success', t.intakeViewFlowCreated || 'Intake flow created successfully');
               }
               setShowFlowForm(false);
               setEditingFlow(null);
@@ -777,10 +778,10 @@ const PatientIntakeView = ({
             onSuccess={(consent) => {
               if (editingConsent) {
                 setConsentForms(consentForms.map(c => c.id === consent.id ? consent : c));
-                addNotification('success', 'Consent form updated successfully');
+                addNotification('success', t.intakeViewConsentUpdated || 'Consent form updated successfully');
               } else {
                 setConsentForms([consent, ...consentForms]);
-                addNotification('success', 'Consent form created successfully');
+                addNotification('success', t.intakeViewConsentCreated || 'Consent form created successfully');
               }
               setShowConsentForm(false);
               setEditingConsent(null);
@@ -806,8 +807,8 @@ const PatientIntakeView = ({
         title={confirmModal.title}
         message={confirmModal.message}
         type={confirmModal.type}
-        confirmText={confirmModal.type === 'danger' ? 'Delete' : 'Confirm'}
-        cancelText="Cancel"
+        confirmText={confirmModal.type === 'danger' ? (t.delete || 'Delete') : (t.confirm || 'Confirm')}
+        cancelText={t.cancel || 'Cancel'}
       />
     </div>
   );
