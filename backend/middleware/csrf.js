@@ -84,6 +84,26 @@ function verifyCsrf(req, res, next) {
   // here too — otherwise an operator's cookie would be usable cross-site unprotected.
   const isPlatform = Boolean(getPlatformCookie(req));
 
+  // /api/platform authenticates ONLY with the operator cookie (or a Bearer token): the staff
+  // and portal sessions mean nothing there. The console is served on the same origin as the
+  // app, so a browser also signed in to the app attaches ac_session to the console's
+  // requests — and the check below then demanded the APP's CSRF token, which the console
+  // never has: signing in to the platform answered 403 for anyone also signed in to the app.
+  // On these routes only the operator cookie decides; without it the route's own auth does.
+  const reqPath = String(req.originalUrl || '').split('?')[0];
+  if (reqPath === '/api/platform' || reqPath.startsWith('/api/platform/')) {
+    if (!isPlatform) return next();
+    const cookieToken = getPlatformCsrfCookie(req);
+    const headerToken = req.headers['x-csrf-token'] || req.headers['x-xsrf-token'];
+    if (!cookieToken || !headerToken || !safeEqual(cookieToken, headerToken)) {
+      return res.status(403).json({
+        error: 'CSRF validation failed',
+        message: 'Missing or invalid X-CSRF-Token header for a cookie-authenticated request.',
+      });
+    }
+    return next();
+  }
+
   // Not cookie-authenticated either (e.g. an unauthenticated public endpoint) — nothing
   // for CSRF to protect here; the route's own auth decides.
   // The portal session cookie (ac_portal) counts too: it authenticates portal writes.
