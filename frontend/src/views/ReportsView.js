@@ -15,6 +15,10 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { useAudit } from '../hooks/useAudit';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { getTranslations } from '../config/translations';
+import { useOptionalApp } from '../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 // ─────────────────────────────────────────────────────────────
 // SVG CHART COMPONENTS
@@ -174,6 +178,7 @@ const PieChartSVG = ({ data = [], width = 260, height = 220, theme, onSliceClick
 };
 
 const DonutChartSVG = ({ data = [], width = 260, height = 220, theme, onSliceClick }) => {
+  const t = useT();
   if (!data.length) return <EmptyChart height={height} theme={theme} />;
   const cx = 100, cy = height / 2, r = Math.min(cx, cy) - 15, innerR = r * 0.55;
   const total = data.reduce((s, d) => s + (d.value || 0), 0) || 1;
@@ -209,7 +214,7 @@ const DonutChartSVG = ({ data = [], width = 260, height = 220, theme, onSliceCli
       <text x={cx} y={cy - 6} textAnchor="middle" fontSize="18" fontWeight="bold"
         fill={theme === 'dark' ? '#f1f5f9' : '#1e293b'}>{total.toLocaleString()}</text>
       <text x={cx} y={cy + 14} textAnchor="middle" fontSize="10"
-        fill={theme === 'dark' ? '#64748b' : '#94a3b8'}>Total</text>
+        fill={theme === 'dark' ? '#64748b' : '#94a3b8'}>{t.total || 'Total'}</text>
       {data.slice(0, 8).map((d, i) => (
         <g key={i} transform={`translate(${cx * 2 + 5}, ${20 + i * 22})`}>
           <rect width="10" height="10" fill={CHART_COLORS[i % CHART_COLORS.length]} rx="2" />
@@ -277,14 +282,17 @@ const AreaChartSVG = ({ data = [], width = 500, height = 220, theme, onPointClic
   );
 };
 
-const EmptyChart = ({ height = 200, theme }) => (
+const EmptyChart = ({ height = 200, theme }) => {
+  const t = useT();
+  return (
   <div className="flex items-center justify-center" style={{ height }}>
     <div className="text-center">
       <BarChart2 className={`w-10 h-10 mx-auto mb-2 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-300'}`} />
-      <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>No data available</p>
+      <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewNoDataAvailable || 'No data available'}</p>
     </div>
   </div>
-);
+  );
+};
 
 const HorizontalBarChartSVG = ({ data = [], width = 500, height = 220, theme, onBarClick, valueFormatter }) => {
   if (!data.length) return <EmptyChart height={height} theme={theme} />;
@@ -343,102 +351,102 @@ const ReportChart = ({ type = 'bar', data = [], theme, onDataClick, valueFormatt
 // REPORT CATEGORIES CONFIG
 // ─────────────────────────────────────────────────────────────
 
-export const REPORT_CATEGORIES = [
+export const getReportCategories = (t = {}) => [
   {
     id: 'operational',
-    name: 'Operational',
+    name: t.reportsViewOperational || 'Operational',
     icon: Activity,
     color: 'blue',
     bgDark: 'bg-blue-500/10',
     borderActive: 'border-blue-500',
     textActive: 'text-blue-400',
     reports: [
-      { id: 'daily-appointments', name: 'Daily Appointment Report', apiMethod: 'getReportDailyAppointments', icon: Calendar, defaultChart: 'bar', description: 'Daily appointment volumes and statuses' },
-      { id: 'provider-utilization', name: 'Provider Utilization', apiMethod: 'getReportProviderUtilization', icon: Users, defaultChart: 'hbar', description: 'Appointment load and completion rates by provider' },
-      { id: 'patient-visits', name: 'Patient Visit Report', apiMethod: 'getReportPatientVisits', icon: Eye, defaultChart: 'bar', description: 'Patient visit frequency and patterns' },
-      { id: 'no-shows', name: 'No-Show Report', apiMethod: 'getReportNoShows', icon: AlertTriangle, defaultChart: 'area', description: 'No-show rates and trends over time' },
-      { id: 'wait-times', name: 'Wait Time Report', apiMethod: 'getReportWaitTimes', icon: Clock, defaultChart: 'hbar', description: 'Average wait times by provider' },
+      { id: 'daily-appointments', name: t.reportsViewDailyAppointmentReport || 'Daily Appointment Report', apiMethod: 'getReportDailyAppointments', icon: Calendar, defaultChart: 'bar', description: 'Daily appointment volumes and statuses' },
+      { id: 'provider-utilization', name: t.reportsViewProviderUtilization || 'Provider Utilization', apiMethod: 'getReportProviderUtilization', icon: Users, defaultChart: 'hbar', description: 'Appointment load and completion rates by provider' },
+      { id: 'patient-visits', name: t.reportsViewPatientVisitReport || 'Patient Visit Report', apiMethod: 'getReportPatientVisits', icon: Eye, defaultChart: 'bar', description: 'Patient visit frequency and patterns' },
+      { id: 'no-shows', name: t.reportsViewNoShowReport || 'No-Show Report', apiMethod: 'getReportNoShows', icon: AlertTriangle, defaultChart: 'area', description: 'No-show rates and trends over time' },
+      { id: 'wait-times', name: t.reportsViewWaitTimeReport || 'Wait Time Report', apiMethod: 'getReportWaitTimes', icon: Clock, defaultChart: 'hbar', description: 'Average wait times by provider' },
     ]
   },
   {
     id: 'financial',
-    name: 'Financial',
+    name: t.reportsViewFinancial || 'Financial',
     icon: DollarSign,
     color: 'green',
     bgDark: 'bg-green-500/10',
     borderActive: 'border-green-500',
     textActive: 'text-green-400',
     reports: [
-      { id: 'revenue', name: 'Revenue Report', apiMethod: 'getReportRevenue', icon: TrendingUp, defaultChart: 'area', description: 'Daily revenue trends and breakdowns' },
-      { id: 'billing-summary', name: 'Billing Summary', apiMethod: 'getReportBillingSummary', icon: FileText, defaultChart: 'donut', description: 'Claims by status and payer' },
-      { id: 'outstanding-payments', name: 'Outstanding Payments', apiMethod: 'getReportOutstandingPayments', icon: AlertTriangle, defaultChart: 'hbar', description: 'Unpaid claims by payer and aging' },
-      { id: 'payment-collection', name: 'Payment Collection', apiMethod: 'getReportPaymentCollection', icon: DollarSign, defaultChart: 'bar', description: 'Payment receipts and methods' },
-      { id: 'refunds', name: 'Refund Report', apiMethod: 'getReportRefunds', icon: RefreshCw, defaultChart: 'bar', description: 'Refund history and totals' },
+      { id: 'revenue', name: t.reportsViewRevenueReport || 'Revenue Report', apiMethod: 'getReportRevenue', icon: TrendingUp, defaultChart: 'area', description: 'Daily revenue trends and breakdowns' },
+      { id: 'billing-summary', name: t.reportsViewBillingSummary || 'Billing Summary', apiMethod: 'getReportBillingSummary', icon: FileText, defaultChart: 'donut', description: 'Claims by status and payer' },
+      { id: 'outstanding-payments', name: t.reportsViewOutstandingPayments || 'Outstanding Payments', apiMethod: 'getReportOutstandingPayments', icon: AlertTriangle, defaultChart: 'hbar', description: 'Unpaid claims by payer and aging' },
+      { id: 'payment-collection', name: t.reportsViewPaymentCollection || 'Payment Collection', apiMethod: 'getReportPaymentCollection', icon: DollarSign, defaultChart: 'bar', description: 'Payment receipts and methods' },
+      { id: 'refunds', name: t.reportsViewRefundReport || 'Refund Report', apiMethod: 'getReportRefunds', icon: RefreshCw, defaultChart: 'bar', description: 'Refund history and totals' },
     ]
   },
   {
     id: 'insurance',
-    name: 'Insurance & Claims',
+    name: t.reportsViewInsuranceClaims || 'Insurance & Claims',
     icon: Shield,
     color: 'purple',
     bgDark: 'bg-purple-500/10',
     borderActive: 'border-purple-500',
     textActive: 'text-purple-400',
     reports: [
-      { id: 'claim-status', name: 'Claim Status Report', apiMethod: 'getReportClaimStatus', icon: CheckCircle, defaultChart: 'donut', description: 'Distribution of claims by status' },
-      { id: 'claim-rejections', name: 'Claim Rejection Report', apiMethod: 'getReportClaimRejections', icon: XCircle, defaultChart: 'hbar', description: 'Rejections and denials by payer' },
-      { id: 'denial-analysis', name: 'Denial Analysis', apiMethod: 'getReportDenialAnalysis', icon: BarChart2, defaultChart: 'hbar', description: 'Denial reasons and patterns' },
-      { id: 'payer-performance', name: 'Payer Performance', apiMethod: 'getReportPayerPerformance', icon: TrendingUp, defaultChart: 'bar', description: 'Approval rates and amounts by payer' },
+      { id: 'claim-status', name: t.reportsViewClaimStatusReport || 'Claim Status Report', apiMethod: 'getReportClaimStatus', icon: CheckCircle, defaultChart: 'donut', description: 'Distribution of claims by status' },
+      { id: 'claim-rejections', name: t.reportsViewClaimRejectionReport || 'Claim Rejection Report', apiMethod: 'getReportClaimRejections', icon: XCircle, defaultChart: 'hbar', description: 'Rejections and denials by payer' },
+      { id: 'denial-analysis', name: t.reportsViewDenialAnalysis || 'Denial Analysis', apiMethod: 'getReportDenialAnalysis', icon: BarChart2, defaultChart: 'hbar', description: 'Denial reasons and patterns' },
+      { id: 'payer-performance', name: t.reportsViewPayerPerformance || 'Payer Performance', apiMethod: 'getReportPayerPerformance', icon: TrendingUp, defaultChart: 'bar', description: 'Approval rates and amounts by payer' },
     ]
   },
   {
     id: 'patient',
-    name: 'Patient',
+    name: t.patient || 'Patient',
     icon: Users,
     color: 'teal',
     bgDark: 'bg-teal-500/10',
     borderActive: 'border-teal-500',
     textActive: 'text-teal-400',
     reports: [
-      { id: 'demographics', name: 'Patient Demographics', apiMethod: 'getReportPatientDemographics', icon: PieChart, defaultChart: 'donut', description: 'Patient population by gender, age, and location' },
-      { id: 'visit-history', name: 'Patient Visit History', apiMethod: 'getReportPatientVisitHistory', icon: Clock, defaultChart: 'bar', description: 'Patient visit counts and activity' },
-      { id: 'retention', name: 'Patient Retention', apiMethod: 'getReportPatientRetention', icon: TrendingUp, defaultChart: 'area', description: 'Monthly active patients and retention rates' },
-      { id: 'satisfaction', name: 'Patient Satisfaction', apiMethod: 'getReportPatientSatisfaction', icon: CheckCircle, defaultChart: 'hbar', description: 'Completion rates and satisfaction proxies' },
+      { id: 'demographics', name: t.reportsViewPatientDemographics || 'Patient Demographics', apiMethod: 'getReportPatientDemographics', icon: PieChart, defaultChart: 'donut', description: 'Patient population by gender, age, and location' },
+      { id: 'visit-history', name: t.reportsViewPatientVisitHistory || 'Patient Visit History', apiMethod: 'getReportPatientVisitHistory', icon: Clock, defaultChart: 'bar', description: 'Patient visit counts and activity' },
+      { id: 'retention', name: t.reportsViewPatientRetention || 'Patient Retention', apiMethod: 'getReportPatientRetention', icon: TrendingUp, defaultChart: 'area', description: 'Monthly active patients and retention rates' },
+      { id: 'satisfaction', name: t.reportsViewPatientSatisfaction || 'Patient Satisfaction', apiMethod: 'getReportPatientSatisfaction', icon: CheckCircle, defaultChart: 'hbar', description: 'Completion rates and satisfaction proxies' },
     ]
   },
   {
     id: 'provider',
-    name: 'Provider',
+    name: t.provider || 'Provider',
     icon: BarChart3,
     color: 'orange',
     bgDark: 'bg-orange-500/10',
     borderActive: 'border-orange-500',
     textActive: 'text-orange-400',
     reports: [
-      { id: 'productivity', name: 'Doctor Productivity', apiMethod: 'getReportProviderProductivity', icon: Activity, defaultChart: 'hbar', description: 'Appointments and revenue per provider' },
-      { id: 'appointment-volume', name: 'Appointment Volume by Provider', apiMethod: 'getReportAppointmentVolumeByProvider', icon: BarChart2, defaultChart: 'bar', description: 'Weekly appointment volumes by provider' },
-      { id: 'revenue', name: 'Revenue by Provider', apiMethod: 'getReportRevenueByProvider', icon: DollarSign, defaultChart: 'hbar', description: 'Billed and collected revenue per provider' },
-      { id: 'telehealth-usage', name: 'Telehealth Usage', apiMethod: 'getReportTelehealthUsage', icon: LineChart, defaultChart: 'bar', description: 'Telehealth session counts and durations' },
+      { id: 'productivity', name: t.reportsViewDoctorProductivity || 'Doctor Productivity', apiMethod: 'getReportProviderProductivity', icon: Activity, defaultChart: 'hbar', description: 'Appointments and revenue per provider' },
+      { id: 'appointment-volume', name: t.reportsViewAppointmentVolumeByProvider || 'Appointment Volume by Provider', apiMethod: 'getReportAppointmentVolumeByProvider', icon: BarChart2, defaultChart: 'bar', description: 'Weekly appointment volumes by provider' },
+      { id: 'revenue', name: t.reportsViewRevenueByProvider || 'Revenue by Provider', apiMethod: 'getReportRevenueByProvider', icon: DollarSign, defaultChart: 'hbar', description: 'Billed and collected revenue per provider' },
+      { id: 'telehealth-usage', name: t.reportsViewTelehealthUsage || 'Telehealth Usage', apiMethod: 'getReportTelehealthUsage', icon: LineChart, defaultChart: 'bar', description: 'Telehealth session counts and durations' },
     ]
   },
   {
     id: 'compliance',
-    name: 'Compliance',
+    name: t.reportsViewCompliance || 'Compliance',
     icon: Shield,
     color: 'red',
     bgDark: 'bg-red-500/10',
     borderActive: 'border-red-500',
     textActive: 'text-red-400',
     reports: [
-      { id: 'audit-logs', name: 'Audit Logs', apiMethod: 'getReportAuditLogs', icon: FileText, defaultChart: 'bar', description: 'System action audit trail' },
-      { id: 'access-logs', name: 'Access Logs', apiMethod: 'getReportAccessLogs', icon: Eye, defaultChart: 'hbar', description: 'User access activity log' },
-      { id: 'hipaa', name: 'HIPAA Compliance Report', apiMethod: 'getReportHIPAACompliance', icon: Shield, defaultChart: 'donut', description: 'PHI access tracking and user roles' },
-      { id: 'data-access-history', name: 'Data Access History', apiMethod: 'getReportDataAccessHistory', icon: Clock, defaultChart: 'bar', description: 'Detailed data access records' },
+      { id: 'audit-logs', name: t.auditLogs || 'Audit Logs', apiMethod: 'getReportAuditLogs', icon: FileText, defaultChart: 'bar', description: 'System action audit trail' },
+      { id: 'access-logs', name: t.reportsViewAccessLogs || 'Access Logs', apiMethod: 'getReportAccessLogs', icon: Eye, defaultChart: 'hbar', description: 'User access activity log' },
+      { id: 'hipaa', name: t.reportsViewHIPAAComplianceReport || 'HIPAA Compliance Report', apiMethod: 'getReportHIPAACompliance', icon: Shield, defaultChart: 'donut', description: 'PHI access tracking and user roles' },
+      { id: 'data-access-history', name: t.reportsViewDataAccessHistory || 'Data Access History', apiMethod: 'getReportDataAccessHistory', icon: Clock, defaultChart: 'bar', description: 'Detailed data access records' },
     ]
   },
   {
     id: 'accounts',
-    name: 'Accounts',
+    name: t.accounts || 'Accounts',
     icon: BookOpen,
     color: 'emerald',
     bgDark: 'bg-emerald-500/10',
@@ -446,15 +454,15 @@ export const REPORT_CATEGORIES = [
     textActive: 'text-emerald-400',
     isAccountsModule: true,
     reports: [
-      { id: 'acct-trial-balance',    name: 'Trial Balance',     apiMethod: 'getTrialBalance',      icon: Scale,        defaultChart: 'bar',  description: 'Debit/credit balances for all GL accounts' },
-      { id: 'acct-income-statement', name: 'Income Statement',  apiMethod: 'getIncomeStatement',   icon: TrendingUp,   defaultChart: 'bar',  description: 'Revenue vs expenses for the period' },
-      { id: 'acct-balance-sheet',    name: 'Balance Sheet',     apiMethod: 'getBalanceSheet',      icon: Building2,    defaultChart: 'donut',description: 'Assets, liabilities, and equity snapshot' },
-      { id: 'acct-ar-aging',         name: 'AR Aging Report',   apiMethod: 'getARAgingReport',     icon: TrendingDown, defaultChart: 'bar',  description: 'Accounts receivable by aging bucket' },
+      { id: 'acct-trial-balance',    name: t.reportsViewTrialBalance || 'Trial Balance',     apiMethod: 'getTrialBalance',      icon: Scale,        defaultChart: 'bar',  description: 'Debit/credit balances for all GL accounts' },
+      { id: 'acct-income-statement', name: t.reportsViewIncomeStatement || 'Income Statement',  apiMethod: 'getIncomeStatement',   icon: TrendingUp,   defaultChart: 'bar',  description: 'Revenue vs expenses for the period' },
+      { id: 'acct-balance-sheet',    name: t.reportsViewBalanceSheet || 'Balance Sheet',     apiMethod: 'getBalanceSheet',      icon: Building2,    defaultChart: 'donut',description: 'Assets, liabilities, and equity snapshot' },
+      { id: 'acct-ar-aging',         name: t.reportsViewARAgingReport || 'AR Aging Report',   apiMethod: 'getARAgingReport',     icon: TrendingDown, defaultChart: 'bar',  description: 'Accounts receivable by aging bucket' },
     ]
   },
   {
     id: 'inventory',
-    name: 'Inventory',
+    name: t.inventory || 'Inventory',
     icon: Package,
     color: 'amber',
     bgDark: 'bg-amber-500/10',
@@ -462,14 +470,16 @@ export const REPORT_CATEGORIES = [
     textActive: 'text-amber-400',
     isInventoryModule: true,
     reports: [
-      { id: 'inv-stock-levels',      name: 'Stock Levels',       apiMethod: 'getInventoryStockLevels',    icon: Boxes,        defaultChart: 'bar',  description: 'Current quantity on hand for all items' },
-      { id: 'inv-low-stock',         name: 'Low Stock Alert',    apiMethod: 'getInventoryLowStock',       icon: AlertTriangle, defaultChart: 'bar', description: 'Items at or below reorder level' },
-      { id: 'inv-valuation',         name: 'Inventory Valuation',apiMethod: 'getInventoryValuation',      icon: DollarSign,   defaultChart: 'donut',description: 'Total inventory value by category' },
-      { id: 'inv-movement-history',  name: 'Movement History',   apiMethod: 'getInventoryMovementHistory',icon: TrendingUp,   defaultChart: 'bar',  description: 'Stock movements grouped by type' },
-      { id: 'inv-expiry-alerts',     name: 'Expiry Alerts',      apiMethod: 'getInventoryExpiryAlerts',   icon: Clock,        defaultChart: 'bar',  description: 'Items expiring within 90 days' },
+      { id: 'inv-stock-levels',      name: t.reportsViewStockLevels || 'Stock Levels',       apiMethod: 'getInventoryStockLevels',    icon: Boxes,        defaultChart: 'bar',  description: 'Current quantity on hand for all items' },
+      { id: 'inv-low-stock',         name: t.reportsViewLowStockAlert || 'Low Stock Alert',    apiMethod: 'getInventoryLowStock',       icon: AlertTriangle, defaultChart: 'bar', description: 'Items at or below reorder level' },
+      { id: 'inv-valuation',         name: t.reportsViewInventoryValuation || 'Inventory Valuation',apiMethod: 'getInventoryValuation',      icon: DollarSign,   defaultChart: 'donut',description: 'Total inventory value by category' },
+      { id: 'inv-movement-history',  name: t.reportsViewMovementHistory || 'Movement History',   apiMethod: 'getInventoryMovementHistory',icon: TrendingUp,   defaultChart: 'bar',  description: 'Stock movements grouped by type' },
+      { id: 'inv-expiry-alerts',     name: t.reportsViewExpiryAlerts || 'Expiry Alerts',      apiMethod: 'getInventoryExpiryAlerts',   icon: Clock,        defaultChart: 'bar',  description: 'Items expiring within 90 days' },
     ]
   }
 ];
+
+export const REPORT_CATEGORIES = getReportCategories();
 
 // ─────────────────────────────────────────────────────────────
 // HELPER UI COMPONENTS
@@ -498,7 +508,26 @@ const KPICard = ({ label, value, sub, icon: Icon, color = 'blue', theme }) => {
   );
 };
 
+const getStatusLabels = (t) => ({
+  Completed: t.completed || 'Completed',
+  Confirmed: t.confirmed || 'Confirmed',
+  Pending: t.pending || 'Pending',
+  Cancelled: t.cancelled || 'Cancelled',
+  'No-Show': t.reportsViewNoShow || 'No-Show',
+  Approved: t.invStatusApproved || 'Approved',
+  Paid: t.paid || 'Paid',
+  Denied: t.reportsViewDenied || 'Denied',
+  Rejected: t.aiReviewStatus_rejected || 'Rejected',
+  Submitted: t.reportsViewSubmitted || 'Submitted',
+  Refunded: t.reportsViewRefunded || 'Refunded',
+  Active: t.active || 'Active',
+  'At Risk': t.reportsViewAtRisk || 'At Risk',
+  Lapsed: t.reportsViewLapsed || 'Lapsed',
+});
+
 const StatusBadge = ({ status }) => {
+  const t = useT();
+  const labels = getStatusLabels(t);
   const map = {
     Completed: 'bg-green-500/20 text-green-400',
     Confirmed: 'bg-blue-500/20 text-blue-400',
@@ -516,7 +545,7 @@ const StatusBadge = ({ status }) => {
     Lapsed: 'bg-red-500/20 text-red-400',
   };
   const cls = map[status] || 'bg-gray-500/20 text-gray-400';
-  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cls}`}>{status}</span>;
+  return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cls}`}>{labels[status] || status}</span>;
 };
 
 const Spinner = ({ theme }) => (
@@ -525,13 +554,16 @@ const Spinner = ({ theme }) => (
   </div>
 );
 
-const LoadError = ({ onRetry, theme }) => (
+const LoadError = ({ onRetry, theme }) => {
+  const t = useT();
+  return (
   <div className="flex flex-col items-center justify-center py-16 gap-3">
     <AlertTriangle className="w-10 h-10 text-red-400" />
-    <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}>Failed to load report data</p>
-    <button onClick={onRetry} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">Retry</button>
+    <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}>{t.reportsViewFailedToLoadReportData || 'Failed to load report data'}</p>
+    <button onClick={onRetry} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">{t.reportsViewRetry || 'Retry'}</button>
   </div>
-);
+  );
+};
 
 
 // ─────────────────────────────────────────────────────────────
@@ -539,13 +571,14 @@ const LoadError = ({ onRetry, theme }) => (
 // ─────────────────────────────────────────────────────────────
 
 const DrillDownModal = ({ record, onClose, theme }) => {
+  const t = useT();
   if (!record) return null;
   const entries = Object.entries(record).filter(([k]) => !['__typename'].includes(k));
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className={`w-full max-w-lg rounded-2xl shadow-2xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'}`}>
         <div className={`flex items-center justify-between p-5 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Record Details</h3>
+          <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewRecordDetails || 'Record Details'}</h3>
           <button onClick={onClose} className={`p-1 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}><X className="w-5 h-5" /></button>
         </div>
         <div className="p-5 max-h-96 overflow-y-auto space-y-2">
@@ -563,7 +596,7 @@ const DrillDownModal = ({ record, onClose, theme }) => {
           ))}
         </div>
         <div className={`p-4 border-t flex justify-end ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <button onClick={onClose} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">Close</button>
+          <button onClick={onClose} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">{t.close || 'Close'}</button>
         </div>
       </div>
     </div>
@@ -575,6 +608,7 @@ const DrillDownModal = ({ record, onClose, theme }) => {
 // ─────────────────────────────────────────────────────────────
 
 const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart }) => {
+  const t = useT();
   const [chartType, setChartType] = useState(currentChart?.type || 'bar');
   const [labelField, setLabelField] = useState(currentChart?.labelField || '');
   const [valueField, setValueField] = useState(currentChart?.valueField || '');
@@ -585,32 +619,32 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
   const fields = sampleData.length > 0 ? Object.keys(sampleData[0]) : [];
 
   const previewData = sampleData.slice(0, 10).map(row => ({
-    label: labelField ? String(row[labelField] || '') : 'Item',
+    label: labelField ? String(row[labelField] || '') : (t.item || 'Item'),
     value: valueField ? (parseFloat(row[valueField]) || 0) : 0,
     color: chartColor
   }));
 
   const chartTypes = [
-    { id: 'bar', label: 'Bar Chart', icon: BarChart2 },
-    { id: 'line', label: 'Line Chart', icon: LineChart },
-    { id: 'area', label: 'Area Chart', icon: Activity },
-    { id: 'pie', label: 'Pie Chart', icon: PieChart },
-    { id: 'donut', label: 'Donut Chart', icon: PieChart },
-    { id: 'hbar', label: 'Horizontal Bar', icon: BarChart3 },
+    { id: 'bar', label: t.reportsViewBarChart || 'Bar Chart', icon: BarChart2 },
+    { id: 'line', label: t.reportsViewLineChart || 'Line Chart', icon: LineChart },
+    { id: 'area', label: t.reportsViewAreaChart || 'Area Chart', icon: Activity },
+    { id: 'pie', label: t.reportsViewPieChart || 'Pie Chart', icon: PieChart },
+    { id: 'donut', label: t.reportsViewDonutChart || 'Donut Chart', icon: PieChart },
+    { id: 'hbar', label: t.reportsViewHorizontalBar || 'Horizontal Bar', icon: BarChart3 },
   ];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className={`w-full max-w-3xl rounded-2xl shadow-2xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'} max-h-[90vh] overflow-hidden flex flex-col`}>
         <div className={`flex items-center justify-between p-5 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Graph Builder</h3>
+          <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewGraphBuilder || 'Graph Builder'}</h3>
           <button onClick={onClose} className={`p-1 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}><X className="w-5 h-5" /></button>
         </div>
         <div className="flex flex-1 overflow-hidden">
           {/* Config Panel */}
           <div className={`w-64 shrink-0 p-5 border-r space-y-4 overflow-y-auto ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
             <div>
-              <label className={`block text-xs font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Chart Type</label>
+              <label className={`block text-xs font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.reportsViewChartType || 'Chart Type'}</label>
               <div className="grid grid-cols-2 gap-2">
                 {chartTypes.map(ct => {
                   const Icon = ct.icon;
@@ -630,34 +664,34 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
             </div>
 
             <div>
-              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Chart Title</label>
+              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.reportsViewChartTitle || 'Chart Title'}</label>
               <input value={chartTitle} onChange={e => setChartTitle(e.target.value)}
-                placeholder="Chart title..."
+                placeholder={t.reportsViewChartTitlePlaceholder || 'Chart title...'}
                 className={`w-full px-3 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
             </div>
 
             <div>
-              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Label Field (X-axis)</label>
+              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.reportsViewLabelFieldXAxis || 'Label Field (X-axis)'}</label>
               <ThemedSelect
                 theme={theme}
                 className="text-sm" value={labelField} onChange={e => setLabelField(e.target.value)}>
-                <option value="">— select field —</option>
+                <option value="">{t.reportsViewSelectField || '— select field —'}</option>
                 {fields.map(f => <option key={f} value={f}>{f}</option>)}
               </ThemedSelect>
             </div>
 
             <div>
-              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Value Field (Y-axis)</label>
+              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.reportsViewValueFieldYAxis || 'Value Field (Y-axis)'}</label>
               <ThemedSelect
                 theme={theme}
                 className="text-sm" value={valueField} onChange={e => setValueField(e.target.value)}>
-                <option value="">— select field —</option>
+                <option value="">{t.reportsViewSelectField || '— select field —'}</option>
                 {fields.map(f => <option key={f} value={f}>{f}</option>)}
               </ThemedSelect>
             </div>
 
             <div>
-              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Color</label>
+              <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.color || 'Color'}</label>
               <div className="flex items-center gap-2">
                 <input type="color" value={chartColor} onChange={e => setChartColor(e.target.value)}
                   className="w-8 h-8 rounded cursor-pointer border-0" />
@@ -671,7 +705,7 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
           </div>
           {/* Preview Panel */}
           <div className="flex-1 p-5 overflow-y-auto">
-            <p className={`text-sm font-medium mb-3 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Preview</p>
+            <p className={`text-sm font-medium mb-3 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewPreview || 'Preview'}</p>
             <div className={`rounded-xl border p-4 ${theme === 'dark' ? 'border-slate-700 bg-slate-800/50' : 'border-gray-200 bg-gray-50'}`}>
               {chartTitle && <p className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{chartTitle}</p>}
               {previewData.length > 0 && valueField
@@ -679,14 +713,14 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
                 : <EmptyChart theme={theme} height={200} />
               }
             </div>
-            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>Showing up to 10 data points from report data</p>
+            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewShowingUpTo10DataPoints || 'Showing up to 10 data points from report data'}</p>
           </div>
         </div>
         <div className={`p-4 border-t flex justify-end gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>Cancel</button>
+          <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>{t.cancel || 'Cancel'}</button>
           <button onClick={() => onSave({ type: chartType, labelField, valueField, color: chartColor, title: chartTitle })}
             className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2">
-            <Save className="w-4 h-4" /> Apply Chart
+            <Save className="w-4 h-4" /> {t.reportsViewApplyChart || 'Apply Chart'}
           </button>
         </div>
       </div>
@@ -699,6 +733,13 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
 // CUSTOM REPORT BUILDER MODAL
 // ─────────────────────────────────────────────────────────────
 
+const getSourceLabels = (t) => ({
+  appointments: t.reportsViewSourceAppointments || 'appointments',
+  claims: t.reportsViewSourceClaims || 'claims',
+  payments: t.reportsViewSourcePayments || 'payments',
+  patients: t.reportsViewSourcePatients || 'patients',
+});
+
 const CUSTOM_FIELDS = {
   appointments: ['id', 'start_time', 'end_time', 'status', 'appointment_type', 'reason', 'patient_name', 'provider_name', 'specialization'],
   claims: ['id', 'claim_number', 'service_date', 'status', 'amount', 'payer', 'patient_name'],
@@ -707,6 +748,7 @@ const CUSTOM_FIELDS = {
 };
 
 const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
+  const t = useT();
   const [dataSource, setDataSource] = useState('appointments');
   const [selectedFields, setSelectedFields] = useState(['patient_name', 'status', 'start_time']);
   const [filterStatus, setFilterStatus] = useState('');
@@ -716,7 +758,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
   const [sortOrder, setSortOrder] = useState('desc');
   const [groupBy, setGroupBy] = useState('');
   const [limit, setLimit] = useState(200);
-  const [reportName, setReportName] = useState('My Custom Report');
+  const [reportName, setReportName] = useState(t.reportsViewMyCustomReport || 'My Custom Report');
 
   const fields = CUSTOM_FIELDS[dataSource] || [];
 
@@ -737,6 +779,8 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
     });
   };
 
+  const sourceLabels = getSourceLabels(t);
+  const statusLabels = getStatusLabels(t);
   const statusOptions = {
     appointments: ['Confirmed', 'Completed', 'Cancelled', 'Pending', 'No-Show'],
     claims: ['Approved', 'Denied', 'Pending', 'Submitted', 'Paid'],
@@ -749,29 +793,29 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
       <div className={`w-full max-w-2xl rounded-2xl shadow-2xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'} max-h-[90vh] overflow-hidden flex flex-col`}>
         <div className={`flex items-center justify-between p-5 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
           <div>
-            <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Custom Report Builder</h3>
-            <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Select data source, fields, and filters</p>
+            <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewCustomReportBuilder || 'Custom Report Builder'}</h3>
+            <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewSelectDataSourceFieldsAndFilters || 'Select data source, fields, and filters'}</p>
           </div>
           <button onClick={onClose} className={`p-1 rounded-lg ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}><X className="w-5 h-5" /></button>
         </div>
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {/* Report Name */}
           <div>
-            <label className={`block text-xs font-semibold mb-1.5 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Report Name</label>
+            <label className={`block text-xs font-semibold mb-1.5 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewReportName || 'Report Name'}</label>
             <input value={reportName} onChange={e => setReportName(e.target.value)}
               className={`w-full px-3 py-2 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
           </div>
 
           {/* Data Source */}
           <div>
-            <label className={`block text-xs font-semibold mb-1.5 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Data Source</label>
+            <label className={`block text-xs font-semibold mb-1.5 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewDataSource || 'Data Source'}</label>
             <div className="grid grid-cols-4 gap-2">
               {Object.keys(CUSTOM_FIELDS).map(src => (
                 <button key={src} onClick={() => { setDataSource(src); setSelectedFields(CUSTOM_FIELDS[src].slice(0, 4)); setSortBy(''); setGroupBy(''); }}
                   className={`py-2 px-3 rounded-lg border text-sm capitalize transition-all ${
                     dataSource === src ? 'border-blue-500 bg-blue-500/10 text-blue-400' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                  }`}>{src}</button>
+                  }`}>{sourceLabels[src] || src}</button>
               ))}
             </div>
           </div>
@@ -779,7 +823,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
           {/* Fields */}
           <div>
             <label className={`block text-xs font-semibold mb-1.5 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Fields <span className="font-normal opacity-60">({selectedFields.length} selected)</span>
+              {t.reportsViewFields || 'Fields'}{' '}<span className="font-normal opacity-60">({(t.reportsViewCountSelected || '{count} selected').replace('{count}', selectedFields.length)})</span>
             </label>
             <div className="flex flex-wrap gap-2">
               {fields.map(f => (
@@ -794,26 +838,26 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
 
           {/* Filters */}
           <div>
-            <label className={`block text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Filters</label>
+            <label className={`block text-xs font-semibold mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.filters || 'Filters'}</label>
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Start Date</label>
+                <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.startDate || 'Start Date'}</label>
                 <input type="date" value={filterStartDate} onChange={e => setFilterStartDate(e.target.value)}
                   className={`w-full px-3 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
               </div>
               <div>
-                <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>End Date</label>
+                <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.endDate || 'End Date'}</label>
                 <input type="date" value={filterEndDate} onChange={e => setFilterEndDate(e.target.value)}
                   className={`w-full px-3 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
               </div>
               {statusOptions[dataSource]?.length > 0 && (
                 <div>
-                  <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Status</label>
+                  <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.status || 'Status'}</label>
                   <ThemedSelect
                     theme={theme}
                     className="text-sm" value={filterStatus} onChange={e => setFilterStatus(e.target.value)}>
-                    <option value="">All</option>
-                    {statusOptions[dataSource].map(s => <option key={s} value={s}>{s}</option>)}
+                    <option value="">{t.aiReviewStatus_all || 'All'}</option>
+                    {statusOptions[dataSource].map(s => <option key={s} value={s}>{statusLabels[s] || s}</option>)}
                   </ThemedSelect>
                 </div>
               )}
@@ -823,25 +867,25 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
           {/* Sorting & Grouping */}
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Sort By</label>
+              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewSortBy || 'Sort By'}</label>
               <ThemedSelect
                 theme={theme}
                 className="text-sm" value={sortBy} onChange={e => setSortBy(e.target.value)}>
-                <option value="">Default</option>
+                <option value="">{t.reportsViewDefault || 'Default'}</option>
                 {selectedFields.map(f => <option key={f} value={f}>{f.replace(/_/g, ' ')}</option>)}
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Sort Order</label>
+              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewSortOrder || 'Sort Order'}</label>
               <ThemedSelect
                 theme={theme}
                 className="text-sm" value={sortOrder} onChange={e => setSortOrder(e.target.value)}>
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
+                <option value="desc">{t.reportsViewDescending || 'Descending'}</option>
+                <option value="asc">{t.reportsViewAscending || 'Ascending'}</option>
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Max Rows</label>
+              <label className={`block text-xs font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reportsViewMaxRows || 'Max Rows'}</label>
               <ThemedSelect
                 theme={theme}
                 className="text-sm" value={limit} onChange={e => setLimit(parseInt(e.target.value))}>
@@ -855,10 +899,10 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
           </div>
         </div>
         <div className={`p-4 border-t flex justify-end gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>Cancel</button>
+          <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>{t.cancel || 'Cancel'}</button>
           <button onClick={handleRun} disabled={selectedFields.length === 0}
             className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2 disabled:opacity-50">
-            <Play className="w-4 h-4" /> Run Report
+            <Play className="w-4 h-4" /> {t.reportsViewRunReport || 'Run Report'}
           </button>
         </div>
       </div>
@@ -872,6 +916,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
 // ─────────────────────────────────────────────────────────────
 
 const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency = 'USD' }) => {
+  const t = useT();
   const [search, setSearch] = useState('');
   const [sortCol, setSortCol] = useState(null);
   const [sortDir, setSortDir] = useState('asc');
@@ -925,10 +970,10 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
         <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${theme === 'dark' ? 'bg-slate-800/60 border-slate-700' : 'bg-gray-50 border-gray-300'}`}>
           <Search className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search records..."
+            placeholder={t.reportsViewSearchRecords || 'Search records...'}
             className={`bg-transparent text-sm outline-none w-40 ${theme === 'dark' ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'}`} />
         </div>
-        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{filtered.length} records</span>
+        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{(t.reportsViewCountRecords || '{count} records').replace('{count}', filtered.length)}</span>
       </div>
       <div className="overflow-x-auto rounded-xl border" style={{ borderColor: theme === 'dark' ? '#334155' : '#e2e8f0' }}>
         <table className="w-full text-sm">
@@ -948,7 +993,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
           </thead>
           <tbody>
             {paged.length === 0
-              ? <tr><td colSpan={autoColumns.length + 1} className={`px-4 py-8 text-center text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>No data</td></tr>
+              ? <tr><td colSpan={autoColumns.length + 1} className={`px-4 py-8 text-center text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewNoData || 'No data'}</td></tr>
               : paged.map((row, i) => (
                 <tr key={i}
                   onClick={() => onRowClick && onRowClick(row)}
@@ -974,11 +1019,11 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
       {pages > 1 && (
         <div className="flex items-center justify-between">
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-            Page {page} of {pages}
+            {(t.auditPageOf || 'Page {page} of {pages}').replace('{page}', page).replace('{pages}', pages)}
           </p>
           <div className="flex gap-1">
             <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>Prev</button>
+              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>{t.reportsViewPrev || 'Prev'}</button>
             {Array.from({ length: Math.min(5, pages) }, (_, i) => {
               const pg = Math.max(1, Math.min(pages - 4, page - 2)) + i;
               return (
@@ -990,7 +1035,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
               );
             })}
             <button onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page === pages}
-              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>Next</button>
+              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>{t.next || 'Next'}</button>
           </div>
         </div>
       )}
@@ -1004,6 +1049,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
 // ─────────────────────────────────────────────────────────────
 
 const ReportContent = ({ category, report, data, loading, error, onRetry, theme, chartConfig, onDataPointClick, onChartConfigChange, currency = 'USD' }) => {
+  const t = useT();
   if (loading) return <Spinner theme={theme} />;
   if (error) return <LoadError onRetry={onRetry} theme={theme} />;
   if (!data) return null;
@@ -1063,11 +1109,11 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
     }
     if (rd === 'acct-balance-sheet') {
       const totals = [
-        { label: 'Assets',      value: Math.abs(parseFloat(data.totalAssets      || data.total_assets      || 0)) },
-        { label: 'Liabilities', value: Math.abs(parseFloat(data.totalLiabilities || data.total_liabilities || 0)) },
-        { label: 'Equity',      value: Math.abs(parseFloat(data.totalEquity      || data.total_equity      || 0)) },
+        { label: t.acctAssets || 'Assets',      value: Math.abs(parseFloat(data.totalAssets      || data.total_assets      || 0)) },
+        { label: t.acctLiabilities || 'Liabilities', value: Math.abs(parseFloat(data.totalLiabilities || data.total_liabilities || 0)) },
+        { label: t.acctTypeEquity || 'Equity',      value: Math.abs(parseFloat(data.totalEquity      || data.total_equity      || 0)) },
       ];
-      return totals.filter(t => t.value > 0);
+      return totals.filter(tot => tot.value > 0);
     }
     if (rd === 'acct-ar-aging') {
       const buckets = data.buckets || {};
@@ -1088,10 +1134,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const noShows = summary.reduce((s, r) => s + (r.no_shows || 0), 0);
       const rate = total > 0 ? Math.round(completed / total * 100) : 0;
       return [
-        { label: 'Total Appointments', value: total, icon: Calendar, color: 'blue' },
-        { label: 'Completed', value: completed, icon: CheckCircle, color: 'green' },
-        { label: 'No-Shows', value: noShows, icon: AlertTriangle, color: 'red' },
-        { label: 'Completion Rate', value: `${rate}%`, icon: TrendingUp, color: 'purple' },
+        { label: t.reportsViewTotalAppointments || 'Total Appointments', value: total, icon: Calendar, color: 'blue' },
+        { label: t.completed || 'Completed', value: completed, icon: CheckCircle, color: 'green' },
+        { label: t.reportsViewNoShows || 'No-Shows', value: noShows, icon: AlertTriangle, color: 'red' },
+        { label: t.reportsViewCompletionRate || 'Completion Rate', value: `${rate}%`, icon: TrendingUp, color: 'purple' },
       ];
     }
     if (rd === 'no-shows') {
@@ -1102,10 +1148,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
         (r) => String(r.status || '').toLowerCase().startsWith('cancel')
       ).length;
       return [
-        { label: 'Scheduled', value: scheduled, icon: Calendar, color: 'blue' },
-        { label: 'No-Shows', value: noShows, icon: AlertTriangle, color: 'red' },
-        { label: 'No-Show Rate', value: `${rate}%`, icon: TrendingUp, color: 'purple' },
-        { label: 'Late Cancellations', value: lateCancellations, icon: XCircle, color: 'orange' },
+        { label: t.scheduled || 'Scheduled', value: scheduled, icon: Calendar, color: 'blue' },
+        { label: t.reportsViewNoShows || 'No-Shows', value: noShows, icon: AlertTriangle, color: 'red' },
+        { label: t.reportsViewNoShowRate || 'No-Show Rate', value: `${rate}%`, icon: TrendingUp, color: 'purple' },
+        { label: t.reportsViewLateCancellations || 'Late Cancellations', value: lateCancellations, icon: XCircle, color: 'orange' },
       ];
     }
     if (rd === 'provider-utilization' || rd === 'productivity') {
@@ -1113,10 +1159,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const totalCompleted = summary.reduce((s, r) => s + (parseInt(r.completed) || 0), 0);
       const totalRevenue = summary.reduce((s, r) => s + (parseFloat(r.total_revenue) || 0), 0);
       return [
-        { label: 'Total Appointments', value: totalAppts, icon: Calendar, color: 'blue' },
-        { label: 'Completed', value: totalCompleted, icon: CheckCircle, color: 'green' },
-        { label: 'Active Providers', value: summary.filter(r => r.total_appointments > 0).length, icon: Users, color: 'purple' },
-        { label: 'Total Revenue', value: fmt(totalRevenue), icon: DollarSign, color: 'orange' },
+        { label: t.reportsViewTotalAppointments || 'Total Appointments', value: totalAppts, icon: Calendar, color: 'blue' },
+        { label: t.completed || 'Completed', value: totalCompleted, icon: CheckCircle, color: 'green' },
+        { label: t.reportsViewActiveProviders || 'Active Providers', value: summary.filter(r => r.total_appointments > 0).length, icon: Users, color: 'purple' },
+        { label: t.reportsViewTotalRevenue || 'Total Revenue', value: fmt(totalRevenue), icon: DollarSign, color: 'orange' },
       ];
     }
     if (rd === 'revenue') {
@@ -1124,19 +1170,19 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const approved = summary.reduce((s, r) => s + (parseFloat(r.approved_amount) || 0), 0);
       const denied = summary.reduce((s, r) => s + (parseFloat(r.denied_amount) || 0), 0);
       return [
-        { label: 'Total Billed', value: fmt(total), icon: DollarSign, color: 'green' },
-        { label: 'Approved', value: fmt(approved), icon: CheckCircle, color: 'blue' },
-        { label: 'Denied', value: fmt(denied), icon: XCircle, color: 'red' },
-        { label: 'Collection Rate', value: total > 0 ? `${Math.round(approved / total * 100)}%` : '0%', icon: TrendingUp, color: 'purple' },
+        { label: t.totalBilled || 'Total Billed', value: fmt(total), icon: DollarSign, color: 'green' },
+        { label: t.invStatusApproved || 'Approved', value: fmt(approved), icon: CheckCircle, color: 'blue' },
+        { label: t.reportsViewDenied || 'Denied', value: fmt(denied), icon: XCircle, color: 'red' },
+        { label: t.reportsViewCollectionRate || 'Collection Rate', value: total > 0 ? `${Math.round(approved / total * 100)}%` : '0%', icon: TrendingUp, color: 'purple' },
       ];
     }
     if (rd === 'outstanding-payments') {
       const totalOut = summary.reduce((s, r) => s + (parseFloat(r.outstanding_amount) || 0), 0);
       return [
-        { label: 'Total Outstanding', value: fmt(totalOut), icon: AlertTriangle, color: 'yellow' },
-        { label: 'Payers with Balance', value: summary.length, icon: Shield, color: 'purple' },
-        { label: 'Total Claims', value: summary.reduce((s, r) => s + (parseInt(r.claim_count) || 0), 0), icon: FileText, color: 'blue' },
-        { label: 'Oldest Claim', value: summary.length > 0 ? formatDate(summary.sort((a, b) => new Date(a.oldest_claim_date) - new Date(b.oldest_claim_date))[0]?.oldest_claim_date) : '—', icon: Clock, color: 'red' },
+        { label: t.reportsViewTotalOutstanding || 'Total Outstanding', value: fmt(totalOut), icon: AlertTriangle, color: 'yellow' },
+        { label: t.reportsViewPayersWithBalance || 'Payers with Balance', value: summary.length, icon: Shield, color: 'purple' },
+        { label: t.reportsViewTotalClaims || 'Total Claims', value: summary.reduce((s, r) => s + (parseInt(r.claim_count) || 0), 0), icon: FileText, color: 'blue' },
+        { label: t.reportsViewOldestClaim || 'Oldest Claim', value: summary.length > 0 ? formatDate(summary.sort((a, b) => new Date(a.oldest_claim_date) - new Date(b.oldest_claim_date))[0]?.oldest_claim_date) : '—', icon: Clock, color: 'red' },
       ];
     }
     if (rd === 'claim-status') {
@@ -1144,10 +1190,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const approved = summary.filter(r => ['Approved','Paid'].includes(r.status)).reduce((s, r) => s + (parseInt(r.count) || 0), 0);
       const denied = summary.filter(r => ['Denied','Rejected'].includes(r.status)).reduce((s, r) => s + (parseInt(r.count) || 0), 0);
       return [
-        { label: 'Total Claims', value: total, icon: FileText, color: 'blue' },
-        { label: 'Approved / Paid', value: approved, icon: CheckCircle, color: 'green' },
-        { label: 'Denied / Rejected', value: denied, icon: XCircle, color: 'red' },
-        { label: 'Approval Rate', value: total > 0 ? `${Math.round(approved / total * 100)}%` : '0%', icon: TrendingUp, color: 'purple' },
+        { label: t.reportsViewTotalClaims || 'Total Claims', value: total, icon: FileText, color: 'blue' },
+        { label: t.reportsViewApprovedPaid || 'Approved / Paid', value: approved, icon: CheckCircle, color: 'green' },
+        { label: t.reportsViewDeniedRejected || 'Denied / Rejected', value: denied, icon: XCircle, color: 'red' },
+        { label: t.reportsViewApprovalRate || 'Approval Rate', value: total > 0 ? `${Math.round(approved / total * 100)}%` : '0%', icon: TrendingUp, color: 'purple' },
       ];
     }
     if (rd === 'demographics') {
@@ -1157,10 +1203,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
         : 0;
       const states = new Set(data.details?.map(r => r.state).filter(Boolean)).size;
       return [
-        { label: 'Total Patients', value: total, icon: Users, color: 'blue' },
-        { label: 'Average Age', value: avgAge, icon: Clock, color: 'teal' },
-        { label: 'States Covered', value: states, icon: Grid, color: 'purple' },
-        { label: 'Gender Groups', value: (byGender || []).length, icon: PieChart, color: 'orange' },
+        { label: t.reportsViewTotalPatients || 'Total Patients', value: total, icon: Users, color: 'blue' },
+        { label: t.reportsViewAverageAge || 'Average Age', value: avgAge, icon: Clock, color: 'teal' },
+        { label: t.reportsViewStatesCovered || 'States Covered', value: states, icon: Grid, color: 'purple' },
+        { label: t.reportsViewGenderGroups || 'Gender Groups', value: (byGender || []).length, icon: PieChart, color: 'orange' },
       ];
     }
     if (rd === 'payer-performance') {
@@ -1168,10 +1214,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const billed = summary.reduce((s, r) => s + (parseFloat(r.total_billed) || 0), 0);
       const paid = summary.reduce((s, r) => s + (parseFloat(r.paid_amount) || 0), 0);
       return [
-        { label: 'Total Claims', value: total, icon: FileText, color: 'blue' },
-        { label: 'Total Billed', value: fmt(billed), icon: DollarSign, color: 'green' },
-        { label: 'Amount Paid', value: fmt(paid), icon: CheckCircle, color: 'teal' },
-        { label: 'Avg Approval Rate', value: summary.length > 0 ? `${Math.round(summary.reduce((s, r) => s + (parseFloat(r.approval_rate) || 0), 0) / summary.length)}%` : '0%', icon: TrendingUp, color: 'purple' },
+        { label: t.reportsViewTotalClaims || 'Total Claims', value: total, icon: FileText, color: 'blue' },
+        { label: t.totalBilled || 'Total Billed', value: fmt(billed), icon: DollarSign, color: 'green' },
+        { label: t.reportsViewAmountPaid || 'Amount Paid', value: fmt(paid), icon: CheckCircle, color: 'teal' },
+        { label: t.reportsViewAvgApprovalRate || 'Avg Approval Rate', value: summary.length > 0 ? `${Math.round(summary.reduce((s, r) => s + (parseFloat(r.approval_rate) || 0), 0) / summary.length)}%` : '0%', icon: TrendingUp, color: 'purple' },
       ];
     }
     // Accounts module reports
@@ -1179,10 +1225,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const totalDebit  = parseFloat(data.totalDebit  || data.total_debit  || 0);
       const totalCredit = parseFloat(data.totalCredit || data.total_credit || 0);
       return [
-        { label: 'Total Debit',  value: fmt(totalDebit),  icon: TrendingUp,  color: 'green'  },
-        { label: 'Total Credit', value: fmt(totalCredit), icon: TrendingDown, color: 'red'   },
-        { label: 'Accounts',     value: (data.rows || []).length, icon: BookOpen, color: 'blue' },
-        { label: 'Balanced',     value: data.isBalanced || data.is_balanced ? '✓ Yes' : '✗ No', icon: CheckCircle, color: data.isBalanced ? 'green' : 'red' },
+        { label: t.reportsViewTotalDebit || 'Total Debit',  value: fmt(totalDebit),  icon: TrendingUp,  color: 'green'  },
+        { label: t.reportsViewTotalCredit || 'Total Credit', value: fmt(totalCredit), icon: TrendingDown, color: 'red'   },
+        { label: t.accounts || 'Accounts',     value: (data.rows || []).length, icon: BookOpen, color: 'blue' },
+        { label: t.acctBalanced || 'Balanced',     value: data.isBalanced || data.is_balanced ? (t.reportsViewYes || '✓ Yes') : (t.reportsViewNo || '✗ No'), icon: CheckCircle, color: data.isBalanced ? 'green' : 'red' },
       ];
     }
     if (rd === 'acct-income-statement') {
@@ -1191,18 +1237,18 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const netIncome  = parseFloat(data.netIncome  || data.net_income  || 0);
       const netRevenue = parseFloat(data.netRevenue || data.net_revenue || 0);
       return [
-        { label: 'Total Revenue',  value: fmt(revenue),   icon: TrendingUp,  color: 'green'  },
-        { label: 'Net Revenue',    value: fmt(netRevenue), icon: DollarSign,  color: 'blue'   },
-        { label: 'Total Expenses', value: fmt(expenses),  icon: TrendingDown, color: 'red'   },
-        { label: 'Net Income',     value: fmt(netIncome), icon: Activity,     color: netIncome >= 0 ? 'green' : 'red' },
+        { label: t.reportsViewTotalRevenue || 'Total Revenue',  value: fmt(revenue),   icon: TrendingUp,  color: 'green'  },
+        { label: t.reportsViewNetRevenue || 'Net Revenue',    value: fmt(netRevenue), icon: DollarSign,  color: 'blue'   },
+        { label: t.reportsViewTotalExpenses || 'Total Expenses', value: fmt(expenses),  icon: TrendingDown, color: 'red'   },
+        { label: t.reportsViewNetIncome || 'Net Income',     value: fmt(netIncome), icon: Activity,     color: netIncome >= 0 ? 'green' : 'red' },
       ];
     }
     if (rd === 'acct-balance-sheet') {
       return [
-        { label: 'Total Assets',      value: fmt(parseFloat(data.totalAssets      || data.total_assets      || 0)), icon: Building2,   color: 'blue'  },
-        { label: 'Total Liabilities', value: fmt(parseFloat(data.totalLiabilities || data.total_liabilities || 0)), icon: AlertTriangle, color: 'red'  },
-        { label: 'Total Equity',      value: fmt(parseFloat(data.totalEquity      || data.total_equity      || 0)), icon: DollarSign,  color: 'green' },
-        { label: 'Balanced',          value: data.isBalanced || data.is_balanced ? '✓ Yes' : '✗ No', icon: CheckCircle, color: data.isBalanced ? 'green' : 'red' },
+        { label: t.reportsViewTotalAssets || 'Total Assets',      value: fmt(parseFloat(data.totalAssets      || data.total_assets      || 0)), icon: Building2,   color: 'blue'  },
+        { label: t.reportsViewTotalLiabilities || 'Total Liabilities', value: fmt(parseFloat(data.totalLiabilities || data.total_liabilities || 0)), icon: AlertTriangle, color: 'red'  },
+        { label: t.reportsViewTotalEquity || 'Total Equity',      value: fmt(parseFloat(data.totalEquity      || data.total_equity      || 0)), icon: DollarSign,  color: 'green' },
+        { label: t.acctBalanced || 'Balanced',          value: data.isBalanced || data.is_balanced ? (t.reportsViewYes || '✓ Yes') : (t.reportsViewNo || '✗ No'), icon: CheckCircle, color: data.isBalanced ? 'green' : 'red' },
       ];
     }
     if (rd === 'acct-ar-aging') {
@@ -1210,10 +1256,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const totalAR = parseFloat(data.totalAR || data.total_ar || 0);
       const overdue = Object.entries(buckets).filter(([k]) => k !== 'current').reduce((s, [, v]) => s + parseFloat(v), 0);
       return [
-        { label: 'Total AR',      value: fmt(totalAR),            icon: TrendingUp,   color: 'blue'   },
-        { label: 'Current',       value: fmt(parseFloat(buckets.current || 0)), icon: CheckCircle, color: 'green' },
-        { label: 'Overdue',       value: fmt(overdue),            icon: AlertTriangle, color: 'red'   },
-        { label: 'AR Records',    value: (data.rows || []).length, icon: FileText,     color: 'purple' },
+        { label: t.reportsViewTotalAR || 'Total AR',      value: fmt(totalAR),            icon: TrendingUp,   color: 'blue'   },
+        { label: t.acctAgingCurrent || 'Current',       value: fmt(parseFloat(buckets.current || 0)), icon: CheckCircle, color: 'green' },
+        { label: t.reportsViewOverdue || 'Overdue',       value: fmt(overdue),            icon: AlertTriangle, color: 'red'   },
+        { label: t.reportsViewARRecords || 'AR Records',    value: (data.rows || []).length, icon: FileText,     color: 'purple' },
       ];
     }
     // Inventory KPIs
@@ -1223,30 +1269,30 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const totalValue = rows.reduce((s, r) => s + (parseFloat(r.total_value) || 0), 0);
       const lowStock = rows.filter(r => parseFloat(r.quantity_on_hand) <= parseFloat(r.reorder_level)).length;
       return [
-        { label: 'Total Items',    value: totalItems,       icon: Package,       color: 'blue'   },
-        { label: 'Total Value',    value: fmt(totalValue),  icon: DollarSign,    color: 'green'  },
-        { label: 'Low Stock',      value: lowStock,         icon: AlertTriangle, color: 'red'    },
-        { label: 'In Stock',       value: totalItems - lowStock, icon: CheckCircle, color: 'teal' },
+        { label: t.invTotalItems || 'Total Items',    value: totalItems,       icon: Package,       color: 'blue'   },
+        { label: t.reportsViewTotalValue || 'Total Value',    value: fmt(totalValue),  icon: DollarSign,    color: 'green'  },
+        { label: t.lowStock || 'Low Stock',      value: lowStock,         icon: AlertTriangle, color: 'red'    },
+        { label: t.reportsViewInStock || 'In Stock',       value: totalItems - lowStock, icon: CheckCircle, color: 'teal' },
       ];
     }
     if (rd === 'inv-low-stock') {
       const rows = data.rows || [];
       const critical = rows.filter(r => parseFloat(r.quantity_on_hand) === 0).length;
       return [
-        { label: 'Low Stock Items', value: rows.length,  icon: AlertTriangle, color: 'red'    },
-        { label: 'Out of Stock',    value: critical,     icon: XCircle,       color: 'red'    },
-        { label: 'Need Reorder',    value: rows.length - critical, icon: ShoppingCart, color: 'orange' },
-        { label: 'Categories',      value: new Set(rows.map(r => r.category_name)).size, icon: Tag, color: 'blue' },
+        { label: t.reportsViewLowStockItems || 'Low Stock Items', value: rows.length,  icon: AlertTriangle, color: 'red'    },
+        { label: t.reportsViewOutOfStock || 'Out of Stock',    value: critical,     icon: XCircle,       color: 'red'    },
+        { label: t.reportsViewNeedReorder || 'Need Reorder',    value: rows.length - critical, icon: ShoppingCart, color: 'orange' },
+        { label: t.categories || 'Categories',      value: new Set(rows.map(r => r.category_name)).size, icon: Tag, color: 'blue' },
       ];
     }
     if (rd === 'inv-valuation') {
       const rows = data.rows || [];
       const total = rows.reduce((s, r) => s + (parseFloat(r.total_value) || 0), 0);
       return [
-        { label: 'Total Value',    value: fmt(total),    icon: DollarSign, color: 'green' },
-        { label: 'Categories',     value: rows.length,   icon: Tag,        color: 'blue'  },
-        { label: 'Avg per Cat',    value: fmt(rows.length ? total / rows.length : 0), icon: BarChart2, color: 'purple' },
-        { label: 'Items Tracked',  value: rows.reduce((s, r) => s + (parseInt(r.item_count) || 0), 0), icon: Package, color: 'teal' },
+        { label: t.reportsViewTotalValue || 'Total Value',    value: fmt(total),    icon: DollarSign, color: 'green' },
+        { label: t.categories || 'Categories',     value: rows.length,   icon: Tag,        color: 'blue'  },
+        { label: t.reportsViewAvgPerCat || 'Avg per Cat',    value: fmt(rows.length ? total / rows.length : 0), icon: BarChart2, color: 'purple' },
+        { label: t.reportsViewItemsTracked || 'Items Tracked',  value: rows.reduce((s, r) => s + (parseInt(r.item_count) || 0), 0), icon: Package, color: 'teal' },
       ];
     }
     if (rd === 'inv-movement-history') {
@@ -1254,10 +1300,10 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const totalIn = rows.filter(r => r.movement_type === 'receipt').reduce((s, r) => s + (parseFloat(r.total_quantity) || 0), 0);
       const totalOut = rows.filter(r => r.movement_type === 'issue').reduce((s, r) => s + Math.abs(parseFloat(r.total_quantity) || 0), 0);
       return [
-        { label: 'Total Movements', value: rows.reduce((s, r) => s + (parseInt(r.count) || 0), 0), icon: TrendingUp, color: 'blue' },
-        { label: 'Total Received',  value: totalIn.toFixed(2), icon: Package,     color: 'green'  },
-        { label: 'Total Issued',    value: totalOut.toFixed(2), icon: Truck,      color: 'orange' },
-        { label: 'Move Types',      value: rows.length,         icon: FileText,   color: 'purple' },
+        { label: t.reportsViewTotalMovements || 'Total Movements', value: rows.reduce((s, r) => s + (parseInt(r.count) || 0), 0), icon: TrendingUp, color: 'blue' },
+        { label: t.reportsViewTotalReceived || 'Total Received',  value: totalIn.toFixed(2), icon: Package,     color: 'green'  },
+        { label: t.reportsViewTotalIssued || 'Total Issued',    value: totalOut.toFixed(2), icon: Truck,      color: 'orange' },
+        { label: t.reportsViewMoveTypes || 'Move Types',      value: rows.length,         icon: FileText,   color: 'purple' },
       ];
     }
     if (rd === 'inv-expiry-alerts') {
@@ -1265,17 +1311,20 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       const expired = rows.filter(r => new Date(r.expiry_date) < new Date()).length;
       const within30 = rows.filter(r => { const d = new Date(r.expiry_date); const now = new Date(); return d >= now && d <= new Date(now.getTime() + 30*86400000); }).length;
       return [
-        { label: 'Expiring Soon', value: rows.length,  icon: AlertTriangle, color: 'red'    },
-        { label: 'Already Expired', value: expired,    icon: XCircle,       color: 'red'    },
-        { label: 'Within 30 Days',  value: within30,   icon: Clock,         color: 'orange' },
-        { label: '31–90 Days',      value: rows.length - expired - within30, icon: CheckCircle, color: 'teal' },
+        { label: t.reportsViewExpiringSoon || 'Expiring Soon', value: rows.length,  icon: AlertTriangle, color: 'red'    },
+        { label: t.reportsViewAlreadyExpired || 'Already Expired', value: expired,    icon: XCircle,       color: 'red'    },
+        { label: t.reportsViewWithin30Days || 'Within 30 Days',  value: within30,   icon: Clock,         color: 'orange' },
+        { label: t.reportsView3190Days || '31–90 Days',      value: rows.length - expired - within30, icon: CheckCircle, color: 'teal' },
       ];
     }
     // Fallback KPIs
     return [
-      { label: 'Total Records', value: (summary.length + details.length), icon: FileText, color: 'blue' },
+      { label: t.reportsViewTotalRecords || 'Total Records', value: (summary.length + details.length), icon: FileText, color: 'blue' },
     ];
   };
+
+  const CHART_TITLES = { bar: t.reportsViewChartTitleBar || 'Bar', line: t.reportsViewChartTitleLine || 'Line', area: t.reportsViewChartTitleArea || 'Area', donut: t.reportsViewChartTitleDonut || 'Donut' };
+  const CHART_LABELS = { bar: t.reportsViewChartBar || 'bar', line: t.reportsViewChartLine || 'line', area: t.reportsViewChartArea || 'area', donut: t.reportsViewChartDonut || 'donut' };
 
   const kpis = getKPIs();
   const isAccountsReport = report.id?.startsWith('acct-');
@@ -1302,13 +1351,13 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
             </h3>
             <div className="flex gap-2">
               {/* Quick chart type switcher */}
-              {['bar', 'line', 'area', 'donut'].map(t => (
-                <button key={t} onClick={() => onChartConfigChange({ ...chartConfig, type: t })}
-                  title={t.charAt(0).toUpperCase() + t.slice(1)}
+              {['bar', 'line', 'area', 'donut'].map(ctype => (
+                <button key={ctype} onClick={() => onChartConfigChange({ ...chartConfig, type: ctype })}
+                  title={CHART_TITLES[ctype]}
                   className={`px-2 py-1 rounded text-xs border transition-all ${
-                    activeChartType === t ? 'border-blue-500 bg-blue-500/10 text-blue-400' :
+                    activeChartType === ctype ? 'border-blue-500 bg-blue-500/10 text-blue-400' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-500 hover:border-gray-300'
-                  }`}>{t}</button>
+                  }`}>{CHART_LABELS[ctype]}</button>
               ))}
             </div>
           </div>
@@ -1328,11 +1377,11 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {report.id === 'demographics' && byAge && byAge.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <Card theme={theme} className="p-5">
-            <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Age Distribution</h4>
+            <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewAgeDistribution || 'Age Distribution'}</h4>
             <ReportChart type="bar" data={byAge.map(r => ({ label: r.age_group, value: parseInt(r.count) }))} theme={theme} />
           </Card>
           <Card theme={theme} className="p-5">
-            <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Top States</h4>
+            <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewTopStates || 'Top States'}</h4>
             <ReportChart type="hbar" data={byState?.slice(0, 8).map(r => ({ label: r.state, value: parseInt(r.count) }))} theme={theme} />
           </Card>
         </div>
@@ -1341,7 +1390,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Aging chart for outstanding payments */}
       {report.id === 'outstanding-payments' && aging && aging.length > 0 && (
         <Card theme={theme} className="p-5">
-          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Aging Analysis</h4>
+          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewAgingAnalysis || 'Aging Analysis'}</h4>
           <ReportChart type="bar" data={aging.map(r => ({ label: r.aging_bucket, value: parseFloat(r.total_amount) }))}
             theme={theme} valueFormatter={v => formatCurrency(v, currency)} />
         </Card>
@@ -1350,7 +1399,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Payment methods */}
       {report.id === 'payment-collection' && byMethod && byMethod.length > 0 && (
         <Card theme={theme} className="p-5">
-          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>By Payment Method</h4>
+          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewByPaymentMethod || 'By Payment Method'}</h4>
           <ReportChart type="donut" data={byMethod.map(r => ({ label: r.payment_method, value: parseFloat(r.total_amount) }))} theme={theme} />
         </Card>
       )}
@@ -1358,7 +1407,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Retention status */}
       {report.id === 'retention' && data.retention && (
         <Card theme={theme} className="p-5">
-          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Patient Retention Status</h4>
+          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewPatientRetentionStatus || 'Patient Retention Status'}</h4>
           {(() => {
             const statusCounts = data.retention.reduce((acc, r) => { acc[r.retention_status] = (acc[r.retention_status] || 0) + 1; return acc; }, {});
             return <ReportChart type="donut" data={Object.entries(statusCounts).map(([label, value]) => ({ label, value }))} theme={theme} />;
@@ -1369,7 +1418,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* HIPAA user stats */}
       {report.id === 'hipaa' && userStats && (
         <Card theme={theme} className="p-5">
-          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Users by Role</h4>
+          <h4 className={`text-sm font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewUsersByRole || 'Users by Role'}</h4>
           <ReportChart type="donut" data={(userStats || []).map(r => ({ label: r.role, value: parseInt(r.count) }))} theme={theme} />
         </Card>
       )}
@@ -1377,7 +1426,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Data Table */}
       {tableData.length > 0 && (
         <Card theme={theme} className="p-5">
-          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title="Detailed Records" currency={currency} />
+          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title={t.reportsViewDetailedRecords || 'Detailed Records'} currency={currency} />
         </Card>
       )}
     </div>
@@ -1390,21 +1439,22 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
 // ─────────────────────────────────────────────────────────────
 
 const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD' }) => {
+  const t = useT();
   const { data = [], fields = [] } = result;
 
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.json_to_sheet(data);
-    XLSX.utils.book_append_sheet(wb, ws, config.reportName || 'Custom Report');
+    XLSX.utils.book_append_sheet(wb, ws, config.reportName || (t.customReport || 'Custom Report'));
     XLSX.writeFile(wb, `custom-report-${Date.now()}.xlsx`);
   };
 
   const exportToPDF = () => {
     const doc = new jsPDF({ orientation: 'landscape' });
     doc.setFontSize(16);
-    doc.text(config.reportName || 'Custom Report', 14, 20);
+    doc.text(config.reportName || (t.customReport || 'Custom Report'), 14, 20);
     doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 28);
+    doc.text((t.reportsViewGeneratedDate || 'Generated: {date}').replace('{date}', new Date().toLocaleString()), 14, 28);
     autoTable(doc, {
       startY: 35,
       head: [fields.map(f => f.replace(/_/g, ' ').toUpperCase())],
@@ -1425,7 +1475,7 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
           <div>
             <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{config.reportName}</h3>
             <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-              {data.length} records from {config.dataSource}
+              {(t.reportsViewCountRecordsFromSource || '{count} records from {source}').replace('{count}', data.length).replace('{source}', getSourceLabels(t)[config.dataSource] || config.dataSource)}
             </p>
           </div>
         </div>
@@ -1439,7 +1489,7 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
         </div>
       </div>
       <Card theme={theme} className="p-5">
-        <DataTable data={data} columns={fields} theme={theme} title={`${data.length} Records`} currency={currency} />
+        <DataTable data={data} columns={fields} theme={theme} title={(t.reportsViewCountRecordsTitle || '{count} Records').replace('{count}', data.length)} currency={currency} />
       </Card>
     </div>
   );
@@ -1450,9 +1500,10 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
 // ─────────────────────────────────────────────────────────────
 
 const ReportsView = ({ theme, patients = [], appointments = [], claims = [], payments = [], addNotification, setCurrentModule, api, currency = 'USD', activeTab: shellTab, onTabChange, user = null }) => {
+  const t = useT();
   // Compliance reports read the audit trail: administrators only (the API refuses others too).
   const isAdmin = Boolean(user && user.role === 'admin');
-  const categories = useMemo(() => REPORT_CATEGORIES.filter((c) => c.id !== 'compliance' || isAdmin), [isAdmin]);
+  const categories = useMemo(() => getReportCategories(t).filter((c) => c.id !== 'compliance' || isAdmin), [isAdmin, t]);
   // The app shell lists the report catalogue in its secondary pane and passes
   // the selection down as "<categoryId>:<reportId>" (or "custom"). Rendered
   // outside the shell the view keeps its own sidebar.
@@ -1551,8 +1602,8 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
     doc.setFontSize(18);
     doc.text(`AureonCare - ${selectedReport.name}`, 14, 18);
     doc.setFontSize(10);
-    doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 26);
-    doc.text(`Period: ${dateRange === 'all' ? 'All Time' : `Last ${dateRange} Days`}`, 14, 32);
+    doc.text((t.reportsViewGeneratedDate || 'Generated: {date}').replace('{date}', new Date().toLocaleString()), 14, 26);
+    doc.text((t.reportsViewPeriodPeriod || 'Period: {period}').replace('{period}', dateRange === 'all' ? (t.reportsViewAllTime || 'All Time') : (t.reportsViewLastDaysDays || 'Last {days} Days').replace('{days}', dateRange)), 14, 32);
 
     const tableData = reportData.details || reportData.summary || [];
     if (tableData.length > 0) {
@@ -1578,7 +1629,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
     }
 
     doc.save(`${selectedReport.id}-${dateStr}.pdf`);
-    addNotification && addNotification('success', 'Report exported to PDF');
+    addNotification && addNotification('success', t.reportsViewReportExportedToPDF || 'Report exported to PDF');
   };
 
   const exportToXLSX = () => {
@@ -1590,23 +1641,23 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
     const details = reportData.details || [];
 
     if (summary.length > 0) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Summary');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), t.summary || 'Summary');
     }
     if (details.length > 0) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(details), 'Details');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(details), t.pubProfileDetails || 'Details');
     }
     // Extra sheets if present
-    if (reportData.aging) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.aging), 'Aging');
-    if (reportData.byMethod) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.byMethod), 'By Method');
-    if (reportData.retention) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.retention), 'Retention');
-    if (reportData.byGender) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.byGender), 'By Gender');
+    if (reportData.aging) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.aging), t.acctAging || 'Aging');
+    if (reportData.byMethod) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.byMethod), t.reportsViewByMethod || 'By Method');
+    if (reportData.retention) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.retention), t.reportsViewRetention || 'Retention');
+    if (reportData.byGender) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.byGender), t.reportsViewByGender || 'By Gender');
 
     if (wb.SheetNames.length === 0) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['No data available']]), 'Report');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([[t.reportsViewNoDataAvailable || 'No data available']]), t.reportsViewReport || 'Report');
     }
 
     XLSX.writeFile(wb, `${selectedReport.id}-${dateStr}.xlsx`);
-    addNotification && addNotification('success', 'Report exported to Excel');
+    addNotification && addNotification('success', t.reportsViewReportExportedToExcel || 'Report exported to Excel');
   };
 
   // Run custom report
@@ -1621,7 +1672,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
       const result = await api.generateCustomReport(config);
       setCustomResult(result);
     } catch (err) {
-      addNotification && addNotification('error', 'Failed to run custom report');
+      addNotification && addNotification('error', t.reportsViewFailedToRunCustomReport || 'Failed to run custom report');
     } finally {
       setCustomLoading(false);
     }
@@ -1647,11 +1698,11 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
         {/* Sidebar Header */}
         <div className={`p-4 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
           <div className="flex items-center gap-2 mb-3">
-            <h2 className={`text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Reports</h2>
+            <h2 className={`text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewReports || 'Reports'}</h2>
           </div>
           <button onClick={() => setShowCustomBuilder(true)}
             className="w-full flex items-center gap-2 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition-colors">
-            <PlusCircle className="w-4 h-4" /> Custom Report
+            <PlusCircle className="w-4 h-4" /> {t.customReport || 'Custom Report'}
           </button>
         </div>
 
@@ -1717,7 +1768,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
               <span className={`text-sm font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{customConfig?.reportName}</span>
             )}
             {!selectedReport && !customResult && (
-              <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>Select a report from the sidebar</span>
+              <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>{t.reportsViewSelectAReportFromTheSidebar || 'Select a report from the sidebar'}</span>
             )}
           </div>
           <div className="flex items-center gap-2">
@@ -1727,31 +1778,31 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                 <ThemedSelect
                   theme={theme}
                   className="text-sm" value={dateRange} onChange={e => { setDateRange(e.target.value); setCustomStartDate(''); setCustomEndDate(''); }}>
-                  <option value="7">Last 7 Days</option>
-                  <option value="30">Last 30 Days</option>
-                  <option value="90">Last 90 Days</option>
-                  <option value="180">Last 6 Months</option>
-                  <option value="365">Last Year</option>
-                  <option value="all">All Time</option>
-                  <option value="custom">Custom Range</option>
+                  <option value="7">{t.reportsViewLast7Days || 'Last 7 Days'}</option>
+                  <option value="30">{t.reportsViewLast30Days || 'Last 30 Days'}</option>
+                  <option value="90">{t.reportsViewLast90Days || 'Last 90 Days'}</option>
+                  <option value="180">{t.reportsViewLast6Months || 'Last 6 Months'}</option>
+                  <option value="365">{t.reportsViewLastYear || 'Last Year'}</option>
+                  <option value="all">{t.reportsViewAllTime || 'All Time'}</option>
+                  <option value="custom">{t.reportsViewCustomRange || 'Custom Range'}</option>
                 </ThemedSelect>
                 {dateRange === 'custom' && (
                   <>
                     <input type="date" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)}
                       className={`px-2 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
-                    <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}>to</span>
+                    <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}>{t.to || 'to'}</span>
                     <input type="date" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)}
                       className={`px-2 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
                   </>
                 )}
                 <button onClick={() => loadReport(selectedCategory, selectedReport)}
                   className={`p-2 rounded-lg border transition-colors ${theme === 'dark' ? 'border-slate-700 hover:bg-slate-800' : 'border-gray-300 hover:bg-gray-50'}`}
-                  title="Refresh">
+                  title={t.refresh || 'Refresh'}>
                   <RefreshCw className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`} />
                 </button>
                 <button onClick={() => setShowGraphBuilder(true)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-colors ${theme === 'dark' ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
-                  <Edit3 className="w-3.5 h-3.5" /> Chart
+                  <Edit3 className="w-3.5 h-3.5" /> {t.reportsViewChart || 'Chart'}
                 </button>
                 <button onClick={exportToXLSX}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm transition-colors ${theme === 'dark' ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
@@ -1774,9 +1825,9 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
               <div className="flex items-center gap-3">
                 <BarChart3 className={`w-6 h-6 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
                 <div>
-                  <h3 className={`text-base font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Reports & Analytics</h3>
+                  <h3 className={`text-base font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reports || 'Reports & Analytics'}</h3>
                   <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-                    Select a report from the sidebar, or create a custom report.
+                    {t.reportsViewSelectReportOrCreateCustom || 'Select a report from the sidebar, or create a custom report.'}
                   </p>
                 </div>
               </div>
@@ -1794,7 +1845,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                       </span>
                       <div>
                         <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{cat.name}</p>
-                        <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{cat.reports.length} reports</p>
+                        <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{(t.reportsViewCountReports || '{count} reports').replace('{count}', cat.reports.length)}</p>
                       </div>
                     </button>
                   );
