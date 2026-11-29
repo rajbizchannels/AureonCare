@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import AIAssistButton from '../integrations/AIAssistButton';
 import { extractSoap, toPlainText } from '../integrations/markdown';
 
@@ -11,6 +11,11 @@ import ResultRecipientsMultiSelect from './ResultRecipientsMultiSelect';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import EPrescribeModal from '../modals/ePrescribeModal';
 import { useAudit } from '../../hooks/useAudit';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const EMPTY_T = {};
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 // Add AI-suggested codes the reviewer ticked, skipping any already on the form.
 const mergeCodes = (existing = [], incoming = []) => {
@@ -29,10 +34,30 @@ const DiagnosisForm = ({
   onSuccess,
   onPrescribe, // Optional callback to open prescription modal
   addNotification,
-  t = {},
+  t: tProp = EMPTY_T,
   editDiagnosis = null, // If provided, we're editing an existing diagnosis
   allowPatientSelection = false // If true, show patient dropdown; if false, show patient name as label
 }) => {
+  const contextT = useT();
+  const t = useMemo(() => ({ ...contextT, ...tProp }), [contextT, tProp]);
+  const PRIORITY_LABELS = {
+    routine: t.labOrderRoutine || 'Routine',
+    urgent: t.labOrderUrgent || 'Urgent',
+    stat: t.labOrderStat || 'STAT'
+  };
+  const CLASS_LABELS = {
+    'clinic-collect': t.labOrderClinicCollect || 'Clinic Collect',
+    'lab-collect': t.labOrderLabCollect || 'Lab Collect'
+  };
+  const ORDER_STATUS_LABELS = {
+    completed: t.completed || 'Completed',
+    pending: t.pending || 'Pending'
+  };
+  const RECIPIENT_TYPE_LABELS = {
+    doctor: t.dxFormRecipientDoctor || 'doctor',
+    staff: t.dxFormRecipientStaff || 'staff',
+    patient: t.dxFormRecipientPatient || 'patient'
+  };
   const [formData, setFormData] = useState({
     patientId: patient?.id || '',
     providerId: user?.id || '', // Default to logged-in user
@@ -71,8 +96,8 @@ const DiagnosisForm = ({
   // Optional forms to assign to patient
   const [showFormsSection, setShowFormsSection] = useState(false);
   const [selectedDiagnosisForms, setSelectedDiagnosisForms] = useState([]);
-  const DIAGNOSIS_FORM_OPTIONS = FORM_TEMPLATES.filter(t =>
-    ['clinical', 'medical', 'consent'].includes(t.category_slug)
+  const DIAGNOSIS_FORM_OPTIONS = FORM_TEMPLATES.filter(tpl =>
+    ['clinical', 'medical', 'consent'].includes(tpl.category_slug)
   ).slice(0, 12);
 
   // AUDIT LOGGING: Initialize audit hook
@@ -224,7 +249,7 @@ const DiagnosisForm = ({
         setSearchMedications(data);
       } else {
         setSearchMedications([]);
-        addNotification('alert', 'Received invalid data format from server');
+        addNotification('alert', t.dxFormInvalidData || 'Received invalid data format from server');
       }
     } catch (error) {
       console.error('Error searching medications:', error);
@@ -233,22 +258,22 @@ const DiagnosisForm = ({
       if (error.message && error.message.includes('501')) {
         // See the note in ePrescribeModal: the migration number means nothing to a
         // clinician and reads as a broken product.
-        addNotification('alert', 'Medication search is not available yet. Please contact your administrator.');
+        addNotification('alert', t.dxFormSearchUnavailable || 'Medication search is not available yet. Please contact your administrator.');
       } else if (error.message && error.message.includes('Failed to fetch')) {
-        addNotification('alert', 'Cannot connect to server. Please check if the backend is running.');
+        addNotification('alert', t.dxFormCannotConnect || 'Cannot connect to server. Please check if the backend is running.');
       } else if (error.message && error.message.includes('404')) {
-        addNotification('alert', 'Medication search endpoint not found. Migration 015 may not be installed.');
+        addNotification('alert', t.dxFormSearchNotFound || 'Medication search endpoint not found. Migration 015 may not be installed.');
       } else if (error.message && error.message.includes('500')) {
-        addNotification('alert', 'Server error while searching medications. Check console for details.');
+        addNotification('alert', t.dxFormServerError || 'Server error while searching medications. Check console for details.');
       } else {
-        addNotification('alert', `Failed to search medications: ${error.message}`);
+        addNotification('alert', (t.dxFormSearchFailed || 'Failed to search medications: {message}').replace('{message}', error.message));
       }
 
       setSearchMedications([]);
     } finally {
       setLoadingMedications(false);
     }
-  }, [medicationSearchQuery, api, addNotification]);
+  }, [medicationSearchQuery, api, addNotification, t]);
 
   // Auto-search as user types (debounced)
   useEffect(() => {
@@ -271,12 +296,12 @@ const DiagnosisForm = ({
 
     // Validation
     if (!formData.diagnosisName && formData.icdCodes.length === 0) {
-      addNotification('alert', 'Please provide either a diagnosis name or select at least one ICD code.');
+      addNotification('alert', t.dxFormNameOrCodeRequired || 'Please provide either a diagnosis name or select at least one ICD code.');
       return;
     }
 
     if (!formData.patientId) {
-      addNotification('alert', 'Patient information is required.');
+      addNotification('alert', t.dxFormPatientRequired || 'Patient information is required.');
       return;
     }
 
@@ -323,9 +348,8 @@ const DiagnosisForm = ({
 
       // Find patient name from patients array or use provided patient
       const selectedPatient = patients.find(p => String(p.id) === String(formData.patientId)) || patient;
-      const patientName = selectedPatient ? `${selectedPatient.first_name || selectedPatient.firstName || ''} ${selectedPatient.last_name || selectedPatient.lastName || ''}`.trim() : 'patient';
-      const action = editDiagnosis ? 'updated' : 'created';
-      await addNotification('diagnosis', `Diagnosis ${action} for ${patientName}`);
+      const patientName = selectedPatient ? `${selectedPatient.first_name || selectedPatient.firstName || ''} ${selectedPatient.last_name || selectedPatient.lastName || ''}`.trim() : (t.labOrderPatientLower || 'patient');
+      await addNotification('diagnosis', (editDiagnosis ? (t.dxFormUpdatedFor || 'Diagnosis updated for {patient}') : (t.dxFormCreatedFor || 'Diagnosis created for {patient}')).replace('{patient}', patientName));
 
       // Auto-create prescriptions for selected medications
       const createdPrescriptions = [];
@@ -354,7 +378,7 @@ const DiagnosisForm = ({
         }
 
         if (createdPrescriptions.length > 0) {
-          await addNotification('success', `Created ${createdPrescriptions.length} prescription(s) from selected medications`);
+          await addNotification('success', (t.dxFormPrescriptionsCreated || 'Created {count} prescription(s) from selected medications').replace('{count}', createdPrescriptions.length));
         }
       }
 
@@ -393,7 +417,7 @@ const DiagnosisForm = ({
         }
 
         if (createdLabOrders.length > 0) {
-          await addNotification('success', `Created ${createdLabOrders.length} lab order(s)`);
+          await addNotification('success', (t.dxFormLabOrdersCreated || 'Created {count} lab order(s)').replace('{count}', createdLabOrders.length));
         }
       }
 
@@ -417,7 +441,7 @@ const DiagnosisForm = ({
             }
           }).catch(err => console.error('Non-critical: Could not create form submission:', err));
         }
-        await addNotification('success', `${selectedDiagnosisForms.length} form(s) sent to patient`);
+        await addNotification('success', (t.dxFormFormsSent || '{count} form(s) sent to patient').replace('{count}', selectedDiagnosisForms.length));
       }
 
       // Save result for potential prescription creation
@@ -477,7 +501,7 @@ const DiagnosisForm = ({
         },
       });
 
-      addNotification('alert', `Failed to ${action} diagnosis. Please try again.`);
+      addNotification('alert', editDiagnosis ? (t.dxFormFailedUpdate || 'Failed to update diagnosis. Please try again.') : (t.dxFormFailedCreate || 'Failed to create diagnosis. Please try again.'));
     } finally {
       setIsSubmitting(false);
     }
@@ -494,11 +518,11 @@ const DiagnosisForm = ({
           setPendingSubmit(null);
         }}
         onConfirm={handleActualSubmit}
-        title={editDiagnosis ? 'Update Diagnosis' : 'Create Diagnosis'}
-        message={editDiagnosis ? 'Are you sure you want to update this diagnosis?' : 'Are you sure you want to create this diagnosis?'}
+        title={editDiagnosis ? (t.dxFormUpdateTitle || 'Update Diagnosis') : (t.dxFormCreateTitle || 'Create Diagnosis')}
+        message={editDiagnosis ? (t.dxFormConfirmUpdate || 'Are you sure you want to update this diagnosis?') : (t.dxFormConfirmCreate || 'Are you sure you want to create this diagnosis?')}
         type="confirm"
-        confirmText={editDiagnosis ? 'Update' : 'Create'}
-        cancelText="Cancel"
+        confirmText={editDiagnosis ? (t.update || 'Update') : (t.create || 'Create')}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       {/* Success confirmation after submit */}
@@ -511,11 +535,11 @@ const DiagnosisForm = ({
           onSuccess(savedDiagnosisResult?.result);
           onClose();
         }}
-        title={t.success || 'Success!'}
+        title={t.success || 'Success'}
         message={
           editDiagnosis
-            ? 'Diagnosis has been updated successfully.'
-            : 'Diagnosis has been created successfully.'
+            ? (t.dxFormUpdatedSuccess || 'Diagnosis has been updated successfully.')
+            : (t.dxFormCreatedSuccess || 'Diagnosis has been created successfully.')
         }
         type="success"
         confirmText={t.ok || 'OK'}
@@ -534,7 +558,7 @@ const DiagnosisForm = ({
                 <Activity className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
               </div>
               <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {editDiagnosis ? 'Edit Diagnosis' : 'New Diagnosis'}
+                {editDiagnosis ? (t.dxFormEditTitle || 'Edit Diagnosis') : (t.newDiagnosis || 'New Diagnosis')}
               </h2>
             </div>
             <button
@@ -553,7 +577,7 @@ const DiagnosisForm = ({
               {/* Patient - Dropdown if allowPatientSelection, otherwise read-only label */}
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Patient {allowPatientSelection && <span className="text-red-500">*</span>}
+                  {t.patient || 'Patient'} {allowPatientSelection && <span className="text-red-500">*</span>}
                 </label>
                 {allowPatientSelection ? (
                   <ThemedSelect
@@ -562,10 +586,10 @@ const DiagnosisForm = ({
                     onChange={(e) => setFormData({ ...formData, patientId: e.target.value })}
                     required
                   >
-                    <option value="">Select a patient...</option>
+                    <option value="">{t.dxFormSelectPatient || 'Select a patient...'}</option>
                     {patients.map((p) => {
                       const patientName = `${p.first_name || p.firstName || ''} ${p.last_name || p.lastName || ''}`.trim();
-                      const mrn = p.mrn || 'N/A';
+                      const mrn = p.mrn || (t.notApplicable || 'N/A');
                       return (
                         <option key={p.id} value={p.id}>
                           {patientName} - MRN: {mrn}
@@ -583,10 +607,10 @@ const DiagnosisForm = ({
                       const selectedPatient = patients.find(p => String(p.id) === String(formData.patientId)) || patient;
                       if (selectedPatient) {
                         const patientName = `${selectedPatient.first_name || selectedPatient.firstName || ''} ${selectedPatient.last_name || selectedPatient.lastName || ''}`.trim();
-                        const mrn = selectedPatient.mrn || 'N/A';
+                        const mrn = selectedPatient.mrn || (t.notApplicable || 'N/A');
                         return `${patientName} - MRN: ${mrn}`;
                       }
-                      return 'No patient selected';
+                      return t.dxFormNoPatientSelected || 'No patient selected';
                     })()}
                   </div>
                 )}
@@ -602,21 +626,21 @@ const DiagnosisForm = ({
                 {/* Provider (Read-only, shows logged-in user) */}
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Provider
+                    {t.provider || 'Provider'}
                   </label>
                   <div className={`w-full px-3 py-2 border rounded-lg ${
                     theme === 'dark'
                       ? 'bg-slate-800/50 border-slate-600 text-gray-300'
                       : 'bg-gray-50 border-gray-300 text-gray-700'
                   }`}>
-                    {user ? `${user.first_name || user.firstName || ''} ${user.last_name || user.lastName || ''}`.trim() || 'Current User' : 'Not specified'}
+                    {user ? `${user.first_name || user.firstName || ''} ${user.last_name || user.lastName || ''}`.trim() || (t.dxFormCurrentUser || 'Current User') : (t.notSpecified || 'Not specified')}
                   </div>
                 </div>
 
                 {/* Diagnosis Date */}
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Diagnosis Date
+                    {t.dxFormDiagnosisDate || 'Diagnosis Date'}
                   </label>
                   <input
                     type="date"
@@ -639,14 +663,14 @@ const DiagnosisForm = ({
               {/* Diagnosis Name */}
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Diagnosis Name
+                  {t.dxFormDiagnosisName || 'Diagnosis Name'}
                   {formData.icdCodes.length === 0 && <span className="text-red-500 ml-1">*</span>}
                 </label>
                 <input
                   type="text"
                   value={formData.diagnosisName}
                   onChange={(e) => setFormData({ ...formData, diagnosisName: e.target.value })}
-                  placeholder="E.g., Essential Hypertension"
+                  placeholder={t.dxFormNamePlaceholder || 'E.g., Essential Hypertension'}
                   className={`w-full px-3 py-2 border rounded-lg outline-none transition-colors ${
                     theme === 'dark'
                       ? 'bg-slate-800 border-slate-600 text-white placeholder-gray-500 focus:border-blue-500'
@@ -661,7 +685,7 @@ const DiagnosisForm = ({
                   <label className={`block text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                     <div className="flex items-center gap-2">
                       <FileText className="w-4 h-4" />
-                      SOAP Notes
+                      {t.dxFormSoapNotes || 'SOAP Notes'}
                     </div>
                   </label>
                   {/* AI drafts a SOAP note from the visit text; only on click, inserted only after review */}
@@ -700,7 +724,7 @@ const DiagnosisForm = ({
                 <textarea
                   value={formData.soapNotes}
                   onChange={(e) => setFormData({ ...formData, soapNotes: e.target.value })}
-                  placeholder="Subjective: Patient's symptoms and complaints&#10;Objective: Measurable findings and observations&#10;Assessment: Clinical diagnosis and evaluation&#10;Plan: Treatment plan and next steps"
+                  placeholder={[t.dxFormSoapSubjective || "Subjective: Patient's symptoms and complaints", t.dxFormSoapObjective || 'Objective: Measurable findings and observations', t.dxFormSoapAssessment || 'Assessment: Clinical diagnosis and evaluation', t.dxFormSoapPlan || 'Plan: Treatment plan and next steps'].join('\n')}
                   rows={6}
                   className={`w-full px-3 py-2 border rounded-lg outline-none transition-colors font-mono text-sm ${
                     theme === 'dark'
@@ -739,8 +763,8 @@ const DiagnosisForm = ({
                 value={formData.icdCodes}
                 onChange={(codes) => setFormData({ ...formData, icdCodes: codes })}
                 codeType="icd"
-                label="ICD-10 Diagnosis Codes"
-                placeholder="Search for ICD codes by code or description..."
+                label={t.dxFormIcdCodes || 'ICD-10 Diagnosis Codes'}
+                placeholder={t.dxFormSearchIcd || 'Search for ICD codes by code or description...'}
               />
 
               {/* CPT Codes */}
@@ -750,8 +774,8 @@ const DiagnosisForm = ({
                 value={formData.cptCodes}
                 onChange={(codes) => setFormData({ ...formData, cptCodes: codes })}
                 codeType="cpt"
-                label="CPT Procedure Codes"
-                placeholder="Search for CPT codes by code or description..."
+                label={t.dxFormCptCodes || 'CPT Procedure Codes'}
+                placeholder={t.dxFormSearchCpt || 'Search for CPT codes by code or description...'}
               />
 
               {/* Row: Severity, Status */}
@@ -759,32 +783,32 @@ const DiagnosisForm = ({
                 {/* Severity */}
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Severity
+                    {t.dxFormSeverity || 'Severity'}
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={formData.severity}
                     onChange={(e) => setFormData({ ...formData, severity: e.target.value })}
                   >
-                    <option value="Mild">Mild</option>
-                    <option value="Moderate">Moderate</option>
-                    <option value="Severe">Severe</option>
+                    <option value="Mild">{t.dxFormMild || 'Mild'}</option>
+                    <option value="Moderate">{t.dxFormModerate || 'Moderate'}</option>
+                    <option value="Severe">{t.dxFormSevere || 'Severe'}</option>
                   </ThemedSelect>
                 </div>
 
                 {/* Status */}
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Status
+                    {t.status || 'Status'}
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   >
-                    <option value="Active">Active</option>
-                    <option value="Resolved">Resolved</option>
-                    <option value="Chronic">Chronic</option>
+                    <option value="Active">{t.active || 'Active'}</option>
+                    <option value="Resolved">{t.dxFormResolved || 'Resolved'}</option>
+                    <option value="Chronic">{t.dxFormChronic || 'Chronic'}</option>
                   </ThemedSelect>
                 </div>
               </div>
@@ -799,7 +823,7 @@ const DiagnosisForm = ({
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                   <div className="flex items-center gap-2">
                     <Pill className="w-4 h-4" />
-                    Medications (Optional - Will auto-create prescriptions)
+                    {t.dxFormMedicationsLabel || 'Medications (Optional - Will auto-create prescriptions)'}
                   </div>
                 </label>
 
@@ -821,7 +845,7 @@ const DiagnosisForm = ({
                     onSuccess={(prescriptions) => {
                       setShowEPrescribeForm(false);
                       setPreSelectedMedication(null);
-                      addNotification('success', `${Array.isArray(prescriptions) ? prescriptions.length : 1} prescription(s) created via ePrescribe`);
+                      addNotification('success', (t.dxFormRxCreatedViaEprescribe || '{count} prescription(s) created via ePrescribe').replace('{count}', Array.isArray(prescriptions) ? prescriptions.length : 1));
                       // Optionally, add prescriptions to linkedPrescriptions state
                       if (Array.isArray(prescriptions)) {
                         setLinkedPrescriptions(prev => [...prev, ...prescriptions]);
@@ -859,7 +883,7 @@ const DiagnosisForm = ({
                       <span className="flex gap-2">
                         <button type="button"
                           onClick={() => {
-                            if (!formData.patientId) { addNotification('error', 'Please select Patient'); return; }
+                            if (!formData.patientId) { addNotification('error', t.dxFormSelectPatientFirst || 'Please select Patient'); return; }
                             if (!med.match) {
                               addNotification('alert', `${t.dxSearchInEprescribe || 'Search for this medication in ePrescribe'}: ${med.name}`);
                             }
@@ -888,7 +912,7 @@ const DiagnosisForm = ({
                   onClick={() => {
                     // Validate patient selection
                     if (!formData.patientId) {
-                      addNotification('error', 'Please select Patient');
+                      addNotification('error', t.dxFormSelectPatientFirst || 'Please select Patient');
                       return;
                     }
                     setShowEPrescribeForm(true);
@@ -898,10 +922,10 @@ const DiagnosisForm = ({
                       ? 'border-slate-600 text-slate-400 hover:border-blue-500 hover:text-blue-400 hover:bg-blue-500/5'
                       : 'border-gray-300 text-gray-600 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50'
                   }`}
-                  title="Add a new prescription"
+                  title={t.dxFormAddNewPrescription || 'Add a new prescription'}
                 >
                   <Plus className="w-4 h-4" />
-                  Add Prescription
+                  {t.dxFormAddPrescription || 'Add Prescription'}
                 </button>
               )}
             </div>
@@ -912,7 +936,7 @@ const DiagnosisForm = ({
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                   <div className="flex items-center gap-2">
                     <Microscope className="w-4 h-4" />
-                    Lab Orders (Optional - Will create orders)
+                    {t.dxFormLabOrdersLabel || 'Lab Orders (Optional - Will create orders)'}
                     </div>
                   </label>
                   <div className="space-y-3">
@@ -935,8 +959,8 @@ const DiagnosisForm = ({
                                 updated[index].cptCodes = codes;
                                 setFormData({ ...formData, labOrders: updated });
                               }}
-                              label="Lab Tests (CPT Codes) *"
-                              placeholder="Select lab test CPT codes..."
+                              label={`${t.labOrderLabTests || 'Lab Tests (CPT Codes)'} *`}
+                              placeholder={t.labOrderSelectCptCodes || 'Select lab test CPT codes...'}
                             />
                           </div>
 
@@ -946,7 +970,7 @@ const DiagnosisForm = ({
                               <label className={`block text-xs font-medium mb-1 ${
                                 theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                               }`}>
-                                Laboratory *
+                                {t.labOrderLaboratory || 'Laboratory'} *
                               </label>
                               <ThemedSelect
                                 theme={theme}
@@ -959,7 +983,7 @@ const DiagnosisForm = ({
                                   setFormData({ ...formData, labOrders: updated });
                                 }}
                               >
-                                <option value="">Select Laboratory</option>
+                                <option value="">{t.labOrderSelectLaboratoryOption || 'Select Laboratory'}</option>
                                 {laboratories.map((lab) => (
                                   <option key={lab.id} value={lab.id}>
                                     {lab.labName}
@@ -973,7 +997,7 @@ const DiagnosisForm = ({
                               <label className={`block text-xs font-medium mb-1 ${
                                 theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                               }`}>
-                                Priority
+                                {t.priority || 'Priority'}
                               </label>
                               <ThemedSelect
                                 theme={theme}
@@ -985,9 +1009,9 @@ const DiagnosisForm = ({
                                   setFormData({ ...formData, labOrders: updated });
                                 }}
                               >
-                                <option value="routine">Routine</option>
-                                <option value="urgent">Urgent</option>
-                                <option value="stat">STAT</option>
+                                <option value="routine">{t.labOrderRoutine || 'Routine'}</option>
+                                <option value="urgent">{t.labOrderUrgent || 'Urgent'}</option>
+                                <option value="stat">{t.labOrderStat || 'STAT'}</option>
                               </ThemedSelect>
                             </div>
 
@@ -996,7 +1020,7 @@ const DiagnosisForm = ({
                               <label className={`block text-xs font-medium mb-1 ${
                                 theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                               }`}>
-                                Status *
+                                {t.status || 'Status'} *
                               </label>
                               <ThemedSelect
                                 theme={theme}
@@ -1009,8 +1033,8 @@ const DiagnosisForm = ({
                                   setFormData({ ...formData, labOrders: updated });
                                 }}
                               >
-                                <option value="one-time">One-Time</option>
-                                <option value="recurring">Recurring</option>
+                                <option value="one-time">{t.labOrderOneTime || 'One-Time'}</option>
+                                <option value="recurring">{t.labOrderRecurring || 'Recurring'}</option>
                               </ThemedSelect>
                             </div>
 
@@ -1021,7 +1045,7 @@ const DiagnosisForm = ({
                                   <label className={`block text-xs font-medium mb-1 ${
                                     theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                                   }`}>
-                                    Frequency *
+                                    {t.frequency || 'Frequency'} *
                                   </label>
                                   <ThemedSelect
                                     theme={theme}
@@ -1034,13 +1058,13 @@ const DiagnosisForm = ({
                                       setFormData({ ...formData, labOrders: updated });
                                     }}
                                   >
-                                    <option value="">Select Frequency</option>
-                                    <option value="daily">Daily</option>
-                                    <option value="weekly">Weekly</option>
-                                    <option value="biweekly">Bi-Weekly</option>
-                                    <option value="monthly">Monthly</option>
-                                    <option value="quarterly">Quarterly</option>
-                                    <option value="annually">Annually</option>
+                                    <option value="">{t.labOrderSelectFrequencyOption || 'Select Frequency'}</option>
+                                    <option value="daily">{t.labOrderDaily || 'Daily'}</option>
+                                    <option value="weekly">{t.labOrderWeekly || 'Weekly'}</option>
+                                    <option value="biweekly">{t.labOrderBiWeekly || 'Bi-Weekly'}</option>
+                                    <option value="monthly">{t.labOrderMonthly || 'Monthly'}</option>
+                                    <option value="quarterly">{t.labOrderQuarterly || 'Quarterly'}</option>
+                                    <option value="annually">{t.labOrderAnnually || 'Annually'}</option>
                                   </ThemedSelect>
                                 </>
                               ) : (
@@ -1048,7 +1072,7 @@ const DiagnosisForm = ({
                                   <label className={`block text-xs font-medium mb-1 ${
                                     theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                                   }`}>
-                                    Collection Date
+                                    {t.dxFormCollectionDate || 'Collection Date'}
                                   </label>
                                   <input
                                     type="date"
@@ -1075,7 +1099,7 @@ const DiagnosisForm = ({
                               <label className={`block text-xs font-medium mb-1 ${
                                 theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                               }`}>
-                                Collection Class *
+                                {t.labOrderCollectionClass || 'Collection Class'} *
                               </label>
                               <ThemedSelect
                                 theme={theme}
@@ -1088,8 +1112,8 @@ const DiagnosisForm = ({
                                   setFormData({ ...formData, labOrders: updated });
                                 }}
                               >
-                                <option value="clinic-collect">Clinic Collect</option>
-                                <option value="lab-collect">Lab Collect</option>
+                                <option value="clinic-collect">{t.labOrderClinicCollect || 'Clinic Collect'}</option>
+                                <option value="lab-collect">{t.labOrderLabCollect || 'Lab Collect'}</option>
                               </ThemedSelect>
                             </div>
 
@@ -1103,8 +1127,8 @@ const DiagnosisForm = ({
                                   updated[index].recipients = recipients;
                                   setFormData({ ...formData, labOrders: updated });
                                 }}
-                                label="Result Recipients *"
-                                placeholder="Select who should receive the lab results..."
+                                label={`${t.labOrderResultRecipients || 'Result Recipients'} *`}
+                                placeholder={t.labOrderSelectRecipients || 'Select who should receive the lab results...'}
                                 required={true}
                                 doctor={user}
                                 staff={providers.filter(p => p.role === 'staff')}
@@ -1118,7 +1142,7 @@ const DiagnosisForm = ({
                             <label className={`block text-xs font-medium mb-1 ${
                               theme === 'dark' ? 'text-slate-400' : 'text-gray-600'
                             }`}>
-                              Special Instructions
+                              {t.labOrderSpecialInstructions || 'Special Instructions'}
                             </label>
                             <input
                               type="text"
@@ -1128,7 +1152,7 @@ const DiagnosisForm = ({
                                 updated[index].instructions = e.target.value;
                                 setFormData({ ...formData, labOrders: updated });
                               }}
-                              placeholder="Fasting required, etc."
+                              placeholder={t.dxFormFastingPlaceholder || 'Fasting required, etc.'}
                               className={`w-full px-3 py-2 text-sm border rounded-lg outline-none transition-colors ${
                                 theme === 'dark'
                                   ? 'bg-slate-800 border-slate-600 text-white placeholder-gray-500 focus:border-blue-500'
@@ -1151,7 +1175,7 @@ const DiagnosisForm = ({
                           }`}
                         >
                           <Trash2 className="w-3 h-3" />
-                          Remove Lab Order
+                          {t.dxFormRemoveLabOrder || 'Remove Lab Order'}
                         </button>
                       </div>
                     ))}
@@ -1169,12 +1193,12 @@ const DiagnosisForm = ({
                             <p className={`font-semibold text-sm ${
                               theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'
                             }`}>
-                              No Laboratories Available
+                              {t.labOrderNoLabs || 'No Laboratories Available'}
                             </p>
                             <p className={`text-sm mt-1 ${
                               theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'
                             }`}>
-                              Please add a laboratory first from the <strong>Laboratory Management</strong> module before creating lab orders.
+                              {t.labOrderAddLabPrefix || 'Please add a laboratory first from the'} <strong>{t.labOrderLabManagement || 'Laboratory Management'}</strong> {t.labOrderAddLabSuffix || 'module before creating lab orders.'}
                             </p>
                           </div>
                         </div>
@@ -1211,10 +1235,10 @@ const DiagnosisForm = ({
                             ? 'border-slate-600 text-slate-400 hover:border-blue-500 hover:text-blue-400 hover:bg-blue-500/5'
                             : 'border-gray-300 text-gray-600 hover:border-blue-500 hover:text-blue-600 hover:bg-blue-50'
                       }`}
-                      title={laboratories.length === 0 ? 'No laboratories available in the system' : 'Add a new lab order'}
+                      title={laboratories.length === 0 ? (t.dxFormNoLabsInSystem || 'No laboratories available in the system') : (t.dxFormAddNewLabOrder || 'Add a new lab order')}
                     >
                       <Plus className="w-4 h-4" />
-                      {laboratories.length === 0 ? 'No Labs Available' : 'Add Lab Order'}
+                      {laboratories.length === 0 ? (t.dxFormNoLabsAvailable || 'No Labs Available') : (t.dxFormAddLabOrder || 'Add Lab Order')}
                     </button>
                   </div>
               </div>
@@ -1228,14 +1252,14 @@ const DiagnosisForm = ({
                 >
                   <div className="flex items-center gap-2">
                     <ClipboardList className="w-4 h-4 text-teal-500" />
-                    <span className="text-sm font-medium">Send Forms to Patient <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>(Optional){selectedDiagnosisForms.length > 0 ? ` · ${selectedDiagnosisForms.length} selected` : ''}</span></span>
+                    <span className="text-sm font-medium">{t.dxFormSendForms || 'Send Forms to Patient'} <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.newPatientOptional || '(Optional)'}{selectedDiagnosisForms.length > 0 ? ` · ${(t.newPatientSelectedCount || '{count} selected').replace('{count}', selectedDiagnosisForms.length)}` : ''}</span></span>
                   </div>
                   {showFormsSection ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
                 </button>
                 {showFormsSection && (
                   <div className={`px-4 pb-4 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
                     <p className={`text-xs mt-3 mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                      Selected forms will be sent to the patient's "Forms Requested" portal tab for completion.
+                      {t.dxFormFormsHelp || 'Selected forms will be sent to the patient\'s "Forms Requested" portal tab for completion.'}
                     </p>
                     <div className="space-y-1 max-h-48 overflow-y-auto">
                       {DIAGNOSIS_FORM_OPTIONS.map(tmpl => {
@@ -1277,7 +1301,7 @@ const DiagnosisForm = ({
             <div className={`px-6 py-4 border-t ${theme === 'dark' ? 'border-slate-700 bg-slate-900/30' : 'border-gray-300 bg-gray-50'}`}>
               <h4 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 <Pill className="w-4 h-4" />
-                Prescriptions Created from this Diagnosis ({linkedPrescriptions.length})
+                {t.dxFormLinkedPrescriptions || 'Prescriptions Created from this Diagnosis'} ({linkedPrescriptions.length})
               </h4>
               <div className="space-y-2">
                 {linkedPrescriptions.map((rx) => (
@@ -1315,7 +1339,7 @@ const DiagnosisForm = ({
             <div className={`px-6 py-4 border-t ${theme === 'dark' ? 'border-slate-700 bg-slate-900/30' : 'border-gray-300 bg-gray-50'}`}>
               <h4 className={`text-sm font-semibold mb-3 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 <Microscope className="w-4 h-4" />
-                Lab Orders Created from this Diagnosis ({linkedLabOrders.length})
+                {t.dxFormLinkedLabOrders || 'Lab Orders Created from this Diagnosis'} ({linkedLabOrders.length})
               </h4>
               <div className="space-y-3">
                 {linkedLabOrders.map((order) => {
@@ -1361,12 +1385,12 @@ const DiagnosisForm = ({
                             ))}
                             {testCodes.length > 3 && (
                               <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                                +{testCodes.length - 3} more
+                                {(t.dxFormMoreCount || '+{count} more').replace('{count}', testCodes.length - 3)}
                               </span>
                             )}
                           </div>
                           <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                            Priority: {(order.priority || 'routine').toUpperCase()} • Class: {(order.collection_class || 'clinic-collect').replace('-', ' ').toUpperCase()}
+                            {t.dxFormPriorityLabel || 'Priority:'} {(PRIORITY_LABELS[order.priority || 'routine'] || (order.priority || 'routine')).toUpperCase()} • {t.dxFormClassLabel || 'Class:'} {(CLASS_LABELS[order.collection_class || 'clinic-collect'] || (order.collection_class || 'clinic-collect').replace('-', ' ')).toUpperCase()}
                           </p>
                         </div>
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
@@ -1376,7 +1400,7 @@ const DiagnosisForm = ({
                               ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                               : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
                         }`}>
-                          {order.status?.replace('_', ' ').toUpperCase()}
+                          {(ORDER_STATUS_LABELS[order.status] || order.status?.replace('_', ' '))?.toUpperCase()}
                         </span>
                       </div>
 
@@ -1384,7 +1408,7 @@ const DiagnosisForm = ({
                       {recipients && recipients.length > 0 && (
                         <div className="mt-2 pt-2 border-t" style={{borderColor: theme === 'dark' ? '#475569' : '#e5e7eb'}}>
                           <p className={`text-xs font-medium mb-1.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                            Result Recipients:
+                            {t.dxFormResultRecipientsLabel || 'Result Recipients:'}
                           </p>
                           <div className="flex flex-wrap gap-1.5">
                             {recipients.map((recipient, idx) => (
@@ -1393,7 +1417,7 @@ const DiagnosisForm = ({
                                 className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium border ${getRecipientColor(recipient.type)}`}
                               >
                                 <span>{recipient.name}</span>
-                                <span className="opacity-75">({recipient.type})</span>
+                                <span className="opacity-75">({RECIPIENT_TYPE_LABELS[recipient.type] || recipient.type})</span>
                               </span>
                             ))}
                           </div>
@@ -1422,7 +1446,7 @@ const DiagnosisForm = ({
                   : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
               } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              Cancel
+              {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
@@ -1437,12 +1461,12 @@ const DiagnosisForm = ({
               {isSubmitting ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Saving...
+                  {t.saving || 'Saving...'}
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  {editDiagnosis ? 'Update Diagnosis' : 'Save Diagnosis'}
+                  {editDiagnosis ? (t.dxFormUpdateTitle || 'Update Diagnosis') : (t.dxFormSaveDiagnosis || 'Save Diagnosis')}
                 </>
               )}
             </button>

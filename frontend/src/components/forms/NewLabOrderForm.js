@@ -1,10 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Microscope, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import LabCPTMultiSelect from './LabCPTMultiSelect';
 import ResultRecipientsMultiSelect from './ResultRecipientsMultiSelect';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const EMPTY_T = {};
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewLabOrderForm = ({
   theme,
@@ -16,11 +21,13 @@ const NewLabOrderForm = ({
   onClose,
   onSuccess,
   addNotification,
-  t = {},
+  t: tProp = EMPTY_T,
   editLabOrder = null,
   createDiagnosisOption = false
 }) => {
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
+  const contextT = useT();
+  const t = useMemo(() => ({ ...contextT, ...tProp }), [contextT, tProp]);
   const [formData, setFormData] = useState({
     patientId: patient?.id || '',
     providerId: user?.id || '',
@@ -199,27 +206,27 @@ const NewLabOrderForm = ({
 
     // Validation
     if (!formData.patientId) {
-      addNotification('alert', 'Please select a patient.');
+      addNotification('alert', t.labOrderSelectPatient || 'Please select a patient.');
       return;
     }
 
     if (formData.cptCodes.length === 0) {
-      addNotification('alert', 'Please select at least one lab test (CPT code).');
+      addNotification('alert', t.labOrderSelectTest || 'Please select at least one lab test (CPT code).');
       return;
     }
 
     if (!formData.laboratoryId) {
-      addNotification('alert', 'Please select a laboratory.');
+      addNotification('alert', t.labOrderSelectLaboratory || 'Please select a laboratory.');
       return;
     }
 
     if (formData.status === 'recurring' && !formData.frequency) {
-      addNotification('alert', 'Please select a frequency for recurring orders.');
+      addNotification('alert', t.labOrderSelectFrequency || 'Please select a frequency for recurring orders.');
       return;
     }
 
     if (formData.status === 'one-time' && !formData.statusDate) {
-      addNotification('alert', 'Please select a scheduled date for One-Time orders.');
+      addNotification('alert', t.labOrderSelectDate || 'Please select a scheduled date for One-Time orders.');
       return;
     }
 
@@ -293,9 +300,8 @@ const NewLabOrderForm = ({
       const selectedPatient = patients.find(p => p.id === formData.patientId) || patient;
       const patientName = selectedPatient
         ? `${selectedPatient.first_name || selectedPatient.firstName || ''} ${selectedPatient.last_name || selectedPatient.lastName || ''}`.trim()
-        : 'patient';
-      const action = editLabOrder ? 'updated' : 'created';
-      await addNotification('success', `Lab order ${action} for ${patientName}`);
+        : (t.labOrderPatientLower || 'patient');
+      await addNotification('success', (editLabOrder ? (t.labOrderUpdatedFor || 'Lab order updated for {patient}') : (t.labOrderCreatedFor || 'Lab order created for {patient}')).replace('{patient}', patientName));
 
       // Create diagnosis if requested (only for new orders)
       if (createDiagnosis && !editLabOrder && createDiagnosisOption) {
@@ -312,10 +318,10 @@ const NewLabOrderForm = ({
             notes: `Lab order ${result.order_number} created`
           };
           await api.createDiagnosis(diagnosisData);
-          await addNotification('success', 'Diagnosis created for lab order');
+          await addNotification('success', t.labOrderDiagnosisCreated || 'Diagnosis created for lab order');
         } catch (err) {
           console.error('Error creating diagnosis:', err);
-          addNotification('alert', 'Lab order created but failed to create diagnosis');
+          addNotification('alert', t.labOrderDiagnosisFailed || 'Lab order created but failed to create diagnosis');
         }
       }
 
@@ -326,8 +332,7 @@ const NewLabOrderForm = ({
       }, 1500);
     } catch (err) {
       console.error('Error saving lab order:', err);
-      const action = editLabOrder ? 'update' : 'create';
-      addNotification('alert', `Failed to ${action} lab order. Please try again.`);
+      addNotification('alert', editLabOrder ? (t.labOrderFailedUpdate || 'Failed to update lab order. Please try again.') : (t.labOrderFailedCreate || 'Failed to create lab order. Please try again.'));
 
       // Log error
       logError('NewLabOrderForm', 'form', err.message || 'Failed to save lab order', {
@@ -348,11 +353,11 @@ const NewLabOrderForm = ({
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={editLabOrder ? 'Update Lab Order' : 'Create Lab Order'}
-        message={editLabOrder ? 'Are you sure you want to update this lab order?' : 'Are you sure you want to create this lab order?'}
+        title={editLabOrder ? (t.labOrderUpdateTitle || 'Update Lab Order') : (t.labOrderCreateTitle || 'Create Lab Order')}
+        message={editLabOrder ? (t.labOrderConfirmUpdate || 'Are you sure you want to update this lab order?') : (t.labOrderConfirmCreate || 'Are you sure you want to create this lab order?')}
         type="confirm"
-        confirmText={editLabOrder ? 'Update' : 'Create'}
-        cancelText="Cancel"
+        confirmText={editLabOrder ? (t.update || 'Update') : (t.create || 'Create')}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <ConfirmationModal
@@ -364,8 +369,8 @@ const NewLabOrderForm = ({
           onSuccess();
           onClose();
         }}
-        title={t.success || 'Success!'}
-        message={editLabOrder ? 'Lab order updated successfully.' : 'Lab order created successfully.'}
+        title={t.success || 'Success'}
+        message={editLabOrder ? (t.labOrderUpdatedSuccess || 'Lab order updated successfully.') : (t.labOrderCreatedSuccess || 'Lab order created successfully.')}
         type="success"
         confirmText={t.ok || 'OK'}
         showCancel={false}
@@ -383,7 +388,7 @@ const NewLabOrderForm = ({
                 <Microscope className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
               </div>
               <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {editLabOrder ? 'Edit Lab Order' : 'New Lab Order'}
+                {editLabOrder ? (t.labOrderEditTitle || 'Edit Lab Order') : (t.labOrderNewTitle || 'New Lab Order')}
               </h2>
             </div>
             <button
@@ -412,12 +417,12 @@ const NewLabOrderForm = ({
                       <p className={`font-semibold text-sm ${
                         theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'
                       }`}>
-                        No Laboratories Available
+                        {t.labOrderNoLabs || 'No Laboratories Available'}
                       </p>
                       <p className={`text-sm mt-1 ${
                         theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'
                       }`}>
-                        Please add a laboratory first from the <strong>Laboratory Management</strong> module before creating lab orders.
+                        {t.labOrderAddLabPrefix || 'Please add a laboratory first from the'} <strong>{t.labOrderLabManagement || 'Laboratory Management'}</strong> {t.labOrderAddLabSuffix || 'module before creating lab orders.'}
                       </p>
                     </div>
                   </div>
@@ -428,7 +433,7 @@ const NewLabOrderForm = ({
               {!patient && (
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Patient *
+                    {t.patient || 'Patient'} *
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -436,10 +441,10 @@ const NewLabOrderForm = ({
                     value={formData.patientId}
                     onChange={(e) => setFormData({ ...formData, patientId: e.target.value })}
                   >
-                    <option value="">Select Patient</option>
+                    <option value="">{t.selectPatient || 'Select Patient'}</option>
                     {patients.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.first_name || p.firstName} {p.last_name || p.lastName} - MRN: {p.mrn || 'N/A'}
+                        {p.first_name || p.firstName} {p.last_name || p.lastName} - MRN: {p.mrn || (t.notApplicable || 'N/A')}
                       </option>
                     ))}
                   </ThemedSelect>
@@ -449,14 +454,14 @@ const NewLabOrderForm = ({
               {patient && (
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Patient
+                    {t.patient || 'Patient'}
                   </label>
                   <div className={`w-full px-3 py-2 border rounded-lg ${
                     theme === 'dark'
                       ? 'bg-slate-800/50 border-slate-600 text-gray-300'
                       : 'bg-gray-50 border-gray-300 text-gray-700'
                   }`}>
-                    {patient.first_name || patient.firstName} {patient.last_name || patient.lastName} - MRN: {patient.mrn || 'N/A'}
+                    {patient.first_name || patient.firstName} {patient.last_name || patient.lastName} - MRN: {patient.mrn || (t.notApplicable || 'N/A')}
                   </div>
                 </div>
               )}
@@ -465,7 +470,7 @@ const NewLabOrderForm = ({
               {formData.patientId && (
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Linked Diagnosis (Optional)
+                    {t.labOrderLinkedDiagnosis || 'Linked Diagnosis (Optional)'}
                   </label>
                   {loadingDiagnoses ? (
                     <div className={`w-full px-3 py-2 border rounded-lg ${
@@ -473,7 +478,7 @@ const NewLabOrderForm = ({
                         ? 'bg-slate-800 border-slate-600 text-gray-400'
                         : 'bg-gray-50 border-gray-300 text-gray-600'
                     }`}>
-                      Loading diagnoses...
+                      {t.labOrderLoadingDiagnoses || 'Loading diagnoses...'}
                     </div>
                   ) : diagnoses.length > 0 ? (
                     <ThemedSelect
@@ -481,10 +486,10 @@ const NewLabOrderForm = ({
                       value={formData.linkedDiagnosisId}
                       onChange={(e) => handleDiagnosisChange(e.target.value)}
                     >
-                      <option value="">No linked diagnosis</option>
+                      <option value="">{t.labOrderNoLinkedDiagnosis || 'No linked diagnosis'}</option>
                       {diagnoses.map((diagnosis) => (
                         <option key={diagnosis.id} value={diagnosis.id}>
-                          {diagnosis.diagnosisName || diagnosis.diagnosisCode || 'Unnamed Diagnosis'} - {diagnosis.diagnosedDate ? new Date(diagnosis.diagnosedDate).toLocaleDateString() : 'N/A'}
+                          {diagnosis.diagnosisName || diagnosis.diagnosisCode || (t.labOrderUnnamedDiagnosis || 'Unnamed Diagnosis')} - {diagnosis.diagnosedDate ? new Date(diagnosis.diagnosedDate).toLocaleDateString() : (t.notApplicable || 'N/A')}
                         </option>
                       ))}
                     </ThemedSelect>
@@ -494,13 +499,13 @@ const NewLabOrderForm = ({
                         ? 'bg-slate-800/50 border-slate-600 text-gray-400'
                         : 'bg-gray-50 border-gray-300 text-gray-600'
                     }`}>
-                      No diagnoses found for this patient
+                      {t.labOrderNoDiagnoses || 'No diagnoses found for this patient'}
                     </div>
                   )}
                   {formData.linkedDiagnosisId && formData.diagnosisCodes.length > 0 && (
                     <div className="mt-2">
                       <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                        ICD-10 Codes from Diagnosis:
+                        {t.labOrderIcdCodes || 'ICD-10 Codes from Diagnosis:'}
                       </p>
                       <div className="flex flex-wrap gap-1">
                         {formData.diagnosisCodes.map((code, idx) => (
@@ -525,15 +530,15 @@ const NewLabOrderForm = ({
                 api={api}
                 value={formData.cptCodes}
                 onChange={(codes) => setFormData({ ...formData, cptCodes: codes })}
-                label="Lab Tests (CPT Codes) *"
-                placeholder="Select lab test CPT codes..."
+                label={`${t.labOrderLabTests || 'Lab Tests (CPT Codes)'} *`}
+                placeholder={t.labOrderSelectCptCodes || 'Select lab test CPT codes...'}
               />
 
               {/* Laboratory and Priority */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Laboratory *
+                    {t.labOrderLaboratory || 'Laboratory'} *
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -541,7 +546,7 @@ const NewLabOrderForm = ({
                     value={formData.laboratoryId}
                     onChange={(e) => setFormData({ ...formData, laboratoryId: e.target.value })}
                   >
-                    <option value="">Select Laboratory</option>
+                    <option value="">{t.labOrderSelectLaboratoryOption || 'Select Laboratory'}</option>
                     {laboratories.map((lab) => (
                       <option key={lab.id} value={lab.id}>
                         {lab.labName}
@@ -552,16 +557,16 @@ const NewLabOrderForm = ({
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Priority
+                    {t.priority || 'Priority'}
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={formData.priority}
                     onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
                   >
-                    <option value="routine">Routine</option>
-                    <option value="urgent">Urgent</option>
-                    <option value="stat">STAT</option>
+                    <option value="routine">{t.labOrderRoutine || 'Routine'}</option>
+                    <option value="urgent">{t.labOrderUrgent || 'Urgent'}</option>
+                    <option value="stat">{t.labOrderStat || 'STAT'}</option>
                   </ThemedSelect>
                 </div>
               </div>
@@ -570,7 +575,7 @@ const NewLabOrderForm = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Status *
+                    {t.status || 'Status'} *
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -578,8 +583,8 @@ const NewLabOrderForm = ({
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                   >
-                    <option value="one-time">One-Time</option>
-                    <option value="recurring">Recurring</option>
+                    <option value="one-time">{t.labOrderOneTime || 'One-Time'}</option>
+                    <option value="recurring">{t.labOrderRecurring || 'Recurring'}</option>
                   </ThemedSelect>
                 </div>
 
@@ -587,7 +592,7 @@ const NewLabOrderForm = ({
                   {formData.status === 'recurring' ? (
                     <>
                       <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                        Frequency *
+                        {t.frequency || 'Frequency'} *
                       </label>
                       <ThemedSelect
                         theme={theme}
@@ -595,19 +600,19 @@ const NewLabOrderForm = ({
                         value={formData.frequency}
                         onChange={(e) => setFormData({ ...formData, frequency: e.target.value })}
                       >
-                        <option value="">Select Frequency</option>
-                        <option value="daily">Daily</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="biweekly">Bi-Weekly</option>
-                        <option value="monthly">Monthly</option>
-                        <option value="quarterly">Quarterly</option>
-                        <option value="annually">Annually</option>
+                        <option value="">{t.labOrderSelectFrequencyOption || 'Select Frequency'}</option>
+                        <option value="daily">{t.labOrderDaily || 'Daily'}</option>
+                        <option value="weekly">{t.labOrderWeekly || 'Weekly'}</option>
+                        <option value="biweekly">{t.labOrderBiWeekly || 'Bi-Weekly'}</option>
+                        <option value="monthly">{t.labOrderMonthly || 'Monthly'}</option>
+                        <option value="quarterly">{t.labOrderQuarterly || 'Quarterly'}</option>
+                        <option value="annually">{t.labOrderAnnually || 'Annually'}</option>
                       </ThemedSelect>
                     </>
                   ) : (
                     <>
                       <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                        {formData.status === 'one-time' ? 'Scheduled Date *' : 'Latest Date'}
+                        {formData.status === 'one-time' ? `${t.scheduledDate || 'Scheduled Date'} *` : (t.labOrderLatestDate || 'Latest Date')}
                       </label>
                       <input
                         type="date"
@@ -631,7 +636,7 @@ const NewLabOrderForm = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Collection Class *
+                    {t.labOrderCollectionClass || 'Collection Class'} *
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -639,8 +644,8 @@ const NewLabOrderForm = ({
                     value={formData.class}
                     onChange={(e) => setFormData({ ...formData, class: e.target.value })}
                   >
-                    <option value="clinic-collect">Clinic Collect</option>
-                    <option value="lab-collect">Lab Collect</option>
+                    <option value="clinic-collect">{t.labOrderClinicCollect || 'Clinic Collect'}</option>
+                    <option value="lab-collect">{t.labOrderLabCollect || 'Lab Collect'}</option>
                   </ThemedSelect>
                 </div>
 
@@ -649,8 +654,8 @@ const NewLabOrderForm = ({
                     theme={theme}
                     value={formData.recipients || []}
                     onChange={(recipients) => setFormData({ ...formData, recipients })}
-                    label="Result Recipients *"
-                    placeholder="Select who should receive the lab results..."
+                    label={`${t.labOrderResultRecipients || 'Result Recipients'} *`}
+                    placeholder={t.labOrderSelectRecipients || 'Select who should receive the lab results...'}
                     required={true}
                     doctor={user}
                     staff={providers.filter(p => p.role === 'staff')}
@@ -662,12 +667,12 @@ const NewLabOrderForm = ({
               {/* Clinical Notes */}
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Clinical Notes
+                  {t.clinicalNotes || 'Clinical Notes'}
                 </label>
                 <textarea
                   value={formData.clinicalNotes}
                   onChange={(e) => setFormData({ ...formData, clinicalNotes: e.target.value })}
-                  placeholder="Clinical indication for lab tests..."
+                  placeholder={t.labOrderClinicalIndication || 'Clinical indication for lab tests...'}
                   rows={3}
                   className={`w-full px-3 py-2 border rounded-lg outline-none transition-colors ${
                     theme === 'dark'
@@ -680,13 +685,13 @@ const NewLabOrderForm = ({
               {/* Special Instructions */}
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Special Instructions
+                  {t.labOrderSpecialInstructions || 'Special Instructions'}
                 </label>
                 <input
                   type="text"
                   value={formData.instructions}
                   onChange={(e) => setFormData({ ...formData, instructions: e.target.value })}
-                  placeholder="e.g., Fasting required, collect in morning"
+                  placeholder={t.labOrderInstructionsPlaceholder || 'e.g., Fasting required, collect in morning'}
                   className={`w-full px-3 py-2 border rounded-lg outline-none transition-colors ${
                     theme === 'dark'
                       ? 'bg-slate-800 border-slate-600 text-white placeholder-gray-500 focus:border-blue-500'
@@ -700,7 +705,7 @@ const NewLabOrderForm = ({
                 <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-600' : 'bg-blue-50 border-blue-200'}`}>
                   <div className="flex items-center justify-between">
                     <span className={`text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                      Create diagnosis record for this lab order
+                      {t.labOrderCreateDiagnosis || 'Create diagnosis record for this lab order'}
                     </span>
                     <button
                       role="switch" aria-checked={!!(createDiagnosis)}
@@ -713,7 +718,7 @@ const NewLabOrderForm = ({
                   </div>
                   {createDiagnosis && (
                     <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      A diagnosis will be automatically created with this lab order information.
+                      {t.labOrderDiagnosisAuto || 'A diagnosis will be automatically created with this lab order information.'}
                     </p>
                   )}
                 </div>
@@ -737,7 +742,7 @@ const NewLabOrderForm = ({
                   : 'bg-gray-200 text-gray-800 hover:bg-gray-300'
               } ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
-              Cancel
+              {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
@@ -752,12 +757,12 @@ const NewLabOrderForm = ({
               {isSubmitting ? (
                 <>
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                  Saving...
+                  {t.saving || 'Saving...'}
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  {editLabOrder ? 'Update Order' : 'Create Order'}
+                  {editLabOrder ? (t.labOrderUpdateOrder || 'Update Order') : (t.labOrderCreateOrder || 'Create Order')}
                 </>
               )}
             </button>

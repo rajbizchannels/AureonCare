@@ -33,8 +33,8 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
   const [showAdditionalForms, setShowAdditionalForms] = useState(false);
   const [additionalForms, setAdditionalForms] = useState([]);
 
-  const OPTIONAL_FORM_TEMPLATES = FORM_TEMPLATES.filter(t =>
-    ['onboarding', 'consent', 'medical', 'clinical', 'billing'].includes(t.category_slug)
+  const OPTIONAL_FORM_TEMPLATES = FORM_TEMPLATES.filter(tpl =>
+    ['onboarding', 'consent', 'medical', 'clinical', 'billing'].includes(tpl.category_slug)
   ).slice(0, 15);
 
   // Log form view on mount
@@ -48,6 +48,8 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
     });
   }, [logFormView, startAction]);
 
+  const failedLoadPayersMsg = t.newPatientFailedLoadPayers || 'Failed to load insurance payers';
+
   // Load insurance payers on mount
   useEffect(() => {
     const loadPayers = async () => {
@@ -56,13 +58,13 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
         setInsurancePayers(payers);
       } catch (error) {
         console.error('Error loading insurance payers:', error);
-        addNotification('alert', 'Failed to load insurance payers');
+        addNotification('alert', failedLoadPayersMsg);
       } finally {
         setLoadingPayers(false);
       }
     };
     loadPayers();
-  }, [api, addNotification]);
+  }, [api, addNotification, failedLoadPayersMsg]);
 
   // ESC key handler
   useEffect(() => {
@@ -177,7 +179,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
       onClose();
     } catch (err) {
       console.error('Error creating patient:', err);
-      addNotification('alert', t.failedToCreatePatient);
+      addNotification('alert', t.failedToCreatePatient || 'Failed to create patient. Please try again.');
 
       // Log error
       logError('NewPatientForm', 'form', err.message || 'Failed to create patient', {
@@ -194,11 +196,11 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title="Add Patient"
-        message="Are you sure you want to add this patient?"
+        title={t.addPatient || 'Add Patient'}
+        message={t.newPatientConfirmAddPatient || 'Are you sure you want to add this patient?'}
         type="confirm"
-        confirmText="Add Patient"
-        cancelText="Cancel"
+        confirmText={t.addPatient || 'Add Patient'}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
         <div className={`p-6 border-b flex items-center justify-between bg-gradient-to-r from-purple-500/10 to-pink-500/10 ${theme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-gray-300 bg-white'}`}>
@@ -290,7 +292,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     required
                     value={formData.phone}
                     onChange={(e) => setFormData({...formData, phone: e.target.value})}
-                    placeholder={t.phonePlaceholder || '+1-555-0100'}
+                    placeholder={t.phonePlaceholder || 'Enter phone number'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -303,7 +305,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    placeholder={t.emailPlaceholder || 'patient@example.com'}
+                    placeholder={t.emailPlaceholder || 'Enter email address'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -317,7 +319,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     required
                     value={formData.address}
                     onChange={(e) => setFormData({...formData, address: e.target.value})}
-                    placeholder={t.addressPlaceholder || '123 Main Street'}
+                    placeholder={t.addressPlaceholder || 'Enter address'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -345,7 +347,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     maxLength="2"
                     value={formData.state}
                     onChange={(e) => setFormData({...formData, state: e.target.value.toUpperCase()})}
-                    placeholder={t.statePlaceholder || 'MA'}
+                    placeholder={t.statePlaceholder || 'Enter state'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -359,7 +361,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     required
                     value={formData.zip}
                     onChange={(e) => setFormData({...formData, zip: e.target.value})}
-                    placeholder={t.zipCodePlaceholder || '02101'}
+                    placeholder={t.zipCodePlaceholder || 'Enter ZIP code'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -380,7 +382,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     onChange={(e) => setFormData({...formData, insurancePayerId: e.target.value})}
                     disabled={loadingPayers}
                   >
-                    <option value="">{loadingPayers ? 'Loading insurance payers...' : (t.selectInsurancePayer || 'Select Insurance Payer')}</option>
+                    <option value="">{loadingPayers ? (t.loadingInsurancePayers || 'Loading insurance payers...') : (t.selectInsurancePayer || 'Select Insurance Payer')}</option>
                     {insurancePayers.map(payer => (
                       <option key={payer.id} value={payer.id}>
                         {payer.name} ({payer.payer_id})
@@ -397,7 +399,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     type="text"
                     value={formData.insurance}
                     onChange={(e) => setFormData({...formData, insurance: e.target.value})}
-                    placeholder={t.insuranceProviderPlaceholder || 'Blue Cross'}
+                    placeholder={t.insuranceProviderPlaceholder || 'Enter insurance provider'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -410,7 +412,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     type="text"
                     value={formData.insuranceId}
                     onChange={(e) => setFormData({...formData, insuranceId: e.target.value})}
-                    placeholder={t.insuranceIdPlaceholder || 'BC123456'}
+                    placeholder={t.insuranceIdPlaceholder || 'Enter insurance ID'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -428,7 +430,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     type="text"
                     value={formData.emergencyContact}
                     onChange={(e) => setFormData({...formData, emergencyContact: e.target.value})}
-                    placeholder={t.emergencyContactNamePlaceholder || 'Jane Doe (Spouse)'}
+                    placeholder={t.emergencyContactNamePlaceholder || 'Contact name'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -441,7 +443,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                     type="tel"
                     value={formData.emergencyPhone}
                     onChange={(e) => setFormData({...formData, emergencyPhone: e.target.value})}
-                    placeholder={t.emergencyContactPhonePlaceholder || '+1-555-0200'}
+                    placeholder={t.emergencyContactPhonePlaceholder || 'Contact phone number'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -502,14 +504,14 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
               >
                 <div className="flex items-center gap-2">
                   <ClipboardList className="w-4 h-4 text-teal-500" />
-                  <span className="text-sm font-medium">Additional Forms to Send <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>(Optional){additionalForms.length > 0 ? ` · ${additionalForms.length} selected` : ''}</span></span>
+                  <span className="text-sm font-medium">{t.newPatientAdditionalFormsToSend || 'Additional Forms to Send'} <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.newPatientOptional || '(Optional)'}{additionalForms.length > 0 ? ` · ${(t.newPatientSelectedCount || '{count} selected').replace('{count}', additionalForms.length)}` : ''}</span></span>
                 </div>
                 {showAdditionalForms ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
               {showAdditionalForms && (
                 <div className={`px-4 pb-4 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
                   <p className={`text-xs mt-3 mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                    Select additional forms to send to this patient after registration. Default intake forms will always be included.
+                    {t.newPatientAdditionalFormsHelp || 'Select additional forms to send to this patient after registration. Default intake forms will always be included.'}
                   </p>
                   <div className="space-y-1 max-h-56 overflow-y-auto">
                     {OPTIONAL_FORM_TEMPLATES.map(tmpl => {
@@ -542,7 +544,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
                             <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>{tmpl.name}</p>
                             <p className={`text-xs truncate ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{tmpl.subcategory || tmpl.template_type}</p>
                           </div>
-                          {isDefault && <span className="text-xs text-teal-500 font-medium flex-shrink-0">Default</span>}
+                          {isDefault && <span className="text-xs text-teal-500 font-medium flex-shrink-0">{t.newPatientDefault || 'Default'}</span>}
                         </label>
                       );
                     })}

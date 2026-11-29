@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, Save, Ruler, Scale, Droplet, Users, Pill, User, Phone, Mail, MapPin, Calendar, Search } from 'lucide-react';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const BLOOD_TYPES = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
@@ -12,6 +16,8 @@ const PatientHealthMetricsForm = ({
   onSuccess,
   addNotification
 }) => {
+  const t = useT();
+  const unknownLabel = t.unknown || 'Unknown';
   const [formData, setFormData] = useState({
     // Personal Information
     first_name: patient?.first_name || '',
@@ -73,7 +79,7 @@ const PatientHealthMetricsForm = ({
         const meds = prescriptions.map(rx => ({
           id: rx.id,
           ndc_code: rx.ndc_code || rx.ndcCode,
-          drug_name: rx.medicationName || rx.medication || rx.drug_name || 'Unknown',
+          drug_name: rx.medicationName || rx.medication || rx.drug_name || unknownLabel,
           strength: rx.dosage || rx.strength || '',
           dosage_form: rx.dosage_form || '',
           frequency: rx.frequency || '',
@@ -87,7 +93,7 @@ const PatientHealthMetricsForm = ({
     } finally {
       setLoadingPrescriptions(false);
     }
-  }, [api, patient]);
+  }, [api, patient, unknownLabel]);
 
   useEffect(() => {
     if (api.getEnabledTelehealthProviders) {
@@ -328,11 +334,11 @@ const PatientHealthMetricsForm = ({
         telehealth_preference: formData.telehealth_preference || null
       });
 
-      addNotification('success', 'Patient information updated successfully');
+      addNotification('success', t.metricsUpdated || 'Patient information updated successfully');
       onSuccess();
     } catch (error) {
       console.error('Error updating patient:', error);
-      addNotification('error', 'Failed to update patient information');
+      addNotification('error', t.metricsUpdateFailed || 'Failed to update patient information');
     } finally {
       setSaving(false);
     }
@@ -360,7 +366,7 @@ const PatientHealthMetricsForm = ({
     <div className={`rounded-xl ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-white'}`}>
       <div className="flex items-center justify-between mb-6">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Edit Patient Chart
+          {t.metricsEditChart || 'Edit Patient Chart'}
         </h3>
         <button
           type="button"
@@ -376,19 +382,19 @@ const PatientHealthMetricsForm = ({
       {/* Section Tabs */}
       <div className="flex flex-wrap gap-2 mb-6">
         <button type="button" onClick={() => setActiveSection('personal')} className={sectionButtonClass('personal')}>
-          <User className="w-4 h-4 inline mr-1" /> Personal Info
+          <User className="w-4 h-4 inline mr-1" /> {t.metricsPersonalInfo || 'Personal Info'}
         </button>
         <button type="button" onClick={() => setActiveSection('contact')} className={sectionButtonClass('contact')}>
-          <Phone className="w-4 h-4 inline mr-1" /> Contact
+          <Phone className="w-4 h-4 inline mr-1" /> {t.invContact || 'Contact'}
         </button>
         <button type="button" onClick={() => setActiveSection('physical')} className={sectionButtonClass('physical')}>
-          <Ruler className="w-4 h-4 inline mr-1" /> Physical
+          <Ruler className="w-4 h-4 inline mr-1" /> {t.metricsPhysical || 'Physical'}
         </button>
         <button type="button" onClick={() => setActiveSection('medical')} className={sectionButtonClass('medical')}>
-          <Pill className="w-4 h-4 inline mr-1" /> Medical History
+          <Pill className="w-4 h-4 inline mr-1" /> {t.medicalHistory || 'Medical History'}
         </button>
         <button type="button" onClick={() => setActiveSection('preferences')} className={sectionButtonClass('preferences')}>
-          <Calendar className="w-4 h-4 inline mr-1" /> Preferences
+          <Calendar className="w-4 h-4 inline mr-1" /> {t.preferences || 'Preferences'}
         </button>
       </div>
 
@@ -398,11 +404,11 @@ const PatientHealthMetricsForm = ({
           <div className={`p-4 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <User className="w-5 h-5 text-blue-500" />
-              Personal Information
+              {t.personalInformation || 'Personal Information'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className={labelClass}>First Name *</label>
+                <label className={labelClass}>{t.firstName || 'First Name'} *</label>
                 <input
                   type="text"
                   value={formData.first_name}
@@ -412,7 +418,7 @@ const PatientHealthMetricsForm = ({
                 />
               </div>
               <div>
-                <label className={labelClass}>Last Name *</label>
+                <label className={labelClass}>{t.lastName || 'Last Name'} *</label>
                 <input
                   type="text"
                   value={formData.last_name}
@@ -424,7 +430,7 @@ const PatientHealthMetricsForm = ({
               <div>
                 <label className={labelClass}>
                   <Calendar className="w-4 h-4 inline mr-1" />
-                  Date of Birth
+                  {t.dateOfBirth || 'Date of Birth'}
                 </label>
                 <input
                   type="date"
@@ -434,17 +440,17 @@ const PatientHealthMetricsForm = ({
                 />
               </div>
               <div>
-                <label className={labelClass}>Gender</label>
+                <label className={labelClass}>{t.gender || 'Gender'}</label>
                 <ThemedSelect
                   theme={theme}
                   value={formData.gender}
                   onChange={(e) => handleChange('gender', e.target.value)}
                 >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Other">Other</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
+                  <option value="">{t.metricsSelectGender || 'Select gender'}</option>
+                  <option value="Male">{t.male || 'Male'}</option>
+                  <option value="Female">{t.female || 'Female'}</option>
+                  <option value="Other">{t.other || 'Other'}</option>
+                  <option value="Prefer not to say">{t.preferNotToSay || 'Prefer not to say'}</option>
                 </ThemedSelect>
               </div>
             </div>
@@ -456,13 +462,13 @@ const PatientHealthMetricsForm = ({
           <div className={`p-4 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Phone className="w-5 h-5 text-green-500" />
-              Contact Information
+              {t.contactInformation || 'Contact Information'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={labelClass}>
                   <Mail className="w-4 h-4 inline mr-1" />
-                  Email
+                  {t.email || 'Email'}
                 </label>
                 <input
                   type="email"
@@ -474,7 +480,7 @@ const PatientHealthMetricsForm = ({
               <div>
                 <label className={labelClass}>
                   <Phone className="w-4 h-4 inline mr-1" />
-                  Phone
+                  {t.phone || 'Phone'}
                 </label>
                 <input
                   type="tel"
@@ -486,7 +492,7 @@ const PatientHealthMetricsForm = ({
               <div className="md:col-span-2">
                 <label className={labelClass}>
                   <MapPin className="w-4 h-4 inline mr-1" />
-                  Address
+                  {t.address || 'Address'}
                 </label>
                 <input
                   type="text"
@@ -496,7 +502,7 @@ const PatientHealthMetricsForm = ({
                 />
               </div>
               <div>
-                <label className={labelClass}>City</label>
+                <label className={labelClass}>{t.city || 'City'}</label>
                 <input
                   type="text"
                   value={formData.city}
@@ -505,18 +511,18 @@ const PatientHealthMetricsForm = ({
                 />
               </div>
               <div>
-                <label className={labelClass}>State</label>
+                <label className={labelClass}>{t.state || 'State'}</label>
                 <input
                   type="text"
                   value={formData.state}
                   onChange={(e) => handleChange('state', e.target.value)}
                   maxLength={2}
-                  placeholder="e.g., CA"
+                  placeholder={t.metricsStateExample || 'e.g., CA'}
                   className={inputClass}
                 />
               </div>
               <div>
-                <label className={labelClass}>ZIP Code</label>
+                <label className={labelClass}>{t.zipCode || 'ZIP Code'}</label>
                 <input
                   type="text"
                   value={formData.zip}
@@ -525,13 +531,13 @@ const PatientHealthMetricsForm = ({
                 />
               </div>
               <div>
-                <label className={labelClass}>Country</label>
+                <label className={labelClass}>{t.country || 'Country'}</label>
                 <input
                   type="text"
                   value={formData.country}
                   onChange={(e) => handleChange('country', e.target.value)}
                   maxLength={2}
-                  placeholder="e.g., US"
+                  placeholder={t.metricsCountryExample || 'e.g., US'}
                   className={inputClass}
                 />
               </div>
@@ -544,13 +550,13 @@ const PatientHealthMetricsForm = ({
           <div className={`p-4 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Ruler className="w-5 h-5 text-blue-500" />
-              Physical Measurements
+              {t.metricsPhysicalMeasurements || 'Physical Measurements'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className={labelClass}>
                   <Ruler className="w-4 h-4 inline mr-1" />
-                  Height
+                  {t.height || 'Height'}
                 </label>
                 <input
                   type="text"
@@ -563,7 +569,7 @@ const PatientHealthMetricsForm = ({
               <div>
                 <label className={labelClass}>
                   <Scale className="w-4 h-4 inline mr-1" />
-                  Weight
+                  {t.weight || 'Weight'}
                 </label>
                 <input
                   type="text"
@@ -576,14 +582,14 @@ const PatientHealthMetricsForm = ({
               <div>
                 <label className={labelClass}>
                   <Droplet className="w-4 h-4 inline mr-1" />
-                  Blood Group
+                  {t.metricsBloodGroup || 'Blood Group'}
                 </label>
                 <ThemedSelect
                   theme={theme}
                   value={formData.blood_type}
                   onChange={(e) => handleChange('blood_type', e.target.value)}
                 >
-                  <option value="">Select blood group</option>
+                  <option value="">{t.metricsSelectBloodGroup || 'Select blood group'}</option>
                   {BLOOD_TYPES.map(type => (
                     <option key={type} value={type}>{type}</option>
                   ))}
@@ -595,17 +601,17 @@ const PatientHealthMetricsForm = ({
             <div className="mt-6">
               <label className={labelClass}>
                 <Users className="w-4 h-4 inline mr-1" />
-                Social History
+                {t.metricsSocialHistory || 'Social History'}
               </label>
               <textarea
                 value={formData.social_history}
                 onChange={(e) => handleChange('social_history', e.target.value)}
-                placeholder="Smoking status, alcohol use, occupation, living situation, etc."
+                placeholder={t.metricsSocialHistoryPlaceholder || 'Smoking status, alcohol use, occupation, living situation, etc.'}
                 rows={3}
                 className={inputClass}
               />
               <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                Include relevant lifestyle factors such as tobacco/alcohol use, occupation, exercise habits, and living arrangements.
+                {t.metricsSocialHistoryHelp || 'Include relevant lifestyle factors such as tobacco/alcohol use, occupation, exercise habits, and living arrangements.'}
               </p>
             </div>
 
@@ -613,7 +619,7 @@ const PatientHealthMetricsForm = ({
             <div className="mt-6">
               <label className={labelClass}>
                 <Pill className="w-4 h-4 inline mr-1" />
-                Current Medications
+                {t.currentMedications || 'Current Medications'}
               </label>
 
               {/* Multi-select box with prescription chips and search */}
@@ -628,7 +634,7 @@ const PatientHealthMetricsForm = ({
                   {loadingPrescriptions && (
                     <div className={`inline-flex items-center gap-2 px-2 py-1 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-green-500"></div>
-                      Loading prescriptions...
+                      {t.loadingPrescriptions || 'Loading prescriptions...'}
                     </div>
                   )}
 
@@ -641,7 +647,7 @@ const PatientHealthMetricsForm = ({
                           ? 'bg-green-900/40 text-green-300 border border-green-700'
                           : 'bg-green-100 text-green-800 border border-green-300'
                       }`}
-                      title="From active prescription"
+                      title={t.metricsFromActivePrescription || 'From active prescription'}
                     >
                       <Pill className="w-3 h-3" />
                       <span className="max-w-[150px] truncate font-medium">
@@ -697,7 +703,7 @@ const PatientHealthMetricsForm = ({
                       type="text"
                       value={currentMedSearchQuery}
                       onChange={(e) => setCurrentMedSearchQuery(e.target.value)}
-                      placeholder={activePrescriptions.length === 0 && additionalCurrentMeds.length === 0 ? "Search medications..." : "Add more..."}
+                      placeholder={activePrescriptions.length === 0 && additionalCurrentMeds.length === 0 ? (t.metricsSearchMedications || 'Search medications...') : (t.metricsAddMore || 'Add more...')}
                       className={`w-full px-2 py-1 bg-transparent border-none outline-none text-sm ${
                         theme === 'dark' ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'
                       }`}
@@ -747,11 +753,11 @@ const PatientHealthMetricsForm = ({
                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs mr-2 ${theme === 'dark' ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700'}`}>
                   Rx
                 </span>
-                = From prescriptions (auto-loaded).
+                {t.metricsLegendRx || '= From prescriptions (auto-loaded).'}
                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs mx-2 ${theme === 'dark' ? 'bg-blue-900/40 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>
-                  Blue
+                  {t.metricsBlue || 'Blue'}
                 </span>
-                = Additional medications you can add/remove.
+                {t.metricsLegendBlue || '= Additional medications you can add/remove.'}
               </p>
             </div>
           </div>
@@ -762,35 +768,35 @@ const PatientHealthMetricsForm = ({
           <div className={`p-4 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Pill className="w-5 h-5 text-orange-500" />
-              Medical History
+              {t.medicalHistory || 'Medical History'}
             </h4>
             <div className="space-y-4">
               <div>
-                <label className={labelClass}>Allergies</label>
+                <label className={labelClass}>{t.allergies || 'Allergies'}</label>
                 <textarea
                   value={formData.allergies}
                   onChange={(e) => handleChange('allergies', e.target.value)}
-                  placeholder="List known allergies..."
+                  placeholder={t.metricsAllergiesPlaceholder || 'List known allergies...'}
                   rows={2}
                   className={inputClass}
                 />
               </div>
               <div>
-                <label className={labelClass}>Past Medical History</label>
+                <label className={labelClass}>{t.pastHistory || 'Past Medical History'}</label>
                 <textarea
                   value={formData.past_history}
                   onChange={(e) => handleChange('past_history', e.target.value)}
-                  placeholder="Previous conditions, surgeries, hospitalizations..."
+                  placeholder={t.metricsPastHistoryPlaceholder || 'Previous conditions, surgeries, hospitalizations...'}
                   rows={2}
                   className={inputClass}
                 />
               </div>
               <div>
-                <label className={labelClass}>Family History</label>
+                <label className={labelClass}>{t.familyHistory || 'Family History'}</label>
                 <textarea
                   value={formData.family_history}
                   onChange={(e) => handleChange('family_history', e.target.value)}
-                  placeholder="Family medical history..."
+                  placeholder={t.metricsFamilyHistoryPlaceholder || 'Family medical history...'}
                   rows={2}
                   className={inputClass}
                 />
@@ -800,7 +806,7 @@ const PatientHealthMetricsForm = ({
               <div>
                 <label className={labelClass}>
                   <Pill className="w-4 h-4 inline mr-1" />
-                  Previous Medications
+                  {t.metricsPreviousMedications || 'Previous Medications'}
                 </label>
 
                 {/* Multi-select box with chips and search input */}
@@ -850,7 +856,7 @@ const PatientHealthMetricsForm = ({
                         type="text"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        placeholder={formData.previous_medications.length === 0 ? "Search medications to add..." : "Add more..."}
+                        placeholder={formData.previous_medications.length === 0 ? (t.metricsSearchMedicationsToAdd || 'Search medications to add...') : (t.metricsAddMore || 'Add more...')}
                         className={`w-full px-2 py-1 bg-transparent border-none outline-none text-sm ${
                           theme === 'dark' ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'
                         }`}
@@ -897,7 +903,7 @@ const PatientHealthMetricsForm = ({
                 )}
 
                 <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                  Type to search and click to add medications. Click × on chips to remove.
+                  {t.metricsMedicationsHelp || 'Type to search and click to add medications. Click × on chips to remove.'}
                 </p>
               </div>
             </div>
@@ -909,12 +915,12 @@ const PatientHealthMetricsForm = ({
           <div className="space-y-6">
             <div>
               <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                <Calendar className="w-5 h-5 text-purple-500" /> Patient Preferences
+                <Calendar className="w-5 h-5 text-purple-500" /> {t.metricsPatientPreferences || 'Patient Preferences'}
               </h4>
 
               {/* Telehealth Platform Preference */}
               <div>
-                <label className={labelClass}>Telehealth Platform Preference</label>
+                <label className={labelClass}>{t.metricsTelehealthPreference || 'Telehealth Platform Preference'}</label>
                 {enabledProviders.length > 1 ? (
                   <>
                     <ThemedSelect
@@ -922,7 +928,7 @@ const PatientHealthMetricsForm = ({
                       value={formData.telehealth_preference}
                       onChange={(e) => handleChange('telehealth_preference', e.target.value)}
                     >
-                      <option value="">Clinic Default (no preference)</option>
+                      <option value="">{t.metricsClinicDefault || 'Clinic Default (no preference)'}</option>
                       {enabledProviders.map(p => (
                         <option key={p.provider_type} value={p.provider_type}>
                           {{zoom: 'Zoom', google_meet: 'Google Meet', microsoft_teams: 'Microsoft Teams', webex: 'Cisco Webex'}[p.provider_type] || p.provider_type}
@@ -930,18 +936,18 @@ const PatientHealthMetricsForm = ({
                       ))}
                     </ThemedSelect>
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                      When multiple telehealth platforms are enabled, the patient's preferred platform will be used for session links.
+                      {t.metricsMultiPlatformHelp || "When multiple telehealth platforms are enabled, the patient's preferred platform will be used for session links."}
                     </p>
                   </>
                 ) : enabledProviders.length === 1 ? (
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Only one platform is enabled ({
+                    {(t.metricsOnePlatform || 'Only one platform is enabled ({platform}). All sessions will use this platform.').replace('{platform}',
                       {zoom: 'Zoom', google_meet: 'Google Meet', microsoft_teams: 'Microsoft Teams', webex: 'Cisco Webex'}[enabledProviders[0].provider_type] || enabledProviders[0].provider_type
-                    }). All sessions will use this platform.
+                    )}
                   </p>
                 ) : (
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    No telehealth platforms are configured. Contact your administrator to set up Zoom, Google Meet, Teams, or Webex.
+                    {t.metricsNoPlatforms || 'No telehealth platforms are configured. Contact your administrator to set up Zoom, Google Meet, Teams, or Webex.'}
                   </p>
                 )}
               </div>
@@ -960,7 +966,7 @@ const PatientHealthMetricsForm = ({
                 : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
             }`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="submit"
@@ -968,7 +974,7 @@ const PatientHealthMetricsForm = ({
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" />
-            {saving ? 'Saving...' : 'Save Changes'}
+            {saving ? (t.saving || 'Saving...') : (t.saveChanges || 'Save Changes')}
           </button>
         </div>
       </form>
