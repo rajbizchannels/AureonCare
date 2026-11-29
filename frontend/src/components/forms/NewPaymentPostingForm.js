@@ -44,12 +44,14 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
     { id: 'other', name: t.other || 'Other' }
   ];
 
+  // `description` is the translated label in the list; `english` is what gets saved, so the
+  // standard reason text on the claim record stays the same whatever the user's language.
   const adjustmentReasons = [
-    { code: 'CO', description: t.postingFormAdjContractual || 'Contractual Obligation' },
-    { code: 'PR', description: t.postingFormPatientResponsibility || 'Patient Responsibility' },
-    { code: 'OA', description: t.postingFormAdjOther || 'Other Adjustment' },
-    { code: 'PI', description: t.postingFormAdjPayerReduction || 'Payer Initiated Reduction' },
-    { code: 'CR', description: t.postingFormAdjCorrection || 'Correction and Reversal' }
+    { code: 'CO', description: t.postingFormAdjContractual || 'Contractual Obligation', english: 'Contractual Obligation' },
+    { code: 'PR', description: t.postingFormPatientResponsibility || 'Patient Responsibility', english: 'Patient Responsibility' },
+    { code: 'OA', description: t.postingFormAdjOther || 'Other Adjustment', english: 'Other Adjustment' },
+    { code: 'PI', description: t.postingFormAdjPayerReduction || 'Payer Initiated Reduction', english: 'Payer Initiated Reduction' },
+    { code: 'CR', description: t.postingFormAdjCorrection || 'Correction and Reversal', english: 'Correction and Reversal' }
   ];
 
   // Log form view on mount
@@ -525,7 +527,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                 setFormData({
                   ...formData,
                   adjustment_code: e.target.value,
-                  adjustment_reason: selected ? selected.description : ''
+                  adjustment_reason: selected ? selected.english : ''
                 });
               }}
             >

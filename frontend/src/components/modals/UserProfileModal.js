@@ -89,17 +89,17 @@ const UserProfileModal = ({
 
     // Validation
     if (!localPasswordData.currentPassword || !localPasswordData.newPassword || !localPasswordData.confirmPassword) {
-      await addNotification('alert', t.fillAllPasswordFields);
+      await addNotification('alert', t.fillAllPasswordFields || 'Please fill in all password fields');
       return;
     }
 
     if (localPasswordData.newPassword !== localPasswordData.confirmPassword) {
-      await addNotification('alert', t.passwordsDoNotMatch);
+      await addNotification('alert', t.passwordsDoNotMatch || 'New passwords do not match');
       return;
     }
 
     if (localPasswordData.newPassword.length < 6) {
-      await addNotification('alert', t.passwordTooShort);
+      await addNotification('alert', t.passwordTooShort || 'Password must be at least 6 characters long');
       return;
     }
 
@@ -112,7 +112,7 @@ const UserProfileModal = ({
 
     try {
       await api.changePassword(localPasswordData.currentPassword, localPasswordData.newPassword);
-      await addNotification('success', t.passwordChanged);
+      await addNotification('success', t.passwordChanged || 'Password changed successfully');
       setLocalPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setShowChangePassword(false);
     } catch (error) {
@@ -122,7 +122,7 @@ const UserProfileModal = ({
           userId: user?.id,
         },
       });
-      await addNotification('alert', error.message || t.failedToChangePassword);
+      await addNotification('alert', error.message || t.failedToChangePassword || 'Failed to change password');
     }
   };
 
@@ -210,7 +210,7 @@ const UserProfileModal = ({
                     const newValue = !(user.preferences?.emailNotifications ?? true);
                     const success = await updateUserPreferences({ emailNotifications: newValue });
                     if (success) {
-                      await addNotification('success', t.preferenceSaved);
+                      await addNotification('success', t.preferenceSaved || 'Preference saved successfully');
                     }
                   }}
                   className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
@@ -232,7 +232,7 @@ const UserProfileModal = ({
                     const newValue = !(user.preferences?.pushNotifications ?? true);
                     const success = await updateUserPreferences({ pushNotifications: newValue });
                     if (success) {
-                      await addNotification('success', t.preferenceSaved);
+                      await addNotification('success', t.preferenceSaved || 'Preference saved successfully');
                     }
                   }}
                   className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
@@ -249,7 +249,7 @@ const UserProfileModal = ({
                     const newValue = !(user.preferences?.smsAlerts ?? true);
                     const success = await updateUserPreferences({ smsAlerts: newValue });
                     if (success) {
-                      await addNotification('success', t.preferenceSaved);
+                      await addNotification('success', t.preferenceSaved || 'Preference saved successfully');
                     }
                   }}
                   className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
@@ -302,10 +302,10 @@ const UserProfileModal = ({
                           setEditingWhatsapp(false);
                           setWhatsappDraftError('');
                           const success = await updateUserPreferences({ whatsappNumber: trimmed });
-                          if (success) await addNotification('success', t.preferenceSaved || 'Preference saved');
+                          if (success) await addNotification('success', t.preferenceSaved || 'Preference saved successfully');
                         }}
                         className="p-1 rounded text-green-500 hover:bg-green-500/10 transition-colors flex-shrink-0"
-                        title="Save"
+                        title={t.save || 'Save'}
                       >
                         <Check className="w-4 h-4" />
                       </button>
@@ -313,7 +313,7 @@ const UserProfileModal = ({
                         type="button"
                         onClick={() => { setEditingWhatsapp(false); setWhatsappDraftError(''); }}
                         className={`p-1 rounded transition-colors flex-shrink-0 ${theme === 'dark' ? 'text-slate-400 hover:bg-slate-600' : 'text-gray-400 hover:bg-gray-200'}`}
-                        title="Cancel"
+                        title={t.cancel || 'Cancel'}
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -332,7 +332,7 @@ const UserProfileModal = ({
                         className={`p-1 rounded transition-colors ${
                           theme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-600' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-200'
                         }`}
-                        title="Edit WhatsApp number"
+                        title={t.userProfileEditWhatsapp || 'Edit WhatsApp number'}
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -348,7 +348,7 @@ const UserProfileModal = ({
                     </span>
                     {!isPhoneValid(whatsappNumber) && (
                       <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-                        {whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
+                        {whatsappNumber ? (t.userProfileWhatsappInvalid || 'Enter a valid WhatsApp number') : (t.userProfileWhatsappFirst || 'Enter a WhatsApp number first')}
                       </p>
                     )}
                   </div>
@@ -360,7 +360,7 @@ const UserProfileModal = ({
                       if (!isPhoneValid(whatsappNumber)) return;
                       const newValue = !(user.preferences?.whatsappNotifications ?? false);
                       const success = await updateUserPreferences({ whatsappNotifications: newValue });
-                      if (success) await addNotification('success', t.preferenceSaved || 'Preference saved');
+                      if (success) await addNotification('success', t.preferenceSaved || 'Preference saved successfully');
                     }}
                     className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
@@ -379,7 +379,7 @@ const UserProfileModal = ({
                     setTheme(isDark ? 'dark' : 'light');
                     const success = await updateUserPreferences({ darkMode: isDark });
                     if (success) {
-                      await addNotification('success', t.themePreferenceSaved);
+                      await addNotification('success', t.themePreferenceSaved || 'Theme preference saved successfully');
                     }
                   }}
                   className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
@@ -394,12 +394,12 @@ const UserProfileModal = ({
           {practiceCount > 1 && (
             <div className={`rounded-lg p-4 flex items-center justify-between gap-3 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
               <div>
-                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Practice</h4>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>You work at {practiceCount} practices.</p>
+                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.practice || 'Practice'}</h4>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{(t.userProfileWorkAt || 'You work at {count} practices.').replace('{count}', practiceCount)}</p>
               </div>
               <button type="button" onClick={() => { handleClose(); openPracticeChooser(); }}
                       className="px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-700 hover:bg-teal-800 text-white">
-                Switch practice
+                {t.practiceSwitchTitle || 'Switch practice'}
               </button>
             </div>
           )}

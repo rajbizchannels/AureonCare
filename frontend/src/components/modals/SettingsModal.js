@@ -23,7 +23,7 @@ const SettingsModal = ({
   addNotification
 }) => {
   const { logModalOpen, logModalClose, startAction } = useAudit();
-  const t = getTranslations(language);
+  const t = getTranslations(language || 'en');
   const [whatsappEnabled, setWhatsappEnabled] = useState(false);
   const [loadingWhatsApp, setLoadingWhatsApp] = useState(true);
   const [whatsappPhoneNumber, setWhatsappPhoneNumber] = useState('');
@@ -95,10 +95,10 @@ const SettingsModal = ({
   const handleWhatsAppPhoneUpdate = async () => {
     try {
       await api.updateNotificationPreference(user.id, 'whatsapp', whatsappEnabled, whatsappPhoneNumber);
-      await addNotification('success', 'WhatsApp phone number updated');
+      await addNotification('success', t.settingsModalWhatsappPhoneUpdated || 'WhatsApp phone number updated');
     } catch (error) {
       console.error('Error updating WhatsApp phone:', error);
-      await addNotification('alert', 'Failed to update WhatsApp phone number');
+      await addNotification('alert', t.settingsModalWhatsappPhoneFailed || 'Failed to update WhatsApp phone number');
     }
   };
 
@@ -111,7 +111,7 @@ const SettingsModal = ({
     // NOT closed here: ConfirmationModal awaits this handler and closes itself
     // afterwards, showing a spinner meanwhile. Closing it first took that away and
     // left the user on a screen with no sign that anything was happening.
-    await addNotification('success', t.settingsSaved);
+    await addNotification('success', t.settingsSaved || 'Settings saved successfully');
     handleClose();
   };
 
@@ -131,7 +131,7 @@ const SettingsModal = ({
     <div className={`fixed inset-0 backdrop-blur-sm z-50 flex items-center justify-center p-4 ${theme === 'dark' ? 'bg-black/50' : 'bg-black/30'}`} onClick={handleClose}>
       <div className={`rounded-xl border max-w-3xl w-full max-h-[90vh] overflow-hidden ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`} onClick={e => e.stopPropagation()}>
         <div className={`p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-cyan-500/10 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
-          <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.settings}</h2>
+          <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.settings || 'Settings'}</h2>
           <button onClick={handleClose} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
             <X className={`w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
           </button>
@@ -144,9 +144,9 @@ const SettingsModal = ({
               <div className={`rounded-lg p-6 border-2 border-purple-500/30 ${theme === 'dark' ? 'bg-purple-500/10' : 'bg-purple-50'}`}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.adminPanel}</h3>
+                    <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.adminPanel || 'Admin Panel'}</h3>
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.manageClinicSettings}
+                      {t.manageClinicSettings || 'Manage clinic settings, users, and system configuration'}
                     </p>
                   </div>
                   <button
@@ -156,7 +156,7 @@ const SettingsModal = ({
                     }}
                     className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors text-white"
                   >
-                    {t.openAdminPanel}
+                    {t.openAdminPanel || 'Open Admin Panel'}
                   </button>
                 </div>
               </div>
@@ -164,12 +164,12 @@ const SettingsModal = ({
 
             {/* General Settings */}
             <div className={`rounded-lg p-6 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-              <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.generalSettings}</h3>
+              <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.generalSettings || 'General Settings'}</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.notifications}</p>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.receiveEmailUpdates}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.notifications || 'Notifications'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.receiveEmailUpdates || 'Receive email updates for appointments and tasks'}</p>
                   </div>
                   <button
                     role="switch" aria-checked={!!((user.preferences?.emailNotifications ?? true))}
@@ -185,8 +185,8 @@ const SettingsModal = ({
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>SMS Alerts</p>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.getTextReminders}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.smsAlerts || 'SMS Alerts'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.getTextReminders || 'Get text message reminders'}</p>
                   </div>
                   <button
                     role="switch" aria-checked={!!((user.preferences?.smsAlerts ?? true))}
@@ -209,8 +209,8 @@ const SettingsModal = ({
                           <MessageCircle className="w-5 h-5 text-green-500" />
                         </div>
                         <div>
-                          <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>WhatsApp Notifications</p>
-                          <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Get appointment reminders via WhatsApp</p>
+                          <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</p>
+                          <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.settingsModalWhatsappReminders || 'Get appointment reminders via WhatsApp'}</p>
                         </div>
                       </div>
                       <button
@@ -221,11 +221,11 @@ const SettingsModal = ({
                           setWhatsappEnabled(newValue);
                           try {
                             await api.updateNotificationPreference(user.id, 'whatsapp', newValue, whatsappPhoneNumber);
-                            await addNotification('success', `WhatsApp notifications ${newValue ? 'enabled' : 'disabled'}`);
+                            await addNotification('success', newValue ? (t.settingsModalWhatsappEnabled || 'WhatsApp notifications enabled') : (t.settingsModalWhatsappDisabled || 'WhatsApp notifications disabled'));
                           } catch (error) {
                             console.error('Error updating WhatsApp preference:', error);
                             setWhatsappEnabled(!newValue); // Revert on error
-                            await addNotification('alert', 'Failed to update WhatsApp preference');
+                            await addNotification('alert', t.settingsModalWhatsappPrefFailed || 'Failed to update WhatsApp preference');
                           }
                         }}
                         className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
@@ -253,7 +253,7 @@ const SettingsModal = ({
                           }`}
                         />
                         <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                          {t.whatsappPhoneHint || 'Include country code (e.g., +1 for US)'}
+                          {t.whatsappPhoneHint || 'WhatsApp phone number (with country code)'}
                         </p>
                       </div>
                     )}
@@ -261,8 +261,8 @@ const SettingsModal = ({
                 )}
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.pushNotifications}</p>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.browserNotifications}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.pushNotifications || 'Push Notifications'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.browserNotifications || 'Browser notifications for important updates'}</p>
                   </div>
                   <button
                     role="switch" aria-checked={!!((user.preferences?.pushNotifications ?? true))}
@@ -281,12 +281,12 @@ const SettingsModal = ({
 
             {/* Appearance */}
             <div className={`rounded-lg p-6 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-              <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.appearance}</h3>
+              <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.appearance || 'Appearance'}</h3>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.darkMode}</p>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.useDarkTheme}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.darkMode || 'Dark Mode'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.useDarkTheme || 'Use dark theme'}</p>
                   </div>
                   <button
                     role="switch" aria-checked={!!(theme === 'dark')}
@@ -307,26 +307,26 @@ const SettingsModal = ({
             {/* Privacy & Security - Admin Only */}
             {user.role === 'admin' && (
               <div className={`rounded-lg p-6 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-                <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.privacySecurity}</h3>
+                <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.privacySecurity || 'Privacy & Security'}</h3>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.twoFactorAuth}</p>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.enhancedSecurity}</p>
+                      <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.twoFactorAuth || 'Two-Factor Authentication'}</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.enhancedSecurity || 'Enhanced account security'}</p>
                     </div>
-                    <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-lg text-sm">{t.enabled}</span>
+                    <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-lg text-sm">{t.enabled || 'Enabled'}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.sessionTimeout}</p>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.autoLogout}</p>
+                      <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.sessionTimeout || 'Session Timeout'}</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.autoLogout || 'Auto logout after inactivity'}</p>
                     </div>
                     <ThemedSelect
                       theme={theme}
                       focusClass="focus:border-cyan-500">
-                      <option value="15">{t.fifteenMinutes}</option>
-                      <option value="30" defaultValue>{t.thirtyMinutes}</option>
-                      <option value="60">{t.oneHour}</option>
+                      <option value="15">{t.fifteenMinutes || '15 minutes'}</option>
+                      <option value="30" defaultValue>{t.thirtyMinutes || '30 minutes'}</option>
+                      <option value="60">{t.oneHour || '1 hour'}</option>
                     </ThemedSelect>
                   </div>
                 </div>
@@ -340,13 +340,13 @@ const SettingsModal = ({
             onClick={handleClose}
             className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
           >
-            {t.close}
+            {t.close || 'Close'}
           </button>
           <button
             onClick={handleSubmit}
             className={`flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
           >
-            {t.saveChanges}
+            {t.saveChanges || 'Save Changes'}
           </button>
         </div>
       </div>

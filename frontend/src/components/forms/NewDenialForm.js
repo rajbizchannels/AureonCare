@@ -56,20 +56,22 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
   ];
 
   // Common denial reason codes
+  // `description` is the translated label in the list; `english` is what gets saved, so the
+  // standard reason text on the claim record stays the same whatever the user's language.
   const denialReasonCodes = [
-    { code: 'CO-16', description: t.denialFormReasonCO16 || 'Claim/service lacks information' },
-    { code: 'CO-18', description: t.denialFormReasonCO18 || 'Duplicate claim/service' },
-    { code: 'CO-22', description: t.denialFormReasonCO22 || 'Payment adjusted because this care may be covered by another payer' },
-    { code: 'CO-45', description: t.denialFormReasonCO45 || 'Charge exceeds fee schedule/maximum allowable' },
-    { code: 'CO-50', description: t.denialFormReasonCO50 || 'Non-covered service' },
-    { code: 'CO-96', description: t.denialFormReasonCO96 || 'Non-covered charges' },
-    { code: 'CO-109', description: t.denialFormReasonCO109 || 'Claim not covered by this payer' },
-    { code: 'CO-197', description: t.denialFormReasonCO197 || 'Precertification/authorization/notification absent' },
-    { code: 'PR-1', description: t.denialFormReasonPR1 || 'Deductible amount' },
-    { code: 'PR-2', description: t.denialFormReasonPR2 || 'Coinsurance amount' },
-    { code: 'PR-3', description: t.denialFormReasonPR3 || 'Copayment amount' },
-    { code: 'OA-23', description: t.denialFormReasonOA23 || 'Indication of medical necessity missing' },
-    { code: 'OA-109', description: t.denialFormReasonOA109 || 'Claim not covered by this payer' }
+    { code: 'CO-16', description: t.denialFormReasonCO16 || 'Claim/service lacks information', english: 'Claim/service lacks information' },
+    { code: 'CO-18', description: t.denialFormReasonCO18 || 'Duplicate claim/service', english: 'Duplicate claim/service' },
+    { code: 'CO-22', description: t.denialFormReasonCO22 || 'Payment adjusted because this care may be covered by another payer', english: 'Payment adjusted because this care may be covered by another payer' },
+    { code: 'CO-45', description: t.denialFormReasonCO45 || 'Charge exceeds fee schedule/maximum allowable', english: 'Charge exceeds fee schedule/maximum allowable' },
+    { code: 'CO-50', description: t.denialFormReasonCO50 || 'Non-covered service', english: 'Non-covered service' },
+    { code: 'CO-96', description: t.denialFormReasonCO96 || 'Non-covered charges', english: 'Non-covered charges' },
+    { code: 'CO-109', description: t.denialFormReasonCO109 || 'Claim not covered by this payer', english: 'Claim not covered by this payer' },
+    { code: 'CO-197', description: t.denialFormReasonCO197 || 'Precertification/authorization/notification absent', english: 'Precertification/authorization/notification absent' },
+    { code: 'PR-1', description: t.denialFormReasonPR1 || 'Deductible amount', english: 'Deductible amount' },
+    { code: 'PR-2', description: t.denialFormReasonPR2 || 'Coinsurance amount', english: 'Coinsurance amount' },
+    { code: 'PR-3', description: t.denialFormReasonPR3 || 'Copayment amount', english: 'Copayment amount' },
+    { code: 'OA-23', description: t.denialFormReasonOA23 || 'Indication of medical necessity missing', english: 'Indication of medical necessity missing' },
+    { code: 'OA-109', description: t.denialFormReasonOA109 || 'Claim not covered by this payer', english: 'Claim not covered by this payer' }
   ];
 
   // Log form view on mount
@@ -400,7 +402,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                 setFormData({
                   ...formData,
                   denial_reason_code: e.target.value,
-                  denial_reason_description: selected ? selected.description : formData.denial_reason_description
+                  denial_reason_description: selected ? selected.english : formData.denial_reason_description
                 });
               }}
             >

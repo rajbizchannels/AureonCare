@@ -53,7 +53,7 @@ const RCMView = ({
       setClaimCheck({ claim, scrub, loading: false });
     } catch (err) {
       setClaimCheck(null);
-      addNotification('error', err.message || 'The claim could not be checked');
+      addNotification('error', err.message || (t.rcmClaimCheckFailed || 'The claim could not be checked'));
     }
   };
   const overrideAndSubmit = async (reason) => {
@@ -80,8 +80,8 @@ const RCMView = ({
         // If clearinghouse submission fails, offer to download
         setConfirmModal({
           isOpen: true,
-          title: 'Clearinghouse Submission Failed',
-          message: `${submitError.message}\n\nWould you like to download the EDI 837 file instead?`,
+          title: (t.rcmClearinghouseFailedTitle || 'Clearinghouse Submission Failed'),
+          message: `${submitError.message}\n\n${t.rcmEdi837DownloadPrompt || 'Would you like to download the EDI 837 file instead?'}`,
           type: 'confirm',
           onConfirm: async () => {
             try {
@@ -98,9 +98,9 @@ const RCMView = ({
               window.URL.revokeObjectURL(url);
               document.body.removeChild(a);
 
-              addNotification('success', 'EDI 837 file downloaded successfully');
+              addNotification('success', (t.rcmEdi837Downloaded || 'EDI 837 file downloaded successfully'));
             } catch (err) {
-              addNotification('error', 'Failed to generate EDI 837 file');
+              addNotification('error', (t.rcmEdi837GenerateFailed || 'Failed to generate EDI 837 file'));
             }
             setConfirmModal({ ...confirmModal, isOpen: false });
           }
@@ -108,7 +108,7 @@ const RCMView = ({
       }
     } catch (error) {
       console.error('Error with EDI 837:', error);
-      addNotification('error', error.message || 'Failed to process EDI 837');
+      addNotification('error', error.message || (t.rcmEdi837ProcessFailed || 'Failed to process EDI 837'));
     }
   };
 
@@ -233,7 +233,7 @@ const RCMView = ({
       setBillingPayments(billingPaymentsData || []);
     } catch (error) {
       console.error('Error fetching RCM data:', error);
-      addNotification('error', 'Failed to load RCM data');
+      addNotification('error', (t.rcmLoadFailed || 'Failed to load RCM data'));
     } finally {
       setLoading(false);
     }
@@ -320,6 +320,34 @@ const RCMView = ({
     );
   });
 
+  // Status / priority values come from the API in English; show them in the user's language.
+  const ENUM_LABELS = {
+    draft: t.draft || 'Draft', sent: t.sent || 'Sent', accepted: t.rcmStatusAccepted || 'Accepted', declined: t.rcmStatusDeclined || 'Declined', expired: t.rcmStatusExpired || 'Expired', converted: t.rcmStatusConverted || 'Converted',
+    paid: t.paid || 'Paid', 'partially paid': t.rcmStatusPartiallyPaid || 'Partially Paid', overdue: t.rcmStatusOverdue || 'Overdue', cancelled: t.cancelled || 'Cancelled', refunded: t.rcmStatusRefunded || 'Refunded',
+    approved: t.rcmStatusApproved || 'Approved', submitted: t.rcmStatusSubmitted || 'Submitted', pending: t.pending || 'Pending', denied: t.rcmStatusDenied || 'Denied', completed: t.completed || 'Completed',
+    failed: t.failed || 'Failed', 'partially refunded': t.rcmStatusPartiallyRefunded || 'Partially Refunded', posted: t.posted || 'Posted', reversed: t.reversed || 'Reversed',
+    voided: t.rcmStatusVoided || 'Voided', void: t.rcmStatusVoid || 'Void', 'in progress': t.inProgress || 'In Progress', open: t.rcmStatusOpen || 'Open', closed: t.rcmStatusClosed || 'Closed', active: t.active || 'Active',
+    inactive: t.inactive || 'Inactive', rejected: t.rcmStatusRejected || 'Rejected', partial: t.rcmStatusPartial || 'Partial', disputed: t.disputed || 'Disputed', viewed: t.rcmStatusViewed || 'Viewed',
+    issued: t.rcmStatusIssued || 'Issued', 'written off': t.rcmStatusWrittenOff || 'Written Off', collections: t.rcmStatusCollections || 'Collections', acknowledged: t.rcmStatusAcknowledged || 'Acknowledged', 'under review': t.rcmStatusUnderReview || 'Under Review', appealing: t.rcmStatusAppealing || 'Appealing', resolved: t.rcmStatusResolved || 'Resolved',
+    low: t.low || 'Low', medium: t.medium || 'Medium', high: t.high || 'High', urgent: t.rcmPriorityUrgent || 'Urgent', normal: t.rcmPriorityNormal || 'Normal',
+  };
+  const enumLabel = (v) => {
+    if (typeof v !== 'string') return v;
+    return ENUM_LABELS[v.toLowerCase().replace(/_/g, ' ')] || v.replace('_', ' ');
+  };
+  const CATEGORY_LABELS = {
+    'Medical Necessity': t.denialFormCatMedicalNecessity || 'Medical Necessity',
+    'Prior Authorization Required': t.priorAuthorizationRequired || 'Prior Authorization Required',
+    'Timely Filing': t.denialFormCatTimelyFiling || 'Timely Filing',
+    'Coordination of Benefits': t.denialFormCatCoordination || 'Coordination of Benefits',
+    'Duplicate Claim': t.denialFormCatDuplicate || 'Duplicate Claim',
+    'Invalid/Missing Information': t.denialFormCatInvalid || 'Invalid/Missing Information',
+    'Non-Covered Service': t.denialFormCatNonCovered || 'Non-Covered Service',
+    'Patient Eligibility': t.denialFormCatEligibility || 'Patient Eligibility',
+    'Coding Error': t.denialFormCatCoding || 'Coding Error',
+    'Other': t.other || 'Other',
+  };
+
   const renderClaims = () => (
     <div>
       {/* Search */}
@@ -330,7 +358,7 @@ const RCMView = ({
             type="text"
             value={claimSearch}
             onChange={(e) => setClaimSearch(e.target.value)}
-            placeholder="Search claims by claim #, patient, payer, or status..."
+            placeholder={t.rcmSearchClaims || 'Search claims by claim #, patient, payer, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -352,7 +380,7 @@ const RCMView = ({
             onSuccess={(newClaim) => {
               setShowClaimForm(false);
               setClaims([...claims, newClaim]);
-              addNotification('success', t.claimCreated || 'Claim created successfully');
+              addNotification('success', t.claimCreated || 'Claim Created');
             }}
             addNotification={addNotification}
             t={t}
@@ -366,30 +394,30 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Claim #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Amount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payer</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmClaimNumber || 'Claim #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.amount || 'Amount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPayer || 'Payer'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.date || 'Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredClaims.length === 0 ? (
                 <tr>
                   <td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {claimSearch ? 'No claims found matching your search' : 'No claims yet'}
+                    {claimSearch ? (t.rcmNoClaimsFound || 'No claims found matching your search') : (t.rcmNoClaimsYet || 'No claims yet')}
                   </td>
                 </tr>
               ) : (
                 filteredClaims.map((claim, idx) => {
                   const patient = patients.find(p => p.id === claim.patient_id);
-                  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() : 'Unknown Patient';
+                  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() : (t.unknownPatient || 'Unknown Patient');
 
                   return (
                     <tr key={claim.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
-                      <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{claim.claim_number || 'N/A'}</td>
+                      <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{claim.claim_number || (t.notApplicable || 'N/A')}</td>
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{patientName}</td>
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(claim.amount, currency)}</td>
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{claim.payer}</td>
@@ -400,7 +428,7 @@ const RCMView = ({
                           claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
                           'bg-yellow-500/20 text-yellow-400'
                         }`}>
-                          {claim.status}
+                          {enumLabel(claim.status)}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -411,7 +439,7 @@ const RCMView = ({
                               setShowClaimForm(false);
                             }}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="View"
+                            title={t.view || 'View'}
                           >
                             <Eye className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                           </button>
@@ -422,14 +450,14 @@ const RCMView = ({
                               setViewingClaim(null);
                             }}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Edit"
+                            title={t.edit || 'Edit'}
                           >
                             <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                           </button>
                           <button
                             onClick={() => startSubmit(claim)}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Check and submit (EDI 837)"
+                            title={t.rcmCheckAndSubmit || 'Check and submit (EDI 837)'}
                           >
                             <svg className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -439,24 +467,24 @@ const RCMView = ({
                             onClick={() => {
                               setConfirmModal({
                                 isOpen: true,
-                                title: 'Delete Claim',
-                                message: 'Are you sure you want to delete this claim? This action cannot be undone.',
+                                title: (t.rcmDeleteClaim || 'Delete Claim'),
+                                message: (t.rcmDeleteClaimConfirm || 'Are you sure you want to delete this claim? This action cannot be undone.'),
                                 type: 'danger',
                                 onConfirm: async () => {
                                   try {
                                     await api.deleteClaim(claim.id);
                                     setClaims(prev => prev.filter(c => c.id !== claim.id));
-                                    await addNotification('alert', 'Claim deleted successfully');
+                                    await addNotification('alert', (t.rcmClaimDeleted || 'Claim deleted successfully'));
                                   } catch (err) {
                                     console.error('Error deleting claim:', err);
-                                    addNotification('error', 'Failed to delete claim');
+                                    addNotification('error', (t.rcmDeleteClaimFailed || 'Failed to delete claim'));
                                   }
                                   setConfirmModal({ ...confirmModal, isOpen: false });
                                 }
                               });
                             }}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Delete"
+                            title={t.delete || 'Delete'}
                           >
                             <Trash2 className="w-4 h-4 text-red-400" />
                           </button>
@@ -483,7 +511,7 @@ const RCMView = ({
             type="text"
             value={preapprovalSearch}
             onChange={(e) => setPreapprovalSearch(e.target.value)}
-            placeholder="Search pre-authorizations by number, patient, service, or status..."
+            placeholder={t.rcmSearchPreauths || 'Search pre-authorizations by number, patient, service, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -506,7 +534,7 @@ const RCMView = ({
             onSuccess={(newPreapproval) => {
               setShowPreapprovalForm(false);
               setPreapprovals([...preapprovals, newPreapproval]);
-              addNotification('success', t.preauthorizationCreated || 'Pre-authorization request created successfully');
+              addNotification('success', t.preauthorizationCreated || 'Pre-authorization created');
             }}
             addNotification={addNotification}
             t={t}
@@ -520,29 +548,29 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>PA Number</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Service</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payer</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPaNumber || 'PA Number'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.service || 'Service'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPayer || 'Payer'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.date || 'Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredPreapprovals.length === 0 ? (
                 <tr>
                   <td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {preapprovalSearch ? 'No pre-authorizations found matching your search' : 'No pre-authorizations yet'}
+                    {preapprovalSearch ? (t.rcmNoPreauthsFound || 'No pre-authorizations found matching your search') : (t.rcmNoPreauthsYet || 'No pre-authorizations yet')}
                   </td>
                 </tr>
               ) : (
                 filteredPreapprovals.map((pa, idx) => (
                   <tr key={pa.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                     <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{pa.preapproval_number}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{pa.patient_name || 'N/A'}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{pa.patient_name || (t.notApplicable || 'N/A')}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{pa.requested_service}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{pa.insurance_payer_name || 'N/A'}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{pa.insurance_payer_name || (t.notApplicable || 'N/A')}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(pa.created_at)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -551,7 +579,7 @@ const RCMView = ({
                         pa.status === 'Denied' ? 'bg-red-500/20 text-red-400' :
                         'bg-yellow-500/20 text-yellow-400'
                       }`}>
-                        {pa.status}
+                        {enumLabel(pa.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -560,24 +588,24 @@ const RCMView = ({
                           onClick={() => {
                             setConfirmModal({
                               isOpen: true,
-                              title: 'Delete Pre-Authorization',
-                              message: 'Are you sure you want to delete this pre-authorization? This action cannot be undone.',
+                              title: (t.rcmDeletePreauth || 'Delete Pre-Authorization'),
+                              message: (t.rcmDeletePreauthConfirm || 'Are you sure you want to delete this pre-authorization? This action cannot be undone.'),
                               type: 'danger',
                               onConfirm: async () => {
                                 try {
                                   await api.deletePreapproval(pa.id);
                                   setPreapprovals(prev => prev.filter(p => p.id !== pa.id));
-                                  await addNotification('success', 'Pre-authorization deleted successfully');
+                                  await addNotification('success', (t.rcmPreauthDeleted || 'Pre-authorization deleted successfully'));
                                 } catch (err) {
                                   console.error('Error deleting pre-authorization:', err);
-                                  addNotification('error', 'Failed to delete pre-authorization');
+                                  addNotification('error', (t.rcmDeletePreauthFailed || 'Failed to delete pre-authorization'));
                                 }
                                 setConfirmModal({ ...confirmModal, isOpen: false });
                               }
                             });
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Delete"
+                          title={t.delete || 'Delete'}
                         >
                           <Trash2 className="w-4 h-4 text-red-400" />
                         </button>
@@ -603,7 +631,7 @@ const RCMView = ({
             type="text"
             value={paymentSearch}
             onChange={(e) => setPaymentSearch(e.target.value)}
-            placeholder="Search payments by patient, payment method, or status..."
+            placeholder={t.rcmSearchPayments || 'Search payments by patient, payment method, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -639,31 +667,31 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Amount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Method</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.amount || 'Amount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.method || 'Method'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.date || 'Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredPayments.length === 0 ? (
                 <tr>
                   <td colSpan="6" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {paymentSearch ? 'No payments found matching your search' : 'No payments yet'}
+                    {paymentSearch ? (t.noPaymentsFound || 'No payments found matching your search') : (t.rcmNoPaymentsYet || 'No payments yet')}
                   </td>
                 </tr>
               ) : (
                 filteredPayments.map((payment, idx) => {
                   const patient = patients.find(p => p.id === payment.patient_id);
-                  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() : 'Unknown Patient';
+                  const patientName = patient ? `${patient.first_name || ''} ${patient.last_name || ''}`.trim() : (t.unknownPatient || 'Unknown Patient');
 
                   return (
                     <tr key={payment.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{patientName}</td>
                       <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(payment.amount, currency)}</td>
-                      <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.payment_method || 'N/A'}</td>
+                      <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.payment_method || (t.notApplicable || 'N/A')}</td>
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(payment.payment_date)}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -671,7 +699,7 @@ const RCMView = ({
                           payment.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
                           'bg-red-500/20 text-red-400'
                         }`}>
-                          {payment.status}
+                          {enumLabel(payment.status)}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -682,7 +710,7 @@ const RCMView = ({
                               setShowPaymentForm(true);
                             }}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Edit"
+                            title={t.edit || 'Edit'}
                           >
                             <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                           </button>
@@ -690,24 +718,24 @@ const RCMView = ({
                             onClick={() => {
                               setConfirmModal({
                                 isOpen: true,
-                                title: 'Delete Payment',
-                                message: 'Are you sure you want to delete this payment? This action cannot be undone.',
+                                title: (t.deletePayment || 'Delete Payment'),
+                                message: (t.confirmDeletePayment || 'Are you sure you want to delete this payment? This action cannot be undone.'),
                                 type: 'danger',
                                 onConfirm: async () => {
                                   try {
                                     await api.deletePayment(payment.id);
                                     setPayments(prev => prev.filter(p => p.id !== payment.id));
-                                    await addNotification('success', 'Payment deleted successfully');
+                                    await addNotification('success', (t.paymentDeleted || 'Payment deleted successfully'));
                                   } catch (err) {
                                     console.error('Error deleting payment:', err);
-                                    addNotification('error', 'Failed to delete payment');
+                                    addNotification('error', (t.failedToDeletePayment || 'Failed to delete payment'));
                                   }
                                   setConfirmModal({ ...confirmModal, isOpen: false });
                                 }
                               });
                             }}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Delete"
+                            title={t.delete || 'Delete'}
                           >
                             <Trash2 className="w-4 h-4 text-red-400" />
                           </button>
@@ -734,7 +762,7 @@ const RCMView = ({
             type="text"
             value={payerSearch}
             onChange={(e) => setPayerSearch(e.target.value)}
-            placeholder="Search payers by name, payer ID, or type..."
+            placeholder={t.rcmSearchPayers || 'Search payers by name, payer ID, or type...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -780,19 +808,19 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payer Name</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payer ID</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Type</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Contact</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Prior Auth</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.payerName || 'Payer Name'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.payerId || 'Payer ID'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.type || 'Type'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.invContact || 'Contact'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPriorAuth || 'Prior Auth'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredInsurancePayers.length === 0 ? (
                 <tr>
                   <td colSpan="6" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {payerSearch ? 'No insurance payers found matching your search' : 'No insurance payers yet'}
+                    {payerSearch ? (t.rcmNoPayersFound || 'No insurance payers found matching your search') : (t.rcmNoPayersYet || 'No insurance payers yet')}
                   </td>
                 </tr>
               ) : (
@@ -800,13 +828,13 @@ const RCMView = ({
                   <tr key={payer.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                     <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{payer.name}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.payer_id}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.payer_type || 'N/A'}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.phone || 'N/A'}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.payer_type || (t.notApplicable || 'N/A')}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.phone || (t.notApplicable || 'N/A')}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                         payer.prior_authorization_required ? 'bg-blue-500/20 text-blue-400' : 'bg-gray-500/20 text-gray-400'
                       }`}>
-                        {payer.prior_authorization_required ? 'Required' : 'Not Required'}
+                        {payer.prior_authorization_required ? (t.rcmRequired || 'Required') : (t.rcmNotRequired || 'Not Required')}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -817,7 +845,7 @@ const RCMView = ({
                             setShowInsurancePayerForm(true);
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Edit"
+                          title={t.edit || 'Edit'}
                         >
                           <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                         </button>
@@ -825,24 +853,24 @@ const RCMView = ({
                           onClick={() => {
                             setConfirmModal({
                               isOpen: true,
-                              title: 'Delete Insurance Payer',
-                              message: 'Are you sure you want to delete this insurance payer? This action cannot be undone.',
+                              title: (t.rcmDeletePayer || 'Delete Insurance Payer'),
+                              message: (t.rcmDeletePayerConfirm || 'Are you sure you want to delete this insurance payer? This action cannot be undone.'),
                               type: 'danger',
                               onConfirm: async () => {
                                 try {
                                   await api.deleteInsurancePayer(payer.id);
                                   setInsurancePayers(prev => prev.filter(p => p.id !== payer.id));
-                                  await addNotification('success', 'Insurance payer deleted successfully');
+                                  await addNotification('success', (t.rcmPayerDeleted || 'Insurance payer deleted successfully'));
                                 } catch (err) {
                                   console.error('Error deleting payer:', err);
-                                  addNotification('error', 'Failed to delete insurance payer');
+                                  addNotification('error', (t.rcmDeletePayerFailed || 'Failed to delete insurance payer'));
                                 }
                                 setConfirmModal({ ...confirmModal, isOpen: false });
                               }
                             });
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Delete"
+                          title={t.delete || 'Delete'}
                         >
                           <Trash2 className="w-4 h-4 text-red-400" />
                         </button>
@@ -879,14 +907,14 @@ const RCMView = ({
               if (verdict.error) { addNotification('alert', verdict.error); return; }
 
               try {
-                addNotification('info', 'Uploading and processing EDI 835 file...');
+                addNotification('info', (t.rcmUploading835 || 'Uploading and processing EDI 835 file...'));
                 const result = await api.upload835File(file);
 
                 addNotification('success', result.message);
                 fetchRCMData(); // Refresh data
               } catch (error) {
                 console.error('Error uploading 835 file:', error);
-                addNotification('error', error.message || 'Failed to upload 835 file');
+                addNotification('error', error.message || (t.rcmUpload835Failed || 'Failed to upload 835 file'));
               }
 
               // Reset file input
@@ -897,7 +925,7 @@ const RCMView = ({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
           <span className={`font-medium ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>
-            Upload EDI 835 (ERA)
+            {t.rcmUpload835 || 'Upload EDI 835 (ERA)'}
           </span>
         </label>
 
@@ -907,7 +935,7 @@ const RCMView = ({
             type="text"
             value={paymentPostingSearch}
             onChange={(e) => setPaymentPostingSearch(e.target.value)}
-            placeholder="Search payment postings by posting #, patient, claim, or payer..."
+            placeholder={t.rcmSearchPostings || 'Search payment postings by posting #, patient, claim, or payer...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -924,21 +952,21 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Posting #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Claim #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payer</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payment Amount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Posting Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPostingNumber || 'Posting #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmClaimNumber || 'Claim #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPayer || 'Payer'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPaymentAmount || 'Payment Amount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmPostingDate || 'Posting Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredPaymentPostings.length === 0 ? (
                 <tr>
                   <td colSpan="8" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {paymentPostingSearch ? 'No payment postings found matching your search' : 'No payment postings yet'}
+                    {paymentPostingSearch ? (t.rcmNoPostingsFound || 'No payment postings found matching your search') : (t.rcmNoPostingsYet || 'No payment postings yet')}
                   </td>
                 </tr>
               ) : (
@@ -946,8 +974,8 @@ const RCMView = ({
                   <tr key={posting.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                     <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{posting.posting_number}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{posting.patient_name}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{posting.claim_number || 'N/A'}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{posting.insurance_payer_name || 'N/A'}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{posting.claim_number || (t.notApplicable || 'N/A')}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{posting.insurance_payer_name || (t.notApplicable || 'N/A')}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(posting.payment_amount, currency)}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(posting.posting_date)}</td>
                     <td className="px-6 py-4">
@@ -957,7 +985,7 @@ const RCMView = ({
                         posting.status === 'reversed' ? 'bg-red-500/20 text-red-400' :
                         'bg-gray-500/20 text-gray-400'
                       }`}>
-                        {posting.status}
+                        {enumLabel(posting.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -979,17 +1007,17 @@ const RCMView = ({
                                 window.URL.revokeObjectURL(url);
                                 document.body.removeChild(a);
 
-                                addNotification('success', 'EDI 835 file downloaded successfully');
+                                addNotification('success', (t.rcmEdi835Downloaded || 'EDI 835 file downloaded successfully'));
                               } else {
                                 addNotification('success', result.message);
                               }
                             } catch (error) {
                               console.error('Error generating EDI 835:', error);
-                              addNotification('error', error.message || 'Failed to generate EDI 835 file');
+                              addNotification('error', error.message || (t.rcmEdi835GenerateFailed || 'Failed to generate EDI 835 file'));
                             }
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Download EDI 835"
+                          title={t.rcmDownloadEdi835 || 'Download EDI 835'}
                         >
                           <svg className={`w-4 h-4 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10" />
@@ -999,24 +1027,24 @@ const RCMView = ({
                           onClick={() => {
                             setConfirmModal({
                               isOpen: true,
-                              title: 'Delete Payment Posting',
-                              message: 'Are you sure you want to delete this payment posting? This action cannot be undone.',
+                              title: (t.rcmDeletePosting || 'Delete Payment Posting'),
+                              message: (t.rcmDeletePostingConfirm || 'Are you sure you want to delete this payment posting? This action cannot be undone.'),
                               type: 'danger',
                               onConfirm: async () => {
                                 try {
                                   await api.deletePaymentPosting(posting.id);
                                   setPaymentPostings(prev => prev.filter(p => p.id !== posting.id));
-                                  addNotification('success', 'Payment posting deleted successfully');
+                                  addNotification('success', (t.rcmPostingDeleted || 'Payment posting deleted successfully'));
                                 } catch (err) {
                                   console.error('Error deleting posting:', err);
-                                  addNotification('error', 'Failed to delete payment posting');
+                                  addNotification('error', (t.rcmDeletePostingFailed || 'Failed to delete payment posting'));
                                 }
                                 setConfirmModal({ ...confirmModal, isOpen: false });
                               }
                             });
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Delete"
+                          title={t.delete || 'Delete'}
                         >
                           <Trash2 className="w-4 h-4 text-red-400" />
                         </button>
@@ -1042,7 +1070,7 @@ const RCMView = ({
             type="text"
             value={denialSearch}
             onChange={(e) => setDenialSearch(e.target.value)}
-            placeholder="Search denials by denial #, patient, claim, category, or status..."
+            placeholder={t.rcmSearchDenials || 'Search denials by denial #, patient, claim, category, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${
               theme === 'dark'
                 ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400'
@@ -1058,22 +1086,22 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Denial #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Claim #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Category</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Amount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Appeal Deadline</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Priority</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmDenialNumber || 'Denial #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmClaimNumber || 'Claim #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.invCategory || 'Category'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.amount || 'Amount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.rcmAppealDeadline || 'Appeal Deadline'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.priority || 'Priority'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredDenials.length === 0 ? (
                 <tr>
                   <td colSpan="9" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                    {denialSearch ? 'No denials found matching your search' : 'No denials yet'}
+                    {denialSearch ? (t.rcmNoDenialsFound || 'No denials found matching your search') : (t.rcmNoDenialsYet || 'No denials yet')}
                   </td>
                 </tr>
               ) : (
@@ -1081,8 +1109,8 @@ const RCMView = ({
                   <tr key={denial.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                     <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{denial.denial_number}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{denial.patient_name}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{denial.claim_number || 'N/A'}</td>
-                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{denial.denial_category}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{denial.claim_number || (t.notApplicable || 'N/A')}</td>
+                    <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{CATEGORY_LABELS[denial.denial_category] || denial.denial_category}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(denial.denial_amount, currency)}</td>
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(denial.appeal_deadline)}</td>
                     <td className="px-6 py-4">
@@ -1092,7 +1120,7 @@ const RCMView = ({
                         denial.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                         'bg-gray-500/20 text-gray-400'
                       }`}>
-                        {denial.priority}
+                        {enumLabel(denial.priority)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -1103,7 +1131,7 @@ const RCMView = ({
                         denial.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
                         'bg-gray-500/20 text-gray-400'
                       }`}>
-                        {denial.status?.replace('_', ' ')}
+                        {enumLabel(denial.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4">
@@ -1112,24 +1140,24 @@ const RCMView = ({
                           onClick={() => {
                             setConfirmModal({
                               isOpen: true,
-                              title: 'Delete Denial',
-                              message: 'Are you sure you want to delete this denial? This action cannot be undone.',
+                              title: (t.rcmDeleteDenial || 'Delete Denial'),
+                              message: (t.rcmDeleteDenialConfirm || 'Are you sure you want to delete this denial? This action cannot be undone.'),
                               type: 'danger',
                               onConfirm: async () => {
                                 try {
                                   await api.deleteDenial(denial.id);
                                   setDenials(prev => prev.filter(d => d.id !== denial.id));
-                                  addNotification('success', 'Denial deleted successfully');
+                                  addNotification('success', (t.rcmDenialDeleted || 'Denial deleted successfully'));
                                 } catch (err) {
                                   console.error('Error deleting denial:', err);
-                                  addNotification('error', 'Failed to delete denial');
+                                  addNotification('error', (t.rcmDeleteDenialFailed || 'Failed to delete denial'));
                                 }
                                 setConfirmModal({ ...confirmModal, isOpen: false });
                               }
                             });
                           }}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                          title="Delete"
+                          title={t.delete || 'Delete'}
                         >
                           <Trash2 className="w-4 h-4 text-red-400" />
                         </button>
@@ -1226,7 +1254,7 @@ const RCMView = ({
         <div className="relative">
           <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
           <input type="text" value={quoteSearch} onChange={(e) => setQuoteSearch(e.target.value)}
-            placeholder="Search quotes by number, patient, or status..."
+            placeholder={t.searchQuotes || 'Search quotes by number, patient, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`} />
         </div>
       </div>
@@ -1239,10 +1267,10 @@ const RCMView = ({
               setShowQuoteForm(false);
               if (editingQuote) {
                 setBillingQuotes(billingQuotes.map(q => q.id === quote.id ? quote : q));
-                addNotification('success', 'Quote updated successfully');
+                addNotification('success', (t.quoteUpdated || 'Quote updated successfully'));
               } else {
                 setBillingQuotes([quote, ...billingQuotes]);
-                addNotification('success', 'Quote created successfully');
+                addNotification('success', (t.quoteCreated || 'Quote created successfully'));
               }
               setEditingQuote(null);
             }}
@@ -1255,29 +1283,29 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Quote #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Total</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Issue Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Expiry</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.quoteNumber || 'Quote #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.total || 'Total'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.issueDate || 'Issue Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.expiry || 'Expiry'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredBillingQuotes.length === 0 ? (
-                <tr><td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{quoteSearch ? 'No quotes found matching your search' : 'No quotes yet'}</td></tr>
+                <tr><td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{quoteSearch ? (t.noQuotesFound || 'No quotes found matching your search') : (t.noQuotesYet || 'No quotes yet')}</td></tr>
               ) : filteredBillingQuotes.map((quote, idx) => (
                 <tr key={quote.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{quote.quoteNumber}</td>
-                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{quote.patientName || 'N/A'}</td>
+                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{quote.patientName || (t.notApplicable || 'N/A')}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(quote.totalAmount, currency)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(quote.issueDate)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(quote.expiryDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(quote.status)}`}>{quote.status?.replace('_', ' ')}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(quote.status)}`}>{enumLabel(quote.status)}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => { setEditingQuote(quote); setShowQuoteForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
+                      <button onClick={() => { setEditingQuote(quote); setShowQuoteForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.edit || 'Edit'}>
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
                       {(quote.status === 'accepted' || quote.status === 'sent') && (
@@ -1286,20 +1314,20 @@ const RCMView = ({
                             const invoice = await api.convertQuoteToInvoice(quote.id);
                             setBillingInvoices([invoice, ...billingInvoices]);
                             setBillingQuotes(billingQuotes.map(q => q.id === quote.id ? { ...q, status: 'converted' } : q));
-                            addNotification('success', 'Quote converted to invoice successfully');
-                          } catch (err) { addNotification('error', 'Failed to convert quote'); }
-                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Convert to Invoice">
+                            addNotification('success', (t.quoteConvertedSuccessfully || 'Quote converted to invoice successfully'));
+                          } catch (err) { addNotification('error', (t.failedToConvertQuote || 'Failed to convert quote')); }
+                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.convertToInvoice || 'Convert to Invoice'}>
                           <ArrowRightLeft className={`w-4 h-4 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-600'}`} />
                         </button>
                       )}
                       <button onClick={() => {
-                        setConfirmModal({ isOpen: true, title: 'Delete Quote', message: 'Are you sure you want to delete this quote?', type: 'danger',
+                        setConfirmModal({ isOpen: true, title: (t.deleteQuote || 'Delete Quote'), message: (t.confirmDeleteQuote || 'Are you sure you want to delete this quote?'), type: 'danger',
                           onConfirm: async () => {
-                            try { await api.deleteBillingQuote(quote.id); setBillingQuotes(prev => prev.filter(q => q.id !== quote.id)); addNotification('success', 'Quote deleted'); } catch (err) { addNotification('error', 'Failed to delete quote'); }
+                            try { await api.deleteBillingQuote(quote.id); setBillingQuotes(prev => prev.filter(q => q.id !== quote.id)); addNotification('success', (t.quoteDeleted || 'Quote deleted')); } catch (err) { addNotification('error', (t.failedToDeleteQuote || 'Failed to delete quote')); }
                             setConfirmModal({ ...confirmModal, isOpen: false });
                           }
                         });
-                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Delete">
+                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.delete || 'Delete'}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -1319,7 +1347,7 @@ const RCMView = ({
         <div className="relative">
           <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
           <input type="text" value={invoiceSearch} onChange={(e) => setInvoiceSearch(e.target.value)}
-            placeholder="Search invoices by number, patient, or status..."
+            placeholder={t.searchInvoices || 'Search invoices by number, patient, or status...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`} />
         </div>
       </div>
@@ -1332,10 +1360,10 @@ const RCMView = ({
               setShowInvoiceForm(false);
               if (editingInvoice) {
                 setBillingInvoices(billingInvoices.map(i => i.id === invoice.id ? invoice : i));
-                addNotification('success', 'Invoice updated successfully');
+                addNotification('success', (t.invoiceUpdated || 'Invoice updated successfully'));
               } else {
                 setBillingInvoices([invoice, ...billingInvoices]);
-                addNotification('success', 'Invoice created successfully');
+                addNotification('success', (t.invoiceCreated || 'Invoice created successfully'));
               }
               setEditingInvoice(null);
             }}
@@ -1348,28 +1376,28 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Invoice #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Total</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Paid</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Balance</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Due Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.invoiceNumber || 'Invoice #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.total || 'Total'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.paid || 'Paid'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.balance || 'Balance'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.dueDate || 'Due Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredBillingInvoices.length === 0 ? (
-                <tr><td colSpan="8" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{invoiceSearch ? 'No invoices found matching your search' : 'No invoices yet'}</td></tr>
+                <tr><td colSpan="8" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{invoiceSearch ? (t.noInvoicesFound || 'No invoices found matching your search') : (t.noInvoicesYet || 'No invoices yet')}</td></tr>
               ) : filteredBillingInvoices.map((invoice, idx) => (
                 <tr key={invoice.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{invoice.invoiceNumber}</td>
-                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{invoice.patientName || 'N/A'}</td>
+                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{invoice.patientName || (t.notApplicable || 'N/A')}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(invoice.totalAmount, currency)}</td>
                   <td className={`px-6 py-4 text-green-400`}>{formatCurrency(invoice.amountPaid, currency)}</td>
                   <td className={`px-6 py-4 ${parseFloat(invoice.balanceDue) > 0 ? 'text-red-400' : 'text-green-400'}`}>{formatCurrency(invoice.balanceDue, currency)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(invoice.dueDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(invoice.status)}`}>{invoice.status?.replace('_', ' ')}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(invoice.status)}`}>{enumLabel(invoice.status)}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
                       {parseFloat(invoice.balanceDue) > 0 && !['draft', 'paid', 'cancelled', 'void'].includes(invoice.status) ? (
@@ -1378,24 +1406,24 @@ const RCMView = ({
                             const { url } = await api.createInvoicePayLink(invoice.id);
                             let copied = false;
                             try { await navigator.clipboard.writeText(url); copied = true; } catch { /* clipboard blocked */ }
-                            if (!copied) window.prompt('Card payment link — copy it and send it to the patient:', url);
-                            addNotification('success', copied ? 'Card payment link copied — send it to the patient. It works for 23 hours.' : 'Card payment link created.');
+                            if (!copied) window.prompt((t.rcmPayLinkPrompt || 'Card payment link — copy it and send it to the patient:'), url);
+                            addNotification('success', copied ? (t.rcmPayLinkCopied || 'Card payment link copied — send it to the patient. It works for 23 hours.') : (t.rcmPayLinkCreated || 'Card payment link created.'));
                           } catch (err) { addNotification('alert', err.message); }
-                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Pay link (card)" data-testid="invoice-pay-link">
+                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.rcmPayLinkTitle || 'Pay link (card)'} data-testid="invoice-pay-link">
                           <Link2 className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
                         </button>
                       ) : null}
-                      <button onClick={() => { setEditingInvoice(invoice); setShowInvoiceForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
+                      <button onClick={() => { setEditingInvoice(invoice); setShowInvoiceForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.edit || 'Edit'}>
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
                       <button onClick={() => {
-                        setConfirmModal({ isOpen: true, title: 'Delete Invoice', message: 'Are you sure you want to delete this invoice?', type: 'danger',
+                        setConfirmModal({ isOpen: true, title: (t.deleteInvoice || 'Delete Invoice'), message: (t.confirmDeleteInvoice || 'Are you sure you want to delete this invoice?'), type: 'danger',
                           onConfirm: async () => {
-                            try { await api.deleteBillingInvoice(invoice.id); setBillingInvoices(prev => prev.filter(i => i.id !== invoice.id)); addNotification('success', 'Invoice deleted'); } catch (err) { addNotification('error', 'Failed to delete invoice'); }
+                            try { await api.deleteBillingInvoice(invoice.id); setBillingInvoices(prev => prev.filter(i => i.id !== invoice.id)); addNotification('success', (t.invoiceDeleted || 'Invoice deleted')); } catch (err) { addNotification('error', (t.failedToDeleteInvoice || 'Failed to delete invoice')); }
                             setConfirmModal({ ...confirmModal, isOpen: false });
                           }
                         });
-                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Delete">
+                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.delete || 'Delete'}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -1415,7 +1443,7 @@ const RCMView = ({
         <div className="relative">
           <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
           <input type="text" value={couponSearch} onChange={(e) => setCouponSearch(e.target.value)}
-            placeholder="Search coupons by code, name, or type..."
+            placeholder={t.searchCoupons || 'Search coupons by code, name, or type...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`} />
         </div>
       </div>
@@ -1428,10 +1456,10 @@ const RCMView = ({
               setShowCouponForm(false);
               if (editingCoupon) {
                 setBillingCoupons(billingCoupons.map(c => c.id === coupon.id ? coupon : c));
-                addNotification('success', 'Coupon updated successfully');
+                addNotification('success', (t.couponUpdatedSuccessfully || 'Coupon updated successfully'));
               } else {
                 setBillingCoupons([coupon, ...billingCoupons]);
-                addNotification('success', 'Coupon created successfully');
+                addNotification('success', (t.couponCreatedSuccessfully || 'Coupon created successfully'));
               }
               setEditingCoupon(null);
             }}
@@ -1444,18 +1472,18 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Code</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Name</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Discount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Usage</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Valid Period</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.code || 'Code'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.name || 'Name'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.discount || 'Discount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.usage || 'Usage'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.validPeriod || 'Valid Period'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredBillingCoupons.length === 0 ? (
-                <tr><td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{couponSearch ? 'No coupons found matching your search' : 'No coupons yet'}</td></tr>
+                <tr><td colSpan="7" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{couponSearch ? (t.noCouponsFound || 'No coupons found matching your search') : (t.noCouponsYet || 'No coupons yet')}</td></tr>
               ) : filteredBillingCoupons.map((coupon, idx) => (
                 <tr key={coupon.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                   <td className={`px-6 py-4 font-medium font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{coupon.code}</td>
@@ -1464,29 +1492,29 @@ const RCMView = ({
                     {coupon.discountType === 'percentage' ? `${coupon.discountValue}%` : formatCurrency(coupon.discountValue, currency)}
                   </td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {coupon.usedCount || 0}{coupon.usageLimit ? ` / ${coupon.usageLimit}` : ' / unlimited'}
+                    {coupon.usedCount || 0}{coupon.usageLimit ? ` / ${coupon.usageLimit}` : (t.rcmUnlimited || ' / unlimited')}
                   </td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {coupon.startDate ? formatDate(coupon.startDate) : 'Any'} - {coupon.endDate ? formatDate(coupon.endDate) : 'No end'}
+                    {coupon.startDate ? formatDate(coupon.startDate) : (t.any || 'Any')} - {coupon.endDate ? formatDate(coupon.endDate) : (t.noEnd || 'No end')}
                   </td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${coupon.isActive ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}>
-                      {coupon.isActive ? 'Active' : 'Inactive'}
+                      {coupon.isActive ? (t.active || 'Active') : (t.inactive || 'Inactive')}
                     </span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => { setEditingCoupon(coupon); setShowCouponForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
+                      <button onClick={() => { setEditingCoupon(coupon); setShowCouponForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.edit || 'Edit'}>
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
                       <button onClick={() => {
-                        setConfirmModal({ isOpen: true, title: 'Delete Coupon', message: 'Are you sure you want to delete this coupon?', type: 'danger',
+                        setConfirmModal({ isOpen: true, title: (t.deleteCoupon || 'Delete Coupon'), message: (t.confirmDeleteCoupon || 'Are you sure you want to delete this coupon?'), type: 'danger',
                           onConfirm: async () => {
-                            try { await api.deleteBillingCoupon(coupon.id); setBillingCoupons(prev => prev.filter(c => c.id !== coupon.id)); addNotification('success', 'Coupon deleted'); } catch (err) { addNotification('error', 'Failed to delete coupon'); }
+                            try { await api.deleteBillingCoupon(coupon.id); setBillingCoupons(prev => prev.filter(c => c.id !== coupon.id)); addNotification('success', (t.couponDeleted || 'Coupon deleted')); } catch (err) { addNotification('error', (t.failedToDeleteCoupon || 'Failed to delete coupon')); }
                             setConfirmModal({ ...confirmModal, isOpen: false });
                           }
                         });
-                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Delete">
+                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.delete || 'Delete'}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -1506,7 +1534,7 @@ const RCMView = ({
         <div className="relative">
           <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
           <input type="text" value={billingPaymentSearch} onChange={(e) => setBillingPaymentSearch(e.target.value)}
-            placeholder="Search payments by number, patient, invoice, or method..."
+            placeholder={t.searchBillingPayments || 'Search payments by number, patient, invoice, or method...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`} />
         </div>
       </div>
@@ -1519,10 +1547,10 @@ const RCMView = ({
               setShowBillingPaymentForm(false);
               if (editingBillingPayment) {
                 setBillingPayments(billingPayments.map(p => p.id === payment.id ? payment : p));
-                addNotification('success', 'Payment updated successfully');
+                addNotification('success', (t.paymentUpdated || 'Payment updated successfully'));
               } else {
                 setBillingPayments([payment, ...billingPayments]);
-                addNotification('success', 'Payment recorded successfully');
+                addNotification('success', (t.paymentRecordedSuccessfully || 'Payment recorded successfully'));
               }
               setEditingBillingPayment(null);
               fetchRCMData();
@@ -1536,41 +1564,41 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Payment #</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Patient</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Invoice</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Amount</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Method</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.paymentNumber || 'Payment #'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.patient || 'Patient'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.invoice || 'Invoice'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.amount || 'Amount'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.method || 'Method'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.date || 'Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {filteredBillingPayments.length === 0 ? (
-                <tr><td colSpan="8" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{billingPaymentSearch ? 'No payments found matching your search' : 'No billing payments yet'}</td></tr>
+                <tr><td colSpan="8" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{billingPaymentSearch ? (t.noPaymentsFound || 'No payments found matching your search') : (t.noBillingPaymentsYet || 'No billing payments yet')}</td></tr>
               ) : filteredBillingPayments.map((payment, idx) => (
                 <tr key={payment.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{payment.paymentNumber}</td>
-                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.patientName || 'N/A'}</td>
-                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.invoiceNumber || 'N/A'}</td>
+                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.patientName || (t.notApplicable || 'N/A')}</td>
+                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.invoiceNumber || (t.notApplicable || 'N/A')}</td>
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(payment.amount, currency)}</td>
-                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.paymentMethod?.replace('_', ' ') || 'N/A'}</td>
+                  <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.paymentMethod?.replace('_', ' ') || (t.notApplicable || 'N/A')}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(payment.paymentDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(payment.status)}`}>{payment.status}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(payment.status)}`}>{enumLabel(payment.status)}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
-                      <button onClick={() => { setEditingBillingPayment(payment); setShowBillingPaymentForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
+                      <button onClick={() => { setEditingBillingPayment(payment); setShowBillingPaymentForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.edit || 'Edit'}>
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
                       <button onClick={() => {
-                        setConfirmModal({ isOpen: true, title: 'Delete Payment', message: 'Are you sure you want to delete this billing payment?', type: 'danger',
+                        setConfirmModal({ isOpen: true, title: (t.deletePayment || 'Delete Payment'), message: (t.rcmDeleteBillingPaymentConfirm || 'Are you sure you want to delete this billing payment?'), type: 'danger',
                           onConfirm: async () => {
-                            try { await api.deleteBillingPayment(payment.id); setBillingPayments(prev => prev.filter(p => p.id !== payment.id)); addNotification('success', 'Payment deleted'); } catch (err) { addNotification('error', 'Failed to delete payment'); }
+                            try { await api.deleteBillingPayment(payment.id); setBillingPayments(prev => prev.filter(p => p.id !== payment.id)); addNotification('success', (t.rcmBillingPaymentDeleted || 'Payment deleted')); } catch (err) { addNotification('error', (t.failedToDeletePayment || 'Failed to delete payment')); }
                             setConfirmModal({ ...confirmModal, isOpen: false });
                           }
                         });
-                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Delete">
+                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.delete || 'Delete'}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -1590,14 +1618,14 @@ const RCMView = ({
         <div className="relative">
           <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
           <input type="text" value={reminderSearch} onChange={(e) => setReminderSearch(e.target.value)}
-            placeholder="Search reminders by title, status, or priority..."
+            placeholder={t.searchReminders || 'Search reminders by title, status, or priority...'}
             className={`w-full pl-10 pr-4 py-2 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-gray-400' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'} focus:ring-2 focus:ring-blue-500 focus:border-transparent`} />
         </div>
       </div>
 
       <div className={`mb-4 p-4 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
         <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-blue-700'}`}>
-          Payment reminder tasks are automatically created when you check "Create Payment Reminder" on the Invoice form. You can also create them manually from the Tasks module.
+          {t.paymentReminderInfo || 'Payment reminder tasks are automatically created when you check "Create Payment Reminder" on the Invoice form. You can also create them manually from the Tasks module.'}
         </p>
       </div>
 
@@ -1606,16 +1634,16 @@ const RCMView = ({
           <table className="w-full">
             <thead className={`border-b ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
               <tr>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Title</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Priority</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Due Date</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Status</th>
-                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Actions</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.title || 'Title'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.priority || 'Priority'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.dueDate || 'Due Date'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.status || 'Status'}</th>
+                <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.actions || 'Actions'}</th>
               </tr>
             </thead>
             <tbody>
               {billingReminderTasks.length === 0 ? (
-                <tr><td colSpan="5" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{reminderSearch ? 'No reminders found matching your search' : 'No billing reminder tasks yet'}</td></tr>
+                <tr><td colSpan="5" className={`px-6 py-8 text-center ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{reminderSearch ? (t.noRemindersFound || 'No reminders found matching your search') : (t.noBillingRemindersYet || 'No billing reminder tasks yet')}</td></tr>
               ) : billingReminderTasks.map((task, idx) => (
                 <tr key={task.id} className={`border-b transition-colors ${theme === 'dark' ? 'border-slate-700/50 hover:bg-slate-800/30' : 'border-gray-300/50 hover:bg-gray-200/30'} ${idx % 2 === 0 ? (theme === 'dark' ? 'bg-slate-800/10' : 'bg-gray-100/10') : ''}`}>
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{task.title}</td>
@@ -1624,7 +1652,7 @@ const RCMView = ({
                       task.priority === 'High' ? 'bg-red-500/20 text-red-400' :
                       task.priority === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
                       'bg-gray-500/20 text-gray-400'
-                    }`}>{task.priority}</span>
+                    }`}>{enumLabel(task.priority)}</span>
                   </td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(task.dueDate)}</td>
                   <td className="px-6 py-4">
@@ -1632,7 +1660,7 @@ const RCMView = ({
                       task.status === 'Completed' ? 'bg-green-500/20 text-green-400' :
                       task.status === 'In Progress' ? 'bg-blue-500/20 text-blue-400' :
                       'bg-yellow-500/20 text-yellow-400'
-                    }`}>{task.status}</span>
+                    }`}>{enumLabel(task.status)}</span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
@@ -1640,21 +1668,21 @@ const RCMView = ({
                         <button onClick={async () => {
                           try {
                             const updated = await api.updateTask(task.id, { ...task, status: 'Completed' });
-                            if (setTasks) setTasks(prev => prev.map(t => t.id === task.id ? updated : t));
-                            addNotification('success', 'Reminder marked as completed');
-                          } catch (err) { addNotification('error', 'Failed to update reminder'); }
-                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Mark Complete">
+                            if (setTasks) setTasks(prev => prev.map(tk => tk.id === task.id ? updated : tk));
+                            addNotification('success', (t.reminderCompleted || 'Reminder marked as completed'));
+                          } catch (err) { addNotification('error', (t.failedToUpdateReminder || 'Failed to update reminder')); }
+                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.markComplete || 'Mark Complete'}>
                           <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" /></svg>
                         </button>
                       )}
                       <button onClick={() => {
-                        setConfirmModal({ isOpen: true, title: 'Delete Reminder', message: 'Are you sure you want to delete this reminder task?', type: 'danger',
+                        setConfirmModal({ isOpen: true, title: (t.deleteReminder || 'Delete Reminder'), message: (t.confirmDeleteReminder || 'Are you sure you want to delete this reminder task?'), type: 'danger',
                           onConfirm: async () => {
-                            try { await api.deleteTask(task.id); if (setTasks) setTasks(prev => prev.filter(t => t.id !== task.id)); addNotification('success', 'Reminder deleted'); } catch (err) { addNotification('error', 'Failed to delete reminder'); }
+                            try { await api.deleteTask(task.id); if (setTasks) setTasks(prev => prev.filter(tk => tk.id !== task.id)); addNotification('success', (t.reminderDeleted || 'Reminder deleted')); } catch (err) { addNotification('error', (t.failedToDeleteReminder || 'Failed to delete reminder')); }
                             setConfirmModal({ ...confirmModal, isOpen: false });
                           }
                         });
-                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Delete">
+                      }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title={t.delete || 'Delete'}>
                         <Trash2 className="w-4 h-4 text-red-400" />
                       </button>
                     </div>
@@ -1673,11 +1701,11 @@ const RCMView = ({
       {/* Billing Sub-Tabs */}
       <div className={`flex gap-1 mb-4 p-1 rounded-lg ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100'}`}>
         {[
-          { id: 'quotes', label: 'Quotes', icon: FileText, count: billingQuotes.length },
-          { id: 'invoices', label: 'Invoices', icon: Receipt, count: billingInvoices.length },
-          { id: 'coupons', label: 'Coupons', icon: Tag, count: billingCoupons.length },
-          { id: 'billing-payments', label: 'Payments', icon: CreditCard, count: billingPayments.length },
-          { id: 'reminders', label: 'Reminders', icon: Bell, count: billingReminderTasks.length },
+          { id: 'quotes', label: t.quotes || 'Quotes', icon: FileText, count: billingQuotes.length },
+          { id: 'invoices', label: t.invoices || 'Invoices', icon: Receipt, count: billingInvoices.length },
+          { id: 'coupons', label: t.coupons || 'Coupons', icon: Tag, count: billingCoupons.length },
+          { id: 'billing-payments', label: t.payments || 'Payments', icon: CreditCard, count: billingPayments.length },
+          { id: 'reminders', label: t.reminders || 'Reminders', icon: Bell, count: billingReminderTasks.length },
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -1704,25 +1732,25 @@ const RCMView = ({
         {billingSubTab === 'quotes' && (
           <button onClick={() => { setEditingQuote(null); setShowQuoteForm(!showQuoteForm); }}
             className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
-            <Plus className="w-4 h-4" /> New Quote
+            <Plus className="w-4 h-4" /> {t.newQuote || 'New Quote'}
           </button>
         )}
         {billingSubTab === 'invoices' && (
           <button onClick={() => { setEditingInvoice(null); setShowInvoiceForm(!showInvoiceForm); }}
             className="flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors">
-            <Receipt className="w-4 h-4" /> New Invoice
+            <Receipt className="w-4 h-4" /> {t.newInvoice || 'New Invoice'}
           </button>
         )}
         {billingSubTab === 'coupons' && (
           <button onClick={() => { setEditingCoupon(null); setShowCouponForm(!showCouponForm); }}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors">
-            <Tag className="w-4 h-4" /> New Coupon
+            <Tag className="w-4 h-4" /> {t.rcmNewCoupon || 'New Coupon'}
           </button>
         )}
         {billingSubTab === 'billing-payments' && (
           <button onClick={() => { setEditingBillingPayment(null); setShowBillingPaymentForm(!showBillingPaymentForm); }}
             className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
-            <CreditCard className="w-4 h-4" /> Record Payment
+            <CreditCard className="w-4 h-4" /> {t.rcmRecordPayment || 'Record Payment'}
           </button>
         )}
       </div>
@@ -1744,13 +1772,13 @@ const RCMView = ({
       {!tabsInShell && (
       <div className={`flex gap-2 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
         {[
-          { id: 'claims', label: 'Claims', icon: DollarSign, count: claims.length },
-          { id: 'preapprovals', label: 'Pre-Authorizations', icon: FileCheck, count: preapprovals.length },
-          { id: 'payments', label: 'Payments', icon: CreditCard, count: payments.length },
-          { id: 'payment-postings', label: 'Payment Postings', icon: TrendingUp, count: paymentPostings.length },
-          { id: 'denials', label: 'Denials', icon: AlertCircle, count: denials.length },
-          { id: 'payers', label: 'Insurance Payers', icon: Shield, count: insurancePayers.length },
-          { id: 'billing', label: 'Billing', icon: Receipt, count: billingQuotes.length + billingInvoices.length }
+          { id: 'claims', label: t.claims || 'Claims', icon: DollarSign, count: claims.length },
+          { id: 'preapprovals', label: t.preAuthorizations || 'Pre-Authorizations', icon: FileCheck, count: preapprovals.length },
+          { id: 'payments', label: t.payments || 'Payments', icon: CreditCard, count: payments.length },
+          { id: 'payment-postings', label: t.paymentPostings || 'Payment Postings', icon: TrendingUp, count: paymentPostings.length },
+          { id: 'denials', label: t.denials || 'Denials', icon: AlertCircle, count: denials.length },
+          { id: 'payers', label: t.insurancePayers || 'Insurance Payers', icon: Shield, count: insurancePayers.length },
+          { id: 'billing', label: t.billing || 'Billing', icon: Receipt, count: billingQuotes.length + billingInvoices.length }
         ].map((tab) => {
           const Icon = tab.icon;
           return (
@@ -1788,7 +1816,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
-            New Claim
+            {t.newClaim || 'New Claim'}
           </button>
         )}
         {activeTab === 'preapprovals' && (
@@ -1797,7 +1825,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
-            Request Pre-Authorization
+            {t.rcmRequestPreauth || 'Request Pre-Authorization'}
           </button>
         )}
         {activeTab === 'payments' && (
@@ -1806,7 +1834,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
           >
             <CreditCard className="w-4 h-4" />
-            Process Payment
+            {t.rcmProcessPayment || 'Process Payment'}
           </button>
         )}
         {activeTab === 'payment-postings' && (
@@ -1815,7 +1843,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors`}
           >
             <TrendingUp className="w-4 h-4" />
-            Post Payment
+            {t.rcmPostPayment || 'Post Payment'}
           </button>
         )}
         {activeTab === 'denials' && (
@@ -1824,7 +1852,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors`}
           >
             <AlertCircle className="w-4 h-4" />
-            Record Denial
+            {t.rcmRecordDenial || 'Record Denial'}
           </button>
         )}
         {activeTab === 'payers' && (
@@ -1836,7 +1864,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
           >
             <Shield className="w-4 h-4" />
-            Add Insurance Payer
+            {t.addInsurancePayer || 'Add Insurance Payer'}
           </button>
         )}
       </div>
@@ -1858,25 +1886,25 @@ const RCMView = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient
+                {t.patient || 'Patient'}
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 {patients.find(p => p.id === viewingClaim.patient_id) ?
                   `${patients.find(p => p.id === viewingClaim.patient_id).first_name} ${patients.find(p => p.id === viewingClaim.patient_id).last_name}` :
-                  'Unknown Patient'}
+                  (t.unknownPatient || 'Unknown Patient')}
               </div>
             </div>
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payer
+                {t.rcmPayer || 'Payer'}
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
-                {viewingClaim.payer || 'N/A'}
+                {viewingClaim.payer || (t.notApplicable || 'N/A')}
               </div>
             </div>
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Service Date
+                {t.serviceDate || 'Service Date'}
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 {formatDate(viewingClaim.service_date)}
@@ -1884,7 +1912,7 @@ const RCMView = ({
             </div>
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Amount
+                {t.amount || 'Amount'}
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 {formatCurrency(viewingClaim.amount, currency)}
@@ -1892,7 +1920,7 @@ const RCMView = ({
             </div>
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status
+                {t.status || 'Status'}
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
@@ -1900,14 +1928,14 @@ const RCMView = ({
                   viewingClaim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
                   'bg-yellow-500/20 text-yellow-400'
                 }`}>
-                  {viewingClaim.status}
+                  {enumLabel(viewingClaim.status)}
                 </span>
               </div>
             </div>
             {viewingClaim.preapproval_id && (
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Pre-approval
+                  {t.rcmPreapproval || 'Pre-approval'}
                 </label>
                 <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                   {viewingClaim.preapproval_id}
@@ -1917,7 +1945,7 @@ const RCMView = ({
             {viewingClaim.notes && (
               <div className="md:col-span-2">
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Notes
+                  {t.notes || 'Notes'}
                 </label>
                 <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                   {viewingClaim.notes}
@@ -1945,11 +1973,11 @@ const RCMView = ({
               if (editingClaim) {
                 // Update existing claim
                 setClaims(claims.map(c => c.id === claim.id ? claim : c));
-                addNotification('success', 'Claim updated successfully');
+                addNotification('success', t.claimUpdatedSuccessfully || 'Claim updated successfully');
               } else {
                 // Add new claim
                 setClaims([...claims, claim]);
-                addNotification('success', t.claimCreated || 'Claim created successfully');
+                addNotification('success', t.claimCreated || 'Claim Created');
               }
               setEditingClaim(null);
             }}
@@ -1980,7 +2008,7 @@ const RCMView = ({
               if (editingPayment) {
                 // Update existing payment
                 setPayments(payments.map(p => p.id === payment.id ? payment : p));
-                addNotification('success', 'Payment updated successfully');
+                addNotification('success', (t.paymentUpdated || 'Payment updated successfully'));
               } else {
                 // Add new payment
                 setPayments([...payments, payment]);
@@ -2010,7 +2038,7 @@ const RCMView = ({
               // list regardless, so skipping the optimistic append is safe.
               if (newPosting) setPaymentPostings([...paymentPostings, newPosting]);
               fetchRCMData(); // Refresh data
-              addNotification('success', 'Payment posting created successfully');
+              addNotification('success', t.rcmPostingCreated || 'Payment posting created successfully');
             }}
             addNotification={addNotification}
           />
@@ -2030,7 +2058,7 @@ const RCMView = ({
               setShowDenialForm(false);
               if (newDenial) setDenials([...denials, newDenial]);
               fetchRCMData(); // Refresh data
-              addNotification('success', 'Denial created successfully');
+              addNotification('success', t.rcmDenialCreated || 'Denial created successfully');
             }}
             addNotification={addNotification}
           />
@@ -2086,8 +2114,8 @@ const RCMView = ({
         title={confirmModal.title}
         message={confirmModal.message}
         type={confirmModal.type}
-        confirmText={confirmModal.type === 'danger' ? 'Delete' : 'Confirm'}
-        cancelText="Cancel"
+        confirmText={confirmModal.type === 'danger' ? (t.delete || 'Delete') : (t.confirm || 'Confirm')}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       {/* Claim check before submission */}
@@ -2096,12 +2124,12 @@ const RCMView = ({
         isOpen={!!claimCheck}
         loading={!!(claimCheck && claimCheck.loading)}
         scrub={claimCheck && claimCheck.scrub}
-        title={`Check claim ${(claimCheck && claimCheck.claim && claimCheck.claim.claim_number) || ''}`.trim()}
-        confirmLabel="Submit to clearinghouse"
+        title={`${t.rcmCheckClaim || 'Check claim'} ${(claimCheck && claimCheck.claim && claimCheck.claim.claim_number) || ''}`.trim()}
+        confirmLabel={t.rcmSubmitToClearinghouse || 'Submit to clearinghouse'}
         blockOnErrors
         canOverride={canOverrideScrub}
         note={claimCheck && claimCheck.scrub && claimCheck.scrub.status === 'failed' && !canOverrideScrub
-          ? 'Fix the errors (Edit the claim), then submit again. An admin or billing manager can override if the payer has confirmed it will accept the claim.' : null}
+          ? (t.rcmFixErrorsNote || 'Fix the errors (Edit the claim), then submit again. An admin or billing manager can override if the payer has confirmed it will accept the claim.') : null}
         onClose={() => setClaimCheck(null)}
         onOverride={overrideAndSubmit}
         onConfirm={async () => { const c = claimCheck.claim; setClaimCheck(null); await submitNow(c); }}

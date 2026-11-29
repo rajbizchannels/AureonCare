@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, FileText, ChevronDown, ChevronRight, Shield, Users, CreditCard, AlertTriangle, Lock, Scale, Globe, Settings, Ban, RefreshCw, Stethoscope } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 const EFFECTIVE_DATE = 'February 28, 2026';
 const LAST_UPDATED = 'February 28, 2026';
@@ -41,6 +43,8 @@ const Section = ({ title, icon: Icon, children, theme, defaultOpen = false }) =>
 };
 
 const TermsOfServicePage = ({ theme, onClose }) => {
+  const language = useOptionalApp()?.language || 'en';
+  const t = getTranslations(language);
   return (
     <div className={`fixed inset-0 z-50 flex flex-col ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}>
       {/* Sticky header */}
@@ -51,7 +55,7 @@ const TermsOfServicePage = ({ theme, onClose }) => {
             className={`flex items-center gap-2 text-sm font-medium transition-colors flex-shrink-0 ${theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'}`}
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            {t.back || 'Back'}
           </button>
           <div className="flex items-center gap-3 flex-1 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center flex-shrink-0">
@@ -59,10 +63,10 @@ const TermsOfServicePage = ({ theme, onClose }) => {
             </div>
             <div className="min-w-0">
               <h1 className={`text-lg font-bold truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Terms of Service
+                {t.tosTitle || 'Terms of Service'}
               </h1>
               <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                Effective: {EFFECTIVE_DATE} &nbsp;&bull;&nbsp; Last updated: {LAST_UPDATED}
+                {t.privacyEffectiveLabel || 'Effective:'} {EFFECTIVE_DATE} &nbsp;&bull;&nbsp; {t.privacyLastUpdatedLabel || 'Last updated:'} {LAST_UPDATED}
               </p>
             </div>
           </div>
@@ -72,6 +76,12 @@ const TermsOfServicePage = ({ theme, onClose }) => {
       {/* Scrollable body */}
       <div className="flex-1 overflow-y-auto">
         <div className="max-w-4xl mx-auto px-6 py-6">
+
+          {language !== 'en' && (
+            <p className={`rounded-lg px-4 py-3 mb-4 text-sm ${theme === 'dark' ? 'bg-amber-500/10 border border-amber-500/30 text-amber-300' : 'bg-amber-50 border border-amber-200 text-amber-800'}`}>
+              {t.privacyEnglishOnlyNotice || 'This document is available in English only. A translation is being prepared.'}
+            </p>
+          )}
 
           {/* Intro banner */}
           <div className={`rounded-xl p-4 mb-5 flex gap-3 ${theme === 'dark' ? 'bg-cyan-500/10 border border-cyan-500/30' : 'bg-cyan-50 border border-cyan-200'}`}>
@@ -452,7 +462,7 @@ const TermsOfServicePage = ({ theme, onClose }) => {
             className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back
+            {t.back || 'Back'}
           </button>
         </div>
       </div>
