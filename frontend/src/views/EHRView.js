@@ -24,12 +24,19 @@ const EHRView = ({
   api,
   addNotification,
   user,
-  t,
+  t = {},
   onViewTelehealth
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
 
   const { logViewAccess } = useAudit();
+
+  const STATUS_LABELS = {
+    Active: t.active || 'Active',
+    active: t.active || 'Active',
+    Inactive: t.inactive || 'Inactive',
+    inactive: t.inactive || 'Inactive'
+  };
 
   useEffect(() => {
     logViewAccess('EHRView', {
@@ -62,7 +69,7 @@ const EHRView = ({
           className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white font-medium"
         >
           <Plus className="w-4 h-4" />
-          New Patient
+          {t.newPatient || 'New Patient'}
         </button>
       </div>
 
@@ -71,7 +78,7 @@ const EHRView = ({
         <Search className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
         <input
           type="text"
-          placeholder="Search patients by name, MRN, email, or phone..."
+          placeholder={t.searchPatientsPlaceholder || 'Search patients by name, MRN, email, or phone...'}
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
           className={`w-full pl-10 pr-4 py-3 border rounded-lg outline-none transition-colors ${
@@ -131,7 +138,7 @@ const EHRView = ({
         {filteredPatients.length === 0 ? (
           <div className={`text-center py-12 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
             <User className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-            <p>{searchTerm ? 'No patients found matching your search' : 'No patients found'}</p>
+            <p>{searchTerm ? (t.ehrViewNoPatientsSearch || 'No patients found matching your search') : (t.ehrViewNoPatients || 'No patients found')}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -139,22 +146,22 @@ const EHRView = ({
               <thead className={`${theme === 'dark' ? 'bg-slate-900/50' : 'bg-gray-50'}`}>
                 <tr>
                   <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Patient
+                    {t.patient || 'Patient'}
                   </th>
                   <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    MRN
+                    {t.mrn || 'MRN'}
                   </th>
                   <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    DOB
+                    {t.ehrViewDob || 'DOB'}
                   </th>
                   <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Contact
+                    {t.invContact || 'Contact'}
                   </th>
                   <th className={`px-6 py-4 text-left text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Status
+                    {t.status || 'Status'}
                   </th>
                   <th className={`px-6 py-4 text-right text-sm font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Actions
+                    {t.actions || 'Actions'}
                   </th>
                 </tr>
               </thead>
@@ -176,10 +183,10 @@ const EHRView = ({
                           </div>
                           <div>
                             <div className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                              {displayName || 'N/A'}
+                              {displayName || t.notApplicable || 'N/A'}
                             </div>
                             <div className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                              {patient.email || 'No email'}
+                              {patient.email || t.ehrViewNoEmail || 'No email'}
                             </div>
                           </div>
                         </div>
@@ -187,19 +194,19 @@ const EHRView = ({
 
                       {/* MRN */}
                       <td className={`px-6 py-4 text-sm font-mono ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        {patient.mrn || 'N/A'}
+                        {patient.mrn || t.notApplicable || 'N/A'}
                       </td>
 
                       {/* DOB */}
                       <td className={`px-6 py-4 text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        {formatDate(patient.date_of_birth || patient.dob) || 'N/A'}
+                        {formatDate(patient.date_of_birth || patient.dob) || t.notApplicable || 'N/A'}
                       </td>
 
                       {/* Contact */}
                       <td className={`px-6 py-4 text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                         <div className="flex items-center gap-2">
                           <Phone className="w-4 h-4" />
-                          <span>{patient.phone || 'N/A'}</span>
+                          <span>{patient.phone || t.notApplicable || 'N/A'}</span>
                         </div>
                       </td>
 
@@ -210,7 +217,7 @@ const EHRView = ({
                             ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
                             : 'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400'
                         }`}>
-                          {patient.status || 'Active'}
+                          {patient.status ? (STATUS_LABELS[patient.status] || patient.status) : STATUS_LABELS.Active}
                         </span>
                       </td>
 
@@ -228,7 +235,7 @@ const EHRView = ({
                                 ? 'hover:bg-blue-500/20 text-blue-400'
                                 : 'hover:bg-blue-100 text-blue-600'
                             }`}
-                            title="Edit Patient Chart"
+                            title={t.ehrViewEditChart || 'Edit Patient Chart'}
                           >
                             <Edit className="w-4 h-4" />
                           </button>
@@ -245,7 +252,7 @@ const EHRView = ({
                                 ? 'hover:bg-purple-500/20 text-purple-400'
                                 : 'hover:bg-purple-100 text-purple-600'
                             }`}
-                            title="Start Telehealth Session"
+                            title={t.ehrViewStartTelehealth || 'Start Telehealth Session'}
                           >
                             <Video className="w-4 h-4" />
                           </button>
@@ -263,7 +270,7 @@ const EHRView = ({
       {/* Summary */}
       {filteredPatients.length > 0 && (
         <div className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-          Showing {filteredPatients.length} of {patients.length} patients
+          {(t.ehrViewShowing || 'Showing {shown} of {total} patients').replace('{shown}', filteredPatients.length).replace('{total}', patients.length)}
         </div>
       )}
     </div>

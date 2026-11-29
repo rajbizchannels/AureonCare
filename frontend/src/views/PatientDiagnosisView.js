@@ -4,6 +4,10 @@ import DiagnosisForm from '../components/forms/DiagnosisForm';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { useAudit } from '../hooks/useAudit';
+import { getTranslations } from '../config/translations';
+import { useOptionalApp } from '../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * PatientDiagnosisView - Manage patient diagnoses in practice management
@@ -16,6 +20,7 @@ import { useAudit } from '../hooks/useAudit';
  * - Search and filter capabilities
  */
 const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
+  const t = useT();
   const [diagnoses, setDiagnoses] = useState([]);
   const [patients, setPatients] = useState([]);
   const [providers, setProviders] = useState([]);
@@ -30,6 +35,23 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
   const [diagnosisToDelete, setDiagnosisToDelete] = useState(null);
 
   const { logViewAccess } = useAudit();
+
+  const STATUS_LABELS = {
+    Active: t.active || 'Active',
+    active: t.active || 'Active',
+    Resolved: t.ptDiagnosisResolved || 'Resolved',
+    resolved: t.ptDiagnosisResolved || 'Resolved',
+    Chronic: t.ptDiagnosisChronic || 'Chronic',
+    chronic: t.ptDiagnosisChronic || 'Chronic'
+  };
+  const SEVERITY_LABELS = {
+    Mild: t.ptDiagnosisMild || 'Mild',
+    mild: t.ptDiagnosisMild || 'Mild',
+    Moderate: t.ptDiagnosisModerate || 'Moderate',
+    moderate: t.ptDiagnosisModerate || 'Moderate',
+    Severe: t.ptDiagnosisSevere || 'Severe',
+    severe: t.ptDiagnosisSevere || 'Severe'
+  };
 
   useEffect(() => {
     logViewAccess('PatientDiagnosisView', {
@@ -54,11 +76,11 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
       setProviders(providersData || []);
     } catch (error) {
       console.error('Error loading data:', error);
-      addNotification('alert', 'Failed to load diagnoses data');
+      addNotification('alert', t.ptDiagnosisLoadFailed || 'Failed to load diagnoses data');
     } finally {
       setIsLoading(false);
     }
-  }, [api, addNotification]);
+  }, [api, addNotification, t]);
 
   // Load initial data
   useEffect(() => {
@@ -147,12 +169,12 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
     try {
       await api.deleteDiagnosis(diagnosisToDelete.id);
       setDiagnoses(diagnoses.filter(d => d.id !== diagnosisToDelete.id));
-      addNotification('diagnosis', 'Diagnosis deleted successfully');
+      addNotification('diagnosis', t.ptDiagnosisDeleted || 'Diagnosis deleted successfully');
       setShowDeleteConfirm(false);
       setDiagnosisToDelete(null);
     } catch (error) {
       console.error('Error deleting diagnosis:', error);
-      addNotification('alert', 'Failed to delete diagnosis');
+      addNotification('alert', t.ptDiagnosisDeleteFailed || 'Failed to delete diagnosis');
     }
   };
 
@@ -214,7 +236,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
             theme === 'dark' ? 'border-blue-400' : 'border-blue-600'
           }`}></div>
           <div className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
-            Loading diagnoses...
+            {t.ptDiagnosisLoading || 'Loading diagnoses...'}
           </div>
         </div>
       </div>
@@ -231,7 +253,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
             className="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all flex items-center gap-2 font-medium shadow-lg"
           >
             <Plus className="w-5 h-5" />
-            New Diagnosis
+            {t.newDiagnosis || 'New Diagnosis'}
           </button>
         </div>
 
@@ -245,7 +267,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               }`} />
               <input
                 type="text"
-                placeholder="Search by patient name, diagnosis, or code..."
+                placeholder={t.ptDiagnosisSearchPlaceholder || 'Search by patient name, diagnosis, or code...'}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className={`w-full pl-10 pr-4 py-2 border rounded-lg outline-none transition-colors ${
@@ -264,7 +286,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               value={filterPatient}
               onChange={(e) => setFilterPatient(e.target.value)}
             >
-              <option value="all">All Patients</option>
+              <option value="all">{t.allPatients || 'All Patients'}</option>
               {patients.map(patient => (
                 <option key={patient.id} value={patient.id}>
                   {patient.first_name || patient.firstName} {patient.last_name || patient.lastName}
@@ -280,10 +302,10 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
             >
-              <option value="all">All Statuses</option>
-              <option value="Active">Active</option>
-              <option value="Resolved">Resolved</option>
-              <option value="Chronic">Chronic</option>
+              <option value="all">{t.allStatuses || 'All Statuses'}</option>
+              <option value="Active">{t.active || 'Active'}</option>
+              <option value="Resolved">{t.ptDiagnosisResolved || 'Resolved'}</option>
+              <option value="Chronic">{t.ptDiagnosisChronic || 'Chronic'}</option>
             </ThemedSelect>
           </div>
         </div>
@@ -323,13 +345,13 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
           <Activity className={`w-16 h-16 mx-auto mb-4 ${theme === 'dark' ? 'text-gray-600' : 'text-gray-400'}`} />
           <h3 className={`text-lg font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
             {searchTerm || filterStatus !== 'all' || filterPatient !== 'all'
-              ? 'No diagnoses found'
-              : 'No diagnoses yet'}
+              ? (t.noDiagnosesFound || 'No diagnoses found')
+              : (t.ptDiagnosisNone || 'No diagnoses yet')}
           </h3>
           <p className={`mb-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
             {searchTerm || filterStatus !== 'all' || filterPatient !== 'all'
-              ? 'Try adjusting your search or filters'
-              : 'Get started by adding your first diagnosis'}
+              ? (t.ptDiagnosisAdjust || 'Try adjusting your search or filters')
+              : (t.ptDiagnosisGetStarted || 'Get started by adding your first diagnosis')}
           </p>
           {!searchTerm && filterStatus === 'all' && filterPatient === 'all' && (
             <button
@@ -337,7 +359,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               className="px-6 py-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              Add First Diagnosis
+              {t.ptDiagnosisAddFirst || 'Add First Diagnosis'}
             </button>
           )}
         </div>
@@ -358,11 +380,11 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                   <div className="flex items-center gap-3 mb-2">
                     <div className={`flex items-center gap-2 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
                       <User className="w-4 h-4" />
-                      <span className="font-medium">{diagnosis.patientName || 'Unknown Patient'}</span>
+                      <span className="font-medium">{diagnosis.patientName || t.unknownPatient || 'Unknown Patient'}</span>
                     </div>
                     <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>•</span>
                     <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                      {diagnosis.diagnosisName || 'Unnamed Diagnosis'}
+                      {diagnosis.diagnosisName || t.ptDiagnosisUnnamed || 'Unnamed Diagnosis'}
                     </span>
                   </div>
 
@@ -401,14 +423,14 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                     </div>
                     {diagnosis.providerName && (
                       <div className={theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}>
-                        Provider: {diagnosis.providerName}
+                        {(t.ptDiagnosisProviderLine || 'Provider: {name}').replace('{name}', diagnosis.providerName)}
                       </div>
                     )}
                     <span className={`px-2 py-1 text-xs rounded ${getStatusColor(diagnosis.status)}`}>
-                      {diagnosis.status}
+                      {STATUS_LABELS[diagnosis.status] || diagnosis.status}
                     </span>
                     <span className={`px-2 py-1 text-xs rounded ${getSeverityColor(diagnosis.severity)}`}>
-                      {diagnosis.severity}
+                      {SEVERITY_LABELS[diagnosis.severity] || diagnosis.severity}
                     </span>
                   </div>
                 </div>
@@ -422,7 +444,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                         ? 'hover:bg-slate-700 text-blue-400'
                         : 'hover:bg-gray-100 text-blue-600'
                     }`}
-                    title="Edit diagnosis"
+                    title={t.ptDiagnosisEdit || 'Edit diagnosis'}
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
@@ -433,7 +455,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                         ? 'hover:bg-slate-700 text-red-400'
                         : 'hover:bg-gray-100 text-red-600'
                     }`}
-                    title="Delete diagnosis"
+                    title={t.ptDiagnosisDelete || 'Delete diagnosis'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -453,11 +475,13 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
           setDiagnosisToDelete(null);
         }}
         onConfirm={confirmDelete}
-        title="Delete Diagnosis"
-        message={`Are you sure you want to delete this diagnosis${diagnosisToDelete ? ` for ${diagnosisToDelete.patientName}` : ''}? This action cannot be undone.`}
+        title={t.ptDiagnosisDeleteTitle || 'Delete Diagnosis'}
+        message={diagnosisToDelete
+          ? (t.ptDiagnosisConfirmNamed || 'Are you sure you want to delete this diagnosis for {name}? This action cannot be undone.').replace('{name}', diagnosisToDelete.patientName)
+          : (t.ptDiagnosisConfirm || 'Are you sure you want to delete this diagnosis? This action cannot be undone.')}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
     </div>
   );

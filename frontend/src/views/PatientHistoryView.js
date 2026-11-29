@@ -18,6 +18,10 @@ import ThemedSelect from '../components/forms/ThemedSelect';
 import AIAssistButton from '../components/integrations/AIAssistButton';
 import PortalInvitePanel from '../components/patients/PortalInvitePanel';
 import SickNotesPanel from '../components/patients/SickNotesPanel';
+import { getTranslations } from '../config/translations';
+import { useOptionalApp } from '../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 // Compact one-line summaries of chart rows, used as the context an AI assist button
 // OFFERS to send (the user sees and can edit it before anything is sent).
@@ -42,6 +46,38 @@ const toTitleCase = (str) => {
 };
 
 const PatientHistoryView = ({ theme, api, addNotification, user, patient, initialTab = 'overview', embedded = false }) => {
+  const t = useT();
+  // Enum labels shown to users; unknown values fall back to the raw API value.
+  const STATUS_LABELS = {
+    active: t.active || 'Active',
+    resolved: t.ptDiagnosisResolved || 'Resolved',
+    chronic: t.ptDiagnosisChronic || 'Chronic',
+    pending: t.pending || 'Pending',
+    completed: t.completed || 'Completed',
+    cancelled: t.cancelled || 'Cancelled',
+    canceled: t.cancelled || 'Cancelled',
+    scheduled: t.scheduled || 'Scheduled',
+    confirmed: t.confirmed || 'Confirmed',
+    discontinued: t.discontinued || 'Discontinued'
+  };
+  const PRIORITY_LABELS = {
+    routine: t.ptHistoryPriorityRoutine || 'Routine',
+    urgent: t.ptHistoryPriorityUrgent || 'Urgent',
+    stat: t.ptHistoryPriorityStat || 'STAT'
+  };
+  const LAB_STATUS_LABELS = {
+    pending: t.pending || 'Pending',
+    sent_to_lab: t.ptHistorySentToLab || 'Sent to Lab',
+    completed: t.completed || 'Completed',
+    cancelled: t.cancelled || 'Cancelled'
+  };
+  const statusLabel = (s) => STATUS_LABELS[String(s || '').toLowerCase()] || s;
+  const SEVERITY_LABELS = {
+    mild: t.ptDiagnosisMild || 'Mild',
+    moderate: t.ptDiagnosisModerate || 'Moderate',
+    severe: t.ptDiagnosisSevere || 'Severe'
+  };
+  const severityLabel = (s) => SEVERITY_LABELS[String(s || '').toLowerCase()] || s;
   const [activeTab, setActiveTab] = useState(initialTab);
   const [loading, setLoading] = useState(true);
 
@@ -162,11 +198,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       setPatientData(resolved);
     } catch (error) {
       console.error('Error fetching patient history:', error);
-      addNotification('error', 'Failed to load patient history');
+      addNotification('error', t.ptHistoryLoadFailed || 'Failed to load patient history');
     } finally {
       setLoading(false);
     }
-  }, [api, patient, addNotification]);
+  }, [api, patient, addNotification, t]);
 
   useEffect(() => {
     if (patient?.id) {
@@ -209,7 +245,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       URL.revokeObjectURL(url);
     } catch (error) {
       console.error('Error downloading document:', error);
-      addNotification('error', error.message || 'Failed to download document');
+      addNotification('error', error.message || t.ptHistoryDownloadFailed || 'Failed to download document');
     }
   };
 
@@ -217,11 +253,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
   const handleReviewDocument = async (record, decision) => {
     try {
       await api.reviewPatientDocument(record.id, decision);
-      addNotification('success', decision === 'accepted' ? 'Document accepted into the chart' : 'Document rejected');
+      addNotification('success', decision === 'accepted' ? (t.ptHistoryDocAccepted || 'Document accepted into the chart') : (t.ptHistoryDocRejected || 'Document rejected'));
       await fetchPatientHistory();
     } catch (error) {
       console.error('Error reviewing document:', error);
-      addNotification('error', error.message || 'Failed to review document');
+      addNotification('error', error.message || t.ptHistoryReviewFailed || 'Failed to review document');
     }
   };
 
@@ -230,12 +266,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
     try {
       await api.deleteDiagnosis(deletingDiagnosis.id);
-      addNotification('success', 'Diagnosis deleted successfully');
+      addNotification('success', t.ptDiagnosisDeleted || 'Diagnosis deleted successfully');
       setDeletingDiagnosis(null);
       fetchPatientHistory();
     } catch (error) {
       console.error('Error deleting diagnosis:', error);
-      addNotification('error', 'Failed to delete diagnosis');
+      addNotification('error', t.ptDiagnosisDeleteFailed || 'Failed to delete diagnosis');
     }
   };
 
@@ -244,12 +280,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
     try {
       await api.deletePrescription(deletingPrescription.id);
-      addNotification('success', 'Prescription deleted successfully');
+      addNotification('success', t.ptHistoryRxDeleted || 'Prescription deleted successfully');
       setDeletingPrescription(null);
       fetchPatientHistory();
     } catch (error) {
       console.error('Error deleting prescription:', error);
-      addNotification('error', 'Failed to delete prescription');
+      addNotification('error', t.ptHistoryRxDeleteFailed || 'Failed to delete prescription');
     }
   };
 
@@ -258,12 +294,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
     try {
       await api.cancelLabOrder(deletingLabOrder.id, 'Cancelled by user');
-      addNotification('success', 'Lab order cancelled successfully');
+      addNotification('success', t.ptHistoryLabCancelled || 'Lab order cancelled successfully');
       setDeletingLabOrder(null);
       fetchPatientHistory();
     } catch (error) {
       console.error('Error deleting lab order:', error);
-      addNotification('error', 'Failed to cancel lab order');
+      addNotification('error', t.ptHistoryLabCancelFailed || 'Failed to cancel lab order');
     }
   };
 
@@ -271,7 +307,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
   const handleStartTelehealth = async (apt = null) => {
     // Only providers and patients may launch telehealth sessions
     if (!isProvider(user) && !isPatient(user)) {
-      addNotification('error', 'Only providers and patients can start telehealth sessions.');
+      addNotification('error', t.ptHistoryTelehealthRoles || 'Only providers and patients can start telehealth sessions.');
       return;
     }
 
@@ -281,8 +317,8 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       const upcoming = appointments
         .filter(a => {
           const s = (a.status || '').toLowerCase();
-          const t = (a.type || a.appointment_type || '').toLowerCase();
-          return t === 'telehealth' && s !== 'cancelled' && s !== 'canceled' && s !== 'completed';
+          const apptType = (a.type || a.appointment_type || '').toLowerCase();
+          return apptType === 'telehealth' && s !== 'cancelled' && s !== 'canceled' && s !== 'completed';
         })
         .sort((a, b) => new Date(a.start_time) - new Date(b.start_time));
       targetApt = upcoming[0] || null;
@@ -291,7 +327,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     // If the appointment already has a pre-generated meeting URL, open it directly
     if (targetApt?.meeting_url) {
       window.open(targetApt.meeting_url, '_blank', 'noopener,noreferrer');
-      addNotification('success', 'Joining telehealth session...');
+      addNotification('success', t.ptHistoryTelehealthJoining || 'Joining telehealth session...');
       return;
     }
 
@@ -308,7 +344,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
       if (!enabledProvider) {
         if (meetingWindow) meetingWindow.close();
-        addNotification('error', 'No telehealth provider configured. Please configure Zoom, Google Meet, or Webex in the Admin Panel.');
+        addNotification('error', t.ptHistoryTelehealthNoProvider || 'No telehealth provider configured. Please configure Zoom, Google Meet, or Webex in the Admin Panel.');
         return;
       }
 
@@ -328,21 +364,21 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       const meetingUrl = newSession.meeting_url || newSession.meetingDetails?.meetingUrl;
       if (meetingUrl && meetingWindow) {
         meetingWindow.location.href = meetingUrl;
-        addNotification('success', `Telehealth session started with ${patientData.first_name} ${patientData.last_name}`);
+        addNotification('success', (t.ptHistoryTelehealthStarted || 'Telehealth session started with {name}').replace('{name}', `${patientData.first_name} ${patientData.last_name}`));
       } else {
         if (meetingWindow) meetingWindow.close();
         if (meetingUrl) {
           // Fallback: try opening directly if the pre-opened window was blocked
           window.open(meetingUrl, '_blank');
-          addNotification('success', `Telehealth session started with ${patientData.first_name} ${patientData.last_name}`);
+          addNotification('success', (t.ptHistoryTelehealthStarted || 'Telehealth session started with {name}').replace('{name}', `${patientData.first_name} ${patientData.last_name}`));
         } else {
-          addNotification('error', 'Session created but no meeting URL was returned.');
+          addNotification('error', t.ptHistoryTelehealthNoUrl || 'Session created but no meeting URL was returned.');
         }
       }
     } catch (error) {
       console.error('Error starting telehealth session:', error);
       if (meetingWindow) meetingWindow.close();
-      addNotification('error', 'Failed to start telehealth session: ' + (error.message || 'Unknown error'));
+      addNotification('error', (t.ptHistoryTelehealthFailed || 'Failed to start telehealth session: {error}').replace('{error}', error.message || t.ptHistoryUnknownError || 'Unknown error'));
     } finally {
       setTelehealthLoading(false);
     }
@@ -378,12 +414,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     <div className="mt-1">
                       <AIAssistButton featureKey="chart_copilot" theme={theme} patientId={patientData.id || null}
                         entityType="patient" entityId={patientData.id || null}
-                        labelKey="aiAskChart" label="Ask the chart"
+                        labelKey="aiAskChart" label={t.aiAskChart || 'Ask the chart'}
                         getInput={() => `Question: \n\n${summariseChart({ diagnoses, prescriptions, labOrders, appointments, medicalRecords })}`} />
                     </div>
                   )}
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    MRN: {patientData.mrn || 'N/A'}
+                    {(t.ptHistoryMrnLine || 'MRN: {mrn}').replace('{mrn}', patientData.mrn || t.notApplicable || 'N/A')}
                   </p>
                 </div>
               </div>
@@ -392,38 +428,38 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                 className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
               >
                 <Edit className="w-4 h-4" />
-                Edit Patient Chart
+                {t.ehrViewEditChart || 'Edit Patient Chart'}
               </button>
             </div>
 
             {/* Personal Information */}
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <User className="w-5 h-5 text-blue-500" />
-              Personal Information
+              {t.personalInformation || 'Personal Information'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>First Name</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.firstName || 'First Name'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.first_name || 'Not provided'}
+                  {patientData.first_name || t.notProvided || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Last Name</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.lastName || 'Last Name'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.last_name || 'Not provided'}
+                  {patientData.last_name || t.notProvided || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Date of Birth</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dateOfBirth || 'Date of Birth'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : 'Not provided'}
+                  {patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : (t.notProvided || 'Not provided')}
                 </p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Gender</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.gender || 'Gender'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.gender || 'Not provided'}
+                  {patientData.gender || t.notProvided || 'Not provided'}
                 </p>
               </div>
             </div>
@@ -431,46 +467,46 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             {/* Contact Information */}
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Phone className="w-5 h-5 text-green-500" />
-              Contact Information
+              {t.contactInformation || 'Contact Information'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Email</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.email || 'Email'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.email || 'Not provided'}
+                  {patientData.email || t.notProvided || 'Not provided'}
                 </p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Phone</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone || 'Phone'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.phone || 'Not provided'}
+                  {patientData.phone || t.notProvided || 'Not provided'}
                 </p>
               </div>
               {user?.role !== 'patient' && (patientData.id || patient?.id) && (
                 <div className="col-span-2">
-                  <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient portal</p>
+                  <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.ptHistoryPatientPortal || 'Patient portal'}</p>
                   <PortalInvitePanel patientId={patientData.id || patient.id} theme={theme} api={api} addNotification={addNotification} />
                 </div>
               )}
               <div className="col-span-2">
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Address</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.address || 'Address'}</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.address || 'Not provided'}
+                  {patientData.address || t.notProvided || 'Not provided'}
                 </p>
               </div>
               {patientData.country && (
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Country</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.country || 'Country'}</p>
                   <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {patientData.country || 'Not provided'}
+                    {patientData.country || t.notProvided || 'Not provided'}
                   </p>
                 </div>
               )}
               {patientData.language && (
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Language</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.language || 'Language'}</p>
                   <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {patientData.language || 'Not provided'}
+                    {patientData.language || t.notProvided || 'Not provided'}
                   </p>
                 </div>
               )}
@@ -481,34 +517,34 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Ruler className="w-5 h-5 text-blue-500" />
-              Physical Measurements
+              {t.ptHistoryPhysicalMeasurements || 'Physical Measurements'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <div className="flex items-center gap-2 mb-2">
                   <Ruler className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
-                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Height</p>
+                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.height || 'Height'}</p>
                 </div>
                 <p className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.height || 'Not recorded'}
+                  {patientData.height || t.ptHistoryNotRecorded || 'Not recorded'}
                 </p>
               </div>
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <div className="flex items-center gap-2 mb-2">
                   <Scale className={`w-4 h-4 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`} />
-                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Weight</p>
+                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.weight || 'Weight'}</p>
                 </div>
                 <p className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.weight || 'Not recorded'}
+                  {patientData.weight || t.ptHistoryNotRecorded || 'Not recorded'}
                 </p>
               </div>
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <div className="flex items-center gap-2 mb-2">
                   <Droplet className={`w-4 h-4 ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`} />
-                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Blood Group</p>
+                  <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.ptHistoryBloodGroup || 'Blood Group'}</p>
                 </div>
                 <p className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {patientData.blood_type || 'Not recorded'}
+                  {patientData.blood_type || t.ptHistoryNotRecorded || 'Not recorded'}
                 </p>
               </div>
             </div>
@@ -518,11 +554,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Users className="w-5 h-5 text-purple-500" />
-              Social History
+              {t.ptHistorySocialHistory || 'Social History'}
             </h4>
             <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
               <p className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'} whitespace-pre-wrap`}>
-                {patientData.social_history || 'No social history recorded. Add information about smoking status, alcohol use, occupation, and other lifestyle factors by Editing Physical info in Patient Chart .'}
+                {patientData.social_history || t.ptHistoryNoSocial || 'No social history recorded. Add information about smoking status, alcohol use, occupation, and other lifestyle factors by Editing Physical info in Patient Chart .'}
               </p>
             </div>
           </div>
@@ -531,13 +567,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Pill className="w-5 h-5 text-orange-500" />
-              Previous Medications
+              {t.ptHistoryPreviousMeds || 'Previous Medications'}
             </h4>
             {previousMeds.length === 0 ? (
               <div className={`p-4 rounded-lg text-center ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <Pill className={`w-8 h-8 mx-auto mb-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
                 <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  No previous medications recorded. Add past medications by editing Medical History in Patient Chart.
+                  {t.ptHistoryNoPreviousMeds || 'No previous medications recorded. Add past medications by editing Medical History in Patient Chart.'}
                 </p>
               </div>
             ) : (
@@ -577,39 +613,39 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Activity className="w-5 h-5 text-teal-500" />
-              Medical History
+              {t.medicalHistory || 'Medical History'}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Allergies
+                  {t.allergies || 'Allergies'}
                 </p>
                 <p className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {patientData.allergies || 'None recorded'}
+                  {patientData.allergies || t.ptHistoryNoneRecorded || 'None recorded'}
                 </p>
               </div>
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Current Medications
+                  {t.currentMedications || 'Current Medications'}
                 </p>
                 <p className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {patientData.current_medications || 'None recorded'}
+                  {patientData.current_medications || t.ptHistoryNoneRecorded || 'None recorded'}
                 </p>
               </div>
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Past Medical History
+                  {t.pastHistory || 'Past Medical History'}
                 </p>
                 <p className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {patientData.past_history || 'None recorded'}
+                  {patientData.past_history || t.ptHistoryNoneRecorded || 'None recorded'}
                 </p>
               </div>
               <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-white border border-gray-200'}`}>
                 <p className={`text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Family History
+                  {t.familyHistory || 'Family History'}
                 </p>
                 <p className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {patientData.family_history || 'None recorded'}
+                  {patientData.family_history || t.ptHistoryNoneRecorded || 'None recorded'}
                 </p>
               </div>
             </div>
@@ -623,20 +659,20 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Medical Records
+          {t.medicalRecords || 'Medical Records'}
         </h3>
         <button
           onClick={() => setShowRecordUploadForm(true)}
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
-          Upload Record
+          {t.recordUploadSubmit || 'Upload Record'}
         </button>
       </div>
       {medicalRecords.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <FileText className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>No medical records found</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noMedicalRecordsFound || 'No medical records found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -657,21 +693,21 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                   {record.source === 'secure_message' && (
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                       <span className={`px-2 py-0.5 rounded-full text-xs ${theme === 'dark' ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
-                        From a secure message
+                        {t.ptHistoryFromSecureMessage || 'From a secure message'}
                       </span>
                       {record.review_status === 'pending_review' && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600">
-                          Patient upload · awaiting review
+                          {t.ptHistoryPatientUploadPending || 'Patient upload · awaiting review'}
                         </span>
                       )}
                       {record.review_status === 'accepted' && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-green-500/15 text-green-600">
-                          Reviewed
+                          {t.ptHistoryReviewed || 'Reviewed'}
                         </span>
                       )}
                       {record.review_status === 'rejected' && (
                         <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-red-500/15 text-red-500">
-                          Rejected
+                          {t.ptHistoryRejected || 'Rejected'}
                         </span>
                       )}
                     </div>
@@ -685,7 +721,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                       onClick={() => handleReviewDocument(record, 'accepted')}
                       className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600"
                     >
-                      Accept
+                      {t.aiAccept || 'Accept'}
                     </button>
                     <button
                       type="button"
@@ -694,7 +730,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                       }`}
                     >
-                      Reject
+                      {t.aiReject || 'Reject'}
                     </button>
                   </div>
                 )}
@@ -719,11 +755,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                 </div>
               )}
               <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                Date: {formatDate(record.record_date)}
+                {(t.ptHistoryDateLine || 'Date: {date}').replace('{date}', formatDate(record.record_date))}
               </p>
               {record.provider && (
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Provider: Dr. {record.provider.first_name} {record.provider.last_name}
+                  {(t.ptHistoryProviderDr || 'Provider: Dr. {name}').replace('{name}', `${record.provider.first_name} ${record.provider.last_name}`)}
                 </p>
               )}
               {record.description && (
@@ -733,7 +769,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               )}
               {record.diagnosis && (
                 <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  <strong>Diagnosis:</strong> {record.diagnosis}
+                  <strong>{t.ptHistoryDiagnosisColon || 'Diagnosis:'}</strong> {record.diagnosis}
                 </p>
               )}
             </div>
@@ -747,7 +783,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Diagnoses
+          {t.diagnoses || 'Diagnoses'}
         </h3>
         <button
           onClick={() => {
@@ -757,14 +793,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New Diagnosis
+          {t.newDiagnosis || 'New Diagnosis'}
         </button>
       </div>
 
       {diagnoses.length === 0 ? (
         <div className={`text-center py-8 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <Activity className={`w-10 h-10 mx-auto mb-3 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>No diagnoses found</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noDiagnosesFound || 'No diagnoses found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -776,11 +812,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               <div className="flex justify-between items-start">
                 <div className="flex-1">
                   <h4 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {diagnosis.diagnosisName || diagnosis.diagnosis_name || 'Diagnosis'}
+                    {diagnosis.diagnosisName || diagnosis.diagnosis_name || t.diagnosis || 'Diagnosis'}
                   </h4>
                   {diagnosis.diagnosisCode && (
                     <p className={`text-sm mt-1 font-mono ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-                      Code: {diagnosis.diagnosisCode || diagnosis.diagnosis_code}
+                      {t.code || 'Code'}: {diagnosis.diagnosisCode || diagnosis.diagnosis_code}
                     </p>
                   )}
                 </div>
@@ -793,7 +829,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                         : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                     }`}>
-                      {diagnosis.severity}
+                      {severityLabel(diagnosis.severity)}
                     </span>
                   )}
                   {diagnosis.status && (
@@ -804,7 +840,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                         : 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400'
                     }`}>
-                      {diagnosis.status}
+                      {statusLabel(diagnosis.status)}
                     </span>
                   )}
                   <button
@@ -813,14 +849,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                       setShowDiagnosisForm(true);
                     }}
                     className={`p-2 rounded-lg hover:bg-blue-100 transition-colors ${theme === 'dark' ? 'hover:bg-blue-900/20' : ''}`}
-                    title="Edit diagnosis"
+                    title={t.ptDiagnosisEdit || 'Edit diagnosis'}
                   >
                     <Edit className="w-4 h-4 text-blue-500" />
                   </button>
                   <button
                     onClick={() => setDeletingDiagnosis(diagnosis)}
                     className={`p-2 rounded-lg hover:bg-red-100 transition-colors ${theme === 'dark' ? 'hover:bg-red-900/20' : ''}`}
-                    title="Delete diagnosis"
+                    title={t.ptDiagnosisDelete || 'Delete diagnosis'}
                   >
                     <Trash2 className="w-4 h-4 text-red-500" />
                   </button>
@@ -829,24 +865,24 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
               <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
                 <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  <strong>Date:</strong> {formatDate(diagnosis.diagnosedDate || diagnosis.diagnosed_date)}
+                  <strong>{t.date || 'Date'}:</strong> {formatDate(diagnosis.diagnosedDate || diagnosis.diagnosed_date)}
                 </p>
                 {diagnosis.provider && (
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    <strong>Provider:</strong> Dr. {diagnosis.provider.first_name || diagnosis.provider.firstName} {diagnosis.provider.last_name || diagnosis.provider.lastName}
+                    <strong>{t.provider || 'Provider'}:</strong> {(t.recordUploadDrName || 'Dr. {name}').replace('{name}', `${diagnosis.provider.first_name || diagnosis.provider.firstName} ${diagnosis.provider.last_name || diagnosis.provider.lastName}`)}
                   </p>
                 )}
               </div>
 
               {diagnosis.description && (
                 <p className={`text-sm mt-3 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  <strong>Description:</strong> {diagnosis.description}
+                  <strong>{t.description || 'Description'}:</strong> {diagnosis.description}
                 </p>
               )}
 
               {diagnosis.notes && (
                 <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  <strong>Notes:</strong> {diagnosis.notes}
+                  <strong>{t.notes || 'Notes'}:</strong> {diagnosis.notes}
                 </p>
               )}
             </div>
@@ -860,7 +896,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     <div className="space-y-4">
       <div className="flex justify-between items-center mb-4">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Prescriptions
+          {t.prescriptions || 'Prescriptions'}
         </h3>
         <button
           onClick={() => {
@@ -870,13 +906,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
-          New ePrescription
+          {t.ptHistoryNewEPrescription || 'New ePrescription'}
         </button>
       </div>
       {prescriptions.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <Pill className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>No active prescriptions found</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noActivePrescriptionsFound || 'No active prescriptions found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -892,40 +928,40 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                   </h4>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                      Prescribed by: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
+                      {(t.ptHistoryPrescribedBy || 'Prescribed by: Dr. {name}').replace('{name}', rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName)}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
                   )}
                   {(rx.prescribedDate || rx.prescribed_date) && (
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                      Date: {new Date(rx.prescribedDate || rx.prescribed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+                      {t.date || 'Date'}: {new Date(rx.prescribedDate || rx.prescribed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Dosage: {rx.dosage}
+                    {t.dosage || 'Dosage'}: {rx.dosage}
                   </p>
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Frequency: {rx.frequency}
+                    {t.frequency || 'Frequency'}: {rx.frequency}
                   </p>
                   {rx.duration && (
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Duration: {rx.duration}
+                      {t.duration || 'Duration'}: {rx.duration}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Quantity: {rx.quantity || 'N/A'}
+                    {t.quantity || 'Quantity'}: {rx.quantity || t.notApplicable || 'N/A'}
                   </p>
                   {rx.instructions && (
                     <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Instructions: {rx.instructions}
+                      {t.instructions || 'Instructions'}: {rx.instructions}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Refills: {rx.refills || rx.refillsRemaining || 'N/A'}
+                    {t.refills || 'Refills'}: {rx.refills || rx.refillsRemaining || t.notApplicable || 'N/A'}
                   </p>
                   {(rx.pharmacyName || rx.pharmacy_name) && (
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Pharmacy: {rx.pharmacyName || rx.pharmacy_name}
+                      {t.pharmacy || 'Pharmacy'}: {rx.pharmacyName || rx.pharmacy_name}
                     </p>
                   )}
                 </div>
@@ -935,7 +971,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                       ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                       : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
                   }`}>
-                    {rx.status}
+                    {statusLabel(rx.status)}
                   </span>
                   <div className="flex items-center gap-2 mt-2">
                     <button
@@ -944,14 +980,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         setShowPrescriptionForm(true);
                       }}
                       className={`p-2 rounded-lg hover:bg-blue-100 transition-colors ${theme === 'dark' ? 'hover:bg-blue-900/20' : ''}`}
-                      title="Edit prescription"
+                      title={t.ptHistoryEditRx || 'Edit prescription'}
                     >
                       <Edit className="w-4 h-4 text-blue-500" />
                     </button>
                     <button
                       onClick={() => setDeletingPrescription(rx)}
                       className={`p-2 rounded-lg hover:bg-red-100 transition-colors ${theme === 'dark' ? 'hover:bg-red-900/20' : ''}`}
-                      title="Delete prescription"
+                      title={t.ptHistoryDeleteRx || 'Delete prescription'}
                     >
                       <Trash2 className="w-4 h-4 text-red-500" />
                     </button>
@@ -974,7 +1010,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       <!DOCTYPE html>
       <html>
       <head>
-        <title>Lab Order - ${order.order_number}</title>
+        <title>${(t.ptHistoryLabOrderTitle || 'Lab Order - {number}').replace('{number}', order.order_number)}</title>
         <style>
           body { font-family: Arial, sans-serif; padding: 40px; color: #000; }
           .header { border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
@@ -996,56 +1032,56 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       </head>
       <body>
         <div class="header">
-          <h1>Laboratory Order</h1>
-          <p>Order Number: ${order.order_number}</p>
-          <p>Order Date: ${formatDate(order.created_at)}</p>
+          <h1>${t.ptHistoryLaboratoryOrder || 'Laboratory Order'}</h1>
+          <p>${t.ptHistoryOrderNumber || 'Order Number'}: ${order.order_number}</p>
+          <p>${t.orderDate || 'Order Date'}: ${formatDate(order.created_at)}</p>
         </div>
 
         <div class="section">
-          <div class="section-title">Patient Information</div>
+          <div class="section-title">${t.ptHistoryPatientInformation || 'Patient Information'}</div>
           <div class="field">
-            <span class="field-label">Name:</span>
+            <span class="field-label">${t.name || 'Name'}:</span>
             <span class="field-value">${patientData.first_name} ${patientData.last_name}</span>
           </div>
           <div class="field">
-            <span class="field-label">MRN:</span>
-            <span class="field-value">${patientData.mrn || 'N/A'}</span>
+            <span class="field-label">${t.mrn || 'MRN'}:</span>
+            <span class="field-value">${patientData.mrn || t.notApplicable || 'N/A'}</span>
           </div>
           <div class="field">
-            <span class="field-label">Date of Birth:</span>
-            <span class="field-value">${patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : 'N/A'}</span>
+            <span class="field-label">${t.dateOfBirth || 'Date of Birth'}:</span>
+            <span class="field-value">${patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : (t.notApplicable || 'N/A')}</span>
           </div>
         </div>
 
         <div class="section">
-          <div class="section-title">Order Details</div>
+          <div class="section-title">${t.ptHistoryOrderDetails || 'Order Details'}</div>
           <div class="field">
-            <span class="field-label">Priority:</span>
-            <span class="badge ${order.priority === 'urgent' || order.priority === 'stat' ? 'badge-urgent' : 'badge-priority'}">${(order.priority || 'routine').toUpperCase()}</span>
+            <span class="field-label">${t.priority || 'Priority'}:</span>
+            <span class="badge ${order.priority === 'urgent' || order.priority === 'stat' ? 'badge-urgent' : 'badge-priority'}">${(PRIORITY_LABELS[order.priority || 'routine'] || order.priority || 'routine').toUpperCase()}</span>
           </div>
           ${order.order_status ? `
           <div class="field">
-            <span class="field-label">Status:</span>
+            <span class="field-label">${t.status || 'Status'}:</span>
             <span class="field-value">${order.order_status.replace('-', ' ').toUpperCase()}</span>
           </div>` : ''}
           ${order.order_status_date ? `
           <div class="field">
-            <span class="field-label">${order.order_status === 'future' ? 'Scheduled Date:' : 'Latest Date:'}</span>
+            <span class="field-label">${order.order_status === 'future' ? `${t.scheduledDate || 'Scheduled Date'}:` : `${t.ptHistoryLatestDate || 'Latest Date'}:`}</span>
             <span class="field-value">${formatDate(order.order_status_date)}</span>
           </div>` : ''}
           ${order.frequency ? `
           <div class="field">
-            <span class="field-label">Frequency:</span>
+            <span class="field-label">${t.frequency || 'Frequency'}:</span>
             <span class="field-value">${toTitleCase(order.frequency)}</span>
           </div>` : ''}
           ${order.collection_class ? `
           <div class="field">
-            <span class="field-label">Collection Class:</span>
+            <span class="field-label">${t.ptHistoryCollectionClass || 'Collection Class'}:</span>
             <span class="field-value">${toTitleCase(order.collection_class)}</span>
           </div>` : ''}
           ${order.result_recipients ? `
           <div class="field">
-            <span class="field-label">Result Recipients:</span>
+            <span class="field-label">${t.ptHistoryResultRecipients || 'Result Recipients'}:</span>
             <span class="field-value">${(() => {
               let recipients = order.result_recipients;
               if (typeof recipients === 'string') {
@@ -1064,31 +1100,31 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         </div>
 
         <div class="section">
-          <div class="section-title">Laboratory Tests</div>
-          ${testCodes.length > 0 ? testCodes.map(code => `<div class="badge">${code}</div>`).join('') : '<p>No test codes specified</p>'}
+          <div class="section-title">${t.ptHistoryLaboratoryTests || 'Laboratory Tests'}</div>
+          ${testCodes.length > 0 ? testCodes.map(code => `<div class="badge">${code}</div>`).join('') : `<p>${t.ptHistoryNoTestCodes || 'No test codes specified'}</p>`}
         </div>
 
         ${diagnosisCodes.length > 0 ? `
         <div class="section">
-          <div class="section-title">Diagnosis Codes</div>
+          <div class="section-title">${t.diagnosisCodes || 'Diagnosis Codes'}</div>
           ${diagnosisCodes.map(code => `<div class="badge">${code}</div>`).join('')}
         </div>` : ''}
 
         ${order.clinical_notes ? `
         <div class="section">
-          <div class="section-title">Clinical Notes</div>
+          <div class="section-title">${t.clinicalNotes || 'Clinical Notes'}</div>
           <p>${order.clinical_notes}</p>
         </div>` : ''}
 
         ${order.special_instructions ? `
         <div class="section">
-          <div class="section-title">Special Instructions</div>
+          <div class="section-title">${t.ptHistorySpecialInstructions || 'Special Instructions'}</div>
           <p>${order.special_instructions}</p>
         </div>` : ''}
 
         <div class="footer">
-          <p>Printed on: ${new Date().toLocaleString()}</p>
-          <p>This is an official laboratory order. Please retain for your records.</p>
+          <p>${(t.ptHistoryPrintedOn || 'Printed on: {date}').replace('{date}', new Date().toLocaleString())}</p>
+          <p>${t.ptHistoryOfficialOrder || 'This is an official laboratory order. Please retain for your records.'}</p>
         </div>
 
         <script>
@@ -1112,31 +1148,31 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
       <div className="space-y-4">
         <div className="flex justify-between items-center mb-4">
           <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            Lab Orders
+            {t.ptHistoryLabOrders || 'Lab Orders'}
           </h3>
           <div className="flex items-center gap-3">
             {/* Plain-language explanation for the patient; provider reviews before sharing */}
             {user?.role !== 'patient' && (
               <AIAssistButton featureKey="lab_explanations" theme={theme} patientId={patientData.id || null}
                 entityType="lab_orders" entityId={patientData.id || null}
-                labelKey="aiExplainResults" label="Explain results"
+                labelKey="aiExplainResults" label={t.aiExplainResults || 'Explain results'}
                 getInput={() => summariseChart({ labOrders })} />
             )}
             {/* Status Filter Dropdown */}
             <div className="flex items-center gap-2">
               <label className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Filter by Status:
+                {t.ptHistoryFilterByStatus || 'Filter by Status:'}
               </label>
               <ThemedSelect
                 theme={theme}
                 value={labOrderStatusFilter}
                 onChange={(e) => setLabOrderStatusFilter(e.target.value)}
               >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="sent_to_lab">Sent to Lab</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
+                <option value="all">{t.ptHistoryAllStatus || 'All Status'}</option>
+                <option value="pending">{t.pending || 'Pending'}</option>
+                <option value="sent_to_lab">{t.ptHistorySentToLab || 'Sent to Lab'}</option>
+                <option value="completed">{t.completed || 'Completed'}</option>
+                <option value="cancelled">{t.cancelled || 'Cancelled'}</option>
               </ThemedSelect>
             </div>
             <button
@@ -1152,10 +1188,10 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   : 'bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white'
               }`}
-              title={laboratories.length === 0 ? 'No laboratories available. Add a laboratory first from Laboratory Management.' : 'Create new lab order'}
+              title={laboratories.length === 0 ? (t.ptHistoryNoLabsTitle || 'No laboratories available. Add a laboratory first from Laboratory Management.') : (t.ptHistoryCreateLabOrder || 'Create new lab order')}
             >
               <Plus className="w-4 h-4" />
-              New Lab Order
+              {t.ptHistoryNewLabOrder || 'New Lab Order'}
             </button>
           </div>
         </div>
@@ -1173,12 +1209,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               <p className={`font-semibold text-sm ${
                 theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'
               }`}>
-                No Laboratories Available
+                {t.ptHistoryNoLabsAvailable || 'No Laboratories Available'}
               </p>
               <p className={`text-sm mt-1 ${
                 theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'
               }`}>
-                Please add a laboratory first from the <strong>Laboratory Management</strong> module before creating lab orders.
+                {t.ptHistoryAddLabBefore || 'Please add a laboratory first from the'}{' '}<strong>{t.ptHistoryLabManagement || 'Laboratory Management'}</strong>{' '}{t.ptHistoryAddLabAfter || 'module before creating lab orders.'}
               </p>
             </div>
           </div>
@@ -1189,7 +1225,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <Microscope className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
           <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            {labOrders.length === 0 ? 'No lab orders found' : `No lab orders with status "${labOrderStatusFilter}"`}
+            {labOrders.length === 0 ? (t.ptHistoryNoLabOrders || 'No lab orders found') : (t.ptHistoryNoLabOrdersStatus || 'No lab orders with status "{status}"').replace('{status}', labOrderStatusFilter)}
           </p>
         </div>
       ) : (
@@ -1218,7 +1254,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                               ? 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                               : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
                       }`}>
-                        {order.status?.replace('_', ' ').toUpperCase()}
+                        {(LAB_STATUS_LABELS[order.status] || order.status?.replace('_', ' ')).toUpperCase()}
                       </span>
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                         order.priority === 'stat'
@@ -1227,24 +1263,24 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                             ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400'
                             : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
                       }`}>
-                        {(order.priority || 'routine').toUpperCase()}
+                        {(PRIORITY_LABELS[order.priority || 'routine'] || order.priority || 'routine').toUpperCase()}
                       </span>
                     </div>
 
                     <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Order Date: {formatDate(order.created_at)}
+                      {t.orderDate || 'Order Date'}: {formatDate(order.created_at)}
                     </p>
 
                     {order.provider_name && (
                       <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                        Ordered by: Dr. {order.provider_name}
+                        {(t.ptHistoryOrderedBy || 'Ordered by: Dr. {name}').replace('{name}', order.provider_name)}
                       </p>
                     )}
 
                     {testCodes.length > 0 && (
                       <div className="mb-2">
                         <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Test Codes (CPT):
+                          {t.ptHistoryTestCodesCpt || 'Test Codes (CPT):'}
                         </p>
                         <div className="flex flex-wrap gap-1">
                           {testCodes.map((code, idx) => (
@@ -1264,7 +1300,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     {diagnosisCodes.length > 0 && (
                       <div className="mb-2">
                         <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Diagnosis Codes (ICD):
+                          {t.ptHistoryDiagnosisCodesIcd || 'Diagnosis Codes (ICD):'}
                         </p>
                         <div className="flex flex-wrap gap-1">
                           {diagnosisCodes.map((code, idx) => (
@@ -1283,21 +1319,21 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
                     {order.order_status && (
                       <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        Order Type: <span className="font-medium">{toTitleCase(order.order_status)}</span>
-                        {order.order_status_date && ` - ${order.order_status === 'future' ? 'Scheduled' : 'By'}: ${formatDate(order.order_status_date)}`}
-                        {order.frequency && ` - Frequency: ${toTitleCase(order.frequency)}`}
+                        {t.ptHistoryOrderType || 'Order Type'}: <span className="font-medium">{toTitleCase(order.order_status)}</span>
+                        {order.order_status_date && ` - ${order.order_status === 'future' ? (t.scheduled || 'Scheduled') : (t.ptHistoryBy || 'By')}: ${formatDate(order.order_status_date)}`}
+                        {order.frequency && ` - ${t.frequency || 'Frequency'}: ${toTitleCase(order.frequency)}`}
                       </p>
                     )}
 
                     {order.collection_class && (
                       <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        Collection: <span className="font-medium">{toTitleCase(order.collection_class)}</span>
+                        {t.ptHistoryCollection || 'Collection'}: <span className="font-medium">{toTitleCase(order.collection_class)}</span>
                       </p>
                     )}
 
                     {order.result_recipients && (
                       <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        Recipients: <span className="font-medium">
+                        {t.ptHistoryRecipients || 'Recipients'}: <span className="font-medium">
                           {(() => {
                             let recipients = order.result_recipients;
                             // Parse if it's a JSON string
@@ -1324,7 +1360,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
                     {order.special_instructions && (
                       <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        Instructions: {order.special_instructions}
+                        {t.instructions || 'Instructions'}: {order.special_instructions}
                       </p>
                     )}
                   </div>
@@ -1341,7 +1377,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                           ? 'hover:bg-blue-900/30 text-blue-400'
                           : 'hover:bg-blue-50 text-blue-600'
                       }`}
-                      title="Edit Lab Order"
+                      title={t.ptHistoryEditLabOrder || 'Edit Lab Order'}
                     >
                       <Edit className="w-5 h-5" />
                     </button>
@@ -1353,7 +1389,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                           ? 'hover:bg-red-900/30 text-red-400'
                           : 'hover:bg-red-50 text-red-600'
                       }`}
-                      title="Cancel Lab Order"
+                      title={t.ptHistoryCancelLabOrder || 'Cancel Lab Order'}
                     >
                       <Trash2 className="w-5 h-5" />
                     </button>
@@ -1365,7 +1401,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                           ? 'hover:bg-green-900/30 text-green-400'
                           : 'hover:bg-green-50 text-green-600'
                       }`}
-                      title="Print Lab Order"
+                      title={t.ptHistoryPrintLabOrder || 'Print Lab Order'}
                     >
                       <Printer className="w-5 h-5" />
                     </button>
@@ -1384,14 +1420,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     <div className="space-y-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Appointments
+          {t.appointments || 'Appointments'}
         </h3>
         <div className="flex items-center gap-2">
         {/* No-show risk from this patient's history; staff decide what to do */}
         {user?.role !== 'patient' && (
           <AIAssistButton featureKey="no_show_prediction" theme={theme} patientId={patientData.id || null}
             entityType="patient" entityId={patientData.id || null}
-            labelKey="aiNoShowRisk" label="No-show risk"
+            labelKey="aiNoShowRisk" label={t.aiNoShowRisk || 'No-show risk'}
             getInput={() => summariseChart({ appointments })} />
         )}
         <button
@@ -1399,14 +1435,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
-          New Appointment
+          {t.newAppointment || 'New Appointment'}
         </button>
         </div>
       </div>
       {appointments.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <Calendar className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>No appointments found</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noAppointmentsFound || 'No appointments found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -1418,11 +1454,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               <div className="flex justify-between items-start">
                 <div>
                   <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {appt.type || 'Appointment'}
+                    {appt.type || t.appointment || 'Appointment'}
                   </h4>
                   <div className={`flex items-center gap-2 mt-1 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                     <Clock className="w-4 h-4" />
-                    <span>{formatDate(appt.start_time)} at {formatTime(appt.start_time)}</span>
+                    <span>{(t.ptHistoryDateAtTime || '{date} at {time}').replace('{date}', formatDate(appt.start_time)).replace('{time}', formatTime(appt.start_time))}</span>
                   </div>
                   {appt.reason && (
                     <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
@@ -1443,7 +1479,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         }`}
                       >
                         <Video className="w-3 h-3" />
-                        Join Meeting
+                        {t.ptHistoryJoinMeeting || 'Join Meeting'}
                       </a>
                     </div>
                   )}
@@ -1460,7 +1496,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                           ? 'hover:bg-cyan-500/20 text-cyan-400'
                           : 'hover:bg-cyan-100 text-cyan-600'
                       } disabled:opacity-50`}
-                      title="Start Telehealth Session"
+                      title={t.ehrViewStartTelehealth || 'Start Telehealth Session'}
                     >
                       <Video className="w-4 h-4" />
                     </button>
@@ -1472,7 +1508,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                       ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
                       : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400'
                   }`}>
-                    {appt.status}
+                    {statusLabel(appt.status)}
                   </span>
                 </div>
               </div>
@@ -1508,7 +1544,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     {patientData.first_name} {patientData.last_name}
                   </h1>
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Patient History
+                    {t.patientHistory || 'Patient History'}
                   </p>
                 </div>
               )}
@@ -1517,14 +1553,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                   onClick={() => handleStartTelehealth()}
                   disabled={telehealthLoading}
                   className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
-                  title="Start Telehealth Session"
+                  title={t.ehrViewStartTelehealth || 'Start Telehealth Session'}
                 >
                   {telehealthLoading ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
                   ) : (
                     <Video className="w-4 h-4" />
                   )}
-                  {telehealthLoading ? 'Starting...' : 'Start Telehealth Session'}
+                  {telehealthLoading ? (t.ptHistoryStarting || 'Starting...') : (t.ehrViewStartTelehealth || 'Start Telehealth Session')}
                 </button>
               )}
             </div>
@@ -1537,14 +1573,14 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         <div className={frame}>
           <div className="flex gap-1 overflow-x-auto">
             {[
-              { id: 'overview', label: 'Patient Chart', icon: Heart, count: null },
-              { id: 'diagnoses', label: 'Diagnoses', icon: Activity, count: diagnoses.length },
-              { id: 'prescriptions', label: 'Prescriptions', icon: Pill, count: prescriptions.length },
-              { id: 'labOrders', label: 'Lab Orders', icon: Microscope, count: labOrders.length },
-              { id: 'appointments', label: 'Appointments', icon: Calendar, count: appointments.length },
-              { id: 'records', label: 'Records', icon: FileText, count: medicalRecords.length },
+              { id: 'overview', label: t.patientChart || 'Patient Chart', icon: Heart, count: null },
+              { id: 'diagnoses', label: t.diagnoses || 'Diagnoses', icon: Activity, count: diagnoses.length },
+              { id: 'prescriptions', label: t.prescriptions || 'Prescriptions', icon: Pill, count: prescriptions.length },
+              { id: 'labOrders', label: t.ptHistoryLabOrders || 'Lab Orders', icon: Microscope, count: labOrders.length },
+              { id: 'appointments', label: t.appointments || 'Appointments', icon: Calendar, count: appointments.length },
+              { id: 'records', label: t.recordsTab || 'Records', icon: FileText, count: medicalRecords.length },
               // Staff only: the patient sees their own notes in the portal.
-              ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : [])
+              ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: t.sickNotes || 'Sick Notes', icon: FileText, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1601,7 +1637,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               onClose={() => setShowAppointmentForm(false)}
               onSuccess={() => {
                 setShowAppointmentForm(false);
-                addNotification('success', 'Appointment scheduled successfully');
+                addNotification('success', t.ptHistoryApptScheduled || 'Appointment scheduled successfully');
                 fetchPatientHistory();
               }}
               addNotification={addNotification}
@@ -1619,7 +1655,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               providers={providers}
               onSuccess={() => {
                 setShowRecordUploadForm(false);
-                addNotification('success', 'Medical record uploaded successfully');
+                addNotification('success', t.ptHistoryRecordUploaded || 'Medical record uploaded successfully');
                 fetchPatientHistory();
               }}
               onCancel={() => setShowRecordUploadForm(false)}
@@ -1662,7 +1698,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               onSuccess={() => {
                 setShowDiagnosisForm(false);
                 setEditingDiagnosis(null);
-                addNotification('success', editingDiagnosis ? 'Diagnosis updated successfully' : 'Diagnosis created successfully');
+                addNotification('success', editingDiagnosis ? (t.ptHistoryDiagnosisUpdated || 'Diagnosis updated successfully') : (t.ptHistoryDiagnosisCreated || 'Diagnosis created successfully'));
                 fetchPatientHistory();
               }}
               addNotification={addNotification}
@@ -1688,7 +1724,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               onSuccess={() => {
                 setShowLabOrderForm(false);
                 setEditingLabOrder(null);
-                addNotification('success', editingLabOrder ? 'Lab order updated successfully' : 'Lab order created successfully');
+                addNotification('success', editingLabOrder ? (t.ptHistoryLabOrderUpdated || 'Lab order updated successfully') : (t.ptHistoryLabOrderCreated || 'Lab order created successfully'));
                 fetchPatientHistory();
               }}
               addNotification={addNotification}
@@ -1715,7 +1751,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               onSuccess={() => {
                 setShowPrescriptionForm(false);
                 setEditingPrescription(null);
-                addNotification('success', editingPrescription ? 'Prescription updated successfully' : 'Prescription created successfully');
+                addNotification('success', editingPrescription ? (t.prescriptionUpdatedSuccessfully || 'Prescription updated successfully') : (t.prescriptionCreated || 'Prescription created successfully'));
                 fetchPatientHistory();
               }}
               addNotification={addNotification}
@@ -1750,7 +1786,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           onSuccess={() => {
             setShowEPrescribeModal(false);
             setEditingPrescription(null);
-            addNotification('success', editingPrescription ? 'Prescription updated successfully' : 'Prescription created successfully');
+            addNotification('success', editingPrescription ? (t.prescriptionUpdatedSuccessfully || 'Prescription updated successfully') : (t.prescriptionCreated || 'Prescription created successfully'));
             fetchPatientHistory();
           }}
           addNotification={addNotification}
@@ -1763,11 +1799,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         isOpen={!!deletingLabOrder}
         onClose={() => setDeletingLabOrder(null)}
         onConfirm={handleDeleteLabOrder}
-        title="Cancel Lab Order"
-        message="Are you sure you want to cancel this lab order? This action cannot be undone."
+        title={t.ptHistoryCancelLabOrder || 'Cancel Lab Order'}
+        message={t.ptHistoryCancelLabConfirm || 'Are you sure you want to cancel this lab order? This action cannot be undone.'}
         type="danger"
-        confirmText="Cancel Order"
-        cancelText="Keep Order"
+        confirmText={t.ptHistoryCancelOrder || 'Cancel Order'}
+        cancelText={t.ptHistoryKeepOrder || 'Keep Order'}
       />
 
       {/* Delete Prescription Confirmation */}
@@ -1776,11 +1812,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         isOpen={!!deletingPrescription}
         onClose={() => setDeletingPrescription(null)}
         onConfirm={handleDeletePrescription}
-        title="Delete Prescription"
-        message="Are you sure you want to delete this prescription? This action cannot be undone."
+        title={t.ptHistoryDeleteRxTitle || 'Delete Prescription'}
+        message={t.ptHistoryDeleteRxConfirm || 'Are you sure you want to delete this prescription? This action cannot be undone.'}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       {/* Delete Diagnosis Confirmation */}
@@ -1789,11 +1825,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         isOpen={!!deletingDiagnosis}
         onClose={() => setDeletingDiagnosis(null)}
         onConfirm={handleDeleteDiagnosis}
-        title="Delete Diagnosis"
-        message="Are you sure you want to delete this diagnosis? This action cannot be undone."
+        title={t.ptDiagnosisDeleteTitle || 'Delete Diagnosis'}
+        message={t.ptDiagnosisConfirm || 'Are you sure you want to delete this diagnosis? This action cannot be undone.'}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
     </div>
   );

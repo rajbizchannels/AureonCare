@@ -6,9 +6,11 @@ import { apiFetch } from '../../api/apiService';
 import ThemedSelect from './ThemedSelect';
 import { guidelineText, noteFor } from '../../utils/uploadGuidelines';
 import { useOptionalApp } from '../../context/AppContext';
+import { getTranslations } from '../../config/translations';
 
 const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'light', providers = [] }) => {
   const lang = useOptionalApp()?.language || 'en';
+  const t = getTranslations(lang);
   const { logFormView, logCreate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     title: '',
@@ -62,13 +64,25 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
     'Discharge Summary',
     'Other'
   ];
+  const CLASSIFICATION_LABELS = {
+    'General': t.recordUploadClsGeneral || 'General',
+    'Lab Results': t.recordUploadClsLab || 'Lab Results',
+    'Imaging': t.recordUploadClsImaging || 'Imaging',
+    'Prescription': t.recordUploadClsPrescription || 'Prescription',
+    'Vaccination Record': t.recordUploadClsVaccination || 'Vaccination Record',
+    'Insurance': t.insurance || 'Insurance',
+    'Consultation Notes': t.recordUploadClsConsultation || 'Consultation Notes',
+    'Surgery Report': t.recordUploadClsSurgery || 'Surgery Report',
+    'Discharge Summary': t.recordUploadClsDischarge || 'Discharge Summary',
+    'Other': t.other || 'Other'
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       // Validate file size (10MB limit)
       if (file.size > 10 * 1024 * 1024) {
-        setError('File size must be less than 10MB');
+        setError(t.recordUploadTooLarge || 'File size must be less than 10MB');
         return;
       }
 
@@ -77,7 +91,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
                             'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                             'text/plain'];
       if (!allowedTypes.includes(file.type)) {
-        setError('Only images (JPEG, PNG), PDFs, and documents (DOC, DOCX, TXT) are allowed');
+        setError(t.recordUploadBadType || 'Only images (JPEG, PNG), PDFs, and documents (DOC, DOCX, TXT) are allowed');
         return;
       }
 
@@ -101,12 +115,12 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
     e.preventDefault();
 
     if (!formData.file) {
-      setError('Please select a file to upload');
+      setError(t.recordUploadSelectFile || 'Please select a file to upload');
       return;
     }
 
     if (!formData.title.trim()) {
-      setError('Please enter a title for this record');
+      setError(t.recordUploadEnterTitle || 'Please enter a title for this record');
       return;
     }
 
@@ -147,7 +161,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Upload failed');
+        throw new Error(errorData.error || t.recordUploadFailed || 'Upload failed');
       }
 
       const result = await response.json();
@@ -155,7 +169,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
       // The record saved but the cloud copy did not. Say so rather than
       // letting the clinician believe the document reached the provider.
       if (result.cloudError) {
-        setError(`Saved to this server, but the copy to the cloud failed: ${result.cloudError}`);
+        setError((t.recordUploadCloudFailed || 'Saved to this server, but the copy to the cloud failed: {error}').replace('{error}', result.cloudError));
       }
 
       // Log successful upload
@@ -188,10 +202,10 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
       }
     } catch (error) {
       console.error('Upload error:', error);
-      setError(error.message || 'Failed to upload file');
+      setError(error.message || t.recordUploadFailedFile || 'Failed to upload file');
 
       // Log error
-      logError('MedicalRecordUploadForm', 'form', error.message || 'Failed to upload file', {
+      logError('MedicalRecordUploadForm', 'form', error.message || t.recordUploadFailedFile || 'Failed to upload file', {
         module: 'EHR',
         patient_id: patientId,
         provider_id: formData.providerId || undefined,
@@ -222,16 +236,16 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title="Upload Medical Record"
-        message={`Upload "${formData.title}" dated ${formData.recordDate}?`}
+        title={t.recordUploadTitle || 'Upload Medical Record'}
+        message={(t.recordUploadConfirmMsg || 'Upload "{title}" dated {date}?').replace('{title}', formData.title).replace('{date}', formData.recordDate)}
         type="confirm"
-        confirmText="Upload"
-        cancelText="Cancel"
+        confirmText={t.pubProfileUpload || 'Upload'}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
       <div className="flex justify-between items-center mb-6">
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Upload Medical Record
+          {t.recordUploadTitle || 'Upload Medical Record'}
         </h3>
         {onCancel && (
           <button
@@ -247,7 +261,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {/* File Upload Area */}
         <div>
           <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            File Upload *
+            {t.recordUploadFileLabel || 'File Upload *'}
           </label>
           <div className={`border-2 border-dashed rounded-lg p-6 text-center ${
             theme === 'dark' ? 'border-slate-600 bg-slate-700/50' : 'border-gray-300 bg-gray-50'
@@ -256,8 +270,8 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
               <div>
                 <Upload className={`w-12 h-12 mx-auto mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
                 <label className="cursor-pointer">
-                  <span className="text-cyan-500 hover:text-cyan-600 font-medium">Click to upload</span>
-                  <span className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}> or drag and drop</span>
+                  <span className="text-cyan-500 hover:text-cyan-600 font-medium">{t.recordUploadClick || 'Click to upload'}</span>
+                  <span className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{' '}{t.recordUploadDrag || 'or drag and drop'}</span>
                   <input
                     type="file"
                     onChange={handleFileChange}
@@ -275,7 +289,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
             ) : (
               <div className="space-y-3">
                 {preview ? (
-                  <img src={preview} alt="Preview" className="max-h-48 mx-auto rounded" />
+                  <img src={preview} alt={t.recordUploadPreview || 'Preview'} className="max-h-48 mx-auto rounded" />
                 ) : (
                   <div className="flex items-center justify-center">
                     {getFileIcon()}
@@ -293,7 +307,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
                   }}
                   className="text-red-500 hover:text-red-600 text-sm font-medium"
                 >
-                  Remove file
+                  {t.recordUploadRemoveFile || 'Remove file'}
                 </button>
               </div>
             )}
@@ -303,13 +317,13 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {/* Title */}
         <div>
           <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Title *
+            {t.recordUploadTitleLabel || 'Title *'}
           </label>
           <input
             type="text"
             value={formData.title}
             onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            placeholder="e.g., Blood Test Results - January 2024"
+            placeholder={t.recordUploadTitlePlaceholder || 'e.g., Blood Test Results - January 2024'}
             className={`w-full px-4 py-2 border rounded-lg ${
               theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'
             }`}
@@ -322,7 +336,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
           <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
             <span className="flex items-center gap-1">
               <Calendar className="w-4 h-4" />
-              Record Date *
+              {t.recordUploadRecordDate || 'Record Date *'}
             </span>
           </label>
           <input
@@ -336,14 +350,14 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
             required
           />
           <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            Date the record was created or the event occurred
+            {t.recordUploadRecordDateHelp || 'Date the record was created or the event occurred'}
           </p>
         </div>
 
         {/* Classification */}
         <div>
           <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Classification
+            {t.recordUploadClassification || 'Classification'}
           </label>
           <ThemedSelect
             theme={theme}
@@ -352,7 +366,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
           >
             {classifications.map((classification) => (
               <option key={classification} value={classification}>
-                {classification}
+                {CLASSIFICATION_LABELS[classification] || classification}
               </option>
             ))}
           </ThemedSelect>
@@ -363,24 +377,25 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {storageProviders.length > 0 && (
           <div>
             <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Store in
+              {t.recordUploadStoreIn || 'Store in'}
             </label>
             <ThemedSelect
               theme={theme}
               value={formData.destination}
               onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
             >
-              <option value="local">This server (stays on premises)</option>
+              <option value="local">{t.recordUploadThisServer || 'This server (stays on premises)'}</option>
               {storageProviders.map((p) => (
                 <option key={p.provider} value={p.provider}>{p.label}</option>
               ))}
             </ThemedSelect>
             <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {formData.destination === 'local'
-                ? 'The document is kept on this server and is not sent anywhere else.'
-                : `A copy is placed in the AureonCare Uploads folder on ${
-                    storageProviders.find(p => p.provider === formData.destination)?.label || 'the provider'
-                  }.`}
+                ? (t.recordUploadLocalHelp || 'The document is kept on this server and is not sent anywhere else.')
+                : (t.recordUploadCloudHelp || 'A copy is placed in the AureonCare Uploads folder on {provider}.').replace(
+                    '{provider}',
+                    storageProviders.find(p => p.provider === formData.destination)?.label || t.recordUploadTheProvider || 'the provider'
+                  )}
             </p>
           </div>
         )}
@@ -389,17 +404,17 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {providers && providers.length > 0 && (
           <div>
             <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Provider (Optional)
+              {t.recordUploadProviderOptional || 'Provider (Optional)'}
             </label>
             <ThemedSelect
               theme={theme}
               value={formData.providerId}
               onChange={(e) => setFormData({ ...formData, providerId: e.target.value })}
             >
-              <option value="">Select a provider</option>
+              <option value="">{t.recordUploadSelectProvider || 'Select a provider'}</option>
               {providers.map((provider) => (
                 <option key={provider.id} value={provider.id}>
-                  Dr. {provider.firstName || provider.first_name} {provider.lastName || provider.last_name}{provider.specialty || provider.specialization ? ` - ${provider.specialty || provider.specialization}` : ''}
+                  {(t.recordUploadDrName || 'Dr. {name}').replace('{name}', `${provider.firstName || provider.first_name} ${provider.lastName || provider.last_name}`)}{provider.specialty || provider.specialization ? ` - ${provider.specialty || provider.specialization}` : ''}
                 </option>
               ))}
             </ThemedSelect>
@@ -409,12 +424,12 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {/* Description */}
         <div>
           <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Description (Optional)
+            {t.recordUploadDescriptionOptional || 'Description (Optional)'}
           </label>
           <textarea
             value={formData.description}
             onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            placeholder="Add any additional notes about this record..."
+            placeholder={t.recordUploadDescriptionPlaceholder || 'Add any additional notes about this record...'}
             rows="3"
             className={`w-full px-4 py-2 border rounded-lg ${
               theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'
@@ -440,7 +455,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
                 : 'bg-cyan-500 hover:bg-cyan-600 text-white'
             }`}
           >
-            {uploading ? 'Uploading...' : 'Upload Record'}
+            {uploading ? (t.uploading || 'Uploading...') : (t.recordUploadSubmit || 'Upload Record')}
           </button>
           {onCancel && (
             <button
@@ -452,7 +467,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
                   : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
               }`}
             >
-              Cancel
+              {t.cancel || 'Cancel'}
             </button>
           )}
         </div>
