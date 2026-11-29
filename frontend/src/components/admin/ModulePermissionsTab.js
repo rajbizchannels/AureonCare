@@ -142,7 +142,7 @@ const ModulePermissionsTab = ({ theme, api, addNotification, canManage }) => {
     nurse: t.aiRole_nurse || 'Nurse',
     receptionist: t.aiRole_receptionist || 'Receptionist',
     billing_manager: t.aiRole_billing_manager || 'Billing manager',
-    crm_manager: t.modPermRoleCrmManager || 'Crm manager',
+    crm_manager: t.modPermRoleCrmManager || 'CRM manager',
     staff: t.staff || 'Staff',
   };
 
