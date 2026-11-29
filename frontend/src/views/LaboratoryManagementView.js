@@ -36,11 +36,11 @@ const LaboratoryManagementView = ({
       setLaboratories(data);
     } catch (error) {
       console.error('Error loading laboratories:', error);
-      addNotification('alert', 'Failed to load laboratories');
+      addNotification('alert', t.labMgmtFailedLoad || 'Failed to load laboratories');
     } finally {
       setLoading(false);
     }
-  }, [api, addNotification]);
+  }, [api, addNotification, t]);
 
   useEffect(() => {
     loadLaboratories();
@@ -51,12 +51,12 @@ const LaboratoryManagementView = ({
 
     try {
       await api.deleteLaboratory(deleteConfirm.id);
-      await addNotification('success', `Laboratory "${deleteConfirm.labName}" deleted successfully`);
+      await addNotification('success', (t.labMgmtDeleted || 'Laboratory "{name}" deleted successfully').replace('{name}', deleteConfirm.labName));
       setDeleteConfirm(null);
       await loadLaboratories();
     } catch (error) {
       console.error('Error deleting laboratory:', error);
-      addNotification('alert', 'Failed to delete laboratory');
+      addNotification('alert', t.labMgmtFailedDelete || 'Failed to delete laboratory');
     }
   };
 
@@ -78,11 +78,11 @@ const LaboratoryManagementView = ({
         isOpen={!!deleteConfirm}
         onClose={() => setDeleteConfirm(null)}
         onConfirm={handleDelete}
-        title="Delete Laboratory"
-        message={`Are you sure you want to delete "${deleteConfirm?.labName}"? This action cannot be undone.`}
+        title={t.labMgmtDeleteTitle || 'Delete Laboratory'}
+        message={(t.labMgmtConfirmDelete || 'Are you sure you want to delete "{name}"? This action cannot be undone.').replace('{name}', deleteConfirm?.labName)}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <div className="space-y-6">
@@ -98,14 +98,14 @@ const LaboratoryManagementView = ({
               }`}
             >
               <RefreshCw className="w-4 h-4" />
-              Refresh
+              {t.refresh || 'Refresh'}
             </button>
             <button
               onClick={() => setShowForm(true)}
               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg hover:from-blue-600 hover:to-cyan-600 transition-all"
             >
               <Plus className="w-4 h-4" />
-              Add Laboratory
+              {t.labFormAddTitle || 'Add Laboratory'}
             </button>
           </div>
         </div>
@@ -119,7 +119,7 @@ const LaboratoryManagementView = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search laboratories by name, specialty, city, or state..."
+            placeholder={t.labMgmtSearch || 'Search laboratories by name, specialty, city, or state...'}
             className={`flex-1 bg-transparent border-none outline-none ${
               theme === 'dark' ? 'text-white placeholder-slate-400' : 'text-gray-900 placeholder-gray-500'
             }`}
@@ -153,7 +153,7 @@ const LaboratoryManagementView = ({
           <div className="text-center py-12">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
             <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Loading laboratories...
+              {t.labMgmtLoading || 'Loading laboratories...'}
             </p>
           </div>
         ) : filteredLaboratories.length === 0 ? (
@@ -161,8 +161,8 @@ const LaboratoryManagementView = ({
             theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-600'
           }`}>
             <Microscope className="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium">No laboratories found</p>
-            <p className="text-sm mt-2">Add your first laboratory to get started.</p>
+            <p className="text-lg font-medium">{t.labMgmtNone || 'No laboratories found'}</p>
+            <p className="text-sm mt-2">{t.labMgmtAddFirst || 'Add your first laboratory to get started.'}</p>
           </div>
         ) : (
           <div className="grid gap-4">
@@ -190,11 +190,11 @@ const LaboratoryManagementView = ({
                       )}
                       {lab.isActive ? (
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                          Active
+                          {t.active || 'Active'}
                         </span>
                       ) : (
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400">
-                          Inactive
+                          {t.inactive || 'Inactive'}
                         </span>
                       )}
                     </div>
@@ -221,19 +221,19 @@ const LaboratoryManagementView = ({
                       )}
                       {lab.cliaNumber && (
                         <div className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>
-                          CLIA: {lab.cliaNumber}
+                          {(t.labMgmtClia || 'CLIA: {value}').replace('{value}', lab.cliaNumber)}
                         </div>
                       )}
                       {lab.npi && (
                         <div className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>
-                          NPI: {lab.npi}
+                          {(t.labMgmtNpi || 'NPI: {value}').replace('{value}', lab.npi)}
                         </div>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3 flex-wrap text-xs">
                       {lab.acceptsElectronicOrders && (
-                        <span className="text-blue-600 dark:text-blue-400">✓ Electronic Orders</span>
+                        <span className="text-blue-600 dark:text-blue-400">✓ {t.labMgmtElectronicOrders || 'Electronic Orders'}</span>
                       )}
                       {lab.website && (
                         <a
@@ -242,7 +242,7 @@ const LaboratoryManagementView = ({
                           rel="noopener noreferrer"
                           className="text-cyan-600 dark:text-cyan-400 hover:underline"
                         >
-                          🌐 Website
+                          🌐 {t.website || 'Website'}
                         </a>
                       )}
                     </div>
@@ -259,7 +259,7 @@ const LaboratoryManagementView = ({
                           ? 'hover:bg-blue-900/30 text-blue-400'
                           : 'hover:bg-blue-100 text-blue-700'
                       }`}
-                      title="Edit Laboratory"
+                      title={t.labMgmtEdit || 'Edit Laboratory'}
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -270,7 +270,7 @@ const LaboratoryManagementView = ({
                           ? 'hover:bg-red-900/30 text-red-400'
                           : 'hover:bg-red-50 text-red-600'
                       }`}
-                      title="Delete"
+                      title={t.delete || 'Delete'}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

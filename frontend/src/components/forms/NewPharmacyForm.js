@@ -3,8 +3,12 @@ import { Pill, X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import Toggle from '../Toggle';
 import { useAudit } from '../../hooks/useAudit';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
-const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addNotification, t }) => {
+const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addNotification, t: tProp }) => {
+  const appLanguage = useOptionalApp()?.language || 'en';
+  const t = tProp || getTranslations(appLanguage);
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     pharmacyName: '',
@@ -94,7 +98,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
       if (editingPharmacy) {
         // Update existing pharmacy
         pharmacy = await api.updatePharmacy(editingPharmacy.id, formData);
-        await addNotification('success', `Pharmacy updated: ${pharmacy.pharmacyName}`);
+        await addNotification('success', (t.pharmacyFormUpdated || 'Pharmacy updated: {name}').replace('{name}', pharmacy.pharmacyName));
 
         // Log successful update
         logUpdate('NewPharmacyForm', editingPharmacy, formData, {
@@ -108,7 +112,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
       } else {
         // Create new pharmacy
         pharmacy = await api.createPharmacy(formData);
-        await addNotification('success', `New pharmacy added: ${pharmacy.pharmacyName}`);
+        await addNotification('success', (t.pharmacyFormAdded || 'New pharmacy added: {name}').replace('{name}', pharmacy.pharmacyName));
 
         // Log successful creation
         logCreate('NewPharmacyForm', formData, {
@@ -124,7 +128,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
       onClose();
     } catch (err) {
       console.error(`Error ${editingPharmacy ? 'updating' : 'creating'} pharmacy:`, err);
-      addNotification('alert', `Failed to ${editingPharmacy ? 'update' : 'create'} pharmacy`);
+      addNotification('alert', editingPharmacy ? (t.pharmacyFormFailedUpdate || 'Failed to update pharmacy') : (t.pharmacyFormFailedCreate || 'Failed to create pharmacy'));
 
       // Log error
       logError('NewPharmacyForm', 'form', err.message || 'Failed to save pharmacy', {
@@ -141,11 +145,11 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={editingPharmacy ? "Update Pharmacy" : "Add Pharmacy"}
-        message={editingPharmacy ? "Are you sure you want to update this pharmacy?" : "Are you sure you want to add this pharmacy?"}
+        title={editingPharmacy ? (t.pharmacyFormUpdateTitle || 'Update Pharmacy') : (t.pharmacyFormAddTitle || 'Add Pharmacy')}
+        message={editingPharmacy ? (t.pharmacyFormConfirmUpdate || 'Are you sure you want to update this pharmacy?') : (t.pharmacyFormConfirmAdd || 'Are you sure you want to add this pharmacy?')}
         type="confirm"
-        confirmText={editingPharmacy ? "Update Pharmacy" : "Add Pharmacy"}
-        cancelText="Cancel"
+        confirmText={editingPharmacy ? (t.pharmacyFormUpdateTitle || 'Update Pharmacy') : (t.pharmacyFormAddTitle || 'Add Pharmacy')}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
           <div className={`p-6 border-b flex items-center justify-between ${
@@ -156,7 +160,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 <Pill className="w-5 h-5 text-white" />
               </div>
               <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {t?.newPharmacy || 'New Pharmacy'}
+                {t.newPharmacy || 'New Pharmacy'}
               </h2>
             </div>
             <button
@@ -176,14 +180,14 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.basicInformation || 'Basic Information'}
+                  {t.basicInformation || 'Basic Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Pharmacy Name <span className="text-red-400">*</span>
+                      {t.pharmacyFormName || 'Pharmacy Name'} <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -193,7 +197,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter pharmacy name"
+                      placeholder={t.pharmacyFormNamePlaceholder || 'Enter pharmacy name'}
                     />
                   </div>
 
@@ -201,7 +205,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Chain Name
+                      {t.pharmacyFormChain || 'Chain Name'}
                     </label>
                     <input
                       type="text"
@@ -210,7 +214,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="e.g., CVS, Walgreens"
+                      placeholder={t.pharmacyFormChainPlaceholder || 'e.g., CVS, Walgreens'}
                     />
                   </div>
 
@@ -218,7 +222,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      NCPDP ID
+                      {t.pharmacyFormNcpdp || 'NCPDP ID'}
                     </label>
                     <input
                       type="text"
@@ -227,7 +231,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter NCPDP ID"
+                      placeholder={t.pharmacyFormNcpdpPlaceholder || 'Enter NCPDP ID'}
                     />
                   </div>
 
@@ -244,7 +248,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter NPI"
+                      placeholder={t.labFormNpiPlaceholder || 'Enter NPI'}
                     />
                   </div>
                 </div>
@@ -255,14 +259,14 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.addressInformation || 'Address Information'}
+                  {t.addressInformation || 'Address Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Address Line 1
+                      {t.addressLine1 || 'Address Line 1'}
                     </label>
                     <input
                       type="text"
@@ -271,7 +275,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Street address"
+                      placeholder={t.invStreetAddress || 'Street address'}
                     />
                   </div>
 
@@ -279,7 +283,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Address Line 2
+                      {t.labFormAddressLine2 || 'Address Line 2'}
                     </label>
                     <input
                       type="text"
@@ -288,7 +292,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Suite, unit, building, floor, etc."
+                      placeholder={t.labFormAddressLine2Placeholder || 'Suite, unit, building, floor, etc.'}
                     />
                   </div>
 
@@ -296,7 +300,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      City
+                      {t.city || 'City'}
                     </label>
                     <input
                       type="text"
@@ -305,7 +309,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="City"
+                      placeholder={t.city || 'City'}
                     />
                   </div>
 
@@ -313,7 +317,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      State
+                      {t.state || 'State'}
                     </label>
                     <input
                       type="text"
@@ -331,7 +335,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      ZIP Code
+                      {t.zipCode || 'ZIP Code'}
                     </label>
                     <input
                       type="text"
@@ -351,14 +355,14 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.contactInformation || 'Contact Information'}
+                  {t.contactInformation || 'Contact Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Phone
+                      {t.phone || 'Phone'}
                     </label>
                     <input
                       type="tel"
@@ -375,7 +379,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Fax
+                      {t.labFormFax || 'Fax'}
                     </label>
                     <input
                       type="tel"
@@ -392,7 +396,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Email
+                      {t.email || 'Email'}
                     </label>
                     <input
                       type="email"
@@ -409,7 +413,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Website
+                      {t.website || 'Website'}
                     </label>
                     <input
                       type="url"
@@ -429,49 +433,49 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.servicesAndSettings || 'Services & Settings'}
+                  {t.servicesAndSettings || 'Services & Settings'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Toggle
                     checked={formData.isActive}
                     onChange={(checked) => setFormData({...formData, isActive: checked})}
-                    label="Active"
+                    label={t.active || 'Active'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.acceptsErx}
                     onChange={(checked) => setFormData({...formData, acceptsErx: checked})}
-                    label="Accepts eRx (Electronic Prescriptions)"
+                    label={t.pharmacyFormAcceptsErx || 'Accepts eRx (Electronic Prescriptions)'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.acceptsInsurance}
                     onChange={(checked) => setFormData({...formData, acceptsInsurance: checked})}
-                    label="Accepts Insurance"
+                    label={t.pharmacyFormAcceptsInsurance || 'Accepts Insurance'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.preferredNetwork}
                     onChange={(checked) => setFormData({...formData, preferredNetwork: checked})}
-                    label="Preferred Network"
+                    label={t.pharmacyFormPreferredNetwork || 'Preferred Network'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.is24Hours}
                     onChange={(checked) => setFormData({...formData, is24Hours: checked})}
-                    label="24 Hours"
+                    label={t.pharmacyForm24Hours || '24 Hours'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.deliveryAvailable}
                     onChange={(checked) => setFormData({...formData, deliveryAvailable: checked})}
-                    label="Delivery Available"
+                    label={t.pharmacyFormDelivery || 'Delivery Available'}
                     theme={theme}
                   />
                   <Toggle
                     checked={formData.driveThrough}
                     onChange={(checked) => setFormData({...formData, driveThrough: checked})}
-                    label="Drive Through"
+                    label={t.pharmacyFormDriveThrough || 'Drive Through'}
                     theme={theme}
                   />
                 </div>
@@ -488,14 +492,14 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                       : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                   }`}
                 >
-                  Cancel
+                  {t.cancel || 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="flex-1 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4" />
-                  Add Pharmacy
+                  {t.pharmacyFormAddTitle || 'Add Pharmacy'}
                 </button>
               </div>
             </div>

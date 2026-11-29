@@ -33,11 +33,11 @@ const PharmacyManagementView = ({
       setPharmacies(data);
     } catch (error) {
       console.error('Error loading pharmacies:', error);
-      addNotification('alert', 'Failed to load pharmacies');
+      addNotification('alert', t.pharmMgmtFailedLoad || 'Failed to load pharmacies');
     } finally {
       setLoading(false);
     }
-  }, [api, addNotification]);
+  }, [api, addNotification, t]);
 
   useEffect(() => {
     loadPharmacies();
@@ -48,12 +48,12 @@ const PharmacyManagementView = ({
 
     try {
       await api.deletePharmacy(deleteConfirm.id);
-      await addNotification('success', `Pharmacy "${deleteConfirm.pharmacyName}" deleted successfully`);
+      await addNotification('success', (t.pharmMgmtDeleted || 'Pharmacy "{name}" deleted successfully').replace('{name}', deleteConfirm.pharmacyName));
       setDeleteConfirm(null);
       await loadPharmacies();
     } catch (error) {
       console.error('Error deleting pharmacy:', error);
-      addNotification('alert', 'Failed to delete pharmacy');
+      addNotification('alert', t.pharmMgmtFailedDelete || 'Failed to delete pharmacy');
     }
   };
 
@@ -75,11 +75,11 @@ const PharmacyManagementView = ({
         isOpen={!!deleteConfirm}
         onClose={() => setDeleteConfirm(null)}
         onConfirm={handleDelete}
-        title="Delete Pharmacy"
-        message={`Are you sure you want to delete "${deleteConfirm?.pharmacyName}"? This action cannot be undone.`}
+        title={t.pharmMgmtDeleteTitle || 'Delete Pharmacy'}
+        message={(t.pharmMgmtConfirmDelete || 'Are you sure you want to delete "{name}"? This action cannot be undone.').replace('{name}', deleteConfirm?.pharmacyName)}
         type="danger"
-        confirmText="Delete"
-        cancelText="Cancel"
+        confirmText={t.delete || 'Delete'}
+        cancelText={t.cancel || 'Cancel'}
       />
 
       <div className="space-y-6">
@@ -95,14 +95,14 @@ const PharmacyManagementView = ({
               }`}
             >
               <RefreshCw className="w-4 h-4" />
-              Refresh
+              {t.refresh || 'Refresh'}
             </button>
             <button
               onClick={() => setShowForm(true)}
               className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all"
             >
               <Plus className="w-4 h-4" />
-              Add Pharmacy
+              {t.pharmacyFormAddTitle || 'Add Pharmacy'}
             </button>
           </div>
         </div>
@@ -116,7 +116,7 @@ const PharmacyManagementView = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search pharmacies by name, chain, city, or state..."
+            placeholder={t.pharmMgmtSearch || 'Search pharmacies by name, chain, city, or state...'}
             className={`flex-1 bg-transparent border-none outline-none ${
               theme === 'dark' ? 'text-white placeholder-slate-400' : 'text-gray-900 placeholder-gray-500'
             }`}
@@ -150,7 +150,7 @@ const PharmacyManagementView = ({
           <div className="text-center py-12">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-green-500"></div>
             <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Loading pharmacies...
+              {t.pharmMgmtLoading || 'Loading pharmacies...'}
             </p>
           </div>
         ) : filteredPharmacies.length === 0 ? (
@@ -158,8 +158,8 @@ const PharmacyManagementView = ({
             theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-600'
           }`}>
             <Pill className="w-12 h-12 mx-auto mb-4 opacity-50" />
-            <p className="text-lg font-medium">No pharmacies found</p>
-            <p className="text-sm mt-2">Add your first pharmacy to get started.</p>
+            <p className="text-lg font-medium">{t.pharmMgmtNone || 'No pharmacies found'}</p>
+            <p className="text-sm mt-2">{t.pharmMgmtAddFirst || 'Add your first pharmacy to get started.'}</p>
           </div>
         ) : (
           <div className="grid gap-4">
@@ -187,11 +187,11 @@ const PharmacyManagementView = ({
                       )}
                       {pharmacy.isActive ? (
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400">
-                          Active
+                          {t.active || 'Active'}
                         </span>
                       ) : (
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400">
-                          Inactive
+                          {t.inactive || 'Inactive'}
                         </span>
                       )}
                     </div>
@@ -218,23 +218,23 @@ const PharmacyManagementView = ({
                       )}
                       {pharmacy.ncpdpId && (
                         <div className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>
-                          NCPDP: {pharmacy.ncpdpId}
+                          {(t.pharmMgmtNcpdp || 'NCPDP: {value}').replace('{value}', pharmacy.ncpdpId)}
                         </div>
                       )}
                     </div>
 
                     <div className="flex items-center gap-3 flex-wrap text-xs">
                       {pharmacy.acceptsErx && (
-                        <span className="text-green-600 dark:text-green-400">✓ eRx Enabled</span>
+                        <span className="text-green-600 dark:text-green-400">✓ {t.pharmMgmtErx || 'eRx Enabled'}</span>
                       )}
                       {pharmacy.is24Hours && (
-                        <span className="text-blue-600 dark:text-blue-400">✓ 24 Hours</span>
+                        <span className="text-blue-600 dark:text-blue-400">✓ {t.pharmacyForm24Hours || '24 Hours'}</span>
                       )}
                       {pharmacy.deliveryAvailable && (
-                        <span className="text-purple-600 dark:text-purple-400">✓ Delivery</span>
+                        <span className="text-purple-600 dark:text-purple-400">✓ {t.pharmMgmtDelivery || 'Delivery'}</span>
                       )}
                       {pharmacy.driveThrough && (
-                        <span className="text-orange-600 dark:text-orange-400">✓ Drive-Through</span>
+                        <span className="text-orange-600 dark:text-orange-400">✓ {t.pharmMgmtDriveThrough || 'Drive-Through'}</span>
                       )}
                     </div>
                   </div>
@@ -250,7 +250,7 @@ const PharmacyManagementView = ({
                           ? 'hover:bg-blue-900/30 text-blue-400'
                           : 'hover:bg-blue-100 text-blue-700'
                       }`}
-                      title="Edit Pharmacy"
+                      title={t.pharmMgmtEdit || 'Edit Pharmacy'}
                     >
                       <Edit className="w-4 h-4" />
                     </button>
@@ -261,7 +261,7 @@ const PharmacyManagementView = ({
                           ? 'hover:bg-red-900/30 text-red-400'
                           : 'hover:bg-red-50 text-red-600'
                       }`}
-                      title="Delete"
+                      title={t.delete || 'Delete'}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

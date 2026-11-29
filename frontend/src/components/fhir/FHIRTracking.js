@@ -12,6 +12,10 @@ import {
 } from 'lucide-react';
 
 import api from '../../api/apiService';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * Full tracking detail for one FHIR resource — header, error banner and the
@@ -19,6 +23,7 @@ import api from '../../api/apiService';
  * resource type + id.
  */
 const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light' }) => {
+  const t = useT();
   const dark = theme === 'dark';
 
   const [tracking, setTracking] = useState(null);
@@ -34,17 +39,17 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
       } else if (resourceType && resourceId) {
         record = await api.getFhirTrackingForResource(resourceType, resourceId);
       } else {
-        throw new Error('Either trackingNumber or resourceType and resourceId must be provided');
+        throw new Error(t.fhirTrackMissingParams || 'Either trackingNumber or resourceType and resourceId must be provided');
       }
       setTracking(record);
       setError(null);
     } catch (err) {
       console.error('Error fetching tracking:', err);
-      setError(err.message || 'Failed to fetch tracking information');
+      setError(err.message || t.fhirTrackFetchFailed || 'Failed to fetch tracking information');
     } finally {
       setLoading(false);
     }
-  }, [trackingNumber, resourceType, resourceId]);
+  }, [trackingNumber, resourceType, resourceId, t]);
 
   useEffect(() => {
     fetchTracking();
@@ -85,7 +90,7 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
     return (
       <div className={`flex items-center justify-center gap-2 py-10 ${muted}`}>
         <Loader2 className="w-5 h-5 animate-spin" />
-        Loading tracking…
+        {t.fhirTrackLoading || 'Loading tracking…'}
       </div>
     );
   }
@@ -95,7 +100,7 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
       <div className={`rounded-xl border p-4 flex items-start gap-3 ${dark ? 'bg-red-500/10 border-red-500/30' : 'bg-red-50 border-red-200'}`}>
         <AlertCircle className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
         <div>
-          <p className={`font-medium ${dark ? 'text-red-300' : 'text-red-700'}`}>Error</p>
+          <p className={`font-medium ${dark ? 'text-red-300' : 'text-red-700'}`}>{t.error || 'Error'}</p>
           <p className={`text-sm ${dark ? 'text-red-300/80' : 'text-red-600'}`}>{error}</p>
         </div>
       </div>
@@ -107,8 +112,8 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
       <div className={`rounded-xl border p-4 flex items-start gap-3 ${dark ? 'bg-slate-900/50 border-slate-800' : 'bg-gray-50 border-gray-200'}`}>
         <Info className={`w-5 h-5 flex-shrink-0 mt-0.5 ${muted}`} />
         <div>
-          <p className={`font-medium ${heading}`}>No tracking information</p>
-          <p className={`text-sm ${muted}`}>Nothing has been tracked for this resource yet.</p>
+          <p className={`font-medium ${heading}`}>{t.fhirTrackNoInfo || 'No tracking information'}</p>
+          <p className={`text-sm ${muted}`}>{t.fhirTrackNothingTracked || 'Nothing has been tracked for this resource yet.'}</p>
         </div>
       </div>
     );
@@ -118,10 +123,10 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
   const ResourceIcon = isRx ? Pill : FlaskConical;
 
   const facts = [
-    { label: 'Priority', value: tracking.priority },
-    { label: 'Vendor', value: tracking.vendor_name },
-    { label: 'Vendor Tracking ID', value: tracking.vendor_tracking_id },
-    { label: 'Vendor Status', value: tracking.vendor_status },
+    { label: t.priority || 'Priority', value: tracking.priority },
+    { label: t.acctVendor || 'Vendor', value: tracking.vendor_name },
+    { label: t.fhirTrackVendorTrackingId || 'Vendor Tracking ID', value: tracking.vendor_tracking_id },
+    { label: t.fhirTrackVendorStatus || 'Vendor Status', value: tracking.vendor_status },
   ].filter((f) => f.value);
 
   return (
@@ -133,11 +138,11 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
             <div className="flex items-center gap-2">
               <ResourceIcon className={`w-5 h-5 ${dark ? 'text-cyan-400' : 'text-blue-600'}`} />
               <h3 className={`text-lg font-semibold ${heading}`}>
-                {isRx ? 'Prescription' : 'Lab Order'} Tracking
+                {isRx ? (t.fhirTrackRxTracking || 'Prescription Tracking') : (t.fhirTrackLabTracking || 'Lab Order Tracking')}
               </h3>
             </div>
             <p className={`text-sm mt-1 ${muted}`}>
-              Tracking Number: <span className={`font-mono font-medium ${heading}`}>{tracking.tracking_number}</span>
+              {t.fhirTrackNumberLabel || 'Tracking Number:'} <span className={`font-mono font-medium ${heading}`}>{tracking.tracking_number}</span>
             </p>
           </div>
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -146,7 +151,7 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
             </span>
             {tracking.fhir_status && (
               <span className={`px-2.5 py-1 rounded-full border text-xs ${dark ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500'}`}>
-                FHIR: {tracking.fhir_status}
+                {(t.fhirTrackFhirStatus || 'FHIR: {status}').replace('{status}', tracking.fhir_status)}
               </span>
             )}
           </div>
@@ -177,14 +182,14 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
             <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${tracking.action_required ? 'text-red-500' : 'text-amber-500'}`} />
             <div className="min-w-0 flex-1">
               <p className={`font-medium ${heading}`}>
-                {tracking.action_required ? 'Action Required' : 'Error Encountered'}
+                {tracking.action_required ? (t.fhirTrackActionRequired || 'Action Required') : (t.fhirTrackErrorEncountered || 'Error Encountered')}
               </p>
               <p className={`text-sm mt-0.5 ${muted}`}>{tracking.last_error_message}</p>
 
               {tracking.suggested_actions?.length > 0 && (
                 <>
                   <p className={`text-xs font-semibold uppercase tracking-wider mt-3 mb-1.5 ${muted}`}>
-                    Suggested actions
+                    {t.fhirTrackSuggestedActions || 'Suggested actions'}
                   </p>
                   <ul className="space-y-1.5">
                     {tracking.suggested_actions.map((action, index) => (
@@ -204,7 +209,7 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
 
               {tracking.action_required && tracking.action_deadline && (
                 <p className={`text-xs mt-3 ${muted}`}>
-                  Action deadline: {new Date(tracking.action_deadline).toLocaleString()}
+                  {(t.fhirTrackActionDeadline || 'Action deadline: {date}').replace('{date}', new Date(tracking.action_deadline).toLocaleString())}
                 </p>
               )}
             </div>
@@ -215,7 +220,7 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
       {/* Timeline */}
       {tracking.events?.length > 0 && (
         <div className={`rounded-xl border p-5 ${panel}`}>
-          <h3 className={`text-base font-semibold mb-4 ${heading}`}>Tracking Timeline</h3>
+          <h3 className={`text-base font-semibold mb-4 ${heading}`}>{t.fhirTrackTimeline || 'Tracking Timeline'}</h3>
           <ol className="space-y-0">
             {tracking.events.map((event, index) => {
               const EventIcon = eventIcon(event.event_type);
@@ -241,14 +246,14 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
                         <p className={`text-sm ${dark ? 'text-red-300' : 'text-red-700'}`}>{event.error_message}</p>
                         {event.error_code && (
                           <p className={`text-xs mt-0.5 font-mono ${dark ? 'text-red-300/70' : 'text-red-500'}`}>
-                            Error code: {event.error_code}
+                            {(t.fhirTrackErrorCode || 'Error code: {code}').replace('{code}', event.error_code)}
                           </p>
                         )}
                       </div>
                     )}
                     {event.action_taken && (
                       <p className={`text-sm mt-1 ${dark ? 'text-green-400' : 'text-green-600'}`}>
-                        Action taken: {event.action_taken}
+                        {(t.fhirTrackActionTaken || 'Action taken: {action}').replace('{action}', event.action_taken)}
                         {event.action_result && ` (${event.action_result})`}
                       </p>
                     )}

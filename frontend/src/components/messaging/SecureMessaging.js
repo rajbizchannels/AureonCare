@@ -3,6 +3,10 @@ import { MessageSquarePlus, Search, RefreshCw, Inbox, Archive, Lock } from 'luci
 import ThreadList from './ThreadList';
 import MessageThreadPanel from './MessageThreadPanel';
 import NewThreadModal from './NewThreadModal';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * The complete messaging surface, shared by the staff console (MessagesView)
@@ -19,6 +23,7 @@ const THREAD_POLL_MS = 30000;
 const MESSAGE_POLL_MS = 15000;
 
 const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', className = '' }) => {
+  const t = useT();
   const dark = theme === 'dark';
   const isStaff = mode === 'staff';
 
@@ -52,14 +57,14 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
       });
       // Stamp each row with the viewer so ThreadList can say who a
       // conversation is *with* without threading `me` through separately.
-      setThreads(rows.map((t) => ({ ...t, me })));
+      setThreads(rows.map((row) => ({ ...row, me })));
     } catch (error) {
       // A failed background refresh should not interrupt someone mid-reply.
-      if (!quiet) addNotification('alert', error.message || 'Failed to load conversations');
+      if (!quiet) addNotification('alert', error.message || t.secureMsgFailedLoadConversations || 'Failed to load conversations');
     } finally {
       if (!quiet) setLoadingThreads(false);
     }
-  }, [api, statusFilter, search, me, addNotification]);
+  }, [api, statusFilter, search, me, addNotification, t]);
 
   useEffect(() => {
     loadThreads();
@@ -79,11 +84,11 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
       // Discard a response that arrived after the user moved on.
       if (selectedIdRef.current === threadId) setMessages(rows);
     } catch (error) {
-      if (!quiet) addNotification('alert', error.message || 'Failed to load messages');
+      if (!quiet) addNotification('alert', error.message || t.secureMsgFailedLoadMessages || 'Failed to load messages');
     } finally {
       if (!quiet) setLoadingMessages(false);
     }
-  }, [api, addNotification]);
+  }, [api, addNotification, t]);
 
   useEffect(() => {
     if (!selectedThread?.id) {
@@ -101,7 +106,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
       // Clear the badge locally first — waiting for the round trip makes
       // opening a conversation feel laggy.
       setThreads((current) =>
-        current.map((t) => (t.id === thread.id ? { ...t, unreadCount: 0 } : t))
+        current.map((row) => (row.id === thread.id ? { ...row, unreadCount: 0 } : row))
       );
       try {
         await api.markThreadRead(thread.id);
@@ -123,22 +128,22 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
       loadThreads({ quiet: true });
       return true;
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to send message');
+      addNotification('alert', error.message || t.secureMsgFailedSend || 'Failed to send message');
       return false;
     } finally {
       setSending(false);
     }
-  }, [api, selectedThread, loadMessages, loadThreads, addNotification]);
+  }, [api, selectedThread, loadMessages, loadThreads, addNotification, t]);
 
   const handleWithdraw = useCallback(async (messageId) => {
     try {
       await api.withdrawMessage(messageId);
       await loadMessages(selectedIdRef.current, { quiet: true });
-      addNotification('success', 'Message withdrawn');
+      addNotification('success', t.secureMsgWithdrawn || 'Message withdrawn');
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to withdraw message');
+      addNotification('alert', error.message || t.secureMsgFailedWithdraw || 'Failed to withdraw message');
     }
-  }, [api, loadMessages, addNotification]);
+  }, [api, loadMessages, addNotification, t]);
 
   const handleToggleStatus = useCallback(async () => {
     if (!selectedThread) return;
@@ -147,11 +152,11 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
       await api.updateMessageThread(selectedThread.id, { status: next });
       setSelectedThread((current) => ({ ...current, status: next }));
       loadThreads({ quiet: true });
-      addNotification('success', next === 'closed' ? 'Conversation closed' : 'Conversation reopened');
+      addNotification('success', next === 'closed' ? (t.secureMsgConversationClosed || 'Conversation closed') : (t.secureMsgConversationReopened || 'Conversation reopened'));
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to update conversation');
+      addNotification('alert', error.message || t.secureMsgFailedUpdateConversation || 'Failed to update conversation');
     }
-  }, [api, selectedThread, loadThreads, addNotification]);
+  }, [api, selectedThread, loadThreads, addNotification, t]);
 
   const handleCreated = useCallback(async (thread) => {
     setShowCompose(false);
@@ -170,7 +175,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search conversations by subject…"
+            placeholder={t.secureMsgSearchPlaceholder || 'Search conversations by subject…'}
             className={`w-full pl-9 pr-3 py-2 rounded-lg border text-sm focus:outline-none focus:border-cyan-500 ${
               dark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-white border-gray-300 text-gray-900'
             }`}
@@ -179,9 +184,9 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
 
         <div className={`flex rounded-lg border overflow-hidden ${dark ? 'border-slate-700' : 'border-gray-300'}`}>
           {[
-            { id: 'open', label: 'Open', icon: Inbox },
-            { id: 'closed', label: 'Closed', icon: Archive },
-            { id: 'all', label: 'All', icon: null },
+            { id: 'open', label: t.secureMsgFilterOpen || 'Open', icon: Inbox },
+            { id: 'closed', label: t.secureMsgFilterClosed || 'Closed', icon: Archive },
+            { id: 'all', label: t.secureMsgFilterAll || 'All', icon: null },
           ].map((option) => (
             <button
               key={option.id}
@@ -202,7 +207,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
         <button
           type="button"
           onClick={() => loadThreads()}
-          aria-label="Refresh conversations"
+          aria-label={t.secureMsgRefresh || 'Refresh conversations'}
           className={`p-2 rounded-lg border ${dark ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-100'}`}
         >
           <RefreshCw className={`w-4 h-4 ${loadingThreads ? 'animate-spin' : ''}`} />
@@ -214,7 +219,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
           className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
         >
           <MessageSquarePlus className="w-4 h-4" />
-          <span className="hidden sm:inline">New message</span>
+          <span className="hidden sm:inline">{t.secureMsgNewMessage || 'New message'}</span>
         </button>
       </div>
 
@@ -238,15 +243,15 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
               loading={loadingThreads}
               emptyHint={
                 isStaff
-                  ? 'No conversations yet. Start one with a colleague or a patient.'
-                  : 'No messages yet. Start a conversation with your care team.'
+                  ? (t.secureMsgEmptyStaff || 'No conversations yet. Start one with a colleague or a patient.')
+                  : (t.secureMsgEmptyPatient || 'No messages yet. Start a conversation with your care team.')
               }
             />
           </div>
 
           <div className={`flex items-center gap-1.5 px-3 py-2 text-xs border-t ${dark ? 'border-slate-700 text-slate-500' : 'border-gray-300 text-gray-400'}`}>
             <Lock className="w-3 h-3" />
-            Messages are encrypted at rest and access is audited.
+            {t.secureMsgEncryptedNote || 'Messages are encrypted at rest and access is audited.'}
           </div>
         </div>
 

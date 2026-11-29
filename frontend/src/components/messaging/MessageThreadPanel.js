@@ -8,6 +8,7 @@ import { formatDateTime } from '../../utils/formatters';
 import AIAssistButton from '../integrations/AIAssistButton';
 import { attachTitle } from '../../utils/uploadGuidelines';
 import { useOptionalApp } from '../../context/AppContext';
+import { getTranslations } from '../../config/translations';
 
 /**
  * Right pane: one conversation, its transcript, and the composer.
@@ -25,25 +26,25 @@ const MAX_ATTACHMENTS = 5;
  * document sent about a patient almost always belongs in their record — the
  * other two are the exceptions, not the norm.
  */
-const FILING_OPTIONS = [
-  { id: 'records', label: 'Records', icon: FolderPlus, hint: 'File under Patient Records — visible in the chart and the portal' },
-  { id: 'form_request', label: 'Request', icon: ClipboardList, hint: 'File under Forms Requested — the patient must open and acknowledge it' },
-  { id: 'none', label: 'Chat', icon: MessageSquare, hint: 'Keep in this conversation only — not filed to the chart' },
+const getFilingOptions = (t) => [
+  { id: 'records', label: t.records || 'Records', icon: FolderPlus, hint: t.msgThreadFileRecordsHint || 'File under Patient Records — visible in the chart and the portal' },
+  { id: 'form_request', label: t.msgThreadFileRequest || 'Request', icon: ClipboardList, hint: t.msgThreadFileRequestHint || 'File under Forms Requested — the patient must open and acknowledge it' },
+  { id: 'none', label: t.msgThreadFileChat || 'Chat', icon: MessageSquare, hint: t.msgThreadFileChatHint || 'Keep in this conversation only — not filed to the chart' },
 ];
 
 /** Human-readable confirmation of where each attachment ended up. */
-const FILING_LABELS = {
-  patient_records: 'Filed to Patient Records',
-  forms_requested: 'Added to Forms Requested',
-  conversation: 'Kept in this conversation',
-};
+const getFilingLabels = (t) => ({
+  patient_records: t.msgThreadFiledRecords || 'Filed to Patient Records',
+  forms_requested: t.msgThreadFiledForms || 'Added to Forms Requested',
+  conversation: t.msgThreadKeptConversation || 'Kept in this conversation',
+});
 
-const readFileAsBase64 = (file) =>
+const readFileAsBase64 = (file, t) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     // result is a data URL — strip the "data:<mime>;base64," prefix.
     reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
-    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.onerror = () => reject(new Error((t.msgThreadCouldNotRead || 'Could not read {name}').replace('{name}', file.name)));
     reader.readAsDataURL(file);
   });
 
@@ -69,8 +70,11 @@ const MessageThreadPanel = ({
   onToggleStatus,
   addNotification,
 }) => {
-  const dark = theme === 'dark';
   const lang = useOptionalApp()?.language || 'en';
+  const t = getTranslations(lang);
+  const dark = theme === 'dark';
+  const FILING_OPTIONS = getFilingOptions(t);
+  const FILING_LABELS = getFilingLabels(t);
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [downloadingId, setDownloadingId] = useState(null);
@@ -97,14 +101,14 @@ const MessageThreadPanel = ({
     if (files.length === 0) return;
 
     if (attachments.length + files.length > MAX_ATTACHMENTS) {
-      addNotification('alert', `You can attach at most ${MAX_ATTACHMENTS} files to a message`);
+      addNotification('alert', (t.msgThreadMaxAttachments || 'You can attach at most {max} files to a message').replace('{max}', MAX_ATTACHMENTS));
       return;
     }
 
     const accepted = [];
     for (const file of files) {
       if (file.size > MAX_ATTACHMENT_BYTES) {
-        addNotification('alert', `"${file.name}" is larger than 5MB and was not attached`);
+        addNotification('alert', (t.msgThreadTooLarge || '"{name}" is larger than 5MB and was not attached').replace('{name}', file.name));
         continue;
       }
       try {
@@ -112,7 +116,7 @@ const MessageThreadPanel = ({
           fileName: file.name,
           mimeType: file.type || 'application/octet-stream',
           sizeBytes: file.size,
-          contentBase64: await readFileAsBase64(file),
+          contentBase64: await readFileAsBase64(file, t),
           // Staff choose per file; a patient's upload always goes to their
           // records, so they are not asked.
           disposition: 'records',
@@ -122,7 +126,7 @@ const MessageThreadPanel = ({
       }
     }
     setAttachments((current) => [...current, ...accepted]);
-  }, [attachments.length, addNotification]);
+  }, [attachments.length, addNotification, t]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -156,7 +160,7 @@ const MessageThreadPanel = ({
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to download attachment');
+      addNotification('alert', error.message || t.msgThreadFailedDownload || 'Failed to download attachment');
     } finally {
       setDownloadingId(null);
     }
@@ -167,7 +171,7 @@ const MessageThreadPanel = ({
       <div className={`hidden md:flex flex-1 items-center justify-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
         <div className="text-center">
           <Lock className="w-10 h-10 mx-auto mb-3 opacity-40" />
-          <p className="text-sm">Select a conversation to read it.</p>
+          <p className="text-sm">{t.msgThreadSelect || 'Select a conversation to read it.'}</p>
         </div>
       </div>
     );
@@ -184,7 +188,7 @@ const MessageThreadPanel = ({
           type="button"
           onClick={onBack}
           className={`md:hidden p-2 -ml-2 rounded-lg ${dark ? 'hover:bg-slate-800 text-slate-300' : 'hover:bg-gray-100 text-gray-600'}`}
-          aria-label="Back to conversations"
+          aria-label={t.msgThreadBack || 'Back to conversations'}
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -215,8 +219,8 @@ const MessageThreadPanel = ({
             }`}
           >
             {thread.status === 'closed'
-              ? <><RotateCcw className="w-3.5 h-3.5" /> Reopen</>
-              : <><CheckCircle2 className="w-3.5 h-3.5" /> Close</>}
+              ? <><RotateCcw className="w-3.5 h-3.5" /> {t.msgThreadReopen || 'Reopen'}</>
+              : <><CheckCircle2 className="w-3.5 h-3.5" /> {t.close || 'Close'}</>}
           </button>
         )}
       </div>
@@ -225,7 +229,7 @@ const MessageThreadPanel = ({
       {thread.threadType === 'patient' && me.kind === 'user' && (
         <div className="flex items-center gap-2 px-4 py-2 text-xs bg-amber-500/10 text-amber-600 border-b border-amber-500/20">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          The patient is a participant and can read every message in this thread.
+          {t.msgThreadPatientParticipant || 'The patient is a participant and can read every message in this thread.'}
         </div>
       )}
 
@@ -239,7 +243,7 @@ const MessageThreadPanel = ({
 
         {!loading && messages.length === 0 && (
           <p className={`text-center text-sm py-6 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-            No messages in this conversation yet.
+            {t.msgThreadNoMessages || 'No messages in this conversation yet.'}
           </p>
         )}
 
@@ -259,7 +263,7 @@ const MessageThreadPanel = ({
               <div className={`max-w-[85%] sm:max-w-[70%] group`}>
                 <div className={`flex items-baseline gap-2 mb-1 ${mine ? 'justify-end' : ''}`}>
                   <span className={`text-xs font-medium ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {mine ? 'You' : message.senderName}
+                    {mine ? (t.msgThreadYou || 'You') : message.senderName}
                   </span>
                   <span className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
                     {formatDateTime(message.sentAt)}
@@ -276,11 +280,11 @@ const MessageThreadPanel = ({
                   }`}
                 >
                   {message.deletedAt ? (
-                    <span className="text-sm italic opacity-70">This message was withdrawn.</span>
+                    <span className="text-sm italic opacity-70">{t.msgThreadWasWithdrawn || 'This message was withdrawn.'}</span>
                   ) : message.undecryptable ? (
                     <span className="flex items-center gap-1.5 text-sm italic opacity-80">
                       <ShieldAlert className="w-4 h-4" />
-                      This message could not be decrypted.
+                      {t.msgThreadUndecryptable || 'This message could not be decrypted.'}
                     </span>
                   ) : (
                     <p className="text-sm whitespace-pre-wrap break-words">{message.body}</p>
@@ -329,7 +333,7 @@ const MessageThreadPanel = ({
                       dark ? 'text-slate-500 hover:text-red-400' : 'text-gray-400 hover:text-red-500'
                     }`}
                   >
-                    <Trash2 className="w-3 h-3" /> Withdraw
+                    <Trash2 className="w-3 h-3" /> {t.portalInviteWithdraw || 'Withdraw'}
                   </button>
                 )}
               </div>
@@ -341,7 +345,7 @@ const MessageThreadPanel = ({
       {/* ── Composer ───────────────────────────────────────────────────── */}
       {thread.status === 'closed' ? (
         <div className={`px-4 py-3 border-t text-sm text-center ${dark ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-500'}`}>
-          This conversation is closed.{canAdminister ? ' Reopen it to reply.' : ' Start a new one to continue.'}
+          {t.msgThreadClosed || 'This conversation is closed.'}{canAdminister ? ` ${t.msgThreadClosedStaffHint || 'Reopen it to reply.'}` : ` ${t.msgThreadClosedPatientHint || 'Start a new one to continue.'}`}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className={`border-t p-3 ${dark ? 'border-slate-700' : 'border-gray-300'}`}>
@@ -385,7 +389,7 @@ const MessageThreadPanel = ({
                   <button
                     type="button"
                     onClick={() => setAttachments((c) => c.filter((_, i) => i !== index))}
-                    aria-label={`Remove ${attachment.fileName}`}
+                    aria-label={(t.msgThreadRemove || 'Remove {name}').replace('{name}', attachment.fileName)}
                     className="hover:text-red-500 shrink-0"
                   >
                     <X className="w-3 h-3" />
@@ -395,12 +399,12 @@ const MessageThreadPanel = ({
 
               {canAdminister && !thread.patientId && (
                 <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
-                  This thread has no patient attached, so documents stay in the conversation.
+                  {t.msgThreadNoPatient || 'This thread has no patient attached, so documents stay in the conversation.'}
                 </p>
               )}
               {!canAdminister && (
                 <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
-                  Documents you send are added to your records for your care team to review.
+                  {t.msgThreadPatientDocs || 'Documents you send are added to your records for your care team to review.'}
                 </p>
               )}
             </div>
@@ -412,7 +416,7 @@ const MessageThreadPanel = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               title={attachTitle(lang)}
-              aria-label="Attach a file"
+              aria-label={t.msgThreadAttach || 'Attach a file'}
               className={`p-2.5 rounded-lg transition-colors ${dark ? 'text-slate-400 hover:bg-slate-800' : 'text-gray-500 hover:bg-gray-100'}`}
             >
               <Paperclip className="w-5 h-5" />
@@ -423,7 +427,7 @@ const MessageThreadPanel = ({
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={handleKeyDown}
               rows={1}
-              placeholder="Write a secure message…"
+              placeholder={t.msgThreadPlaceholder || 'Write a secure message…'}
               className={`flex-1 resize-none px-3 py-2.5 rounded-lg border max-h-40 focus:outline-none focus:border-cyan-500 ${
                 dark
                   ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500'
@@ -447,7 +451,7 @@ const MessageThreadPanel = ({
               type="submit"
               disabled={!draft.trim() || sending}
               className="p-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-              aria-label="Send message"
+              aria-label={t.msgThreadSend || 'Send message'}
             >
               {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
             </button>

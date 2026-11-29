@@ -1,6 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Search, Check, Loader2, UserCircle, Stethoscope, AlertTriangle } from 'lucide-react';
 import AIAssistButton from '../integrations/AIAssistButton';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * Compose a new conversation.
@@ -15,6 +19,7 @@ import AIAssistButton from '../integrations/AIAssistButton';
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
 
 const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotification }) => {
+  const t = useT();
   const dark = theme === 'dark';
   const isStaff = mode === 'staff';
 
@@ -36,11 +41,11 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
         setDirectory({ staff: await api.getMessageCareTeam(), patients: [] });
       }
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to load recipients');
+      addNotification('alert', error.message || t.newThreadFailedLoadRecipients || 'Failed to load recipients');
     } finally {
       setSearching(false);
     }
-  }, [api, isStaff, addNotification]);
+  }, [api, isStaff, addNotification, t]);
 
   // Debounced search so a typed query does not fire a request per keystroke.
   // Patients have no query — their care team loads once.
@@ -71,9 +76,9 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
     event.preventDefault();
     if (submitting) return;
 
-    if (!subject.trim()) return addNotification('alert', 'Give the conversation a subject');
-    if (!body.trim()) return addNotification('alert', 'Write a message to send');
-    if (selected.length === 0) return addNotification('alert', 'Choose at least one recipient');
+    if (!subject.trim()) return addNotification('alert', t.newThreadSubjectRequired || 'Give the conversation a subject');
+    if (!body.trim()) return addNotification('alert', t.newThreadBodyRequired || 'Write a message to send');
+    if (selected.length === 0) return addNotification('alert', t.newThreadRecipientRequired || 'Choose at least one recipient');
 
     setSubmitting(true);
     try {
@@ -87,13 +92,20 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
         // correctly filed against the right chart.
         patientId: selected.find((s) => s.kind === 'patient')?.id,
       });
-      addNotification('success', 'Conversation started');
+      addNotification('success', t.newThreadStarted || 'Conversation started');
       onCreated(thread);
     } catch (error) {
-      addNotification('alert', error.message || 'Failed to start conversation');
+      addNotification('alert', error.message || t.newThreadFailedStart || 'Failed to start conversation');
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const PRIORITY_LABELS = {
+    low: t.newThreadPriorityLow || 'low',
+    normal: t.newThreadPriorityNormal || 'normal',
+    high: t.newThreadPriorityHigh || 'high',
+    urgent: t.urgent || 'urgent',
   };
 
   const patientSelected = selected.some((s) => s.kind === 'patient');
@@ -136,12 +148,12 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
       >
         <div className={`flex items-center justify-between px-6 py-4 border-b ${dark ? 'border-slate-700' : 'border-gray-300'}`}>
           <h2 className={`text-lg font-semibold ${dark ? 'text-white' : 'text-gray-900'}`}>
-            New secure conversation
+            {t.newThreadTitle || 'New secure conversation'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t.close || 'Close'}
             className={`p-1.5 rounded-lg ${dark ? 'text-slate-400 hover:bg-slate-800' : 'text-gray-500 hover:bg-gray-100'}`}
           >
             <X className="w-5 h-5" />
@@ -152,7 +164,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           {/* ── Recipients ─────────────────────────────────────────────── */}
           <div>
             <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-              {isStaff ? 'Recipients' : 'Send to'}
+              {isStaff ? (t.newThreadRecipients || 'Recipients') : (t.newThreadSendTo || 'Send to')}
             </label>
 
             {selected.length > 0 && (
@@ -167,7 +179,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
                     }`}
                   >
                     {s.displayName}
-                    <button type="button" onClick={() => toggle(s)} aria-label={`Remove ${s.displayName}`}>
+                    <button type="button" onClick={() => toggle(s)} aria-label={(t.newThreadRemove || 'Remove {name}').replace('{name}', s.displayName)}>
                       <X className="w-3 h-3" />
                     </button>
                   </span>
@@ -182,7 +194,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search staff and patients…"
+                  placeholder={t.newThreadSearchPlaceholder || 'Search staff and patients…'}
                   className={`w-full pl-9 pr-3 py-2 rounded-lg border focus:outline-none focus:border-cyan-500 ${
                     dark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-white border-gray-300 text-gray-900'
                   }`}
@@ -199,14 +211,14 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
 
               {!searching && directory.staff?.length === 0 && directory.patients?.length === 0 && (
                 <p className={`text-sm text-center py-4 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-                  No one to show.
+                  {t.newThreadNoOne || 'No one to show.'}
                 </p>
               )}
 
               {directory.staff?.length > 0 && (
                 <>
                   <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-                    {isStaff ? 'Staff' : 'Your care team'}
+                    {isStaff ? (t.staff || 'Staff') : (t.newThreadYourCareTeam || 'Your care team')}
                   </p>
                   {directory.staff.map((c) => renderCandidate(c, Stethoscope))}
                 </>
@@ -215,7 +227,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               {directory.patients?.length > 0 && (
                 <>
                   <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
-                    Patients
+                    {t.patients || 'Patients'}
                   </p>
                   {directory.patients.map((c) => renderCandidate(c, UserCircle))}
                 </>
@@ -225,7 +237,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
             {patientSelected && (
               <p className="mt-2 flex items-start gap-1.5 text-xs text-amber-600">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                A patient is included — they will be able to read every message in this conversation.
+                {t.newThreadPatientWarning || 'A patient is included — they will be able to read every message in this conversation.'}
               </p>
             )}
           </div>
@@ -233,7 +245,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           {/* ── Subject ────────────────────────────────────────────────── */}
           <div>
             <label htmlFor="thread-subject" className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-              Subject
+              {t.subject || 'Subject'}
             </label>
             <input
               id="thread-subject"
@@ -241,7 +253,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               maxLength={255}
-              placeholder="What is this about?"
+              placeholder={t.newThreadSubjectPlaceholder || 'What is this about?'}
               className={`w-full px-3 py-2 rounded-lg border focus:outline-none focus:border-cyan-500 ${
                 dark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-white border-gray-300 text-gray-900'
               }`}
@@ -252,7 +264,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           {isStaff && (
             <div>
               <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-                Priority
+                {t.priority || 'Priority'}
               </label>
               <div className="flex gap-2 flex-wrap">
                 {PRIORITIES.map((level) => (
@@ -266,7 +278,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
                         : dark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
-                    {level}
+                    {PRIORITY_LABELS[level] || level}
                   </button>
                 ))}
               </div>
@@ -277,7 +289,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <label htmlFor="thread-body" className={`block text-sm font-medium ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-                Message
+                {t.message || 'Message'}
               </label>
               {/* Staff only: AI drafts the message from the subject and notes; only on click */}
               {isStaff && (
@@ -294,7 +306,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               onChange={(e) => setBody(e.target.value)}
               rows={5}
               maxLength={20000}
-              placeholder="Write your message…"
+              placeholder={t.newThreadBodyPlaceholder || 'Write your message…'}
               className={`w-full px-3 py-2 rounded-lg border resize-y focus:outline-none focus:border-cyan-500 ${
                 dark ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-white border-gray-300 text-gray-900'
               }`}
@@ -310,7 +322,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               dark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
             }`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="button"
@@ -318,7 +330,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
             disabled={submitting}
             className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white disabled:opacity-50"
           >
-            {submitting ? 'Sending…' : 'Send'}
+            {submitting ? (t.newThreadSending || 'Sending…') : (t.newThreadSend || 'Send')}
           </button>
         </div>
       </div>

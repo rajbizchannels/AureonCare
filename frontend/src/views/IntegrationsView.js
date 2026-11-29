@@ -4,8 +4,12 @@ import { ToggleLeft, ToggleRight, ChevronDown, ChevronUp, Save } from 'lucide-re
 import api from '../api/apiService';
 import { useAudit } from '../hooks/useAudit';
 import AIIntegrationsSection from '../components/integrations/AIIntegrationsSection';
+import { getTranslations } from '../config/translations';
+import { useOptionalApp } from '../context/AppContext';
 
-const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
+const IntegrationsView = ({ theme, setCurrentModule, t: tProp, user }) => {
+  const appLanguage = useOptionalApp()?.language || 'en';
+  const t = tProp || getTranslations(appLanguage);
   const isAdmin = user?.role === 'admin';
   const [vendorIntegrations, setVendorIntegrations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,7 +94,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
 
     // Don't allow enabling if not configured
     if (!currentEnabled && !isIntegrationConfigured(integration)) {
-      showToast('warning', 'Please configure this integration before enabling it.');
+      showToast('warning', t.integrationsViewConfigureFirst || 'Please configure this integration before enabling it.');
       return;
     }
 
@@ -100,7 +104,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
       await fetchIntegrations();
     } catch (err) {
       console.error('Error toggling vendor integration:', err);
-      showToast('alert', 'Failed to toggle integration: ' + err.message);
+      showToast('alert', (t.integrationsViewFailedToggle || 'Failed to toggle integration: {error}').replace('{error}', err.message));
     } finally {
       setToggling(prev => ({ ...prev, [vendorType]: false }));
     }
@@ -108,9 +112,9 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
 
   const getVendorDisplayName = (vendorType) => {
     const names = {
-      'surescripts': 'Surescripts (ePrescribing)',
-      'labcorp': 'Labcorp (Lab Orders)',
-      'optum': 'Optum (Claims)'
+      'surescripts': t.integrationsViewSurescripts || 'Surescripts (ePrescribing)',
+      'labcorp': t.integrationsViewLabcorp || 'Labcorp (Lab Orders)',
+      'optum': t.integrationsViewOptum || 'Optum (Claims)'
     };
     return names[vendorType] || vendorType;
   };
@@ -197,10 +201,10 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
     try {
       await api.saveVendorIntegrationSettings(vendorType, formData[key]);
       await fetchIntegrations();
-      showToast('success', 'Vendor integration settings saved successfully');
+      showToast('success', t.integrationsViewSaved || 'Vendor integration settings saved successfully');
     } catch (err) {
       console.error('Error saving vendor settings:', err);
-      showToast('alert', 'Failed to save settings: ' + err.message);
+      showToast('alert', (t.integrationsViewFailedSave || 'Failed to save settings: {error}').replace('{error}', err.message));
     } finally {
       setSaving(prev => ({ ...prev, [key]: false }));
     }
@@ -211,7 +215,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
     const isEnabled = integration?.is_enabled || false;
     const canEnable = isConfigured;
     const statusColor = isEnabled ? 'green' : isConfigured ? 'yellow' : 'red';
-    const statusText = isEnabled ? 'Active' : isConfigured ? 'Configured' : 'Not Configured';
+    const statusText = isEnabled ? (t.active || 'Active') : isConfigured ? (t.configured || 'Configured') : (t.integrationsViewNotConfigured || 'Not Configured');
     const key = `${category}_${type}`;
     const isExpanded = expandedIntegrations[key];
 
@@ -244,7 +248,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
               <button
                 onClick={() => toggleExpanded(key)}
                 className={`p-1 rounded hover:bg-opacity-20 ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                title={isExpanded ? 'Collapse' : 'Expand to configure'}
+                title={isExpanded ? (t.integrationsViewCollapse || 'Collapse') : (t.integrationsViewExpand || 'Expand to configure')}
               >
                 {isExpanded ? (
                   <ChevronUp className="w-4 h-4" />
@@ -265,7 +269,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                     ? 'opacity-50 cursor-not-allowed'
                     : 'hover:opacity-80 cursor-pointer'
                 }`}
-                title={!isEnabled && !canEnable ? 'Configure integration first' : isEnabled ? 'Disable' : 'Enable'}
+                title={!isEnabled && !canEnable ? (t.integrationsViewConfigureIntegrationFirst || 'Configure integration first') : isEnabled ? (t.aiDisable || 'Disable') : (t.aiEnable || 'Enable')}
               >
                 {isEnabled ? (
                   <ToggleRight className="w-6 h-6 text-green-400" />
@@ -277,14 +281,14 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
           </div>
           {!isExpanded && !isConfigured && (
             <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-              No credentials configured - Click to expand
+              {t.integrationsViewNoCredentials || 'No credentials configured - Click to expand'}
             </p>
           )}
           {!isExpanded && isConfigured && (
             <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-              {integration.api_key ? 'API Key: •••••••••••' : ''}
-              {integration.client_id ? 'Client ID: •••••••••••' : ''}
-              {integration.username ? 'Username: ' + integration.username : ''}
+              {integration.api_key ? (t.integrationsViewApiKeyMasked || 'API Key: •••••••••••') : ''}
+              {integration.client_id ? (t.integrationsViewClientIdMasked || 'Client ID: •••••••••••') : ''}
+              {integration.username ? (t.integrationsViewUsernameValue || 'Username: {name}').replace('{name}', integration.username) : ''}
             </p>
           )}
         </div>
@@ -299,7 +303,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                     <>
                       <div>
                         <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Client ID
+                          {t.integrationsViewClientId || 'Client ID'}
                         </label>
                         <input
                           type="text"
@@ -310,12 +314,12 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                               ? 'bg-slate-900 text-white border-slate-700'
                               : 'bg-white text-gray-900 border-gray-300'
                           } border focus:outline-none focus:ring-2 focus:ring-indigo-500`}
-                          placeholder="Enter client ID"
+                          placeholder={t.integrationsViewClientIdPlaceholder || 'Enter client ID'}
                         />
                       </div>
                       <div>
                         <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Client Secret
+                          {t.integrationsViewClientSecret || 'Client Secret'}
                         </label>
                         <input
                           type="password"
@@ -326,7 +330,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                               ? 'bg-slate-900 text-white border-slate-700'
                               : 'bg-white text-gray-900 border-gray-300'
                           } border focus:outline-none focus:ring-2 focus:ring-indigo-500`}
-                          placeholder={integration.has_client_secret ? '•••••••• saved — leave blank to keep' : 'Enter client secret'}
+                          placeholder={integration.has_client_secret ? (t.integrationsViewSecretSaved || '•••••••• saved — leave blank to keep') : (t.integrationsViewClientSecretPlaceholder || 'Enter client secret')}
                         />
                       </div>
                     </>
@@ -335,7 +339,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                     <>
                       <div>
                         <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Username
+                          {t.integrationsViewUsername || 'Username'}
                         </label>
                         <input
                           type="text"
@@ -346,12 +350,12 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                               ? 'bg-slate-900 text-white border-slate-700'
                               : 'bg-white text-gray-900 border-gray-300'
                           } border focus:outline-none focus:ring-2 focus:ring-indigo-500`}
-                          placeholder="Enter username"
+                          placeholder={t.integrationsViewUsernamePlaceholder || 'Enter username'}
                         />
                       </div>
                       <div>
                         <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Password
+                          {t.password || 'Password'}
                         </label>
                         <input
                           type="password"
@@ -362,14 +366,14 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                               ? 'bg-slate-900 text-white border-slate-700'
                               : 'bg-white text-gray-900 border-gray-300'
                           } border focus:outline-none focus:ring-2 focus:ring-indigo-500`}
-                          placeholder={integration.has_password ? '•••••••• saved — leave blank to keep' : 'Enter password'}
+                          placeholder={integration.has_password ? (t.integrationsViewSecretSaved || '•••••••• saved — leave blank to keep') : (t.integrationsViewPasswordPlaceholder || 'Enter password')}
                         />
                       </div>
                     </>
                   )}
                   <div>
                     <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Base URL
+                      {t.integrationsViewBaseUrl || 'Base URL'}
                     </label>
                     <input
                       type="text"
@@ -380,7 +384,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                           ? 'bg-slate-900 text-white border-slate-700'
                           : 'bg-white text-gray-900 border-gray-300'
                       } border focus:outline-none focus:ring-2 focus:ring-indigo-500`}
-                      placeholder="Enter base URL"
+                      placeholder={t.integrationsViewBaseUrlPlaceholder || 'Enter base URL'}
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -392,7 +396,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                       className="rounded"
                     />
                     <label htmlFor={`${key}-sandbox`} className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Sandbox Mode
+                      {t.integrationsViewSandbox || 'Sandbox Mode'}
                     </label>
                   </div>
                 </>
@@ -408,7 +412,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
                 } text-white`}
               >
                 <Save className="w-4 h-4" />
-                {saving[key] ? 'Saving...' : 'Save Configuration'}
+                {saving[key] ? (t.saving || 'Saving...') : (t.integrationsViewSaveConfig || 'Save Configuration')}
               </button>
             </div>
           </div>
@@ -422,11 +426,11 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {t?.apiAndIntegrations || 'API & Integrations'}
+            {t.apiAndIntegrations || 'API & Integrations'}
           </h2>
         </div>
         <div className={`text-center py-8 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-          Loading integrations...
+          {t.integrationsViewLoading || 'Loading integrations...'}
         </div>
       </div>
     );
@@ -437,11 +441,11 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            {t?.apiAndIntegrations || 'API & Integrations'}
+            {t.apiAndIntegrations || 'API & Integrations'}
           </h2>
         </div>
         <div className={`text-center py-8 ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
-          Error loading integrations: {error}
+          {(t.integrationsViewErrorLoading || 'Error loading integrations: {error}').replace('{error}', error)}
         </div>
       </div>
     );
@@ -453,7 +457,7 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
       {/* Vendor Integrations */}
       <div className={`bg-gradient-to-br rounded-xl p-6 border ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
         <h3 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          {t?.vendorIntegrations || 'Vendor Integrations'}
+          {t.vendorIntegrations || 'Vendor Integrations'}
         </h3>
         <div className="space-y-3">
           {['surescripts', 'labcorp', 'optum'].map(vendorType => {

@@ -2,8 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Microscope, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
-const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, addNotification, t }) => {
+const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, addNotification, t: tProp }) => {
+  const appLanguage = useOptionalApp()?.language || 'en';
+  const t = tProp || getTranslations(appLanguage);
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     labName: '',
@@ -83,7 +87,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
       if (editingLaboratory) {
         // Update existing laboratory
         laboratory = await api.updateLaboratory(editingLaboratory.id, formData);
-        await addNotification('success', `Laboratory updated: ${laboratory.labName}`);
+        await addNotification('success', (t.labFormUpdated || 'Laboratory updated: {name}').replace('{name}', laboratory.labName));
 
         // Log successful update
         logUpdate('NewLaboratoryForm', editingLaboratory, formData, {
@@ -97,7 +101,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
       } else {
         // Create new laboratory
         laboratory = await api.createLaboratory(formData);
-        await addNotification('success', `New laboratory added: ${laboratory.labName}`);
+        await addNotification('success', (t.labFormAdded || 'New laboratory added: {name}').replace('{name}', laboratory.labName));
 
         // Log successful creation
         logCreate('NewLaboratoryForm', formData, {
@@ -113,7 +117,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
       onClose();
     } catch (err) {
       console.error(`Error ${editingLaboratory ? 'updating' : 'creating'} laboratory:`, err);
-      addNotification('alert', `Failed to ${editingLaboratory ? 'update' : 'create'} laboratory`);
+      addNotification('alert', editingLaboratory ? (t.labFormFailedUpdate || 'Failed to update laboratory') : (t.labFormFailedCreate || 'Failed to create laboratory'));
 
       // Log error
       logError('NewLaboratoryForm', 'form', err.message || 'Failed to save laboratory', {
@@ -130,11 +134,11 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={editingLaboratory ? "Update Laboratory" : "Add Laboratory"}
-        message={editingLaboratory ? "Are you sure you want to update this laboratory?" : "Are you sure you want to add this laboratory?"}
+        title={editingLaboratory ? (t.labFormUpdateTitle || 'Update Laboratory') : (t.labFormAddTitle || 'Add Laboratory')}
+        message={editingLaboratory ? (t.labFormConfirmUpdate || 'Are you sure you want to update this laboratory?') : (t.labFormConfirmAdd || 'Are you sure you want to add this laboratory?')}
         type="confirm"
-        confirmText={editingLaboratory ? "Update Laboratory" : "Add Laboratory"}
-        cancelText="Cancel"
+        confirmText={editingLaboratory ? (t.labFormUpdateTitle || 'Update Laboratory') : (t.labFormAddTitle || 'Add Laboratory')}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
           <div className={`p-6 border-b flex items-center justify-between ${
@@ -145,7 +149,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 <Microscope className="w-5 h-5 text-white" />
               </div>
               <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {t?.newLaboratory || 'New Laboratory'}
+                {t.newLaboratory || 'New Laboratory'}
               </h2>
             </div>
             <button
@@ -165,14 +169,14 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.basicInformation || 'Basic Information'}
+                  {t.basicInformation || 'Basic Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Laboratory Name <span className="text-red-400">*</span>
+                      {t.labFormName || 'Laboratory Name'} <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -182,7 +186,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter laboratory name"
+                      placeholder={t.labFormNamePlaceholder || 'Enter laboratory name'}
                     />
                   </div>
 
@@ -190,7 +194,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      CLIA Number
+                      {t.labFormClia || 'CLIA Number'}
                     </label>
                     <input
                       type="text"
@@ -199,7 +203,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter CLIA number"
+                      placeholder={t.labFormCliaPlaceholder || 'Enter CLIA number'}
                     />
                   </div>
 
@@ -216,7 +220,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Enter NPI"
+                      placeholder={t.labFormNpiPlaceholder || 'Enter NPI'}
                     />
                   </div>
 
@@ -224,7 +228,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Specialty
+                      {t.specialty || 'Specialty'}
                     </label>
                     <input
                       type="text"
@@ -233,7 +237,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="e.g., Clinical Chemistry, Hematology, Microbiology"
+                      placeholder={t.labFormSpecialtyPlaceholder || 'e.g., Clinical Chemistry, Hematology, Microbiology'}
                     />
                   </div>
                 </div>
@@ -244,14 +248,14 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.addressInformation || 'Address Information'}
+                  {t.addressInformation || 'Address Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="md:col-span-2">
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Address Line 1
+                      {t.addressLine1 || 'Address Line 1'}
                     </label>
                     <input
                       type="text"
@@ -260,7 +264,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Street address"
+                      placeholder={t.invStreetAddress || 'Street address'}
                     />
                   </div>
 
@@ -268,7 +272,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Address Line 2
+                      {t.labFormAddressLine2 || 'Address Line 2'}
                     </label>
                     <input
                       type="text"
@@ -277,7 +281,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="Suite, unit, building, floor, etc."
+                      placeholder={t.labFormAddressLine2Placeholder || 'Suite, unit, building, floor, etc.'}
                     />
                   </div>
 
@@ -285,7 +289,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      City
+                      {t.city || 'City'}
                     </label>
                     <input
                       type="text"
@@ -294,7 +298,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${
                         theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'
                       }`}
-                      placeholder="City"
+                      placeholder={t.city || 'City'}
                     />
                   </div>
 
@@ -302,7 +306,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      State
+                      {t.state || 'State'}
                     </label>
                     <input
                       type="text"
@@ -320,7 +324,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      ZIP Code
+                      {t.zipCode || 'ZIP Code'}
                     </label>
                     <input
                       type="text"
@@ -340,14 +344,14 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.contactInformation || 'Contact Information'}
+                  {t.contactInformation || 'Contact Information'}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Phone
+                      {t.phone || 'Phone'}
                     </label>
                     <input
                       type="tel"
@@ -364,7 +368,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Fax
+                      {t.labFormFax || 'Fax'}
                     </label>
                     <input
                       type="tel"
@@ -381,7 +385,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Email
+                      {t.email || 'Email'}
                     </label>
                     <input
                       type="email"
@@ -398,7 +402,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Website
+                      {t.website || 'Website'}
                     </label>
                     <input
                       type="url"
@@ -418,11 +422,11 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 <h3 className={`text-lg font-semibold mb-4 ${
                   theme === 'dark' ? 'text-white' : 'text-gray-900'
                 }`}>
-                  {t?.settings || 'Settings'}
+                  {t.settings || 'Settings'}
                 </h3>
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Active</span>
+                    <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.active || 'Active'}</span>
                     <button
                       role="switch" aria-checked={!!(formData.isActive)}
                       type="button"
@@ -433,7 +437,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     </button>
                   </div>
                   <div className="flex items-center justify-between">
-                    <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Accepts Electronic Orders</span>
+                    <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.labFormElectronicOrders || 'Accepts Electronic Orders'}</span>
                     <button
                       role="switch" aria-checked={!!(formData.acceptsElectronicOrders)}
                       type="button"
@@ -457,14 +461,14 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                       : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                   }`}
                 >
-                  Cancel
+                  {t.cancel || 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg font-medium hover:from-blue-600 hover:to-cyan-600 transition-all flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4" />
-                  Add Laboratory
+                  {t.labFormAddTitle || 'Add Laboratory'}
                 </button>
               </div>
             </div>
