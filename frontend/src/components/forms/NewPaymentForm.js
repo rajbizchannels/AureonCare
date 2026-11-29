@@ -3,8 +3,13 @@ import { CreditCard, X, Save, Lock } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addNotification, editingPayment }) => {
+  const t = useT();
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patientId: editingPayment?.patient_id?.toString() || '',
@@ -25,12 +30,12 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
   const [remainderAmount, setRemainderAmount] = useState(0);
 
   const paymentMethods = [
-    { id: 'credit_card', name: 'Credit Card', icon: '💳' },
-    { id: 'debit_card', name: 'Debit Card', icon: '💳' },
+    { id: 'credit_card', name: t.creditCard || 'Credit Card', icon: '💳' },
+    { id: 'debit_card', name: t.debitCard || 'Debit Card', icon: '💳' },
     { id: 'paypal', name: 'PayPal', icon: '🅿️' },
     { id: 'apple_pay', name: 'Apple Pay', icon: '🍎' },
     { id: 'google_pay', name: 'Google Pay', icon: '🔵' },
-    { id: 'bank_transfer', name: 'Bank Transfer', icon: '🏦' }
+    { id: 'bank_transfer', name: t.paymentFormBankTransfer || 'Bank Transfer', icon: '🏦' }
   ];
 
   // Log form view on mount
@@ -160,8 +165,8 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Payment updated successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.paymentFormPatientFallback || 'patient');
+        await addNotification('success', (t.paymentFormUpdatedFor || 'Payment updated successfully for {name}').replace('{name}', patientName));
         onSuccess(updatedPayment);
         onClose();
       } else {
@@ -210,15 +215,15 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Payment ${paymentNo} processed successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : (t.paymentFormPatientFallback || 'patient');
+        await addNotification('success', (t.paymentFormProcessedFor || 'Payment {number} processed successfully for {name}').replace('{number}', paymentNo).replace('{name}', patientName));
 
         onSuccess(newPayment);
         onClose();
       }
     } catch (err) {
       console.error('Error processing payment:', err);
-      await addNotification('alert', editingPayment ? 'Payment update failed. Please try again.' : 'Payment processing failed. Please try again.');
+      await addNotification('alert', editingPayment ? (t.paymentFormUpdateFailed || 'Payment update failed. Please try again.') : (t.paymentFormProcessFailed || 'Payment processing failed. Please try again.'));
 
       // Log error
       logError('NewPaymentForm', 'form', err.message || `Failed to ${editingPayment ? 'update' : 'process'} payment`, {
@@ -244,11 +249,11 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={editingPayment ? "Update Payment" : "Process Payment"}
-        message={editingPayment ? "Are you sure you want to update this payment?" : "Are you sure you want to process this payment?"}
+        title={editingPayment ? (t.updatePayment || 'Update Payment') : (t.paymentFormProcess || 'Process Payment')}
+        message={editingPayment ? (t.paymentFormUpdateConfirm || 'Are you sure you want to update this payment?') : (t.paymentFormProcessConfirm || 'Are you sure you want to process this payment?')}
         type="confirm"
-        confirmText={editingPayment ? "Update Payment" : "Process Payment"}
-        cancelText="Cancel"
+        confirmText={editingPayment ? (t.updatePayment || 'Update Payment') : (t.paymentFormProcess || 'Process Payment')}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
         <div className={`p-6 border-b flex items-center justify-between bg-gradient-to-r from-green-500/10 to-emerald-500/10 ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
@@ -257,7 +262,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               <CreditCard className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
             </div>
             <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {editingPayment ? 'Edit Payment' : 'Process Payment'}
+              {editingPayment ? (t.paymentFormEdit || 'Edit Payment') : (t.paymentFormProcess || 'Process Payment')}
             </h2>
           </div>
           {!processing && (
@@ -273,7 +278,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Patient <span className="text-red-400">*</span>
+                  {t.patient || 'Patient'} <span className="text-red-400">*</span>
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -283,7 +288,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                   value={formData.patientId}
                   onChange={(e) => setFormData({...formData, patientId: e.target.value})}
                 >
-                  <option value="">Select Patient</option>
+                  <option value="">{t.selectPatient || 'Select Patient'}</option>
                   {patients.map(p => (
                     <option key={p.id} value={p.id}>{p.first_name} {p.last_name} - {p.mrn}</option>
                   ))}
@@ -292,7 +297,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Related Claim (Optional)
+                  {t.paymentFormRelatedClaim || 'Related Claim (Optional)'}
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -301,7 +306,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                   value={formData.claimId}
                   onChange={(e) => setFormData({...formData, claimId: e.target.value})}
                 >
-                  <option value="">No claim</option>
+                  <option value="">{t.paymentFormNoClaim || 'No claim'}</option>
                   {claims.filter(c => c.patient_id?.toString() === formData.patientId).map(c => (
                     <option key={c.id} value={c.id}>{c.claim_number} - ${c.amount}</option>
                   ))}
@@ -313,17 +318,17 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {formData.claimId && claimPaymentPostings.length > 0 && (
               <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
                 <h4 className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-slate-200' : 'text-gray-900'}`}>
-                  Insurance Payment Postings
+                  {t.paymentFormInsurancePostings || 'Insurance Payment Postings'}
                 </h4>
                 <div className="space-y-2">
                   {claimPaymentPostings.map((posting, idx) => (
                     <div key={idx} className={`flex justify-between text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      <span>{posting.insurance_payer_name || 'Insurance'} - {new Date(posting.posting_date).toLocaleDateString()}</span>
+                      <span>{posting.insurance_payer_name || (t.insurance || 'Insurance')} - {new Date(posting.posting_date).toLocaleDateString()}</span>
                       <span className="font-medium">${parseFloat(posting.payment_amount).toFixed(2)}</span>
                     </div>
                   ))}
                   <div className={`pt-2 mt-2 border-t flex justify-between font-semibold ${theme === 'dark' ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-900'}`}>
-                    <span>Remaining Balance (Patient Responsibility):</span>
+                    <span>{t.paymentFormRemainingBalance || 'Remaining Balance (Patient Responsibility):'}</span>
                     <span className={remainderAmount > 0 ? 'text-green-500' : 'text-gray-400'}>
                       ${remainderAmount.toFixed(2)}
                     </span>
@@ -335,7 +340,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Amount */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payment Amount ($) <span className="text-red-400">*</span>
+                {t.paymentFormAmountLabel || 'Payment Amount ($)'} <span className="text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -353,7 +358,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Payment Method */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payment Method <span className="text-red-400">*</span>
+                {t.paymentMethod || 'Payment Method'} <span className="text-red-400">*</span>
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {paymentMethods.map(method => (
@@ -382,7 +387,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               <>
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Card Number <span className="text-red-400">*</span>
+                    {t.paymentFormCardNumber || 'Card Number'} <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -398,7 +403,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Cardholder Name <span className="text-red-400">*</span>
+                    {t.paymentFormCardholderName || 'Cardholder Name'} <span className="text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -406,7 +411,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                     disabled={processing}
                     value={formData.cardholderName}
                     onChange={(e) => setFormData({...formData, cardholderName: e.target.value})}
-                    placeholder="John Doe"
+                    placeholder={t.paymentFormCardholderPlaceholder || 'John Doe'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
@@ -414,7 +419,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Expiry Date <span className="text-red-400">*</span>
+                      {t.expiryDate || 'Expiry Date'} <span className="text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -450,14 +455,14 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Description */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payment Description
+                {t.paymentFormDescription || 'Payment Description'}
               </label>
               <input
                 type="text"
                 disabled={processing}
                 value={formData.description}
                 onChange={(e) => setFormData({...formData, description: e.target.value})}
-                placeholder="e.g., Consultation fee, Co-payment"
+                placeholder={t.paymentFormDescriptionPlaceholder || 'e.g., Consultation fee, Co-payment'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
             </div>
@@ -465,14 +470,14 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Notes */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Additional Notes
+                {t.additionalNotes || 'Additional Notes'}
               </label>
               <textarea
                 disabled={processing}
                 value={formData.notes}
                 onChange={(e) => setFormData({...formData, notes: e.target.value})}
                 rows="3"
-                placeholder="Add any additional notes..."
+                placeholder={t.paymentFormNotesPlaceholder || 'Add any additional notes...'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
             </div>
@@ -482,9 +487,9 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               <div className="flex items-start gap-3">
                 <Lock className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-blue-400 text-sm font-medium mb-1">Secure Payment</p>
+                  <p className="text-blue-400 text-sm font-medium mb-1">{t.paymentFormSecureTitle || 'Secure Payment'}</p>
                   <p className={`text-xs ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Your payment information is encrypted and secure. We comply with PCI DSS standards for payment processing.
+                    {t.paymentFormSecureText || 'Your payment information is encrypted and secure. We comply with PCI DSS standards for payment processing.'}
                   </p>
                 </div>
               </div>
@@ -502,7 +507,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                   : ''
               } ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
             >
-              Cancel
+              {t.cancel || 'Cancel'}
             </button>
             <button
               type="submit"
@@ -514,12 +519,12 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               {processing ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Processing...
+                  {t.paymentFormProcessing || 'Processing...'}
                 </>
               ) : (
                 <>
                   <Save className="w-5 h-5" />
-                  Process Payment
+                  {t.paymentFormProcess || 'Process Payment'}
                 </>
               )}
             </button>

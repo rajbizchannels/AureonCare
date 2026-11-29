@@ -1,5 +1,7 @@
 import React from 'react';
 import { ChevronDown, ChevronRight, ChevronsRight, PanelLeftClose } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 /**
  * Pane 2 of the app shell — the sub-module list for the active group.
@@ -19,6 +21,7 @@ const SecondaryNav = ({
   collapsed = false,
   onToggleCollapsed,
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const dark = theme === 'dark';
 
   // Branches open themselves when the active item is the parent or anywhere
@@ -112,7 +115,7 @@ const SecondaryNav = ({
             <button
               onClick={toggle}
               aria-expanded={expanded}
-              aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label}`}
+              aria-label={(expanded ? (t.secNavCollapseItem || 'Collapse {label}') : (t.secNavExpandItem || 'Expand {label}')).replace('{label}', item.label)}
               className={`px-1.5 rounded-lg transition-colors ${
                 dark ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
               }`}
@@ -129,7 +132,7 @@ const SecondaryNav = ({
 
   return (
     <nav
-      aria-label={`${group.label} sections`}
+      aria-label={(t.secNavSections || '{label} sections').replace('{label}', group.label)}
       className={`${collapsed ? 'w-[60px]' : 'w-64'} flex-shrink-0 flex flex-col h-full border-r transition-[width] duration-200 ${
         dark ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-200'
       }`}
@@ -153,7 +156,7 @@ const SecondaryNav = ({
             {onToggleCollapsed && (
               <button
                 onClick={onToggleCollapsed}
-                title="Collapse this pane"
+                title={t.secNavCollapsePane || 'Collapse this pane'}
                 className={`p-1.5 rounded-lg transition-colors ${
                   dark ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
                 }`}
@@ -192,7 +195,7 @@ const SecondaryNav = ({
         <div className={`px-2 py-3 border-t ${dark ? 'border-slate-800' : 'border-gray-200'}`}>
           <button
             onClick={onToggleCollapsed}
-            title="Expand this pane"
+            title={t.secNavExpandPane || 'Expand this pane'}
             className={`w-full flex items-center justify-center py-2 rounded-lg transition-colors ${
               dark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'
             }`}

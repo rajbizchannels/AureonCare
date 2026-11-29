@@ -35,6 +35,14 @@ const isFormOutstanding = (f) => !FORM_DONE.includes(String(f.status || '').toLo
 const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shellTab, onTabChange, requestedTab = null }) => {
   const { language, setLanguage } = useApp();
   const t = getTranslations(language);
+  // Country and language names for the dropdowns: English keeps the original wording,
+  // other languages use the browser's own localised names (falling back to English).
+  const displayName = (type, code, en) => {
+    if (language === 'en') return en;
+    try { return new Intl.DisplayNames([language], { type }).of(code) || en; } catch { return en; }
+  };
+  const regionName = (code, en) => displayName('region', code, en);
+  const languageName = (code, en) => displayName('language', code, en);
   // profile (overview), appointments, diagnoses, prescriptions, records,
   // forms, bookAppointment — listed in the shell's secondary pane when the
   // portal is rendered inside it.
@@ -247,20 +255,20 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       // SEC-14: removed user id/role logging.
 
       if (!user || !user.id) {
-        throw new Error('User not authenticated');
+        throw new Error(t.ptPortalNotAuthenticated || 'User not authenticated');
       }
 
       const providersList = await api.portalGetProviders(user.id);
       console.log('Providers loaded:', providersList?.length || 0);
       setProviders(providersList || []);
       if (!providersList || providersList.length === 0) {
-        setProvidersError('No providers available');
+        setProvidersError(t.ptPortalNoProviders || 'No providers available');
       }
     } catch (error) {
       console.error('Error fetching providers:', error);
       const errorMsg = error.message || 'Failed to load providers';
       setProvidersError(errorMsg);
-      addNotification('alert', t.failedToLoadProviders || errorMsg);
+      addNotification('alert', t.failedToLoadProviders || 'Failed to load providers');
     } finally {
       setLoadingProviders(false);
     }
@@ -273,7 +281,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       setAppointmentTypes(types || []);
       // Set default type if types are loaded and current type is default
       if (types && types.length > 0 && bookingData.type === 'General Consultation') {
-        const defaultType = types.find(t => t.name === 'General Consultation') || types[0];
+        const defaultType = types.find(ty => (ty.name || 'Name') === 'General Consultation') || types[0];
         setBookingData(prev => ({ ...prev, type: defaultType.name }));
       }
     } catch (error) {
@@ -309,7 +317,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       setInsurancePayers(payers || []);
     } catch (error) {
       console.error('Error fetching insurance payers:', error);
-      addNotification('alert', 'Failed to load insurance payers');
+      addNotification('alert', t.ptPortalFailedPayers || 'Failed to load insurance payers');
     } finally {
       setLoadingPayers(false);
     }
@@ -428,7 +436,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       }
     } catch (error) {
       console.error('Error fetching patient data:', error);
-      addNotification('alert', t.failedToLoadPatientData);
+      addNotification('alert', (t.failedToLoadPatientData || 'Failed to load patient data'));
     }
   };
 
@@ -481,10 +489,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     try {
       localStorage.setItem('hideFeaturedOfferings', 'true');
       setHidesFeaturedOfferings(true);
-      addNotification('success', 'Featured offerings hidden. You can clear browser data to show them again.');
+      addNotification('success', t.ptPortalOfferingsHidden || 'Featured offerings hidden. You can clear browser data to show them again.');
     } catch (error) {
       console.error('Error saving featured offerings preference:', error);
-      addNotification('alert', 'Failed to save preference');
+      addNotification('alert', t.ptPortalFailedSavePref || 'Failed to save preference');
     }
   };
 
@@ -502,7 +510,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
   const handleJoinWaitlist = async () => {
     if (!bookingData.date || !bookingData.providerId) {
-      addNotification('alert', 'Please select a date and provider first');
+      addNotification('alert', t.ptPortalSelectDateProvider || 'Please select a date and provider first');
       return;
     }
 
@@ -517,7 +525,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       const provider = providers.find(p => String(p.id) === String(bookingData.providerId));
       const providerName = provider
         ? `Dr. ${provider.first_name} ${provider.last_name}`
-        : 'your provider';
+        : (t.ptPortalYourProvider || 'your provider');
 
       setWaitlistConfirmation({
         providerName,
@@ -532,18 +540,18 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       setAvailableSlots([]);
     } catch (error) {
       console.error('Error joining waitlist:', error);
-      addNotification('alert', error.message || 'Failed to join waitlist');
+      addNotification('alert', error.message || t.ptPortalFailedJoinWaitlist || 'Failed to join waitlist');
     }
   };
 
   const handleRemoveFromWaitlist = async (id) => {
     try {
       const result = await api.portalRemoveFromWaitlist(user.id, id);
-      addNotification('success', result.message || 'Removed from waitlist');
+      addNotification('success', result.message || t.ptPortalRemovedWaitlist || 'Removed from waitlist');
       fetchWaitlist();
     } catch (error) {
       console.error('Error removing from waitlist:', error);
-      addNotification('alert', error.message || 'Failed to remove from waitlist');
+      addNotification('alert', error.message || t.ptPortalFailedRemoveWaitlist || 'Failed to remove from waitlist');
     }
   };
 
@@ -615,7 +623,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
   const handleAddPreferredPharmacy = async () => {
     if (!selectedPharmacyId || !user?.id) {
-      addNotification('alert', t.pleaseSelectPharmacy);
+      addNotification('alert', (t.pleaseSelectPharmacy || 'Please select a pharmacy'));
       return;
     }
 
@@ -629,14 +637,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       // Refresh preferred pharmacies list from database
       await fetchPharmacyData();
 
-      addNotification('success', t.preferredPharmacyUpdated);
+      addNotification('success', (t.preferredPharmacyUpdated || 'Preferred pharmacy updated successfully'));
 
       // Show success confirmation
-      setConfirmationMessage('Your preferred pharmacy has been updated successfully!');
+      setConfirmationMessage(t.ptPortalPharmacyUpdatedMsg || 'Your preferred pharmacy has been updated successfully!');
       setShowConfirmation(true);
     } catch (error) {
       console.error('Error adding preferred pharmacy:', error);
-      addNotification('alert', t.failedToUpdatePharmacy);
+      addNotification('alert', (t.failedToUpdatePharmacy || 'Failed to update preferred pharmacy'));
     }
   };
 
@@ -682,10 +690,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       // SEC-14: no PHI (appointment/user objects) to the console.
       await api.portalBookAppointment(user.id, appointmentData);
 
-      addNotification('success', t.appointmentBookedSuccessfully);
+      addNotification('success', (t.appointmentBookedSuccessfully || 'Appointment booked successfully'));
 
       // Show success confirmation
-      setConfirmationMessage('Your appointment has been booked successfully!');
+      setConfirmationMessage(t.ptPortalBookedMsg || 'Your appointment has been booked successfully!');
       setShowConfirmation(true);
 
       // Auto-navigate to appointments view after confirmation
@@ -697,7 +705,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     } catch (error) {
       console.error('Error booking appointment:', error);
       console.error('Full error details:', error.response?.data);
-      const errorMsg = error.response?.data?.error || error.message || 'Failed to book appointment';
+      const errorMsg = error.response?.data?.error || error.message || t.ptPortalFailedBook || 'Failed to book appointment';
       const errorDetails = error.response?.data?.details;
 
       // Show detailed error message
@@ -711,11 +719,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const handleEditAppointment = (appointment) => {
     // Prevent editing canceled or completed appointments
     if (appointment.status === 'cancelled' || appointment.status === 'canceled') {
-      addNotification('alert', 'Cannot edit a cancelled appointment');
+      addNotification('alert', t.ptPortalCannotEditCancelled || 'Cannot edit a cancelled appointment');
       return;
     }
     if (appointment.status === 'completed') {
-      addNotification('alert', 'Cannot edit a completed appointment');
+      addNotification('alert', t.ptPortalCannotEditCompleted || 'Cannot edit a completed appointment');
       return;
     }
 
@@ -763,7 +771,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       addNotification('success', t.appointmentUpdatedSuccessfully || 'Appointment updated successfully');
 
       // Show success confirmation
-      setConfirmationMessage('Your appointment has been updated successfully!');
+      setConfirmationMessage(t.ptPortalUpdatedMsg || 'Your appointment has been updated successfully!');
       setShowConfirmation(true);
 
       // Reset editing state and refresh data
@@ -786,7 +794,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       addNotification('success', t.appointmentDeletedSuccessfully || 'Appointment deleted successfully');
 
       // Show success confirmation
-      setConfirmationMessage('Your appointment has been deleted successfully!');
+      setConfirmationMessage(t.ptPortalDeletedMsg || 'Your appointment has been deleted successfully!');
       setShowConfirmation(true);
 
       // Reset state and refresh data
@@ -811,15 +819,15 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       });
 
       if (!response.ok) {
-        throw new Error('Failed to delete record');
+        throw new Error(t.ptPortalFailedDeleteRecordShort || 'Failed to delete record');
       }
 
-      addNotification('success', 'Medical record deleted successfully');
+      addNotification('success', t.ptPortalRecordDeleted || 'Medical record deleted successfully');
       setRecordToDelete(null);
       fetchMedicalRecords();
     } catch (error) {
       console.error('Error deleting medical record:', error);
-      addNotification('alert', 'Failed to delete medical record');
+      addNotification('alert', t.ptPortalFailedDeleteRecord || 'Failed to delete medical record');
       setRecordToDelete(null);
     }
   };
@@ -842,16 +850,16 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       });
 
       if (!response.ok) {
-        throw new Error('Failed to update record');
+        throw new Error(t.ptPortalFailedUpdateRecordShort || 'Failed to update record');
       }
 
-      addNotification('success', 'Medical record updated successfully');
+      addNotification('success', t.ptPortalRecordUpdated || 'Medical record updated successfully');
       setEditingRecord(null);
       setEditRecordData({ title: '', description: '', providerId: '' });
       fetchMedicalRecords();
     } catch (error) {
       console.error('Error updating medical record:', error);
-      addNotification('alert', 'Failed to update medical record');
+      addNotification('alert', t.ptPortalFailedUpdateRecord || 'Failed to update medical record');
     }
   };
 
@@ -872,15 +880,15 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to cancel appointment');
+        throw new Error(errorData.error || t.ptPortalFailedCancel || 'Failed to cancel appointment');
       }
 
       const result = await response.json();
 
-      addNotification('success', result.message || 'Appointment cancelled successfully');
+      addNotification('success', result.message || t.ptPortalCancelledOk || 'Appointment cancelled successfully');
 
       // Show success confirmation
-      setConfirmationMessage('Your appointment has been cancelled successfully!');
+      setConfirmationMessage(t.ptPortalCancelledMsg || 'Your appointment has been cancelled successfully!');
       setShowConfirmation(true);
 
       // Reset state and refresh data
@@ -889,7 +897,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       fetchPatientData();
     } catch (error) {
       console.error('Error cancelling appointment:', error);
-      addNotification('alert', error.message || 'Failed to cancel appointment');
+      addNotification('alert', error.message || t.ptPortalFailedCancel || 'Failed to cancel appointment');
       setAppointmentToCancel(null);
       setCancellationReason('');
     }
@@ -928,7 +936,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         } catch (pharmacyError) {
           console.error('Error updating preferred pharmacy:', pharmacyError);
           // Don't fail the whole save if just pharmacy update fails
-          addNotification('alert', 'Profile saved but pharmacy update failed');
+          addNotification('alert', t.ptPortalProfileSavedPharmacyFailed || 'Profile saved but pharmacy update failed');
         }
       }
 
@@ -954,7 +962,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       setProfileData(updatedProfile);
       setEditingProfile(false);
-      addNotification('success', t.profileUpdatedSuccessfully);
+      addNotification('success', (t.profileUpdatedSuccessfully || 'Profile updated successfully'));
 
       // Update language in AppContext if it changed
       if (profileData.language) {
@@ -973,11 +981,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       await fetchPatientData();
 
       // Show success confirmation
-      setConfirmationMessage('Your profile has been updated successfully!');
+      setConfirmationMessage(t.ptPortalProfileMsg || 'Your profile has been updated successfully!');
       setShowConfirmation(true);
     } catch (error) {
       console.error('Error updating profile:', error);
-      addNotification('alert', t.failedToUpdateProfile);
+      addNotification('alert', (t.failedToUpdateProfile || 'Failed to update profile'));
     }
   };
 
@@ -986,13 +994,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     // Validate passwords match
     if (passwordData.newPassword !== passwordData.confirmPassword) {
-      addNotification('alert', t.passwordsDoNotMatch || 'Passwords do not match');
+      addNotification('alert', t.ptPortalPasswordsMismatch || 'Passwords do not match');
       return;
     }
 
     // Validate password length
     if (passwordData.newPassword.length < 6) {
-      addNotification('alert', t.passwordTooShort || 'Password must be at least 6 characters');
+      addNotification('alert', t.ptPortalPasswordTooShort || 'Password must be at least 6 characters');
       return;
     }
 
@@ -1004,7 +1012,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
 
       // Show success confirmation
-      setConfirmationMessage('Your password has been changed successfully!');
+      setConfirmationMessage(t.ptPortalPasswordMsg || 'Your password has been changed successfully!');
       setShowConfirmation(true);
     } catch (error) {
       console.error('Error changing password:', error);
@@ -1026,7 +1034,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       await api.portalSetNotificationPreference(user.id,
         notificationType === 'email_notifications' ? 'email' : 'sms', updatedValue);
 
-      addNotification('success', `${notificationType === 'email_notifications' ? 'Email' : 'SMS'} notifications ${updatedValue ? 'enabled' : 'disabled'}`);
+      addNotification('success', (notificationType === 'email_notifications'
+        ? (updatedValue ? (t.ptPortalEmailOn || 'Email notifications enabled') : (t.ptPortalEmailOff || 'Email notifications disabled'))
+        : (updatedValue ? (t.ptPortalSmsOn || 'SMS notifications enabled') : (t.ptPortalSmsOff || 'SMS notifications disabled'))));
     } catch (error) {
       console.error('Error updating notification preference:', error);
       // Revert on error
@@ -1034,7 +1044,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         ...profileData,
         [notificationType]: !updatedValue
       });
-      addNotification('alert', 'Failed to update notification preference');
+      addNotification('alert', t.ptPortalFailedNotifPref || 'Failed to update notification preference');
     }
   };
 
@@ -1044,21 +1054,21 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     try {
       await api.portalSetNotificationPreference(user.id, 'whatsapp', newValue, whatsappPhoneNumber);
-      addNotification('success', `WhatsApp notifications ${newValue ? 'enabled' : 'disabled'}`);
+      addNotification('success', (newValue ? (t.ptPortalWhatsappOn || 'WhatsApp notifications enabled') : (t.ptPortalWhatsappOff || 'WhatsApp notifications disabled')));
     } catch (error) {
       console.error('Error updating WhatsApp preference:', error);
       setWhatsappEnabled(!newValue); // Revert on error
-      addNotification('alert', 'Failed to update WhatsApp preference');
+      addNotification('alert', t.ptPortalFailedWhatsappPref || 'Failed to update WhatsApp preference');
     }
   };
 
   const handleWhatsAppPhoneUpdate = async () => {
     try {
       await api.portalSetNotificationPreference(user.id, 'whatsapp', whatsappEnabled, whatsappPhoneNumber);
-      addNotification('success', 'WhatsApp phone number updated');
+      addNotification('success', t.ptPortalWhatsappPhoneUpdated || 'WhatsApp phone number updated');
     } catch (error) {
       console.error('Error updating WhatsApp phone:', error);
-      addNotification('alert', 'Failed to update WhatsApp phone number');
+      addNotification('alert', t.ptPortalFailedWhatsappPhone || 'Failed to update WhatsApp phone number');
     }
   };
 
@@ -1075,7 +1085,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       <div className="flex justify-between items-center">
         <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          {t.myAppointments}
+          {t.myAppointments || 'My Appointments'}
         </h2>
         <button
           onClick={() => setCurrentView('bookAppointment')}
@@ -1088,7 +1098,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {appointments.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <Calendar className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noAppointmentsFound}</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noAppointmentsFound || 'No appointments found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -1103,7 +1113,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.dateRequired}
+                        {t.dateRequired || 'Date *'}
                       </label>
                       <input
                         type="date"
@@ -1116,7 +1126,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     </div>
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.appointmentTypeRequired}
+                        {t.appointmentTypeRequired || 'Appointment Type *'}
                       </label>
                       <ThemedSelect
                         theme={theme}
@@ -1134,11 +1144,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {editAppointmentData.date && (
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.selectProvider}
+                        {t.selectProvider || 'Select Provider'}
                       </label>
                       {loadingProviders ? (
                         <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
-                          Loading providers...
+                          {t.loadingProviders || 'Loading providers...'}
                         </div>
                       ) : providersError ? (
                         <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
@@ -1151,7 +1161,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                           onChange={(e) => setEditAppointmentData({...editAppointmentData, providerId: e.target.value, time: ''})}
                           required
                         >
-                          <option value="">Select a provider</option>
+                          <option value="">{t.ptPortalSelectProviderOption || 'Select a provider'}</option>
                           {providers.map(provider => (
                             <option key={provider.id} value={provider.id}>
                               Dr. {provider.firstName || provider.first_name} {provider.lastName || provider.last_name} {(provider.specialization || provider.specialty) ? `- ${provider.specialization || provider.specialty}` : ''}
@@ -1166,11 +1176,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {editAppointmentData.providerId && editAppointmentData.date && (
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.timeRequired}
+                        {t.timeRequired || 'Time *'}
                       </label>
                       {loadingEditSlots ? (
                         <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
-                          Loading available times...
+                          {t.ptPortalLoadingTimes || 'Loading available times...'}
                         </div>
                       ) : editAvailableSlots.length > 0 ? (
                         <ThemedSelect
@@ -1179,7 +1189,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                           onChange={(e) => setEditAppointmentData({...editAppointmentData, time: e.target.value})}
                           required
                         >
-                          <option value="">Select a time slot</option>
+                          <option value="">{t.ptPortalSelectTimeSlot || 'Select a time slot'}</option>
                           {editAvailableSlots.map((slot, index) => {
                             const startTime = new Date(slot.startTime);
                             const timeString = startTime.toLocaleTimeString('en-US', {
@@ -1197,7 +1207,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         </ThemedSelect>
                       ) : (
                         <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
-                          No available time slots for this date. Please select a different date or provider.
+                          {t.ptPortalNoSlots || 'No available time slots for this date. Please select a different date or provider.'}
                         </div>
                       )}
                     </div>
@@ -1206,12 +1216,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {/* Reason for Visit */}
                   <div>
                     <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.reasonForVisit}
+                      {t.reasonForVisit || 'Reason for Visit'}
                     </label>
                     <textarea
                       value={editAppointmentData.reason}
                       onChange={(e) => setEditAppointmentData({...editAppointmentData, reason: e.target.value})}
-                      placeholder={t.describeSymptoms}
+                      placeholder={t.describeSymptoms || 'Describe your symptoms or reason for visit...'}
                       rows="3"
                       className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                     />
@@ -1222,7 +1232,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
                     >
                       <Check className="w-4 h-4" />
-                      {t.saveChanges}
+                      {t.saveChanges || 'Save Changes'}
                     </button>
                     <button
                       type="button"
@@ -1234,7 +1244,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                     >
                       <X className="w-4 h-4" />
-                      {t.cancel}
+                      {t.cancel || 'Cancel'}
                     </button>
                   </div>
                 </form>
@@ -1250,7 +1260,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ? `Dr. ${apt.provider_first_name} ${apt.provider_last_name}`
                         : apt.provider?.first_name && apt.provider?.last_name
                         ? `Dr. ${apt.provider.first_name} ${apt.provider.last_name}`
-                        : apt.doctor || t.providerTBD}
+                        : apt.doctor || (t.providerTBD || 'Provider TBD')}
                     </h3>
                     {apt.provider_specialization && (
                       <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
@@ -1258,14 +1268,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       </p>
                     )}
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {formatDate(apt.start_time)} at {formatTime(apt.start_time)}
+                      {(t.ptPortalDateAtTime || '{date} at {time}').replace('{date}', formatDate(apt.start_time)).replace('{time}', formatTime(apt.start_time))}
                     </p>
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.type}: {apt.appointment_type || t.generalConsultation}
+                      {t.type || 'Type'}: {apt.appointment_type || (t.generalConsultation || 'General Consultation')}
                     </p>
                     {apt.reason && (
                       <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.reason}: {apt.reason}
+                        {t.reason || 'Reason'}: {apt.reason}
                       </p>
                     )}
                   </div>
@@ -1276,9 +1286,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       apt.status === 'cancelled' ? 'bg-red-500/20 text-red-400' :
                       'bg-yellow-500/20 text-yellow-400'
                     }`}>
-                      {apt.status === 'scheduled' ? t.scheduled :
-                       apt.status === 'cancelled' ? 'Cancelled' :
-                       apt.status === 'completed' ? 'Completed' :
+                      {apt.status === 'scheduled' ? (t.scheduled || 'Scheduled') :
+                       apt.status === 'cancelled' ? (t.cancelled || 'Cancelled') :
+                       apt.status === 'completed' ? (t.completed || 'Completed') :
                        apt.status}
                     </span>
                     <div className="flex gap-2 mt-2">
@@ -1286,7 +1296,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         <button
                           onClick={() => handleEditAppointment(apt)}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-cyan-400' : 'bg-gray-200 hover:bg-gray-300 text-cyan-600'}`}
-                          title="Edit appointment"
+                          title={t.ptPortalEditAppointment || 'Edit appointment'}
                         >
                           <Edit className="w-4 h-4" />
                         </button>
@@ -1295,7 +1305,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         <button
                           onClick={() => setAppointmentToCancel(apt)}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-orange-400' : 'bg-gray-200 hover:bg-gray-300 text-orange-600'}`}
-                          title="Cancel appointment"
+                          title={t.ptPortalCancelAppointment || 'Cancel appointment'}
                         >
                           <XCircle className="w-4 h-4" />
                         </button>
@@ -1322,7 +1332,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {waitlistEntries.length > 0 && (
         <div className="mt-8">
           <h3 className={`text-xl font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            Waitlist Requests
+            {t.ptPortalWaitlistRequests || 'Waitlist Requests'}
           </h3>
           <div className="space-y-3">
             {waitlistEntries.map((entry) => (
@@ -1338,27 +1348,27 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         entry.status === 'notified' ? 'bg-blue-500/20 text-blue-400' :
                         'bg-gray-500/20 text-gray-400'
                       }`}>
-                        {entry.status === 'active' ? 'Waiting' :
-                         entry.status === 'notified' ? 'Notified' :
+                        {entry.status === 'active' ? (t.ptPortalWaiting || 'Waiting') :
+                         entry.status === 'notified' ? (t.ptPortalNotified || 'Notified') :
                          entry.status}
                       </span>
                     </div>
                     <p className={`text-sm font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {entry.providerFirstName && entry.providerLastName
                         ? `Dr. ${entry.providerFirstName} ${entry.providerLastName}`
-                        : 'Any Available Provider'}
+                        : (t.anyAvailableProvider || 'Any Available Provider')}
                     </p>
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      Preferred Date: {formatDate(entry.preferredDate)}
+                      {(t.ptPortalPreferredDate || 'Preferred Date: {date}').replace('{date}', formatDate(entry.preferredDate))}
                     </p>
                     {entry.appointmentType && (
                       <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        Type: {entry.appointmentType}
+                        {t.type || 'Type'}: {entry.appointmentType}
                       </p>
                     )}
                     {entry.notifiedAt && (
                       <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
-                        Notified: {formatDate(entry.notifiedAt)}
+                        {(t.ptPortalNotifiedOn || 'Notified: {date}').replace('{date}', formatDate(entry.notifiedAt))}
                       </p>
                     )}
                   </div>
@@ -1366,7 +1376,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     <button
                       onClick={() => handleRemoveFromWaitlist(entry.id)}
                       className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-red-400' : 'bg-white hover:bg-gray-100 text-red-600'}`}
-                      title="Remove from waitlist"
+                      title={t.ptPortalRemoveWaitlist || 'Remove from waitlist'}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1394,7 +1404,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {sickNotes.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <FileText className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>No sick notes.</p>
+          <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.ptPortalNoSickNotes || 'No sick notes.'}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -1402,14 +1412,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <div key={n.id} className={`p-4 rounded-xl border flex flex-wrap justify-between gap-3 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'} ${n.status === 'voided' ? 'opacity-70' : ''}`}>
               <div className="min-w-0">
                 <div className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {n.fitness === 'not_fit' ? 'Not fit' : 'May be fit'} · {formatDate(n.startDate)} – {formatDate(n.endDate)} ({n.days} day{n.days === 1 ? '' : 's'})
-                  {n.status === 'voided' && <span className="ml-2 text-xs font-semibold text-red-600">VOID</span>}
+                  {n.fitness === 'not_fit' ? (t.sickNotesNotFit || 'Not fit') : (t.ptPortalMayBeFit || 'May be fit')} · {formatDate(n.startDate)} – {formatDate(n.endDate)} ({(n.days === 1 ? (t.sickNotesDayOne || '{n} day') : (t.sickNotesDayOther || '{n} days')).replace('{n}', n.days)})
+                  {n.status === 'voided' && <span className="ml-2 text-xs font-semibold text-red-600">{t.sickNotesVoidMark || 'VOID'}</span>}
                 </div>
                 <div className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{n.reference} · {n.issuerName}</div>
               </div>
               <button type="button" onClick={() => printSickNote(n)}
                       className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-700 hover:bg-teal-800 text-white">
-                <FileText className="w-4 h-4" /> View / print
+                <FileText className="w-4 h-4" /> {t.ptPortalViewPrint || 'View / print'}
               </button>
             </div>
           ))}
@@ -1419,6 +1429,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   );
 
   // Diagnoses View
+  const SEVERITY_LABELS = { Severe: t.ptPortalSeveritySevere || 'Severe', Moderate: t.ptPortalSeverityModerate || 'Moderate', Mild: t.ptPortalSeverityMild || 'Mild' };
+  const RX_STATUS_LABELS = {
+    Active: t.active || 'Active', Completed: t.completed || 'Completed', Cancelled: t.cancelled || 'Cancelled',
+    Discontinued: t.discontinued || 'Discontinued', Expired: t.invExpired || 'Expired', 'On Hold': t.onHold || 'On Hold', Pending: t.pending || 'Pending',
+  };
+  const DIAGNOSIS_STATUS_LABELS = { Active: t.active || 'Active', Resolved: t.ptPortalStatusResolved || 'Resolved' };
   const renderDiagnoses = () => (
     <div className="space-y-6">
       <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1443,7 +1459,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   </h3>
                   {diagnosis.diagnosisCode && (
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      <strong>Code:</strong> {diagnosis.diagnosisCode || diagnosis.diagnosis_code}
+                      <strong>{t.ptPortalCodeLabel || 'Code:'}</strong> {diagnosis.diagnosisCode || diagnosis.diagnosis_code}
                     </p>
                   )}
                   {diagnosis.description && (
@@ -1460,7 +1476,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                           ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
                           : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                       }`}>
-                        {diagnosis.severity}
+                        {SEVERITY_LABELS[diagnosis.severity] || diagnosis.severity}
                       </span>
                     )}
                     {diagnosis.status && (
@@ -1471,14 +1487,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                           ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
                           : 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400'
                       }`}>
-                        {diagnosis.status}
+                        {DIAGNOSIS_STATUS_LABELS[diagnosis.status] || diagnosis.status}
                       </span>
                     )}
                   </div>
                 </div>
               </div>
               <p className={`text-sm mt-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.diagnosedDate || 'Diagnosed'}: {formatDate(diagnosis.diagnosedDate || diagnosis.diagnosed_date)}
+                {t.ptPortalDiagnosed || 'Diagnosed'}: {formatDate(diagnosis.diagnosedDate || diagnosis.diagnosed_date)}
               </p>
               {diagnosis.providerName && (
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1497,7 +1513,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          {t.medicalRecords}
+          {t.medicalRecords || 'Medical Records'}
         </h2>
         {!showUploadForm && (
           <button
@@ -1505,7 +1521,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
           >
             <Upload className="w-4 h-4" />
-            Upload Record
+            {t.ptPortalUploadRecord || 'Upload Record'}
           </button>
         )}
       </div>
@@ -1518,7 +1534,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           onSuccess={(record) => {
             setShowUploadForm(false);
             fetchMedicalRecords();
-            addNotification('success', 'Medical record uploaded successfully!');
+            addNotification('success', t.ptPortalRecordUploaded || 'Medical record uploaded successfully!');
           }}
           onCancel={() => setShowUploadForm(false)}
         />
@@ -1527,7 +1543,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {medicalRecords.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <FileText className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noMedicalRecordsFound}</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noMedicalRecordsFound || 'No medical records found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -1553,25 +1569,25 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       });
                     }}
                     className={`p-2 rounded-lg hover:bg-blue-100 transition-colors ${theme === 'dark' ? 'hover:bg-blue-900/20' : ''}`}
-                    title="Edit record"
+                    title={t.ptPortalEditRecord || 'Edit record'}
                   >
                     <Edit className="w-5 h-5 text-blue-500" />
                   </button>
                   <button
                     onClick={() => setRecordToDelete(record)}
                     className={`p-2 rounded-lg hover:bg-red-100 transition-colors ${theme === 'dark' ? 'hover:bg-red-900/20' : ''}`}
-                    title="Delete record"
+                    title={t.ptPortalDeleteRecord || 'Delete record'}
                   >
                     <Trash2 className="w-5 h-5 text-red-500" />
                   </button>
                 </div>
               </div>
               <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.date}: {formatDate(record.record_date)}
+                {t.date || 'Date'}: {formatDate(record.record_date)}
               </p>
               {record.provider && (
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  {t.provider}: Dr. {record.provider.first_name} {record.provider.last_name}
+                  {t.provider || 'Provider'}: Dr. {record.provider.first_name} {record.provider.last_name}
                 </p>
               )}
               {record.description && (
@@ -1607,7 +1623,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
           >
             <Edit className="w-4 h-4" />
-            {t.editProfile}
+            {t.editProfile || 'Edit Profile'}
           </button>
         )}
       </div>
@@ -1619,10 +1635,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <AlertCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
             <div>
               <p className={`font-semibold text-sm ${theme === 'dark' ? 'text-teal-300' : 'text-teal-800'}`}>
-                You have {pendingForms.filter(f => isFormOutstanding(f)).length} form{pendingForms.filter(f => isFormOutstanding(f)).length > 1 ? 's' : ''} requested — please complete them
+                {(pendingForms.filter(f => isFormOutstanding(f)).length > 1 ? (t.ptPortalFormsRequestedOther || 'You have {count} forms requested — please complete them') : (t.ptPortalFormsRequestedOne || 'You have {count} form requested — please complete them')).replace('{count}', pendingForms.filter(f => isFormOutstanding(f)).length)}
               </p>
               <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-teal-400' : 'text-teal-600'}`}>
-                Forms sent by your care team are waiting in your "Forms Requested" tab
+                {(t.ptPortalFormsWaiting || 'Forms sent by your care team are waiting in your "{tab}" tab').replace('{tab}', t.formsRequested || 'Forms Requested')}
               </p>
             </div>
           </div>
@@ -1630,7 +1646,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             onClick={() => setCurrentView('forms')}
             className="flex items-center gap-1 px-3 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
           >
-            Fill Now <ChevronRight className="w-4 h-4" />
+            {t.ptPortalFillNow || 'Fill Now'} <ChevronRight className="w-4 h-4" />
           </button>
         </div>
       )}
@@ -1641,14 +1657,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           <button
             onClick={handleDismissFeaturedOfferings}
             className={`absolute top-4 right-4 p-1 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700 text-slate-400' : 'hover:bg-gray-200 text-gray-600'}`}
-            title="Hide featured offerings"
+            title={t.ptPortalHideOfferings || 'Hide featured offerings'}
           >
             <X className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-3 mb-4">
             <Star className="w-6 h-6 text-yellow-400" />
             <h4 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {t.featuredOfferings || 'Featured Healthcare Services'}
+              {t.ptPortalFeaturedServices || 'Featured Healthcare Services'}
             </h4>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1670,7 +1686,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {offering.durationMinutes && (
                     <div className={`flex items-center gap-1 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                       <Clock className="w-3 h-3" />
-                      {offering.durationMinutes} min
+                      {offering.durationMinutes} {t.min || 'min'}
                     </div>
                   )}
                 </div>
@@ -1678,12 +1694,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {offering.name}
                 </h5>
                 <p className={`text-xs mb-3 line-clamp-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  {offering.description || t.noDescription || 'Learn more about this service'}
+                  {offering.description || t.ptPortalLearnMore || 'Learn more about this service'}
                 </p>
                 <div className="flex flex-wrap gap-1">
                   {offering.availableOnline && (
                     <span className={`px-2 py-0.5 text-xs rounded ${theme === 'dark' ? 'bg-blue-900/50 text-blue-300' : 'bg-blue-100 text-blue-700'}`}>
-                      {t.availableOnline || 'Online'}
+                      {t.ptPortalOnline || 'Online'}
                     </span>
                   )}
                   {offering.cptCodes && offering.cptCodes.length > 0 && (
@@ -1703,7 +1719,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 : 'bg-teal-100 hover:bg-teal-200 text-teal-700'
             }`}
           >
-            {t.bookAppointment || 'Book an Appointment'}
+            {t.ptPortalBookAnAppointment || 'Book an Appointment'}
           </button>
         </div>
       )}
@@ -1718,7 +1734,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.firstName}
+                {t.firstName || 'First Name'}
               </label>
               <input
                 type="text"
@@ -1730,7 +1746,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             </div>
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.lastName}
+                {t.lastName || 'Last Name'}
               </label>
               <input
                 type="text"
@@ -1742,7 +1758,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             </div>
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.phone}
+                {t.phone || 'Phone'}
               </label>
               <input
                 type="tel"
@@ -1753,7 +1769,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             </div>
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.email}
+                {t.email || 'Email'}
               </label>
               <input
                 type="email"
@@ -1768,13 +1784,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <textarea
                 value={profileData.address || ''}
                 onChange={(e) => setProfileData({ ...profileData, address: e.target.value })}
-                placeholder="Enter your full address"
+                placeholder={t.ptPortalAddressPlaceholder || 'Enter your full address'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dateOfBirth}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dateOfBirth || 'Date of Birth'}</label>
               <input
                 type="date"
                 value={((profileData.date_of_birth || profileData.dob) || '').split('T')[0]}
@@ -1784,37 +1800,37 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               />
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.height}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.height || 'Height'}</label>
               <input
                 type="text"
                 value={profileData.height || ''}
                 onChange={(e) => setProfileData({...profileData, height: e.target.value})}
-                placeholder="e.g., 5'10&quot;"
+                placeholder={t.ptPortalHeightPlaceholder || 'e.g., 5\'10"'}
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.weight}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.weight || 'Weight'}</label>
               <input
                 type="text"
                 value={profileData.weight || ''}
                 onChange={(e) => setProfileData({...profileData, weight: e.target.value})}
-                placeholder="e.g., 180 lbs"
+                placeholder={t.ptPortalWeightPlaceholder || 'e.g., 180 lbs'}
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.bloodType}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.bloodType || 'Blood Type'}</label>
               <input
                 type="text"
                 value={profileData.blood_type || ''}
                 onChange={(e) => setProfileData({...profileData, blood_type: e.target.value})}
-                placeholder="e.g., O+"
+                placeholder={t.ptPortalBloodTypePlaceholder || 'e.g., O+'}
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.languagePreference}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.languagePreference || 'Language Preference'}</label>
               <ThemedSelect
                 theme={theme}
                 value={profileData.language || 'English'}
@@ -1828,45 +1844,45 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </ThemedSelect>
             </div>
             <div>
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Country</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.country || 'Country'}</label>
               <ThemedSelect
                 theme={theme}
                 value={String(profileData.country || '')}
                 onChange={(e) => setProfileData({...profileData, country: e.target.value})}
               >
-                <option value="">Select Country</option>
-                <option value="US">United States</option>
-                <option value="CA">Canada</option>
-                <option value="GB">United Kingdom</option>
-                <option value="AU">Australia</option>
-                <option value="DE">Germany</option>
-                <option value="FR">France</option>
-                <option value="ES">Spain</option>
-                <option value="IT">Italy</option>
-                <option value="NL">Netherlands</option>
-                <option value="BE">Belgium</option>
-                <option value="CH">Switzerland</option>
-                <option value="AT">Austria</option>
-                <option value="SE">Sweden</option>
-                <option value="NO">Norway</option>
-                <option value="DK">Denmark</option>
-                <option value="FI">Finland</option>
-                <option value="IE">Ireland</option>
-                <option value="PT">Portugal</option>
-                <option value="PL">Poland</option>
-                <option value="CZ">Czech Republic</option>
-                <option value="GR">Greece</option>
-                <option value="JP">Japan</option>
-                <option value="CN">China</option>
-                <option value="IN">India</option>
-                <option value="BR">Brazil</option>
-                <option value="MX">Mexico</option>
-                <option value="AR">Argentina</option>
-                <option value="ZA">South Africa</option>
-                <option value="NZ">New Zealand</option>
-                <option value="SG">Singapore</option>
-                <option value="HK">Hong Kong</option>
-                <option value="KR">South Korea</option>
+                <option value="">{t.ptPortalSelectCountry || 'Select Country'}</option>
+                <option value="US">{regionName('US', 'United States')}</option>
+                <option value="CA">{regionName('CA', 'Canada')}</option>
+                <option value="GB">{regionName('GB', 'United Kingdom')}</option>
+                <option value="AU">{regionName('AU', 'Australia')}</option>
+                <option value="DE">{regionName('DE', 'Germany')}</option>
+                <option value="FR">{regionName('FR', 'France')}</option>
+                <option value="ES">{regionName('ES', 'Spain')}</option>
+                <option value="IT">{regionName('IT', 'Italy')}</option>
+                <option value="NL">{regionName('NL', 'Netherlands')}</option>
+                <option value="BE">{regionName('BE', 'Belgium')}</option>
+                <option value="CH">{regionName('CH', 'Switzerland')}</option>
+                <option value="AT">{regionName('AT', 'Austria')}</option>
+                <option value="SE">{regionName('SE', 'Sweden')}</option>
+                <option value="NO">{regionName('NO', 'Norway')}</option>
+                <option value="DK">{regionName('DK', 'Denmark')}</option>
+                <option value="FI">{regionName('FI', 'Finland')}</option>
+                <option value="IE">{regionName('IE', 'Ireland')}</option>
+                <option value="PT">{regionName('PT', 'Portugal')}</option>
+                <option value="PL">{regionName('PL', 'Poland')}</option>
+                <option value="CZ">{regionName('CZ', 'Czech Republic')}</option>
+                <option value="GR">{regionName('GR', 'Greece')}</option>
+                <option value="JP">{regionName('JP', 'Japan')}</option>
+                <option value="CN">{regionName('CN', 'China')}</option>
+                <option value="IN">{regionName('IN', 'India')}</option>
+                <option value="BR">{regionName('BR', 'Brazil')}</option>
+                <option value="MX">{regionName('MX', 'Mexico')}</option>
+                <option value="AR">{regionName('AR', 'Argentina')}</option>
+                <option value="ZA">{regionName('ZA', 'South Africa')}</option>
+                <option value="NZ">{regionName('NZ', 'New Zealand')}</option>
+                <option value="SG">{regionName('SG', 'Singapore')}</option>
+                <option value="HK">{regionName('HK', 'Hong Kong')}</option>
+                <option value="KR">{regionName('KR', 'South Korea')}</option>
               </ThemedSelect>
             </div>
             <div>
@@ -1879,7 +1895,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 onChange={(e) => setProfileData({...profileData, insurance_payer_id: e.target.value})}
               >
                 <option value="">
-                  {loadingPayers ? 'Loading insurance payers...' : (t.selectInsurancePayer || 'Select Insurance Payer')}
+                  {loadingPayers ? (t.loadingInsurancePayers || 'Loading insurance payers...') : (t.selectInsurancePayer || 'Select Insurance Payer')}
                 </option>
                 {insurancePayers.map(payer => (
                   <option key={payer.id} value={payer.id}>
@@ -1889,41 +1905,41 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </ThemedSelect>
             </div>
             <div className="col-span-2">
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.allergies}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.allergies || 'Allergies'}</label>
               <textarea
                 value={profileData.allergies || ''}
                 onChange={(e) => setProfileData({...profileData, allergies: e.target.value})}
-                placeholder="List any allergies..."
+                placeholder={t.ptPortalAllergiesPlaceholder || 'List any allergies...'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div className="col-span-2">
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pastHistory}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pastHistory || 'Past Medical History'}</label>
               <textarea
                 value={profileData.past_history || ''}
                 onChange={(e) => setProfileData({...profileData, past_history: e.target.value})}
-                placeholder="Previous medical conditions..."
+                placeholder={t.ptPortalHistoryPlaceholder || 'Previous medical conditions...'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div className="col-span-2">
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.familyHistory}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.familyHistory || 'Family History'}</label>
               <textarea
                 value={profileData.family_history || ''}
                 onChange={(e) => setProfileData({...profileData, family_history: e.target.value})}
-                placeholder="Family medical history..."
+                placeholder={t.ptPortalFamilyPlaceholder || 'Family medical history...'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
             </div>
             <div className="col-span-2">
-              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.currentMedications}</label>
+              <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.currentMedications || 'Current Medications'}</label>
               <textarea
                 value={profileData.current_medications || ''}
                 onChange={(e) => setProfileData({...profileData, current_medications: e.target.value})}
-                placeholder="List current medications..."
+                placeholder={t.ptPortalMedicationsPlaceholder || 'List current medications...'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
               />
@@ -1943,7 +1959,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   value={selectedPharmacyId}
                   onChange={(e) => setSelectedPharmacyId(e.target.value)}
                 >
-                  <option value="">Select a pharmacy</option>
+                  <option value="">{t.selectAPharmacy || 'Select a pharmacy'}</option>
                   {pharmacies.map((pharmacy) => (
                     <option key={pharmacy.id} value={pharmacy.id}>
                       {pharmacy.pharmacyName || pharmacy.name || pharmacy.chainName} - {pharmacy.addressLine1 || pharmacy.address_line1}, {pharmacy.city}, {pharmacy.state}
@@ -2140,7 +2156,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
             >
               <Check className="w-4 h-4" />
-              {t.saveChanges}
+              {t.saveChanges || 'Save Changes'}
             </button>
             <button
               type="button"
@@ -2148,95 +2164,95 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
             >
               <X className="w-4 h-4" />
-              {t.cancel}
+              {t.cancel || 'Cancel'}
             </button>
           </div>
         </form>
       ) : (
         <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
-          <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.personalInformation}</h4>
+          <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.personalInformation || 'Personal Information'}</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.firstName}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.firstName || 'First Name'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.first_name || user?.first_name || t.notProvided}
+                {profileData?.first_name || user?.first_name || (t.notProvided || 'Not provided')}
               </p>
             </div>
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.lastName}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.lastName || 'Last Name'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.last_name || user?.last_name || t.notProvided}
+                {profileData?.last_name || user?.last_name || (t.notProvided || 'Not provided')}
               </p>
             </div>
           </div>
 
-          <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.contactInformation}</h4>
+          <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.contactInformation || 'Contact Information'}</h4>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.email}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.email || 'Email'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.email || user?.email || t.notProvided}
+                {profileData?.email || user?.email || (t.notProvided || 'Not provided')}
               </p>
             </div>
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone || 'Phone'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.phone || user?.phone || t.notProvided}
+                {profileData?.phone || user?.phone || (t.notProvided || 'Not provided')}
               </p>
             </div>
             <div className="col-span-2">
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.address}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.address || 'Address'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.address || user?.address || t.notProvided}
+                {profileData?.address || user?.address || (t.notProvided || 'Not provided')}
               </p>
             </div>
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Country</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.country || 'Country'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 {(() => {
                   const countryMap = {
-                    'US': 'United States',
-                    'CA': 'Canada',
-                    'GB': 'United Kingdom',
-                    'AU': 'Australia',
-                    'DE': 'Germany',
-                    'FR': 'France',
-                    'ES': 'Spain',
-                    'IT': 'Italy',
-                    'NL': 'Netherlands',
-                    'BE': 'Belgium',
-                    'CH': 'Switzerland',
-                    'AT': 'Austria',
-                    'SE': 'Sweden',
-                    'NO': 'Norway',
-                    'DK': 'Denmark',
-                    'FI': 'Finland',
-                    'IE': 'Ireland',
-                    'PT': 'Portugal',
-                    'PL': 'Poland',
-                    'CZ': 'Czech Republic',
-                    'GR': 'Greece',
-                    'JP': 'Japan',
-                    'CN': 'China',
-                    'IN': 'India',
-                    'BR': 'Brazil',
-                    'MX': 'Mexico',
-                    'AR': 'Argentina',
-                    'ZA': 'South Africa',
-                    'NZ': 'New Zealand',
-                    'SG': 'Singapore',
-                    'HK': 'Hong Kong',
-                    'KR': 'South Korea'
+                    'US': regionName('US', 'United States'),
+                    'CA': regionName('CA', 'Canada'),
+                    'GB': regionName('GB', 'United Kingdom'),
+                    'AU': regionName('AU', 'Australia'),
+                    'DE': regionName('DE', 'Germany'),
+                    'FR': regionName('FR', 'France'),
+                    'ES': regionName('ES', 'Spain'),
+                    'IT': regionName('IT', 'Italy'),
+                    'NL': regionName('NL', 'Netherlands'),
+                    'BE': regionName('BE', 'Belgium'),
+                    'CH': regionName('CH', 'Switzerland'),
+                    'AT': regionName('AT', 'Austria'),
+                    'SE': regionName('SE', 'Sweden'),
+                    'NO': regionName('NO', 'Norway'),
+                    'DK': regionName('DK', 'Denmark'),
+                    'FI': regionName('FI', 'Finland'),
+                    'IE': regionName('IE', 'Ireland'),
+                    'PT': regionName('PT', 'Portugal'),
+                    'PL': regionName('PL', 'Poland'),
+                    'CZ': regionName('CZ', 'Czech Republic'),
+                    'GR': regionName('GR', 'Greece'),
+                    'JP': regionName('JP', 'Japan'),
+                    'CN': regionName('CN', 'China'),
+                    'IN': regionName('IN', 'India'),
+                    'BR': regionName('BR', 'Brazil'),
+                    'MX': regionName('MX', 'Mexico'),
+                    'AR': regionName('AR', 'Argentina'),
+                    'ZA': regionName('ZA', 'South Africa'),
+                    'NZ': regionName('NZ', 'New Zealand'),
+                    'SG': regionName('SG', 'Singapore'),
+                    'HK': regionName('HK', 'Hong Kong'),
+                    'KR': regionName('KR', 'South Korea')
                   };
                   const country = profileData?.country || user?.country;
-                  return country ? (countryMap[country] || country) : t.notProvided;
+                  return country ? (countryMap[country] || country) : (t.notProvided || 'Not provided');
                 })()}
               </p>
             </div>
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.languagePreference || 'Language'}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.language || 'Language'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.language || user?.language || t.notProvided}
+                {profileData?.language || user?.language || (t.notProvided || 'Not provided')}
               </p>
             </div>
             <div>
@@ -2244,58 +2260,58 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 {(() => {
                   const payerId = profileData?.insurance_payer_id || user?.insurance_payer_id;
-                  if (!payerId) return t.notProvided;
+                  if (!payerId) return (t.notProvided || 'Not provided');
                   const payer = insurancePayers.find(p => p.id === payerId);
-                  return payer ? `${payer.name} (${payer.payer_id})` : t.notProvided;
+                  return payer ? `${payer.name} (${payer.payer_id})` : (t.notProvided || 'Not provided');
                 })()}
               </p>
             </div>
             <div>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dateOfBirth}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dateOfBirth || 'Date of Birth'}</p>
               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                {profileData?.date_of_birth ? formatDate(profileData.date_of_birth) : profileData?.dob ? formatDate(profileData.dob) : user?.date_of_birth ? formatDate(user.date_of_birth) : user?.dob ? formatDate(user.dob) : t.notProvided}
+                {profileData?.date_of_birth ? formatDate(profileData.date_of_birth) : profileData?.dob ? formatDate(profileData.dob) : user?.date_of_birth ? formatDate(user.date_of_birth) : user?.dob ? formatDate(user.dob) : (t.notProvided || 'Not provided')}
               </p>
             </div>
           </div>
 
           {/* Medical Information Section */}
           <div className={`mt-6 p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-700/50 border-slate-600' : 'bg-gray-50 border-gray-200'}`}>
-            <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.medicalInformation}</h4>
+            <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.medicalInformation || 'Medical Information'}</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.height}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.height || user?.height || t.notProvided}</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.height || 'Height'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.height || user?.height || (t.notProvided || 'Not provided')}</p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.weight}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.weight || user?.weight || t.notProvided}</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.weight || 'Weight'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.weight || user?.weight || (t.notProvided || 'Not provided')}</p>
               </div>
               <div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.bloodType}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.blood_type || user?.blood_type || t.notProvided}</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.bloodType || 'Blood Type'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.blood_type || user?.blood_type || (t.notProvided || 'Not provided')}</p>
               </div>
               <div className="col-span-2">
-                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.allergies}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.allergies || user?.allergies || t.notProvided}</p>
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.allergies || 'Allergies'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.allergies || user?.allergies || (t.notProvided || 'Not provided')}</p>
               </div>
               <div className="col-span-2">
-                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pastHistory}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.past_history || user?.past_history || t.notProvided}</p>
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pastHistory || 'Past Medical History'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.past_history || user?.past_history || (t.notProvided || 'Not provided')}</p>
               </div>
               <div className="col-span-2">
-                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.familyHistory}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.family_history || user?.family_history || t.notProvided}</p>
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.familyHistory || 'Family History'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.family_history || user?.family_history || (t.notProvided || 'Not provided')}</p>
               </div>
               <div className="col-span-2">
-                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.currentMedications}</p>
-                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.current_medications || user?.current_medications || t.notProvided}</p>
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.currentMedications || 'Current Medications'}</p>
+                <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{profileData?.current_medications || user?.current_medications || (t.notProvided || 'Not provided')}</p>
               </div>
             </div>
           </div>
 
           {/* Preferred Pharmacy Section */}
           <div className={`mt-6 p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-700/50 border-slate-600' : 'bg-gray-50 border-gray-200'}`}>
-            <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferredPharmacy}</h4>
+            <h4 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferredPharmacy || 'Preferred Pharmacy'}</h4>
 
             {/* Current Preferred Pharmacy */}
             {preferredPharmacies.length > 0 ? (
@@ -2308,7 +2324,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {pharmacy.pharmacyName || pharmacy.pharmacy_name}
                       {(pharmacy.isPreferred || pharmacy.is_preferred) && (
-                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary}</span>
+                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary || 'Primary'}</span>
                       )}
                     </p>
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -2316,7 +2332,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     </p>
                     {pharmacy.phone && (
                       <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.phone}: {pharmacy.phone}
+                        {t.phone || 'Phone'}: {pharmacy.phone}
                       </p>
                     )}
                   </div>
@@ -2324,7 +2340,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </div>
             ) : (
               <p className={`text-sm mb-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {t.noPreferredPharmacy}
+                {t.noPreferredPharmacy || 'No preferred pharmacy set.'}
               </p>
             )}
 
@@ -2333,14 +2349,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <div className="space-y-3">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {preferredPharmacies.length > 0 ? t.changePreferredPharmacy : t.selectPreferredPharmacy}
+                    {preferredPharmacies.length > 0 ? (t.changePreferredPharmacy || 'Change Preferred Pharmacy') : (t.selectPreferredPharmacy || 'Select Preferred Pharmacy')}
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={selectedPharmacyId}
                     onChange={(e) => setSelectedPharmacyId(e.target.value)}
                   >
-                    <option value="">{t.selectPharmacyPrompt}</option>
+                    <option value="">{t.selectPharmacyPrompt || 'Select a pharmacy...'}</option>
                     {pharmacies.map((pharmacy) => (
                       <option key={pharmacy.id} value={pharmacy.id}>
                         {pharmacy.pharmacyName || pharmacy.pharmacy_name} - {pharmacy.city}, {pharmacy.state}
@@ -2358,7 +2374,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
-                  {preferredPharmacies.length > 0 ? t.updatePreferredPharmacy : t.setPreferredPharmacy}
+                  {preferredPharmacies.length > 0 ? (t.updatePreferredPharmacy || 'Update Preferred Pharmacy') : (t.setPreferredPharmacy || 'Set Preferred Pharmacy')}
                 </button>
               </div>
             )}
@@ -2376,7 +2392,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     const printWindow = window.open('', '_blank');
 
     if (!printWindow) {
-      addNotification('alert', 'Pop-up blocked. Please allow pop-ups to print prescriptions.');
+      addNotification('alert', t.ptPortalPopupBlocked || 'Pop-up blocked. Please allow pop-ups to print prescriptions.');
       return;
     }
 
@@ -2385,7 +2401,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       ? `Dr. ${rx.providerFirstName} ${rx.providerLastName}`
       : rx.providerName
       ? `Dr. ${rx.providerName}`
-      : 'N/A';
+      : (t.notApplicable || 'N/A');
     const currentDate = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const prescribedDate = rx.prescribedDate || rx.prescribed_date
       ? new Date(rx.prescribedDate || rx.prescribed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
@@ -2393,9 +2409,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     const printContent = `
       <!DOCTYPE html>
-      <html>
+      <html${language === 'ar' ? ' dir="rtl"' : ''}>
         <head>
-          <title>Prescription - ${patientName}</title>
+          <title>${(t.ptPortalRxTitleTag || 'Prescription - {name}').replace('{name}', patientName)}</title>
           <style>
             @page {
               size: letter;
@@ -2532,36 +2548,36 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         <body>
           <div class="prescription-container">
             <div class="header">
-              <h1>℞ PRESCRIPTION</h1>
-              <p><strong>Date Prescribed:</strong> ${prescribedDate}</p>
-              <p><strong>Printed:</strong> ${currentDate}</p>
+              <h1>℞ ${t.ptPortalRxHeading || 'PRESCRIPTION'}</h1>
+              <p><strong>${t.ptPortalRxDatePrescribed || 'Date Prescribed'}:</strong> ${prescribedDate}</p>
+              <p><strong>${t.ptPortalRxPrinted || 'Printed'}:</strong> ${currentDate}</p>
             </div>
 
             <div class="section">
-              <div class="section-title">Patient Information</div>
+              <div class="section-title">${t.ptPortalRxPatientInfo || 'Patient Information'}</div>
               <div class="info-row">
-                <span class="info-label">Patient Name:</span>
+                <span class="info-label">${t.ptPortalRxPatientName || 'Patient Name'}:</span>
                 <span class="info-value">${patientName}</span>
               </div>
               <div class="info-row">
-                <span class="info-label">Date of Birth:</span>
-                <span class="info-value">${profileData?.date_of_birth || profileData?.dob || user.dateOfBirth || user.date_of_birth || 'N/A'}</span>
+                <span class="info-label">${t.dateOfBirth || 'Date of Birth'}:</span>
+                <span class="info-value">${profileData?.date_of_birth || profileData?.dob || user.dateOfBirth || user.date_of_birth || t.notApplicable || 'N/A'}</span>
               </div>
               <div class="info-row">
-                <span class="info-label">Address:</span>
-                <span class="info-value">${profileData?.address || user.address || user.addressLine1 || 'N/A'}</span>
+                <span class="info-label">${t.address || 'Address'}:</span>
+                <span class="info-value">${profileData?.address || user.address || user.addressLine1 || t.notApplicable || 'N/A'}</span>
               </div>
             </div>
 
             <div class="section">
-              <div class="section-title">Prescriber Information</div>
+              <div class="section-title">${t.ptPortalRxPrescriberInfo || 'Prescriber Information'}</div>
               <div class="info-row">
-                <span class="info-label">Prescriber:</span>
+                <span class="info-label">${t.ptPortalRxPrescriber || 'Prescriber'}:</span>
                 <span class="info-value">${providerName}</span>
               </div>
               ${rx.providerSpecialization ? `
               <div class="info-row">
-                <span class="info-label">Specialization:</span>
+                <span class="info-label">${t.ptPortalRxSpecialization || 'Specialization'}:</span>
                 <span class="info-value">${rx.providerSpecialization}</span>
               </div>
               ` : ''}
@@ -2570,67 +2586,67 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <div class="medication-box">
               <div class="rx-symbol">℞</div>
               <div class="info-row">
-                <span class="info-label">Medication:</span>
-                <span class="info-value"><strong>${rx.medicationName || rx.medication_name || 'N/A'}</strong></span>
+                <span class="info-label">${t.medication || 'Medication'}:</span>
+                <span class="info-value"><strong>${rx.medicationName || rx.medication_name || t.notApplicable || 'N/A'}</strong></span>
               </div>
               ${rx.ndcCode || rx.ndc_code ? `
               <div class="info-row">
-                <span class="info-label">NDC Code:</span>
+                <span class="info-label">${t.ptPortalRxNdc || 'NDC Code'}:</span>
                 <span class="info-value">${rx.ndcCode || rx.ndc_code}</span>
               </div>
               ` : ''}
               <div class="info-row">
-                <span class="info-label">Dosage:</span>
-                <span class="info-value"><strong>${rx.dosage || 'N/A'}</strong></span>
+                <span class="info-label">${t.dosage || 'Dosage'}:</span>
+                <span class="info-value"><strong>${rx.dosage || t.notApplicable || 'N/A'}</strong></span>
               </div>
               <div class="info-row">
-                <span class="info-label">Frequency:</span>
-                <span class="info-value"><strong>${rx.frequency || 'N/A'}</strong></span>
+                <span class="info-label">${t.frequency || 'Frequency'}:</span>
+                <span class="info-value"><strong>${rx.frequency || t.notApplicable || 'N/A'}</strong></span>
               </div>
               ${rx.duration ? `
               <div class="info-row">
-                <span class="info-label">Duration:</span>
+                <span class="info-label">${t.duration || 'Duration'}:</span>
                 <span class="info-value"><strong>${rx.duration}</strong></span>
               </div>
               ` : ''}
               <div class="info-row">
-                <span class="info-label">Quantity:</span>
-                <span class="info-value"><strong>${rx.quantity || 'N/A'}</strong></span>
+                <span class="info-label">${t.quantity || 'Quantity'}:</span>
+                <span class="info-value"><strong>${rx.quantity || t.notApplicable || 'N/A'}</strong></span>
               </div>
               <div class="info-row">
-                <span class="info-label">Refills:</span>
+                <span class="info-label">${t.refills || 'Refills'}:</span>
                 <span class="info-value"><strong>${rx.refills || rx.refillsRemaining || 0}</strong></span>
               </div>
               ${rx.instructions ? `
               <div class="info-row" style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #ccc;">
-                <span class="info-label">Instructions:</span>
+                <span class="info-label">${t.instructions || 'Instructions'}:</span>
                 <span class="info-value">${rx.instructions}</span>
               </div>
               ` : ''}
               ${rx.substitutionAllowed !== undefined ? `
               <div class="info-row" style="margin-top: 10px;">
-                <span class="info-label">Generic Substitution:</span>
-                <span class="info-value">${rx.substitutionAllowed || rx.substitution_allowed ? 'Allowed' : 'Not Allowed (Dispense as Written)'}</span>
+                <span class="info-label">${t.ptPortalRxGenericSub || 'Generic Substitution'}:</span>
+                <span class="info-value">${rx.substitutionAllowed || rx.substitution_allowed ? (t.ptPortalRxAllowed || 'Allowed') : (t.ptPortalRxNotAllowed || 'Not Allowed (Dispense as Written)')}</span>
               </div>
               ` : ''}
             </div>
 
             ${rx.pharmacyName || rx.pharmacy_name ? `
             <div class="section">
-              <div class="section-title">Pharmacy Information</div>
+              <div class="section-title">${t.ptPortalRxPharmacyInfo || 'Pharmacy Information'}</div>
               <div class="info-row">
-                <span class="info-label">Pharmacy Name:</span>
+                <span class="info-label">${t.ptPortalRxPharmacyName || 'Pharmacy Name'}:</span>
                 <span class="info-value">${rx.pharmacyName || rx.pharmacy_name}</span>
               </div>
               ${rx.pharmacyAddress ? `
               <div class="info-row">
-                <span class="info-label">Address:</span>
+                <span class="info-label">${t.address || 'Address'}:</span>
                 <span class="info-value">${rx.pharmacyAddress}</span>
               </div>
               ` : ''}
               ${rx.pharmacyPhone ? `
               <div class="info-row">
-                <span class="info-label">Phone:</span>
+                <span class="info-label">${t.phone || 'Phone'}:</span>
                 <span class="info-value">${rx.pharmacyPhone}</span>
               </div>
               ` : ''}
@@ -2638,19 +2654,19 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             ` : ''}
 
             <div class="signature-line">
-              <strong>Provider Signature</strong>
+              <strong>${t.ptPortalRxSignature || 'Provider Signature'}</strong>
             </div>
 
             <div class="footer">
               <div class="status-badge ${rx.status === 'Active' ? 'status-active' : 'status-inactive'}">
-                Status: ${rx.status || 'N/A'}
+                ${t.status || 'Status'}: ${RX_STATUS_LABELS[rx.status] || rx.status || t.notApplicable || 'N/A'}
               </div>
               <p style="margin: 15px 0 5px 0; font-size: 9pt; color: #666;">
-                <strong>Note:</strong> This prescription is valid for ${rx.refills || rx.refillsRemaining || 0} refill(s).
-                Contact your healthcare provider if you have any questions or concerns about this medication.
+                <strong>${t.ptPortalRxNote || 'Note'}:</strong> ${(t.ptPortalRxValidFor || 'This prescription is valid for {count} refill(s).').replace('{count}', rx.refills || rx.refillsRemaining || 0)}
+                ${t.ptPortalRxContact || 'Contact your healthcare provider if you have any questions or concerns about this medication.'}
               </p>
               <p style="margin: 5px 0; font-size: 8pt; color: #999;">
-                This is a printed copy of your prescription. Please present this to your pharmacy as needed.
+                ${t.ptPortalRxPrintedCopy || 'This is a printed copy of your prescription. Please present this to your pharmacy as needed.'}
               </p>
             </div>
           </div>
@@ -2676,12 +2692,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const renderPrescriptions = () => (
     <div className="space-y-6">
       <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-        {t.myPrescriptions}
+        {t.myPrescriptions || 'My Prescriptions'}
       </h2>
       {prescriptions.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <FileText className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
-          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noPrescriptionsFound}</p>
+          <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.noPrescriptionsFound || 'No prescriptions found'}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -2698,35 +2714,35 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   </h3>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                      {t.prescribedBy || 'Prescribed by'}: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
+                      {t.ptPortalPrescribedBy || 'Prescribed by'}: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.dosage}: {rx.dosage}
+                    {t.dosage || 'Dosage'}: {rx.dosage}
                   </p>
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.frequency}: {rx.frequency}
+                    {t.frequency || 'Frequency'}: {rx.frequency}
                   </p>
                   {rx.duration && (
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.duration}: {rx.duration}
+                      {t.duration || 'Duration'}: {rx.duration}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.quantity}: {rx.quantity || t.notApplicable}
+                    {t.quantity || 'Quantity'}: {rx.quantity || (t.notApplicable || 'N/A')}
                   </p>
                   {rx.instructions && (
                     <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      {t.instructions}: {rx.instructions}
+                      {t.instructions || 'Instructions'}: {rx.instructions}
                     </p>
                   )}
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.refills}: {rx.refills || rx.refillsRemaining || t.notApplicable}
+                    {t.refills || 'Refills'}: {rx.refills || rx.refillsRemaining || (t.notApplicable || 'N/A')}
                   </p>
                   {(rx.pharmacyName || rx.pharmacy_name) && (
                     <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.pharmacy}: {rx.pharmacyName || rx.pharmacy_name}
+                      {t.pharmacy || 'Pharmacy'}: {rx.pharmacyName || rx.pharmacy_name}
                     </p>
                   )}
                 </div>
@@ -2734,7 +2750,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     rx.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                   }`}>
-                    {rx.status}
+                    {RX_STATUS_LABELS[rx.status] || rx.status}
                   </span>
                   <button
                     onClick={(e) => {
@@ -2746,7 +2762,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ? 'bg-slate-700 hover:bg-slate-600 text-slate-300'
                         : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                     }`}
-                    title="Print Prescription"
+                    title={t.ptPortalPrintPrescription || 'Print Prescription'}
                   >
                     <Printer className="w-4 h-4" />
                     <span className="text-xs font-medium">Print</span>
@@ -2764,14 +2780,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const renderBookAppointment = () => (
     <div className="space-y-6">
       <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-        {t.bookAppointmentTab}
+        {t.bookAppointmentTab || 'Book Appointment'}
       </h2>
       <form onSubmit={handleBookAppointment} className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
         <div className="space-y-4">
           {/* Step 1: Date Selection */}
           <div>
             <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              1. {t.dateRequired}
+              1. {t.dateRequired || 'Date *'}
             </label>
             <input
               type="date"
@@ -2788,22 +2804,22 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               it has to be reachable before they have a date in mind. */}
           <div>
             <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              2. {t.selectProvider}
+              2. {t.selectProvider || 'Select Provider'}
             </label>
             {loadingProviders ? (
               <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
-                Loading providers...
+                {t.loadingProviders || 'Loading providers...'}
               </div>
             ) : providersError ? (
               <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
-                {providersError}. Please refresh the page or contact support.
+                {providersError}. {t.ptPortalRefreshOrContact || 'Please refresh the page or contact support.'}
               </div>
             ) : providers.length === 0 ? (
               /* No providers and no error: the fetch never ran, because it is
                  gated on `user` being loaded. Say so rather than rendering a
                  search box over an empty list, which looks like broken search. */
               <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
-                {t.failedToLoadProviders || 'Failed to load providers'}. Please refresh the page or contact support.
+                {t.failedToLoadProviders || 'Failed to load providers'}. {t.ptPortalRefreshOrContact || 'Please refresh the page or contact support.'}
               </div>
             ) : (
               <div className="space-y-3">
@@ -2853,7 +2869,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     onChange={(e) => setBookingData({...bookingData, providerId: e.target.value, time: ''})}
                     required
                   >
-                    <option value="">Select a provider</option>
+                    <option value="">{t.ptPortalSelectProviderOption || 'Select a provider'}</option>
                     {filteredProviders.map(provider => (
                       <option key={provider.id} value={provider.id}>
                         Dr. {providerNameOf(provider)} {providerSpecialtyOf(provider) ? `- ${providerSpecialtyOf(provider)}` : ''}
@@ -2869,11 +2885,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           {bookingData.providerId && bookingData.date && (
             <div>
               <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                3. {t.timeRequired}
+                3. {t.timeRequired || 'Time *'}
               </label>
               {loadingSlots ? (
                 <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
-                  Loading available times...
+                  {t.ptPortalLoadingTimes || 'Loading available times...'}
                 </div>
               ) : availableSlots.length > 0 ? (
                 <ThemedSelect
@@ -2882,7 +2898,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   onChange={(e) => setBookingData({...bookingData, time: e.target.value})}
                   required
                 >
-                  <option value="">Select a time slot</option>
+                  <option value="">{t.ptPortalSelectTimeSlot || 'Select a time slot'}</option>
                   {availableSlots.map((slot, index) => {
                     const startTime = new Date(slot.startTime);
                     const timeString = startTime.toLocaleTimeString('en-US', {
@@ -2901,17 +2917,17 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               ) : (
                 <div className="space-y-3">
                   <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
-                    No available time slots for this date. Please select a different date or provider.
+                    {t.ptPortalNoSlots || 'No available time slots for this date. Please select a different date or provider.'}
                   </div>
                   <button
                     type="button"
                     onClick={handleJoinWaitlist}
                     className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'}`}
                   >
-                    Join Waitlist - Get notified when a slot opens
+                    {t.ptPortalJoinWaitlist || 'Join Waitlist - Get notified when a slot opens'}
                   </button>
                   <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                    You'll be notified via email if this slot becomes available
+                    {t.ptPortalWaitlistEmailNote || "You'll be notified via email if this slot becomes available"}
                   </p>
                 </div>
               )}
@@ -2921,7 +2937,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           {/* Appointment Type and Reason */}
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              {t.appointmentTypeRequired}
+              {t.appointmentTypeRequired || 'Appointment Type *'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -2935,12 +2951,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           </div>
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              {t.reasonForVisit}
+              {t.reasonForVisit || 'Reason for Visit'}
             </label>
             <textarea
               value={bookingData.reason}
               onChange={(e) => setBookingData({...bookingData, reason: e.target.value})}
-              placeholder={t.describeSymptoms}
+              placeholder={t.describeSymptoms || 'Describe your symptoms or reason for visit...'}
               rows="4"
               className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
             />
@@ -2952,7 +2968,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
           >
             <Check className="w-4 h-4" />
-            {t.bookAppointmentTab}
+            {t.bookAppointmentTab || 'Book Appointment'}
           </button>
           <button
             type="button"
@@ -2960,7 +2976,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
           >
             <X className="w-4 h-4" />
-            {t.cancel}
+            {t.cancel || 'Cancel'}
           </button>
         </div>
       </form>
@@ -2979,9 +2995,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         return;
       }
     } catch (e) { /* fall back below */ }
-    const template = FORM_TEMPLATES.find(t =>
-      t.name === submission.template_name ||
-      (submission.metadata?.template_slug && t.id === submission.metadata.template_slug)
+    const template = FORM_TEMPLATES.find(tpl =>
+      (tpl.name || 'Name') === submission.template_name ||
+      (submission.metadata?.template_slug && tpl.id === submission.metadata.template_slug)
     );
     setActivePendingForm({ submission, fields: template?.fields || [] });
     setActiveFormData(submission.form_data || {});
@@ -2998,15 +3014,15 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       setActivePendingForm(null);
       setActiveFormData({});
       setActiveFormErrors({});
-      addNotification('success', `"${activePendingForm.submission.template_name}" submitted successfully`);
+      addNotification('success', (t.ptPortalFormSubmitted || '"{name}" submitted successfully').replace('{name}', activePendingForm.submission.template_name));
     } catch (err) {
       console.error('Error submitting form:', err);
       if (err.fieldErrors) {
         // The server checked the answers: show each problem next to its question.
         setActiveFormErrors(err.fieldErrors);
-        addNotification('alert', `Some answers need attention (${Object.keys(err.fieldErrors).length}).`);
+        addNotification('alert', (t.ptPortalAnswersNeedAttention || 'Some answers need attention ({count}).').replace('{count}', Object.keys(err.fieldErrors).length));
       } else {
-        addNotification('alert', err.message || 'Failed to submit form. Please try again.');
+        addNotification('alert', err.message || t.ptPortalFailedSubmitForm || 'Failed to submit form. Please try again.');
       }
     } finally {
       setSubmittingForm(false);
@@ -3031,7 +3047,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       saveBlob(blob, submission.document_name);
     } catch (error) {
       console.error('Error downloading requested document:', error);
-      addNotification('alert', error.message || 'Could not open the document');
+      addNotification('alert', error.message || t.ptPortalCouldNotOpenDoc || 'Could not open the document');
     }
   };
 
@@ -3040,15 +3056,19 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       await api.acknowledgeRequestedDocument(submission.id, user.id);
       addNotification(
         'success',
-        submission.document_action === 'sign' ? 'Document signed' : 'Document confirmed'
+        submission.document_action === 'sign' ? (t.ptPortalDocSigned || 'Document signed') : (t.ptPortalDocConfirmed || 'Document confirmed')
       );
       await fetchPendingForms();
     } catch (error) {
       console.error('Error acknowledging document:', error);
-      addNotification('alert', error.message || 'Could not complete the request');
+      addNotification('alert', error.message || t.ptPortalCouldNotComplete || 'Could not complete the request');
     }
   };
 
+  const FORM_STATUS_LABELS = {
+    submitted: t.ptPortalFormSubmittedStatus || 'Submitted', reviewed: t.ptPortalFormReviewed || 'Reviewed',
+    approved: t.invStatusApproved || 'Approved', completed: t.completed || 'Completed',
+  };
   const renderForms = () => {
     const draft = pendingForms.filter(f => isFormOutstanding(f));
     const submitted = pendingForms.filter(f => !isFormOutstanding(f));
@@ -3064,8 +3084,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             {draft.length === 0 && submitted.length === 0 && (
               <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500'}`}>
                 <ClipboardList className="w-12 h-12 mx-auto mb-3 opacity-40" />
-                <p className="font-medium">No forms assigned</p>
-                <p className="text-sm mt-1">Forms will appear here when assigned by your care team</p>
+                <p className="font-medium">{t.ptPortalNoForms || 'No forms assigned'}</p>
+                <p className="text-sm mt-1">{t.ptPortalFormsWillAppear || 'Forms will appear here when assigned by your care team'}</p>
               </div>
             )}
 
@@ -3073,7 +3093,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <div>
                 <h3 className={`text-lg font-semibold mb-3 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   <AlertCircle className="w-5 h-5 text-teal-500" />
-                  Forms Requested ({draft.length})
+                  {t.formsRequested || 'Forms Requested'} ({draft.length})
                 </h3>
                 <div className="space-y-3">
                   {draft.map(submission => {
@@ -3095,10 +3115,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                               {submission.document_name || submission.template_name}
                             </p>
                             <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                              Assigned {new Date(submission.created_at).toLocaleDateString()} ·{' '}
+                              {(t.ptPortalAssigned || 'Assigned {date}').replace('{date}', new Date(submission.created_at).toLocaleDateString())} ·{' '}
                               {isDocument
-                                ? (submission.document_action === 'sign' ? 'Signature required' : 'Please read and confirm')
-                                : 'Action required'}
+                                ? (submission.document_action === 'sign' ? (t.ptPortalSignatureRequired || 'Signature required') : (t.ptPortalReadAndConfirm || 'Please read and confirm'))
+                                : (t.ptPortalActionRequired || 'Action required')}
                             </p>
                           </div>
                         </div>
@@ -3111,13 +3131,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                                 theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                               }`}
                             >
-                              <FileText className="w-4 h-4" /> Open
+                              <FileText className="w-4 h-4" /> {t.ptPortalOpenDoc || 'Open'}
                             </button>
                             <button
                               onClick={() => handleAcknowledgeDocument(submission)}
                               className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
                             >
-                              {submission.document_action === 'sign' ? 'Sign' : 'Confirm'}
+                              {submission.document_action === 'sign' ? (t.ptPortalSign || 'Sign') : (t.confirm || 'Confirm')}
                               <Check className="w-4 h-4" />
                             </button>
                           </div>
@@ -3126,7 +3146,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                             onClick={() => handleOpenForm(submission)}
                             className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
                           >
-                            Fill Now <ChevronRight className="w-4 h-4" />
+                            {t.ptPortalFillNow || 'Fill Now'} <ChevronRight className="w-4 h-4" />
                           </button>
                         )}
                       </div>
@@ -3139,7 +3159,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             {submitted.length > 0 && (
               <div>
                 <h3 className={`text-lg font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Completed Forms ({submitted.length})
+                  {t.ptPortalCompletedForms || 'Completed Forms'} ({submitted.length})
                 </h3>
                 <div className="space-y-3">
                   {submitted.map(submission => (
@@ -3151,7 +3171,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         <div>
                           <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{submission.template_name}</p>
                           <p className={`text-xs capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                            {submission.status} · {submission.submitted_at ? new Date(submission.submitted_at).toLocaleDateString() : new Date(submission.updated_at).toLocaleDateString()}
+                            {FORM_STATUS_LABELS[submission.status] || submission.status} · {submission.submitted_at ? new Date(submission.submitted_at).toLocaleDateString() : new Date(submission.updated_at).toLocaleDateString()}
                           </p>
                         </div>
                       </div>
@@ -3173,7 +3193,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     {activePendingForm.submission.template_name}
                   </h3>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Please fill out all required fields</p>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.ptPortalFillRequired || 'Please fill out all required fields'}</p>
                 </div>
                 <button
                   onClick={() => { setActivePendingForm(null); setActiveFormData({}); }}
@@ -3190,14 +3210,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     onChange={(d) => { setActiveFormData(d); if (Object.keys(activeFormErrors).length) setActiveFormErrors({}); }}
                     errors={activeFormErrors}
                     theme={theme}
-                    language="en"
+                    language={language}
                     userRole="patient"
                   />
                 ) : (
                   <div className={`p-6 rounded-lg text-center ${theme === 'dark' ? 'bg-slate-800 text-slate-400' : 'bg-gray-50 text-gray-500'}`}>
                     <ClipboardList className="w-10 h-10 mx-auto mb-2 opacity-40" />
-                    <p>This form's fields are not available for online completion.</p>
-                    <p className="text-sm mt-1">Please contact your care team for assistance.</p>
+                    <p>{t.ptPortalFormNotOnline || "This form's fields are not available for online completion."}</p>
+                    <p className="text-sm mt-1">{t.ptPortalContactCareTeam || 'Please contact your care team for assistance.'}</p>
                   </div>
                 )}
               </div>
@@ -3208,13 +3228,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   className="flex items-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
                 >
                   {submittingForm ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> : <Check className="w-4 h-4" />}
-                  {submittingForm ? 'Submitting...' : 'Submit Form'}
+                  {submittingForm ? (t.ptPortalSubmitting || 'Submitting...') : (t.ptPortalSubmitForm || 'Submit Form')}
                 </button>
                 <button
                   onClick={() => { setActivePendingForm(null); setActiveFormData({}); }}
                   className={`px-6 py-3 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                 >
-                  Save & Close
+                  {t.ptPortalSaveClose || 'Save & Close'}
                 </button>
               </div>
             </div>
@@ -3235,7 +3255,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         onConfirm={() => setWaitlistConfirmation(null)}
         title={t.addedToWaitlist || "You're on the waitlist"}
         message={waitlistConfirmation
-          ? `We'll contact you if a ${waitlistConfirmation.appointmentType || 'appointment'} slot opens with ${waitlistConfirmation.providerName} on ${formatDate(waitlistConfirmation.date)}. Your request is listed under Waitlist Requests below.`
+          ? (t.ptPortalWaitlistMessage || "We'll contact you if a {type} slot opens with {provider} on {date}. Your request is listed under {section} below.").replace('{type}', waitlistConfirmation.appointmentType || (t.ptPortalAppointmentWord || 'appointment')).replace('{provider}', waitlistConfirmation.providerName).replace('{date}', formatDate(waitlistConfirmation.date)).replace('{section}', t.ptPortalWaitlistRequests || 'Waitlist Requests')
           : ''}
         type="success"
         confirmText={t.gotIt || 'Got it'}
@@ -3248,8 +3268,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         isOpen={!!appointmentToDelete}
         onClose={() => setAppointmentToDelete(null)}
         onConfirm={handleDeleteAppointment}
-        title={t.confirmDelete || "Confirm Delete"}
-        message={`Are you sure you want to delete this appointment${appointmentToDelete ? ` with ${appointmentToDelete.provider_first_name ? `Dr. ${appointmentToDelete.provider_first_name} ${appointmentToDelete.provider_last_name}` : 'the provider'} on ${formatDate(appointmentToDelete.start_time)}?` : '?'}`}
+        title={t.ptPortalConfirmDelete || 'Confirm Delete'}
+        message={appointmentToDelete
+          ? (t.ptPortalDeleteApptWith || 'Are you sure you want to delete this appointment with {provider} on {date}?').replace('{provider}', appointmentToDelete.provider_first_name ? `Dr. ${appointmentToDelete.provider_first_name} ${appointmentToDelete.provider_last_name}` : (t.ptPortalTheProvider || 'the provider')).replace('{date}', formatDate(appointmentToDelete.start_time))
+          : (t.ptPortalDeleteAppt || 'Are you sure you want to delete this appointment?')}
         type="warning"
         confirmText={t.delete || "Delete"}
         cancelText={t.cancel || "Cancel"}
@@ -3262,8 +3284,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         isOpen={!!recordToDelete}
         onClose={() => setRecordToDelete(null)}
         onConfirm={handleDeleteRecord}
-        title={t.confirmDelete || "Confirm Delete"}
-        message={`Are you sure you want to delete this medical record${recordToDelete ? ` "${recordToDelete.title || recordToDelete.record_type}"?` : '?'} This action cannot be undone.`}
+        title={t.ptPortalConfirmDelete || 'Confirm Delete'}
+        message={recordToDelete
+          ? (t.ptPortalDeleteRecordNamed || 'Are you sure you want to delete this medical record "{title}"? This action cannot be undone.').replace('{title}', recordToDelete.title || recordToDelete.record_type)
+          : (t.ptPortalDeleteRecordConfirm || 'Are you sure you want to delete this medical record? This action cannot be undone.')}
         type="warning"
         confirmText={t.delete || "Delete"}
         cancelText={t.cancel || "Cancel"}
@@ -3277,7 +3301,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <div className={`p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
               <div className="flex justify-between items-center">
                 <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Edit Medical Record
+                  {t.ptPortalEditMedicalRecord || 'Edit Medical Record'}
                 </h3>
                 <button
                   onClick={() => {
@@ -3293,7 +3317,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <form onSubmit={handleUpdateRecord} className="p-6 space-y-4">
               <div>
                 <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Title *
+                  {t.ptPortalTitleRequired || 'Title *'}
                 </label>
                 <input
                   type="text"
@@ -3308,7 +3332,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
               <div>
                 <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Description
+                  {t.description || 'Description'}
                 </label>
                 <textarea
                   value={editRecordData.description}
@@ -3323,14 +3347,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               {providers && providers.length > 0 && (
                 <div>
                   <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Provider
+                    {t.provider || 'Provider'}
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={editRecordData.providerId}
                     onChange={(e) => setEditRecordData({ ...editRecordData, providerId: e.target.value })}
                   >
-                    <option value="">Select a provider</option>
+                    <option value="">{t.ptPortalSelectProviderOption || 'Select a provider'}</option>
                     {providers.map((provider) => (
                       <option key={provider.id} value={provider.id}>
                         Dr. {provider.firstName || provider.first_name} {provider.lastName || provider.last_name}{(provider.specialty || provider.specialization) ? ` - ${provider.specialty || provider.specialization}` : ''}
@@ -3345,7 +3369,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   type="submit"
                   className="flex-1 py-2 px-4 rounded-lg font-medium transition-colors bg-cyan-500 hover:bg-cyan-600 text-white"
                 >
-                  Save Changes
+                  {t.saveChanges || 'Save Changes'}
                 </button>
                 <button
                   type="button"
@@ -3359,7 +3383,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                   }`}
                 >
-                  Cancel
+                  {t.cancel || 'Cancel'}
                 </button>
               </div>
             </form>
@@ -3373,27 +3397,24 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           <div className={`max-w-md w-full rounded-xl shadow-xl ${theme === 'dark' ? 'bg-slate-800' : 'bg-white'}`}>
             <div className={`p-6 border-b ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
               <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                Cancel Appointment
+                {t.ptPortalCancelAppointmentTitle || 'Cancel Appointment'}
               </h3>
             </div>
             <div className="p-6 space-y-4">
               <p className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Are you sure you want to cancel your appointment with{' '}
-                {appointmentToCancel.provider_first_name ? (
-                  `Dr. ${appointmentToCancel.provider_first_name} ${appointmentToCancel.provider_last_name}`
-                ) : (
-                  'the provider'
-                )}{' '}
-                on {formatDate(appointmentToCancel.start_time)} at {formatTime(appointmentToCancel.start_time)}?
+                {(t.ptPortalCancelConfirm || 'Are you sure you want to cancel your appointment with {provider} on {date} at {time}?')
+                  .replace('{provider}', appointmentToCancel.provider_first_name ? `Dr. ${appointmentToCancel.provider_first_name} ${appointmentToCancel.provider_last_name}` : (t.ptPortalTheProvider || 'the provider'))
+                  .replace('{date}', formatDate(appointmentToCancel.start_time))
+                  .replace('{time}', formatTime(appointmentToCancel.start_time))}
               </p>
               <div>
                 <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Reason for cancellation (optional)
+                  {t.ptPortalCancelReasonLabel || 'Reason for cancellation (optional)'}
                 </label>
                 <textarea
                   value={cancellationReason}
                   onChange={(e) => setCancellationReason(e.target.value)}
-                  placeholder="Please provide a reason for cancelling..."
+                  placeholder={t.ptPortalCancelReasonPlaceholder || 'Please provide a reason for cancelling...'}
                   rows="3"
                   className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white placeholder-slate-500' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
@@ -3404,7 +3425,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 onClick={handleCancelAppointment}
                 className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-colors"
               >
-                Cancel Appointment
+                {t.ptPortalCancelAppointmentTitle || 'Cancel Appointment'}
               </button>
               <button
                 onClick={() => {
@@ -3413,7 +3434,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 }}
                 className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
               >
-                Keep Appointment
+                {t.ptPortalKeepAppointment || 'Keep Appointment'}
               </button>
             </div>
           </div>
@@ -3426,10 +3447,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={() => setShowConfirmation(false)}
-        title="Success!"
+        title={t.ptPortalSuccess || 'Success!'}
         message={confirmationMessage}
         type="success"
-        confirmText="OK"
+        confirmText={t.ok || 'OK'}
         showCancel={false}
       />
       <div className="space-y-6">
@@ -3445,7 +3466,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           { id: 'records', label: t.recordsTab || 'Records', icon: FileText, count: medicalRecords.length },
           { id: 'sickNotes', label: t.sickNotes || 'Sick Notes', icon: FileText, count: sickNotes.length || null },
           { id: 'bills', label: t.billsTab || 'Bills', icon: Receipt, count: null },
-          { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 },
+          { id: 'forms', label: t.formsRequested || 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 },
           { id: 'messages', label: t.messages || 'Messages', icon: MessageCircle, count: unreadMessages || null, highlight: unreadMessages > 0 }
         ].map((tab) => (
           <button
@@ -3514,7 +3535,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
                   selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                 }`}>
-                  {selectedPrescription.status}
+                  {RX_STATUS_LABELS[selectedPrescription.status] || selectedPrescription.status}
                 </span>
               </div>
               <button
@@ -3530,7 +3551,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               {(selectedPrescription.providerFirstName || selectedPrescription.providerLastName || selectedPrescription.providerName) && (
                 <div className={`p-4 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                   <p className={`text-sm font-semibold mb-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.prescribedBy || 'Prescribed by'}
+                    {t.ptPortalPrescribedBy || 'Prescribed by'}
                   </p>
                   <p className={`text-base font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     Dr. {selectedPrescription.providerFirstName && selectedPrescription.providerLastName
@@ -3547,28 +3568,28 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dosage}</p>
-                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.dosage || t.notApplicable}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dosage || 'Dosage'}</p>
+                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.dosage || (t.notApplicable || 'N/A')}</p>
                 </div>
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.frequency}</p>
-                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.frequency || t.notApplicable}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.frequency || 'Frequency'}</p>
+                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.frequency || (t.notApplicable || 'N/A')}</p>
                 </div>
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.duration}</p>
-                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.duration || t.notApplicable}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.duration || 'Duration'}</p>
+                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.duration || (t.notApplicable || 'N/A')}</p>
                 </div>
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.quantity}</p>
-                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.quantity || t.notApplicable}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.quantity || 'Quantity'}</p>
+                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.quantity || (t.notApplicable || 'N/A')}</p>
                 </div>
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.refills}</p>
-                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.refills || selectedPrescription.refillsRemaining || t.notApplicable}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.refills || 'Refills'}</p>
+                  <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.refills || selectedPrescription.refillsRemaining || (t.notApplicable || 'N/A')}</p>
                 </div>
                 {(selectedPrescription.pharmacyName || selectedPrescription.pharmacy_name) && (
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pharmacy}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pharmacy || 'Pharmacy'}</p>
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.pharmacyName || selectedPrescription.pharmacy_name}</p>
                   </div>
                 )}
@@ -3576,14 +3597,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
               {selectedPrescription.instructions && (
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.instructions}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.instructions || 'Instructions'}</p>
                   <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.instructions}</p>
                 </div>
               )}
 
               {selectedPrescription.prescribedDate && (
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.prescribedDate}</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.prescribedDate || 'Prescribed Date'}</p>
                   <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatDate(selectedPrescription.prescribedDate || selectedPrescription.prescribed_date)}</p>
                 </div>
               )}

@@ -1,4 +1,6 @@
 import React from 'react';
+import { getTranslations } from '../config/translations';
+import { getCurrentLanguage } from '../utils/language';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -17,6 +19,7 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const t = getTranslations(getCurrentLanguage());
       return (
         <div style={{
           padding: '20px',
@@ -26,15 +29,15 @@ class ErrorBoundary extends React.Component {
           borderRadius: '8px',
           fontFamily: 'monospace'
         }}>
-          <h1 style={{ color: '#d00' }}>Something went wrong</h1>
+          <h1 style={{ color: '#d00' }}>{t.errBoundaryTitle || 'Something went wrong'}</h1>
           <details style={{ whiteSpace: 'pre-wrap', marginTop: '20px' }}>
             <summary style={{ cursor: 'pointer', fontWeight: 'bold', marginBottom: '10px' }}>
-              Click for error details
+              {t.errBoundaryDetails || 'Click for error details'}
             </summary>
-            <p><strong>Error:</strong> {this.state.error && this.state.error.toString()}</p>
-            <p><strong>Stack:</strong></p>
+            <p><strong>{t.errBoundaryError || 'Error:'}</strong> {this.state.error && this.state.error.toString()}</p>
+            <p><strong>{t.errBoundaryStack || 'Stack:'}</strong></p>
             <pre>{this.state.errorInfo && this.state.errorInfo.componentStack}</pre>
-            <p><strong>Full Error:</strong></p>
+            <p><strong>{t.errBoundaryFullError || 'Full Error:'}</strong></p>
             <pre>{this.state.error && this.state.error.stack}</pre>
           </details>
         </div>

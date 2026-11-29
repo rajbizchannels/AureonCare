@@ -2,6 +2,10 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { X, Search, AlertCircle, Pill, Building2, Send, Printer, Plus, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from '../../components/forms/ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const EPrescribeModal = ({
   theme,
@@ -15,6 +19,7 @@ const EPrescribeModal = ({
   addNotification,
   inline = false
 }) => {
+  const t = useT();
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
 
   // Normalize provider ID early - accept both 'id' and 'user_id'
@@ -76,7 +81,7 @@ const EPrescribeModal = ({
       console.error('[ePrescribe] Patient data is missing or invalid'); // SEC-14: never log the record
       if (!hasShownErrorRef.current) {
         hasShownErrorRef.current = true;
-        addNotification('alert', 'Cannot open ePrescribe: Patient data is missing');
+        addNotification('alert', t.eRxPatientMissing || 'Cannot open ePrescribe: Patient data is missing');
         if (onClose) onClose(); // Can't use handleClose here as it's not defined yet
       }
       return;
@@ -88,7 +93,7 @@ const EPrescribeModal = ({
       });
       if (!hasShownErrorRef.current) {
         hasShownErrorRef.current = true;
-        addNotification('alert', 'Cannot open ePrescribe: Provider data is missing');
+        addNotification('alert', t.eRxProviderMissing || 'Cannot open ePrescribe: Provider data is missing');
         if (onClose) onClose(); // Can't use handleClose here as it's not defined yet
       }
       return;
@@ -97,7 +102,7 @@ const EPrescribeModal = ({
     // Mark as successfully validated
     isValidatedRef.current = true;
     console.log('[ePrescribe] Modal opened successfully with valid data');
-  }, [patient, normalizedProvider, provider, addNotification, onClose]);
+  }, [patient, normalizedProvider, provider, addNotification, onClose, t]);
 
   // Log modal open on mount
   useEffect(() => {
@@ -199,7 +204,7 @@ const EPrescribeModal = ({
       } else {
         console.error('[ePrescribe] Unexpected response format:', data);
         setSearchResults([]);
-        addNotification('alert', 'Received invalid data format from server');
+        addNotification('alert', t.eRxInvalidFormat || 'Received invalid data format from server');
       }
 
       console.log('[ePrescribe] Search completed successfully');
@@ -216,22 +221,22 @@ const EPrescribeModal = ({
       if (error.message && error.message.includes('501')) {
         // A migration number is an internal detail; to a prescriber it is noise that
         // makes the product look half-built. Say what they can do about it instead.
-        addNotification('alert', 'Medication search is not available yet. Please contact your administrator.');
+        addNotification('alert', t.eRxSearchUnavailable || 'Medication search is not available yet. Please contact your administrator.');
       } else if (error.message && error.message.includes('Failed to fetch')) {
-        addNotification('alert', 'Cannot connect to server. Please check if the backend is running.');
+        addNotification('alert', t.eRxCannotConnect || 'Cannot connect to server. Please check if the backend is running.');
       } else if (error.message && error.message.includes('404')) {
-        addNotification('alert', 'Medication search endpoint not found. Migration 015 may not be installed.');
+        addNotification('alert', t.eRxEndpointNotFound || 'Medication search endpoint not found. Migration 015 may not be installed.');
       } else if (error.message && error.message.includes('500')) {
-        addNotification('alert', 'Server error while searching medications. Check console for details.');
+        addNotification('alert', t.eRxSearchServerError || 'Server error while searching medications. Check console for details.');
       } else {
-        addNotification('alert', `Failed to search medications: ${error.message}`);
+        addNotification('alert', (t.eRxSearchFailed || 'Failed to search medications: {message}').replace('{message}', error.message));
       }
 
       setSearchResults([]);
     } finally {
       setLoading(false);
     }
-  }, [searchQuery, api, addNotification]);
+  }, [searchQuery, api, addNotification, t]);
 
   // Auto-search as user types (debounced)
   useEffect(() => {
@@ -293,13 +298,13 @@ const EPrescribeModal = ({
     // Validate medication object
     if (!medication) {
       console.error('[ePrescribe] ERROR: Medication is null or undefined');
-      addNotification('alert', 'Invalid medication selected. Please try again.');
+      addNotification('alert', t.eRxInvalidMedication || 'Invalid medication selected. Please try again.');
       return;
     }
 
     if (!medication.id && !medication.ndcCode && !medication.ndc_code) {
       console.error('[ePrescribe] ERROR: Medication missing required identifiers:', medication);
-      addNotification('alert', 'Invalid medication data. Please try a different search.');
+      addNotification('alert', t.eRxInvalidMedicationData || 'Invalid medication data. Please try a different search.');
       return;
     }
 
@@ -367,19 +372,19 @@ const EPrescribeModal = ({
       console.log('[ePrescribe] Setting medication despite error...');
       setCurrentMedication(medication);
 
-      addNotification('alert', `Error processing medication: ${error.message}. Please check the details.`);
+      addNotification('alert', (t.eRxProcessingError || 'Error processing medication: {message}. Please check the details.').replace('{message}', error.message));
     }
-  }, [patient, api, addNotification]);
+  }, [patient, api, addNotification, t]);
 
   // Add medication to the list
   const handleAddMedication = useCallback(() => {
     if (!currentMedication) {
-      addNotification('alert', 'Please select a medication first');
+      addNotification('alert', t.eRxSelectMedFirst || 'Please select a medication first');
       return;
     }
 
     if (!currentDetails.dosage || !currentDetails.frequency || !currentDetails.duration) {
-      addNotification('alert', 'Please fill in dosage, frequency, and duration');
+      addNotification('alert', t.eRxFillRequired || 'Please fill in dosage, frequency, and duration');
       return;
     }
 
@@ -406,14 +411,14 @@ const EPrescribeModal = ({
     setSearchQuery('');
     setSearchResults([]);
 
-    addNotification('success', 'Medication added to prescription');
-  }, [currentMedication, currentDetails, addNotification]);
+    addNotification('success', t.eRxMedAdded || 'Medication added to prescription');
+  }, [currentMedication, currentDetails, addNotification, t]);
 
   // Remove medication from the list
   const handleRemoveMedication = useCallback((id) => {
     setAddedMedications(prev => prev.filter(med => med.id !== id));
-    addNotification('success', 'Medication removed');
-  }, [addNotification]);
+    addNotification('success', t.eRxMedRemoved || 'Medication removed');
+  }, [addNotification, t]);
 
   // Load patient's preferred pharmacies
   const loadPharmacies = useCallback(async () => {
@@ -477,16 +482,16 @@ const EPrescribeModal = ({
       // "migration 015" in the server's message — a string match on prose, which breaks
       // the moment that wording changes, as it just has.
       if (error.message && error.message.includes('501')) {
-        addNotification('alert', 'The pharmacy network is not available yet. Please contact your administrator.');
+        addNotification('alert', t.eRxPharmacyUnavailable || 'The pharmacy network is not available yet. Please contact your administrator.');
       } else {
-        addNotification('alert', `Failed to load pharmacies: ${error.message}`);
+        addNotification('alert', (t.eRxPharmaciesLoadFailed || 'Failed to load pharmacies: {message}').replace('{message}', error.message));
       }
 
       setPharmacies([]);
     } finally {
       setPharmaciesLoading(false);
     }
-  }, [patient, api, addNotification]);
+  }, [patient, api, addNotification, t]);
 
   // Load pharmacies on mount
   useEffect(() => {
@@ -560,12 +565,12 @@ const EPrescribeModal = ({
     // If editing an existing prescription, update it
     if (prescription) {
       if (!currentMedication) {
-        addNotification('alert', 'Please select a medication');
+        addNotification('alert', t.eRxSelectMedication || 'Please select a medication');
         return;
       }
 
       if (!currentDetails.dosage || !currentDetails.frequency || !currentDetails.duration) {
-        addNotification('alert', 'Please fill in dosage, frequency, and duration');
+        addNotification('alert', t.eRxFillRequired || 'Please fill in dosage, frequency, and duration');
         return;
       }
 
@@ -606,12 +611,12 @@ const EPrescribeModal = ({
           }
         }
 
-        addNotification('success', 'Prescription updated successfully');
+        addNotification('success', t.eRxUpdated || 'Prescription updated successfully');
         if (onSuccess) onSuccess(resultPrescription);
         handleClose();
       } catch (error) {
         console.error('[ePrescribe] Error updating prescription:', error);
-        addNotification('alert', `Failed to update prescription: ${error.message}`);
+        addNotification('alert', (t.eRxUpdateFailed || 'Failed to update prescription: {message}').replace('{message}', error.message));
       } finally {
         setLoading(false);
       }
@@ -620,7 +625,7 @@ const EPrescribeModal = ({
 
     // Creating new prescriptions
     if (addedMedications.length === 0) {
-      addNotification('alert', 'Please add at least one medication to the prescription');
+      addNotification('alert', t.eRxAddAtLeastOne || 'Please add at least one medication to the prescription');
       return;
     }
 
@@ -668,9 +673,9 @@ const EPrescribeModal = ({
       }
 
       if (selectedPharmacy) {
-        addNotification('success', `${createdPrescriptions.length} prescription(s) sent to pharmacy successfully`);
+        addNotification('success', (t.eRxSentCount || '{count} prescription(s) sent to pharmacy successfully').replace('{count}', createdPrescriptions.length));
       } else {
-        addNotification('success', `${createdPrescriptions.length} prescription(s) created successfully`);
+        addNotification('success', (t.eRxCreatedCount || '{count} prescription(s) created successfully').replace('{count}', createdPrescriptions.length));
       }
 
       if (onSuccess) onSuccess(createdPrescriptions);
@@ -682,7 +687,7 @@ const EPrescribeModal = ({
         patient_id: patient?.id,
         provider_id: normalizedProvider?.id,
       });
-      addNotification('alert', `Failed to submit prescriptions: ${error.message}`);
+      addNotification('alert', (t.eRxSubmitFailed || 'Failed to submit prescriptions: {message}').replace('{message}', error.message));
     } finally {
       setLoading(false);
     }
@@ -693,13 +698,13 @@ const EPrescribeModal = ({
     console.log('[ePrescribe] Printing prescriptions...');
 
     if (addedMedications.length === 0) {
-      addNotification('alert', 'Please add at least one medication to print');
+      addNotification('alert', t.eRxAddAtLeastOnePrint || 'Please add at least one medication to print');
       return;
     }
 
     // For now, just create the prescriptions and notify
     await handleSubmitPrescriptions();
-    addNotification('info', 'Print functionality will be enhanced in a future update');
+    addNotification('info', t.eRxPrintLater || 'Print functionality will be enhanced in a future update');
   };
 
 
@@ -710,11 +715,11 @@ const EPrescribeModal = ({
         <div className={`p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-purple-500/10 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
           <div>
             <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {prescription ? 'Edit Prescription' : 'New ePrescription'}
-              {patient && ` for ${patient.firstName || patient.first_name || 'Patient'} ${patient.lastName || patient.last_name || ''}`}
+              {prescription ? (t.eRxEditTitle || 'Edit Prescription') : (t.eRxNewTitle || 'New ePrescription')}
+              {patient && ` ${(t.eRxForPatient || 'for {name}').replace('{name}', `${patient.firstName || patient.first_name || t.patient || 'Patient'} ${patient.lastName || patient.last_name || ''}`)}`}
             </h2>
             <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              {prescription ? 'Update prescription details below' : (addedMedications.length > 0 ? `${addedMedications.length} medication(s) added` : 'Search and add medications below')}
+              {prescription ? (t.eRxUpdateBelow || 'Update prescription details below') : (addedMedications.length > 0 ? (t.eRxMedsAdded || '{count} medication(s) added').replace('{count}', addedMedications.length) : (t.eRxSearchBelow || 'Search and add medications below'))}
             </p>
           </div>
           <button onClick={handleClose} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
@@ -728,7 +733,7 @@ const EPrescribeModal = ({
           {addedMedications.length > 0 && (
             <div className="mb-6">
               <h3 className={`text-lg font-semibold mb-4 pb-2 border-b ${theme === 'dark' ? 'text-white border-slate-700' : 'text-gray-900 border-gray-300'}`}>
-                Medications in Prescription
+                {t.eRxMedsInRx || 'Medications in Prescription'}
               </h3>
               <div className="space-y-3">
                 {addedMedications.map((med) => (
@@ -739,17 +744,17 @@ const EPrescribeModal = ({
                           {med.medication.genericName || med.medication.brandName || med.medication.drugName}
                         </h4>
                         <div className={`text-sm mt-2 space-y-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                          <p><strong>Dosage:</strong> {med.details.dosage}</p>
-                          <p><strong>Frequency:</strong> {med.details.frequency}</p>
-                          <p><strong>Duration:</strong> {med.details.duration}</p>
-                          <p><strong>Quantity:</strong> {med.details.quantity}</p>
-                          {med.details.instructions && <p><strong>Instructions:</strong> {med.details.instructions}</p>}
+                          <p><strong>{t.dosage || 'Dosage'}:</strong> {med.details.dosage}</p>
+                          <p><strong>{t.frequency || 'Frequency'}:</strong> {med.details.frequency}</p>
+                          <p><strong>{t.duration || 'Duration'}:</strong> {med.details.duration}</p>
+                          <p><strong>{t.quantity || 'Quantity'}:</strong> {med.details.quantity}</p>
+                          {med.details.instructions && <p><strong>{t.instructions || 'Instructions'}:</strong> {med.details.instructions}</p>}
                         </div>
                       </div>
                       <button
                         onClick={() => handleRemoveMedication(med.id)}
                         className={`p-2 rounded-lg hover:bg-red-100 transition-colors ${theme === 'dark' ? 'hover:bg-red-900/20' : ''}`}
-                        title="Remove medication"
+                        title={t.eRxRemoveMed || 'Remove medication'}
                       >
                         <X className="w-4 h-4 text-red-500" />
                       </button>
@@ -763,7 +768,7 @@ const EPrescribeModal = ({
           {/* Search and Add Medication */}
           <div className="mb-8">
             <h3 className={`text-lg font-semibold mb-4 pb-2 border-b ${theme === 'dark' ? 'text-white border-slate-700' : 'text-gray-900 border-gray-300'}`}>
-              {addedMedications.length > 0 ? 'Add Another Medication' : 'Medication'}
+              {addedMedications.length > 0 ? (t.eRxAddAnother || 'Add Another Medication') : (t.medication || 'Medication')}
             </h3>
             <div className="space-y-4">
               <div>
@@ -772,7 +777,7 @@ const EPrescribeModal = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Start typing medication name or NDC code..."
+                    placeholder={t.eRxSearchPlaceholder || 'Start typing medication name or NDC code...'}
                     className={`w-full px-4 py-3 pr-10 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'}`}
                     autoFocus
                   />
@@ -786,7 +791,7 @@ const EPrescribeModal = ({
                   )}
                 </div>
                 <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                  Results appear automatically as you type (minimum 2 characters)
+                  {t.eRxSearchHint || 'Results appear automatically as you type (minimum 2 characters)'}
                 </p>
               </div>
 
@@ -794,10 +799,10 @@ const EPrescribeModal = ({
                 <div className={`text-center py-8 rounded-lg border-2 border-dashed ${theme === 'dark' ? 'border-slate-700 bg-slate-800/50' : 'border-gray-300 bg-gray-50'}`}>
                   <Pill className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
                   <p className={`font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    No medications found matching "{searchQuery}"
+                    {(t.eRxNoMedsFound || 'No medications found matching "{query}"').replace('{query}', searchQuery)}
                   </p>
                   <p className={`text-sm mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Try a different search term or NDC code
+                    {t.eRxTryDifferent || 'Try a different search term or NDC code'}
                   </p>
                   {/* A "Troubleshooting" panel used to sit here, telling whoever was
                       prescribing to open the browser console, check that migration 015 had
@@ -813,7 +818,7 @@ const EPrescribeModal = ({
               {searchResults.length > 0 && (
                 <div className="space-y-2">
                   <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Found {searchResults.length} medication{searchResults.length !== 1 ? 's' : ''} - Click to select:
+                    {(searchResults.length !== 1 ? (t.eRxFoundOther || 'Found {count} medications - Click to select:') : (t.eRxFoundOne || 'Found {count} medication - Click to select:')).replace('{count}', searchResults.length)}
                   </p>
                   {searchResults.map((med) => (
                     <div
@@ -833,7 +838,7 @@ const EPrescribeModal = ({
                               {med.genericName || med.brandName || med.drugName}
                             </h4>
                             <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                              {med.brandName && med.genericName && med.brandName !== med.genericName && `Brand: ${med.brandName} • `}
+                              {med.brandName && med.genericName && med.brandName !== med.genericName && `${t.eRxBrand || 'Brand'}: ${med.brandName} • `}
                               {med.strength} {med.dosageForm}
                             </p>
                           </div>
@@ -841,7 +846,7 @@ const EPrescribeModal = ({
                         <div className="text-right">
                           {med.isGeneric && (
                             <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">
-                              Generic
+                              {t.eRxGeneric || 'Generic'}
                             </span>
                           )}
                           {med.controlledSubstance && (
@@ -861,7 +866,7 @@ const EPrescribeModal = ({
           {/* Medication Details Form */}
           <div className="mb-8">
             <h3 className={`text-lg font-semibold mb-4 pb-2 border-b ${theme === 'dark' ? 'text-white border-slate-700' : 'text-gray-900 border-gray-300'}`}>
-              Medication Details
+              {t.eRxMedDetails || 'Medication Details'}
             </h3>
             <div className="space-y-6">
               {/* Loading indicator for safety check */}
@@ -870,7 +875,7 @@ const EPrescribeModal = ({
                   <div className="flex items-center gap-3">
                     <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
                     <p className={`text-sm ${theme === 'dark' ? 'text-blue-400' : 'text-blue-700'}`}>
-                      Checking for drug interactions and allergies...
+                      {t.eRxChecking || 'Checking for drug interactions and allergies...'}
                     </p>
                   </div>
                 </div>
@@ -883,7 +888,7 @@ const EPrescribeModal = ({
                     <AlertCircle className={`w-5 h-5 flex-shrink-0 mt-0.5 ${safetyWarnings.some(w => w.severity === 'severe') ? 'text-red-500' : 'text-yellow-500'}`} />
                     <div>
                       <h4 className={`font-semibold ${safetyWarnings.some(w => w.severity === 'severe') ? 'text-red-400' : 'text-yellow-400'}`}>
-                        Safety Warnings
+                        {t.eRxSafetyWarnings || 'Safety Warnings'}
                       </h4>
                       <ul className="mt-2 space-y-1">
                         {safetyWarnings.map((warning, idx) => (
@@ -908,55 +913,55 @@ const EPrescribeModal = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Dosage *
+                    {t.dosage || 'Dosage'} *
                   </label>
                   <input
                     type="text"
                     value={currentDetails.dosage}
                     onChange={(e) => setCurrentDetails({ ...currentDetails, dosage: e.target.value })}
-                    placeholder="e.g., 500mg"
+                    placeholder={t.eRxDosagePlaceholder || 'e.g., 500mg'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'}`}
                   />
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Frequency *
+                    {t.frequency || 'Frequency'} *
                   </label>
                   <ThemedSelect
                     theme={theme}
                     value={currentDetails.frequency}
                     onChange={(e) => setCurrentDetails({ ...currentDetails, frequency: e.target.value })}
                   >
-                    <option value="">Select frequency</option>
-                    <option value="Once daily">Once daily</option>
-                    <option value="Twice daily">Twice daily (BID)</option>
-                    <option value="Three times daily">Three times daily (TID)</option>
-                    <option value="Four times daily">Four times daily (QID)</option>
-                    <option value="Every 4 hours">Every 4 hours</option>
-                    <option value="Every 6 hours">Every 6 hours</option>
-                    <option value="Every 8 hours">Every 8 hours</option>
-                    <option value="Every 12 hours">Every 12 hours</option>
-                    <option value="As needed">As needed (PRN)</option>
+                    <option value="">{t.eRxSelectFrequency || 'Select frequency'}</option>
+                    <option value="Once daily">{t.eRxFreqOnce || 'Once daily'}</option>
+                    <option value="Twice daily">{t.eRxFreqBid || 'Twice daily (BID)'}</option>
+                    <option value="Three times daily">{t.eRxFreqTid || 'Three times daily (TID)'}</option>
+                    <option value="Four times daily">{t.eRxFreqQid || 'Four times daily (QID)'}</option>
+                    <option value="Every 4 hours">{t.eRxFreq4h || 'Every 4 hours'}</option>
+                    <option value="Every 6 hours">{t.eRxFreq6h || 'Every 6 hours'}</option>
+                    <option value="Every 8 hours">{t.eRxFreq8h || 'Every 8 hours'}</option>
+                    <option value="Every 12 hours">{t.eRxFreq12h || 'Every 12 hours'}</option>
+                    <option value="As needed">{t.eRxFreqPrn || 'As needed (PRN)'}</option>
                   </ThemedSelect>
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Duration *
+                    {t.duration || 'Duration'} *
                   </label>
                   <input
                     type="text"
                     value={currentDetails.duration}
                     onChange={(e) => setCurrentDetails({ ...currentDetails, duration: e.target.value })}
-                    placeholder="e.g., 30 days"
+                    placeholder={t.eRxDurationPlaceholder || 'e.g., 30 days'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'}`}
                   />
                 </div>
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Quantity *
+                    {t.quantity || 'Quantity'} *
                   </label>
                   <input
                     type="number"
@@ -969,7 +974,7 @@ const EPrescribeModal = ({
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Refills
+                    {t.refills || 'Refills'}
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -977,19 +982,19 @@ const EPrescribeModal = ({
                     onChange={(e) => setCurrentDetails({ ...currentDetails, refills: e.target.value })}
                   >
                     {[0, 1, 2, 3, 4, 5, 6, 11].map(n => (
-                      <option key={n} value={n}>{n} {n === 11 ? '(1 year)' : ''}</option>
+                      <option key={n} value={n}>{n} {n === 11 ? (t.eRxOneYear || '(1 year)') : ''}</option>
                     ))}
                   </ThemedSelect>
                 </div>
 
                 <div className="col-span-2">
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Instructions for Patient
+                    {t.eRxInstructionsForPatient || 'Instructions for Patient'}
                   </label>
                   <textarea
                     value={currentDetails.instructions}
                     onChange={(e) => setCurrentDetails({ ...currentDetails, instructions: e.target.value })}
-                    placeholder="Take with food. Avoid alcohol."
+                    placeholder={t.eRxInstructionsPlaceholder || 'Take with food. Avoid alcohol.'}
                     rows="3"
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-50 border-gray-300 text-gray-900'}`}
                   />
@@ -998,7 +1003,7 @@ const EPrescribeModal = ({
                 <div className="col-span-2">
                   <div className="flex items-center justify-between">
                     <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Allow generic substitution
+                      {t.eRxAllowSubstitution || 'Allow generic substitution'}
                     </span>
                     <button
                       role="switch" aria-checked={!!(currentDetails.substitutionAllowed)}
@@ -1020,7 +1025,7 @@ const EPrescribeModal = ({
                     className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
-                    Add to Prescription
+                    {t.eRxAddToRx || 'Add to Prescription'}
                   </button>
                 </div>
               )}
@@ -1030,25 +1035,25 @@ const EPrescribeModal = ({
           {/* Pharmacy Selection */}
           <div className="mb-8">
             <h3 className={`text-lg font-semibold mb-4 pb-2 border-b ${theme === 'dark' ? 'text-white border-slate-700' : 'text-gray-900 border-gray-300'}`}>
-              Pharmacy
+              {t.pharmacy || 'Pharmacy'}
             </h3>
             <div className="space-y-4">
               {pharmaciesLoading ? (
                 <div className="text-center py-8">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-                  <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Loading pharmacies...</p>
+                  <p className={`mt-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.loadingPharmacies || 'Loading pharmacies...'}</p>
                 </div>
               ) : pharmacies.length === 0 ? (
                 <div className={`p-8 text-center rounded-lg border-2 border-dashed ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
                   <Building2 className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
                   <p className={`${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    No pharmacies found. You can still print the prescription.
+                    {t.eRxNoPharmacies || 'No pharmacies found. You can still print the prescription.'}
                   </p>
                 </div>
               ) : (
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Select Pharmacy (Optional)
+                    {t.eRxSelectPharmacyOptional || 'Select Pharmacy (Optional)'}
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -1058,11 +1063,11 @@ const EPrescribeModal = ({
                       setSelectedPharmacy(pharmacy || null);
                     }}
                   >
-                    <option value="">No pharmacy selected (Print only)</option>
+                    <option value="">{t.eRxNoPharmacyPrintOnly || 'No pharmacy selected (Print only)'}</option>
                     {pharmacies.map((pharmacy) => (
                       <option key={pharmacy.id} value={pharmacy.id}>
                         {pharmacy.pharmacyName}
-                        {(pharmacy.isPreferred || pharmacy.is_preferred) ? ' ⭐ Preferred' : ''}
+                        {(pharmacy.isPreferred || pharmacy.is_preferred) ? ` ⭐ ${t.eRxPreferred || 'Preferred'}` : ''}
                         {' - '}
                         {pharmacy.city}, {pharmacy.state}
                         {pharmacy.acceptsErx ? ' (eRx)' : ''}
@@ -1080,12 +1085,12 @@ const EPrescribeModal = ({
                             {selectedPharmacy.pharmacyName}
                             {(selectedPharmacy.isPreferred || selectedPharmacy.is_preferred) && (
                               <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">
-                                Preferred
+                                {t.eRxPreferred || 'Preferred'}
                               </span>
                             )}
                             {selectedPharmacy.acceptsErx && (
                               <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">
-                                eRx Enabled
+                                {t.eRxEnabled || 'eRx Enabled'}
                               </span>
                             )}
                           </h4>
@@ -1113,45 +1118,45 @@ const EPrescribeModal = ({
           {(addedMedications.length > 0 || prescription) && (
             <div className="mb-8">
               <h3 className={`text-lg font-semibold mb-4 pb-2 border-b ${theme === 'dark' ? 'text-white border-slate-700' : 'text-gray-900 border-gray-300'}`}>
-                {prescription ? 'Update Prescription' : 'Submit Prescription'}
+                {prescription ? (t.eRxUpdateRx || 'Update Prescription') : (t.eRxSubmitRx || 'Submit Prescription')}
               </h3>
               <div className={`p-4 rounded-lg mb-4 ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'}`}>
                 <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Prescription Summary
+                  {t.eRxSummary || 'Prescription Summary'}
                 </h4>
                 <div className="space-y-2 text-sm">
                   {prescription ? (
                     <>
                       <div className="flex justify-between">
-                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Medication:</span>
+                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.medication || 'Medication'}:</span>
                         <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>
-                          {currentMedication?.drugName || currentMedication?.drug_name || currentMedication?.genericName || 'N/A'}
+                          {currentMedication?.drugName || currentMedication?.drug_name || currentMedication?.genericName || t.notApplicable || 'N/A'}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Dosage:</span>
-                        <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{currentDetails.dosage || 'N/A'}</span>
+                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.dosage || 'Dosage'}:</span>
+                        <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{currentDetails.dosage || t.notApplicable || 'N/A'}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Frequency:</span>
-                        <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{currentDetails.frequency || 'N/A'}</span>
+                        <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.frequency || 'Frequency'}:</span>
+                        <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{currentDetails.frequency || t.notApplicable || 'N/A'}</span>
                       </div>
                     </>
                   ) : (
                     <div className="flex justify-between">
-                      <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Total Medications:</span>
+                      <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.eRxTotalMeds || 'Total Medications'}:</span>
                       <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{addedMedications.length}</span>
                     </div>
                   )}
                   {selectedPharmacy && (
                     <div className="flex justify-between pt-2 border-t border-slate-700">
-                      <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Pharmacy:</span>
+                      <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>{t.pharmacy || 'Pharmacy'}:</span>
                       <span className={theme === 'dark' ? 'text-white' : 'text-gray-900'}>{selectedPharmacy.pharmacyName}</span>
                     </div>
                   )}
                   {!selectedPharmacy && (
                     <p className={`text-xs italic pt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                      No pharmacy selected - prescriptions will be created but not sent electronically
+                      {t.eRxNoPharmacyNote || 'No pharmacy selected - prescriptions will be created but not sent electronically'}
                     </p>
                   )}
                 </div>
@@ -1162,10 +1167,10 @@ const EPrescribeModal = ({
                   onClick={handlePrintPrescriptions}
                   disabled={loading}
                   className={`px-6 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
-                  title="Print Prescriptions"
+                  title={t.eRxPrintRx || 'Print Prescriptions'}
                 >
                   <Printer className="w-5 h-5" />
-                  Print All
+                  {t.eRxPrintAll || 'Print All'}
                 </button>
                 <button
                   onClick={handleSubmitPrescriptions}
@@ -1174,9 +1179,9 @@ const EPrescribeModal = ({
                 >
                   <Send className="w-5 h-5" />
                   {prescription ? (
-                    selectedPharmacy ? 'Update & Send to Pharmacy' : 'Update Prescription'
+                    selectedPharmacy ? (t.eRxUpdateSend || 'Update & Send to Pharmacy') : (t.eRxUpdateRx || 'Update Prescription')
                   ) : (
-                    selectedPharmacy ? `Send ${addedMedications.length} Prescription(s) to Pharmacy` : `Create ${addedMedications.length} Prescription(s)`
+                    selectedPharmacy ? (t.eRxSendCount || 'Send {count} Prescription(s) to Pharmacy').replace('{count}', addedMedications.length) : (t.eRxCreateCount || 'Create {count} Prescription(s)').replace('{count}', addedMedications.length)
                   )}
                 </button>
               </div>
@@ -1195,7 +1200,7 @@ const EPrescribeModal = ({
               }`}
             >
               <Trash2 className="w-3 h-3" />
-              Remove Prescription
+              {t.eRxRemoveRx || 'Remove Prescription'}
             </button>
           )}
         </div>

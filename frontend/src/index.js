@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import './index.css';
 import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
+import { getTranslations } from './config/translations';
+import { getCurrentLanguage } from './utils/language';
 
 // SEC-14: strip diagnostic logging from production builds. Much of the app's
 // console.log output includes PHI (patient records, appointments, prescriptions,
@@ -44,10 +46,11 @@ try {
   console.log('AureonCare: App rendered successfully');
 } catch (error) {
   console.error('AureonCare: Fatal error during initialization:', error);
+  const t = getTranslations(getCurrentLanguage());
   document.body.innerHTML = `
     <div style="padding: 20px; margin: 20px; background: #fee; border: 2px solid #f00; border-radius: 8px;">
-      <h1 style="color: #d00;">Failed to start AureonCare</h1>
-      <p><strong>Error:</strong> ${error.message}</p>
+      <h1 style="color: #d00;">${t.appBootFailed || 'Failed to start AureonCare'}</h1>
+      <p><strong>${t.errBoundaryError || 'Error:'}</strong> ${error.message}</p>
       <pre>${error.stack}</pre>
     </div>
   `;

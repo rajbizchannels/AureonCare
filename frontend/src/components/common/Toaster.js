@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react';
 import { TOAST_EVENT } from '../../utils/toast';
 import { useOptionalApp } from '../../context/AppContext';
+import { getTranslations } from '../../config/translations';
 
 const ERROR = new Set(['alert', 'error', 'danger', 'failure']);
 const WARN = new Set(['warning', 'warn']);
@@ -22,11 +23,12 @@ const STYLE = {
  * Errors are announced assertively to screen readers, the rest politely.
  */
 const Toaster = () => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const [toasts, setToasts] = useState([]);
   const timers = useRef(new Map());
 
   const dismiss = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    setToasts((prev) => prev.filter((x) => x.id !== id));
     clearTimeout(timers.current.get(id));
     timers.current.delete(id);
   }, []);
@@ -39,7 +41,7 @@ const Toaster = () => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       setToasts((prev) => {
         // The same message twice in a row (a double click, a retry) shows once.
-        const rest = prev.filter((t) => t.message !== message);
+        const rest = prev.filter((x) => x.message !== message);
         return [...rest, { id, kind, message }].slice(-4);
       });
       timers.current.set(id, setTimeout(() => dismiss(id), duration || (kind === 'error' ? 8000 : 5000)));
@@ -70,18 +72,18 @@ const Toaster = () => {
   }, [toasts.length]);
 
   const dark = useOptionalApp()?.theme === 'dark';
-  const errors = toasts.filter((t) => t.kind === 'error');
-  const others = toasts.filter((t) => t.kind !== 'error');
+  const errors = toasts.filter((x) => x.kind === 'error');
+  const others = toasts.filter((x) => x.kind !== 'error');
 
-  const render = (t) => {
-    const s = STYLE[t.kind]; const Icon = s.icon;
+  const render = (toast) => {
+    const s = STYLE[toast.kind]; const Icon = s.icon;
     return (
-      <div key={t.id} data-testid="toast" data-kind={t.kind}
+      <div key={toast.id} data-testid="toast" data-kind={toast.kind}
            className={`pointer-events-auto flex items-start gap-3 w-full rounded-lg border border-l-4 ${s.bar} shadow-lg px-4 py-3 text-sm
              ${dark ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-gray-200 text-gray-900'}`}>
         <Icon className={`w-5 h-5 shrink-0 mt-0.5 ${s.iconCls}`} aria-hidden="true" />
-        <div className="flex-1 min-w-0 break-words">{t.message}</div>
-        <button type="button" onClick={() => dismiss(t.id)} aria-label="Dismiss"
+        <div className="flex-1 min-w-0 break-words">{toast.message}</div>
+        <button type="button" onClick={() => dismiss(toast.id)} aria-label={t.dxDismiss || 'Dismiss'}
                 className={`shrink-0 rounded p-0.5 ${dark ? 'text-slate-400 hover:text-white' : 'text-gray-400 hover:text-gray-700'}`}>
           <X className="w-4 h-4" />
         </button>

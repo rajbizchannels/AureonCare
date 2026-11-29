@@ -1,6 +1,8 @@
 import React from 'react';
 import { Bell, HelpCircle, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 /**
  * The app-shell top bar. Spans all three panes and owns the global actions
@@ -21,6 +23,7 @@ const TopBar = ({
   onLogout,
   onToggleTheme,
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const dark = theme === 'dark';
   const isPatient = user?.role === 'patient';
 
@@ -37,7 +40,7 @@ const TopBar = ({
     return 'U';
   })();
 
-  const fullName = `${user?.first_name || user?.firstName || ''} ${user?.last_name || user?.lastName || ''}`.trim() || 'User';
+  const fullName = `${user?.first_name || user?.firstName || ''} ${user?.last_name || user?.lastName || ''}`.trim() || (t.auditUser || 'User');
 
   return (
     <header
@@ -48,8 +51,8 @@ const TopBar = ({
       <button
         onClick={onToggleMobileNav}
         className={`${iconButton} lg:hidden`}
-        title="Menu"
-        aria-label="Toggle navigation"
+        title={t.topBarMenu || 'Menu'}
+        aria-label={t.topBarToggleNav || 'Toggle navigation'}
       >
         <Menu className="w-5 h-5" />
       </button>
@@ -65,7 +68,7 @@ const TopBar = ({
       <div className="flex-1" />
 
       <div className="flex items-center gap-1 sm:gap-2">
-        <button onClick={onSearch} className={iconButton} title="Search">
+        <button onClick={onSearch} className={iconButton} title={t.search || 'Search'}>
           <Search className="w-5 h-5" />
         </button>
 
@@ -77,8 +80,8 @@ const TopBar = ({
           <button
             onClick={onMessages}
             className={`${iconButton} relative`}
-            title={messageCount > 0 ? `Messages (${messageCount} unread)` : 'Messages'}
-            aria-label={messageCount > 0 ? `Messages, ${messageCount} unread` : 'Messages'}
+            title={messageCount > 0 ? (t.topBarMessagesUnreadTitle || 'Messages ({count} unread)').replace('{count}', messageCount) : (t.messages || 'Messages')}
+            aria-label={messageCount > 0 ? (t.topBarMessagesUnreadAria || 'Messages, {count} unread').replace('{count}', messageCount) : (t.messages || 'Messages')}
           >
             <MessageSquare className="w-5 h-5" />
             {messageCount > 0 && (
@@ -91,14 +94,14 @@ const TopBar = ({
           </button>
         )}
 
-        <button onClick={onNotifications} className={`${iconButton} relative`} title="Notifications">
+        <button onClick={onNotifications} className={`${iconButton} relative`} title={t.notifications || 'Notifications'}>
           <Bell className="w-5 h-5" />
           {notificationCount > 0 && (
             <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full" />
           )}
         </button>
 
-        <button onClick={onHelp} className={iconButton} title="Help & Documentation">
+        <button onClick={onHelp} className={iconButton} title={t.topBarHelpDocs || 'Help & Documentation'}>
           <HelpCircle className="w-5 h-5" />
         </button>
 
@@ -109,7 +112,7 @@ const TopBar = ({
         <button
           onClick={onToggleTheme}
           className={iconButton}
-          title={`Switch to ${dark ? 'Light' : 'Dark'} Mode`}
+          title={dark ? (t.topBarSwitchToLight || 'Switch to Light Mode') : (t.topBarSwitchToDark || 'Switch to Dark Mode')}
         >
           {dark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
         </button>
@@ -121,7 +124,7 @@ const TopBar = ({
           className={`flex items-center gap-2.5 p-1.5 rounded-lg transition-colors ${
             isPatient ? 'cursor-default' : dark ? 'hover:bg-slate-800' : 'hover:bg-gray-100'
           }`}
-          title={`${fullName} (${user?.role || 'user'})`}
+          title={`${fullName} (${user?.role || t.user || 'user'})`}
         >
           <div className="w-8 h-8 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
             {initials}
@@ -129,12 +132,12 @@ const TopBar = ({
           <div className="hidden md:block text-left">
             <p className={`text-sm font-medium leading-tight ${dark ? 'text-white' : 'text-gray-900'}`}>{fullName}</p>
             <p className={`text-xs capitalize leading-tight ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
-              {user?.role || 'user'}
+              {user?.role || t.user || 'user'}
             </p>
           </div>
         </button>
 
-        <button onClick={onLogout} className={iconButton} title="Logout">
+        <button onClick={onLogout} className={iconButton} title={t.logout || 'Logout'}>
           <LogOut className="w-5 h-5" />
         </button>
       </div>

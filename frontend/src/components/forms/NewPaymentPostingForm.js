@@ -3,8 +3,13 @@ import { DollarSign, X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, onClose, onSuccess, addNotification }) => {
+  const t = useT();
   const { logFormView, logCreate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patientId: '',
@@ -32,19 +37,19 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
   const [filteredClaims, setFilteredClaims] = useState([]);
 
   const paymentMethods = [
-    { id: 'check', name: 'Check' },
-    { id: 'eft', name: 'Electronic Funds Transfer (EFT)' },
-    { id: 'credit_card', name: 'Credit Card' },
-    { id: 'cash', name: 'Cash' },
-    { id: 'other', name: 'Other' }
+    { id: 'check', name: t.check || 'Check' },
+    { id: 'eft', name: t.postingFormEft || 'Electronic Funds Transfer (EFT)' },
+    { id: 'credit_card', name: t.creditCard || 'Credit Card' },
+    { id: 'cash', name: t.cash || 'Cash' },
+    { id: 'other', name: t.other || 'Other' }
   ];
 
   const adjustmentReasons = [
-    { code: 'CO', description: 'Contractual Obligation' },
-    { code: 'PR', description: 'Patient Responsibility' },
-    { code: 'OA', description: 'Other Adjustment' },
-    { code: 'PI', description: 'Payer Initiated Reduction' },
-    { code: 'CR', description: 'Correction and Reversal' }
+    { code: 'CO', description: t.postingFormAdjContractual || 'Contractual Obligation' },
+    { code: 'PR', description: t.postingFormPatientResponsibility || 'Patient Responsibility' },
+    { code: 'OA', description: t.postingFormAdjOther || 'Other Adjustment' },
+    { code: 'PI', description: t.postingFormAdjPayerReduction || 'Payer Initiated Reduction' },
+    { code: 'CR', description: t.postingFormAdjCorrection || 'Correction and Reversal' }
   ];
 
   // Log form view on mount
@@ -108,7 +113,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
     // Validation
     if (!formData.patientId || !formData.claimId || !formData.payment_amount || !formData.posting_date) {
-      addNotification('error', 'Please fill in all required fields');
+      addNotification('error', t.postingFormRequiredFields || 'Please fill in all required fields');
       return;
     }
 
@@ -148,7 +153,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
       const result = await api.createPaymentPosting(postingData);
 
       addNotification(
-        `Payment posting created successfully for ${patient?.first_name} ${patient?.last_name}`,
+        (t.postingFormCreatedFor || 'Payment posting created successfully for {name}').replace('{name}', `${patient?.first_name} ${patient?.last_name}`),
         'success'
       );
 
@@ -171,7 +176,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
       onClose();
     } catch (error) {
       console.error('Error creating payment posting:', error);
-      addNotification('error', error.message || 'Failed to create payment posting');
+      addNotification('error', error.message || (t.postingFormCreateFailed || 'Failed to create payment posting'));
 
       // Log error
       logError('NewPaymentPostingForm', 'form', error.message || 'Failed to create payment posting', {
@@ -197,10 +202,10 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
             </div>
             <div>
               <h3 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                New Payment Posting
+                {t.postingFormNew || 'New Payment Posting'}
               </h3>
               <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                Post insurance payment to claim
+                {t.postingFormSubtitle || 'Post insurance payment to claim'}
               </p>
             </div>
           </div>
@@ -222,7 +227,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Patient <span className="text-red-500">*</span>
+              {t.patient || 'Patient'} <span className="text-red-500">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -231,7 +236,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
               onChange={(e) => setFormData({ ...formData, patientId: e.target.value, claimId: '' })}
               required
             >
-              <option value="">Select patient...</option>
+              <option value="">{t.denialFormSelectPatient || 'Select patient...'}</option>
               {patients.map((patient) => (
                 <option key={patient.id} value={patient.id}>
                   {patient.first_name} {patient.last_name} - {patient.date_of_birth}
@@ -242,7 +247,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Claim <span className="text-red-500">*</span>
+              {t.claim || 'Claim'} <span className="text-red-500">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -252,7 +257,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
               required
               disabled={!formData.patientId}
             >
-              <option value="">Select claim...</option>
+              <option value="">{t.denialFormSelectClaim || 'Select claim...'}</option>
               {filteredClaims.map((claim) => (
                 <option key={claim.id} value={claim.id}>
                   {claim.claim_number} - ${claim.amount} - {claim.status}
@@ -265,7 +270,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         {/* Insurance Payer (Auto-populated) */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-            Insurance Payer
+            {t.insurancePayer || 'Insurance Payer'}
           </label>
           <ThemedSelect
             theme={theme}
@@ -273,7 +278,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
             value={formData.insurance_payer_id}
             onChange={(e) => setFormData({ ...formData, insurance_payer_id: e.target.value })}
           >
-            <option value="">Select insurance payer...</option>
+            <option value="">{t.denialFormSelectPayer || 'Select insurance payer...'}</option>
             {insurancePayers.map((payer) => (
               <option key={payer.id} value={payer.id}>
                 {payer.name} ({payer.payer_id})
@@ -286,7 +291,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Check Number
+              {t.postingFormCheckNumber || 'Check Number'}
             </label>
             <input
               type="text"
@@ -303,7 +308,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Check Date
+              {t.postingFormCheckDate || 'Check Date'}
             </label>
             <input
               type="date"
@@ -319,7 +324,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Posting Date <span className="text-red-500">*</span>
+              {t.postingFormPostingDate || 'Posting Date'} <span className="text-red-500">*</span>
             </label>
             <input
               type="date"
@@ -338,7 +343,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         {/* Payment Method */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-            Payment Method
+            {t.paymentMethod || 'Payment Method'}
           </label>
           <ThemedSelect
             theme={theme}
@@ -358,7 +363,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Payment Amount <span className="text-red-500">*</span>
+              {t.postingFormPaymentAmount || 'Payment Amount'} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -383,7 +388,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Allowed Amount
+              {t.postingFormAllowedAmount || 'Allowed Amount'}
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -410,7 +415,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Deductible
+              {t.postingFormDeductible || 'Deductible'}
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -434,7 +439,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Coinsurance
+              {t.postingFormCoinsurance || 'Coinsurance'}
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -458,7 +463,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Copay
+              {t.postingFormCopay || 'Copay'}
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -485,7 +490,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Adjustment Amount
+              {t.postingFormAdjustmentAmount || 'Adjustment Amount'}
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -509,7 +514,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Adjustment Code
+              {t.postingFormAdjustmentCode || 'Adjustment Code'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -524,7 +529,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                 });
               }}
             >
-              <option value="">Select code...</option>
+              <option value="">{t.postingFormSelectCode || 'Select code...'}</option>
               {adjustmentReasons.map((reason) => (
                 <option key={reason.code} value={reason.code}>
                   {reason.code} - {reason.description}
@@ -535,7 +540,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Adjustment Reason
+              {t.postingFormAdjustmentReason || 'Adjustment Reason'}
             </label>
             <input
               type="text"
@@ -546,7 +551,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
               } focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500`}
-              placeholder="Reason for adjustment"
+              placeholder={t.postingFormAdjReasonPlaceholder || 'Reason for adjustment'}
             />
           </div>
         </div>
@@ -555,7 +560,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              ERA Number
+              {t.denialFormEraNumber || 'ERA Number'}
             </label>
             <input
               type="text"
@@ -566,13 +571,13 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
               } focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500`}
-              placeholder="Electronic Remittance Advice #"
+              placeholder={t.denialFormEraPlaceholder || 'Electronic Remittance Advice #'}
             />
           </div>
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              EOB Number
+              {t.denialFormEobNumber || 'EOB Number'}
             </label>
             <input
               type="text"
@@ -583,7 +588,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
               } focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500`}
-              placeholder="Explanation of Benefits #"
+              placeholder={t.denialFormEobPlaceholder || 'Explanation of Benefits #'}
             />
           </div>
         </div>
@@ -591,7 +596,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         {/* Notes */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-            Notes
+            {t.notes || 'Notes'}
           </label>
           <textarea
             value={formData.notes}
@@ -602,7 +607,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                 ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                 : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
             } focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500`}
-            placeholder="Additional notes about this payment posting..."
+            placeholder={t.postingFormNotesPlaceholder || 'Additional notes about this payment posting...'}
           />
         </div>
 
@@ -614,7 +619,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
             className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Save size={20} />
-            {processing ? 'Creating...' : 'Create Payment Posting'}
+            {processing ? (t.denialFormCreating || 'Creating...') : (t.postingFormCreate || 'Create Payment Posting')}
           </button>
           <button
             type="button"
@@ -626,7 +631,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
                 : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
         </div>
       </form>
@@ -635,27 +640,27 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
       {showConfirmation && (
         <ConfirmationModal
           theme={theme}
-          title="Confirm Payment Posting"
+          title={t.postingFormConfirmTitle || 'Confirm Payment Posting'}
           message={
             <div className="space-y-2">
-              <p>Please review the payment posting details:</p>
+              <p>{t.postingFormReviewDetails || 'Please review the payment posting details:'}</p>
               <div className={`mt-4 p-4 rounded-lg ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
-                <p><strong>Payment Amount:</strong> ${formData.payment_amount}</p>
-                <p><strong>Allowed Amount:</strong> ${formData.allowed_amount || 'N/A'}</p>
-                <p><strong>Adjustment:</strong> ${formData.adjustment_amount || '0.00'}</p>
-                <p><strong>Patient Responsibility:</strong> ${(
+                <p><strong>{t.postingFormPaymentAmountColon || 'Payment Amount:'}</strong> ${formData.payment_amount}</p>
+                <p><strong>{t.postingFormAllowedAmountColon || 'Allowed Amount:'}</strong> ${formData.allowed_amount || (t.notApplicable || 'N/A')}</p>
+                <p><strong>{t.postingFormAdjustmentColon || 'Adjustment:'}</strong> ${formData.adjustment_amount || '0.00'}</p>
+                <p><strong>{t.postingFormPatientResponsibilityColon || 'Patient Responsibility:'}</strong> ${(
                   parseFloat(formData.deductible_amount || 0) +
                   parseFloat(formData.coinsurance_amount || 0) +
                   parseFloat(formData.copay_amount || 0)
                 ).toFixed(2)}</p>
-                <p><strong>Posting Date:</strong> {formData.posting_date}</p>
+                <p><strong>{t.postingFormPostingDateColon || 'Posting Date:'}</strong> {formData.posting_date}</p>
               </div>
             </div>
           }
           isOpen={showConfirmation}
           onConfirm={handleActualSubmit}
           onClose={() => setShowConfirmation(false)}
-          confirmText="Post Payment"
+          confirmText={t.postingFormPost || 'Post Payment'}
         />
       )}
     </>

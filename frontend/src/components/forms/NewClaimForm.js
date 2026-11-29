@@ -6,7 +6,7 @@ import ThemedSelect from './ThemedSelect';
 import EligibilityCheck from '../rcm/EligibilityCheck';
 import ClaimCheckDialog from '../rcm/ClaimCheckDialog';
 
-const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onSuccess, addNotification, t }) => {
+const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onSuccess, addNotification, t = {} }) => {
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patientId: editingClaim?.patient_id?.toString() || '',
@@ -107,7 +107,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
         setInsurancePayers(payers);
       } catch (error) {
         console.error('Error loading insurance payers:', error);
-        addNotification('alert', 'Failed to load insurance payers');
+        addNotification('alert', t.claimFormLoadPayersFailed || 'Failed to load insurance payers');
       } finally {
         setLoadingPayers(false);
       }
@@ -266,17 +266,17 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
     e.preventDefault();
 
     if (!formData.payerId) {
-      addNotification('alert', 'Please select a patient with an assigned insurance payer');
+      addNotification('alert', t.claimFormSelectPatientPayer || 'Please select a patient with an assigned insurance payer');
       return;
     }
 
     if (selectedDiagnoses.length === 0) {
-      addNotification('alert', 'Please add at least one diagnosis code');
+      addNotification('alert', t.claimFormAddDiagnosis || 'Please add at least one diagnosis code');
       return;
     }
 
     if (selectedProcedures.length === 0) {
-      addNotification('alert', 'Please add at least one procedure code');
+      addNotification('alert', t.claimFormAddProcedure || 'Please add at least one procedure code');
       return;
     }
 
@@ -337,8 +337,8 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : t.patient || 'patient';
-        await addNotification('success', `Claim updated successfully for ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : t.patient || 'Patient';
+        await addNotification('success', (t.claimFormUpdatedFor || 'Claim updated successfully for {name}').replace('{name}', patientName));
       } else {
         // Create new claim
         // The server assigns the claim number (CLM-YYYY-NNNNNN). Counting the
@@ -360,8 +360,8 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
           },
         });
 
-        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : t.patient || 'patient';
-        await addNotification('claim', `${t.newClaimCreated || 'New claim'} ${claimNo} ${t.createdFor || 'created for'} ${patientName}`);
+        const patientName = patient ? `${patient.first_name} ${patient.last_name}` : t.patient || 'Patient';
+        await addNotification('claim', `${t.newClaimCreated || 'New claim created'} ${claimNo} ${t.createdFor || 'Created For'} ${patientName}`);
       }
 
       // Show success confirmation
@@ -374,7 +374,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
       }, 2000);
     } catch (err) {
       console.error('Error saving claim:', err);
-      addNotification('alert', editingClaim ? 'Failed to update claim. Please try again.' : (t.failedToCreateClaim || 'Failed to create claim. Please try again.'));
+      addNotification('alert', editingClaim ? (t.claimFormUpdateFailed || 'Failed to update claim. Please try again.') : (t.failedToCreateClaim || 'Failed to create claim'));
 
       // Log error
       logError('NewClaimForm', 'form', err.message || `Failed to ${editingClaim ? 'update' : 'create'} claim`, {
@@ -392,12 +392,12 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
         isOpen={showSubmitConfirmation}
         loading={!!(draftCheck && draftCheck.loading)}
         scrub={draftCheck && draftCheck.scrub}
-        title={editingClaim ? 'Update Claim' : (t.createClaim || 'Create Claim')}
-        confirmLabel={editingClaim ? 'Update Claim' : 'Save claim'}
+        title={editingClaim ? (t.claimFormUpdate || 'Update Claim') : (t.createClaim || 'Create Claim')}
+        confirmLabel={editingClaim ? (t.claimFormUpdate || 'Update Claim') : (t.claimFormSave || 'Save claim')}
         note={draftCheck && draftCheck.error
-          ? `The claim could not be checked (${draftCheck.error}). You can still save it; it will be checked before submission.`
+          ? (t.claimFormCheckError || 'The claim could not be checked ({error}). You can still save it; it will be checked before submission.').replace('{error}', draftCheck.error)
           : draftCheck && draftCheck.scrub && draftCheck.scrub.status === 'failed'
-            ? 'You can save the claim now, but it cannot be submitted until the errors are fixed.' : null}
+            ? (t.claimFormCheckFailedNote || 'You can save the claim now, but it cannot be submitted until the errors are fixed.') : null}
         onClose={() => { setShowSubmitConfirmation(false); setDraftCheck(null); }}
         onConfirm={async () => { setDraftCheck(null); await handleActualSubmit(); }}
       />
@@ -411,8 +411,8 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
     // left the user on a screen with no sign that anything was happening.
           onClose();
         }}
-        title={t.success || 'Success!'}
-        message={t.claimCreatedSuccess || 'Claim has been created successfully.'}
+        title={t.success || 'Success'}
+        message={t.claimCreatedSuccess || 'Claim has been created successfully'}
         type="success"
         confirmText={t.ok || 'OK'}
         showCancel={false}
@@ -424,7 +424,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
               <DollarSign className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
             </div>
             <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {editingClaim ? 'Edit Claim' : (t.newClaim || 'New Claim')}
+              {editingClaim ? (t.claimFormEdit || 'Edit Claim') : (t.newClaim || 'New Claim')}
             </h2>
           </div>
           <button onClick={onClose} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
@@ -467,11 +467,11 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                           {selectedPatientInsurer.name}
                         </p>
                         <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          Payer ID: {selectedPatientInsurer.payer_id}
+                          {t.claimFormPayerIdLabel || 'Payer ID:'} {selectedPatientInsurer.payer_id}
                         </p>
                         {selectedPatientInsurer.prior_authorization_required && (
                           <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-                            ✓ Prior authorization required by this payer
+                            ✓ {t.claimFormPriorAuthRequired || 'Prior authorization required by this payer'}
                           </p>
                         )}
                       </div>
@@ -480,7 +480,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 ) : (
                   <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-700/50 border-slate-600' : 'bg-gray-50 border-gray-300'}`}>
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {formData.patientId ? 'No insurance payer assigned to this patient' : 'Select a patient to view insurance payer'}
+                      {formData.patientId ? (t.claimFormNoPayerAssigned || 'No insurance payer assigned to this patient') : (t.claimFormSelectPatientToViewPayer || 'Select a patient to view insurance payer')}
                     </p>
                   </div>
                 )}
@@ -495,7 +495,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.preauthorization || 'Pre-Authorization (Prior Authorization)'}
+                  {t.preauthorization || 'Pre-Authorization'}
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -505,7 +505,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                   disabled={loadingPreapprovals || !formData.patientId}
                 >
                   <option value="">
-                    {!formData.patientId ? 'Select patient first' : loadingPreapprovals ? 'Loading...' : (preapprovals.length === 0 ? 'No pre-authorizations available' : 'None (optional)')}
+                    {!formData.patientId ? (t.claimFormSelectPatientFirst || 'Select patient first') : loadingPreapprovals ? (t.claimFormLoading || 'Loading...') : (preapprovals.length === 0 ? (t.claimFormNoPreauths || 'No pre-authorizations available') : (t.claimFormNoneOptional || 'None (optional)'))}
                   </option>
                   {preapprovals.map(pa => (
                     <option key={pa.id} value={pa.id}>
@@ -515,7 +515,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 </ThemedSelect>
                 {preapprovals.length > 0 && formData.preapprovalId && (
                   <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
-                    ✓ This claim will be linked to the selected pre-authorization
+                    ✓ {t.claimFormLinkedPreauth || 'This claim will be linked to the selected pre-authorization'}
                   </p>
                 )}
               </div>
@@ -535,7 +535,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.claimAmount || 'Claim Amount ($)'} <span className="text-red-400">*</span>
+                  {t.claimAmount || 'Claim Amount'} <span className="text-red-400">*</span>
                 </label>
                 <input
                   type="number"
@@ -544,7 +544,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                   step="0.01"
                   value={formData.amount}
                   onChange={(e) => setFormData({...formData, amount: e.target.value})}
-                  placeholder={t.amountPlaceholder || '0.00'}
+                  placeholder={t.amountPlaceholder || 'Enter amount'}
                   className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-yellow-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
               </div>
@@ -553,14 +553,14 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
             {/* Diagnosis Codes Search and Selection */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.diagnosisCodes || 'Diagnosis Codes (ICD-10)'} <span className="text-red-400">*</span>
+                {t.diagnosisCodes || 'Diagnosis Codes'} <span className="text-red-400">*</span>
               </label>
 
               {/* Existing Patient Diagnoses Dropdown */}
               {formData.patientId && existingDiagnoses.length > 0 && (
                 <div className="mb-3">
                   <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.selectFromExistingDiagnoses || 'Select from existing diagnoses (also loads related CPT codes)'}
+                    {t.selectFromExistingDiagnoses || 'Select from existing diagnoses'}
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -578,7 +578,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                     }}
                     disabled={loadingDiagnoses}
                   >
-                    <option value="">{loadingDiagnoses ? 'Loading...' : (t.selectDiagnosis || 'Select a previous diagnosis')}</option>
+                    <option value="">{loadingDiagnoses ? (t.claimFormLoading || 'Loading...') : (t.selectDiagnosis || 'Select Diagnosis')}</option>
                     {existingDiagnoses.map((d) => (
                       <option key={d.id} value={d.diagnosisCode}>
                         {d.diagnosisCode} - {d.diagnosisName}
@@ -595,7 +595,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                   type="text"
                   value={diagnosisSearch}
                   onChange={(e) => setDiagnosisSearch(e.target.value)}
-                  placeholder={t.searchDiagnosisCodes || 'Search diagnosis codes or descriptions...'}
+                  placeholder={t.searchDiagnosisCodes || 'Search diagnosis codes'}
                   className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:border-yellow-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
                 {searchingDiagnosis && (
@@ -647,7 +647,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
               </div>
               {selectedDiagnoses.length === 0 && (
                 <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                  {t.searchAndSelectDiagnoses || 'Search and select diagnosis codes above'}
+                  {t.searchAndSelectDiagnoses || 'Search and select diagnoses'}
                 </p>
               )}
             </div>
@@ -655,7 +655,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
             {/* Procedure Codes Search and Selection */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.procedureCodes || 'Procedure Codes (CPT)'} <span className="text-red-400">*</span>
+                {t.procedureCodes || 'Procedure Codes'} <span className="text-red-400">*</span>
               </label>
 
               {/* Search Input */}
@@ -665,7 +665,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                   type="text"
                   value={procedureSearch}
                   onChange={(e) => setProcedureSearch(e.target.value)}
-                  placeholder={t.searchProcedureCodes || 'Search procedure codes or descriptions...'}
+                  placeholder={t.searchProcedureCodes || 'Search procedure codes'}
                   className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:border-yellow-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                 />
                 {searchingProcedure && (
@@ -717,7 +717,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
               </div>
               {selectedProcedures.length === 0 && (
                 <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                  {t.searchAndSelectProcedures || 'Search and select procedure codes above'}
+                  {t.searchAndSelectProcedures || 'Search and select procedures'}
                 </p>
               )}
             </div>
@@ -731,7 +731,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 value={formData.notes}
                 onChange={(e) => setFormData({...formData, notes: e.target.value})}
                 rows="4"
-                placeholder={t.clinicalNotesPlaceholder || 'Add any relevant clinical documentation or notes...'}
+                placeholder={t.clinicalNotesPlaceholder || 'Enter clinical notes...'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-yellow-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
             </div>
@@ -743,7 +743,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 <div>
                   <p className="text-cyan-400 text-sm font-medium mb-1">{t.aiCodingAssistant || 'AI Coding Assistant'}</p>
                   <p className={`text-xs ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.aiCodingAssistantDescription || 'Search for diagnosis and procedure codes by description or code. Codes are automatically populated from the medical codes database.'}
+                    {t.aiCodingAssistantDescription || 'Intelligent medical coding suggestions'}
                   </p>
                 </div>
               </div>
@@ -763,7 +763,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
               className={`flex-1 px-6 py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
             >
               <Save className="w-5 h-5" />
-              {editingClaim ? 'Update Claim' : (t.createClaim || 'Create Claim')}
+              {editingClaim ? (t.claimFormUpdate || 'Update Claim') : (t.createClaim || 'Create Claim')}
             </button>
           </div>
         </form>

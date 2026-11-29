@@ -21,12 +21,15 @@ import {
   Bot
 } from 'lucide-react';
 import api from '../../api/apiService';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 const SearchPanel = ({
   theme,
   onClose,
   onSelectResult
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
@@ -117,24 +120,24 @@ const SearchPanel = ({
   // Get friendly type label
   const getTypeLabel = (resultType) => {
     const labels = {
-      patient: 'Patient',
-      appointment: 'Appointment',
-      provider: 'Provider',
-      claim: 'Claim',
-      payment: 'Payment',
-      prescription: 'Prescription',
-      lab_order: 'Lab Order',
-      diagnosis: 'Diagnosis',
-      task: 'Task',
-      offering: 'Service Offering',
-      campaign: 'Campaign',
-      preapproval: 'Pre-authorization',
-      denial: 'Denial',
-      billing_quote: 'Billing Quote',
-      billing_invoice: 'Billing Invoice',
-      billing_coupon: 'Billing Coupon',
-      billing_payment: 'Billing Payment',
-      ai_suggestion: 'AI Draft'
+      patient: t.patient || 'Patient',
+      appointment: t.appointment || 'Appointment',
+      provider: t.provider || 'Provider',
+      claim: t.claim || 'Claim',
+      payment: t.acctPayment || 'Payment',
+      prescription: t.searchPanelTypePrescription || 'Prescription',
+      lab_order: t.searchPanelTypeLabOrder || 'Lab Order',
+      diagnosis: t.diagnosis || 'Diagnosis',
+      task: t.task || 'Task',
+      offering: t.searchPanelTypeOffering || 'Service Offering',
+      campaign: t.campaign || 'Campaign',
+      preapproval: t.searchPanelTypePreapproval || 'Pre-authorization',
+      denial: t.searchPanelTypeDenial || 'Denial',
+      billing_quote: t.searchPanelTypeBillingQuote || 'Billing Quote',
+      billing_invoice: t.searchPanelTypeBillingInvoice || 'Billing Invoice',
+      billing_coupon: t.searchPanelTypeBillingCoupon || 'Billing Coupon',
+      billing_payment: t.searchPanelTypeBillingPayment || 'Billing Payment',
+      ai_suggestion: t.searchPanelTypeAiDraft || 'AI Draft'
     };
     return labels[resultType] || resultType;
   };
@@ -148,7 +151,7 @@ const SearchPanel = ({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search across all modules: patients, appointments, claims, tasks, and more..."
+            placeholder={t.searchPanelPlaceholder || 'Search across all modules: patients, appointments, claims, tasks, and more...'}
             className={`w-full pl-10 pr-10 py-3 border rounded-lg focus:outline-none focus:border-cyan-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
             autoFocus
           />
@@ -163,7 +166,7 @@ const SearchPanel = ({
             <div className={`p-8 text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
               <div className="flex items-center justify-center gap-2">
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-500"></div>
-                <span>Searching...</span>
+                <span>{t.searchPanelSearching || 'Searching...'}</span>
               </div>
             </div>
           ) : searchResults.length > 0 ? (
@@ -202,8 +205,8 @@ const SearchPanel = ({
             </div>
           ) : (
             <div className={`p-8 text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              <p>No results found for "{searchQuery}"</p>
-              <p className="text-sm mt-2">Try searching for patients, appointments, claims, providers, or other records</p>
+              <p>{(t.searchPanelNoResults || 'No results found for "{query}"').replace('{query}', searchQuery)}</p>
+              <p className="text-sm mt-2">{t.searchPanelNoResultsHint || 'Try searching for patients, appointments, claims, providers, or other records'}</p>
             </div>
           )}
         </div>
@@ -211,7 +214,7 @@ const SearchPanel = ({
       {(!searchQuery || searchQuery.trim().length < 2) && (
         <div className={`border-t p-4 ${theme === 'dark' ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-600'}`}>
           <p className="text-sm text-center">
-            Start typing to search across all modules (minimum 2 characters)
+            {t.searchPanelStartTyping || 'Start typing to search across all modules (minimum 2 characters)'}
           </p>
         </div>
       )}

@@ -6,6 +6,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { validateClinicSettings } from '../utils/validators';
 import api from '../api/apiService';
+import { getTranslations } from '../config/translations';
+import { useOptionalApp } from '../context/AppContext';
 
 const DEFAULT_CLINIC_SETTINGS = {
   name: 'AureonCare Medical Center',
@@ -25,6 +27,7 @@ const DEFAULT_CLINIC_SETTINGS = {
  * @returns {Object} - Clinic settings state and handlers
  */
 export const useClinicSettings = (addNotification) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const [clinicSettings, setClinicSettings] = useState(DEFAULT_CLINIC_SETTINGS);
   const [validationErrors, setValidationErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
@@ -77,7 +80,7 @@ export const useClinicSettings = (addNotification) => {
     if (!validation.isValid) {
       setValidationErrors(validation.errors);
       if (addNotification) {
-        await addNotification('alert', 'Please fix validation errors before saving');
+        await addNotification('alert', t.clinicSettingsHookFixErrors || 'Please fix validation errors before saving');
       }
       setIsSaving(false);
       return { success: false, errors: validation.errors };
@@ -88,7 +91,7 @@ export const useClinicSettings = (addNotification) => {
       const result = await api.saveClinicSettings(clinicSettings);
 
       if (addNotification) {
-        await addNotification('success', result.message || 'Clinic settings saved successfully');
+        await addNotification('success', result.message || t.clinicSettingsHookSaved || 'Clinic settings saved successfully');
       }
 
       setValidationErrors({});
@@ -97,12 +100,12 @@ export const useClinicSettings = (addNotification) => {
     } catch (error) {
       console.error('Error saving clinic settings:', error);
       if (addNotification) {
-        await addNotification('alert', error.message || 'Failed to save clinic settings');
+        await addNotification('alert', error.message || t.clinicSettingsHookSaveFailed || 'Failed to save clinic settings');
       }
       setIsSaving(false);
       return { success: false, error: error.message };
     }
-  }, [clinicSettings, addNotification]);
+  }, [clinicSettings, addNotification, t]);
 
   return {
     clinicSettings,

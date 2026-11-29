@@ -104,7 +104,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
           },
         });
 
-        await addNotification('success', `${t.insurancePayerUpdated || 'Insurance payer updated'}: ${savedPayer.name}`);
+        await addNotification('success', `${t.insurancePayerUpdated || 'Insurance payer updated successfully'}: ${savedPayer.name}`);
       } else {
         savedPayer = await api.createInsurancePayer(payerData);
 
@@ -133,7 +133,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
         metadata: { formData: payerData },
       });
 
-      addNotification('alert', isEditing ? (t.failedToUpdateInsurancePayer || 'Failed to update insurance payer. Please try again.') : (t.failedToCreateInsurancePayer || 'Failed to create insurance payer. Please try again.'));
+      addNotification('alert', isEditing ? (t.failedToUpdateInsurancePayer || 'Failed to update insurance payer') : (t.failedToCreateInsurancePayer || 'Failed to create insurance payer'));
     }
   };
 
@@ -144,11 +144,11 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={isEditing ? "Update Insurance Payer" : "Add Insurance Payer"}
-        message={isEditing ? "Are you sure you want to update this insurance payer?" : "Are you sure you want to add this insurance payer?"}
+        title={isEditing ? (t.payerFormUpdateTitle || 'Update Insurance Payer') : (t.addInsurancePayer || 'Add Insurance Payer')}
+        message={isEditing ? (t.payerFormUpdateConfirm || 'Are you sure you want to update this insurance payer?') : (t.payerFormAddConfirm || 'Are you sure you want to add this insurance payer?')}
         type="confirm"
-        confirmText={isEditing ? "Update Payer" : "Add Payer"}
-        cancelText="Cancel"
+        confirmText={isEditing ? (t.payerFormUpdateButton || 'Update Payer') : (t.payerFormAddButton || 'Add Payer')}
+        cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
         <div className={`p-6 border-b flex items-center justify-between bg-gradient-to-r from-blue-500/10 to-cyan-500/10 ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
@@ -211,7 +211,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
                   >
                     <option value="insurance">{t.insurance || 'Insurance'}</option>
                     <option value="government">{t.government || 'Government'}</option>
-                    <option value="self-pay">{t.selfPay || 'Self-Pay'}</option>
+                    <option value="self-pay">{t.selfPay || 'Self Pay'}</option>
                   </ThemedSelect>
                 </div>
 
@@ -268,7 +268,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
                     type="text"
                     value={formData.address}
                     onChange={(e) => setFormData({...formData, address: e.target.value})}
-                    placeholder="123 Main Street"
+                    placeholder={t.payerFormAddressPlaceholder || '123 Main Street'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                   />
                 </div>
@@ -326,7 +326,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
                     type="text"
                     value={formData.contactPerson}
                     onChange={(e) => setFormData({...formData, contactPerson: e.target.value})}
-                    placeholder="John Doe"
+                    placeholder={t.payerFormContactPlaceholder || 'John Doe'}
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                   />
                 </div>
@@ -380,7 +380,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.electronicPayerId || 'Electronic Payer ID (EDI)'}
+                    {t.electronicPayerId || 'Electronic Payer ID'}
                   </label>
                   <input
                     type="text"
@@ -398,7 +398,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
                   <textarea
                     value={formData.claimSubmissionAddress}
                     onChange={(e) => setFormData({...formData, claimSubmissionAddress: e.target.value})}
-                    placeholder="P.O. Box 1234, City, State, ZIP"
+                    placeholder={t.payerFormClaimAddressPlaceholder || 'P.O. Box 1234, City, State, ZIP'}
                     rows="2"
                     className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                   />
@@ -406,7 +406,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.timelyFilingLimit || 'Timely Filing Limit (days)'}
+                    {t.timelyFilingLimit || 'Timely Filing Limit'}
                   </label>
                   <input
                     type="number"
@@ -457,7 +457,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
               <textarea
                 value={formData.notes}
                 onChange={(e) => setFormData({...formData, notes: e.target.value})}
-                placeholder={t.notesPlaceholder || 'Additional notes...'}
+                placeholder={t.notesPlaceholder || 'Enter notes...'}
                 rows="3"
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
               />

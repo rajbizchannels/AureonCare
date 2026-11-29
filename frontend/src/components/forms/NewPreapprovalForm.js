@@ -3,8 +3,14 @@ import AIAssistButton from '../integrations/AIAssistButton';
 import { FileCheck, X, Save, Search, Plus, Trash2, Printer, AlertCircle, Shield, Loader2 } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
-const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotification, t }) => {
+const useFallbackT = () => getTranslations(useOptionalApp()?.language || 'en');
+
+const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotification, t: tProp }) => {
+  const fallbackT = useFallbackT();
+  const t = tProp || fallbackT;
   const { logFormView, logCreate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patientId: '',
@@ -94,7 +100,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         setInsurancePayers(payers);
       } catch (error) {
         console.error('Error loading insurance payers:', error);
-        addNotification('alert', 'Failed to load insurance payers');
+        addNotification('alert', t.claimFormLoadPayersFailed || 'Failed to load insurance payers');
       } finally {
         setLoadingPayers(false);
       }
@@ -263,7 +269,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
     } catch (error) {
       console.error('Error loading diagnosis details:', error);
-      addNotification('alert', 'Error loading diagnosis details');
+      addNotification('alert', t.preapprovalFormDiagLoadError || 'Error loading diagnosis details');
     }
   };
 
@@ -272,7 +278,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
     // Validate required fields
     if (!formData.patientId || !formData.insurancePayerId || !formData.requestedService) {
-      addNotification('alert', 'Please fill in all required fields');
+      addNotification('alert', t.denialFormRequiredFields || 'Please fill in all required fields');
       return;
     }
 
@@ -317,7 +323,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
     try {
       const newPreapproval = await api.createPreapproval(preapprovalData);
-      addNotification('success', 'Pre-authorization request created successfully');
+      addNotification('success', t.preapprovalFormCreated || 'Pre-authorization request created successfully');
 
       // Log successful creation
       logCreate('NewPreapprovalForm', preapprovalData, {
@@ -334,7 +340,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
       onSuccess(newPreapproval);
     } catch (error) {
       console.error('Error creating preapproval:', error);
-      addNotification('alert', error.message || 'Failed to create pre-authorization request');
+      addNotification('alert', error.message || (t.preapprovalFormCreateFailed || 'Failed to create pre-authorization request'));
 
       // Log error
       logError('NewPreapprovalForm', 'form', error.message || 'Failed to create preapproval', {
@@ -354,7 +360,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
     printWindow.document.write(`
       <html>
         <head>
-          <title>Pre-Authorization Request</title>
+          <title>${t.preapprovalFormTitle || 'Pre-Authorization Request'}</title>
           <style>
             body { font-family: Arial, sans-serif; padding: 40px; }
             h1 { color: #1e40af; border-bottom: 2px solid #1e40af; padding-bottom: 10px; }
@@ -367,47 +373,47 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           </style>
         </head>
         <body>
-          <h1>Prior Authorization Request</h1>
+          <h1>${t.preapprovalFormPrintHeading || 'Prior Authorization Request'}</h1>
           <div class="section">
-            <h2>Patient Information</h2>
-            <div class="field"><span class="label">Name:</span> ${patient ? `${patient.first_name} ${patient.last_name}` : 'N/A'}</div>
-            <div class="field"><span class="label">MRN:</span> ${patient?.mrn || patient?.medical_record_number || 'N/A'}</div>
+            <h2>${t.preapprovalFormPatientInfo || 'Patient Information'}</h2>
+            <div class="field"><span class="label">${t.preapprovalFormName || 'Name:'}</span> ${patient ? `${patient.first_name} ${patient.last_name}` : (t.notApplicable || 'N/A')}</div>
+            <div class="field"><span class="label">${t.preapprovalFormMrn || 'MRN:'}</span> ${patient?.mrn || patient?.medical_record_number || (t.notApplicable || 'N/A')}</div>
           </div>
           <div class="section">
-            <h2>Insurance Information</h2>
-            <div class="field"><span class="label">Payer:</span> ${insurer?.name || 'N/A'}</div>
-            <div class="field"><span class="label">Payer ID:</span> ${insurer?.payer_id || 'N/A'}</div>
+            <h2>${t.preapprovalFormInsuranceInfo || 'Insurance Information'}</h2>
+            <div class="field"><span class="label">${t.preapprovalFormPayer || 'Payer:'}</span> ${insurer?.name || (t.notApplicable || 'N/A')}</div>
+            <div class="field"><span class="label">${t.claimFormPayerIdLabel || 'Payer ID:'}</span> ${insurer?.payer_id || (t.notApplicable || 'N/A')}</div>
           </div>
           <div class="section">
-            <h2>Requested Service</h2>
+            <h2>${t.preapprovalFormRequestedServiceHeading || 'Requested Service'}</h2>
             <div class="field">${formData.requestedService}</div>
           </div>
           <div class="section">
-            <h2>Service Dates</h2>
-            <div class="field"><span class="label">Start:</span> ${formData.serviceStartDate || 'N/A'}</div>
-            <div class="field"><span class="label">End:</span> ${formData.serviceEndDate || 'N/A'}</div>
+            <h2>${t.preapprovalFormServiceDates || 'Service Dates'}</h2>
+            <div class="field"><span class="label">${t.preapprovalFormStart || 'Start:'}</span> ${formData.serviceStartDate || (t.notApplicable || 'N/A')}</div>
+            <div class="field"><span class="label">${t.preapprovalFormEnd || 'End:'}</span> ${formData.serviceEndDate || (t.notApplicable || 'N/A')}</div>
           </div>
           <div class="section">
-            <h2>Diagnosis Codes (ICD-10)</h2>
+            <h2>${t.preapprovalFormDiagnosisCodes || 'Diagnosis Codes (ICD-10)'}</h2>
             <table>
-              <tr><th>Code</th><th>Description</th></tr>
+              <tr><th>${t.code || 'Code'}</th><th>${t.description || 'Description'}</th></tr>
               ${selectedDiagnoses.map(d => `<tr><td>${d.code}</td><td>${d.display}</td></tr>`).join('')}
             </table>
           </div>
           <div class="section">
-            <h2>Procedure Codes (CPT)</h2>
+            <h2>${t.preapprovalFormProcedureCodes || 'Procedure Codes (CPT)'}</h2>
             <table>
-              <tr><th>Code</th><th>Description</th></tr>
+              <tr><th>${t.code || 'Code'}</th><th>${t.description || 'Description'}</th></tr>
               ${selectedProcedures.map(p => `<tr><td>${p.code}</td><td>${p.display}</td></tr>`).join('')}
             </table>
           </div>
           <div class="section">
-            <h2>Estimated Cost</h2>
+            <h2>${t.preapprovalFormEstimatedCost || 'Estimated Cost'}</h2>
             <div class="field">$${formData.estimatedCost || '0.00'}</div>
           </div>
           <div class="section">
-            <h2>Clinical Notes</h2>
-            <div class="field">${formData.clinicalNotes || 'None'}</div>
+            <h2>${t.clinicalNotes || 'Clinical Notes'}</h2>
+            <div class="field">${formData.clinicalNotes || (t.preapprovalFormNone || 'None')}</div>
           </div>
         </body>
       </html>
@@ -437,7 +443,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
             ? 'bg-slate-700 hover:bg-slate-600 text-white'
             : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
         }`}
-        title="Close (Esc)"
+        title={t.preapprovalFormCloseEsc || 'Close (Esc)'}
       >
         <X className="w-5 h-5" />
       </button>
@@ -445,7 +451,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
       <div className="flex items-center gap-3 mb-6">
         <FileCheck className="w-6 h-6 text-blue-500" />
         <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          Request Pre-Authorization
+          {t.preapprovalFormRequest || 'Request Pre-Authorization'}
         </h3>
       </div>
 
@@ -453,7 +459,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Patient Selection */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Patient *
+            {t.preapprovalFormPatientRequired || 'Patient *'}
           </label>
           <ThemedSelect
             theme={theme}
@@ -462,7 +468,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
             onChange={(e) => setFormData({ ...formData, patientId: e.target.value })}
             required
           >
-            <option value="">Select a patient</option>
+            <option value="">{t.preapprovalFormSelectPatient || 'Select a patient'}</option>
             {patients.map(patient => (
               <option key={patient.id} value={patient.id}>
                 {patient.first_name} {patient.last_name} - MRN: {patient.mrn || patient.medical_record_number}
@@ -474,7 +480,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Insurance Payer - Auto-populated from patient */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Insurance Payer *
+            {t.preapprovalFormPayerRequired || 'Insurance Payer *'}
           </label>
           {selectedPatientInsurer ? (
             <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-gray-100 border-gray-300'}`}>
@@ -485,11 +491,11 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                     {selectedPatientInsurer.name}
                   </p>
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Payer ID: {selectedPatientInsurer.payer_id}
+                    {t.claimFormPayerIdLabel || 'Payer ID:'} {selectedPatientInsurer.payer_id}
                   </p>
                   {selectedPatientInsurer.prior_authorization_required && (
                     <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`}>
-                      ✓ Prior authorization required by this payer
+                      ✓ {t.claimFormPriorAuthRequired || 'Prior authorization required by this payer'}
                     </p>
                   )}
                 </div>
@@ -498,7 +504,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           ) : (
             <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-700/50 border-slate-600' : 'bg-gray-50 border-gray-300'}`}>
               <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                {formData.patientId ? 'No insurance payer assigned to this patient' : 'Select a patient to view insurance payer'}
+                {formData.patientId ? (t.claimFormNoPayerAssigned || 'No insurance payer assigned to this patient') : (t.claimFormSelectPatientToViewPayer || 'Select a patient to view insurance payer')}
               </p>
             </div>
           )}
@@ -508,7 +514,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {formData.patientId && (
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              Load from Existing Diagnosis (Optional)
+              {t.preapprovalFormLoadFromDiagnosis || 'Load from Existing Diagnosis (Optional)'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -518,17 +524,17 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
               disabled={loadingDiagnoses || diagnoses.length === 0}
             >
               <option value="">
-                {loadingDiagnoses ? 'Loading diagnoses...' : diagnoses.length === 0 ? 'No diagnoses available' : 'Select a diagnosis to auto-fill'}
+                {loadingDiagnoses ? (t.preapprovalFormLoadingDiagnoses || 'Loading diagnoses...') : diagnoses.length === 0 ? (t.preapprovalFormNoDiagnoses || 'No diagnoses available') : (t.preapprovalFormSelectDiagnosis || 'Select a diagnosis to auto-fill')}
               </option>
               {diagnoses.map(diagnosis => (
                 <option key={diagnosis.id} value={diagnosis.id}>
-                  {diagnosis.diagnosisName} - {diagnosis.diagnosedDate ? new Date(diagnosis.diagnosedDate).toLocaleDateString() : 'No date'}
+                  {diagnosis.diagnosisName} - {diagnosis.diagnosedDate ? new Date(diagnosis.diagnosedDate).toLocaleDateString() : (t.preapprovalFormNoDate || 'No date')}
                 </option>
               ))}
             </ThemedSelect>
             {selectedDiagnosisId && (
               <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
-                ✓ Form fields have been auto-filled from diagnosis. You can still edit all fields below.
+                ✓ {t.preapprovalFormAutoFilled || 'Form fields have been auto-filled from diagnosis. You can still edit all fields below.'}
               </p>
             )}
           </div>
@@ -537,7 +543,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Requested Service */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Requested Service *
+            {t.preapprovalFormRequestedServiceRequired || 'Requested Service *'}
           </label>
           <input
             type="text"
@@ -548,7 +554,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                 ? 'bg-slate-700 border-slate-600 text-white'
                 : 'bg-white border-gray-300 text-gray-900'
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-            placeholder="e.g., MRI of the spine, Physical therapy, Surgical procedure"
+            placeholder={t.preapprovalFormServicePlaceholder || 'e.g., MRI of the spine, Physical therapy, Surgical procedure'}
             required
           />
         </div>
@@ -557,7 +563,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              Service Start Date
+              {t.preapprovalFormServiceStart || 'Service Start Date'}
             </label>
             <input
               type="date"
@@ -572,7 +578,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           </div>
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              Service End Date
+              {t.preapprovalFormServiceEnd || 'Service End Date'}
             </label>
             <input
               type="date"
@@ -590,7 +596,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Diagnosis Codes */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Diagnosis Codes (ICD-10)
+            {t.preapprovalFormDiagnosisCodes || 'Diagnosis Codes (ICD-10)'}
           </label>
           <div className="relative">
             <div className="flex gap-2">
@@ -604,12 +610,12 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                     ? 'bg-slate-700 border-slate-600 text-white'
                     : 'bg-white border-gray-300 text-gray-900'
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                placeholder="Search ICD-10 codes..."
+                placeholder={t.preapprovalFormSearchIcd || 'Search ICD-10 codes...'}
               />
             </div>
             {searchingDiagnosis && (
               <div className={`absolute right-3 top-3 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                Searching...
+                {t.preapprovalFormSearching || 'Searching...'}
               </div>
             )}
             {diagnosisResults.length > 0 && (
@@ -671,7 +677,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Procedure Codes */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Procedure Codes (CPT)
+            {t.preapprovalFormProcedureCodes || 'Procedure Codes (CPT)'}
           </label>
           <div className="relative">
             <div className="flex gap-2">
@@ -685,12 +691,12 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                     ? 'bg-slate-700 border-slate-600 text-white'
                     : 'bg-white border-gray-300 text-gray-900'
                 } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                placeholder="Search CPT codes..."
+                placeholder={t.preapprovalFormSearchCpt || 'Search CPT codes...'}
               />
             </div>
             {searchingProcedure && (
               <div className={`absolute right-3 top-3 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                Searching...
+                {t.preapprovalFormSearching || 'Searching...'}
               </div>
             )}
             {procedureResults.length > 0 && (
@@ -752,7 +758,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         {/* Estimated Cost */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Estimated Cost
+            {t.preapprovalFormEstimatedCost || 'Estimated Cost'}
           </label>
           <input
             type="number"
@@ -772,12 +778,12 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <label className={`block text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-              Clinical Notes
+              {t.clinicalNotes || 'Clinical Notes'}
             </label>
             {/* AI drafts the medical-necessity letter; only on click, inserted only after review */}
             <AIAssistButton featureKey="prior_auth" theme={theme} t={t}
               patientId={formData.patientId || null} entityType="preapproval"
-              labelKey="aiDraftLetter" label="Draft letter"
+              labelKey="aiDraftLetter" label={t.aiDraftLetter || 'Draft letter'}
               getInput={() => [
                 formData.requestedService && `Requested service: ${formData.requestedService}`,
                 formData.clinicalNotes && `Clinical facts:\n${formData.clinicalNotes}`,
@@ -793,7 +799,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                 ? 'bg-slate-700 border-slate-600 text-white'
                 : 'bg-white border-gray-300 text-gray-900'
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-            placeholder="Enter any additional clinical notes or justification for the pre-authorization request..."
+            placeholder={t.preapprovalFormNotesPlaceholder || 'Enter any additional clinical notes or justification for the pre-authorization request...'}
           />
         </div>
 
@@ -808,7 +814,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                 : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
             }`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
           <button
             type="submit"
@@ -821,7 +827,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
             {submitting
               ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
               : <Save className="w-4 h-4" />}
-            {submitting ? 'Submitting…' : 'Submit Pre-Authorization Request'}
+            {submitting ? (t.preapprovalFormSubmitting || 'Submitting…') : (t.preapprovalFormSubmit || 'Submit Pre-Authorization Request')}
           </button>
         </div>
       </form>
@@ -836,10 +842,10 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
               <AlertCircle className="w-6 h-6 text-yellow-500 flex-shrink-0 mt-1" />
               <div>
                 <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  No ClearingHouse Integrated
+                  {t.preapprovalFormNoClearinghouse || 'No ClearingHouse Integrated'}
                 </h3>
                 <p className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                  There is no clearinghouse integration configured. However, you can save this request and print it for manual submission.
+                  {t.preapprovalFormNoClearinghouseText || 'There is no clearinghouse integration configured. However, you can save this request and print it for manual submission.'}
                 </p>
               </div>
             </div>
@@ -852,7 +858,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                     : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                 }`}
               >
-                Cancel
+                {t.cancel || 'Cancel'}
               </button>
               <button
                 onClick={() => handleNoClearinghouseAction('save')}
@@ -862,14 +868,14 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
                     : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
                 }`}
               >
-                Save Only
+                {t.preapprovalFormSaveOnly || 'Save Only'}
               </button>
               <button
                 onClick={() => handleNoClearinghouseAction('print')}
                 className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
               >
                 <Printer className="w-4 h-4" />
-                Print & Save
+                {t.preapprovalFormPrintSave || 'Print & Save'}
               </button>
             </div>
           </div>

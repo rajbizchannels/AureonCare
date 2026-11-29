@@ -5,6 +5,8 @@ import PrimaryNav from './PrimaryNav';
 import SecondaryNav from './SecondaryNav';
 import TopBar from './TopBar';
 import { groupItems } from '../../config/navigation';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 const RAIL_STORAGE_KEY = 'aureoncare.nav.railCollapsed';
 const SECONDARY_STORAGE_KEY = 'aureoncare.nav.secondaryHidden';
@@ -47,6 +49,7 @@ const AppShell = ({
   topBar,
   children,
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const dark = theme === 'dark';
 
   const [railCollapsed, setRailCollapsed] = React.useState(() => readFlag(RAIL_STORAGE_KEY));
@@ -129,7 +132,7 @@ const AppShell = ({
             </div>
             <button
               className="flex-1 bg-black/50"
-              aria-label="Close navigation"
+              aria-label={t.appShellCloseNav || 'Close navigation'}
               onClick={() => setMobileNavOpen(false)}
             >
               <X className="w-6 h-6 text-white m-4" />
@@ -148,7 +151,7 @@ const AppShell = ({
             >
               {/* Group, then every branch down to the open sub-module — a report
                   reads Insights › Financial › Revenue Summary. */}
-              <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 min-w-0">
+              <nav aria-label={t.appShellBreadcrumb || 'Breadcrumb'} className="flex items-center gap-1.5 min-w-0">
                 <span className={`text-sm truncate ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
                   {activeGroup?.label}
                 </span>

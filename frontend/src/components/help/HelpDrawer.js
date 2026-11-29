@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { X, Search, Book, HelpCircle, MessageCircle, Lightbulb } from 'lucide-react';
 import AIAssistButton from '../integrations/AIAssistButton';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const [searchQuery, setSearchQuery] = useState('');
   const [documentation, setDocumentation] = useState(null);
   const [filteredArticles, setFilteredArticles] = useState([]);
@@ -156,10 +159,10 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               </div>
               <div>
                 <h2 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  Help & Documentation
+                  {t.topBarHelpDocs || 'Help & Documentation'}
                 </h2>
                 <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Version 1.1
+                  {t.helpDrawerVersion || 'Version 1.1'}
                 </p>
               </div>
             </div>
@@ -180,7 +183,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             }`} />
             <input
               type="text"
-              placeholder="Search documentation..."
+              placeholder={t.helpDrawerSearchPlaceholder || 'Search documentation...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={`w-full pl-10 pr-4 py-3 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -219,7 +222,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               }`}
             >
               <Search className="w-4 h-4" />
-              <span className="text-sm font-medium">Search</span>
+              <span className="text-sm font-medium">{t.search || 'Search'}</span>
             </button>
             <button
               onClick={() => setActiveTab('context')}
@@ -232,7 +235,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               }`}
             >
               <Lightbulb className="w-4 h-4" />
-              <span className="text-sm font-medium">This Page</span>
+              <span className="text-sm font-medium">{t.helpDrawerThisPage || 'This Page'}</span>
             </button>
             <button
               onClick={() => setActiveTab('browse')}
@@ -245,7 +248,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               }`}
             >
               <Book className="w-4 h-4" />
-              <span className="text-sm font-medium">Browse</span>
+              <span className="text-sm font-medium">{t.helpDrawerBrowse || 'Browse'}</span>
             </button>
           </div>
         </div>
@@ -265,7 +268,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               {searchQuery && filteredArticles.length > 0 ? (
                 <div className="space-y-3">
                   <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    Found {filteredArticles.length} results
+                    {(t.helpDrawerFoundResults || 'Found {count} results').replace('{count}', filteredArticles.length)}
                   </p>
                   {filteredArticles.map((article, index) => (
                     <div
@@ -305,20 +308,20 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                 <div className="text-center py-12">
                   <Search className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    No results found
+                    {t.helpDrawerNoResults || 'No results found'}
                   </p>
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                    Try different keywords or browse topics
+                    {t.helpDrawerTryDifferent || 'Try different keywords or browse topics'}
                   </p>
                 </div>
               ) : (
                 <div className="text-center py-12">
                   <Search className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Search for help
+                    {t.helpDrawerSearchForHelp || 'Search for help'}
                   </p>
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                    Type keywords to find relevant documentation
+                    {t.helpDrawerTypeKeywords || 'Type keywords to find relevant documentation'}
                   </p>
                 </div>
               )}
@@ -354,17 +357,17 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                     className="text-blue-500 hover:text-blue-600 text-sm font-medium flex items-center gap-2"
                   >
                     <Book className="w-4 h-4" />
-                    Read full documentation
+                    {t.helpDrawerReadFull || 'Read full documentation'}
                   </button>
                 </div>
               ) : (
                 <div className="text-center py-12">
                   <Lightbulb className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    No contextual help available
+                    {t.helpDrawerNoContext || 'No contextual help available'}
                   </p>
                   <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                    Navigate to a specific feature to see relevant help
+                    {t.helpDrawerNavigateHint || 'Navigate to a specific feature to see relevant help'}
                   </p>
                 </div>
               )}
@@ -426,10 +429,10 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             }`}
           >
             <MessageCircle className="w-5 h-5" />
-            <span className="font-medium">Ask AI Assistant</span>
+            <span className="font-medium">{t.helpDrawerAskAssistant || 'Ask AI Assistant'}</span>
           </button>
           <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-            Press ESC to close • AureonCare v1.1
+            {t.helpDrawerFooter || 'Press ESC to close • AureonCare v1.1'}
           </p>
         </div>
       </div>
@@ -487,7 +490,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                       }`}
                     >
                       <Book className="w-4 h-4" />
-                      Read Full Documentation
+                      {t.helpDrawerReadFullCaps || 'Read Full Documentation'}
                     </a>
                   </div>
                 )}

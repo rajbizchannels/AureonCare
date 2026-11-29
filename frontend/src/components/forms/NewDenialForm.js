@@ -4,8 +4,13 @@ import { AlertCircle, X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose, onSuccess, addNotification }) => {
+  const t = useT();
   const { logFormView, logCreate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
     patientId: '',
@@ -28,41 +33,43 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [filteredClaims, setFilteredClaims] = useState([]);
 
+  // value is stored on the denial (English); label is what the user sees
   const denialCategories = [
-    'Medical Necessity',
-    'Prior Authorization Required',
-    'Timely Filing',
-    'Coordination of Benefits',
-    'Duplicate Claim',
-    'Invalid/Missing Information',
-    'Non-Covered Service',
-    'Patient Eligibility',
-    'Coding Error',
-    'Other'
+    { value: 'Medical Necessity', label: t.denialFormCatMedicalNecessity || 'Medical Necessity' },
+    { value: 'Prior Authorization Required', label: t.priorAuthorizationRequired || 'Prior Authorization Required' },
+    { value: 'Timely Filing', label: t.denialFormCatTimelyFiling || 'Timely Filing' },
+    { value: 'Coordination of Benefits', label: t.denialFormCatCoordination || 'Coordination of Benefits' },
+    { value: 'Duplicate Claim', label: t.denialFormCatDuplicate || 'Duplicate Claim' },
+    { value: 'Invalid/Missing Information', label: t.denialFormCatInvalid || 'Invalid/Missing Information' },
+    { value: 'Non-Covered Service', label: t.denialFormCatNonCovered || 'Non-Covered Service' },
+    { value: 'Patient Eligibility', label: t.denialFormCatEligibility || 'Patient Eligibility' },
+    { value: 'Coding Error', label: t.denialFormCatCoding || 'Coding Error' },
+    { value: 'Other', label: t.other || 'Other' }
   ];
+  const categoryLabel = (v) => (denialCategories.find((c) => c.value === v) || {}).label || v;
 
   const priorities = [
-    { id: 'low', name: 'Low', color: 'text-gray-500' },
-    { id: 'medium', name: 'Medium', color: 'text-yellow-500' },
-    { id: 'high', name: 'High', color: 'text-orange-500' },
-    { id: 'urgent', name: 'Urgent', color: 'text-red-500' }
+    { id: 'low', name: t.low || 'Low', color: 'text-gray-500' },
+    { id: 'medium', name: t.medium || 'Medium', color: 'text-yellow-500' },
+    { id: 'high', name: t.high || 'High', color: 'text-orange-500' },
+    { id: 'urgent', name: t.denialFormPriorityUrgent || 'Urgent', color: 'text-red-500' }
   ];
 
   // Common denial reason codes
   const denialReasonCodes = [
-    { code: 'CO-16', description: 'Claim/service lacks information' },
-    { code: 'CO-18', description: 'Duplicate claim/service' },
-    { code: 'CO-22', description: 'Payment adjusted because this care may be covered by another payer' },
-    { code: 'CO-45', description: 'Charge exceeds fee schedule/maximum allowable' },
-    { code: 'CO-50', description: 'Non-covered service' },
-    { code: 'CO-96', description: 'Non-covered charges' },
-    { code: 'CO-109', description: 'Claim not covered by this payer' },
-    { code: 'CO-197', description: 'Precertification/authorization/notification absent' },
-    { code: 'PR-1', description: 'Deductible amount' },
-    { code: 'PR-2', description: 'Coinsurance amount' },
-    { code: 'PR-3', description: 'Copayment amount' },
-    { code: 'OA-23', description: 'Indication of medical necessity missing' },
-    { code: 'OA-109', description: 'Claim not covered by this payer' }
+    { code: 'CO-16', description: t.denialFormReasonCO16 || 'Claim/service lacks information' },
+    { code: 'CO-18', description: t.denialFormReasonCO18 || 'Duplicate claim/service' },
+    { code: 'CO-22', description: t.denialFormReasonCO22 || 'Payment adjusted because this care may be covered by another payer' },
+    { code: 'CO-45', description: t.denialFormReasonCO45 || 'Charge exceeds fee schedule/maximum allowable' },
+    { code: 'CO-50', description: t.denialFormReasonCO50 || 'Non-covered service' },
+    { code: 'CO-96', description: t.denialFormReasonCO96 || 'Non-covered charges' },
+    { code: 'CO-109', description: t.denialFormReasonCO109 || 'Claim not covered by this payer' },
+    { code: 'CO-197', description: t.denialFormReasonCO197 || 'Precertification/authorization/notification absent' },
+    { code: 'PR-1', description: t.denialFormReasonPR1 || 'Deductible amount' },
+    { code: 'PR-2', description: t.denialFormReasonPR2 || 'Coinsurance amount' },
+    { code: 'PR-3', description: t.denialFormReasonPR3 || 'Copayment amount' },
+    { code: 'OA-23', description: t.denialFormReasonOA23 || 'Indication of medical necessity missing' },
+    { code: 'OA-109', description: t.denialFormReasonOA109 || 'Claim not covered by this payer' }
   ];
 
   // Log form view on mount
@@ -142,7 +149,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
     // Validation
     if (!formData.patientId || !formData.claimId || !formData.denial_amount || !formData.denial_date) {
-      addNotification('error', 'Please fill in all required fields');
+      addNotification('error', t.denialFormRequiredFields || 'Please fill in all required fields');
       return;
     }
 
@@ -193,7 +200,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
       });
 
       addNotification(
-        `Denial created successfully for ${patient?.first_name} ${patient?.last_name} - ${claim?.claim_number}`,
+        (t.denialFormCreatedFor || 'Denial created successfully for {name} - {claim}').replace('{name}', `${patient?.first_name} ${patient?.last_name}`).replace('{claim}', claim?.claim_number),
         'success'
       );
 
@@ -213,7 +220,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         metadata: { formData: denialData },
       });
 
-      addNotification('error', error.message || 'Failed to create denial');
+      addNotification('error', error.message || (t.denialFormCreateFailed || 'Failed to create denial'));
     } finally {
       setProcessing(false);
     }
@@ -232,10 +239,10 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
             </div>
             <div>
               <h3 className={`text-xl font-semibold ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                New Denial
+                {t.denialFormNew || 'New Denial'}
               </h3>
               <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>
-                Record claim denial for appeal management
+                {t.denialFormSubtitle || 'Record claim denial for appeal management'}
               </p>
             </div>
           </div>
@@ -257,7 +264,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Patient <span className="text-red-500">*</span>
+              {t.patient || 'Patient'} <span className="text-red-500">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -266,7 +273,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
               onChange={(e) => setFormData({ ...formData, patientId: e.target.value, claimId: '' })}
               required
             >
-              <option value="">Select patient...</option>
+              <option value="">{t.denialFormSelectPatient || 'Select patient...'}</option>
               {patients.map((patient) => (
                 <option key={patient.id} value={patient.id}>
                   {patient.first_name} {patient.last_name} - {patient.date_of_birth}
@@ -277,7 +284,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Claim <span className="text-red-500">*</span>
+              {t.claim || 'Claim'} <span className="text-red-500">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -287,7 +294,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
               required
               disabled={!formData.patientId}
             >
-              <option value="">Select claim...</option>
+              <option value="">{t.denialFormSelectClaim || 'Select claim...'}</option>
               {filteredClaims.map((claim) => (
                 <option key={claim.id} value={claim.id}>
                   {claim.claim_number} - ${claim.amount} - {claim.status}
@@ -300,7 +307,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         {/* Insurance Payer (Auto-populated) */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-            Insurance Payer
+            {t.insurancePayer || 'Insurance Payer'}
           </label>
           <ThemedSelect
             theme={theme}
@@ -308,7 +315,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
             value={formData.insurance_payer_id}
             onChange={(e) => setFormData({ ...formData, insurance_payer_id: e.target.value })}
           >
-            <option value="">Select insurance payer...</option>
+            <option value="">{t.denialFormSelectPayer || 'Select insurance payer...'}</option>
             {insurancePayers.map((payer) => (
               <option key={payer.id} value={payer.id}>
                 {payer.name} ({payer.payer_id})
@@ -321,7 +328,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Denial Date <span className="text-red-500">*</span>
+              {t.denialFormDate || 'Denial Date'} <span className="text-red-500">*</span>
             </label>
             <input
               type="date"
@@ -338,7 +345,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Denial Amount <span className="text-red-500">*</span>
+              {t.denialFormAmount || 'Denial Amount'} <span className="text-red-500">*</span>
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -363,7 +370,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Service Date
+              {t.serviceDate || 'Service Date'}
             </label>
             <input
               type="date"
@@ -382,7 +389,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Denial Reason Code
+              {t.denialFormReasonCode || 'Denial Reason Code'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -397,7 +404,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                 });
               }}
             >
-              <option value="">Select reason code...</option>
+              <option value="">{t.denialFormSelectReasonCode || 'Select reason code...'}</option>
               {denialReasonCodes.map((reason) => (
                 <option key={reason.code} value={reason.code}>
                   {reason.code} - {reason.description}
@@ -408,7 +415,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Denial Category
+              {t.denialFormCategory || 'Denial Category'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -417,8 +424,8 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
               onChange={(e) => setFormData({ ...formData, denial_category: e.target.value })}
             >
               {denialCategories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
+                <option key={category.value} value={category.value}>
+                  {category.label}
                 </option>
               ))}
             </ThemedSelect>
@@ -428,7 +435,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         {/* Denial Reason Description */}
         <div>
           <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-            Denial Reason Description
+            {t.denialFormReasonDescription || 'Denial Reason Description'}
           </label>
           <textarea
             value={formData.denial_reason_description}
@@ -439,7 +446,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                 ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                 : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
             } focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500`}
-            placeholder="Detailed reason for denial..."
+            placeholder={t.denialFormReasonDescriptionPlaceholder || 'Detailed reason for denial...'}
           />
         </div>
 
@@ -447,7 +454,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Appeal Deadline <span className="text-xs text-gray-400">(Auto-calculated: 90 days)</span>
+              {t.denialFormAppealDeadline || 'Appeal Deadline'} <span className="text-xs text-gray-400">{t.denialFormAppealAuto || '(Auto-calculated: 90 days)'}</span>
             </label>
             <input
               type="date"
@@ -463,7 +470,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Priority
+              {t.priority || 'Priority'}
             </label>
             <ThemedSelect
               theme={theme}
@@ -484,7 +491,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              ERA Number
+              {t.denialFormEraNumber || 'ERA Number'}
             </label>
             <input
               type="text"
@@ -495,13 +502,13 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
               } focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500`}
-              placeholder="Electronic Remittance Advice #"
+              placeholder={t.denialFormEraPlaceholder || 'Electronic Remittance Advice #'}
             />
           </div>
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              EOB Number
+              {t.denialFormEobNumber || 'EOB Number'}
             </label>
             <input
               type="text"
@@ -512,7 +519,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                   ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                   : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
               } focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500`}
-              placeholder="Explanation of Benefits #"
+              placeholder={t.denialFormEobPlaceholder || 'Explanation of Benefits #'}
             />
           </div>
         </div>
@@ -521,12 +528,12 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <label className={`block text-sm font-medium ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Notes
+              {t.notes || 'Notes'}
             </label>
             {/* AI reviews the denial and drafts an appeal; only on click, inserted only after review */}
             <AIAssistButton featureKey="claim_scrubbing" theme={theme}
               patientId={formData.patientId || null} entityType="claim" entityId={formData.claimId || null}
-              labelKey="aiDraftAppeal" label="Draft appeal"
+              labelKey="aiDraftAppeal" label={t.aiDraftAppeal || 'Draft appeal'}
               getInput={() => {
                 const claim = (claims || []).find((c) => String(c.id) === String(formData.claimId));
                 return [
@@ -547,7 +554,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                 ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
                 : 'bg-white border-gray-300 text-gray-900 placeholder-gray-500'
             } focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500`}
-            placeholder="Additional notes about this denial..."
+            placeholder={t.denialFormNotesPlaceholder || 'Additional notes about this denial...'}
           />
         </div>
 
@@ -559,7 +566,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
             className="flex-1 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Save size={20} />
-            {processing ? 'Creating...' : 'Create Denial'}
+            {processing ? (t.denialFormCreating || 'Creating...') : (t.denialFormCreate || 'Create Denial')}
           </button>
           <button
             type="button"
@@ -571,7 +578,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
                 : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
-            Cancel
+            {t.cancel || 'Cancel'}
           </button>
         </div>
       </form>
@@ -580,23 +587,23 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
       {showConfirmation && (
         <ConfirmationModal
           theme={theme}
-          title="Confirm Denial"
+          title={t.denialFormConfirmTitle || 'Confirm Denial'}
           message={
             <div className="space-y-2">
-              <p>Please review the denial details:</p>
+              <p>{t.denialFormReviewDetails || 'Please review the denial details:'}</p>
               <div className={`mt-4 p-4 rounded-lg ${isDark ? 'bg-gray-700' : 'bg-gray-50'}`}>
-                <p><strong>Denial Amount:</strong> ${formData.denial_amount}</p>
-                <p><strong>Denial Date:</strong> {formData.denial_date}</p>
-                <p><strong>Appeal Deadline:</strong> {formData.appeal_deadline}</p>
-                <p><strong>Category:</strong> {formData.denial_category}</p>
-                <p><strong>Priority:</strong> {formData.priority}</p>
+                <p><strong>{t.denialFormAmountColon || 'Denial Amount:'}</strong> ${formData.denial_amount}</p>
+                <p><strong>{t.denialFormDateColon || 'Denial Date:'}</strong> {formData.denial_date}</p>
+                <p><strong>{t.denialFormAppealDeadlineColon || 'Appeal Deadline:'}</strong> {formData.appeal_deadline}</p>
+                <p><strong>{t.denialFormCategoryColon || 'Category:'}</strong> {categoryLabel(formData.denial_category)}</p>
+                <p><strong>{t.denialFormPriorityColon || 'Priority:'}</strong> {((priorities.find((pr) => pr.id === formData.priority) || {}).name || formData.priority).toLowerCase()}</p>
               </div>
             </div>
           }
           isOpen={showConfirmation}
           onConfirm={handleActualSubmit}
           onClose={() => setShowConfirmation(false)}
-          confirmText="Create Denial"
+          confirmText={t.denialFormCreate || 'Create Denial'}
         />
       )}
     </>

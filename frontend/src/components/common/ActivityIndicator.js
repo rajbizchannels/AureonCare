@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { onActivityChange } from '../../api/activity';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 /**
  * A thin bar across the top of the window while any API request is in flight.
@@ -28,6 +30,7 @@ const APPEAR_AFTER_MS = 150;
 const MIN_VISIBLE_MS = 400;
 
 const ActivityIndicator = () => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -74,7 +77,7 @@ const ActivityIndicator = () => {
       // it reaches a natural pause, not interrupt what the user is reading.
       role="status"
       aria-live="polite"
-      aria-label="Loading"
+      aria-label={t.loading || 'Loading'}
       // z-index above every overlay in the app (modals sit at z-50 to z-70), so it is not
       // hidden behind the dialog whose Save button started the request.
       className="fixed top-0 left-0 right-0 z-[200] h-1 pointer-events-none overflow-hidden"

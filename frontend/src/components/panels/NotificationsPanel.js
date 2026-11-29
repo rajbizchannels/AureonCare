@@ -1,6 +1,8 @@
 import React from 'react';
 import { X, Bell, Calendar, DollarSign, AlertCircle, MessageSquare } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatters';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 const NotificationsPanel = ({
   theme,
@@ -9,26 +11,27 @@ const NotificationsPanel = ({
   clearAllNotifications,
   clearNotification
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const formatNotificationTime = (notif) => {
     if (notif.created_at) {
       return formatDateTime(notif.created_at);
     } else if (notif.time) {
       return notif.time;
     }
-    return 'Just now';
+    return t.notifPanelJustNow || 'Just now';
   };
 
   return (
     <div className={`fixed top-16 right-4 w-96 rounded-xl border shadow-2xl z-50 max-h-[80vh] overflow-hidden ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
     <div className={`p-4 border-b flex items-center justify-between ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
-      <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Notifications</h3>
+      <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.notifications || 'Notifications'}</h3>
       <div className="flex items-center gap-2">
         {notifications.length > 0 && (
           <button
             onClick={clearAllNotifications}
             className="text-xs text-cyan-400 hover:text-cyan-300 transition-colors"
           >
-            Clear All
+            {t.notifPanelClearAll || 'Clear All'}
           </button>
         )}
         <button onClick={onClose} className={`p-1 rounded transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
@@ -40,7 +43,7 @@ const NotificationsPanel = ({
       {notifications.length === 0 ? (
         <div className={`p-8 text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
           <Bell className="w-12 h-12 mx-auto mb-3 opacity-50" />
-          <p>No notifications</p>
+          <p>{t.notifPanelNone || 'No notifications'}</p>
         </div>
       ) : (
         notifications.map(notif => (
@@ -64,7 +67,7 @@ const NotificationsPanel = ({
               <button
                 onClick={() => clearNotification(notif.id)}
                 className={`p-1 rounded transition-colors flex-shrink-0 ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                title="Clear notification"
+                title={t.notifPanelClearOne || 'Clear notification'}
               >
                 <X className={`w-4 h-4 hover:text-white ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
               </button>

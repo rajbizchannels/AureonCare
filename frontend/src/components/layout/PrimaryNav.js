@@ -1,5 +1,7 @@
 import React from 'react';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
 
 /**
  * Pane 1 of the app shell — the workspace rail.
@@ -16,6 +18,7 @@ const PrimaryNav = ({
   collapsed,
   onToggleCollapsed,
 }) => {
+  const t = getTranslations(useOptionalApp()?.language || 'en');
   const dark = theme === 'dark';
 
   const topGroups = groups.filter((group) => group.placement !== 'bottom');
@@ -67,7 +70,7 @@ const PrimaryNav = ({
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t.primary || 'Primary'}
       className={`flex flex-col h-full border-r ${collapsed ? 'w-[72px]' : 'w-60'} transition-[width] duration-200 ${
         dark ? 'bg-slate-900/70 border-slate-800' : 'bg-gray-50 border-gray-200'
       }`}
@@ -86,13 +89,13 @@ const PrimaryNav = ({
       <div className={`px-3 py-3 border-t ${dark ? 'border-slate-800' : 'border-gray-200'}`}>
         <button
           onClick={onToggleCollapsed}
-          title={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+          title={collapsed ? (t.primNavExpand || 'Expand navigation') : (t.primNavCollapse || 'Collapse navigation')}
           className={`w-full flex items-center rounded-lg px-3 py-2 text-sm transition-colors ${
             collapsed ? 'justify-center' : 'gap-2'
           } ${dark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-100' : 'text-gray-500 hover:bg-gray-200 hover:text-gray-900'}`}
         >
           {collapsed ? <ChevronsRight className="w-4 h-4" /> : <ChevronsLeft className="w-4 h-4" />}
-          {!collapsed && <span>Collapse</span>}
+          {!collapsed && <span>{t.primNavCollapseShort || 'Collapse'}</span>}
         </button>
       </div>
       )}
