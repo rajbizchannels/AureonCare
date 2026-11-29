@@ -31,7 +31,7 @@ const ViewEditModal = ({
   setUsers,
   setUser,
   user,
-  t,
+  t = {},
   currency = 'USD',
 }) => {
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
@@ -441,6 +441,45 @@ const ViewEditModal = ({
   );
 
 
+  // Labels for the status / priority values shown in view mode. Values are
+  // API data, so anything not listed here is shown as it came.
+  const STATUS_LABELS = {
+    Scheduled: t.scheduled || 'Scheduled',
+    Confirmed: t.confirmed || 'Confirmed',
+    Completed: t.completed || 'Completed',
+    completed: t.completed || 'Completed',
+    Cancelled: t.cancelled || 'Cancelled',
+    Pending: t.pending || 'Pending',
+    pending: t.pending || 'Pending',
+    Submitted: t.viewEditSubmitted || 'Submitted',
+    Approved: t.invStatusApproved || 'Approved',
+    approved: t.invStatusApproved || 'Approved',
+    Denied: t.viewEditDenied || 'Denied',
+    denied: t.viewEditDenied || 'Denied',
+    Paid: t.paid || 'Paid',
+    'In Progress': t.inProgress || 'In Progress',
+    in_progress: t.inProgress || 'In Progress',
+    failed: t.failed || 'Failed',
+    resolved: t.viewEditResolved || 'Resolved',
+    open: t.acctOpen || 'Open',
+    appealed: t.viewEditAppealed || 'Appealed',
+    appeal_approved: t.viewEditAppealApproved || 'Appeal Approved',
+    appeal_pending: t.viewEditAppealPending || 'Appeal Pending',
+    not_appealed: t.viewEditNotAppealed || 'Not Appealed',
+    Active: t.active || 'Active',
+  };
+  const statusLabel = (v) => STATUS_LABELS[v] || v;
+  const PRIORITY_LABELS = {
+    High: t.high || 'High',
+    high: t.high || 'High',
+    Medium: t.medium || 'Medium',
+    medium: t.medium || 'Medium',
+    Low: t.low || 'Low',
+    low: t.low || 'Low',
+    urgent: t.viewEditUrgent || 'Urgent',
+  };
+  const priorityLabel = (v) => PRIORITY_LABELS[v] || v;
+
   const handleSubmit = () => {
     if (type === 'userProfile' || type === 'user') {
       const errs = {};
@@ -574,7 +613,7 @@ const ViewEditModal = ({
           setLanguage(languageCode);
         }
 
-        await addNotification('success', t.profileUpdatedSuccessfully);
+        await addNotification('success', t.profileUpdatedSuccessfully || 'Profile updated successfully');
       } else if (type === 'user') {
         // Update user - ensure we send firstName and lastName
         const firstName = editData.first_name || editData.firstName || '';
@@ -599,7 +638,7 @@ const ViewEditModal = ({
         setUsers(prev => prev.map(u =>
           u.id === editData.id ? updated : u
         ));
-        await addNotification('alert', 'User updated successfully');
+        await addNotification('alert', t.userUpdatedSuccessfully || 'User updated successfully');
       } else {
         // Prepare claim data with proper field names
         const claimData = {
@@ -626,7 +665,7 @@ const ViewEditModal = ({
           mode: currentView,
         },
       });
-      await addNotification('alert', t.failedToSaveChanges || 'Failed to save changes. Please try again.');
+      await addNotification('alert', t.viewEditSaveFailed || 'Failed to save changes. Please try again.');
     }
   };
 
@@ -638,10 +677,10 @@ const ViewEditModal = ({
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
         title={t.confirmSaveChanges || 'Confirm Save Changes'}
-        message={t.confirmSaveChangesMessage || `Are you sure you want to save changes to this ${type}?`}
+        message={(t.viewEditConfirmSaveMsg || 'Are you sure you want to save changes to this {type}?').replace('{type}', type)}
         type="confirm"
         confirmText={t.saveChanges || 'Save Changes'}
-        busyText={t.saving || 'Saving…'}
+        busyText={t.viewEditSaving || 'Saving…'}
         cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col border-2 rounded-lg ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-gray-50 border-gray-300'}`}>
@@ -651,12 +690,12 @@ const ViewEditModal = ({
               type === 'appointment' ? (t.appointment || 'Appointment') :
               type === 'patient' ? (t.patientChart || 'Patient Chart') :
               type === 'userProfile' ? (t.userProfile || 'User Profile') :
-              type === 'user' ? (t.user || 'User') :
+              type === 'user' ? (t.viewEditUser || 'User') :
               type === 'task' ? (t.task || 'Task') :
               type === 'claim' ? (t.claim || 'Claim') :
-              type === 'payment' ? 'Payment' :
-              type === 'denial' ? 'Denial' :
-              type === 'preapproval' ? 'Pre-approval' :
+              type === 'payment' ? (t.viewEditPayment || 'Payment') :
+              type === 'denial' ? (t.viewEditDenial || 'Denial') :
+              type === 'preapproval' ? (t.viewEditPreapproval || 'Pre-approval') :
               (t.claim || 'Claim')
             }
           </h2>
@@ -771,7 +810,7 @@ const ViewEditModal = ({
                 </div>
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {t.service || 'Service/Offering'} <span className="text-gray-400 text-xs">({t.optional || 'Optional'})</span>
+                    {t.viewEditService || 'Service/Offering'} <span className="text-gray-400 text-xs">({t.optional || 'Optional'})</span>
                   </label>
                   {/* New here. A service could be chosen when booking and never seen or
                       corrected afterwards, so a booking made against the wrong offering
@@ -794,7 +833,7 @@ const ViewEditModal = ({
                           || editData.duration,
                       })}
                     >
-                      <option value="">{t.selectService || 'Select a service (optional)'}</option>
+                      <option value="">{t.viewEditSelectService || 'Select a service (optional)'}</option>
                       {offerings.map(o => (
                         <option key={o.id} value={o.id}>
                           {o.name}{o.duration_minutes ? ` (${o.duration_minutes} min)` : ''}
@@ -806,7 +845,7 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.duration || 'Duration'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.duration} {t.minutes || 'minutes'}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.duration} {t.viewEditMinutes || 'minutes'}</p>
                   ) : (
                     <input
                       type="number"
@@ -822,7 +861,7 @@ const ViewEditModal = ({
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
                     }`}>
-                      {editData.status}
+                      {statusLabel(editData.status)}
                     </span>
                   ) : (
                     <ThemedSelect
@@ -857,7 +896,7 @@ const ViewEditModal = ({
               {editData.meeting_url && (isProvider(user) || isPatient(user)) && (
                 <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-cyan-500/10 border-cyan-500/30' : 'bg-cyan-50 border-cyan-200'}`}>
                   <label className={`block text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700'}`}>
-                    Telehealth Meeting Link
+                    {t.viewEditTelehealthLink || 'Telehealth Meeting Link'}
                   </label>
                   <div className="flex flex-wrap items-center gap-2">
                     <a
@@ -867,7 +906,7 @@ const ViewEditModal = ({
                       className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white rounded-lg text-sm font-medium transition-all shadow-sm"
                     >
                       <Video className="w-4 h-4" />
-                      Join Meeting
+                      {t.viewEditJoinMeeting || 'Join Meeting'}
                     </a>
                     <button
                       onClick={async () => {
@@ -882,15 +921,15 @@ const ViewEditModal = ({
                           ? 'bg-slate-700 hover:bg-slate-600 text-slate-300'
                           : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                       }`}
-                      title="Copy meeting link"
+                      title={t.viewEditCopyMeetingLink || 'Copy meeting link'}
                     >
                       <ExternalLink className="w-4 h-4" />
-                      Copy Link
+                      {t.viewEditCopyLink || 'Copy Link'}
                     </button>
                     <QrCodeButton
                       theme={theme}
-                      title="Telehealth session link"
-                      description="Scan to join the session on a phone."
+                      title={t.viewEditQrTitle || 'Telehealth session link'}
+                      description={t.viewEditQrDescription || 'Scan to join the session on a phone.'}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
                       }`}
@@ -999,7 +1038,7 @@ const ViewEditModal = ({
                     It uses the SAVED email address — save a new address before inviting. */}
                 {user?.role !== 'patient' && editingItem?.data?.id && (
                   <div className="col-span-2">
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient portal</label>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditPatientPortal || 'Patient portal'}</label>
                     <PortalInvitePanel patientId={editingItem.data.id} theme={theme} api={api} addNotification={addNotification} />
                   </div>
                 )}
@@ -1012,7 +1051,7 @@ const ViewEditModal = ({
                       type="text"
                       value={editData.address || ''}
                       onChange={(e) => setEditData({...editData, address: e.target.value})}
-                      placeholder={t.streetAddressPlaceholder || "123 Main Street"}
+                      placeholder={t.viewEditStreetPlaceholder || '123 Main Street'}
                       className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                     />
                   )}
@@ -1148,7 +1187,7 @@ const ViewEditModal = ({
                         type="text"
                         value={editData.insurance || ''}
                         onChange={(e) => setEditData({...editData, insurance: e.target.value})}
-                        placeholder="Insurance company name"
+                        placeholder={t.viewEditInsuranceCompanyPh || 'Insurance company name'}
                         className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                       />
                     )}
@@ -1167,7 +1206,7 @@ const ViewEditModal = ({
                         type="text"
                         value={editData.insurance_id || ''}
                         onChange={(e) => setEditData({...editData, insurance_id: e.target.value})}
-                        placeholder="Member/Policy ID"
+                        placeholder={t.viewEditMemberIdPh || 'Member/Policy ID'}
                         className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`}
                       />
                     )}
@@ -1232,7 +1271,7 @@ const ViewEditModal = ({
                     {preferredPharmacies.length > 0 && (
                       <div className="mb-4">
                         <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                          {t.currentPreferred || 'Current Preferred:'}
+                          {t.viewEditCurrentPreferred || 'Current Preferred:'}
                         </p>
                         <div className="space-y-2">
                           {preferredPharmacies.map((pharmacy) => (
@@ -1272,7 +1311,7 @@ const ViewEditModal = ({
                           value={selectedPharmacyId}
                           onChange={(e) => setSelectedPharmacyId(e.target.value)}
                         >
-                          <option value="">{t.selectAPharmacy || 'Select a pharmacy...'}</option>
+                          <option value="">{t.viewEditSelectPharmacy || 'Select a pharmacy...'}</option>
                           {pharmacies.map((pharmacy) => (
                             <option key={pharmacy.id} value={pharmacy.id}>
                               {pharmacy.pharmacyName || pharmacy.pharmacy_name} - {pharmacy.city}, {pharmacy.state}
@@ -1280,14 +1319,14 @@ const ViewEditModal = ({
                           ))}
                         </ThemedSelect>
                         <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                          {t.pharmacyWillBeSaved || 'Pharmacy will be saved with your other changes'}
+                          {t.viewEditPharmacyNote || 'Pharmacy will be saved with your other changes'}
                         </p>
                       </div>
                     )}
 
                     {preferredPharmacies.length === 0 && isView && (
                       <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                        {t.noPreferredPharmacySet || 'No preferred pharmacy set.'}
+                        {t.viewEditNoPreferredPharmacy || 'No preferred pharmacy set.'}
                       </p>
                     )}
                   </>
@@ -1306,7 +1345,7 @@ const ViewEditModal = ({
                     </p>
                   ) : prescriptions.length === 0 ? (
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.noActivePrescriptionsFound || 'No active prescriptions found.'}
+                      {t.viewEditNoActiveRx || 'No active prescriptions found.'}
                     </p>
                   ) : (
                     <div className="space-y-3">
@@ -1540,7 +1579,7 @@ const ViewEditModal = ({
                       <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                       {!isPhoneValid(editData.whatsappNumber) && !isView && (
                         <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-                          {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
+                          {editData.whatsappNumber ? (t.viewEditValidWhatsapp || 'Enter a valid WhatsApp number') : (t.viewEditWhatsappFirst || 'Enter a WhatsApp number first')}
                         </p>
                       )}
                     </div>
@@ -1567,13 +1606,13 @@ const ViewEditModal = ({
                   {editData.avatar || editData.name?.substring(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Role</p>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.role || 'Role'}</p>
                   <p className={`font-medium capitalize ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.role}</p>
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>First Name</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.firstName || 'First Name'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.first_name}</p>
                   ) : (
@@ -1586,7 +1625,7 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Last Name</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.lastName || 'Last Name'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.last_name}</p>
                   ) : (
@@ -1599,7 +1638,7 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Email</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.email || 'Email'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.email}</p>
                   ) : (
@@ -1615,9 +1654,9 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Phone</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone || 'Phone'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.phone || 'N/A'}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.phone || t.notApplicable || 'N/A'}</p>
                   ) : (
                     <>
                       <input
@@ -1632,7 +1671,7 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Role</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.role || 'Role'}</label>
                   {isView ? (
                     <p className={`capitalize ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.role}</p>
                   ) : (
@@ -1644,12 +1683,12 @@ const ViewEditModal = ({
                       disabled={loadingRoles}
                     >
                       {loadingRoles ? (
-                        <option>Loading roles...</option>
+                        <option>{t.viewEditLoadingRoles || 'Loading roles...'}</option>
                       ) : availableRoles.length === 0 ? (
-                        <option value="">No custom roles available</option>
+                        <option value="">{t.viewEditNoRoles || 'No custom roles available'}</option>
                       ) : (
                         <>
-                          <option value="">Select a role</option>
+                          <option value="">{t.viewEditSelectRole || 'Select a role'}</option>
                           {availableRoles.map(role => (
                             <option key={role.id} value={role.name}>
                               {role.display_name}
@@ -1661,9 +1700,9 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>License</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.license || 'N/A'}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.license || t.notApplicable || 'N/A'}</p>
                   ) : (
                     <input
                       type="text"
@@ -1674,9 +1713,9 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Specialty</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.specialty || 'Specialty'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.specialty || 'N/A'}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.specialty || t.notApplicable || 'N/A'}</p>
                   ) : (
                     <input
                       type="text"
@@ -1687,7 +1726,7 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Language</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.language || 'Language'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.language || 'English'}</p>
                   ) : (
@@ -1697,11 +1736,11 @@ const ViewEditModal = ({
                       value={editData.language || 'English'}
                       onChange={(e) => setEditData({...editData, language: e.target.value})}
                     >
-                      <option value="English">English</option>
-                      <option value="Spanish">Spanish</option>
-                      <option value="French">French</option>
-                      <option value="German">German</option>
-                      <option value="Arabic">Arabic</option>
+                      <option value="English">{t.viewEditLangEnglish || 'English'}</option>
+                      <option value="Spanish">{t.viewEditLangSpanish || 'Spanish'}</option>
+                      <option value="French">{t.viewEditLangFrench || 'French'}</option>
+                      <option value="German">{t.viewEditLangGerman || 'German'}</option>
+                      <option value="Arabic">{t.viewEditLangArabic || 'Arabic'}</option>
                     </ThemedSelect>
                   )}
                 </div>
@@ -1738,7 +1777,7 @@ const ViewEditModal = ({
                     <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                     {!isPhoneValid(editData.whatsappNumber) && !isView && (
                       <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-                        {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
+                        {editData.whatsappNumber ? (t.viewEditValidWhatsapp || 'Enter a valid WhatsApp number') : (t.viewEditWhatsappFirst || 'Enter a WhatsApp number first')}
                       </p>
                     )}
                   </div>
@@ -1761,18 +1800,18 @@ const ViewEditModal = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Claim Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditClaimNumber || 'Claim Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       editData.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
                       editData.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
                       'bg-yellow-500/20 text-yellow-400'
                     }`}>
-                      {editData.status}
+                      {statusLabel(editData.status)}
                     </span>
                   ) : (
                     <ThemedSelect
@@ -1781,20 +1820,20 @@ const ViewEditModal = ({
                       value={editData.status}
                       onChange={(e) => setEditData({...editData, status: e.target.value})}
                     >
-                      <option value="Pending">Pending</option>
-                      <option value="Submitted">Submitted</option>
-                      <option value="Approved">Approved</option>
-                      <option value="Denied">Denied</option>
-                      <option value="Paid">Paid</option>
+                      <option value="Pending">{t.pending || 'Pending'}</option>
+                      <option value="Submitted">{t.viewEditSubmitted || 'Submitted'}</option>
+                      <option value="Approved">{t.invStatusApproved || 'Approved'}</option>
+                      <option value="Denied">{t.viewEditDenied || 'Denied'}</option>
+                      <option value="Paid">{t.paid || 'Paid'}</option>
                     </ThemedSelect>
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patient || 'Patient'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Amount</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.amount || 'Amount'}</label>
                   {isView ? (
                     <p className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(editData.amount, currency)}</p>
                   ) : (
@@ -1808,11 +1847,11 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Payer</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditPayer || 'Payer'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.payer}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Service Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.serviceDate || 'Service Date'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatDate(editData.serviceDate || editData.service_date)}</p>
                   ) : (
@@ -1826,7 +1865,7 @@ const ViewEditModal = ({
                 </div>
               </div>
               <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Diagnosis Codes</label>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.diagnosisCodes || 'Diagnosis Codes'}</label>
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.diagnosisCodes?.map((code, idx) => (
@@ -1846,7 +1885,7 @@ const ViewEditModal = ({
                 )}
               </div>
               <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Procedure Codes</label>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.procedureCodes || 'Procedure Codes'}</label>
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.procedureCodes?.map((code, idx) => (
@@ -1867,7 +1906,7 @@ const ViewEditModal = ({
               </div>
               {(editData.notes || !isView) && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Notes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.notes || 'Notes'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.notes}</p>
                   ) : (
@@ -1885,7 +1924,7 @@ const ViewEditModal = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2">
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Title</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.title || 'Title'}</label>
                   {isView ? (
                     <p className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.title}</p>
                   ) : (
@@ -1898,14 +1937,14 @@ const ViewEditModal = ({
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.priority || 'Priority'}</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       editData.priority === 'High' || editData.priority === 'high' ? 'bg-red-500/20 text-red-400' :
                       editData.priority === 'Medium' || editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                       'bg-blue-500/20 text-blue-400'
                     }`}>
-                      {editData.priority}
+                      {priorityLabel(editData.priority)}
                     </span>
                   ) : (
                     <ThemedSelect
@@ -1913,21 +1952,21 @@ const ViewEditModal = ({
                       value={editData.priority || 'medium'}
                       onChange={(e) => setEditData({...editData, priority: e.target.value})}
                     >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
+                      <option value="low">{t.low || 'Low'}</option>
+                      <option value="medium">{t.medium || 'Medium'}</option>
+                      <option value="high">{t.high || 'High'}</option>
                     </ThemedSelect>
                   )}
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                       editData.status === 'Completed' || editData.status === 'completed' ? 'bg-green-500/20 text-green-400' :
                       editData.status === 'In Progress' || editData.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
                       'bg-yellow-500/20 text-yellow-400'
                     }`}>
-                      {editData.status}
+                      {statusLabel(editData.status)}
                     </span>
                   ) : (
                     <ThemedSelect
@@ -1935,14 +1974,14 @@ const ViewEditModal = ({
                       value={editData.status || 'pending'}
                       onChange={(e) => setEditData({...editData, status: e.target.value})}
                     >
-                      <option value="pending">Pending</option>
-                      <option value="in_progress">In Progress</option>
-                      <option value="completed">Completed</option>
+                      <option value="pending">{t.pending || 'Pending'}</option>
+                      <option value="in_progress">{t.inProgress || 'In Progress'}</option>
+                      <option value="completed">{t.completed || 'Completed'}</option>
                     </ThemedSelect>
                   )}
                 </div>
                 <div className="col-span-2">
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Due Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dueDate || 'Due Date'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {formatDate(editData.due_date || editData.dueDate)}
@@ -1958,7 +1997,7 @@ const ViewEditModal = ({
                 </div>
                 {editData.description && (
                   <div className="col-span-2">
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Description</label>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.description || 'Description'}</label>
                     {isView ? (
                       <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.description}</p>
                     ) : (
@@ -1977,66 +2016,66 @@ const ViewEditModal = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Payment Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.payment_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditPaymentNumber || 'Payment Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.payment_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     editData.payment_status === 'completed' ? 'bg-green-500/20 text-green-400' :
                     editData.payment_status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
                     editData.payment_status === 'failed' ? 'bg-red-500/20 text-red-400' :
                     'bg-gray-500/20 text-gray-400'
                   }`}>
-                    {editData.payment_status || 'N/A'}
+                    {statusLabel(editData.payment_status) || t.notApplicable || 'N/A'}
                   </span>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patient || 'Patient'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Claim Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditClaimNumber || 'Claim Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Amount</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.amount || 'Amount'}</label>
                   <p className={`text-lg font-semibold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
                     ${editData.amount ? parseFloat(editData.amount).toFixed(2) : '0.00'}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Payment Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.paymentDate || 'Payment Date'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {editData.payment_date ? new Date(editData.payment_date).toLocaleDateString() : 'N/A'}
+                    {editData.payment_date ? new Date(editData.payment_date).toLocaleDateString() : (t.notApplicable || 'N/A')}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Payment Method</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.payment_method || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.paymentMethod || 'Payment Method'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.payment_method || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Transaction ID</label>
-                  <p className={`font-mono text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.transaction_id || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.transactionId || 'Transaction ID'}</label>
+                  <p className={`font-mono text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.transaction_id || t.notApplicable || 'N/A'}</p>
                 </div>
                 {editData.card_last_four && (
                   <div>
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Card</label>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditCard || 'Card'}</label>
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                      {editData.card_brand || 'Card'} ending in {editData.card_last_four}
+                      {(t.viewEditCardEnding || '{brand} ending in {last4}').replace('{brand}', editData.card_brand || t.viewEditCard || 'Card').replace('{last4}', editData.card_last_four)}
                     </p>
                   </div>
                 )}
               </div>
               {editData.description && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Description</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.description || 'Description'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.description}</p>
                 </div>
               )}
               {editData.notes && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Notes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.notes || 'Notes'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.notes}</p>
                 </div>
               )}
@@ -2045,75 +2084,75 @@ const ViewEditModal = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Denial Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditDenialNumber || 'Denial Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     editData.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
                     editData.status === 'open' ? 'bg-red-500/20 text-red-400' :
                     editData.status === 'appealed' ? 'bg-blue-500/20 text-blue-400' :
                     'bg-gray-500/20 text-gray-400'
                   }`}>
-                    {editData.status || 'N/A'}
+                    {statusLabel(editData.status) || t.notApplicable || 'N/A'}
                   </span>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patient || 'Patient'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Claim Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditClaimNumber || 'Claim Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.claim_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Denial Amount</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditDenialAmount || 'Denial Amount'}</label>
                   <p className={`text-lg font-semibold ${theme === 'dark' ? 'text-red-400' : 'text-red-600'}`}>
                     ${editData.denial_amount ? parseFloat(editData.denial_amount).toFixed(2) : '0.00'}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Denial Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditDenialDate || 'Denial Date'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {editData.denial_date ? new Date(editData.denial_date).toLocaleDateString() : 'N/A'}
+                    {editData.denial_date ? new Date(editData.denial_date).toLocaleDateString() : (t.notApplicable || 'N/A')}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Denial Reason Code</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_reason_code || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditDenialReasonCode || 'Denial Reason Code'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_reason_code || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.priority || 'Priority'}</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     editData.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
                     editData.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
                     editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                     'bg-blue-500/20 text-blue-400'
                   }`}>
-                    {editData.priority || 'N/A'}
+                    {priorityLabel(editData.priority) || t.notApplicable || 'N/A'}
                   </span>
                 </div>
               </div>
               <div>
-                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Denial Reason Description</label>
-                <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_reason_description || 'N/A'}</p>
+                <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditDenialReasonDesc || 'Denial Reason Description'}</label>
+                <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.denial_reason_description || t.notApplicable || 'N/A'}</p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Appeal Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditAppealStatus || 'Appeal Status'}</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     editData.appeal_status === 'appeal_approved' ? 'bg-green-500/20 text-green-400' :
                     editData.appeal_status === 'appeal_pending' ? 'bg-blue-500/20 text-blue-400' :
                     editData.appeal_status === 'not_appealed' ? 'bg-gray-500/20 text-gray-400' :
                     'bg-red-500/20 text-red-400'
                   }`}>
-                    {editData.appeal_status || 'N/A'}
+                    {statusLabel(editData.appeal_status) || t.notApplicable || 'N/A'}
                   </span>
                 </div>
                 {editData.appeal_deadline && (
                   <div>
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Appeal Deadline</label>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditAppealDeadline || 'Appeal Deadline'}</label>
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {new Date(editData.appeal_deadline).toLocaleDateString()}
                     </p>
@@ -2122,7 +2161,7 @@ const ViewEditModal = ({
               </div>
               {editData.notes && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Notes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.notes || 'Notes'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.notes}</p>
                 </div>
               )}
@@ -2131,58 +2170,58 @@ const ViewEditModal = ({
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Pre-approval Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.preapproval_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditPreapprovalNumber || 'Pre-approval Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.preapproval_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Authorization Number</label>
-                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.authorization_number || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditAuthNumber || 'Authorization Number'}</label>
+                  <p className={`font-mono ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.authorization_number || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patient || 'Patient'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.patient_name || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     editData.status === 'approved' ? 'bg-green-500/20 text-green-400' :
                     editData.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
                     editData.status === 'denied' ? 'bg-red-500/20 text-red-400' :
                     'bg-gray-500/20 text-gray-400'
                   }`}>
-                    {editData.status || 'N/A'}
+                    {statusLabel(editData.status) || t.notApplicable || 'N/A'}
                   </span>
                 </div>
                 <div className="col-span-2">
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Requested Service</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.requested_service || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditRequestedService || 'Requested Service'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.requested_service || t.notApplicable || 'N/A'}</p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Service Start Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditServiceStart || 'Service Start Date'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {editData.service_start_date ? new Date(editData.service_start_date).toLocaleDateString() : 'N/A'}
+                    {editData.service_start_date ? new Date(editData.service_start_date).toLocaleDateString() : (t.notApplicable || 'N/A')}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Service End Date</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditServiceEnd || 'Service End Date'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {editData.service_end_date ? new Date(editData.service_end_date).toLocaleDateString() : 'N/A'}
+                    {editData.service_end_date ? new Date(editData.service_end_date).toLocaleDateString() : (t.notApplicable || 'N/A')}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Estimated Cost</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.viewEditEstimatedCost || 'Estimated Cost'}</label>
                   <p className={`text-lg font-semibold ${theme === 'dark' ? 'text-green-400' : 'text-green-600'}`}>
                     ${editData.estimated_cost ? parseFloat(editData.estimated_cost).toFixed(2) : '0.00'}
                   </p>
                 </div>
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Insurance Payer</label>
-                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.insurance_payer_name || 'N/A'}</p>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.insurancePayer || 'Insurance Payer'}</label>
+                  <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.insurance_payer_name || t.notApplicable || 'N/A'}</p>
                 </div>
               </div>
               {editData.diagnosis_codes && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Diagnosis Codes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.diagnosisCodes || 'Diagnosis Codes'}</label>
                   <div className="flex gap-2 flex-wrap">
                     {(Array.isArray(editData.diagnosis_codes) ? editData.diagnosis_codes :
                       typeof editData.diagnosis_codes === 'string' ? JSON.parse(editData.diagnosis_codes) : []
@@ -2196,7 +2235,7 @@ const ViewEditModal = ({
               )}
               {editData.procedure_codes && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Procedure Codes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.procedureCodes || 'Procedure Codes'}</label>
                   <div className="flex gap-2 flex-wrap">
                     {(Array.isArray(editData.procedure_codes) ? editData.procedure_codes :
                       typeof editData.procedure_codes === 'string' ? JSON.parse(editData.procedure_codes) : []
@@ -2210,7 +2249,7 @@ const ViewEditModal = ({
               )}
               {editData.clinical_notes && (
                 <div>
-                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Clinical Notes</label>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.clinicalNotes || 'Clinical Notes'}</label>
                   <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.clinical_notes}</p>
                 </div>
               )}
@@ -2222,7 +2261,7 @@ const ViewEditModal = ({
               onClick={onClose}
               className={`flex-1 px-6 py-3 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
             >
-              Close
+              {t.close || 'Close'}
             </button>
             {isView && type === 'patient' && (
               <button
@@ -2230,7 +2269,7 @@ const ViewEditModal = ({
                 className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-white"
               >
                 <Pill className="w-5 h-5" />
-                ePrescribe
+                {t.viewEditEPrescribe || 'ePrescribe'}
               </button>
             )}
             {!isView && (
@@ -2239,7 +2278,7 @@ const ViewEditModal = ({
                 className={`flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
               >
                 <Save className="w-5 h-5" />
-                Save Changes
+                {t.saveChanges || 'Save Changes'}
               </button>
             )}
           </div>
@@ -2280,12 +2319,12 @@ const ViewEditModal = ({
             <div className="flex justify-between items-start mb-6">
               <div>
                 <h3 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {selectedPrescription.medicationName || selectedPrescription.medication || 'Unknown Medication'}
+                  {selectedPrescription.medicationName || selectedPrescription.medication || t.unknownMedication || 'Unknown Medication'}
                 </h3>
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
                   selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
                 }`}>
-                  {selectedPrescription.status}
+                  {statusLabel(selectedPrescription.status)}
                 </span>
               </div>
               <div className="flex gap-2">
@@ -2294,7 +2333,7 @@ const ViewEditModal = ({
                     onClick={() => setEditingPrescription({...selectedPrescription})}
                     className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors"
                   >
-                    Edit
+                    {t.edit || 'Edit'}
                   </button>
                 )}
                 <button
@@ -2311,19 +2350,19 @@ const ViewEditModal = ({
                 e.preventDefault();
                 try {
                   await api.updatePrescription(editingPrescription.id, editingPrescription);
-                  addNotification('success', t.prescriptionUpdatedSuccessfully);
+                  addNotification('success', t.prescriptionUpdatedSuccessfully || 'Prescription updated successfully');
                   const updated = await api.getPatientActivePrescriptions(editData.id);
                   setPrescriptions(updated);
                   setSelectedPrescription(null);
                   setEditingPrescription(null);
                 } catch (error) {
-                  addNotification('alert', t.failedToUpdatePrescription);
+                  addNotification('alert', t.failedToUpdatePrescription || 'Failed to update prescription');
                 }
               }}>
                 <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Dosage</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dosage || 'Dosage'}</label>
                       <input
                         type="text"
                         value={editingPrescription.dosage || ''}
@@ -2332,7 +2371,7 @@ const ViewEditModal = ({
                       />
                     </div>
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Frequency</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.frequency || 'Frequency'}</label>
                       <input
                         type="text"
                         value={editingPrescription.frequency || ''}
@@ -2341,7 +2380,7 @@ const ViewEditModal = ({
                       />
                     </div>
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Duration</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.duration || 'Duration'}</label>
                       <input
                         type="text"
                         value={editingPrescription.duration || ''}
@@ -2350,7 +2389,7 @@ const ViewEditModal = ({
                       />
                     </div>
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Quantity</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.quantity || 'Quantity'}</label>
                       <input
                         type="number"
                         value={editingPrescription.quantity || ''}
@@ -2359,7 +2398,7 @@ const ViewEditModal = ({
                       />
                     </div>
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Refills</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.refills || 'Refills'}</label>
                       <input
                         type="number"
                         value={editingPrescription.refills || editingPrescription.refillsRemaining || ''}
@@ -2368,20 +2407,20 @@ const ViewEditModal = ({
                       />
                     </div>
                     <div>
-                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
+                      <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                       <ThemedSelect
                         theme={theme}
                         value={editingPrescription.status || 'Active'}
                         onChange={(e) => setEditingPrescription({...editingPrescription, status: e.target.value})}
                       >
-                        <option value="Active">Active</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Cancelled">Cancelled</option>
+                        <option value="Active">{t.active || 'Active'}</option>
+                        <option value="Completed">{t.completed || 'Completed'}</option>
+                        <option value="Cancelled">{t.cancelled || 'Cancelled'}</option>
                       </ThemedSelect>
                     </div>
                   </div>
                   <div>
-                    <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Instructions</label>
+                    <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.instructions || 'Instructions'}</label>
                     <textarea
                       value={editingPrescription.instructions || ''}
                       onChange={(e) => setEditingPrescription({...editingPrescription, instructions: e.target.value})}
@@ -2394,14 +2433,14 @@ const ViewEditModal = ({
                       type="submit"
                       className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
                     >
-                      Save Changes
+                      {t.saveChanges || 'Save Changes'}
                     </button>
                     <button
                       type="button"
                       onClick={() => setEditingPrescription(null)}
                       className={`px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                     >
-                      Cancel
+                      {t.cancel || 'Cancel'}
                     </button>
                   </div>
                 </div>
@@ -2410,41 +2449,41 @@ const ViewEditModal = ({
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Dosage</p>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.dosage || 'N/A'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.dosage || 'Dosage'}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.dosage || t.notApplicable || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Frequency</p>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.frequency || 'N/A'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.frequency || 'Frequency'}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.frequency || t.notApplicable || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Duration</p>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.duration || 'N/A'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.duration || 'Duration'}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.duration || t.notApplicable || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Quantity</p>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.quantity || 'N/A'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.quantity || 'Quantity'}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.quantity || t.notApplicable || 'N/A'}</p>
                   </div>
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Refills</p>
-                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.refills || selectedPrescription.refillsRemaining || 'N/A'}</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.refills || 'Refills'}</p>
+                    <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.refills || selectedPrescription.refillsRemaining || t.notApplicable || 'N/A'}</p>
                   </div>
                   {selectedPrescription.pharmacyName && (
                     <div>
-                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Pharmacy</p>
+                      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.pharmacy || 'Pharmacy'}</p>
                       <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.pharmacyName}</p>
                     </div>
                   )}
                 </div>
                 {selectedPrescription.instructions && (
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Instructions</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.instructions || 'Instructions'}</p>
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{selectedPrescription.instructions}</p>
                   </div>
                 )}
                 {selectedPrescription.prescribedDate && (
                   <div>
-                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Prescribed Date</p>
+                    <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.prescribedDate || 'Prescribed Date'}</p>
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatDate(selectedPrescription.prescribedDate)}</p>
                   </div>
                 )}
