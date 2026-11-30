@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Receipt, Loader2, CreditCard } from 'lucide-react';
+import { Receipt, Loader2, CreditCard, FileText, Download } from 'lucide-react';
+import { openPdf } from '../../utils/openPdf';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 /**
@@ -34,7 +35,15 @@ const PortalBillsPanel = ({ theme, api, patientId, addNotification }) => {
 
   return (
     <div className="space-y-4" data-testid="portal-bills">
-      <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><Receipt className="w-5 h-5" /> Bills</h2>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><Receipt className="w-5 h-5" /> Bills</h2>
+        {data.invoices.length ? (
+          <button type="button" onClick={() => openPdf(() => api.portalStatement(patientId), 'statement.pdf').catch((e) => addNotification?.('alert', e.message))}
+            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}>
+            <Download className="w-4 h-4" /> Statement
+          </button>
+        ) : null}
+      </div>
       {owed.length ? (
         <p className={`text-sm ${muted}`}>
           You owe {formatCurrency(owed.reduce((n, i) => n + Number(i.balanceDue), 0), cur)}.
@@ -52,6 +61,11 @@ const PortalBillsPanel = ({ theme, api, patientId, addNotification }) => {
               <span className={`text-sm ${Number(i.balanceDue) > 0 ? 'text-red-500' : 'text-green-500'}`}>
                 {Number(i.balanceDue) > 0 ? `${formatCurrency(i.balanceDue, cur)} due` : `${formatCurrency(i.totalAmount, cur)} paid`}
               </span>
+              <button type="button" title="Superbill — send it to your insurer for reimbursement"
+                onClick={() => openPdf(() => api.portalSuperbill(patientId, i.id), `superbill-${i.invoiceNumber}.pdf`).catch((e) => addNotification?.('alert', e.message))}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}>
+                <FileText className="w-3.5 h-3.5" /> Superbill
+              </button>
               {data.cardPayments && Number(i.balanceDue) > 0 && i.status !== 'paid' ? (
                 <button type="button" onClick={() => pay(i)} disabled={!!busy} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-60">
                   {busy === i.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Pay now

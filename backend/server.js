@@ -239,6 +239,13 @@ app.use('/api/sick-notes', require('./routes/sickNotes'));               // medi
 app.use('/api/team-access', require('./routes/teamAccess').router);
 app.use('/api/search', require('./routes/search'));
 app.use('/api/appointments', require('./routes/appointments'));
+app.use('/api/appointment-series', require('./routes/appointmentSeries'));
+// Clinical charting (migration 112).
+app.use('/api/dental-chart', require('./routes/dentalChart'));
+app.use('/api/body-chart', require('./routes/bodyChart'));
+app.use('/api/vitals', require('./routes/vitals'));
+app.use('/api/outcome-measures', require('./routes/outcomeMeasures'));
+app.use('/api/psychotherapy-notes', require('./routes/psychotherapyNotes'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
 app.use('/api/patients', require('./routes/patients'));

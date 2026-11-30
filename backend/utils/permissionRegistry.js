@@ -65,7 +65,7 @@ const MODULES = {
   },
   clinical: {
     label: 'Clinical Records',
-    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes'],
+    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes', 'dental_chart', 'body_chart', 'outcome_measures'],
     defaults: {
       doctor: 'all', nurse: 'rw', receptionist: 'none', billing_manager: 'none', crm_manager: 'none', staff: 'view',
     },

@@ -693,6 +693,7 @@ router.post('/submissions', async (req, res) => {
        JSON.stringify(metadata || {}), fhirResponse ? JSON.stringify(fhirResponse) : null]
     );
     const submission = result.rows[0];
+    await require('../services/outcomeMeasures').scoreIfMeasure(pool, submission); // PHQ-9 / GAD-7
 
     await logAudit(pool, { resourceType: 'submission', resourceId: submission.id, action: 'created', actorId, actorRole, patientId: patient_id, newState: { status: submission.status, template_name } });
     res.status(201).json(submission);
@@ -748,6 +749,7 @@ router.put('/submissions/:id', async (req, res) => {
       params
     );
     const updated = result.rows[0];
+    await require('../services/outcomeMeasures').scoreIfMeasure(pool, updated); // PHQ-9 / GAD-7
 
     await logAudit(pool, { resourceType: 'submission', resourceId: updated.id, action: status ? `status_changed_to_${status}` : 'updated', actorId, actorRole, patientId: updated.patient_id, previousState: { status: previous.status }, newState: { status: updated.status } });
     res.json(updated);

@@ -1148,6 +1148,16 @@ const api = {
     if (!response.ok) throw new Error('Failed to load bills');
     return response.json();
   },
+  portalSuperbill: async (patientId, invoiceId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/superbill`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the superbill'); }
+    return response.blob();
+  },
+  portalStatement: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/statement`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the statement'); }
+    return response.blob();
+  },
   portalPayInvoice: async (patientId, invoiceId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pay`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },
