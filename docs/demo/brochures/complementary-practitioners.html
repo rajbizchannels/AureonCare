@@ -1,0 +1,153 @@
+<title>MedFlow for Complementary Practitioners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a ruled practice dossier. Label column on the left, content on the right; one column on phones. */
+:root {
+  --paper: #f6f7f6;
+  --sheet: #ffffff;
+  --ink: #18231f;
+  --muted: #56645f;
+  --rule: #d7dedb;
+  --accent: #7a5a1f;
+  --accent-soft: color-mix(in srgb, #7a5a1f 12%, #ffffff);
+  --ok: #1d6b3f; --ok-soft: #e1f0e6;
+  --amber: #8a5a00; --amber-soft: #f7ecd6;
+  --red: #9b2c2c; --red-soft: #f6e1df;
+  --display: "Spectral", Georgia, "Times New Roman", serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #101614; --sheet: #161f1c; --ink: #e4ebe8; --muted: #a0b0aa; --rule: #2b3934;
+    --accent: #dcb56a; --accent-soft: color-mix(in srgb, #dcb56a 16%, #161f1c);
+    --ok: #79c99a; --ok-soft: #183325; --amber: #e2b45c; --amber-soft: #33290f; --red: #ec8a82; --red-soft: #3a1d1b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #101614; --sheet: #161f1c; --ink: #e4ebe8; --muted: #a0b0aa; --rule: #2b3934;
+  --accent: #dcb56a; --accent-soft: color-mix(in srgb, #dcb56a 16%, #161f1c);
+  --ok: #79c99a; --ok-soft: #183325; --amber: #e2b45c; --amber-soft: #33290f; --red: #ec8a82; --red-soft: #3a1d1b;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 32px 64px;
+}
+.doc { max-width: 1000px; margin: 0 auto; background: var(--sheet); border: 1px solid var(--rule); }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.2; }
+p { margin: 0; }
+.label { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.masthead { padding: 44px clamp(20px, 5vw, 56px) 36px; border-bottom: 3px double var(--rule); display: grid; gap: 18px; border-top: 6px solid var(--accent); }
+.masthead .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+.brand { font-family: var(--display); font-size: 1.15rem; font-weight: 600; color: var(--accent); }
+.masthead h1 { font-size: clamp(1.9rem, 4.6vw, 2.9rem); max-width: 20ch; }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 64ch; }
+.chip { justify-self: start; font-size: .82rem; font-weight: 500; padding: 4px 10px; border-radius: 3px; border: 1px solid currentColor; }
+.chip.warn { color: var(--amber); background: var(--amber-soft); }
+.chip.bad { color: var(--red); background: var(--red-soft); }
+section { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 20px 40px; padding: 36px clamp(20px, 5vw, 56px); border-bottom: 1px solid var(--rule); }
+section > .side { display: grid; align-content: start; gap: 6px; }
+section > .side .label { color: var(--accent); }
+section > .main { display: grid; gap: 18px; min-width: 0; }
+section h2 { font-size: 1.55rem; }
+.note { font-size: .88rem; color: var(--muted); }
+@media (max-width: 760px) { section { grid-template-columns: 1fr; gap: 14px; } }
+.works { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); border-top: 1px solid var(--rule); }
+.works div { padding: 16px 20px 16px 0; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; align-content: start; }
+.works h3 { font-size: 1.05rem; }
+.works p { font-size: .93rem; color: var(--muted); }
+.person { padding: 12px 16px; background: var(--accent-soft); border-radius: 3px; font-size: .95rem; font-weight: 500; }
+.journey { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+.journey li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 6px 14px; padding: 13px 0; border-bottom: 1px solid var(--rule); counter-increment: step; align-items: baseline; }
+.journey li::before { content: counter(step); font-family: var(--display); font-size: 1.35rem; color: var(--accent); }
+.journey strong { display: block; font-weight: 600; }
+.journey span.d { color: var(--muted); font-size: .93rem; }
+.tag { font-family: var(--mono); font-size: .74rem; font-weight: 500; padding: 2px 7px; border-radius: 3px; white-space: nowrap; }
+.tag.yes { color: var(--ok); background: var(--ok-soft); }
+.tag.part { color: var(--amber); background: var(--amber-soft); }
+.tag.no { color: var(--red); background: var(--red-soft); }
+@media (max-width: 520px) { .journey li { grid-template-columns: 30px minmax(0, 1fr); } .journey .tag { grid-column: 2; justify-self: start; } }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .85rem; color: var(--muted); align-items: center; }
+ul.list { margin: 0; padding-left: 1.1em; display: grid; gap: 8px; max-width: 70ch; }
+ul.list li { font-size: .96rem; }
+.guard { display: grid; gap: 10px; padding: 18px 22px; border: 1px solid var(--red); background: var(--red-soft); border-radius: 3px; }
+.guard h3 { font-size: 1.1rem; color: var(--red); }
+.guard ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: .93rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.pair > div { display: grid; gap: 10px; align-content: start; }
+.pair h3 { font-size: 1.1rem; }
+ol.build { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.offer { display: grid; gap: 10px; padding: 20px 22px; border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 3px; }
+.offer h3 { font-size: 1.2rem; }
+footer { padding: 22px clamp(20px, 5vw, 56px) 30px; font-size: .84rem; color: var(--muted); display: grid; gap: 6px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+</style>
+<article class="doc">
+  <header class="masthead">
+    <div class="top"><span class="brand">MedFlow</span><span class="label">For naturopaths, homeopaths, osteopaths and practitioners of traditional Chinese medicine</span></div>
+    <h1>Bookings, client records and video consultations, without insurance or diagnosis codes.</h1>
+    <p class="lede">MedFlow can run the booking and record-keeping side of a practice that does not bill insurers. It does not yet take payments, provide intake forms or meet European data protection requirements. This brief describes what you could use now and what would need to come first.</p>
+    <span class="chip warn">Partial fit: bookings and records work; payments, forms and GDPR do not</span>
+  </header>
+
+  <section>
+    <div class="side"><span class="label">Today</span></div>
+    <div class="main">
+      <h2>What your practice can use now</h2>
+      <div class="works"><div><h3>Your own service list</h3><p>Publish services such as an initial consultation, acupuncture session or follow-up, grouped by category, and feature them on the client portal.</p></div><div><h3>Client self-booking</h3><p>Clients book directly from the portal into your open hours.</p></div><div><h3>No codes or insurers required</h3><p>Records can use plain language. ICD-10 codes and insurance details are optional.</p></div><div><h3>Client records</h3><p>Consultation notes, current medications and allergies, and uploaded documents in one record.</p></div><div><h3>Video consultations</h3><p>Follow-ups by Zoom, Google Meet or Webex.</p></div><div><h3>Languages</h3><p>Screens in English, Spanish, French, German and Arabic, though not every message is translated yet.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="side"><span class="label">A typical visit</span><span class="note">Fictional client, demo data</span></div>
+    <div class="main">
+      <h2>One visit, step by step</h2>
+      <p class="person">Oliver Grant, 47, booking a course of six acupuncture sessions</p>
+      <div class="legend"><span class="tag yes">Works today</span><span class="tag part">Partly</span><span class="tag no">Not yet</span><span>Each step is marked with what MedFlow can do now.</span></div>
+      <ol class="journey"><li><div><strong>Oliver chooses acupuncture from the service list</strong><span class="d">It is featured on the practice&#x27;s portal page.</span></div><span class="tag yes">Works today</span></li><li><div><strong>He books his first session himself</strong><span class="d">Into an open slot, with no insurance details needed.</span></div><span class="tag yes">Works today</span></li><li><div><strong>He completes a health questionnaire and consent form</strong><span class="d">There are no intake forms or e-signature. A service can link to a consent document only.</span></div><span class="tag no">Not yet</span></li><li><div><strong>His course of six sessions is tracked</strong><span class="d">Packages can be defined, but nothing counts sessions as they are used.</span></div><span class="tag no">Not yet</span></li><li><div><strong>Each session is recorded in his notes</strong><span class="d">Recorded in his client record, including his current medications.</span></div><span class="tag yes">Works today</span></li><li><div><strong>He pays by card</strong><span class="d">The payment screen is a simulation.</span></div><span class="tag no">Not yet</span></li></ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="side"><span class="label">Gaps</span></div>
+    <div class="main">
+      <h2>What your practice needs that MedFlow does not have yet</h2>
+      <ul class="list"><li>Real card payments and receipts. Prices currently display only in US dollars.</li><li>Intake questionnaires and consent forms signed online.</li><li>Note templates you can design for your own discipline. Record fields are fixed today.</li><li>Course and package tracking that counts sessions as they are used.</li><li>GDPR features for UK and EU practices: consent records, a client data export and erasure on request.</li><li>Addresses outside the US. The client form currently requires a US state and ZIP code.</li><li>Appointment reminders that are actually sent.</li></ul>
+      <p class="note">In the United States, osteopathic physicians (DOs) are licensed physicians and are covered by our general medical brochure. This brief is for osteopaths in countries where osteopathy is a separate profession. MedFlow is practice software and makes no claims about the effectiveness of any therapy.</p>
+      <div class="guard">
+        <h3>Before any real patient or client data</h3>
+        <p class="note">These apply to every practice, whatever its specialty, and come first.</p>
+        <ul><li>Sign-in enforced on every function. Today it is enforced in 6 of 39 service areas, and identity is taken from the browser without verification.</li><li>A log of who viewed or changed each record. There is none today.</li><li>Notes that lock once signed. Saved notes can currently be edited or deleted with no earlier version kept.</li><li>Uploaded files and photos protected by sign-in. Today anyone with a file&#x27;s link can open it.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="side"><span class="label">Next step</span></div>
+    <div class="main">
+      <h2>Design-partner pilot</h2>
+      <p style="max-width:66ch">We close the security gaps listed above and have them independently tested. Your practice then runs its workflows on made-up clients and vendor test accounts, while we build the features below with you. Real patient or client data comes only after that.</p>
+      <div class="pair">
+        <div><h3>What we would build first with you</h3><ol class="build"><li>Card payments in your currency</li><li>Intake and consent forms</li><li>GDPR consent, export and erasure</li></ol></div>
+        <div><h3>What the pilot would measure</h3><ul class="list"><li>Share of bookings made by clients themselves</li><li>Courses completed as booked</li><li>Time spent on admin per client</li></ul></div>
+      </div>
+      <div class="offer">
+        <h3>What we are asking for</h3>
+        <p>A conversation with the practice owner and one clinician about your current workflow, so we can agree which of the features above matter most to you and what a pilot would need to show.</p>
+      </div>
+      <p class="note">This brief gives no figures for time or money saved. Those should come from your own pilot measurements.</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>MedFlow · For naturopaths, homeopaths, osteopaths and practitioners of traditional Chinese medicine</span>
+    <span>Every capability and gap in this brief was checked against the MedFlow source code in November 2026. The client described is fictional.</span>
+  </footer>
+</article>

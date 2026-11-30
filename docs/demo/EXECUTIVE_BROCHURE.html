@@ -151,7 +151,7 @@ a { color: var(--teal); }
         <div class="module"><h3>Telehealth</h3><p>Video visits started from the appointment itself, through Zoom, Google Meet or Webex.</p></div>
         <div class="module"><h3>Prescriptions and labs</h3><p>Prescriptions routed through Surescripts to the patient's preferred pharmacy, with drug interaction data. Lab orders sent to Labcorp. Each order gets a tracking number such as <span class="mono">LAB-123456</span> and a status timeline.</p></div>
         <div class="module"><h3>Revenue cycle</h3><p>Claims with EDI 837 generation, submission through the Optum clearinghouse, payment posting, denials and appeals, and prior authorizations.</p></div>
-        <div class="module"><h3>Interoperability</h3><p>FHIR R4 resources for Patient, Condition, MedicationRequest, ServiceRequest and Observation. A patient portal in eight languages.</p></div>
+        <div class="module"><h3>Interoperability</h3><p>FHIR R4 resources for Patient, Condition, MedicationRequest, ServiceRequest and Observation. A patient portal in five languages.</p></div>
       </div>
       <p class="note">Vendor connections to Surescripts, Labcorp and Optum are built with sandbox and production modes. Production use requires contracts and credentialing with each vendor.</p>
     </div>
@@ -169,7 +169,7 @@ a { color: var(--teal); }
         <span>On metformin 500 mg twice daily</span>
       </div>
       <ol class="journey">
-        <li><div><strong>The front desk books a video visit</strong><span>Found by name, booked against Dr. Anderson's open slots, with a reminder sent automatically.</span></div></li>
+        <li><div><strong>The front desk books a video visit</strong><span>Found by name and booked against Dr. Anderson's open slots. She could also have booked herself in the patient portal.</span></div></li>
         <li><div><strong>The physician opens one chart</strong><span>Problems, the penicillin allergy and current medications are on one screen. No second system to check.</span></div></li>
         <li><div><strong>The visit happens by video</strong><span>The session starts from the appointment. Notes and the diagnosis go into the same record during the visit.</span></div></li>
         <li><div><strong>Lisinopril goes to her pharmacy</strong><span>Her preferred pharmacy is already on file. The prescription is routed through Surescripts and tracked.</span></div></li>
@@ -225,7 +225,7 @@ a { color: var(--teal); }
     <div class="side"><span class="label">Readiness</span><span class="note">Checked against the source code</span></div>
     <div class="main">
       <h2>What must be in place first</h2>
-      <p>These items were confirmed in MedFlow's code on 27 October 2026. The first three apply to any organization handling real patient data. The rest are specific to an academic health system.</p>
+      <p>These items were confirmed in MedFlow's code in October and November 2026. The first four apply to any organization handling real patient data. The rest are specific to an academic health system.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Requirement</th><th>Today</th><th>Needed before</th></tr></thead>
@@ -233,6 +233,7 @@ a { color: var(--teal); }
             <tr><td>Sign-in enforced on every clinical function</td><td>Enforced in 6 of 39 service areas. User identity is taken from the browser without verification.</td><td><span class="flag h">Any real patient data</span></td></tr>
             <tr><td>Log of who viewed or changed each chart</td><td>Not present. Only prescription history and vendor calls are logged.</td><td><span class="flag h">Any real patient data</span></td></tr>
             <tr><td>Signed notes that lock, with addenda</td><td>Notes stay editable and can be deleted.</td><td><span class="flag h">Any real patient data</span></td></tr>
+            <tr><td>Uploaded files protected by sign-in</td><td>Anyone with a file's link can open it.</td><td><span class="flag h">Any real patient data</span></td></tr>
             <tr><td>Resident, fellow and attending roles</td><td>One physician role.</td><td><span class="flag m">Teaching clinics</span></td></tr>
             <tr><td>Attending co-signature and attestation</td><td>Not present.</td><td><span class="flag m">Teaching clinics</span></td></tr>
             <tr><td>Data separated by site and department</td><td>Field exists, not applied.</td><td><span class="flag m">Multiple sites</span></td></tr>

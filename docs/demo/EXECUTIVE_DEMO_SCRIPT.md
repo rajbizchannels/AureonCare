@@ -32,6 +32,9 @@ This script was corrected on 30 November 2026 after checking every claim against
 | Audit log of record access | Not built. |
 | HIPAA-ready, encryption, BAA available | Not established. Do not claim. |
 | AI patient summaries, predictive alerts, documentation assist | Not built. |
+| Automated appointment reminders by SMS, email or WhatsApp | Email reminders are queued but never sent. There is no SMS channel. WhatsApp messages go out only when an appointment is rescheduled or cancelled, or a prescription is created. |
+| Email and SMS campaigns | Campaigns can be created and edited, but nothing sends them. |
+| Card payments | Simulated. The payment form saves a fake transaction ID. |
 | Pricing, implementation timelines, migrations from Epic or Cerner | No basis. Do not quote. |
 
 ---
@@ -119,14 +122,16 @@ This script was corrected on 30 November 2026 after checking every claim against
 
 > "Registration takes a few fields, and the record number is assigned automatically. Appointments are booked against each provider's working hours and time off, so the front desk can't book a provider who isn't there. When a slot opens, a patient on the waitlist can be moved into it.
 >
-> Patients can also book through the patient portal. Reminders go out by SMS, email or WhatsApp once a messaging account is connected."
+> Patients can also book themselves through the patient portal. If an appointment is rescheduled or cancelled, MedFlow can tell the patient by WhatsApp."
 
 ### Value Callout
 - Fewer systems at the front desk
 - Waitlist to fill cancelled slots
 - Patient self-booking through the portal
 
-**Not built yet:** separation by location or department. Do not say "multi-location support".
+**Not built yet:**
+- **Automatic appointment reminders.** Email reminders are queued but never sent, and there is no SMS. Do not say "reduced no-shows".
+- **Separation by location or department.** Do not say "multi-location support".
 
 ---
 
@@ -220,7 +225,7 @@ If asked, say: "Results come back to the order record today; displaying them in 
 2. **Create a claim** for Sarah's visit. The patient, provider and her diagnosis codes are already in the system. Add the procedure code `99214`.
 3. **Explain submission.** Claims are formatted as EDI 837 and submitted through the Optum clearinghouse (sandbox for the demo).
 4. **Prior authorization.** Open Pre-Authorizations and show a request. This is where Optum eligibility is checked.
-5. **Payments and postings.** Show a payment and its posting with allowed amount, adjustment and patient responsibility.
+5. **Payments and postings.** Show an existing payment and its posting with allowed amount, adjustment and patient responsibility. Do not run the new card payment form: card processing is simulated and records a fake transaction.
 6. **Denials.** Show a denial with its reason, appeal deadline and priority.
 
 ### Talk Track
@@ -297,6 +302,7 @@ This slide replaces the earlier "Enterprise-Grade Healthcare Platform" claims. T
 | Roles and permissions tables (admin, doctor, nurse, receptionist, billing, patient) | Identity verified on the server, not taken from the browser |
 | Separate staff and patient portals | A log of who viewed or changed each record |
 | Prescription history and vendor call logs | Signed notes that lock, with addenda |
+| File uploads limited to set types and 10 MB | Uploaded files and photos protected by sign-in (today anyone with a file's link can open it) |
 | Parameterized database queries | Independent security assessment |
 
 ### Talk Track
@@ -318,13 +324,15 @@ There are no AI features in MedFlow. Present only what is built.
 ### Demo Actions
 
 1. **Waitlist.** Converting a waitlisted patient into a booked appointment (if not shown in Slide 3).
-2. **Campaigns.** Open **Campaigns Management** and show a patient email or SMS campaign.
-3. **Reminder settings.** Show where appointment reminders by SMS, email or WhatsApp are configured.
+2. **Patient self-booking.** Book an appointment from the patient portal as Sarah, then show it on the staff calendar.
+3. **WhatsApp notice.** If a WhatsApp test account is configured, reschedule Sarah's appointment and show the message she receives.
 4. **E-prescribing safety check.** Refer back to the allergy and interaction check from Slide 5.
+
+Do not demonstrate **Campaigns** or reminder settings. Campaigns can be created but are never sent, and email reminders are never delivered.
 
 ### Talk Track
 
-> "MedFlow doesn't include AI today. What it does automate is the routine work: reminders, campaigns, filling open slots from the waitlist, and checking prescriptions against allergies and current medications.
+> "MedFlow doesn't include AI today. What it does automate is routine work: patients booking themselves, filling open slots from the waitlist, telling patients about changes by WhatsApp, and checking prescriptions against allergies and current medications. Automated reminders and campaigns are built as screens but don't send yet; they're on the list.
 >
 > AI-assisted documentation is something we'd evaluate with clinicians during a pilot, not something we're claiming now."
 
