@@ -144,11 +144,49 @@ const presentMessage = (row) => {
   };
 };
 
-/** Validate that a participant descriptor points at a real user/patient. */
-const participantExists = async (pool, kind, id) => {
-  const table = kind === 'user' ? 'users' : 'patients';
-  const result = await pool.query(`SELECT 1 FROM ${table} WHERE id = $1`, [id]);
+/**
+ * Validate that a participant descriptor points at a real user/patient OF THIS PRACTICE. Patients
+ * live in the practice's own schema; staff accounts are shared (public.users), so a staff member
+ * qualifies only while an active member of the caller's practice — colleague-to-colleague
+ * messaging never crosses practices.
+ */
+const participantExists = async (req, pool, kind, id) => {
+  if (kind !== 'user') return (await pool.query('SELECT 1 FROM patients WHERE id = $1', [id])).rowCount > 0;
+  const practiceId = await callerPracticeId(req);
+  if (!practiceId) return (await pool.query('SELECT 1 FROM users WHERE id = $1', [id])).rowCount > 0;
+  const result = await req.app.locals.pool.query(
+    `SELECT 1 FROM public.users u WHERE u.id::text = $1::text AND (
+       EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = u.id AND m.practice_id = $2 AND m.status = 'active')
+       OR (u.practice_id = $2 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = u.id AND m2.practice_id = $2)))`,
+    [id, practiceId]);
   return result.rowCount > 0;
+};
+
+/** The practice this request acts in (portal patients carry only the tenant). */
+const callerPracticeId = async (req) => {
+  if (!req.tenant) return null;
+  if (req.tenant.practiceId) return req.tenant.practiceId;
+  if (!req.tenant.tenantId) return null;
+  try {
+    const { rows: [t] } = await req.app.locals.pool.query('SELECT practice_id FROM control.tenants WHERE id = $1', [req.tenant.tenantId]);
+    req.tenant.practiceId = (t && t.practice_id) || null;
+  } catch (_) { return null; }
+  return req.tenant.practiceId;
+};
+
+/** WhatsApp alert (notify-only, no content) to the thread's other participants. Never fails the request. */
+const alertOnWhatsApp = async (req, threadId) => {
+  try {
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId || !req.tenant || !req.tenant.schemaName || req.tenant.schemaName === 'public') return;
+    await Promise.race([
+      require('../services/practiceWhatsApp').notifyNewMessage(req.app.locals.pool, {
+        practiceId, schemaName: req.tenant.schemaName, threadId, sender: { kind: req.actor.kind, id: req.actor.id } }),
+      new Promise((resolve) => setTimeout(resolve, 6000)),
+    ]);
+  } catch (e) {
+    console.warn('[messages] WhatsApp alert skipped:', e.message);
+  }
 };
 
 const insertMessage = async (client, { threadId, actor, body, messageType = 'message' }) => {
@@ -347,7 +385,7 @@ router.post('/threads', async (req, res) => {
       const key = `${kind}:${id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (!(await participantExists(pool, kind, id))) {
+      if (!(await participantExists(req, pool, kind, id))) {
         return res.status(400).json({ error: `Unknown ${kind} recipient: ${id}` });
       }
       recipients.push({ kind, id });
@@ -410,6 +448,7 @@ router.post('/threads', async (req, res) => {
       patientId: resolvedPatientId,
       metadata: { threadType, recipientCount: recipients.length },
     });
+    await alertOnWhatsApp(req, thread.id);
 
     res.status(201).json({
       id: thread.id,
@@ -752,6 +791,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       patientId: thread.patient_id,
       metadata: { threadId, attachmentCount: attachments.length, filings },
     });
+    await alertOnWhatsApp(req, threadId);
 
     res.status(201).json({
       ...presentMessage({
@@ -993,7 +1033,7 @@ router.post('/threads/:threadId/participants', requireStaffActor, async (req, re
     if (!membership) {
       return res.status(403).json({ error: 'You are not a participant in this thread' });
     }
-    if (!(await participantExists(pool, kind, participantId))) {
+    if (!(await participantExists(req, pool, kind, participantId))) {
       return res.status(400).json({ error: `Unknown ${kind}: ${participantId}` });
     }
 
@@ -1135,17 +1175,22 @@ router.get('/recipients', requireStaffActor, async (req, res) => {
     const q = req.query.q ? `%${req.query.q}%` : '%';
     const limit = Math.min(parseInt(req.query.limit, 10) || 25, 100);
 
+    // Colleagues of THIS practice only (staff accounts are shared across practices).
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId) return res.status(409).json({ error: 'Your practice could not be found for this session' });
     const [staff, patients] = await Promise.all([
-      pool.query(
+      req.app.locals.pool.query(
         `SELECT id, first_name, last_name, email, role, specialty
-           FROM users
+           FROM public.users
           WHERE status = 'active'
             AND role <> 'patient'
             AND id <> $1
             AND (first_name ILIKE $2 OR last_name ILIKE $2 OR email ILIKE $2)
+            AND (EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = id AND m.practice_id = $4 AND m.status = 'active')
+                 OR (practice_id = $4 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = id AND m2.practice_id = $4)))
           ORDER BY first_name, last_name
           LIMIT $3`,
-        [req.actor.id, q, limit]
+        [req.actor.id, q, limit, practiceId]
       ),
       pool.query(
         `SELECT id, first_name, last_name, email, mrn
@@ -1212,17 +1257,21 @@ router.get('/care-team', async (req, res) => {
       }
     }
 
-    const result = await pool.query(
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId) return res.status(409).json({ error: 'Your practice could not be found for this session' });
+    const { rows: seenBy } = await pool.query(
+      'SELECT DISTINCT provider_id FROM appointments WHERE patient_id = $1 AND provider_id IS NOT NULL', [patientId]);
+    // Members of THIS practice only: the patient's own clinicians, plus its front desk.
+    const result = await req.app.locals.pool.query(
       `SELECT DISTINCT u.id, u.first_name, u.last_name, u.email, u.role, u.specialty
-         FROM users u
+         FROM public.users u
         WHERE u.status = 'active'
-          AND (
-            u.id IN (SELECT provider_id FROM appointments WHERE patient_id = $1 AND provider_id IS NOT NULL)
-            OR u.role IN ('receptionist', 'admin')
-          )
+          AND (u.id = ANY($1::uuid[]) OR u.role IN ('receptionist', 'admin'))
+          AND (EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = u.id AND m.practice_id = $2 AND m.status = 'active')
+                 OR (u.practice_id = $2 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = u.id AND m2.practice_id = $2)))
         ORDER BY u.first_name, u.last_name
         LIMIT 50`,
-      [patientId]
+      [seenBy.map((r) => r.provider_id), practiceId]
     );
 
     res.json(

@@ -1371,3 +1371,26 @@ Dentists see the descriptor and that guidance when they pick a code on the denta
   they are.
 - **Licensing:** CPT descriptors are the AMA's and CDT descriptors the ADA's — import them only under a licence that
   covers distributing them to your practices.
+
+## Migration 115 — WhatsApp per practice (new-message alerts only)
+
+Paste `backend/migrations/115_practice_whatsapp.sql` (small, safe to re-run). It adds `public.practice_whatsapp`
+(each practice's own connected number, token encrypted) and, in every practice schema, `whatsapp_contacts` (verified,
+opted-in phones of patients and staff) and `whatsapp_events` (delivery ids and statuses, never message content).
+
+What it does:
+- Settings → **WhatsApp** (admins): connect the practice's own number, set the mode (*Alerts only* by default, or
+  *Paused*) and set the approved alert template.
+- **My notifications** (staff) and the **portal profile** (patients): verify your phone by sending `VERIFY <code>` to
+  the practice's number.
+- After that, a new secure message sends a short WhatsApp alert with no content, at most once per thread every 15
+  minutes.
+- STOP and START work at any time. Other texts get one automatic "not read here — emergency? call your local number"
+  reply.
+- The staff message directory and patients' care-team lists now show only members of the practice. Colleagues cannot
+  message staff of another practice.
+
+Vercel environment variables (backend): `AC_META_APP_SECRET`, `AC_WA_WEBHOOK_VERIFY_TOKEN` (random), and for Embedded
+Signup also `AC_META_APP_ID` and `AC_META_ES_CONFIG_ID`. `AC_META_GRAPH_VERSION` is optional and defaults to `v21.0`.
+Meta webhook: `https://app.aureoncare.tech/api/whatsapp-webhook`, field **messages**. All the Meta, template, payment and
+legal steps are in **docs/integrations/WHATSAPP_SETUP.md**.

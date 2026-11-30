@@ -20,6 +20,7 @@ import AddToCalendarButton from '../components/calendar/AddToCalendarButton';
 import { useCalendarSync } from '../components/calendar/useCalendarSync';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import SecureMessaging from '../components/messaging/SecureMessaging';
+import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
 
 // A provider record carries its specialty as `specialization` (providers table)
 // or `specialty` (users table), depending on which query filled it in.
@@ -2051,6 +2052,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 )}
               </div>
             </div>
+          </div>
+
+          {/* WhatsApp alerts from the practice's own number (notify-only) */}
+          <div className="mt-6">
+            <WhatsAppAlertsCard api={api} theme={theme} addNotification={addNotification} />
           </div>
 
           {/* Security Section */}

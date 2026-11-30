@@ -1,0 +1,105 @@
+const express = require('express');
+const { authenticate, requireAdmin } = require('../middleware/auth');
+const { resolveActor } = require('../middleware/messagingAuth');
+const wa = require('../services/practiceWhatsApp');
+
+/**
+ * WhatsApp per practice, notify-only (services/practiceWhatsApp.js).
+ *
+ *   /api/whatsapp/connection   admins: connect the practice's own number (Embedded Signup or
+ *                              their own token), choose the mode and the alert template, disconnect
+ *   /api/whatsapp/me           any signed-in staff member or portal patient: verify their own
+ *                              phone, turn alerts on/off, forget the number
+ */
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && (req.user.practiceId || req.user.practice_id)) || null;
+
+const fail = (res, e, what) => {
+  if (e instanceof wa.WhatsAppError) return res.status(e.status).json({ error: e.message, code: e.code });
+  if (e && e.code === '42P01') return res.status(503).json({ error: 'WhatsApp is not set up on this server yet (database migration 115).' });
+  console.error(`[whatsapp] ${what}:`, e && e.message);
+  return res.status(500).json({ error: `Failed to ${what}` });
+};
+
+// ── admins: the practice's connection ───────────────────────────────────────────────────────────
+const admin = express.Router();
+admin.use(authenticate);
+admin.use(requireAdmin);
+
+admin.get('/', async (req, res) => {
+  try {
+    // The connection row is in the shared public.practice_whatsapp table; the counts below go through req.db.
+    const view = wa.publicView(await wa.loadConnection(req.app.locals.pool, practiceOf(req)));
+    let stats = null;
+    if (view.connected && req.db) {
+      const { rows } = await req.db.query(
+        `SELECT
+           (SELECT count(*)::int FROM whatsapp_contacts WHERE verified_at IS NOT NULL AND opted_out_at IS NULL) AS verified_contacts,
+           (SELECT count(*)::int FROM whatsapp_contacts WHERE opted_out_at IS NOT NULL) AS opted_out,
+           (SELECT count(*)::int FROM whatsapp_events WHERE kind = 'message_alert' AND status IN ('sent','delivered','read') AND created_at > now() - interval '30 days') AS alerts_30d,
+           (SELECT count(*)::int FROM whatsapp_events WHERE direction = 'out' AND status IN ('failed','skipped') AND created_at > now() - interval '30 days') AS problems_30d`);
+      stats = rows[0];
+    }
+    res.json({ ...view, stats, embeddedSignup: wa.embeddedSignupConfig(), webhookReady: view.ownApp || wa.webhookConfigured(),
+      webhookUrl: `${(process.env.FRONTEND_URL || process.env.AC_BE_URL || '').split(',')[0].trim().replace(/\/+$/, '').replace(/\/api$/, '')}/api/whatsapp-webhook` });
+  } catch (e) { fail(res, e, 'load the WhatsApp connection'); }
+});
+
+admin.post('/', async (req, res) => {
+  try {
+    const { phoneNumberId, wabaId, accessToken, appSecret } = req.body || {};
+    res.json(await wa.connect(req.app.locals.pool, practiceOf(req), { phoneNumberId, wabaId, accessToken, appSecret, via: 'manual', userId: req.user && req.user.id }));
+  } catch (e) { fail(res, e, 'connect WhatsApp'); }
+});
+
+admin.post('/embedded', async (req, res) => {
+  try {
+    const { code, phoneNumberId, wabaId, pin } = req.body || {};
+    res.json(await wa.connectEmbedded(req.app.locals.pool, practiceOf(req), { code, phoneNumberId, wabaId, pin, userId: req.user && req.user.id }));
+  } catch (e) { fail(res, e, 'connect WhatsApp'); }
+});
+
+admin.patch('/', async (req, res) => {
+  try {
+    const { mode, templateName, templateLanguage } = req.body || {};
+    res.json(await wa.updateSettings(req.app.locals.pool, practiceOf(req), { mode, templateName, templateLanguage }));
+  } catch (e) { fail(res, e, 'save WhatsApp settings'); }
+});
+
+admin.delete('/', async (req, res) => {
+  try { res.json(await wa.disconnect(req.app.locals.pool, practiceOf(req))); } catch (e) { fail(res, e, 'disconnect WhatsApp'); }
+});
+
+// ── everyone: their own phone ───────────────────────────────────────────────────────────────────
+const me = express.Router();
+me.use(resolveActor);
+
+const actorContext = async (req) => {
+  if (!req.db || !req.tenant) throw new wa.WhatsAppError('Your practice could not be found for this session.', 409, 'no_practice');
+  let practiceId = req.tenant.practiceId;
+  if (!practiceId && req.tenant.tenantId) {
+    const { rows: [t] } = await req.app.locals.pool.query('SELECT practice_id FROM control.tenants WHERE id = $1', [req.tenant.tenantId]);
+    practiceId = t && t.practice_id;
+  }
+  if (!practiceId) throw new wa.WhatsAppError('Your practice could not be found for this session.', 409, 'no_practice');
+  return { pool: req.app.locals.pool, db: req.db, practiceId, person: { kind: req.actor.kind, id: req.actor.id } };
+};
+
+me.get('/', async (req, res) => {
+  try { const c = await actorContext(req); res.json(await wa.contactStatus(c.pool, c.db, c.practiceId, c.person)); } catch (e) { fail(res, e, 'load your WhatsApp alerts'); }
+});
+me.post('/verify', async (req, res) => {
+  try { const c = await actorContext(req); res.json(await wa.startVerification(c.pool, c.db, c.practiceId, c.person)); } catch (e) { fail(res, e, 'start WhatsApp verification'); }
+});
+me.patch('/', async (req, res) => {
+  try {
+    const c = await actorContext(req);
+    if (typeof (req.body || {}).notifyMessages !== 'boolean') return res.status(400).json({ error: 'notifyMessages must be true or false' });
+    await wa.setNotify(c.db, c.person, req.body.notifyMessages);
+    res.json(await wa.contactStatus(c.pool, c.db, c.practiceId, c.person));
+  } catch (e) { fail(res, e, 'save your WhatsApp alerts'); }
+});
+me.delete('/', async (req, res) => {
+  try { const c = await actorContext(req); await wa.forget(c.db, c.person); res.json(await wa.contactStatus(c.pool, c.db, c.practiceId, c.person)); } catch (e) { fail(res, e, 'remove your WhatsApp number'); }
+});
+
+module.exports = { admin, me };

@@ -86,6 +86,7 @@
     "test:listing": "node backend/test/billing/listing-plan.test.js",
     "test:card-payments": "node backend/test/billing/card-payments.test.js",
     "test:messages-tenancy": "node backend/test/security/messages-tenancy.test.js",
+    "test:whatsapp": "node backend/test/security/whatsapp-practice.test.js",
     "test:clinical": "node backend/test/clinical/clinical-features.test.js",
     "test:wellness": "node backend/test/clinical/nutrition-groups-memberships.test.js",
     "codes:import": "node backend/scripts/import-medical-codes.js",

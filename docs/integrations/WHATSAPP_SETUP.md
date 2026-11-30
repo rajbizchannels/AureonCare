@@ -1,0 +1,237 @@
+# WhatsApp per practice — setup outside the code
+
+AureonCare sends **new-message alerts only** on WhatsApp (notify-only). Each practice connects **its own** WhatsApp
+Business number. Colleague-to-colleague messaging stays **within one practice**. Conversations stay in AureonCare's
+encrypted messaging: nothing from a message is sent on WhatsApp, and nobody sees anyone else's number.
+
+This page lists what must be done outside the code: on Meta, in Vercel, and on the legal side. Meta renames screens
+often. If a label below has moved, search the Meta developer docs for the step's name (for example "Embedded Signup",
+"System user access token" or "Tech Provider").
+
+There are two tracks:
+
+| Track | Who does it | When |
+| --- | --- | --- |
+| **A. Platform (AureonCare)** | AureonCare, once | Required for the webhook (verification, STOP and replies) and for one-click Embedded Signup |
+| **B. Each practice** | The practice, with your help | For every practice that wants WhatsApp alerts |
+
+Until AureonCare is a Tech Provider (A5–A7), practices connect with **their own Meta app, token and app secret** (B2,
+manual form in Settings → WhatsApp). Once it is, they use the **Connect WhatsApp** button (B1).
+
+---
+
+## A. Platform setup (AureonCare, once)
+
+### A1. Meta business portfolio and verification
+1. Go to <https://business.facebook.com> and create a business portfolio for the legal entity that operates
+   AureonCare. Use the exact legal name and address shown on your company registration.
+2. Business settings → **Business info** → add the website (`https://aureoncare.tech`), the business phone and the
+   address.
+3. Business settings → **Brand safety → Domains** → add `aureoncare.tech` and verify it with the DNS TXT record (or the
+   meta tag).
+4. Security Center → **Start verification**. Upload the company registration document, plus a utility bill or bank
+   statement if asked, and confirm by email, phone or domain. This usually takes 1 working day to 2 weeks.
+5. Turn on two-factor authentication for every admin of the portfolio. Meta requires this for Tech Providers.
+
+### A2. Meta developer app
+1. Go to <https://developers.facebook.com> → My Apps → **Create app**.
+2. Use case **Other**, then type **Business**. Name it `AureonCare` and link it to the business portfolio from A1.
+3. Dashboard → **Add product → WhatsApp → Set up**. This creates a test WhatsApp Business Account and a **test number**.
+4. App settings → **Basic**:
+   - Privacy Policy URL, Terms of Service URL, a **User data deletion** URL (or instructions), an app icon (1024×1024)
+     and the category *Business and pages*.
+   - Copy the **App ID** and the **App Secret** (Show).
+
+### A3. Vercel environment variables (backend project)
+Add these under Settings → Environment Variables, for Production and Preview:
+
+| Variable | Value |
+| --- | --- |
+| `AC_META_APP_SECRET` | App Secret from A2. It verifies `X-Hub-Signature-256` on every webhook delivery. |
+| `AC_WA_WEBHOOK_VERIFY_TOKEN` | A long random string you make up, e.g. `openssl rand -hex 24`. |
+| `AC_META_APP_ID` | App ID from A2. Needed for Embedded Signup only. |
+| `AC_META_ES_CONFIG_ID` | Configuration ID from A6. Add it last: the Connect WhatsApp button appears once it is set. |
+| `AC_META_GRAPH_VERSION` | Optional. Defaults to `v21.0`. Set it to the version your app uses. |
+
+Then **redeploy**, so the variables take effect. Never paste the secret into code, chat or the database.
+
+### A4. Webhook
+1. App dashboard → **WhatsApp → Configuration → Webhook → Edit**.
+2. Callback URL: `https://app.aureoncare.tech/api/whatsapp-webhook`
+3. Verify token: the same value as `AC_WA_WEBHOOK_VERIFY_TOKEN`. Click **Verify and save**. AureonCare answers Meta's
+   check only when the tokens match.
+4. **Webhook fields → messages → Subscribe**.
+5. Test it: on the same page, click **Test** next to *messages*. A test event names no connected number, so AureonCare
+   accepts it and ignores it, with HTTP 200.
+6. One webhook serves every practice: each event names the phone number id, which routes it to the right practice.
+   For a practice's number to send events, its WhatsApp Business Account must be subscribed to this app. AureonCare does
+   this automatically when the practice connects with its WABA ID filled in.
+
+### A5. Test end to end with the test number (before App Review)
+1. WhatsApp → **API Setup**: note the test **Phone number ID** and the **WhatsApp Business Account ID**. Under *To*, add
+   and verify up to 5 recipient phones (your own).
+2. Create a permanent token, as in B2 steps 3–5, but in AureonCare's own portfolio.
+3. In a staging/test practice: Settings → **WhatsApp** → paste the phone number ID, WABA ID and token → **Connect**.
+4. My notifications → **Set up WhatsApp alerts** → **Open WhatsApp** on a verified recipient phone → send the
+   `VERIFY 123456` text. The card turns *Verified*.
+5. Send yourself a secure message from another user. You should get *"You have a new secure message from …"* on
+   WhatsApp.
+6. Reply **STOP** (alerts stop), **START** (alerts resume) and any other text (one automatic "not read here" answer).
+
+### A6. Become a Tech Provider and enable Embedded Signup
+1. App dashboard → **App Review → Permissions and features**. Request **Advanced access** for:
+   - `whatsapp_business_management`
+   - `whatsapp_business_messaging`
+   - (for the popup) `business_management` is *not* needed. Request only what is used.
+2. For each permission, describe the use: *"Practices connect their own WhatsApp Business number in AureonCare
+   Settings → WhatsApp. We send their patients and staff short 'new secure message' alerts using approved Utility
+   templates, and receive STOP/START and verification replies."* Upload a **screencast** showing the Connect WhatsApp
+   flow, a verification and an alert arriving. Use the test number and the manual connect if the popup is not live yet.
+3. Complete **Access verification / Tech Provider onboarding** when the dashboard offers it. This needs the business
+   verification from A1.
+4. Add product **Facebook Login for Business** → **Configurations → Create configuration**:
+   - Login variation: **WhatsApp Embedded Signup**
+   - Assets: **WhatsApp accounts**
+   - Permissions: `whatsapp_business_management`, `whatsapp_business_messaging`
+   - Copy the **Configuration ID** into `AC_META_ES_CONFIG_ID` (A3).
+5. Facebook Login for Business → **Settings**: Client OAuth login **On**, Web OAuth login **On**, *Login with the
+   JavaScript SDK* **On**, **Allowed domains for the JavaScript SDK** `https://app.aureoncare.tech`, and add the same
+   host to Valid OAuth redirect URIs.
+6. Switch the app to **Live** mode (top of the dashboard).
+7. Test: Settings → WhatsApp → **Connect WhatsApp** (pick a 6-digit PIN first) → finish the popup → the number shows as
+   *Connected*.
+
+### A7. Messaging limits and quality
+- New numbers start with a limit on business-initiated conversations per 24 hours. Meta raises it automatically when the
+  business is verified and message quality stays high.
+- Watch WhatsApp Manager → **Insights / Phone numbers → Quality rating**. Notify-only alerts with clear opt-in keep it
+  high.
+
+---
+
+## B. Each practice
+
+### B1. Connect with the Connect WhatsApp button (after A6)
+1. Before you start:
+   - A **phone number** the practice owns that is **not active in the WhatsApp or WhatsApp Business app**. Delete that
+     WhatsApp account first, or use a new number or landline.
+   - The number must be able to receive an SMS or voice call for the one-time code.
+   - The practice's Facebook account has admin rights on its Meta business portfolio. If it has none, the popup creates
+     one.
+2. Settings → **WhatsApp** → enter a **6-digit two-step PIN** (keep it safe) → **Connect WhatsApp**.
+3. In the popup:
+   - Choose or create the business portfolio.
+   - Create the WhatsApp Business Account.
+   - Set the **display name** (it must match the practice's name or brand).
+   - Choose the category *Medical and health*.
+   - Add the number and enter the code.
+4. Back in AureonCare the number shows as **Connected**. The display name is reviewed by Meta, usually within hours.
+   Until then, messages show the number only.
+
+### B2. Connect with the practice's own Meta app (before A6, or if they prefer)
+1. Steps A1–A2 in the **practice's** own portfolio. Verification is recommended; it lifts the messaging limits.
+2. WhatsApp → **API Setup → Add phone number**: display name, category, the number, SMS/voice code, two-step PIN.
+3. Business settings → **Users → System users → Add**. Name it `AureonCare`, role **Admin**.
+4. **Assign assets**: the app (full control) and the WhatsApp account (full control).
+5. **Generate new token**: choose the app, expiry **Never**, permissions `whatsapp_business_messaging` and
+   `whatsapp_business_management`. Copy it once; Meta will not show it again.
+6. Copy the **App secret** of the practice's app (App settings → Basic → App secret → Show).
+7. In AureonCare → Settings → **WhatsApp**: paste the **Phone number ID**, the **WhatsApp Business Account ID**, the
+   token and the **app secret** → **Connect**. AureonCare checks the details with Meta and stores the token and secret
+   encrypted.
+8. AureonCare then shows a **Callback URL** (`https://app.aureoncare.tech/api/whatsapp-webhook`) and a **Verify token**
+   unique to the practice. In the practice's app → **WhatsApp → Configuration → Webhook → Edit**, enter both →
+   **Verify and save** → **Webhook fields → messages → Subscribe**. Without this, phone verification, STOP and replies
+   never reach AureonCare, so nobody can switch alerts on.
+9. A delivery signed with a practice's own app secret is accepted only for that practice's number.
+
+### B3. Payment method (per practice)
+WhatsApp Manager → **Payment settings / Billing** → add a card or set up invoicing. Each practice pays Meta directly for
+its own number.
+
+- Utility templates sent **inside** an open 24-hour customer-service window are free.
+- Free-form replies in the window are free.
+- Utility templates sent outside the window are charged per delivered message, at the rate for the **recipient's
+  country**.
+
+Check Meta's current rate card for your countries.
+
+### B4. Approve the alert template (one per language)
+WhatsApp Manager → **Message templates → Create template**:
+
+1. Category **Utility**. Type *Default* / *Custom*.
+2. Name: `new_secure_message`. Use the same name for every language.
+3. Language: e.g. *English (UK)* → code `en_GB`. Add one template per language the practice's patients use: same name,
+   different language.
+4. Body. Meta rejects a body that **starts or ends with a variable**, and promotional wording gets the template
+   recategorised as *Marketing*. Suggested body:
+   > You have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it.
+
+   Sample values: `{{1}}` = `Alpha Clinic`, `{{2}}` = `https://app.aureoncare.tech`.
+5. Footer (optional): `Reply STOP to stop these alerts.`
+6. Submit. Approval normally takes minutes to 24 hours.
+7. In AureonCare → Settings → WhatsApp → **Alert template**: name `new_secure_message`, language code (e.g. `en_GB`)
+   → **Save template**.
+
+Without an approved template, an alert is sent only to people who wrote to the number in the last 24 hours. Others are
+skipped, which shows as "not delivered" in the counts.
+
+### B5. Tell people how to switch on alerts
+Staff use **My notifications → WhatsApp alerts**; patients use the **portal profile → WhatsApp alerts**. In both:
+
+1. Click **Set up WhatsApp alerts**.
+2. Tap **Open WhatsApp**, which pre-fills `VERIFY 123456`.
+3. Send it from the phone that should get alerts.
+
+That message proves the phone belongs to the person and is their opt-in. STOP and START work at any time.
+
+---
+
+## C. Legal and compliance
+
+**AureonCare (as Tech Provider / processor)**
+1. Accept the **WhatsApp Business Solution Terms**, the **Meta Business Tools / Tech Provider terms** and the **Data
+   Processing Terms** in the app dashboard and business settings. For the EU, Meta Platforms Ireland is the processor
+   for Cloud API, and the Data Transfer Addendum (SCCs) applies to transfers.
+2. Add **Meta (WhatsApp Cloud API)** to AureonCare's **sub-processor list** and update the DPA with practices.
+   - AureonCare stores, per practice: the access token (encrypted), the practice's number ids, and for each opted-in
+     person a phone number, opt-in/opt-out times and delivery statuses.
+   - It stores no message content.
+3. Update AureonCare's privacy notice and the DPIA record:
+   - Data: phone number and alert metadata.
+   - Purpose: alerts.
+   - Lawful basis: the person's consent, given by sending VERIFY.
+   - Recipients: Meta.
+   - Retention: until the person removes the number or the practice disconnects.
+
+**Each practice (controller)**
+1. Accept the WhatsApp Business Terms and the **WhatsApp Business Messaging Policy** during sign-up. Healthcare
+   businesses may message their own patients. Selling prescription medicines over WhatsApp is not allowed.
+2. **DPIA** (GDPR Art. 35, health context). Even with no clinical content, a WhatsApp message from a clinic reveals the
+   patient relationship, for example with a mental-health or sexual-health practice. Record this risk and the
+   mitigations:
+   - opt-in by the patient;
+   - no content in alerts;
+   - STOP at any time;
+   - the option to keep alerts paused.
+3. Add WhatsApp alerts to the **patient privacy notice**. Name Meta as a recipient and mention the international
+   transfer.
+4. **US practices:** Meta does not sign a HIPAA BAA. Notify-only alerts carry no clinical content, but the practice's
+   name plus the patient's phone can still be PHI in some contexts. Have counsel confirm before enabling it for US
+   patients. Otherwise keep the mode on **Paused**.
+5. Keep the **emergency disclaimer**. AureonCare already auto-replies that WhatsApp messages are not read and that
+   emergencies need the local emergency number.
+
+---
+
+## Reference
+
+- Code: `backend/services/practiceWhatsApp.js`, `backend/routes/whatsapp.js`, `backend/routes/whatsappWebhook.js`,
+  migration `115_practice_whatsapp.sql`.
+- Tests: `npm run test:whatsapp`.
+- Endpoints:
+  - Webhook: `GET/POST /api/whatsapp-webhook`.
+  - Admin: `/api/whatsapp/connection`.
+  - People: `/api/whatsapp/me`.
+- Not yet built (phase 3, two-way relay): replying on WhatsApp into the secure thread. The mode option is shown as
+  "coming later".

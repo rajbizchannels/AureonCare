@@ -1,0 +1,217 @@
+// WhatsApp per practice, notify-only (migration 115).
+//
+// Proves: an admin connects the practice's OWN number (Meta checked, token stored encrypted, never
+// returned); a number can't be claimed by two practices; non-admins can't connect. A colleague
+// verifies their phone by sending "VERIFY <code>" to the practice number (signed webhook only);
+// a new secure message then alerts them on WhatsApp WITHOUT any content, at most once per thread in
+// 15 minutes; outside the 24-hour window only an approved template is used; STOP silences alerts;
+// other inbound texts get one auto-reply; delivery statuses are recorded. Colleague messaging and
+// the recipient lists stay inside the practice.
+
+const path = require('path');
+const crypto = require('crypto');
+
+const BACKEND = path.join(__dirname, '..', '..');
+process.env.PORT = process.env.TEST_PORT || '4893';
+process.env.NODE_ENV = 'development';
+process.env.AC_JWT_S = process.env.AC_JWT_S || crypto.randomBytes(48).toString('base64');
+process.env.AC_TK_S = process.env.AC_TK_S || process.env.AC_JWT_S;
+process.env.AC_PW_BREACH_CHECK = 'false';
+process.env.FRONTEND_URL = 'https://app.example.test';
+process.env.AC_MSG_KEY = process.env.AC_MSG_KEY || crypto.randomBytes(32).toString('base64');
+process.env.AC_META_APP_SECRET = 'test-app-secret';
+process.env.AC_WA_WEBHOOK_VERIFY_TOKEN = 'verify-me';
+const BASE = `http://127.0.0.1:${process.env.PORT}`;
+
+const pool = require(path.join(BACKEND, 'db.js'));
+const bcrypt = require(path.join(BACKEND, '..', 'node_modules', 'bcryptjs'));
+const { provisionTenant } = require(path.join(BACKEND, 'services/tenantProvisioning.js'));
+const wa = require(path.join(BACKEND, 'services/practiceWhatsApp.js'));
+require(path.join(BACKEND, 'server.js'));
+
+// Fake Meta Graph API.
+const sent = [];
+let rejectToken = false;
+let seq = 0;
+wa.setTransport(async (method, p, { token, body } = {}) => {
+  if (method === 'GET' && /^\d+$/.test(p)) {
+    return rejectToken ? { ok: false, status: 401, body: { error: { message: 'Invalid OAuth access token' } } }
+      : { ok: true, status: 200, body: { display_phone_number: '+44 20 7946 0000', verified_name: 'Alpha Clinic' } };
+  }
+  if (method === 'POST' && /subscribed_apps$/.test(p)) return { ok: true, status: 200, body: { success: true } };
+  if (method === 'POST' && /\/messages$/.test(p)) { sent.push({ token, ...body }); return { ok: true, status: 200, body: { messages: [{ id: `wamid.${++seq}` }] } }; }
+  return { ok: false, status: 404, body: { error: { message: 'unexpected ' + p } } };
+});
+
+const results = [];
+const check = (n, c) => results.push([n, !!c]);
+const call = async (method, url, token, body, headers = {}) => {
+  const r = await fetch(BASE + url, { method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers },
+    body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body)) });
+  const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch { b = t; }
+  return { status: r.status, body: b };
+};
+const hook = (payload, secret = 'test-app-secret') => {
+  const raw = JSON.stringify(payload);
+  const sig = 'sha256=' + crypto.createHmac('sha256', secret).update(raw).digest('hex');
+  return call('POST', '/api/whatsapp-webhook', null, raw, { 'X-Hub-Signature-256': sig });
+};
+const inbound = (phoneId, from, text, id = crypto.randomUUID()) => ({ object: 'whatsapp_business_account', entry: [{ id: 'waba', changes: [{ field: 'messages',
+  value: { messaging_product: 'whatsapp', metadata: { phone_number_id: phoneId }, messages: [{ id: `in.${id}`, from, type: 'text', text: { body: text } }] } }] }] });
+const report = (err) => {
+  let failed = 0;
+  for (const [n, c] of results) { console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) failed += 1; }
+  if (err) { console.error(`\nSTOPPED: ${err.message || err}`); console.error(err); }
+  else console.log(`\n${results.length - failed}/${results.length} checks passed.`);
+  process.exit(err || failed ? 1 : 0);
+};
+
+(async () => {
+  for (let i = 0; i < 40; i++) { try { await fetch(BASE + '/health'); break; } catch { await new Promise((r) => setTimeout(r, 250)); } }
+  const RUN = crypto.randomBytes(3).toString('hex');
+  const PW = 'A-Strong-Passphrase!23';
+  const mkPractice = async (label) => {
+    const t = await provisionTenant(pool, { name: `${label} ${RUN}` });
+    const staff = {};
+    for (const role of ['admin', 'doctor']) {
+      const email = `wa_${role}_${label.toLowerCase()}_${RUN}@example.com`;
+      const { rows: [u] } = await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,password_hash,practice_id,created_at)
+        VALUES (gen_random_uuid(),$1,'Sam',$2,$3,'active',$4,$5,NOW()) RETURNING id`, [email, label, role, await bcrypt.hash(PW, 12), t.practiceId]);
+      staff[role] = { id: u.id, token: (await call('POST', '/api/auth/login', null, { email, password: PW })).body.token };
+    }
+    const patient = crypto.randomUUID();
+    await pool.query(`INSERT INTO ${t.tenant.schema_name}.patients (id, first_name, last_name, mrn, date_of_birth) VALUES ($1,'Pat',$2,$3,'1980-01-01')`,
+      [patient, label, `MRN-WA-${label}-${RUN}`]);
+    return { ...t, schema: t.tenant.schema_name, ...staff, patient };
+  };
+  const A = await mkPractice('Alpha');
+  const B = await mkPractice('Beta');
+  const PHONE_ID = String(100000000 + Math.floor(Math.random() * 899999999));
+  const TOKEN = 'EAAG' + crypto.randomBytes(24).toString('hex');
+
+  // ── connecting ──────────────────────────────────────────────────────────────────────────────
+  check('a doctor (not admin) cannot connect a number', (await call('POST', '/api/whatsapp/connection', A.doctor.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN })).status === 403);
+  rejectToken = true;
+  const bad = await call('POST', '/api/whatsapp/connection', A.admin.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN });
+  check(`details Meta rejects are refused (got ${bad.status} ${bad.body && bad.body.code})`, bad.status === 400 && bad.body.code === 'meta_rejected');
+  rejectToken = false;
+  const con = await call('POST', '/api/whatsapp/connection', A.admin.token, { phoneNumberId: PHONE_ID, wabaId: '200000000001', accessToken: TOKEN });
+  check(`the admin connects the practice's own number (got ${con.status})`, con.status === 200 && con.body.connected && con.body.mode === 'notify_only' && con.body.verifiedName === 'Alpha Clinic');
+  const row = (await pool.query('SELECT * FROM public.practice_whatsapp WHERE practice_id = $1', [A.practiceId])).rows[0];
+  check('...the token is stored encrypted', row && !row.token_ciphertext.includes(TOKEN.slice(4, 20)));
+  const got = await call('GET', '/api/whatsapp/connection', A.admin.token);
+  check('...and never returned', got.status === 200 && !JSON.stringify(got.body).includes(TOKEN) && got.body.connected);
+  const taken = await call('POST', '/api/whatsapp/connection', B.admin.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN });
+  check(`another practice cannot claim the same number (got ${taken.status})`, taken.status === 409);
+  check('another practice sees no connection', (await call('GET', '/api/whatsapp/connection', B.admin.token)).body.connected === false);
+  check('two-way relay is refused for now', (await call('PATCH', '/api/whatsapp/connection', A.admin.token, { mode: 'relay' })).status === 400);
+
+  // ── webhook ─────────────────────────────────────────────────────────────────────────────────
+  const ch = await fetch(`${BASE}/api/whatsapp-webhook?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=12345`);
+  check("Meta's subscription check is answered", ch.status === 200 && (await ch.text()) === '12345');
+  check('...but not with a wrong verify token', (await fetch(`${BASE}/api/whatsapp-webhook?hub.mode=subscribe&hub.verify_token=nope&hub.challenge=1`)).status === 403);
+  check('an unsigned/forged delivery is rejected', (await hook(inbound(PHONE_ID, '447700900001', 'hi'), 'wrong-secret')).status === 401);
+
+  // ── verification ────────────────────────────────────────────────────────────────────────────
+  const v = await call('POST', '/api/whatsapp/me/verify', A.doctor.token);
+  check(`a colleague gets a verification code and wa.me link (got ${v.status})`, v.status === 200 && /^\d{6}$/.test(v.body.code) && /^https:\/\/wa\.me\/442079460000\?text=VERIFY%20\d{6}$/.test(v.body.link));
+  check('...B has no WhatsApp, so verification is refused there', (await call('POST', '/api/whatsapp/me/verify', B.doctor.token)).status === 409);
+  sent.length = 0;
+  await hook(inbound(PHONE_ID, '447700900001', 'VERIFY 000000'));
+  check('a wrong code does not verify', !(await call('GET', '/api/whatsapp/me', A.doctor.token)).body.verified && sent.length === 1);
+  const vin = await hook(inbound(PHONE_ID, '447700900001', `verify ${v.body.code}`, 'dup-1'));
+  const me = (await call('GET', '/api/whatsapp/me', A.doctor.token)).body;
+  check(`the right code from the phone verifies it (got ${vin.status})`, me.verified && me.phone && !me.phone.includes('900001') && sent.length === 2 && /verified/.test(sent[1].text.body));
+  await hook(inbound(PHONE_ID, '447700900001', `verify ${v.body.code}`, 'dup-1'));
+  check("Meta's retries of a delivery are processed once", sent.length === 2);
+  check('the event log keeps no message text', (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.whatsapp_events WHERE error ILIKE '%verify%'`)).rows[0].n === 0);
+
+  // ── alerts ──────────────────────────────────────────────────────────────────────────────────
+  sent.length = 0;
+  const SECRET_TEXT = 'Biopsy result: malignant';
+  const th = await call('POST', '/api/messages/threads', A.admin.token, { subject: 'Results', body: SECRET_TEXT, participants: [{ kind: 'user', id: A.doctor.id }] });
+  check(`a new secure message alerts the colleague on WhatsApp (got ${th.status}, ${sent.length} sent)`, th.status === 201 && sent.length === 1 && sent[0].to === '447700900001' && sent[0].token === TOKEN);
+  check('...with no content from the message', !JSON.stringify(sent).includes('Biopsy') && !JSON.stringify(sent).includes('Results') && /new secure message from Alpha/.test(sent[0].text.body));
+  await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'And another thing' });
+  check('...only once per thread in 15 minutes', sent.length === 1);
+  await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.doctor.token, { body: 'Thanks' });
+  check('the sender is never alerted about their own message', sent.length === 1);
+
+  await pool.query(`UPDATE ${A.schema}.whatsapp_contacts SET last_inbound_at = now() - interval '2 days'`);
+  await pool.query(`DELETE FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert'`);
+  await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'Outside the window' });
+  check('outside the 24-hour window with no template: nothing is sent', sent.length === 1
+    && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert' AND status = 'skipped'`)).rows[0].n === 1);
+  const tpl = await call('PATCH', '/api/whatsapp/connection', A.admin.token, { templateName: 'new_secure_message', templateLanguage: 'en_GB' });
+  check(`the admin sets the approved alert template (got ${tpl.status})`, tpl.status === 200 && tpl.body.templateName === 'new_secure_message');
+  await pool.query(`DELETE FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert'`);
+  await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'Template time' });
+  check('...then outside the window the template is used', sent.length === 2 && sent[1].type === 'template' && sent[1].template.name === 'new_secure_message'
+    && sent[1].template.language.code === 'en_GB' && !JSON.stringify(sent[1]).includes('Template time'));
+
+  // Statuses
+  await hook({ object: 'whatsapp_business_account', entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: PHONE_ID },
+    statuses: [{ id: 'wamid.' + seq, status: 'delivered' }] } }] }] });
+  check('delivery statuses are recorded', (await pool.query(`SELECT status FROM ${A.schema}.whatsapp_events WHERE wa_message_id = $1`, ['wamid.' + seq])).rows[0].status === 'delivered');
+
+  // Patient participant (verified directly) is alerted too
+  await pool.query(`INSERT INTO ${A.schema}.whatsapp_contacts (person_kind, person_id, phone_e164, verified_at, opted_in_at, last_inbound_at) VALUES ('patient',$1,'+447700900002',now(),now(),now())`, [A.patient]);
+  const pth = await call('POST', '/api/messages/threads', A.doctor.token, { subject: 'Your appointment', body: 'Hello', patientId: A.patient, participants: [{ kind: 'patient', id: A.patient }] });
+  check(`a verified patient is alerted about a message to them (got ${pth.status})`, pth.status === 201 && sent.some((m) => m.to === '447700900002'));
+
+  // STOP, auto-reply
+  sent.length = 0;
+  await hook(inbound(PHONE_ID, '447700900001', 'STOP'));
+  check('STOP opts out and is confirmed', (await call('GET', '/api/whatsapp/me', A.doctor.token)).body.optedOut && sent.length === 1);
+  await pool.query(`DELETE FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert'`);
+  await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'After stop' });
+  check('...and no more alerts are sent', sent.length === 1);
+  await hook(inbound(PHONE_ID, '447700900003', 'Can I get my results?'));
+  await hook(inbound(PHONE_ID, '447700900003', 'Hello??'));
+  check('other texts get one notify-only auto-reply with the emergency note', sent.length === 2 && /not read/.test(sent[1].text.body) && /emergency/.test(sent[1].text.body));
+  await hook(inbound(PHONE_ID, '447700900001', 'START'));
+  check('START turns alerts back on', !(await call('GET', '/api/whatsapp/me', A.doctor.token)).body.optedOut);
+  const off = await call('PATCH', '/api/whatsapp/me', A.doctor.token, { notifyMessages: false });
+  check('a person can turn their alerts off', off.status === 200 && off.body.notifyMessages === false);
+
+  // ── within a practice only ──────────────────────────────────────────────────────────────────
+  const recB = await call('GET', '/api/messages/recipients?q=Sam', B.admin.token);
+  const ids = ((recB.body && recB.body.staff) || []).map((s) => s.id);
+  check(`the staff directory lists only the practice's own colleagues (got ${recB.status})`, recB.status === 200 && ids.includes(B.doctor.id) && !ids.includes(A.doctor.id) && !ids.includes(A.admin.id));
+  const cross = await call('POST', '/api/messages/threads', B.admin.token, { subject: 'x', body: 'y', participants: [{ kind: 'user', id: A.doctor.id }] });
+  check(`a doctor cannot message a doctor of another practice (got ${cross.status})`, cross.status === 400);
+  const ct = await call('GET', `/api/messages/care-team?patientId=${B.patient}`, B.admin.token);
+  const ctIds = (Array.isArray(ct.body) ? ct.body : []).map((u) => u.id);
+  check(`a patient's care team is the practice's own staff (got ${ct.status})`, ct.status === 200 && ctIds.includes(B.admin.id) && !ctIds.includes(A.admin.id));
+
+  // ── a practice on its OWN Meta app ──────────────────────────────────────────────────────────
+  const B_PHONE = String(100000000 + Math.floor(Math.random() * 899999999));
+  const B_SECRET = crypto.randomBytes(16).toString('hex');
+  check('an app secret in the wrong format is refused', (await call('POST', '/api/whatsapp/connection', B.admin.token,
+    { phoneNumberId: B_PHONE, accessToken: TOKEN + 'b', appSecret: 'nope' })).status === 400);
+  const ownApp = await call('POST', '/api/whatsapp/connection', B.admin.token, { phoneNumberId: B_PHONE, accessToken: TOKEN + 'b', appSecret: B_SECRET });
+  check(`a practice connects with its own Meta app (got ${ownApp.status})`, ownApp.status === 200 && ownApp.body.ownApp && /^[0-9a-f]{48}$/.test(ownApp.body.webhookVerifyToken)
+    && !JSON.stringify(ownApp.body).includes(B_SECRET));
+  const bInfo = (await call('GET', '/api/whatsapp/connection', B.admin.token)).body;
+  check('...and is shown the webhook URL and its verify token', bInfo.webhookUrl === 'https://app.example.test/api/whatsapp-webhook' && bInfo.webhookVerifyToken === ownApp.body.webhookVerifyToken);
+  const bCh = await fetch(`${BASE}/api/whatsapp-webhook?hub.mode=subscribe&hub.verify_token=${ownApp.body.webhookVerifyToken}&hub.challenge=777`);
+  check("Meta's subscription check passes with the practice's own verify token", bCh.status === 200 && (await bCh.text()) === '777');
+  const bv = await call('POST', '/api/whatsapp/me/verify', B.doctor.token);
+  sent.length = 0;
+  const viaOwn = await hook(inbound(B_PHONE, '447700900009', `VERIFY ${bv.body.code}`), B_SECRET);
+  check(`a delivery signed with the practice's own app secret is accepted (got ${viaOwn.status})`, viaOwn.status === 200
+    && (await call('GET', '/api/whatsapp/me', B.doctor.token)).body.verified && sent.length === 1 && sent[0].token === TOKEN + 'b');
+  await pool.query(`UPDATE public.practice_whatsapp SET mode = 'notify_only' WHERE practice_id = $1`, [A.practiceId]);
+  const spoof = await hook({ object: 'whatsapp_business_account', entry: [
+    { changes: [{ field: 'messages', value: { metadata: { phone_number_id: B_PHONE }, messages: [{ id: 'in.x1', from: '447700900010', type: 'text', text: { body: 'hi' } }] } }] },
+    { changes: [{ field: 'messages', value: { metadata: { phone_number_id: PHONE_ID }, messages: [{ id: 'in.x2', from: '447700900001', type: 'text', text: { body: 'STOP' } }] } }] },
+  ] }, B_SECRET);
+  check("...but that secret cannot speak for another practice's number", spoof.status === 200 && spoof.body.ignored === 1
+    && !(await call('GET', '/api/whatsapp/me', A.doctor.token)).body.optedOut);
+
+  // ── off / disconnect ────────────────────────────────────────────────────────────────────────
+  check('the admin can disconnect', (await call('DELETE', '/api/whatsapp/connection', A.admin.token)).body.disconnected === true
+    && (await call('GET', '/api/whatsapp/connection', A.admin.token)).body.connected === false);
+  report();
+})().catch(report);
