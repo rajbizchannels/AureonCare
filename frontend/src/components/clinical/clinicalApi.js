@@ -17,7 +17,7 @@ export async function pdfBlob(path) {
 }
 
 // Which clinical features the practice's specialties switch on (Practice Setup).
-// Mirrors backend/services/practiceProfile.js — keep the lists in step.
+// Mirrors backend/services/clinicalFeatures.js — keep the lists in step.
 export const FEATURE_SPECIALTIES = {
   psychotherapyNotes: ['behavioral_health', 'psychiatry'],
   dentalChart: ['dentistry'],
