@@ -74,6 +74,7 @@ import AcceptInvitePage from './components/modals/AcceptInvitePage';
 import PortalActivatePage from './components/modals/PortalActivatePage';
 import JoinPracticePage from './components/modals/JoinPracticePage';
 import DirectorySearchPage from './components/directory/DirectorySearchPage';
+import PublicPageShell from './components/layout/PublicPageShell';
 import ForgotPasswordModal from './components/modals/ForgotPasswordModal';
 import Toaster from './components/common/Toaster';
 import InlineFormScroller from './components/common/InlineFormScroller';
@@ -555,7 +556,7 @@ function App() {
             t={t}
             onViewTelehealth={(patient) => {
               setCurrentModule('telehealth');
-              addNotification('info', `Starting telehealth session with ${patient.first_name} ${patient.last_name}`);
+              addNotification('info', (t.appStartingTelehealth || 'Starting telehealth session with {name}').replace('{name}', `${patient.first_name} ${patient.last_name}`));
             }}
           />
         );
@@ -858,36 +859,39 @@ function App() {
     }
   };
 
+  // Every page shown before sign-in gets the language footer and reading direction.
+  const publicPage = (node) => <PublicPageShell theme={theme}>{node}</PublicPageShell>;
+
   // ── Public self-serve pages ────────────────────────────────────────────────
   if (publicRoute?.kind === 'signup') {
-    return <SignupPage theme={theme} onSignIn={goToSignIn} onBack={goToSignIn} />;
+    return publicPage(<SignupPage theme={theme} onSignIn={goToSignIn} onBack={goToSignIn} />);
   }
   if (publicRoute?.kind === 'signupComplete') {
-    return <SignupCompletePage theme={theme} intentId={publicRoute.intentId} onSignIn={goToSignIn} />;
+    return publicPage(<SignupCompletePage theme={theme} intentId={publicRoute.intentId} onSignIn={goToSignIn} />);
   }
   if (publicRoute?.kind === 'payDone') {
     const paid = publicRoute.status === 'paid';
-    return (
+    return publicPage(
       <div className={`min-h-screen flex items-center justify-center p-6 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
         <div className={`max-w-md w-full rounded-2xl border p-8 text-center ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`} data-testid="pay-done">
-          <h1 className="text-2xl font-semibold">{paid ? 'Thank you — payment received' : 'Payment not made'}</h1>
+          <h1 className="text-2xl font-semibold">{paid ? (t.appPayThanks || 'Thank you — payment received') : (t.appPayNotMade || 'Payment not made')}</h1>
           <p className={`mt-3 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            {paid ? 'Your practice has been paid and the invoice will show as paid shortly. A receipt is on its way by email.'
-              : 'Nothing was charged. You can use the same link again, or pay from your patient portal.'}
+            {paid ? (t.appPayPaidText || 'Your practice has been paid and the invoice will show as paid shortly. A receipt is on its way by email.')
+              : (t.appPayNotPaidText || 'Nothing was charged. You can use the same link again, or pay from your patient portal.')}
           </p>
-          <a href="/" className="mt-6 inline-block px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">{publicRoute.fromPortal ? 'Back to your portal' : 'Sign in'}</a>
+          <a href="/" className="mt-6 inline-block px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">{publicRoute.fromPortal ? (t.appBackToPortal || 'Back to your portal') : (t.directorySignIn || 'Sign in')}</a>
         </div>
       </div>
     );
   }
   if (publicRoute?.kind === 'find') {
-    return <DirectorySearchPage theme={theme} />;
+    return publicPage(<DirectorySearchPage theme={theme} />);
   }
   if (publicRoute?.kind === 'join') {
-    return <JoinPracticePage theme={theme} api={api} onSignIn={goToSignIn} />;
+    return publicPage(<JoinPracticePage theme={theme} api={api} onSignIn={goToSignIn} />);
   }
   if (publicRoute?.kind === 'portalActivate') {
-    return (
+    return publicPage(
       <PortalActivatePage
         theme={theme}
         token={publicRoute.token}
@@ -907,7 +911,7 @@ function App() {
     );
   }
   if (publicRoute?.kind === 'acceptInvite') {
-    return (
+    return publicPage(
       <AcceptInvitePage
         theme={theme}
         token={publicRoute.token}
@@ -933,7 +937,7 @@ function App() {
   }
   // Reached from the "Create a practice" link on the sign-in page, without a URL change.
   if (showSignup && !isAuthenticated) {
-    return <SignupPage theme={theme} onSignIn={() => setShowSignup(false)} onBack={() => setShowSignup(false)} />;
+    return publicPage(<SignupPage theme={theme} onSignIn={() => setShowSignup(false)} onBack={() => setShowSignup(false)} />);
   }
 
   // ── Public booking page ────────────────────────────────────────────────────
@@ -941,7 +945,7 @@ function App() {
   // details filled in; signing in happens in-place, so the session survives.
   if (bookingSlug) {
     if (showBookingLogin && !isAuthenticated) {
-      return (
+      return publicPage(
         <PatientLoginPage
           theme={theme}
           setTheme={setTheme}
@@ -956,7 +960,7 @@ function App() {
       );
     }
 
-    return (
+    return publicPage(
       <PublicBookingPage
         providerSlug={bookingSlug}
         theme={theme}
@@ -972,7 +976,7 @@ function App() {
   if (sessionChecking && !isAuthenticated) {
     return (
       <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-slate-950' : 'bg-gray-50'}`}
-           role="status" aria-label="Checking your session">
+           role="status" aria-label={t.appCheckingSession || 'Checking your session'}>
         <div className="w-8 h-8 rounded-full border-2 border-cyan-500 border-t-transparent animate-spin" />
       </div>
     );
@@ -980,7 +984,7 @@ function App() {
 
   if (!isAuthenticated) {
     // Show appropriate login page based on URL
-    return (
+    return publicPage(
       <>
         {sessionNotice && (
           <div role="status" className="fixed top-3 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[calc(100%-2rem)] px-4 py-3 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm shadow">
@@ -1030,7 +1034,7 @@ function App() {
           <div className={`rounded-xl p-8 border ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
             <div className="flex flex-col items-center gap-4">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-cyan-500"></div>
-              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Loading data...</p>
+              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.appLoadingData || 'Loading data...'}</p>
             </div>
           </div>
         </div>
@@ -1042,7 +1046,7 @@ function App() {
           <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 flex items-start gap-3">
             <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-red-400 font-medium">Error</p>
+              <p className="text-red-400 font-medium">{t.error || 'Error'}</p>
               <p className="text-red-300 text-sm">{error}</p>
             </div>
             <button onClick={() => setError(null)} className="text-red-400 hover:text-red-300">
@@ -1087,7 +1091,7 @@ function App() {
             const newTheme = theme === 'dark' ? 'light' : 'dark';
             setTheme(newTheme);
             await updateUserPreferences({ darkMode: newTheme === 'dark' });
-            await addNotification('success', `Switched to ${newTheme} mode`);
+            await addNotification('success', newTheme === 'dark' ? (t.appSwitchedToDark || 'Switched to dark mode') : (t.appSwitchedToLight || 'Switched to light mode'));
           },
         }}
       >
@@ -1165,7 +1169,7 @@ function App() {
               onClose={() => setShowForm(null)}
               onSuccess={() => {
                 setShowForm(null);
-                addNotification('success', t.campaignCreated || 'Campaign created successfully');
+                addNotification('success', t.campaignCreatedSuccessfully || 'Campaign created successfully');
               }}
               addNotification={addNotification}
               t={t}
@@ -1449,7 +1453,7 @@ function App() {
               } else if (result.result_type === 'provider') {
                 // Provider Management uses its own internal state, just navigate to module
                 setCurrentModule(targetModule);
-                addNotification('info', `Navigated to Provider Management. Select the provider from the list.`);
+                addNotification('info', t.appNavProviderMgmt || 'Navigated to Provider Management. Select the provider from the list.');
               } else if (result.result_type === 'prescription') {
                 // For prescriptions, navigate to patient history with prescriptions tab
                 if (result.patient_id) {
@@ -1458,14 +1462,14 @@ function App() {
                     setSelectedPatient(patient);
                     setPatientHistoryInitialTab('prescriptions');
                     setCurrentModule('patientHistory');
-                    addNotification('success', `Opened patient prescriptions for ${patient.first_name} ${patient.last_name}`);
+                    addNotification('success', (t.appOpenedPrescriptions || 'Opened patient prescriptions for {name}').replace('{name}', `${patient.first_name} ${patient.last_name}`));
                   } else {
                     setCurrentModule('ehr');
-                    addNotification('warning', `Patient not found. Navigated to EHR module.`);
+                    addNotification('warning', t.appPatientNotFoundEhr || 'Patient not found. Navigated to EHR module.');
                   }
                 } else {
                   setCurrentModule('ehr');
-                  addNotification('info', `Navigated to EHR module.`);
+                  addNotification('info', t.appNavEhr || 'Navigated to EHR module.');
                 }
               } else if (result.result_type === 'diagnosis') {
                 // For diagnoses, navigate to patient history with diagnoses tab
@@ -1475,14 +1479,14 @@ function App() {
                     setSelectedPatient(patient);
                     setPatientHistoryInitialTab('diagnoses');
                     setCurrentModule('patientHistory');
-                    addNotification('success', `Opened patient diagnoses for ${patient.first_name} ${patient.last_name}`);
+                    addNotification('success', (t.appOpenedDiagnoses || 'Opened patient diagnoses for {name}').replace('{name}', `${patient.first_name} ${patient.last_name}`));
                   } else {
                     setCurrentModule('ehr');
-                    addNotification('warning', `Patient not found. Navigated to EHR module.`);
+                    addNotification('warning', t.appPatientNotFoundEhr || 'Patient not found. Navigated to EHR module.');
                   }
                 } else {
                   setCurrentModule('ehr');
-                  addNotification('info', `Navigated to EHR module.`);
+                  addNotification('info', t.appNavEhr || 'Navigated to EHR module.');
                 }
               } else if (result.result_type === 'lab_order') {
                 // For lab orders, navigate to patient history with lab orders tab
@@ -1492,14 +1496,14 @@ function App() {
                     setSelectedPatient(patient);
                     setPatientHistoryInitialTab('labOrders');
                     setCurrentModule('patientHistory');
-                    addNotification('success', `Opened patient lab orders for ${patient.first_name} ${patient.last_name}`);
+                    addNotification('success', (t.appOpenedLabOrders || 'Opened patient lab orders for {name}').replace('{name}', `${patient.first_name} ${patient.last_name}`));
                   } else {
                     setCurrentModule('ehr');
-                    addNotification('warning', `Patient not found. Navigated to EHR module.`);
+                    addNotification('warning', t.appPatientNotFoundEhr || 'Patient not found. Navigated to EHR module.');
                   }
                 } else {
                   setCurrentModule('ehr');
-                  addNotification('info', `Navigated to EHR module.`);
+                  addNotification('info', t.appNavEhr || 'Navigated to EHR module.');
                 }
               } else if (result.result_type === 'claim') {
                 // For claims, open in ViewEditModal
@@ -1519,11 +1523,11 @@ function App() {
               } else if (result.result_type === 'offering') {
                 // Clinical Services
                 setCurrentModule(targetModule);
-                addNotification('info', 'Navigated to Clinical Services module. Find the service offering in the list.');
+                addNotification('info', t.appNavClinicalServices || 'Navigated to Clinical Services module. Find the service offering in the list.');
               } else if (result.result_type === 'campaign') {
                 // CRM
                 setCurrentModule(targetModule);
-                addNotification('info', 'Navigated to CRM module. Find the campaign in the campaigns list.');
+                addNotification('info', t.appNavCrm || 'Navigated to CRM module. Find the campaign in the campaigns list.');
               }
             }, 50);
           }}

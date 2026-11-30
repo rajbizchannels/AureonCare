@@ -7,8 +7,13 @@ import { microsoftOAuthConfig } from '../../config/oauthConfig';
 import { useAudit } from '../../hooks/useAudit';
 import PrivacyPolicyPage from './PrivacyPolicyPage';
 import TermsOfServicePage from './TermsOfServicePage';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule }) => {
+  const t = useT();
   const { logViewAccess, logError } = useAudit();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -46,7 +51,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
       // Route to patient portal
       routePatient();
 
-      await addNotification('success', 'Welcome to your patient portal');
+      await addNotification('success', t.patientLoginWelcomePortal || 'Welcome to your patient portal');
     } catch (error) {
       logError('PatientLoginPage', 'view', error.message, {
         module: 'Patient Portal',
@@ -55,7 +60,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           loginMethod: 'email',
         },
       });
-      setLoginError(error.message || 'Login failed. Please check your credentials.');
+      setLoginError(error.message || t.patientLoginFailed || 'Login failed. Please check your credentials.');
     }
   };
 
@@ -77,7 +82,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
         // Route to patient portal
         routePatient();
 
-        await addNotification('success', 'Welcome to your patient portal');
+        await addNotification('success', t.patientLoginWelcomePortal || 'Welcome to your patient portal');
       } catch (error) {
         logError('PatientLoginPage', 'view', error.message, {
           module: 'Patient Portal',
@@ -85,7 +90,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
             loginMethod: 'google',
           },
         });
-        setLoginError(error.message || 'Google login failed. Please ensure your account is linked to a patient record.');
+        setLoginError(error.message || t.patientLoginGoogleFailed || 'Google login failed. Please ensure your account is linked to a patient record.');
       }
     },
     onError: (error) => {
@@ -95,7 +100,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           loginMethod: 'google',
         },
       });
-      setLoginError('Google login failed');
+      setLoginError(t.patientLoginGoogleFailedShort || 'Google login failed');
       console.error('Google login error:', error);
     }
   });
@@ -116,7 +121,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
       // Route to patient portal
       routePatient();
 
-      await addNotification('success', 'Welcome to your patient portal');
+      await addNotification('success', t.patientLoginWelcomePortal || 'Welcome to your patient portal');
     } catch (error) {
       logError('PatientLoginPage', 'view', error.message, {
         module: 'Patient Portal',
@@ -124,7 +129,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           loginMethod: 'microsoft',
         },
       });
-      setLoginError(error.message || 'Microsoft login failed. Please ensure your account is linked to a patient record.');
+      setLoginError(error.message || t.patientLoginMicrosoftFailed || 'Microsoft login failed. Please ensure your account is linked to a patient record.');
       console.error('Microsoft login error:', error);
     }
   };
@@ -136,13 +141,13 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           <div className="flex justify-center mb-4">
             <img
               src="/assets/aureoncare-logo.png"
-              alt="AureonCare Logo"
+              alt={t.patientLoginLogoAlt || 'AureonCare Logo'}
               className="h-16 w-auto object-contain"
               style={{ aspectRatio: '1/1' }}
             />
           </div>
-          <h1 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Patient Portal</h1>
-          <p className={`mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Access your health records</p>
+          <h1 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.patientPortal || 'Patient Portal'}</h1>
+          <p className={`mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patientLoginSubtitle || 'Access your health records'}</p>
         </div>
 
         {loginError && (
@@ -154,7 +159,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Email Address
+              {t.patientLoginEmailAddress || 'Email Address'}
             </label>
             <input
               type="email"
@@ -166,13 +171,13 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="your.email@example.com"
+              placeholder={t.patientLoginEmailPlaceholder || 'your.email@example.com'}
             />
           </div>
 
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Password
+              {t.password || 'Password'}
             </label>
             <input
               type="password"
@@ -184,21 +189,21 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="Enter your password"
+              placeholder={t.patientLoginPasswordPlaceholder || 'Enter your password'}
             />
           </div>
 
           <div className="flex items-center justify-between">
             <label className="flex items-center">
               <input type="checkbox" className="form-checkbox h-4 w-4 text-blue-500 rounded" />
-              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Remember me</span>
+              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.patientLoginRememberMe || 'Remember me'}</span>
             </label>
             <button
               type="button"
               onClick={() => setShowForgotPassword(true)}
               className="text-sm text-blue-500 hover:text-blue-400 transition-colors"
             >
-              Forgot password?
+              {t.patientLoginForgotPassword || 'Forgot password?'}
             </button>
           </div>
 
@@ -206,7 +211,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
             type="submit"
             className="w-full px-4 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 rounded-lg font-medium transition-colors text-white"
           >
-            Sign In to Patient Portal
+            {t.patientLoginSignIn || 'Sign In to Patient Portal'}
           </button>
         </form>
 
@@ -217,7 +222,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
             </div>
             <div className="relative flex justify-center text-sm">
               <span className={`px-2 ${theme === 'dark' ? 'bg-slate-900 text-slate-400' : 'bg-white text-gray-600'}`}>
-                Or continue with
+                {t.patientLoginOrContinueWith || 'Or continue with'}
               </span>
             </div>
           </div>
@@ -233,20 +238,19 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           {/* Patients join through their practice's invitation (portal invites) — there
               is no self-registration (SEC-39). */}
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            New to the portal? Your practice will email you an invitation to set it up —
-            ask them if you haven't received one.
+            {t.patientLoginNewToPortal || "New to the portal? Your practice will email you an invitation to set it up — ask them if you haven't received one."}
           </p>
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Looking for a doctor or clinic?{' '}
-            <a href="/find" className="text-blue-500 hover:text-blue-400 font-medium transition-colors">Find a practice</a>
+            {t.patientLoginLookingForDoctor || 'Looking for a doctor or clinic?'}{' '}
+            <a href="/find" className="text-blue-500 hover:text-blue-400 font-medium transition-colors">{t.directoryTitle || 'Find a practice'}</a>
           </p>
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Healthcare provider?{' '}
+            {t.patientLoginHealthcareProvider || 'Healthcare provider?'}{' '}
             <a
               href="/"
               className="text-blue-500 hover:text-blue-400 font-medium transition-colors"
             >
-              Clinic Login
+              {t.patientLoginClinicLogin || 'Clinic Login'}
             </a>
           </p>
           <button
@@ -254,7 +258,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
             className={`text-sm ${theme === 'dark' ? 'text-slate-400 hover:text-slate-300' : 'text-gray-600 hover:text-gray-700'}`}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 inline mr-1" /> : <Moon className="w-4 h-4 inline mr-1" />}
-            {theme === 'dark' ? 'Light' : 'Dark'} Mode
+            {theme === 'dark' ? (t.lightMode || 'Light Mode') : (t.darkMode || 'Dark Mode')}
           </button>
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
             <button
@@ -262,7 +266,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
               onClick={() => setShowToS(true)}
               className="hover:text-cyan-500 transition-colors underline"
             >
-              Terms of Service
+              {t.patientLoginTerms || 'Terms of Service'}
             </button>
             <span className="mx-1">&bull;</span>
             <button
@@ -270,7 +274,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
               onClick={() => setShowPrivacyPolicy(true)}
               className="hover:text-blue-500 transition-colors underline"
             >
-              Privacy Policy &amp; HIPAA Notice
+              {t.patientLoginPrivacyHipaa || 'Privacy Policy & HIPAA Notice'}
             </button>
           </p>
         </div>

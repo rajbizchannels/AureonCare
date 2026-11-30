@@ -5,6 +5,7 @@ import {
   wasThisTabReloaded, installTabMarker, anotherSignedInTab, broadcast, onTabMessage,
 } from '../utils/sessionTab';
 import { getTranslations } from '../config/translations';
+import { getInitialLanguage, getCurrentLanguage, normalizeLanguage, saveLanguage, setCurrentLanguage, isRtl } from '../utils/language';
 
 // Create the context
 const AppContext = createContext();
@@ -83,7 +84,22 @@ const AppProvider = ({ children }) => {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [currentModule, setCurrentModule] = useState('dashboard');
   const [currentView, setCurrentView] = useState('list');
-  const [language, setLanguage] = useState('en');
+  // Browser language (or a choice saved from a public-page footer) until a signed-in
+  // user's profile language replaces it.
+  const [language, setLanguage] = useState(getInitialLanguage);
+
+  useEffect(() => {
+    setCurrentLanguage(language);
+    document.documentElement.lang = language;
+  }, [language]);
+
+  // A visitor picking a language on a public page: show it and remember it.
+  const chooseLanguage = useCallback((code) => {
+    const lang = normalizeLanguage(code);
+    if (!lang) return;
+    saveLanguage(lang);
+    setLanguage(lang);
+  }, []);
   const [theme, setTheme] = useState('dark');
   const [planTier, setPlanTier] = useState('professional');
   // True once the practice's real plan is known (read at the start of fetchAllData). Screens that
@@ -171,14 +187,14 @@ const AppProvider = ({ children }) => {
       };
 
       // Load language from user profile setting (with fallback to preferences)
-      let userLanguage = 'en'; // default
+      // No profile language keeps the one already on screen (browser or footer choice).
+      let userLanguage = null;
       if (user.language) {
-        // Convert full language name to code
-        userLanguage = languageMap[user.language] || user.language || 'en';
+        userLanguage = normalizeLanguage(languageMap[user.language] || user.language);
       } else if (user.preferences?.language) {
-        userLanguage = user.preferences.language;
+        userLanguage = normalizeLanguage(user.preferences.language);
       }
-      setLanguage(userLanguage);
+      if (userLanguage) setLanguage(userLanguage);
 
       // Sync theme from user preferences
       if (user.preferences?.darkMode !== undefined) {
@@ -267,11 +283,11 @@ const AppProvider = ({ children }) => {
     }
     if (msg.type !== 'session' || !isAuthenticated || !user) return;
     if (msg.userId === null) {
-      dropSession('You signed out in another tab.');
+      dropSession(getTranslations(getCurrentLanguage()).appSignedOutOtherTab || 'You signed out in another tab.');
     } else if (String(msg.userId) !== String(user.id)) {
       // The session cookie is shared by every tab: another tab signed in as someone else,
       // so this tab must not keep showing — or acting as — the previous person.
-      dropSession('Someone signed in as a different user in another tab, so this tab was signed out.');
+      dropSession(getTranslations(getCurrentLanguage()).appSignedOutDifferentUser || 'Someone signed in as a different user in another tab, so this tab was signed out.');
     }
   }), [isAuthenticated, user, dropSession]);
 
@@ -284,9 +300,9 @@ const AppProvider = ({ children }) => {
       if (Date.now() - last < 30 * 1000) return;
       last = Date.now();
       const who = await sessionFromServer();
-      if (!who) dropSession('Your session has ended. Please sign in again.');
+      if (!who) dropSession(getTranslations(getCurrentLanguage()).appSessionEnded || 'Your session has ended. Please sign in again.');
       else if (user && String(who.id) !== String(user.id)) {
-        dropSession('Someone signed in as a different user in another tab, so this tab was signed out.');
+        dropSession(getTranslations(getCurrentLanguage()).appSignedOutDifferentUser || 'Someone signed in as a different user in another tab, so this tab was signed out.');
       }
     };
     window.addEventListener('focus', check);
@@ -430,18 +446,18 @@ const AppProvider = ({ children }) => {
         }
 
         // Load language from user profile setting (with fallback to preferences)
-        let userLanguage = 'en'; // default
+        // No profile language keeps the one already on screen (browser or footer choice).
+        let userLanguage = null;
         if (userWithDefaults.language) {
-          // Convert full language name to code
-          userLanguage = languageMap[userWithDefaults.language] || userWithDefaults.language || 'en';
+          userLanguage = normalizeLanguage(languageMap[userWithDefaults.language] || userWithDefaults.language);
         } else if (userWithDefaults.preferences?.language) {
-          userLanguage = userWithDefaults.preferences.language;
+          userLanguage = normalizeLanguage(userWithDefaults.preferences.language);
         }
-        setLanguage(userLanguage);
+        if (userLanguage) setLanguage(userLanguage);
       }
     } catch (err) {
       console.error('Error fetching data:', err);
-      setError('Failed to load data. Please check if the backend server is running.');
+      setError(getTranslations(getCurrentLanguage()).appLoadFailed || 'Failed to load data. Please check if the backend server is running.');
     } finally {
       setLoading(false);
     }
@@ -597,6 +613,8 @@ const AppProvider = ({ children }) => {
     setCurrentView,
     language,
     setLanguage,
+    chooseLanguage,
+    isRtl: isRtl(language),
     theme,
     setTheme,
     planTier,

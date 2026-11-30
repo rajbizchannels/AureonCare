@@ -59,7 +59,7 @@ import {
 } from 'lucide-react';
 
 import { ADMIN_TABS } from '../constants/adminConstants';
-import { REPORT_CATEGORIES } from '../views/ReportsView';
+import { getReportCategories } from '../views/ReportsView';
 
 /**
  * ── AureonCare navigation model ──────────────────────────────────────────────
@@ -701,7 +701,7 @@ export const getNavigation = (t = {}) => [
 
   // ── Insights ──────────────────────────────────────────────────────────────
   // The report catalogue is the sub-module tree: one branch per category, one
-  // leaf per report. Built from the same REPORT_CATEGORIES the view uses, so
+  // leaf per report. Built from the same getReportCategories() the view uses, so
   // the two can never drift apart.
   {
     id: 'insights',
@@ -712,7 +712,7 @@ export const getNavigation = (t = {}) => [
       {
         id: 'insights.reports',
         label: t.reports || 'Reports',
-        items: REPORT_CATEGORIES.map((category) => ({
+        items: getReportCategories(t).map((category) => ({
           id: `insights.${category.id}`,
           label: category.name,
           icon: category.icon,

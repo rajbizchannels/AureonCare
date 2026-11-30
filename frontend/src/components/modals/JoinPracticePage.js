@@ -1,5 +1,9 @@
 import React, { useState } from 'react';
 import { Loader2, Building2, Clock, CheckCircle2 } from 'lucide-react';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 /**
  * Join the practice that owns your email domain.
@@ -10,6 +14,7 @@ import { Loader2, Building2, Clock, CheckCircle2 } from 'lucide-react';
  * for approval, before committing to anything.
  */
 const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
+  const t = useT();
   const dark = theme === 'dark';
   const [email, setEmail] = useState('');
   const [match, setMatch] = useState(null);
@@ -32,14 +37,13 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
     try {
       const res = await api.lookupJoinDomain(email.trim());
       if (!res.found) {
-        setError('No practice accepts self-service signup for that email address. '
-          + 'Ask an administrator to send you an invitation.');
+        setError(t.joinPracticeNoMatch || 'No practice accepts self-service signup for that email address. Ask an administrator to send you an invitation.');
         setMatch(null);
       } else {
         setMatch(res);
       }
     } catch (err) {
-      setError(err.message || 'Could not check that address.');
+      setError(err.message || t.joinPracticeCheckFailed || 'Could not check that address.');
     } finally {
       setBusy(false);
     }
@@ -48,8 +52,8 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
   const submit = async (e) => {
     e.preventDefault();
     setError('');
-    if (form.password !== form.confirmPassword) return setError('Passwords do not match.');
-    if (form.password.length < 12) return setError('Password must be at least 12 characters.');
+    if (form.password !== form.confirmPassword) return setError(t.joinPracticePasswordsMismatch || 'Passwords do not match.');
+    if (form.password.length < 12) return setError(t.joinPracticePasswordTooShort || 'Password must be at least 12 characters.');
     setBusy(true);
     try {
       setDone(await api.joinPractice({
@@ -59,11 +63,13 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
         lastName: form.lastName,
       }));
     } catch (err) {
-      setError(err.message || 'Could not complete signup.');
+      setError(err.message || t.joinPracticeSignupFailed || 'Could not complete signup.');
     } finally {
       setBusy(false);
     }
   };
+
+  const [joiningPre, joiningPost] = (t.joinPracticeJoining || 'Joining {name}').split('{name}');
 
   if (done) {
     const waiting = done.status === 'pending';
@@ -74,12 +80,12 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
             ? <Clock className="mx-auto text-amber-600" size={40} />
             : <CheckCircle2 className="mx-auto text-green-600" size={40} />}
           <h1 className={`mt-4 text-2xl font-semibold ${text}`}>
-            {waiting ? 'Waiting for approval' : `Welcome to ${done.practiceName}`}
+            {waiting ? (t.joinPracticeWaiting || 'Waiting for approval') : (t.joinPracticeWelcome || 'Welcome to {name}').replace('{name}', done.practiceName)}
           </h1>
           <p className={`mt-2 ${muted}`}>{done.message}</p>
           {onSignIn && (
             <button onClick={onSignIn} className="mt-6 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
-              {waiting ? 'Back to sign in' : 'Sign in'}
+              {waiting ? (t.joinPracticeBackToSignIn || 'Back to sign in') : (t.directorySignIn || 'Sign in')}
             </button>
           )}
         </div>
@@ -91,63 +97,62 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
     <div className={`min-h-screen ${bg} flex items-center justify-center px-4 py-10`}>
       <div className={`w-full max-w-md p-6 rounded-xl border ${card}`}>
         <Building2 className="text-blue-600" size={28} />
-        <h1 className={`mt-3 text-2xl font-semibold ${text}`}>Join your practice</h1>
+        <h1 className={`mt-3 text-2xl font-semibold ${text}`}>{t.joinPracticeTitle || 'Join your practice'}</h1>
         <p className={`mt-1 ${muted}`}>
-          Use your work email address. If your practice has verified its domain, you can set
-          up your own account.
+          {t.joinPracticeIntro || 'Use your work email address. If your practice has verified its domain, you can set up your own account.'}
         </p>
 
         {!match ? (
           <form onSubmit={check} className="mt-5 space-y-3">
             <div>
-              <label className={`block text-sm mb-1 ${muted}`}>Work email</label>
+              <label className={`block text-sm mb-1 ${muted}`}>{t.joinPracticeWorkEmail || 'Work email'}</label>
               <input
                 type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                required placeholder="you@yourclinic.com" className={input}
+                required placeholder={t.joinPracticeEmailPlaceholder || 'you@yourclinic.com'} className={input}
               />
             </div>
             <button
               type="submit" disabled={busy || !email.trim()}
               className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              {busy && <Loader2 className="w-4 h-4 animate-spin" />} Continue
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />} {t.portalActivateContinue || 'Continue'}
             </button>
           </form>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-3">
             <div className={`p-3 rounded-lg ${dark ? 'bg-slate-900' : 'bg-blue-50'}`}>
               <div className={`text-sm ${text}`}>
-                Joining <strong>{match.practiceName}</strong>
+                {joiningPre}<strong>{match.practiceName}</strong>{joiningPost}
               </div>
               <div className={`text-xs mt-0.5 ${muted}`}>
                 {match.requiresApproval
-                  ? 'An administrator will need to approve your account before you can sign in.'
-                  : 'You will be able to sign in straight away.'}
+                  ? (t.joinPracticeNeedsApproval || 'An administrator will need to approve your account before you can sign in.')
+                  : (t.joinPracticeImmediate || 'You will be able to sign in straight away.')}
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className={`block text-sm mb-1 ${muted}`}>First name</label>
+                <label className={`block text-sm mb-1 ${muted}`}>{t.joinPracticeFirstName || 'First name'}</label>
                 <input value={form.firstName} onChange={set('firstName')} className={input} />
               </div>
               <div>
-                <label className={`block text-sm mb-1 ${muted}`}>Last name</label>
+                <label className={`block text-sm mb-1 ${muted}`}>{t.joinPracticeLastName || 'Last name'}</label>
                 <input value={form.lastName} onChange={set('lastName')} className={input} />
               </div>
             </div>
             <div>
-              <label className={`block text-sm mb-1 ${muted}`}>Password</label>
+              <label className={`block text-sm mb-1 ${muted}`}>{t.password || 'Password'}</label>
               <input type="password" value={form.password} onChange={set('password')} required className={input} />
             </div>
             <div>
-              <label className={`block text-sm mb-1 ${muted}`}>Confirm password</label>
+              <label className={`block text-sm mb-1 ${muted}`}>{t.joinPracticeConfirmPassword || 'Confirm password'}</label>
               <input type="password" value={form.confirmPassword} onChange={set('confirmPassword')} required className={input} />
             </div>
             <button
               type="submit" disabled={busy}
               className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-60 inline-flex items-center justify-center gap-2"
             >
-              {busy && <Loader2 className="w-4 h-4 animate-spin" />} Create my account
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />} {t.joinPracticeCreateAccount || 'Create my account'}
             </button>
           </form>
         )}
@@ -156,7 +161,7 @@ const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
 
         {onSignIn && (
           <button onClick={onSignIn} className={`mt-4 text-sm ${muted} underline`}>
-            Already have an account? Sign in
+            {t.joinPracticeHaveAccount || 'Already have an account? Sign in'}
           </button>
         )}
       </div>
