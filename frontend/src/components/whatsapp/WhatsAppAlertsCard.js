@@ -15,6 +15,7 @@ const WhatsAppAlertsCard = ({ api, theme, addNotification }) => {
   const [s, setS] = useState(null);
   const [code, setCode] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [accepted, setAccepted] = useState(false);
 
   const load = useCallback(() => api.whatsappMe().then(setS).catch(() => setS(null)), [api]);
   useEffect(() => { load(); }, [load]);
@@ -70,10 +71,24 @@ const WhatsAppAlertsCard = ({ api, theme, addNotification }) => {
           <p className={`text-xs ${muted}`}><Loader2 className="w-3 h-3 inline animate-spin" /> Waiting for your message… The code works for {code.expiresInMinutes} minutes. Sending it also agrees to receive these alerts; reply STOP at any time.</p>
         </div>
       ) : (
-        <button type="button" disabled={busy} className={`${btn} mt-3 bg-green-600 text-white`}
-          onClick={() => run(async () => setCode(await api.whatsappMe('POST', '/verify')))}>
-          Set up WhatsApp alerts
-        </button>
+        <div className="mt-3 space-y-3">
+          {s.notice ? (
+            <div className={`rounded-lg border p-3 text-sm ${dark ? 'border-amber-500/30 bg-amber-500/10 text-amber-100' : 'border-amber-300 bg-amber-50 text-amber-900'}`} data-testid="whatsapp-notice">
+              <p className="font-medium">Before you switch on WhatsApp alerts</p>
+              <ul className="mt-1 list-disc pl-5 space-y-1">
+                {s.notice.points.map((pt) => <li key={pt}>{pt}</li>)}
+              </ul>
+              <label className="mt-2 flex items-start gap-2">
+                <input type="checkbox" className="mt-1" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
+                <span>I understand and want WhatsApp alerts.</span>
+              </label>
+            </div>
+          ) : null}
+          <button type="button" disabled={busy || (s.notice && !accepted)} className={`${btn} bg-green-600 text-white`}
+            onClick={() => run(async () => setCode(await api.whatsappMe('POST', '/verify', s.notice ? { acknowledgedNotice: s.notice.version } : {})))}>
+            Set up WhatsApp alerts
+          </button>
+        </div>
       )}
     </div>
   );

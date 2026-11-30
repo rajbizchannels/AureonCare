@@ -88,7 +88,7 @@ me.get('/', async (req, res) => {
   try { const c = await actorContext(req); res.json(await wa.contactStatus(c.pool, c.db, c.practiceId, c.person)); } catch (e) { fail(res, e, 'load your WhatsApp alerts'); }
 });
 me.post('/verify', async (req, res) => {
-  try { const c = await actorContext(req); res.json(await wa.startVerification(c.pool, c.db, c.practiceId, c.person)); } catch (e) { fail(res, e, 'start WhatsApp verification'); }
+  try { const c = await actorContext(req); res.json(await wa.startVerification(c.pool, c.db, c.practiceId, c.person, { acknowledgedNotice: (req.body || {}).acknowledgedNotice })); } catch (e) { fail(res, e, 'start WhatsApp verification'); }
 });
 me.patch('/', async (req, res) => {
   try {

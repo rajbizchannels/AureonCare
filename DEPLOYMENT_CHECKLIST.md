@@ -1382,7 +1382,9 @@ What it does:
 - Settings → **WhatsApp** (admins): connect the practice's own number, set the mode (*Alerts only* by default, or
   *Paused*) and set the approved alert template.
 - **My notifications** (staff) and the **portal profile** (patients): verify your phone by sending `VERIFY <code>` to
-  the practice's number.
+  the practice's number. Patients first read and accept a short notice: WhatsApp is run by Meta, the
+  practice name is visible on the phone, replies are not read, and STOP works at any time. The accepted notice version
+  and time are recorded.
 - After that, a new secure message sends a short WhatsApp alert with no content, at most once per thread every 15
   minutes.
 - STOP and START work at any time. Other texts get one automatic "not read here — emergency? call your local number"
