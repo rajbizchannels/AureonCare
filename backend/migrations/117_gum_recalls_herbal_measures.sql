@@ -1,8 +1,8 @@
--- Migration 117: gum (periodontal) charting, recall lists, herbal prescriptions, online gift vouchers,
+-- Migration 117: gum (periodontal) charting, recall lists, online gift vouchers,
 -- decimal outcome-measure scores, and the osteopathy specialty.
 --
--- In every practice schema and the template: perio_exams, recall_rules, patient_recalls,
--- herbal_prescriptions; outcome_scores.total becomes numeric (PSFS is a mean); gift_vouchers gains
+-- In every practice schema and the template: perio_exams, recall_rules, patient_recalls;
+-- outcome_scores.total becomes numeric (PSFS is a mean); gift_vouchers gains
 -- source and emailed_at. In public: the 'osteopathy' specialty (its starter pack ships in
 -- backend/data/specialty-packs/osteopathy.v1.json — paste apply-specialty-packs.sql after this).
 --
@@ -16,8 +16,7 @@ INSERT INTO public.specialties (code, name) VALUES ('osteopathy', 'Osteopathy') 
 INSERT INTO control.tenant_tables (table_name, sort_order) VALUES
   ('perio_exams', 640),
   ('recall_rules', 641),
-  ('patient_recalls', 642),
-  ('herbal_prescriptions', 643)
+  ('patient_recalls', 642)
 ON CONFLICT (table_name) DO NOTHING;
 
 DO $fan$
@@ -83,39 +82,19 @@ CREATE TABLE IF NOT EXISTS patient_recalls (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS patient_recalls_one_open ON patient_recalls (patient_id, rule_id) WHERE status IN ('due', 'booked') AND rule_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_patient_recalls_due ON patient_recalls (due_date) WHERE status = 'due';
--- 4. Herbal prescriptions sent to an outside herbal pharmacy.
-CREATE TABLE IF NOT EXISTS herbal_prescriptions (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  patient_id uuid NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
-  prescriber_id uuid,
-  formula_name varchar(160),
-  herbs jsonb NOT NULL DEFAULT '[]'::jsonb,
-  days smallint NOT NULL DEFAULT 7 CHECK (days BETWEEN 1 AND 180),
-  preparation varchar(20) NOT NULL DEFAULT 'granules' CHECK (preparation IN ('raw_decoction', 'granules', 'powder', 'capsules', 'tablets', 'tincture', 'other')),
-  dosage_instructions text,
-  cautions text,
-  pharmacy_name varchar(160),
-  pharmacy_email varchar(255),
-  status varchar(10) NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'sent', 'cancelled')),
-  sent_at timestamptz,
-  sent_to varchar(255),
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS idx_herbal_prescriptions_patient ON herbal_prescriptions (patient_id, created_at DESC);
--- 5. Gift vouchers bought online (Stripe Checkout on the practice's account).
+-- 4. Gift vouchers bought online (Stripe Checkout on the practice's account).
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS source varchar(10) NOT NULL DEFAULT 'desk';
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS emailed_at timestamptz;
 $ddl$;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aureoncare_app') THEN
-      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I.perio_exams, %I.recall_rules, %I.patient_recalls, %I.herbal_prescriptions TO aureoncare_app', s, s, s, s);
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I.perio_exams, %I.recall_rules, %I.patient_recalls TO aureoncare_app', s, s, s);
     END IF;
     EXECUTE format('CREATE TABLE IF NOT EXISTS %I.schema_migrations (version integer PRIMARY KEY, name text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())', s);
     EXECUTE format('INSERT INTO %I.schema_migrations (version, name) VALUES (26, %L) ON CONFLICT (version) DO NOTHING', s, '026_gum_recalls_herbal_measures.sql');
     done := done + 1;
   END LOOP;
   SET search_path TO public;
-  RAISE NOTICE '117 gum charting, recalls, herbal prescriptions, measures: applied in % schema(s); % skipped (run 112 and 116 first)', done, skipped;
+  RAISE NOTICE '117 gum charting, recalls, measures: applied in % schema(s); % skipped (run 112 and 116 first)', done, skipped;
 END $fan$;
 
 CREATE TABLE IF NOT EXISTS public.schema_migrations (

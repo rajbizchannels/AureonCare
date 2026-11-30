@@ -3,7 +3,7 @@ import {
   User, Calendar, Activity, FileText, Pill,
   Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
   Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
-  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck, HeartPulse
+  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -21,7 +21,6 @@ import PortalInvitePanel from '../components/patients/PortalInvitePanel';
 import SickNotesPanel from '../components/patients/SickNotesPanel';
 import DentalChartPanel from '../components/clinical/DentalChartPanel';
 import GumChartPanel from '../components/clinical/GumChartPanel';
-import HerbalPrescriptionsPanel from '../components/clinical/HerbalPrescriptionsPanel';
 import BodyChartPanel from '../components/clinical/BodyChartPanel';
 import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
 import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
@@ -493,7 +492,15 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             </div>
           </div>
 
-          {/* Physical Measurements Card */}
+          {/* Vitals and body measures, recorded and trended in the chart itself (staff) */}
+          {isStaff && (patientData.id || patient?.id) ? (
+          <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`} data-testid="chart-vitals">
+            <p className={`text-sm mb-3 flex items-center gap-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+              <Droplet className="w-4 h-4 text-red-500" /> Blood group: <strong>{patientData.blood_type || 'not recorded'}</strong>
+            </p>
+            <VitalsPanel patientId={patientData.id || patient.id} theme={theme} addNotification={addNotification} />
+          </div>
+          ) : (
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Ruler className="w-5 h-5 text-blue-500" />
@@ -529,6 +536,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               </div>
             </div>
           </div>
+          )}
 
           {/* Social History Card */}
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
@@ -1561,14 +1569,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               { id: 'records', label: 'Records', icon: FileText, count: medicalRecords.length },
               // Staff only: the patient sees their own notes in the portal.
               ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : []),
-              ...(isStaff ? [{ id: 'vitals', label: 'Vitals', icon: HeartPulse, count: null }] : []),
               ...(isStaff && clinical.dentalChart ? [{ id: 'dental', label: 'Dental Chart', icon: Smile, count: null }] : []),
               ...(isStaff && clinical.dentalChart ? [{ id: 'perio', label: 'Gum Chart', icon: Smile, count: null }] : []),
               ...(isStaff && clinical.bodyChart ? [{ id: 'bodyChart', label: 'Body Chart', icon: PersonStanding, count: null }] : []),
               ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
               ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : []),
               ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
-              ...(isStaff && clinical.herbalPrescriptions ? [{ id: 'herbal', label: 'Herbal Rx', icon: Pill, count: null }] : []),
               ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
@@ -1755,9 +1761,6 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         {activeTab === 'labOrders' && renderLabOrders()}
         {activeTab === 'appointments' && renderAppointments()}
         {activeTab === 'records' && renderRecords()}
-        {activeTab === 'vitals' && isStaff && (patientData?.id || patient?.id) && (
-          <VitalsPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
-        )}
         {activeTab === 'dental' && isStaff && (patientData?.id || patient?.id) && (
           <DentalChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
@@ -1769,9 +1772,6 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         {activeTab === 'outcomes' && isStaff && (patientData?.id || patient?.id) && (
           <OutcomeMeasuresPanel patientId={patientData?.id || patient?.id} theme={theme} />
-        )}
-        {activeTab === 'herbal' && isStaff && (patientData?.id || patient?.id) && (
-          <HerbalPrescriptionsPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'mealPlans' && isStaff && (patientData?.id || patient?.id) && (
           <MealPlansPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

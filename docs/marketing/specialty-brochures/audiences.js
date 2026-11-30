@@ -246,12 +246,12 @@ const AUDIENCES = [
       ['A body chart for your practice', 'Acupuncture points, tenderness, restriction, pain and trigger points by named region, with notes and dates.'],
       ['Integrative starter set', 'Initial and follow-up consultations, acupuncture and electro-acupuncture, cupping, therapeutic massage, nutrition sessions and multi-session courses.'],
       ['Meal plans', 'Food-database meal plans with targets and allergy checks, shared to the client’s portal.'],
-      ['Herbal prescriptions', 'Write a formula with grams per day, print it, and email it to the herbal pharmacy that makes it up.'],
+      ['Formulas on the prescription', 'Type a herbal or compounded formula into the prescription, ingredient by ingredient, and print it for the patient or the dispensary.'],
       ['Clients book and pay online', 'Online booking with a waitlist, and card payment into your own Stripe account.'],
       ['TCM and homeopathy forms', 'TCM intake and follow-up with tongue, pulse and pattern; homeopathic case-taking and follow-up with remedy and potency.'],
     ],
     second: { screen: 'integrative-memberships', caption: '<b>Billing ▸ Memberships</b> · a wellbeing membership with included sessions · demo data' },
-    gaps: ['Herbal formulas are sent to an outside herbal pharmacy; dispensing from your own stock is not supported yet.', 'Homeopathic remedies are recorded on the forms; there is no remedy library yet.'],
+    gaps: ['Typed formulas are printed, not sent electronically; dispensing from your own stock is not supported yet.', 'Homeopathic remedies are recorded on the forms; there is no remedy library yet.'],
   },
 ];
 

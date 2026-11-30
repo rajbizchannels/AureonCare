@@ -1425,12 +1425,12 @@ What practices see:
 
 Tests: `npm run test:billing-extras` (36 checks).
 
-## Migrations 117 and 118 — gum charting, recalls, herbal prescriptions, outcome measures, online vouchers, osteopathy
+## Migrations 117 and 118 — gum charting, recalls, outcome measures, online vouchers, osteopathy; typed prescriptions
 
 Paste these, in order. Each is safe to re-run.
 
 1. `backend/migrations/117_gum_recalls_herbal_measures.sql`: the tables `perio_exams`, `recall_rules`,
-   `patient_recalls` and `herbal_prescriptions` in every practice; decimal outcome scores; the voucher columns
+   `patient_recalls` in every practice; decimal outcome scores; the voucher columns
    `source` and `emailed_at`; and the `osteopathy` specialty.
 2. `backend/migrations/118_outcome_measure_forms.sql`: the PCL-5, AUDIT, K10, WHO-5, EPDS, pain-rating and PSFS
    questionnaires as base forms in every practice. New practices get them automatically.
@@ -1449,8 +1449,13 @@ What practices see:
   - Booking a matching visit marks the recall booked; cancelling that booking makes it due again.
   - Reminders are emailed by hand, in bulk, or daily. The daily run is inside the 06:00 reminders cron, so no new
     cron entry is needed.
-- **Patients ▸ Herbal Rx** (complementary medicine and nutrition practices): a formula (herbs, grams per day, days,
-  preparation), printed as a locked PDF and emailed to the herbal pharmacy. This needs SMTP (`AC_SM_U` / `AC_SM_W`).
+- **ePrescribe ▸ Type it in:** any medicine not in the drug list, or a herbal or compounded formula, is typed in by hand,
+  with an optional composition (one ingredient per line). Typed items are not interaction-checked and are not sent
+  electronically (`send-erx` answers 422). **Print All** now prints for real: one locked PDF of the prescriptions on
+  the practice letterhead, with a signature line (`GET /api/prescriptions/print?ids=…`). There is no separate herbal
+  module.
+- **Patient chart:** vitals and body measures are recorded and trended in the chart overview. There is no separate
+  Vitals tab.
 - **Billing ▸ Gift vouchers ▸ Sell online:**
   - Buyers purchase at `/p/<slug>/gift-vouchers` and pay through Stripe Checkout on the practice's own account.
   - The existing Connect webhook (`checkout.session.completed`) records the payment and emails the code to the

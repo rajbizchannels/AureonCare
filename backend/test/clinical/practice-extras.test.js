@@ -127,24 +127,21 @@ const hoursFromNow = (h) => new Date(Date.now() + h * 3600e3).toISOString();
   const manual = await call('POST', '/api/recalls', D.receptionist.token, { patient_id: D.patient, label: 'Annual X-ray', due_date: new Date().toISOString().slice(0, 10) });
   check('a recall can be added by hand', manual.status === 201 && manual.body.label === 'Annual X-ray');
 
-  // ── 5. Herbal prescriptions ─────────────────────────────────────────────────────────────────
+  // ── 5. Typed prescriptions (e.g. a herbal formula) in ePrescribe, printed ─────────────────
   const C = await mk('Herb', ['complementary_medicine']);
-  check('herbal prescriptions are off for a dental practice', (await call('GET', `/api/herbal-prescriptions/patients/${D.patient}`, D.doctor.token)).status === 403);
-  check('a formula without grams is refused', (await call('POST', `/api/herbal-prescriptions/patients/${C.patient}`, C.doctor.token, { herbs: [{ name: 'Dang Gui' }] })).status === 400);
-  const rx = await call('POST', `/api/herbal-prescriptions/patients/${C.patient}`, C.doctor.token, {
-    formula_name: 'Si Wu Tang (modified)', days: 7, preparation: 'granules',
-    herbs: [{ name: 'Shu Di Huang', latin: 'Rehmanniae Radix Praeparata', grams_per_day: 12 }, { name: 'Dang Gui', latin: 'Angelicae Sinensis Radix', grams_per_day: 9 }, { name: 'Bai Shao', grams_per_day: 9 }, { name: 'Chuan Xiong', grams_per_day: 6 }],
-    dosage_instructions: 'Dissolve in warm water, twice a day after food.', cautions: 'Stop if pregnant.', pharmacy_name: 'Herbal Dispensary', pharmacy_email: 'dispensary@example.com' });
-  check(`a herbal prescription is saved with totals (got ${rx.status})`, rx.status === 201 && rx.body.herbs_with_totals[0].total_grams === 84);
-  const pdf = await fetch(`${BASE}/api/herbal-prescriptions/${rx.body.id}/pdf`, { headers: { Authorization: `Bearer ${C.doctor.token}` } });
+  const typed = await call('POST', '/api/prescriptions', C.doctor.token, {
+    patientId: C.patient, providerId: C.doctor.id, medicationName: 'Gui Pi Tang (granules)', dosage: '6 g', frequency: 'Twice a day',
+    duration: '14 days', quantity: 1, refills: 0, status: 'Active', substitutionAllowed: false,
+    instructions: 'Dissolve in warm water after food.\nComposition:\nHuang Qi 12 g\nDang Shen 9 g\nBai Zhu 9 g' });
+  check(`a prescription typed in by hand is saved without a drug-list code (got ${typed.status})`, typed.status === 201 && typed.body && !typed.body.ndc_code);
+  const listed = await call('POST', '/api/prescriptions', C.doctor.token, { patientId: C.patient, providerId: C.doctor.id, medicationName: 'Amoxicillin 500 mg capsules', ndcCode: '00093-3109-01', dosage: '500 mg', frequency: 'Three times a day', duration: '7 days', quantity: 21, refills: 0, status: 'Active' });
+  const pdf = await fetch(`${BASE}/api/prescriptions/print?ids=${typed.body.id},${listed.body.id}`, { headers: { Authorization: `Bearer ${C.doctor.token}` } });
   const pdfBuf = Buffer.from(await pdf.arrayBuffer());
-  check('it prints as a PDF', pdf.status === 200 && pdf.headers.get('content-type') === 'application/pdf' && pdfBuf.slice(0, 4).toString() === '%PDF');
-  mails.length = 0;
-  const sent = await call('POST', `/api/herbal-prescriptions/${rx.body.id}/send`, C.doctor.token, {});
-  const rxMail = mails.find((m) => m.to === 'dispensary@example.com');
-  check(`it is emailed to the pharmacy with the PDF attached (got ${sent.status})`, sent.status === 200 && sent.body.status === 'sent' && rxMail
-    && rxMail.attachments[0].contentType === 'application/pdf' && !/Dang Gui/.test(rxMail.html));
-  check('a sent prescription cannot be edited', (await call('PUT', `/api/herbal-prescriptions/${rx.body.id}`, C.doctor.token, { days: 14 })).status === 409);
+  check(`both print together as one PDF (got ${pdf.status})`, pdf.status === 200 && pdf.headers.get('content-type') === 'application/pdf' && pdfBuf.slice(0, 4).toString() === '%PDF');
+  const other = await call('POST', '/api/prescriptions', D.doctor.token, { patientId: D.patient, providerId: D.doctor.id, medicationName: 'X', dosage: '1', frequency: 'daily', duration: '1 day', status: 'Active' });
+  check('another practice cannot print them', (await fetch(`${BASE}/api/prescriptions/print?ids=${typed.body.id}`, { headers: { Authorization: `Bearer ${D.doctor.token}` } })).status === 404 && other.status === 201);
+  const erx = await call('POST', `/api/prescriptions/${typed.body.id}/send-erx`, C.doctor.token, {});
+  check(`a typed prescription is not sent electronically (got ${erx.status})`, [422, 501].includes(erx.status));
 
   // ── 6. Gift vouchers bought online ─────────────────────────────────────────────────────────
   const slug = `herb-${RUN}`;
