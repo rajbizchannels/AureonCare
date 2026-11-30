@@ -124,3 +124,14 @@ brochures, so the brochures keep matching the product.
 | 837D, 42 CFR Part 2 (US only) | Later |
 | EU e-prescribing | Later, per country |
 | Brochure photos | Blocked: photo hosts not reachable from this session |
+
+### Production (checked read-only, 30 Nov 2026)
+
+| Item | Status |
+|---|---|
+| Migrations 114, 115, 116 | Applied (recorded; new tables present in every practice) |
+| CDT 2026 codes | Loaded (836) |
+| Specialty pack SQL | **Re-paste needed:** production has the earlier 41 packs; the v2 psychiatry, behavioural health and complementary medicine packs (44 in total) are missing. Paste `backend/scripts/manual/apply-specialty-packs.sql` from `main` again, then Upgrade in Practice Setup. |
+| Stripe Connect (platform) | Configured |
+| Practice card payments | **Onboarding unfinished:** the connected account has not submitted its details, so charges and payouts are off. Settings → Card payments → Continue setup, then Refresh. |
+| Meta WhatsApp setup | Pending (docs/integrations/WHATSAPP_SETUP.md) |
