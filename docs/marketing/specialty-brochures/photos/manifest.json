@@ -1,0 +1,25 @@
+{
+  "_about": [
+    "One entry per photo slot. 'brief' says what the photo must show so that it matches the product screen beside it (the person is doing what the screen records).",
+    "Use only photos whose licence allows commercial use in print and online: Unsplash License, Pexels License, CC0, or CC BY / CC BY-SA (then 'author' and 'license' are printed in the credits on the back page). No 'editorial use only' photos, no photos of identifiable patients without a model release, no photos showing real patient data on screens.",
+    "To fill a slot: set 'download' (direct image URL), 'page' (the photo's own page), 'author', 'license'; run `node fetch-photos.js`; then `node build.js`. A slot without a file renders as a labelled placeholder so the layout can be reviewed."
+  ],
+  "slots": {
+    "selfpay-hero":      { "brief": "Smiling patient at a modern clinic reception desk, paying by contactless card on a terminal or phone; receptionist facing them. Bright, natural light.", "search": ["clinic reception payment card", "patient paying reception desk"], "matches": "Card payments / memberships" },
+    "selfpay-scene":     { "brief": "Receptionist at a clinic desk looking at a computer screen while talking with a patient standing at the desk (membership sign-up).", "search": ["medical receptionist computer patient", "clinic front desk"], "matches": "Billing ▸ Memberships screen" },
+    "derm-hero":         { "brief": "Dermatologist examining a mole on a patient's arm or back with a dermatoscope; gloved hands, clinical setting.", "search": ["dermatologist dermatoscope mole", "skin examination dermatology"], "matches": "Body chart with moles" },
+    "derm-scene":        { "brief": "Dermatologist at a desk entering findings into a computer after a skin check, patient seated beside them.", "search": ["dermatologist computer patient", "doctor typing notes patient"], "matches": "Body Chart findings screen" },
+    "dental-hero":       { "brief": "Dentist and dental nurse treating a relaxed patient in a dental chair, overhead light, natural colours.", "search": ["dentist patient dental chair", "dental treatment"], "matches": "Dental chart" },
+    "dental-scene":      { "brief": "Dentist sitting beside the patient in the chair, both looking at a monitor showing the treatment plan (screen content not legible).", "search": ["dentist showing patient monitor", "dentist explaining treatment screen"], "matches": "Dental chart and treatment plan screen" },
+    "chiro-hero":        { "brief": "Chiropractor's hands assessing the lower back / spine of a patient lying face down on a treatment table.", "search": ["chiropractor spine adjustment", "chiropractic back treatment"], "matches": "Back-view body chart (L4/L5, SI joint)" },
+    "chiro-scene":       { "brief": "Chiropractor pointing to a spine model while explaining to a seated patient (report of findings).", "search": ["chiropractor spine model patient", "spine model explanation"], "matches": "Body chart + care plan series" },
+    "nutrition-hero":    { "brief": "Dietitian and client at a table with fresh vegetables, a printed meal plan and a laptop.", "search": ["dietitian client meal plan", "nutritionist consultation vegetables"], "matches": "Meal plan screen" },
+    "nutrition-scene":   { "brief": "Close-up of a balanced plate: salmon, quinoa and broccoli (matches the demo plan's dinner).", "search": ["salmon quinoa broccoli plate", "healthy balanced meal plate"], "matches": "Meal plan lines (salmon, quinoa, broccoli)" },
+    "psych-hero":        { "brief": "Psychiatrist in a calm consulting room talking with an adult patient; warm light, no clinical equipment.", "search": ["psychiatrist consultation patient", "doctor patient conversation calm office"], "matches": "Outcome measures" },
+    "psych-scene":       { "brief": "Patient completing a short questionnaire on a tablet in a waiting room (PHQ-9 / GAD-7 before the visit).", "search": ["patient filling form tablet waiting room", "questionnaire tablet clinic"], "matches": "PHQ-9 / GAD-7 trend screen" },
+    "mental-hero":       { "brief": "Therapist listening to a client in a counselling room, therapist holding a notebook (private notes).", "search": ["therapist client counselling session", "psychotherapy session notebook"], "matches": "Psychotherapy notes" },
+    "mental-scene":      { "brief": "Small support group of adults sitting in a circle with a facilitator.", "search": ["support group circle therapy", "group therapy session"], "matches": "Group sessions screen" },
+    "integrative-hero":  { "brief": "Acupuncturist placing needles on a patient's back (points on the lower back), calm treatment room.", "search": ["acupuncture back needles", "acupuncturist treatment"], "matches": "Body chart with BL23 / GV4 acupuncture points" },
+    "integrative-scene": { "brief": "Practitioner in consultation with a client, herbs or a teapot on the table (naturopathy / TCM consultation).", "search": ["naturopath consultation herbs", "traditional chinese medicine herbs consultation"], "matches": "Integrative services and memberships" }
+  }
+}
