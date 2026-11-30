@@ -1424,3 +1424,40 @@ What practices see:
   voucher.
 
 Tests: `npm run test:billing-extras` (36 checks).
+
+## Migrations 117 and 118 — gum charting, recalls, herbal prescriptions, outcome measures, online vouchers, osteopathy
+
+Paste these, in order. Each is safe to re-run.
+
+1. `backend/migrations/117_gum_recalls_herbal_measures.sql`: the tables `perio_exams`, `recall_rules`,
+   `patient_recalls` and `herbal_prescriptions` in every practice; decimal outcome scores; the voucher columns
+   `source` and `emailed_at`; and the `osteopathy` specialty.
+2. `backend/migrations/118_outcome_measure_forms.sql`: the PCL-5, AUDIT, K10, WHO-5, EPDS, pain-rating and PSFS
+   questionnaires as base forms in every practice. New practices get them automatically.
+3. `backend/scripts/manual/apply-specialty-packs.sql` (regenerated): adds the osteopathy pack v1.
+
+What practices see:
+
+- **Patients ▸ Outcome Measures:** nine scored questionnaires, each with its own bands, direction and response rule.
+  Self-harm items flag on PHQ-9 and EPDS. Also switched on for chiropractic, physiotherapy, osteopathy,
+  complementary medicine, sports medicine and obstetrics.
+- **Patients ▸ Gum Chart** (dental practices): six sites per tooth (depth, recession, bleeding, plaque), plus
+  mobility and furcation. Summary: mean depth, sites of 4 mm or more and 6 mm or more, bleeding and plaque %, and
+  the change since the last exam.
+- **Scheduling ▸ Recalls:**
+  - Rules such as "Scale and polish every 6 months" create a recall when a matching visit is completed.
+  - Booking a matching visit marks the recall booked; cancelling that booking makes it due again.
+  - Reminders are emailed by hand, in bulk, or daily. The daily run is inside the 06:00 reminders cron, so no new
+    cron entry is needed.
+- **Patients ▸ Herbal Rx** (complementary medicine and nutrition practices): a formula (herbs, grams per day, days,
+  preparation), printed as a locked PDF and emailed to the herbal pharmacy. This needs SMTP (`AC_SM_U` / `AC_SM_W`).
+- **Billing ▸ Gift vouchers ▸ Sell online:**
+  - Buyers purchase at `/p/<slug>/gift-vouchers` and pay through Stripe Checkout on the practice's own account.
+  - The existing Connect webhook (`checkout.session.completed`) records the payment and emails the code to the
+    buyer and the recipient.
+  - It needs a public practice profile (Link only or Searchable) and card payments enabled.
+  - Unpaid online purchases lapse after two days.
+- **Osteopathy:** can be chosen in Practice Setup. It adds services, appointment types, a case history, a consent
+  form and a treatment note, and turns on the body chart and outcome measures.
+
+Tests: `npm run test:practice-extras` (42 checks).

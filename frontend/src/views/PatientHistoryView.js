@@ -20,6 +20,8 @@ import AIAssistButton from '../components/integrations/AIAssistButton';
 import PortalInvitePanel from '../components/patients/PortalInvitePanel';
 import SickNotesPanel from '../components/patients/SickNotesPanel';
 import DentalChartPanel from '../components/clinical/DentalChartPanel';
+import GumChartPanel from '../components/clinical/GumChartPanel';
+import HerbalPrescriptionsPanel from '../components/clinical/HerbalPrescriptionsPanel';
 import BodyChartPanel from '../components/clinical/BodyChartPanel';
 import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
 import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
@@ -1561,10 +1563,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : []),
               ...(isStaff ? [{ id: 'vitals', label: 'Vitals', icon: HeartPulse, count: null }] : []),
               ...(isStaff && clinical.dentalChart ? [{ id: 'dental', label: 'Dental Chart', icon: Smile, count: null }] : []),
+              ...(isStaff && clinical.dentalChart ? [{ id: 'perio', label: 'Gum Chart', icon: Smile, count: null }] : []),
               ...(isStaff && clinical.bodyChart ? [{ id: 'bodyChart', label: 'Body Chart', icon: PersonStanding, count: null }] : []),
               ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
               ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : []),
               ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
+              ...(isStaff && clinical.herbalPrescriptions ? [{ id: 'herbal', label: 'Herbal Rx', icon: Pill, count: null }] : []),
               ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
@@ -1757,11 +1761,17 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         {activeTab === 'dental' && isStaff && (patientData?.id || patient?.id) && (
           <DentalChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
+        {activeTab === 'perio' && isStaff && (patientData?.id || patient?.id) && (
+          <GumChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
         {activeTab === 'bodyChart' && isStaff && (patientData?.id || patient?.id) && (
           <BodyChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'outcomes' && isStaff && (patientData?.id || patient?.id) && (
           <OutcomeMeasuresPanel patientId={patientData?.id || patient?.id} theme={theme} />
+        )}
+        {activeTab === 'herbal' && isStaff && (patientData?.id || patient?.id) && (
+          <HerbalPrescriptionsPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'mealPlans' && isStaff && (patientData?.id || patient?.id) && (
           <MealPlansPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

@@ -67,6 +67,7 @@ router.get('/:slug', async (req, res) => {
         [p.practice_id]).then((r) => r.rows),
     ]);
     const base = `/p/${encodeURIComponent(req.params.slug)}`;
+    const voucherCfg = await require('../services/giftVouchers').onlineSettings(pool, p.practice_id).catch(() => null);
     const photoUrl = (id) => `${base}/photo/${id}`;
     const indexable = p.visibility === 'searchable';
     const name = p.display_name || p.practice_name;
@@ -126,6 +127,8 @@ ${specialties.length ? `<ul class="chips" aria-label="${esc(tr('specialties'))}"
 </div></div></section>
 
 ${p.about ? `<section aria-labelledby="about"><h2 id="about">${esc(tr('about'))}</h2>${paras(p.about)}</section>` : ''}
+
+${voucherCfg && voucherCfg.enabled && voucherCfg.cardPaymentsReady ? `<section aria-labelledby="vouchers"><h2 id="vouchers">Gift vouchers</h2><div class="card">Give the gift of care. <a class="btn" href="${base}/gift-vouchers">Buy a gift voucher</a></div></section>` : ''}
 
 ${(p.phone || p.email || p.website) ? `<section aria-labelledby="contact"><h2 id="contact">${esc(tr('contact'))}</h2><div class="card">
 ${p.phone ? `<div>${esc(tr('phone'))}: <a href="tel:${esc(p.phone.replace(/[^+\d]/g, ''))}">${esc(p.phone)}</a></div>` : ''}

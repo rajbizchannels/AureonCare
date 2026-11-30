@@ -21,8 +21,9 @@ export async function pdfBlob(path) {
 export const FEATURE_SPECIALTIES = {
   psychotherapyNotes: ['behavioral_health', 'psychiatry'],
   dentalChart: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery'],
-  bodyChart: ['dermatology', 'chiropractic', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery', 'sports_medicine', 'spine_surgery', 'joint_replacement'],
-  outcomeMeasures: ['behavioral_health', 'psychiatry', 'general_practice', 'internal_medicine', 'geriatrics'],
+  bodyChart: ['dermatology', 'chiropractic', 'osteopathy', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery', 'sports_medicine', 'spine_surgery', 'joint_replacement'],
+  outcomeMeasures: ['behavioral_health', 'psychiatry', 'general_practice', 'internal_medicine', 'geriatrics', 'chiropractic', 'physiotherapy', 'osteopathy', 'complementary_medicine', 'sports_medicine', 'obstetrics_gynae'],
+  herbalPrescriptions: ['complementary_medicine', 'nutrition'],
   mealPlans: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
 };
 export const featuresFor = (codes = []) => Object.fromEntries(Object.entries(FEATURE_SPECIALTIES).map(([k, list]) => [k, codes.some((c) => list.includes(c))]));

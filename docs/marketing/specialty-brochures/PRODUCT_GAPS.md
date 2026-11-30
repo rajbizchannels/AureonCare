@@ -101,37 +101,20 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker (December 2026)
+## 4. Tracker — pending items only (December 2026)
 
-| Item | Status |
+| Item | Notes |
 |---|---|
-| PHQ-9 / GAD-7 in the psychiatry pack | Shipped (pack v2) |
-| Vitals screen with trends (X4) | Shipped |
-| Automatic member discount and included sessions | Shipped |
-| DAP / BIRP / therapy SOAP note templates | Shipped (behavioural health and psychiatry v2) |
-| TCM and homeopathy forms | Shipped (complementary medicine v2) |
-| Deposits, no-show and late-cancellation fees (X3) | Shipped (migration 116) |
-| Gift vouchers | Shipped (migration 116); online purchase by the public is not built yet |
-| Clinical review of specialty packs (X1) | Pending — needs reviewing clinicians |
-| Photos on body-chart findings (X6) | Pending |
-| Recall lists (X7) | Pending |
-| SMS channel (X2) | Pending |
-| Outcome-measure registry (X5) | Pending |
-| Periodontal charting | Pending |
-| Osteopathy pack, herbal formula builder | Pending |
-| Imaging, food database import, food diary, card terminal | Later |
+| Clinical review of specialty packs (X1) | Needs reviewing clinicians; packs stay labelled as drafts until approved |
+| Practice card payments | Finish Stripe onboarding (Settings → Card payments → Continue setup) |
+| Meta WhatsApp setup | docs/integrations/WHATSAPP_SETUP.md |
+| WhatsApp appointment Confirm / Cancel buttons; notices from the practice's own number | Awaiting go-ahead |
+| Photos on body-chart findings (X6) | |
+| SMS channel (X2) | |
+| Imaging upload and viewer (dental, chiropractic) | Later |
+| Larger food-composition database; patient food diary | Later |
+| In-person card terminal (Stripe Terminal) | Later |
 | Clozapine / lithium monitoring alerts | Later |
-| 837D, 42 CFR Part 2 (US only) | Later |
-| EU e-prescribing | Later, per country |
-| Brochure photos | Blocked: photo hosts not reachable from this session |
-
-### Production (checked read-only, 30 Nov 2026)
-
-| Item | Status |
-|---|---|
-| Migrations 114, 115, 116 | Applied (recorded; new tables present in every practice) |
-| CDT 2026 codes | Loaded (836) |
-| Specialty pack SQL | **Re-paste needed:** production has the earlier 41 packs; the v2 psychiatry, behavioural health and complementary medicine packs (44 in total) are missing. Paste `backend/scripts/manual/apply-specialty-packs.sql` from `main` again, then Upgrade in Practice Setup. |
-| Stripe Connect (platform) | Configured |
-| Practice card payments | **Onboarding unfinished:** the connected account has not submitted its details, so charges and payouts are off. Settings → Card payments → Continue setup, then Refresh. |
-| Meta WhatsApp setup | Pending (docs/integrations/WHATSAPP_SETUP.md) |
+| 837D dental claims, 42 CFR Part 2 (US only) | Later |
+| EU e-prescribing | Later, country by country |
+| Herbal formula builder with dispensing from stock | Parked |

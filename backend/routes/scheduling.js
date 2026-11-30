@@ -1228,6 +1228,7 @@ router.post('/book', optionalAuth, publicBookingTenant, async (req, res) => {
         const deposit = !guest && req.db
             ? await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, req.db, req.tenant && req.tenant.practiceId, appointment.rows[0], { source: 'online' })
             : null;
+        if (!guest && req.db) await require('../services/recalls').onAppointment(req.db, appointment.rows[0], 'created');
         res.status(201).json({
             success: true,
             requested: guest,

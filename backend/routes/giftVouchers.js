@@ -45,6 +45,21 @@ router.post('/', async (req, res) => {
     res.status(201).json(out);
   } catch (e) { fail(res, e, 'sell the gift voucher'); }
 });
+// Online sales settings (admins): GET/PUT /online-settings
+router.get('/online-settings', async (req, res) => {
+  try {
+    const out = await V.onlineSettings(req.app.locals.pool, req.tenant.practiceId);
+    const { rows: [pp] } = await req.app.locals.pool.query('SELECT slug, random_slug, use_random_link, visibility FROM public.practice_profiles WHERE practice_id = $1', [req.tenant.practiceId]).catch(() => ({ rows: [] }));
+    const slug = pp && pp.visibility !== 'off' ? (pp.use_random_link ? pp.random_slug : pp.slug) : null;
+    res.json({ ...out, publicUrl: slug ? `/p/${slug}/gift-vouchers` : null, profileOff: !slug });
+  } catch (e) { fail(res, e, 'load online voucher settings'); }
+});
+router.put('/online-settings', async (req, res) => {
+  try {
+    if (String(req.user.role) !== 'admin') return res.status(403).json({ error: 'Only administrators can change online voucher sales.' });
+    res.json(await V.saveOnlineSettings(req.app.locals.pool, req.tenant.practiceId, req.body || {}));
+  } catch (e) { fail(res, e, 'save online voucher settings'); }
+});
 router.get('/code/:code', async (req, res) => {
   try { res.json(await V.byCode(req.db, req.params.code)); } catch (e) { fail(res, e, 'look up the voucher'); }
 });

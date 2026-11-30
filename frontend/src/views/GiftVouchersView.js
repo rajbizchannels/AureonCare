@@ -2,12 +2,14 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Gift, Plus, Loader2, Search, Undo2, Ban, ExternalLink } from 'lucide-react';
 import { cj } from '../components/clinical/clinicalApi';
 import { formatCurrency } from '../utils/formatters';
+import GiftVoucherOnlineSettings from '../components/billing/GiftVoucherOnlineSettings';
 
 /**
  * Billing ▸ Gift vouchers: sell a voucher (paid at the desk, or on an invoice the buyer pays by
  * card), look one up by code, use it to pay an invoice, reverse a use, void an unused voucher.
  * Backend: /api/gift-vouchers (services/giftVouchers.js).
  */
+const SOURCE = { online: ' · bought online' };
 const STATUS = { pending_payment: 'Awaiting payment', active: 'Active', redeemed: 'Used up', expired: 'Expired', void: 'Void' };
 const DESK = [['', 'Not yet — send an invoice'], ['cash', 'Cash'], ['credit_card', 'Card (terminal)'], ['debit_card', 'Debit card'], ['check', 'Cheque'], ['other', 'Other']];
 
@@ -150,13 +152,15 @@ const GiftVouchersView = ({ theme, addNotification, currency }) => {
                 <tr key={v.id} onClick={() => open(v)} className={`border-t cursor-pointer ${dark ? 'border-slate-700 text-slate-200 hover:bg-slate-700/40' : 'border-gray-100 text-gray-800 hover:bg-gray-50'}`}>
                   <td className="py-1.5 font-mono">{v.code}</td><td>{v.recipient_name || v.purchaser_name || '—'}</td>
                   <td className="text-right">{money(v.initial_amount)}</td><td className="text-right">{money(v.balance)}</td>
-                  <td className="pl-3">{STATUS[v.status] || v.status}</td><td>{v.expires_on ? String(v.expires_on).slice(0, 10) : '—'}</td>
+                  <td className="pl-3">{STATUS[v.status] || v.status}{SOURCE[v.source] || ''}</td><td>{v.expires_on ? String(v.expires_on).slice(0, 10) : '—'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         )}
       </div>
+
+      <GiftVoucherOnlineSettings theme={theme} addNotification={addNotification} />
 
       {detail && (
         <div className={card} aria-label="Voucher detail">

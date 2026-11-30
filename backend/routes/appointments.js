@@ -356,6 +356,7 @@ router.post('/', async (req, res) => {
 
     // A deposit, when the appointment type asks for one from staff bookings too (services/appointmentFees.js).
     const deposit = await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, newAppointment, { source: 'staff' });
+    await require('../services/recalls').onAppointment(pool, newAppointment, 'created');
     res.status(201).json(deposit ? { ...finalAppointment, deposit } : finalAppointment);
 
     // Send notifications (non-blocking)
@@ -432,6 +433,7 @@ router.patch('/:id/status', async (req, res) => {
     } catch (e) { console.error('[appointments] group/membership follow-up failed:', e.message); }
     // No-show / late-cancellation fee, or a deposit to refund (services/appointmentFees.js).
     const fee = beforeChange ? await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, beforeChange, result.rows[0]) : null;
+    if (!beforeChange || beforeChange.status !== status) await require('../services/recalls').onAppointment(pool, result.rows[0], 'status');
     res.json(fee ? { ...updated, fee } : updated);
 
     // Send notification (non-blocking)
@@ -617,6 +619,7 @@ router.put('/:id', async (req, res) => {
 
     // A no-show / late cancellation set from the edit form raises the fee too (services/appointmentFees.js).
     const fee = await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, oldAppointment, result.rows[0]);
+    if (oldAppointment.status !== status) await require('../services/recalls').onAppointment(pool, result.rows[0], 'status');
     res.json(fee ? { ...updatedAppointment, fee } : updatedAppointment);
 
     // Send notification (non-blocking)

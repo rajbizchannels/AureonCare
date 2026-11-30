@@ -154,7 +154,7 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const opts = ['0 – Not at all', '1 – Several days', '2 – More than half the days', '3 – Nearly every day'];
   const phqA = await submit('phq9-depression-screening', Object.fromEntries([2, 2, 1, 2, 1, 1, 1, 1, 1].map((v, i) => [`phq${i + 1}`, opts[v]])));
   check(`a submitted PHQ-9 is scored at once (got ${phqA.status} ${JSON.stringify(phqA.body).slice(0, 120)})`, phqA.status === 201
-    && (await pool.query(`SELECT total FROM ${S}.outcome_scores WHERE submission_id = $1`, [phqA.body.id])).rows[0]?.total === 12);
+    && Number((await pool.query(`SELECT total FROM ${S}.outcome_scores WHERE submission_id = $1`, [phqA.body.id])).rows[0]?.total) === 12);
   await pool.query(`UPDATE ${S}.form_submissions SET submitted_at = now() - interval '6 weeks' WHERE id = $1`, [phqA.body.id]);
   await pool.query(`UPDATE ${S}.outcome_scores SET administered_at = now() - interval '6 weeks' WHERE submission_id = $1`, [phqA.body.id]);
   const phqB = await submit('phq9-depression-screening', Object.fromEntries([1, 0, 1, 1, 0, 0, 1, 0, 0].map((v, i) => [`phq${i + 1}`, opts[v]])));

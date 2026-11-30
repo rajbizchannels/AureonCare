@@ -201,6 +201,7 @@ app.use('/api', apiLimiter);
 // no session, no CSRF, own rate limit (routes/shortLinks.js).
 app.use('/s', require('./routes/shortLinks'));
 // Public practice profiles (/p/<slug>) — server-rendered, no session (routes/publicProfile.js).
+app.use('/p', require('./routes/publicGiftVouchers')); // /p/<slug>/gift-vouchers — buy a voucher online
 app.use('/p', require('./routes/publicProfile'));
 app.use('/', require('./routes/directory').sitemap);   // /sitemap-practices.xml
 
@@ -253,6 +254,8 @@ app.use('/api/meal-plans', require('./routes/mealPlans'));
 app.use('/api/group-sessions', require('./routes/groupSessions'));
 app.use('/api/memberships', require('./routes/memberships'));
 app.use('/api/gift-vouchers', require('./routes/giftVouchers'));
+app.use('/api/recalls', require('./routes/recalls'));
+app.use('/api/herbal-prescriptions', require('./routes/herbalPrescriptions'));
 app.use('/api/appointment-fees', require('./routes/appointmentFees'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
