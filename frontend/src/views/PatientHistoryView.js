@@ -3,7 +3,7 @@ import {
   User, Calendar, Activity, FileText, Pill,
   Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
   Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
-  Smile, PersonStanding, LineChart, Lock
+  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -23,6 +23,8 @@ import DentalChartPanel from '../components/clinical/DentalChartPanel';
 import BodyChartPanel from '../components/clinical/BodyChartPanel';
 import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
 import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
+import MealPlansPanel from '../components/clinical/MealPlansPanel';
+import MembershipPanel from '../components/clinical/MembershipPanel';
 import { useClinicalFeatures } from '../components/clinical/clinicalApi';
 
 // Compact one-line summaries of chart rows, used as the context an AI assist button
@@ -1559,7 +1561,9 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.dentalChart ? [{ id: 'dental', label: 'Dental Chart', icon: Smile, count: null }] : []),
               ...(isStaff && clinical.bodyChart ? [{ id: 'bodyChart', label: 'Body Chart', icon: PersonStanding, count: null }] : []),
               ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
-              ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : [])
+              ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : []),
+              ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
+              ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1753,6 +1757,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         {activeTab === 'outcomes' && isStaff && (patientData?.id || patient?.id) && (
           <OutcomeMeasuresPanel patientId={patientData?.id || patient?.id} theme={theme} />
+        )}
+        {activeTab === 'mealPlans' && isStaff && (patientData?.id || patient?.id) && (
+          <MealPlansPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'membership' && isStaff && (patientData?.id || patient?.id) && (
+          <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'psychNotes' && isStaff && clinician && (patientData?.id || patient?.id) && (
           <PsychotherapyNotesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

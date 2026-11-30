@@ -1272,7 +1272,7 @@ bills practices for AureonCare, as before.
 2. **Webhooks — two destinations, same URL** `https://<api host>/api/stripe-connect-webhook`
    (Developers → Webhooks → Add destination, both with **Connected accounts**):
    - **Snapshot** destination — events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-     `charge.refunded`. Its signing secret → `AC_STRIPE_CONNECT_WHS`.
+     `charge.refunded`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted`. Its signing secret → `AC_STRIPE_CONNECT_WHS`.
    - **Thin** destination (payload style "Thin") — events `v2.core.account[configuration.merchant].capability_status_updated`,
      `v2.core.account[requirements].updated`, `v2.core.account.updated`. Its signing secret → `AC_STRIPE_CONNECT_THIN_WHS`.
    Practices' accounts are created with Stripe **Accounts v2** (Stripe no longer accepts v1 for new Connect
@@ -1329,3 +1329,20 @@ Until then a practice can still apply them by acknowledging they are unreviewed.
 Which chart tabs appear follows the practice's specialties (Practice Setup); the server enforces the psychotherapy-note
 rule itself. Dental chart, body chart and outcome measures use the *Clinical Records* permission (reception has none by
 default); vitals use *Patients → health metrics*.
+
+## Migration 113 — meal plans and food database, group-session capacity, recurring patient memberships
+
+Paste `backend/migrations/113_nutrition_groups_memberships.sql` (safe to re-run) **before deploying this release**.
+
+| Feature | Where | Notes |
+|---|---|---|
+| **Food database** | `public.food_items` (shared, 116 common foods, per 100 g) + each practice's own foods | Values are rounded reference values from public food-composition tables (USDA FoodData Central / UK CoFID) — good for planning, not dosing. Practices add their own products (Meal plan editor → *Your own food*). Allergen tags per food. |
+| **Meal plans** | Patient chart → *Meal Plans* (nutrition, complementary medicine, endocrinology, GP, internal medicine, fertility, paediatrics practices) · `/api/meal-plans` | 1–14 day plans, six meals a day, lines "every day" or per day, quantities in grams or servings. Totals per day and meal, daily average vs kcal / protein / carbohydrate / fat targets, energy split, **warning when a food's allergens match the patient's recorded allergies**. Copy a plan as a template, print as PDF, share in the portal (patient → *Meal plan*). A line keeps its nutrient snapshot, so editing a food later never changes a plan. |
+| **Group sessions** | Scheduling → *Group Sessions* · `/api/group-sessions` · portal → *Classes* | A session has places; when full, new people join a **waitlist** and are booked automatically when a place frees up (someone cancels, or the capacity is raised). Each booked person gets an ordinary appointment (reminders, portal, invoice). Attendance (attended / no-show) completes their appointment. Weekly series. Sessions can be offered for **online booking** in the portal. A session blocks the provider's time even before anyone books. An appointment type can carry a default capacity (`PUT /api/group-sessions/types/:name/capacity`). |
+| **Memberships** | Billing → *Memberships* (plans, members) · patient chart → *Membership* · portal → *Bills* | Plans billed monthly / quarterly / yearly with sessions included per period (or unlimited), a discount on other services, joining fee and minimum term. **Invoice billing:** an invoice per period from the daily job; 14+ days overdue → *past due* (benefits pause) until paid. **Card billing:** a Stripe subscription on the practice's own account (Card payments) — the patient enters a card once; renewals are recorded automatically. Completed visits count against the allowance. Cancel at period end (minimum term applies; staff can override). Patients can join plans marked *online* and cancel in the portal. |
+
+**New daily job:** `vercel.json` now has a second cron, `/api/internal/cron/memberships` (05:30 UTC), using the same
+`CRON_SECRET`. **Stripe:** add these events to the *snapshot* Connect destination (`/api/stripe-connect-webhook`):
+`invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted` (card-billed
+memberships). Permissions: meal plans under *Clinical Records*; group sessions under *Appointments*; membership plans under
+*Services & Pricing*; patients' memberships under *Patients* (reception can enrol).

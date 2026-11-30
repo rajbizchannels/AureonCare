@@ -246,6 +246,10 @@ app.use('/api/body-chart', require('./routes/bodyChart'));
 app.use('/api/vitals', require('./routes/vitals'));
 app.use('/api/outcome-measures', require('./routes/outcomeMeasures'));
 app.use('/api/psychotherapy-notes', require('./routes/psychotherapyNotes'));
+// Nutrition, group sessions, memberships (migration 113).
+app.use('/api/meal-plans', require('./routes/mealPlans'));
+app.use('/api/group-sessions', require('./routes/groupSessions'));
+app.use('/api/memberships', require('./routes/memberships'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
 app.use('/api/patients', require('./routes/patients'));

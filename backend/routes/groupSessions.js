@@ -1,0 +1,85 @@
+const express = require('express');
+const { authenticate } = require('../middleware/auth');
+const { requireModuleAccess } = require('../middleware/modulePermissions');
+const G = require('../services/groupSessions');
+const notificationService = require('../services/notificationService');
+
+/**
+ * /api/group-sessions — group sessions with a capacity and waitlist.
+ *   GET    /?from=&to=                      sessions with booked / waitlisted / places left
+ *   POST   /                                { title, appointment_type, provider_id, location_id, offering_id, start_time, duration_minutes,
+ *                                             capacity (default: the appointment type's max_participants), allow_waitlist, bookable_online, notes,
+ *                                             rule? (repeat, as for appointment series) }
+ *   GET    /:id                             session + roster
+ *   PUT    /:id                             { capacity, title, allow_waitlist, bookable_online, notes, provider_id } — more places book the waitlist
+ *   POST   /:id/cancel                      { reason } — cancels every place
+ *   POST   /:id/attendees                   { patient_id } — booked, or waitlisted when full
+ *   POST   /:id/attendees/:patientId/cancel cancels the place; the waitlist moves up
+ *   PUT    /attendees/:attendeeId           { status: attended | no_show | booked }
+ *   PUT    /types/:typeName/capacity        { max_participants, allow_waitlist } — default capacity for an appointment type
+ */
+const router = express.Router();
+router.use(authenticate);
+router.use(requireModuleAccess('appointments', 'group_sessions'));
+router.use(require('../middleware/planEnforcement').enforceActiveBilling);
+
+const schemaOf = (req) => {
+  const s = req.tenant && req.tenant.schemaName;
+  if (!s || !/^[a-z_][a-z0-9_]*$/.test(s)) throw Object.assign(new Error('No practice selected.'), { statusCode: 400 });
+  return s;
+};
+const fail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ error: e.message, ...(e.conflicts ? { conflicts: e.conflicts } : {}), ...(e.full ? { full: true } : {}) })
+  : (console.error(`[group-sessions] ${what}:`, e.message), res.status(500).json({ error: `Failed to ${what}` })));
+const notifyBooked = (req, appointment) => { if (appointment) notificationService.dispatch(req.db, 'appointment.created', { appointment }).catch(() => {}); };
+
+router.get('/', async (req, res) => {
+  try { res.json(await G.listSessions(req.db, { from: req.query.from, to: req.query.to })); } catch (e) { fail(res, e, 'load group sessions'); }
+});
+router.post('/', async (req, res) => {
+  try { res.status(201).json(await G.createSessions(req.app.locals.pool, schemaOf(req), req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'create the session'); }
+});
+router.put('/types/:typeName/capacity', async (req, res) => {
+  try {
+    const n = req.body && req.body.max_participants;
+    const v = n === null || n === '' || n === undefined ? null : Number(n);
+    if (v !== null && (!Number.isInteger(v) || v < 1 || v > 500)) return res.status(400).json({ error: 'max_participants is 1 to 500, or empty for one-to-one.' });
+    const { rows: [t] } = await req.db.query(
+      'UPDATE appointment_types SET max_participants = $2, allow_waitlist = COALESCE($3, allow_waitlist), updated_at = now() WHERE name = $1 RETURNING name, max_participants, allow_waitlist',
+      [req.params.typeName, v, req.body.allow_waitlist == null ? null : Boolean(req.body.allow_waitlist)]);
+    if (!t) return res.status(404).json({ error: 'Appointment type not found' });
+    res.json(t);
+  } catch (e) { fail(res, e, 'set the capacity'); }
+});
+router.get('/:id', async (req, res) => {
+  try { const s = await G.getSession(req.db, req.params.id); if (!s) return res.status(404).json({ error: 'Session not found' }); res.json(s); } catch (e) { fail(res, e, 'load the session'); }
+});
+router.put('/:id', async (req, res) => {
+  try {
+    const out = await G.updateSession(req.app.locals.pool, schemaOf(req), req.params.id, req.body || {});
+    out.promoted.forEach((p) => notifyBooked(req, p.appointment));
+    res.json(out);
+  } catch (e) { fail(res, e, 'update the session'); }
+});
+router.post('/:id/cancel', async (req, res) => {
+  try { res.json(await G.cancelSession(req.app.locals.pool, schemaOf(req), req.params.id, req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'cancel the session'); }
+});
+router.post('/:id/attendees', async (req, res) => {
+  try {
+    const out = await G.addAttendee(req.app.locals.pool, schemaOf(req), req.params.id, req.body && req.body.patient_id, { via: 'staff' });
+    notifyBooked(req, out.appointment);
+    res.status(201).json(out);
+  } catch (e) { fail(res, e, 'add the attendee'); }
+});
+// Taking someone off the roster edits the session (POST), it does not delete anything.
+router.post('/:id/attendees/:patientId/cancel', async (req, res) => {
+  try {
+    const out = await G.cancelAttendee(req.app.locals.pool, schemaOf(req), req.params.id, req.params.patientId, req.body || {}, req.user.id);
+    out.promoted.forEach((p) => notifyBooked(req, p.appointment));
+    res.json(out);
+  } catch (e) { fail(res, e, 'cancel the place'); }
+});
+router.put('/attendees/:attendeeId', async (req, res) => {
+  try { res.json(await G.markAttendance(req.db, req.params.attendeeId, req.body && req.body.status)); } catch (e) { fail(res, e, 'record attendance'); }
+});
+
+module.exports = router;

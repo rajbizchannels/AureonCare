@@ -1471,6 +1471,116 @@ router.get('/:patientId/invoices', async (req, res) => {
     res.status(500).json({ error: 'Failed to load invoices' });
   }
 });
+// Meal plans the practitioner has shared with the patient (active ones).
+router.get('/:patientId/meal-plans', async (req, res) => {
+  try {
+    const MP = require('../services/mealPlans');
+    const db = portalDb(req);
+    const { rows } = await db.query("SELECT id FROM meal_plans WHERE patient_id = $1 AND shared_with_patient AND status = 'active' ORDER BY updated_at DESC", [req.params.patientId]);
+    const out = [];
+    for (const r of rows) { const full = await MP.loadPlan(db, r.id); out.push({ plan: full.plan, items: full.items, summary: full.summary }); }
+    res.json(out);
+  } catch (e) { console.error('[portal] meal plans:', e.message); res.status(500).json({ error: 'Failed to load meal plans' }); }
+});
+router.get('/:patientId/meal-plans/:planId/pdf', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query("SELECT id FROM meal_plans WHERE id::text = $1 AND patient_id = $2 AND shared_with_patient AND status = 'active'", [req.params.planId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Meal plan not found' });
+    const full = await require('../services/mealPlans').loadPlan(db, own.id);
+    const { rows: [patient] } = await db.query('SELECT first_name, last_name FROM patients WHERE id = $1', [req.params.patientId]);
+    const { rows: [practice] } = await req.app.locals.pool.query('SELECT name FROM public.practices WHERE id::text = $1::text', [req.tenant.practiceId]);
+    const pdf = await require('../services/mealPlanPdf').renderMealPlan(full, patient || {}, practice || {});
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="meal-plan.pdf"', 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) { console.error('[portal] meal plan pdf:', e.message); res.status(500).json({ error: 'Failed to build the meal plan' }); }
+});
+
+// Memberships: the patient's own, and plans they can join online (paid by card on the practice's Stripe).
+router.get('/:patientId/memberships', async (req, res) => {
+  try {
+    const M = require('../services/memberships');
+    const db = portalDb(req);
+    const mine = await M.forPatient(db, req.params.patientId);
+    let cardPayments = false;
+    try { cardPayments = (await require('../services/stripeConnect').status(req.app.locals.pool, req.tenant.practiceId)).ready; } catch (_) { /* none */ }
+    const { rows: plans } = cardPayments
+      ? await db.query('SELECT id, name, description, price, billing_interval, included_sessions, discount_percent, signup_fee, min_term_periods FROM membership_plans WHERE is_active AND available_online ORDER BY price')
+      : { rows: [] };
+    const currency = await require('../services/planCatalog').practiceCurrency(req.app.locals.pool, req.tenant.practiceId);
+    res.json({
+      memberships: mine.map((m) => ({ id: m.id, plan: m.plan_name, status: m.status, price: m.price, billingInterval: m.billing_interval, billingMethod: m.billing_method,
+        sessionsLeft: m.sessions_left, includedSessions: m.included_sessions, discountPercent: m.discount_percent, periodEnd: m.current_period_end,
+        cancelAtPeriodEnd: m.cancel_at_period_end, startDate: m.start_date })),
+      plans, cardPayments, currency,
+    });
+  } catch (e) { console.error('[portal] memberships:', e.message); res.status(500).json({ error: 'Failed to load memberships' }); }
+});
+router.post('/:patientId/memberships/join', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [plan] } = await db.query('SELECT id FROM membership_plans WHERE id::text = $1 AND is_active AND available_online', [req.body && req.body.plan_id]);
+    if (!plan) return res.status(404).json({ error: 'Membership plan not found' });
+    const appUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/$/, '');
+    const out = await require('../services/memberships').enroll(req.app.locals.pool, req.tenant.schemaName, req.tenant.practiceId, {
+      patientId: req.params.patientId, planId: plan.id, billingMethod: 'card',
+      successUrl: `${appUrl}/pay/done?status=paid&kind=membership&from=portal`, cancelUrl: `${appUrl}/pay/done?status=cancelled&kind=membership&from=portal`,
+    });
+    res.status(201).json({ checkoutUrl: out.checkoutUrl });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[portal] join membership:', e.message); res.status(500).json({ error: 'Failed to start the membership' });
+  }
+});
+router.post('/:patientId/memberships/:membershipId/cancel', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query('SELECT id FROM patient_memberships WHERE id::text = $1 AND patient_id = $2', [req.params.membershipId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Membership not found' });
+    const m = await require('../services/memberships').cancel(req.app.locals.pool, req.tenant.schemaName, req.tenant.practiceId, own.id, { byPatient: true });
+    res.json({ status: m.status, cancelAtPeriodEnd: m.cancel_at_period_end, periodEnd: m.current_period_end });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message, ...(e.until ? { until: e.until } : {}) });
+    console.error('[portal] cancel membership:', e.message); res.status(500).json({ error: 'Failed to cancel the membership' });
+  }
+});
+
+// Group sessions the practice offers online, and the patient's own places in them.
+router.get('/:patientId/group-sessions', async (req, res) => {
+  try {
+    const G = require('../services/groupSessions');
+    const rows = await G.listSessions(portalDb(req), { onlineOnly: true, patientId: req.params.patientId, from: new Date().toISOString() });
+    res.json(rows.map((s) => ({ id: s.id, title: s.title, appointmentType: s.appointment_type, providerName: s.provider_name, startTime: s.start_time, endTime: s.end_time,
+      capacity: s.capacity, spotsLeft: s.spots_left, allowWaitlist: s.allow_waitlist, myStatus: s.my_status, myWaitlistPosition: s.my_waitlist_position })));
+  } catch (e) { console.error('[portal] group sessions:', e.message); res.status(500).json({ error: 'Failed to load group sessions' }); }
+});
+router.post('/:patientId/group-sessions/:sessionId/join', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [s] } = await db.query("SELECT id FROM group_sessions WHERE id::text = $1 AND bookable_online AND status = 'scheduled'", [req.params.sessionId]);
+    if (!s) return res.status(404).json({ error: 'Session not found' });
+    const out = await require('../services/groupSessions').addAttendee(req.app.locals.pool, req.tenant.schemaName, s.id, req.params.patientId, { via: 'portal' });
+    if (out.appointment) require('../services/notificationService').dispatch(db, 'appointment.created', { appointment: out.appointment }).catch(() => {});
+    res.status(201).json({ status: out.attendee.status, waitlistPosition: out.attendee.waitlist_position });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[portal] join group session:', e.message); res.status(500).json({ error: 'Failed to book the session' });
+  }
+});
+router.post('/:patientId/group-sessions/:sessionId/leave', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [s] } = await db.query('SELECT id FROM group_sessions WHERE id::text = $1 AND bookable_online', [req.params.sessionId]);
+    if (!s) return res.status(404).json({ error: 'Session not found' });
+    const out = await require('../services/groupSessions').cancelAttendee(req.app.locals.pool, req.tenant.schemaName, s.id, req.params.patientId, { reason: 'Cancelled by the patient' });
+    for (const p of out.promoted) require('../services/notificationService').dispatch(db, 'appointment.created', { appointment: p.appointment }).catch(() => {});
+    res.json({ success: true });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[portal] leave group session:', e.message); res.status(500).json({ error: 'Failed to cancel the place' });
+  }
+});
+
 // The patient's own superbill (for their insurer) and statement, as PDFs.
 router.get('/:patientId/invoices/:invoiceId/superbill', async (req, res) => {
   try {

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Receipt, Loader2, CreditCard, FileText, Download } from 'lucide-react';
 import { openPdf } from '../../utils/openPdf';
+import PortalMembershipSection from './PortalMembershipSection';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 /**
@@ -75,6 +76,7 @@ const PortalBillsPanel = ({ theme, api, patientId, addNotification }) => {
           </div>
         ))}
       </div>
+      <PortalMembershipSection theme={theme} api={api} patientId={patientId} addNotification={addNotification} />
     </div>
   );
 };

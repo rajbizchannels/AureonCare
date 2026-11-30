@@ -12,6 +12,7 @@ const router = express.Router();
  * acct_…). Handled:
  *   checkout.session.completed / checkout.session.async_payment_succeeded → payment on the invoice
  *   charge.refunded → the refund on the card payment and its invoice
+ *   invoice.paid / invoice.payment_failed / customer.subscription.updated|deleted → card-billed memberships
  *   account.updated → whether the practice can take card payments yet
  *
  * Accounts v2 (how practices' accounts are created now) reports account changes as THIN events —
@@ -50,7 +51,20 @@ router.post('/', async (req, res) => {
     switch (event.type) {
       case 'checkout.session.completed':
       case 'checkout.session.async_payment_succeeded':
-        result = await connect.recordCheckoutPayment(pool, event);
+        result = event.data.object && event.data.object.mode === 'subscription'
+          ? await require('../services/memberships').onCheckoutCompleted(pool, event)
+          : await connect.recordCheckoutPayment(pool, event);
+        break;
+      // Card-billed patient memberships (Stripe subscriptions on the practice's account).
+      case 'invoice.paid':
+        result = await require('../services/memberships').onInvoicePaid(pool, event);
+        break;
+      case 'invoice.payment_failed':
+        result = await require('../services/memberships').onInvoiceFailed(pool, event);
+        break;
+      case 'customer.subscription.updated':
+      case 'customer.subscription.deleted':
+        result = await require('../services/memberships').onSubscriptionChanged(pool, event);
         break;
       case 'charge.refunded':
         result = await connect.recordRefund(pool, event);

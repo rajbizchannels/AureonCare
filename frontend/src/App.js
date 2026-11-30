@@ -46,6 +46,8 @@ import AdminPanelView from './views/AdminPanelView';
 import OfferingManagementView from './views/OfferingManagementView';
 import PatientDiagnosisView from './views/PatientDiagnosisView';
 import PatientHistoryDirectoryView from './views/PatientHistoryDirectoryView';
+import GroupSessionsView from './views/GroupSessionsView';
+import MembershipsView from './views/MembershipsView';
 import CampaignsManagementView from './views/CampaignsManagementView';
 import AppointmentTypesManagementView from './views/AppointmentTypesManagementView';
 import PatientIntakeView from './views/PatientIntakeView';
@@ -747,6 +749,10 @@ function App() {
             t={t}
           />
         );
+      case 'groupSessions':
+        return <GroupSessionsView theme={theme} api={api} addNotification={addNotification} />;
+      case 'memberships':
+        return <MembershipsView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'waitlist':
         return (
           <WaitlistManagementView

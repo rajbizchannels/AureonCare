@@ -221,6 +221,14 @@ router.post('/', async (req, res) => {
           [provider_id, start_time, end_time]
         );
 
+        // A group session blocks the provider's time even before anyone has booked it.
+        if (!providerConflict.rows.length) {
+          const { rows: gs } = await pool.query(
+            `SELECT title FROM group_sessions WHERE provider_id::text = $1::text AND status = 'scheduled' AND start_time < $3 AND end_time > $2 LIMIT 1`,
+            [provider_id, start_time, end_time]).catch(() => ({ rows: [] }));
+          if (gs.length) return res.status(409).json({ error: `The provider is running the group session "${gs[0].title}" at that time.`, conflictType: 'provider' });
+        }
+
         if (providerConflict.rows.length > 0) {
           const conflict = providerConflict.rows[0];
           return res.status(409).json({
@@ -409,6 +417,16 @@ router.patch('/:id/status', async (req, res) => {
     );
 
     const updated = fullResult.rows[0] || result.rows[0];
+    // A group-session place cancelled from the diary frees the place (the waitlist moves up);
+    // a completed visit counts against the patient's membership.
+    try {
+      const schema = req.tenant && req.tenant.schemaName;
+      if (updated.group_session_id && ['cancelled', 'canceled'].includes(status) && schema) {
+        await require('../services/groupSessions').cancelAttendee(req.app.locals.pool, schema, updated.group_session_id, updated.patient_id, { reason: 'Cancelled from the diary' }, req.user && req.user.id)
+          .catch((e) => { if (e.statusCode !== 404) throw e; });
+      }
+      if (status === 'completed') await require('../services/memberships').recordUse(pool, updated);
+    } catch (e) { console.error('[appointments] group/membership follow-up failed:', e.message); }
     res.json(updated);
 
     // Send notification (non-blocking)
