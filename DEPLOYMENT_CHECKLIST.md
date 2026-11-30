@@ -1396,3 +1396,31 @@ Vercel environment variables (backend): `AC_META_APP_SECRET`, `AC_WA_WEBHOOK_VER
 Signup also `AC_META_APP_ID` and `AC_META_ES_CONFIG_ID`. `AC_META_GRAPH_VERSION` is optional and defaults to `v21.0`.
 Meta webhook: `https://app.aureoncare.tech/api/whatsapp-webhook`, field **messages**. All the Meta, template, payment and
 legal steps are in **docs/integrations/WHATSAPP_SETUP.md**.
+
+## Migration 116 — deposits, no-show / late-cancellation fees, gift vouchers (and pack v2)
+
+1. Paste `backend/migrations/116_deposits_vouchers_fees.sql` (safe to re-run). It adds fee and deposit settings to
+   appointment types, deposit / fee state to appointments, `gift_vouchers` and `gift_voucher_redemptions`, and the
+   payment method `gift_voucher`, in every practice schema.
+2. Paste the regenerated `backend/scripts/manual/apply-specialty-packs.sql`. It adds pack **v2** for psychiatry
+   (PHQ-9, GAD-7, DAP / BIRP / therapy SOAP notes), behavioural health (the progress notes) and complementary medicine
+   (TCM intake / follow-up, homeopathic case-taking / follow-up). New practices get v2. Existing practices pick up the
+   new forms from Practice Setup → their specialty → **Upgrade**; edited rows are never overwritten.
+
+What practices see:
+
+- **Patients ▸ Patient History ▸ Vitals:** record vitals and body measures, in metric or imperial, and see trends with
+  BMI and blood-pressure categories.
+- **Member pricing:** a new invoice for a member gets the plan discount automatically, and a visit already counted
+  against included sessions is priced at zero. The invoice notes say so. Send `applyMemberPricing: false` to skip it.
+- **Scheduling ▸ Appointment Types ▸ Deposits and fees:**
+  - A deposit is invoiced when an appointment of that type is booked online or in the portal, or for every booking.
+    It is paid by card from the portal or a link, and taken off the visit's invoice ("Less deposit paid").
+  - A no-show, or a cancellation inside the notice period, raises the fee; a paid deposit is kept towards it.
+  - A cancellation in good time marks a paid deposit **refund due**. Refund it in Stripe or at the desk.
+  - Fees can be waived (`POST /api/appointment-fees/appointments/:id/waive`).
+- **Billing ▸ Gift vouchers:** sell vouchers, paid at the desk or on an invoice; a voucher becomes usable once its
+  invoice is paid. Redeem them against any open invoice, in part or in full, reverse a redemption, and void an unused
+  voucher.
+
+Tests: `npm run test:billing-extras` (36 checks).

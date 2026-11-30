@@ -51,7 +51,7 @@ const PRESETS = {
 const MODULES = {
   patients: {
     label: 'Patients',
-    resources: ['patients', 'medical_records', 'health_metrics', 'memberships'],
+    resources: ['patients', 'medical_records', 'health_metrics', 'memberships', 'gift_vouchers'],
     defaults: {
       doctor: 'rw', nurse: 'rw', receptionist: 'rw', billing_manager: 'ro', crm_manager: 'view', staff: 'rw',
     },

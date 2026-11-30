@@ -1,5 +1,7 @@
 # Product gaps by audience, with an action plan
 
+> **Shipped since (December 2026):** PHQ-9/GAD-7 in the psychiatry pack · vitals screen (X4) · automatic member pricing · DAP/BIRP/therapy SOAP notes · TCM and homeopathy forms · deposits and no-show / late-cancellation fees (X3) · gift vouchers. See the tracker at the end.
+
 Found while writing the eight specialty brochures (November 2026). Each gap was checked against the
 code, not assumed. The brochures state the gaps that matter to a buyer under "Straight answers", so
 nothing here is hidden from customers.
@@ -98,3 +100,27 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
+
+## 4. Tracker (December 2026)
+
+| Item | Status |
+|---|---|
+| PHQ-9 / GAD-7 in the psychiatry pack | Shipped (pack v2) |
+| Vitals screen with trends (X4) | Shipped |
+| Automatic member discount and included sessions | Shipped |
+| DAP / BIRP / therapy SOAP note templates | Shipped (behavioural health and psychiatry v2) |
+| TCM and homeopathy forms | Shipped (complementary medicine v2) |
+| Deposits, no-show and late-cancellation fees (X3) | Shipped (migration 116) |
+| Gift vouchers | Shipped (migration 116); online purchase by the public is not built yet |
+| Clinical review of specialty packs (X1) | Pending — needs reviewing clinicians |
+| Photos on body-chart findings (X6) | Pending |
+| Recall lists (X7) | Pending |
+| SMS channel (X2) | Pending |
+| Outcome-measure registry (X5) | Pending |
+| Periodontal charting | Pending |
+| Osteopathy pack, herbal formula builder | Pending |
+| Imaging, food database import, food diary, card terminal | Later |
+| Clozapine / lithium monitoring alerts | Later |
+| 837D, 42 CFR Part 2 (US only) | Later |
+| EU e-prescribing | Later, per country |
+| Brochure photos | Blocked: photo hosts not reachable from this session |

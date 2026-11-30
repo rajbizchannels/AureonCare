@@ -1224,9 +1224,14 @@ router.post('/book', optionalAuth, publicBookingTenant, async (req, res) => {
 
         await client.query('COMMIT');
 
+        // A signed-in portal patient's online booking: ask for the deposit if the type has one.
+        const deposit = !guest && req.db
+            ? await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, req.db, req.tenant && req.tenant.practiceId, appointment.rows[0], { source: 'online' })
+            : null;
         res.status(201).json({
             success: true,
             requested: guest,
+            ...(deposit ? { deposit: { amount: deposit.amount, invoiceNumber: deposit.invoiceNumber, payUrl: deposit.payUrl } } : {}),
             appointment: { id: appointment.rows[0].id, start_time: appointment.rows[0].start_time,
                 end_time: appointment.rows[0].end_time, appointment_type: appointment.rows[0].appointment_type,
                 duration_minutes: appointment.rows[0].duration_minutes, status: appointment.rows[0].status },

@@ -110,7 +110,10 @@ router.post('/:id/confirm', async (req, res) => {
     if (!done) return res.status(409).json({ error: 'Someone else has already handled this request.' });
     const { rows: [pr] } = await req.app.locals.pool.query('SELECT name FROM public.practices WHERE id = $1', [req.user.practiceId]);
     await tellGuest(a, true, pr && pr.name);
-    res.json({ confirmed: true, appointmentId: a.id, patientId: pid });
+    // The guest's online booking is now on a chart: ask for the deposit if the type has one.
+    const { rows: [booked] } = await db.query('SELECT * FROM appointments WHERE id = $1', [a.id]);
+    const deposit = await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, db, req.tenant && req.tenant.practiceId, booked, { source: 'online' });
+    res.json({ confirmed: true, appointmentId: a.id, patientId: pid, ...(deposit ? { deposit } : {}) });
   } catch (err) {
     console.error('[booking-requests] confirm:', err.message);
     res.status(500).json({ error: 'Could not confirm the request' });
