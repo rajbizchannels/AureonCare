@@ -665,6 +665,88 @@
     } catch (err) { toast(err.message, true); }
   });
 
+
+  // ── code catalogue (ICD-10, CPT, CDT) ─────────────────────────────────────────
+  var ciBook = null; // parsed workbook
+  async function loadCodes() {
+    try {
+      var s = await api('/codes');
+      $('codeCounts').innerHTML = '<div class="item"><div class="row">' + (s.counts.length ? s.counts.map(function (c) {
+        return '<span class="pill">' + esc(c.code_type) + ': ' + esc(c.active) + ' active' + (c.total !== c.active ? ' (' + esc(c.total) + ' total)' : '') + '</span>';
+      }).join(' ') : 'No codes yet.') + '</div></div>';
+      $('codeImports').innerHTML = s.imports.length ? s.imports.map(function (i) {
+        return '<div class="item small">' + esc(fmt(i.created_at)) + ' · <strong>' + esc(i.code_type) + '</strong>' + (i.filename ? ' · ' + esc(i.filename) : '') +
+          (i.source ? ' · ' + esc(i.source) : '') + (i.version ? ' (' + esc(i.version) + ')' : '') +
+          ' — ' + esc(i.inserted) + ' added, ' + esc(i.updated) + ' updated, ' + esc(i.unchanged) + ' unchanged, ' + esc(i.skipped) + ' skipped' +
+          (i.imported_by_email ? ' · ' + esc(i.imported_by_email) : '') + '</div>';
+      }).join('') : '<p class="muted small">No imports yet.</p>';
+    } catch (e) { toast(e.message, true); }
+  }
+  function ciRows() {
+    if (!ciBook) throw new Error('Choose a file first.');
+    var ws = ciBook.Sheets[$('ciSheet').value || ciBook.SheetNames[0]];
+    return window.XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+  }
+  $('ciFile').addEventListener('change', function () {
+    var f = $('ciFile').files[0];
+    ciBook = null; $('ciSheet').innerHTML = ''; $('ciResult').innerHTML = ''; $('ciMsg').textContent = '';
+    if (!f) return;
+    if (!window.XLSX) { $('ciMsg').textContent = 'The spreadsheet reader did not load; reload the page.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        ciBook = window.XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+        // Pick the first sheet whose header row has a code column.
+        var pick = ciBook.SheetNames.find(function (n) {
+          var head = (window.XLSX.utils.sheet_to_json(ciBook.Sheets[n], { header: 1, defval: '' })[0] || []).map(function (h) { return String(h).toLowerCase(); });
+          return head.some(function (h) { return /code/.test(h); });
+        }) || ciBook.SheetNames[0];
+        $('ciSheet').innerHTML = ciBook.SheetNames.map(function (n) { return '<option' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+        var n = ciRows().length;
+        $('ciMsg').textContent = n + ' rows in "' + pick + '". Check the file first, then import.';
+        var name = f.name.toLowerCase();
+        if (/cdt|dental/.test(name)) $('ciType').value = 'CDT'; else if (/cpt/.test(name)) $('ciType').value = 'CPT'; else if (/icd/.test(name)) $('ciType').value = 'ICD-10';
+      } catch (e) { $('ciMsg').textContent = 'Could not read the file: ' + e.message; }
+    };
+    reader.readAsArrayBuffer(f);
+  });
+  $('ciSheet').addEventListener('change', function () { try { $('ciMsg').textContent = ciRows().length + ' rows in "' + $('ciSheet').value + '".'; } catch (e) { /* none */ } });
+  async function ciRun(dryRun) {
+    var rows;
+    try { rows = ciRows(); } catch (e) { $('ciMsg').textContent = e.message; return; }
+    if (!rows.length) { $('ciMsg').textContent = 'The sheet is empty.'; return; }
+    if (!dryRun && !window.confirm('Import ' + rows.length + ' rows as ' + $('ciType').value + ' codes for every practice?')) return;
+    var BATCH = 2000;
+    var total = { received: 0, valid: 0, inserted: 0, updated: 0, unchanged: 0, duplicates: 0, skipped: [], otherType: [] };
+    $('ciCheck').disabled = true; $('ciImport').disabled = true;
+    try {
+      for (var i = 0; i < rows.length; i += BATCH) {
+        $('ciMsg').textContent = (dryRun ? 'Checking' : 'Importing') + ' rows ' + (i + 1) + '–' + Math.min(i + BATCH, rows.length) + ' of ' + rows.length + '…';
+        var out = await api('/codes/import', { method: 'POST', body: {
+          code_type: $('ciType').value, rows: rows.slice(i, i + BATCH), source: $('ciSource').value.trim() || null, version: $('ciVersion').value.trim() || null,
+          mode: $('ciMode').value, dry_run: dryRun, filename: ($('ciFile').files[0] || {}).name || null,
+        } });
+        ['received', 'valid', 'inserted', 'updated', 'unchanged', 'duplicates'].forEach(function (k) { total[k] += out[k] || 0; });
+        out.skipped.forEach(function (s) { s.row += i; total.skipped.push(s); });
+        total.otherType = total.otherType.concat(out.otherType || []);
+        if (i === 0 && out.columns) total.columns = out.columns;
+      }
+      $('ciMsg').textContent = dryRun ? 'Check finished — nothing was saved.' : 'Import finished.';
+      $('ciResult').innerHTML = '<div class="item">' +
+        '<p><strong>' + (dryRun ? 'Would add ' : 'Added ') + total.inserted + ', ' + (dryRun ? 'would update ' : 'updated ') + total.updated + '</strong>, unchanged ' + total.unchanged +
+        ', duplicates in the file ' + total.duplicates + ', skipped ' + total.skipped.length + (total.otherType.length ? ', already another type ' + total.otherType.length : '') + ' (of ' + total.received + ' rows).</p>' +
+        (total.columns ? '<p class="small muted">Columns used: ' + Object.keys(total.columns).map(function (k) { return esc(k) + ' ← "' + esc(total.columns[k]) + '"'; }).join(', ') + '</p>' : '') +
+        (total.skipped.length ? '<p class="small">Skipped:</p><ul class="small">' + total.skipped.slice(0, 50).map(function (s) { return '<li>Row ' + esc(s.row) + (s.code ? ' (' + esc(s.code) + ')' : '') + ': ' + esc(s.reason) + '</li>'; }).join('') + (total.skipped.length > 50 ? '<li>…</li>' : '') + '</ul>' : '') +
+        (total.otherType.length ? '<p class="small">Not changed — the code exists as another type: ' + total.otherType.slice(0, 20).map(function (o) { return esc(o.code) + ' (' + esc(o.existingType) + ')'; }).join(', ') + '</p>' : '') +
+        '</div>';
+      if (!dryRun) loadCodes();
+    } catch (e) {
+      $('ciMsg').textContent = (dryRun ? 'Check' : 'Import') + ' stopped: ' + e.message;
+    } finally { $('ciCheck').disabled = false; $('ciImport').disabled = false; }
+  }
+  $('ciCheck').addEventListener('click', function () { ciRun(true); });
+  $('codeImportForm').addEventListener('submit', function (e) { e.preventDefault(); ciRun(false); });
+
   // ── tabs ───────────────────────────────────────────────────────────────────
   $('tabs').addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-tab]');
@@ -682,6 +764,7 @@
     if (tab === 'billing') loadBilling();
     if (tab === 'coupons') loadCoupons();
     if (tab === 'operators') { loadOperators(); loadNotifications(); }
+    if (tab === 'codes') loadCodes();
   });
 
   // ── tenants ────────────────────────────────────────────────────────────────

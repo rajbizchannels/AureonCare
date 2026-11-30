@@ -1119,6 +1119,32 @@ router.put('/operators/:id', requireOperatorRole('owner'), async (req, res) => {
 // Anything a handler throws lands here as JSON, not as Express's HTML error page — and,
 // critically, not as a process exit. A missing column almost always means a migration has
 // not been applied, so say that rather than emitting a bare 500.
+// ── Code catalogue: ICD-10, CPT and CDT codes shared by every practice ───────────────
+// The console parses the CSV / XLSX file in the browser and sends rows in batches (a full
+// ICD-10-CM release is ~74,000 codes; the hosting platform caps a request body at ~4.5 MB).
+router.get('/codes', async (req, res) => {
+  res.json(await require('../services/codeImport').summary(req.app.locals.pool));
+});
+router.post('/codes/import', requireOperatorRole('support'), async (req, res) => {
+  const CI = require('../services/codeImport');
+  const b = req.body || {};
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  if (!rows.length) return res.status(400).json({ error: 'No rows to import.' });
+  if (rows.length > 5000) return res.status(413).json({ error: 'Send at most 5,000 rows per request.' });
+  const source = b.source ? String(b.source).trim().slice(0, 160) : null;
+  const version = b.version ? String(b.version).trim().slice(0, 40) : null;
+  const { records, skipped, duplicates, columns } = CI.normaliseRows(b.code_type, rows, { source });
+  const out = await CI.importRecords(req.app.locals.pool, b.code_type, records, {
+    source, version, mode: b.mode || 'upsert', dryRun: b.dry_run === true, operatorId: req.operator.id,
+    filename: b.filename ? String(b.filename).slice(0, 255) : null, skipped, duplicates,
+  });
+  if (!out.dryRun) {
+    await logPlatformAction(req.app.locals.pool, { operatorId: req.operator.id, action: 'codes.import', targetType: 'medical_codes', ip: clientIp(req),
+      detail: { codeType: out.codeType, source, version, filename: b.filename || null, inserted: out.inserted, updated: out.updated, skipped: skipped.length } });
+  }
+  res.json({ ...out, columns, skipped: out.skipped.slice(0, 200) });
+});
+
 baseRouter.use((err, req, res, _next) => {
   const missingSchema = err && (err.code === '42703' || err.code === '42P01');
   if (missingSchema) {

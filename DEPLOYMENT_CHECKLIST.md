@@ -1346,3 +1346,26 @@ Paste `backend/migrations/113_nutrition_groups_memberships.sql` (safe to re-run)
 `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated`, `customer.subscription.deleted` (card-billed
 memberships). Permissions: meal plans under *Clinical Records*; group sessions under *Appointments*; membership plans under
 *Services & Pricing*; patients' memberships under *Patients* (reception can enrol).
+
+## Migration 114 — importing ICD-10, CPT and CDT codes, and the 2026 CDT codes
+
+Paste `backend/migrations/114_medical_code_import.sql` (≈330 KB, safe to re-run). It extends the shared code catalogue
+(`public.medical_codes`: long description, section, payer guidance, source, version), adds the import log
+(`public.code_imports`) and **loads the 836 CDT 2026 codes** from the *2026 PPO Standard CDT Guide (HMSA)* spreadsheet:
+the ADA descriptor of each code, its section, and HMSA's frequency limitations, exclusions and submission requirements
+**stored as that payer's guidance** (labelled "HMSA 2026 PPO Standard CDT Guide") — they are one insurer's rules, not
+universal ones. Dentists see the descriptor and that guidance when they pick a code on the dental chart.
+
+**Importing more codes** (platform operators — the catalogue is shared by every practice):
+- **Platform console → Codes:** choose CDT / CPT / ICD-10, a CSV or Excel file (the sheet with a code column is picked
+  automatically), a source and version, then *Check file* (nothing is saved) and *Import*. Rows go up in batches, so a
+  full ICD-10-CM release works. Headers are matched flexibly ("Code", "CDT Code", "CPT Code", "ICD-10-CM Code",
+  "Description", "Description of Service", "Long Description", "Section Name" …). Owners and support operators can
+  import; every import is logged (Recent imports) and in the platform audit.
+- **Command line** for very large files: `npm run codes:import -- --file codes.xlsx --type ICD-10 --source "CMS ICD-10-CM FY2026" --version 2026 [--dry-run]`.
+- Rules: codes are validated per type (ICD-10 `E11.9` — a missing dot is added; CPT 5 characters incl. F/T/U; CDT
+  `D####`); duplicates in a file keep the first; a code that exists as another type is never overwritten; payer
+  guidance is replaced for the same source and kept for other sources; *Add new codes only* leaves existing codes as
+  they are.
+- **Licensing:** CPT descriptors are the AMA's and CDT descriptors the ADA's — import them only under a licence that
+  covers distributing them to your practices.

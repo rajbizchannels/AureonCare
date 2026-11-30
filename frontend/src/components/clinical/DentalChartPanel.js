@@ -131,6 +131,17 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
             <label className="text-sm">CDT code
               <input className={`${input} w-full mt-1`} list="cdt-codes" value={form.cdt_code} onChange={(e) => setForm({ ...form, cdt_code: e.target.value.toUpperCase().split(' ')[0] })} placeholder="e.g. D2391" />
               <datalist id="cdt-codes">{codes.map((c) => <option key={c.code} value={c.code}>{c.description}</option>)}</datalist>
+              {(() => {
+                const c = codes.find((x) => x.code === form.cdt_code.trim());
+                if (!c) return null;
+                const rule = (c.payer_rules || [])[0];
+                return (
+                  <span className={`block mt-1 text-xs ${muted}`} data-testid="cdt-guidance">
+                    {c.description}
+                    {rule && (rule.frequency || rule.limitations) ? <><br /><strong>{rule.source}:</strong> {rule.frequency || ''}{rule.frequency && rule.limitations ? ' — ' : ''}{rule.limitations ? `${rule.limitations.slice(0, 260)}${rule.limitations.length > 260 ? '…' : ''}` : ''}</> : null}
+                  </span>
+                );
+              })()}
             </label>
             <label className="text-sm">Fee<input type="number" min="0" step="0.01" className={`${input} w-full mt-1`} value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} /></label>
             <label className="text-sm">Notes<input className={`${input} w-full mt-1`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
