@@ -6,6 +6,7 @@
 // still works but puts the API on another origin, which forces the cross-site cookie mode
 // and keeps the Bearer fallback alive.
 import { trackRequest } from './activity';
+import { showToast } from '../utils/toast';
 
 const API_BASE_URL = process.env.REACT_APP_SVC_URL || '/api';
 
@@ -129,6 +130,21 @@ const authenticatedFetch = async (url, options = {}) => {
 export const apiFetch = (path, options = {}) =>
   authenticatedFetch(`${API_BASE_URL}${path}`, options);
 
+/** Says what an appointment change did to money: a deposit asked for, or a no-show / late-cancellation fee. */
+const announceAppointmentMoney = (a) => {
+  if (!a || typeof a !== 'object') return a;
+  try {
+    if (a.deposit && a.deposit.amount) showToast('info', `Deposit of ${a.deposit.amount} requested${a.deposit.invoiceNumber ? ` on invoice ${a.deposit.invoiceNumber}` : ''}.`);
+    if (a.fee && a.fee.kind) {
+      const what = a.fee.kind === 'no_show' ? 'Missed-appointment fee' : 'Late-cancellation fee';
+      showToast('info', `${what} of ${a.fee.fee}${a.fee.depositKept ? ` (${a.fee.depositKept} kept from the deposit)` : ''}${a.fee.invoiceNumber ? ` invoiced on ${a.fee.invoiceNumber}` : ''}.`);
+    } else if (a.fee && a.fee.depositRefundDue) {
+      showToast('info', `Cancelled in good time: refund the deposit of ${a.fee.depositRefundDue}.`);
+    }
+  } catch (_) { /* informational only */ }
+  return a;
+};
+
 // API Service
 const api = {
   // Appointments
@@ -158,7 +174,7 @@ const api = {
       error.response = { data: errorData };
       throw error;
     }
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   updateAppointment: async (id, data) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}`, {
@@ -167,7 +183,7 @@ const api = {
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to update appointment');
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   updateAppointmentStatus: async (id, status) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}/status`, {
@@ -176,7 +192,7 @@ const api = {
       body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error('Failed to update appointment status');
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   deleteAppointment: async (id) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}`, {

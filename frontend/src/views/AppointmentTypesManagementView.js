@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, Inbox, Search } from 'lucide-react';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import NewAppointmentTypeForm from '../components/forms/NewAppointmentTypeForm';
 import { useAudit } from '../hooks/useAudit';
+import AppointmentFeesPanel from '../components/scheduling/AppointmentFeesPanel';
 
 const AppointmentTypesManagementView = ({
   theme,
@@ -264,6 +265,7 @@ const AppointmentTypesManagementView = ({
             </div>
           </div>
         )}
+        {!loading && appointmentTypes.length > 0 && <AppointmentFeesPanel theme={theme} addNotification={addNotification} />}
       </div>
     </>
   );

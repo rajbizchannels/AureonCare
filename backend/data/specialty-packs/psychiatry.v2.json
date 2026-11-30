@@ -1,0 +1,981 @@
+{
+  "code": "psychiatry",
+  "version": 2,
+  "label": "Psychiatry",
+  "description": "Starting configuration for a psychiatric practice: assessment, review and medication appointment types, with a diagnostic and psychotherapy catalogue.",
+  "modules": {
+    "hide": [
+      "camps",
+      "inventory",
+      "clinicalServices"
+    ]
+  },
+  "terminology": {
+    "provider": "Psychiatrist",
+    "providers": "Psychiatrists",
+    "appointment": "Session",
+    "appointments": "Sessions"
+  },
+  "appointmentTypes": [
+    {
+      "name": "Initial Psychiatric Assessment",
+      "durationMinutes": 60,
+      "color": "#2563EB",
+      "displayOrder": 10
+    },
+    {
+      "name": "Follow-up Review",
+      "durationMinutes": 30,
+      "color": "#0EA5E9",
+      "displayOrder": 20
+    },
+    {
+      "name": "Medication Review",
+      "durationMinutes": 20,
+      "color": "#14B8A6",
+      "displayOrder": 30
+    },
+    {
+      "name": "Psychotherapy Session",
+      "durationMinutes": 50,
+      "color": "#8B5CF6",
+      "displayOrder": 40
+    },
+    {
+      "name": "Crisis Appointment",
+      "durationMinutes": 45,
+      "color": "#F59E0B",
+      "displayOrder": 50
+    },
+    {
+      "name": "Family Meeting",
+      "durationMinutes": 60,
+      "color": "#64748B",
+      "displayOrder": 60
+    }
+  ],
+  "serviceCategories": [
+    {
+      "name": "Assessment",
+      "icon": "clipboard-list",
+      "displayOrder": 10
+    },
+    {
+      "name": "Medication Management",
+      "icon": "pill",
+      "displayOrder": 20
+    },
+    {
+      "name": "Psychotherapy",
+      "icon": "message-circle",
+      "displayOrder": 30
+    },
+    {
+      "name": "Crisis Care",
+      "icon": "alert-circle",
+      "displayOrder": 40
+    }
+  ],
+  "offerings": [
+    {
+      "name": "Psychiatric Diagnostic Evaluation",
+      "categoryName": "Assessment",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "90791"
+      ]
+    },
+    {
+      "name": "Psychiatric Diagnostic Evaluation with Medical Services",
+      "categoryName": "Assessment",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "90792"
+      ]
+    },
+    {
+      "name": "Medication Management Review",
+      "categoryName": "Medication Management",
+      "durationMinutes": 20,
+      "cptCodes": [
+        "99213"
+      ]
+    },
+    {
+      "name": "Complex Medication Review",
+      "categoryName": "Medication Management",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "99214"
+      ]
+    },
+    {
+      "name": "Clozapine Monitoring",
+      "categoryName": "Medication Management",
+      "durationMinutes": 25
+    },
+    {
+      "name": "Lithium Monitoring",
+      "categoryName": "Medication Management",
+      "durationMinutes": 25
+    },
+    {
+      "name": "Psychotherapy, 30 minutes",
+      "categoryName": "Psychotherapy",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "90832"
+      ]
+    },
+    {
+      "name": "Psychotherapy, 45 minutes",
+      "categoryName": "Psychotherapy",
+      "durationMinutes": 45,
+      "cptCodes": [
+        "90834"
+      ]
+    },
+    {
+      "name": "Psychotherapy, 60 minutes",
+      "categoryName": "Psychotherapy",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "90837"
+      ]
+    },
+    {
+      "name": "Psychotherapy for Crisis",
+      "categoryName": "Crisis Care",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "90839"
+      ]
+    },
+    {
+      "name": "Family Psychotherapy with Patient",
+      "categoryName": "Psychotherapy",
+      "durationMinutes": 50,
+      "cptCodes": [
+        "90847"
+      ]
+    },
+    {
+      "name": "Risk Assessment and Safety Planning",
+      "categoryName": "Crisis Care",
+      "durationMinutes": 45
+    }
+  ],
+  "formTemplates": [
+    {
+      "slug": "psychiatric-intake",
+      "name": "Psychiatric Intake",
+      "templateType": "onboarding",
+      "categorySlug": "onboarding",
+      "version": "1.0",
+      "languages": [
+        "en"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "fields": [
+        {
+          "id": "presenting_concern",
+          "type": "textarea",
+          "label": "What has brought you here?",
+          "required": true
+        },
+        {
+          "id": "duration",
+          "type": "text",
+          "label": "How long have you been feeling this way?"
+        },
+        {
+          "id": "symptoms",
+          "type": "checkboxes",
+          "label": "Have you experienced any of these recently?",
+          "options": [
+            "Low mood",
+            "Loss of interest",
+            "Anxiety",
+            "Panic attacks",
+            "Sleep problems",
+            "Appetite change",
+            "Poor concentration",
+            "Irritability",
+            "Unusual experiences"
+          ]
+        },
+        {
+          "id": "previous_treatment",
+          "type": "textarea",
+          "label": "Previous mental health treatment, and what helped"
+        },
+        {
+          "id": "current_medication",
+          "type": "textarea",
+          "label": "Medicines you take now, including anything for mental health"
+        },
+        {
+          "id": "hospital_admissions",
+          "type": "textarea",
+          "label": "Any previous admissions to a mental health unit"
+        },
+        {
+          "id": "substances",
+          "type": "textarea",
+          "label": "Alcohol, cannabis or other substances, and roughly how much"
+        },
+        {
+          "id": "self_harm",
+          "type": "radio",
+          "label": "Have you had thoughts of harming yourself recently?",
+          "options": [
+            "No",
+            "Yes, fleeting thoughts",
+            "Yes, with a plan"
+          ],
+          "required": true
+        },
+        {
+          "id": "support_network",
+          "type": "textarea",
+          "label": "Who do you turn to for support?"
+        },
+        {
+          "id": "goals",
+          "type": "textarea",
+          "label": "What would you like to be different?"
+        }
+      ]
+    },
+    {
+      "slug": "phq9-depression-screening",
+      "name": "PHQ-9 Depression Screening",
+      "description": "Standard Patient Health Questionnaire-9 for depression screening and severity assessment.",
+      "templateType": "clinical",
+      "categorySlug": "behavioral_health",
+      "version": "1.0",
+      "subcategory": "Depression Screening",
+      "languages": [
+        "en",
+        "es"
+      ],
+      "tags": [
+        "PHQ-9",
+        "depression",
+        "mental health",
+        "screening"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "visit_date",
+          "type": "date",
+          "label": "Date",
+          "required": true
+        },
+        {
+          "id": "paragraph_intro",
+          "type": "paragraph",
+          "label": "Over the last 2 weeks, how often have you been bothered by any of the following problems? (0=Not at all, 1=Several days, 2=More than half the days, 3=Nearly every day)"
+        },
+        {
+          "id": "phq1",
+          "type": "select",
+          "label": "1. Little interest or pleasure in doing things",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq2",
+          "type": "select",
+          "label": "2. Feeling down, depressed, or hopeless",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq3",
+          "type": "select",
+          "label": "3. Trouble falling or staying asleep, or sleeping too much",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq4",
+          "type": "select",
+          "label": "4. Feeling tired or having little energy",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq5",
+          "type": "select",
+          "label": "5. Poor appetite or overeating",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq6",
+          "type": "select",
+          "label": "6. Feeling bad about yourself – or that you are a failure",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq7",
+          "type": "select",
+          "label": "7. Trouble concentrating on things",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq8",
+          "type": "select",
+          "label": "8. Moving or speaking so slowly that other people could have noticed",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq9",
+          "type": "select",
+          "label": "9. Thoughts that you would be better off dead or of hurting yourself",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "phq_difficulty",
+          "type": "select",
+          "label": "How difficult have these problems made it for you at work, home, or with other people?",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "gad7-anxiety-screening",
+      "name": "GAD-7 Anxiety Screening",
+      "description": "Generalized Anxiety Disorder 7-item scale for anxiety screening and severity measurement.",
+      "templateType": "clinical",
+      "categorySlug": "behavioral_health",
+      "version": "1.0",
+      "subcategory": "Anxiety Screening",
+      "languages": [
+        "en",
+        "es"
+      ],
+      "tags": [
+        "GAD-7",
+        "anxiety",
+        "mental health",
+        "screening"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "visit_date",
+          "type": "date",
+          "label": "Date",
+          "required": true
+        },
+        {
+          "id": "paragraph_intro",
+          "type": "paragraph",
+          "label": "Over the last 2 weeks, how often have you been bothered by the following problems?"
+        },
+        {
+          "id": "gad1",
+          "type": "select",
+          "label": "1. Feeling nervous, anxious, or on edge",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad2",
+          "type": "select",
+          "label": "2. Not being able to stop or control worrying",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad3",
+          "type": "select",
+          "label": "3. Worrying too much about different things",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad4",
+          "type": "select",
+          "label": "4. Trouble relaxing",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad5",
+          "type": "select",
+          "label": "5. Being so restless that it's hard to sit still",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad6",
+          "type": "select",
+          "label": "6. Becoming easily annoyed or irritable",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad7",
+          "type": "select",
+          "label": "7. Feeling afraid as if something awful might happen",
+          "required": true,
+          "options": [
+            "0 – Not at all",
+            "1 – Several days",
+            "2 – More than half the days",
+            "3 – Nearly every day"
+          ]
+        },
+        {
+          "id": "gad_difficulty",
+          "type": "select",
+          "label": "How difficult have these problems made it for you at work, home, or with other people?",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "dap-progress-note",
+      "name": "DAP Progress Note",
+      "description": "Data, Assessment, Plan progress note for a therapy session.",
+      "templateType": "clinical",
+      "categorySlug": "behavioral_health",
+      "version": "1.0",
+      "subcategory": "Progress Notes",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "progress note",
+        "therapy",
+        "DAP"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "session_date",
+          "type": "date",
+          "label": "Session date",
+          "required": true
+        },
+        {
+          "id": "session_type",
+          "type": "select",
+          "label": "Session type",
+          "options": [
+            "Individual",
+            "Couples",
+            "Family",
+            "Group",
+            "Video",
+            "Telephone"
+          ]
+        },
+        {
+          "id": "duration_minutes",
+          "type": "number",
+          "label": "Duration (minutes)"
+        },
+        {
+          "id": "note_scope",
+          "type": "paragraph",
+          "label": "This progress note joins the clinical record and is visible to the care team. Keep private process notes in Psychotherapy Notes instead."
+        },
+        {
+          "id": "heading_data",
+          "type": "heading",
+          "label": "Data"
+        },
+        {
+          "id": "data",
+          "type": "textarea",
+          "label": "What the client reported and what you observed (themes, mood, behaviour, measures).",
+          "required": true
+        },
+        {
+          "id": "heading_assessment",
+          "type": "heading",
+          "label": "Assessment"
+        },
+        {
+          "id": "assessment",
+          "type": "textarea",
+          "label": "Your clinical interpretation: progress toward goals, formulation, response to interventions.",
+          "required": true
+        },
+        {
+          "id": "heading_plan",
+          "type": "heading",
+          "label": "Plan"
+        },
+        {
+          "id": "plan",
+          "type": "textarea",
+          "label": "Next steps: interventions, homework, referrals, frequency of sessions.",
+          "required": true
+        },
+        {
+          "id": "risk_level",
+          "type": "select",
+          "label": "Risk to self or others today",
+          "required": true,
+          "options": [
+            "None identified",
+            "Low",
+            "Moderate — safety plan reviewed",
+            "High — escalated per protocol"
+          ]
+        },
+        {
+          "id": "risk_notes",
+          "type": "textarea",
+          "label": "Risk notes and actions taken"
+        },
+        {
+          "id": "next_session",
+          "type": "date",
+          "label": "Next session"
+        },
+        {
+          "id": "clinician_signature",
+          "type": "signature",
+          "label": "Clinician signature",
+          "required": true
+        }
+      ]
+    },
+    {
+      "slug": "birp-progress-note",
+      "name": "BIRP Progress Note",
+      "description": "Behaviour, Intervention, Response, Plan progress note for a therapy session.",
+      "templateType": "clinical",
+      "categorySlug": "behavioral_health",
+      "version": "1.0",
+      "subcategory": "Progress Notes",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "progress note",
+        "therapy",
+        "BIRP"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "session_date",
+          "type": "date",
+          "label": "Session date",
+          "required": true
+        },
+        {
+          "id": "session_type",
+          "type": "select",
+          "label": "Session type",
+          "options": [
+            "Individual",
+            "Couples",
+            "Family",
+            "Group",
+            "Video",
+            "Telephone"
+          ]
+        },
+        {
+          "id": "duration_minutes",
+          "type": "number",
+          "label": "Duration (minutes)"
+        },
+        {
+          "id": "note_scope",
+          "type": "paragraph",
+          "label": "This progress note joins the clinical record and is visible to the care team. Keep private process notes in Psychotherapy Notes instead."
+        },
+        {
+          "id": "heading_behaviour",
+          "type": "heading",
+          "label": "Behaviour"
+        },
+        {
+          "id": "behaviour",
+          "type": "textarea",
+          "label": "Presentation and behaviour observed, and the client’s report.",
+          "required": true
+        },
+        {
+          "id": "heading_intervention",
+          "type": "heading",
+          "label": "Intervention"
+        },
+        {
+          "id": "intervention",
+          "type": "textarea",
+          "label": "Interventions used this session (e.g. CBT restructuring, exposure, motivational interviewing).",
+          "required": true
+        },
+        {
+          "id": "heading_response",
+          "type": "heading",
+          "label": "Response"
+        },
+        {
+          "id": "response",
+          "type": "textarea",
+          "label": "How the client responded to the interventions.",
+          "required": true
+        },
+        {
+          "id": "heading_plan",
+          "type": "heading",
+          "label": "Plan"
+        },
+        {
+          "id": "plan",
+          "type": "textarea",
+          "label": "Plan for the next session and between sessions.",
+          "required": true
+        },
+        {
+          "id": "risk_level",
+          "type": "select",
+          "label": "Risk to self or others today",
+          "required": true,
+          "options": [
+            "None identified",
+            "Low",
+            "Moderate — safety plan reviewed",
+            "High — escalated per protocol"
+          ]
+        },
+        {
+          "id": "risk_notes",
+          "type": "textarea",
+          "label": "Risk notes and actions taken"
+        },
+        {
+          "id": "next_session",
+          "type": "date",
+          "label": "Next session"
+        },
+        {
+          "id": "clinician_signature",
+          "type": "signature",
+          "label": "Clinician signature",
+          "required": true
+        }
+      ]
+    },
+    {
+      "slug": "therapy-soap-note",
+      "name": "Therapy SOAP Note",
+      "description": "Subjective, Objective, Assessment, Plan note for a therapy session, with a brief mental state observation.",
+      "templateType": "clinical",
+      "categorySlug": "behavioral_health",
+      "version": "1.0",
+      "subcategory": "Progress Notes",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "progress note",
+        "therapy",
+        "THERAPY"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "session_date",
+          "type": "date",
+          "label": "Session date",
+          "required": true
+        },
+        {
+          "id": "session_type",
+          "type": "select",
+          "label": "Session type",
+          "options": [
+            "Individual",
+            "Couples",
+            "Family",
+            "Group",
+            "Video",
+            "Telephone"
+          ]
+        },
+        {
+          "id": "duration_minutes",
+          "type": "number",
+          "label": "Duration (minutes)"
+        },
+        {
+          "id": "note_scope",
+          "type": "paragraph",
+          "label": "This progress note joins the clinical record and is visible to the care team. Keep private process notes in Psychotherapy Notes instead."
+        },
+        {
+          "id": "heading_subjective",
+          "type": "heading",
+          "label": "Subjective"
+        },
+        {
+          "id": "subjective",
+          "type": "textarea",
+          "label": "Client’s own account: concerns, mood, events since the last session.",
+          "required": true
+        },
+        {
+          "id": "heading_objective",
+          "type": "heading",
+          "label": "Objective"
+        },
+        {
+          "id": "objective",
+          "type": "textarea",
+          "label": "Observations, measures completed (e.g. PHQ-9, GAD-7) and other objective findings.",
+          "required": true
+        },
+        {
+          "id": "mse_observed",
+          "type": "checkboxes",
+          "label": "Mental state — notable observations",
+          "options": [
+            "Appearance",
+            "Behaviour",
+            "Speech",
+            "Mood",
+            "Affect",
+            "Thought form",
+            "Thought content",
+            "Perception",
+            "Cognition",
+            "Insight",
+            "Judgement"
+          ]
+        },
+        {
+          "id": "heading_assessment",
+          "type": "heading",
+          "label": "Assessment"
+        },
+        {
+          "id": "assessment",
+          "type": "textarea",
+          "label": "Clinical assessment and progress toward treatment goals.",
+          "required": true
+        },
+        {
+          "id": "heading_plan",
+          "type": "heading",
+          "label": "Plan"
+        },
+        {
+          "id": "plan",
+          "type": "textarea",
+          "label": "Interventions, homework, referrals and next steps.",
+          "required": true
+        },
+        {
+          "id": "risk_level",
+          "type": "select",
+          "label": "Risk to self or others today",
+          "required": true,
+          "options": [
+            "None identified",
+            "Low",
+            "Moderate — safety plan reviewed",
+            "High — escalated per protocol"
+          ]
+        },
+        {
+          "id": "risk_notes",
+          "type": "textarea",
+          "label": "Risk notes and actions taken"
+        },
+        {
+          "id": "next_session",
+          "type": "date",
+          "label": "Next session"
+        },
+        {
+          "id": "clinician_signature",
+          "type": "signature",
+          "label": "Clinician signature",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "codeSets": {
+    "icd10": [
+      "F32.9",
+      "F33.1",
+      "F41.1",
+      "F41.9",
+      "F31.9",
+      "F20.9",
+      "F43.10",
+      "F90.9"
+    ],
+    "cpt": [
+      "90791",
+      "90792",
+      "90832",
+      "90834",
+      "90837",
+      "90839",
+      "90847",
+      "99213",
+      "99214"
+    ]
+  },
+  "settings": {
+    "defaultAppointmentDuration": 30,
+    "slotIntervalMinutes": 15
+  },
+  "reports": {
+    "show": [
+      "clinical",
+      "operational"
+    ]
+  }
+}

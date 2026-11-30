@@ -354,7 +354,9 @@ router.post('/', async (req, res) => {
       }
     }
 
-    res.status(201).json(finalAppointment);
+    // A deposit, when the appointment type asks for one from staff bookings too (services/appointmentFees.js).
+    const deposit = await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, newAppointment, { source: 'staff' });
+    res.status(201).json(deposit ? { ...finalAppointment, deposit } : finalAppointment);
 
     // Send notifications (non-blocking)
     notificationService.dispatch(pool, 'appointment.created', { appointment: finalAppointment }).catch(() => {});
@@ -390,6 +392,7 @@ router.patch('/:id/status', async (req, res) => {
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const { rows: [beforeChange] } = await pool.query('SELECT * FROM appointments WHERE id::text = $1::text', [req.params.id]);
 
     const result = await pool.query(
       `UPDATE appointments SET status = $1, updated_at = NOW() WHERE id::text = $2::text RETURNING *`,
@@ -427,7 +430,9 @@ router.patch('/:id/status', async (req, res) => {
       }
       if (status === 'completed') await require('../services/memberships').recordUse(pool, updated);
     } catch (e) { console.error('[appointments] group/membership follow-up failed:', e.message); }
-    res.json(updated);
+    // No-show / late-cancellation fee, or a deposit to refund (services/appointmentFees.js).
+    const fee = beforeChange ? await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, beforeChange, result.rows[0]) : null;
+    res.json(fee ? { ...updated, fee } : updated);
 
     // Send notification (non-blocking)
     notificationService.dispatch(pool, 'appointment.status_changed', {
@@ -610,7 +615,9 @@ router.put('/:id', async (req, res) => {
       // Don't fail the request if notification fails
     }
 
-    res.json(updatedAppointment);
+    // A no-show / late cancellation set from the edit form raises the fee too (services/appointmentFees.js).
+    const fee = await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, oldAppointment, result.rows[0]);
+    res.json(fee ? { ...updatedAppointment, fee } : updatedAppointment);
 
     // Send notification (non-blocking)
     const isCancelled = status === 'cancelled' || status === 'canceled';

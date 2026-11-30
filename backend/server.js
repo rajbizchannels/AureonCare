@@ -252,6 +252,8 @@ app.use('/api/psychotherapy-notes', require('./routes/psychotherapyNotes'));
 app.use('/api/meal-plans', require('./routes/mealPlans'));
 app.use('/api/group-sessions', require('./routes/groupSessions'));
 app.use('/api/memberships', require('./routes/memberships'));
+app.use('/api/gift-vouchers', require('./routes/giftVouchers'));
+app.use('/api/appointment-fees', require('./routes/appointmentFees'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
 app.use('/api/patients', require('./routes/patients'));

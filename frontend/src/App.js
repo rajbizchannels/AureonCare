@@ -48,6 +48,7 @@ import PatientDiagnosisView from './views/PatientDiagnosisView';
 import PatientHistoryDirectoryView from './views/PatientHistoryDirectoryView';
 import GroupSessionsView from './views/GroupSessionsView';
 import MembershipsView from './views/MembershipsView';
+import GiftVouchersView from './views/GiftVouchersView';
 import CampaignsManagementView from './views/CampaignsManagementView';
 import AppointmentTypesManagementView from './views/AppointmentTypesManagementView';
 import PatientIntakeView from './views/PatientIntakeView';
@@ -751,6 +752,8 @@ function App() {
         );
       case 'groupSessions':
         return <GroupSessionsView theme={theme} api={api} addNotification={addNotification} />;
+      case 'giftVouchers':
+        return <GiftVouchersView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'memberships':
         return <MembershipsView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'waitlist':

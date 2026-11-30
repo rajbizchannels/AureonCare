@@ -345,7 +345,10 @@ router.get('/invoices/:id', async (req, res) => {
 
 // Create invoice
 router.post('/invoices', async (req, res) => {
-  const { patientId, providerId, quoteId, status, issueDate, dueDate, subtotal, discountAmount, taxAmount, totalAmount, notes, terms, diagnosisIds, offeringIds, couponId, items } = req.body;
+  const { patientId, providerId, quoteId, status, issueDate, dueDate, subtotal, discountAmount, taxAmount, totalAmount, terms, diagnosisIds, offeringIds, couponId } = req.body;
+  let { notes, items } = req.body;
+  // Member pricing and paid deposits apply automatically (opt out per invoice): services/memberPricing.js.
+  let adjusted = null;
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const client = await req.app.locals.pool.connect();
   try {
@@ -354,12 +357,35 @@ router.post('/invoices', async (req, res) => {
     const _schema = (req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '')) ? req.tenant.schemaName : 'public';
     await client.query(`SET LOCAL search_path TO ${_schema}, public, control`);
     const invoiceNumber = (await client.query('SELECT generate_invoice_number() AS num')).rows[0].num;
-    const total = totalAmount || 0;
+    let total = totalAmount || 0;
+    let sub = subtotal || 0;
+    let disc = discountAmount || 0;
+    if (patientId && Array.isArray(items) && items.length && !quoteId) {
+      const MP = require('../services/memberPricing');
+      const before = items.map((l) => (l.total != null ? Number(l.total) : MP.lineTotal(l)));
+      adjusted = await MP.adjustNewInvoice(client, patientId, items, {
+        appointmentId: req.body.appointmentId || null,
+        memberPricing: req.body.applyMemberPricing !== false,
+        deposits: req.body.applyDeposits !== false,
+      });
+      if (adjusted.changed) {
+        const r2 = (n) => Math.round(n * 100) / 100;
+        const oldSum = before.reduce((a, b) => a + b, 0);
+        const newSum = adjusted.items.reduce((a, l) => a + Number(l.total || 0), 0);
+        const depositPart = -adjusted.items.filter((l) => Number(l.unitPrice) < 0).reduce((a, l) => a + Number(l.total || 0), 0);
+        const delta = oldSum - newSum;
+        sub = r2(Number(sub) - depositPart);
+        disc = r2(Number(disc) + (delta - depositPart));
+        total = r2(Math.max(Number(total) - delta, 0));
+        items = adjusted.items;
+        notes = [notes, ...adjusted.notes].filter(Boolean).join(' ');
+      }
+    }
     const invoiceResult = await client.query(`
       INSERT INTO billing_invoices (invoice_number, quote_id, patient_id, provider_id, status, issue_date, due_date, subtotal, discount_amount, tax_amount, total_amount, amount_paid, balance_due, notes, terms, diagnosis_ids, offering_ids, coupon_id)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $11, $12, $13, $14, $15, $16)
       RETURNING *
-    `, [invoiceNumber, quoteId, patientId, providerId, status || 'draft', issueDate || new Date(), dueDate, subtotal || 0, discountAmount || 0, taxAmount || 0, total, notes, terms, diagnosisIds || [], offeringIds || [], couponId]);
+    `, [invoiceNumber, quoteId, patientId, providerId, status || 'draft', issueDate || new Date(), dueDate, sub, disc, taxAmount || 0, total, notes, terms, diagnosisIds || [], offeringIds || [], couponId]);
 
     const invoice = invoiceResult.rows[0];
     if (items && items.length > 0) {
@@ -371,6 +397,9 @@ router.post('/invoices', async (req, res) => {
         `, [invoice.id, item.description, item.quantity || 1, item.unitPrice, item.discountPercent || 0, item.total, item.offeringId, item.diagnosisId, item.cptCode, item.icdCode, i]);
       }
     }
+    if (adjusted && adjusted.changed && adjusted.depositAppointmentIds.length) {
+      await require('../services/appointmentFees').markApplied(client, adjusted.depositAppointmentIds, invoice.id);
+    }
     await client.query('COMMIT');
 
     const fullResult = await pool.query(`
@@ -381,7 +410,7 @@ router.post('/invoices', async (req, res) => {
       LEFT JOIN users u ON i.provider_id = u.id
       WHERE i.id = $1
     `, [invoice.id]);
-    res.status(201).json(toCamelCase(fullResult.rows[0]));
+    res.status(201).json({ ...toCamelCase(fullResult.rows[0]), adjustments: adjusted && adjusted.changed ? adjusted.notes : [] });
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating invoice:', error);
