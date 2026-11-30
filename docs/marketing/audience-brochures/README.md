@@ -41,3 +41,12 @@ as the practice's own staff.
 - No compliance badges, analyst citations or projected returns, following the
   rules in `../executive-brochure/README.md`.
 - Screens are demo data. Each caption says so.
+
+## Public photos: status
+
+`photo-sources.json` holds a search brief for each photo slot, paired with the
+product screen on the same sheet. Photos are not yet in `photos/`. The build
+sandbox cannot reach Unsplash, Pexels, Pixabay, Wikipedia or Wikimedia Commons
+(HTTP 403 at the egress proxy), so they could not be downloaded. Once a
+permitted source is available, fetch each photo, check its licence and model
+release, add its credit under the figure, and save it as `photos/<slug>-<slot>.jpg`.

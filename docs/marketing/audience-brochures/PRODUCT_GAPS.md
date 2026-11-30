@@ -25,15 +25,10 @@ Both need a follow-up search before any roadmap commitment.
 Priority: **P1** blocks a whole audience from adopting; **P2** loses deals
 against named competitors; **P3** a nice-to-have.
 
-### 1. Controlled-substance prescribing (EPCS) — P1, psychiatry
-- Evidence: `backend/services/ncpdp/script.js` says EPCS is not set up and
-  blocks controlled prescriptions with "not set up yet".
-- Steps:
-  - Choose an identity-proofing provider and a two-factor signing method.
-  - Add DEA-number and schedule checks to the prescribing flow.
-  - Certify with the e-prescribing network before enabling it for any practice.
-  - Add audit entries for every signed controlled prescription.
-- Until done: brochures say "non-controlled prescriptions" only.
+### 1. Controlled-substance prescribing (EPCS) — deliberately excluded
+- Decision: not being built, for ethical reasons. Controlled-substance prescribing is out of scope for this product.
+- Brochures state only non-controlled e-prescribing. Psychiatry copy must not imply controlled prescribing.
+- Revisit only by an explicit product decision that records the ethical review.
 
 ### 2. Recurring appointments and courses of care — P1, therapy, chiropractic, dietetics, psychiatry
 - Evidence: `routes/appointments.js` has no recurrence fields. Recurrence exists
@@ -141,6 +136,6 @@ Run after each change to the brochures or to the product claims in them.
 9. **Fonts embedded.** Open an HTML file offline; headings use Bricolage Grotesque, not a system face.
 10. **Claims match the code.** For each feature on a sheet, search for its route or service. Spot-check the Surescripts, Stripe, lot-tracking and PHQ-9 lines.
 11. **No excluded claims.** Grep the outputs for "HIPAA", "compliant", "SOC 2", "Gartner", "KLAS" and "CDT"; none should appear.
-12. **Gap wording.** Grep the outputs for "controlled", "odontogram", "recurring", "superbill" and "psychotherapy notes"; none should appear as a promised capability.
+12. **Gap wording.** Grep the outputs for "controlled substance", "EPCS", "odontogram", "recurring", "superbill" and "psychotherapy notes"; none should appear as a promised capability.
 13. **Phone and print.** Open the HTML at 390px width: no horizontal scroll on the page wrapper.
 14. **PDF metadata.** Each PDF is US Letter, six pages, and text is selectable.

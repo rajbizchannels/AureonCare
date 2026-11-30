@@ -1,0 +1,165 @@
+{
+  "note": "Search briefs for public-domain or CC-licensed photos. Not yet fetched: the sandbox proxy blocks Unsplash, Pexels, Pixabay, Wikipedia and Wikimedia Commons (HTTP 403). Each photo must be checked for a licence and for model releases before publication.",
+  "sources": {
+    "self-paid-practices": {
+      "cover": {
+        "search": "cash-pay clinic receptionist greeting patient, bright",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Practice owner or receptionist greeting a patient at the front desk, natural light, no logos"
+      },
+      "depth": {
+        "search": "aesthetic clinic practitioner consulting client, natural light",
+        "sheet": "4 depth",
+        "pairedScreen": "accounting",
+        "brief": "Practitioner and patient in a consultation room, both facing the camera area, relaxed"
+      },
+      "close": {
+        "search": "small private clinic team smiling reception",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Small self-paid clinic team, three or four people, smiling, in the reception area"
+      }
+    },
+    "dermatology": {
+      "cover": {
+        "search": "dermatologist examining patient skin consultation, clinical",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Dermatologist examining a patient’s forearm during a consultation, clinical but warm, no visible patient face needed"
+      },
+      "depth": {
+        "search": "dermatology nurse preparing procedure tray gloves",
+        "sheet": "4 depth",
+        "pairedScreen": "chart",
+        "brief": "Dermatology nurse preparing a procedure tray, gloved hands, out of focus background"
+      },
+      "close": {
+        "search": "dermatology clinic team corridor smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Dermatology team in a clinic corridor, two or three people, smiling"
+      }
+    },
+    "dental": {
+      "cover": {
+        "search": "dentist and dental nurse smiling beside patient chair",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Dentist and dental nurse smiling at the chair side, patient out of frame, bright clinical setting"
+      },
+      "depth": {
+        "search": "dental assistant organising instruments tray clean",
+        "sheet": "4 depth",
+        "pairedScreen": "accounting",
+        "brief": "Dental assistant organising consumables on a clean tray, labelled packs in focus"
+      },
+      "close": {
+        "search": "dental practice reception team smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Dental team at the reception desk, three people, relaxed and smiling"
+      }
+    },
+    "chiropractic": {
+      "cover": {
+        "search": "chiropractor consulting patient posture, clinic",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Chiropractor adjusting a patient’s posture or reviewing a spine model with the patient, respectful, no exposed skin"
+      },
+      "depth": {
+        "search": "clinician writing notes beside treatment table",
+        "sheet": "4 depth",
+        "pairedScreen": "chart",
+        "brief": "Clinician writing notes beside a treatment table, warm light"
+      },
+      "close": {
+        "search": "chiropractic clinic team smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Chiropractic clinic team, three people, smiling in the treatment area"
+      }
+    },
+    "dietetics-nutrition": {
+      "cover": {
+        "search": "dietitian reviewing food plan with patient at table",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Dietitian reviewing a food plan with a patient at a table, notepad and fruit on the table, warm and encouraging"
+      },
+      "depth": {
+        "search": "nutritionist consultation with patient notes fruit",
+        "sheet": "4 depth",
+        "pairedScreen": "chart",
+        "brief": "Nutritionist measuring or reviewing notes with a patient, shallow depth of field"
+      },
+      "close": {
+        "search": "nutrition clinic team bright room smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Nutrition practice team in a bright room, three people, smiling"
+      }
+    },
+    "psychiatry": {
+      "cover": {
+        "search": "psychiatrist consulting room patient seated calm",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Psychiatrist in a calm consulting room, seated across from a patient, soft light, both figures partly out of focus"
+      },
+      "depth": {
+        "search": "clinician telehealth video consultation laptop",
+        "sheet": "4 depth",
+        "pairedScreen": "dashboard",
+        "brief": "Clinician and patient in a telehealth setup, laptop open, reassuring tone"
+      },
+      "close": {
+        "search": "mental health clinic team corridor relaxed",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Mental health team, three people in a clinic corridor, relaxed and attentive"
+      }
+    },
+    "mental-health": {
+      "cover": {
+        "search": "counsellor and client seated bright room",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Counsellor and client seated in a bright room, relaxed posture, both figures in soft focus"
+      },
+      "depth": {
+        "search": "therapist notebook consulting room window plant",
+        "sheet": "4 depth",
+        "pairedScreen": "chart",
+        "brief": "Therapist with a notebook in a consulting room, plant and window in the background"
+      },
+      "close": {
+        "search": "counselling practice team waiting area smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Small counselling practice team, three people, smiling in a waiting area"
+      }
+    },
+    "complementary-medicine": {
+      "cover": {
+        "search": "naturopath practitioner treatment room patient calm",
+        "sheet": "1 cover",
+        "pairedScreen": null,
+        "brief": "Practitioner in a calm treatment room with natural wood and plants, speaking with a patient, soft light"
+      },
+      "depth": {
+        "search": "herbal dispensary practitioner labelled bottles clean",
+        "sheet": "4 depth",
+        "pairedScreen": "accounting",
+        "brief": "Practitioner preparing a remedy or herbal dispensary, labelled bottles in focus, clean hands"
+      },
+      "close": {
+        "search": "independent clinic team reception smiling",
+        "sheet": "6 back cover",
+        "pairedScreen": "audit",
+        "brief": "Small complementary clinic team, two or three people, relaxed and smiling in a reception area"
+      }
+    }
+  }
+}
