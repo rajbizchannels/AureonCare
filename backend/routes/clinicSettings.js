@@ -40,7 +40,7 @@ async function ownPractice(req) {
   if (!practiceId) return null;
   const pool = req.db || req.app.locals.pool;
   const { rows } = await pool.query(
-    `SELECT id, name, tax_id, phone, email, address, npi, website, currency, country
+    `SELECT id, name, tax_id, phone, email, address, npi, website, currency, country, timezone
        FROM public.practices WHERE id::text = $1::text`, [practiceId]);
   return rows[0] || null;
 }
@@ -63,6 +63,8 @@ router.get('/', async (req, res) => {
       email: p.email || '',
       address: typeof p.address === 'string' ? p.address : (p.address?.street || ''),
       country: p.country || '',
+      // IANA zone (e.g. Europe/Dublin): appointment times, reminders and the portal follow it.
+      timezone: p.timezone || '',
       // NPI, DEA, X12 eligibility and Surescripts apply only in the US (utils/practiceRegion.js).
       usIdentifiers: usIdentifiersApply(p),
     });
@@ -83,7 +85,11 @@ router.get('/', async (req, res) => {
 router.post('/', adminOnly, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const { name, address, phone, email, website, taxId, npi, currency, country } = req.body || {};
+    const { name, address, phone, email, website, taxId, npi, currency, country, timezone } = req.body || {};
+    // Optional on a save (older screens do not send it); when sent it must be a real IANA zone.
+    if (timezone !== undefined && timezone !== null && timezone !== '' && !require('../utils/wallClock').validZone(String(timezone))) {
+      return res.status(400).json({ error: 'Time zone must be a valid zone such as Europe/Dublin or America/New_York.', field: 'timezone' });
+    }
     const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practiceId);
     if (!practiceId) return res.status(400).json({ error: 'No practice selected.' });
     if (!name || !String(name).trim()) return res.status(400).json({ error: 'Practice name is required.' });
@@ -108,6 +114,12 @@ router.post('/', adminOnly, async (req, res) => {
        JSON.stringify({ street: String(address).trim() }), npi || null, website || null,
        (currency || 'USD').toUpperCase(), practiceId, countryCode]);
     if (!rowCount) return res.status(404).json({ error: 'Practice not found.' });
+    if (timezone) {
+      // Kept in both places that read it: the practice (portal booking, profile) and its tenant
+      // record (the reminder job's daily schedule).
+      await pool.query('UPDATE public.practices SET timezone = $2 WHERE id::text = $1::text', [practiceId, String(timezone)]);
+      await pool.query('UPDATE control.tenants SET timezone = $2 WHERE practice_id::text = $1::text', [practiceId, String(timezone)]).catch((e) => console.warn('[clinic-settings] tenant time zone not updated:', e.message));
+    }
     res.json({ success: true, message: 'Clinic settings saved successfully' });
   } catch (error) {
     console.error('Error saving clinic settings:', error);

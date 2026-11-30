@@ -232,7 +232,9 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
                         )}
                         {s.hasPack
                           ? <span className={`ml-2 text-xs ${sub}`}>
-                              {(t.setupPackAvailable || 'pack v{v}').replace('{v}', s.packVersion)}
+                              {s.packFromParent
+                                ? (t.setupPackFromParent || 'uses the {parent} pack').replace('{parent}', (specialties.find((x) => x.code === s.packFromParent) || {}).name || s.packFromParent)
+                                : (t.setupPackAvailable || 'pack v{v}').replace('{v}', s.packVersion)}
                               {s.clinicalReviewStatus !== 'approved' && (
                                 <span className="ml-1 text-amber-600">· {t.setupPackDraft || 'draft'}</span>
                               )}

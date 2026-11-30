@@ -2888,7 +2888,10 @@ const api = {
       method: 'POST',
       body: JSON.stringify(settings)
     });
-    if (!response.ok) throw new Error('Failed to save clinic settings');
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || 'Failed to save clinic settings');
+    }
     return response.json();
   },
   getWorkingHours: async () => {

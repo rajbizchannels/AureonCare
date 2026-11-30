@@ -27,7 +27,10 @@ const path = require('path');
 const DIR = path.join(__dirname, '..', 'data', 'specialty-packs');
 const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
 
-const lit = (v) => `'${JSON.stringify(v).replace(/'/g, "''")}'::jsonb`;
+// JSON travels base64-encoded (wrapped at 100 characters) and is decoded by Postgres: pack text
+// holds semicolons and quotes, and the Supabase SQL editor split a statement at a semicolon
+// inside a string once already (migration 114). Base64 has neither.
+const lit = (v) => `convert_from(decode('\n${Buffer.from(JSON.stringify(v), 'utf8').toString('base64').match(/.{1,100}/g).join('\n')}\n', 'base64'), 'UTF8')::jsonb`;
 const str = (v) => (v === null || v === undefined ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
 
 const out = [];
@@ -128,7 +131,7 @@ BEGIN
 
   IF n_pending > 0 THEN
     RAISE NOTICE '% pack(s) await clinical review. They can be applied, but the wizard will say the content is an engineering draft.', n_pending;
-    RAISE NOTICE 'A clinician signs one off with: UPDATE public.specialty_packs SET clinical_review_status = ''approved'', reviewed_by = ''name'', reviewed_at = now() WHERE code = ''dentistry'' AND version = 1;';
+    RAISE NOTICE 'A clinician signs one off with: UPDATE public.specialty_packs SET clinical_review_status = ''approved'', reviewed_by = ''name'', reviewed_at = now() WHERE code = ''dentistry'' AND version = 1';
   END IF;
 END $verify$;
 `);

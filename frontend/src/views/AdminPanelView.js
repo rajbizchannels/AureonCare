@@ -60,6 +60,29 @@ import { usIdentifiersApply, countryOptions, isValidNpi, isValidDea } from '../u
 import { guidelineText } from '../utils/uploadGuidelines';
 import ThemedSelect from '../components/forms/ThemedSelect';
 
+/** IANA time zones with their current UTC offset, sorted by offset then name. */
+const timeZoneOptions = (current) => {
+  let zones = [];
+  try { zones = Intl.supportedValuesOf('timeZone'); } catch { zones = []; }
+  if (!zones.length) zones = ['UTC', 'Europe/London', 'Europe/Dublin', 'Europe/Berlin', 'Europe/Paris', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Australia/Sydney'];
+  if (current && !zones.includes(current)) zones = [current, ...zones];
+  const now = new Date();
+  const offsetOf = (z) => {
+    try {
+      const part = new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(now).find((x) => x.type === 'timeZoneName');
+      const m = /GMT([+-]\d{1,2})(?::(\d{2}))?/.exec(part ? part.value : '');
+      return m ? Number(m[1]) * 60 + Math.sign(Number(m[1]) || 1) * Number(m[2] || 0) : 0;
+    } catch { return 0; }
+  };
+  return zones.map((z) => {
+    const o = offsetOf(z);
+    const sign = o < 0 ? '-' : '+';
+    const hh = String(Math.floor(Math.abs(o) / 60)).padStart(2, '0'); const mm = String(Math.abs(o) % 60).padStart(2, '0');
+    return { id: z, offset: o, label: `(UTC${sign}${hh}:${mm}) ${z.replace(/_/g, ' ')}` };
+  }).sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id));
+};
+
+
 /**
  * ZoomSetupGuide — admin-only collapsible guide for configuring
  * the Zoom OAuth App server-side (environment variables).
@@ -1859,6 +1882,30 @@ const AdminPanelView = ({
           {validationErrors.country && (
             <p className="text-red-500 text-sm mt-1">{validationErrors.country}</p>
           )}
+        </div>
+
+        <div>
+          <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+            {t.timezone || 'Time zone'}
+          </label>
+          {/* Appointment times, reminders, the daily summary and online booking follow this zone. */}
+          <ThemedSelect
+            theme={theme}
+            value={clinicSettings.timezone || ''}
+            onChange={(e) => updateClinicSetting('timezone', e.target.value)}
+            data-testid="clinic-timezone"
+          >
+            <option value="">{t.chooseTimezone || 'Choose a time zone…'}</option>
+            {timeZoneOptions(clinicSettings.timezone).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+          </ThemedSelect>
+          {!clinicSettings.timezone && (() => {
+            const guess = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
+            return guess ? (
+              <button type="button" onClick={() => updateClinicSetting('timezone', guess)} className="mt-1 text-xs text-cyan-600 hover:underline">
+                {(t.useThisTimezone || 'Use this computer\'s time zone ({tz})').replace('{tz}', guess)}
+              </button>
+            ) : null;
+          })()}
         </div>
 
         {usIdentifiersApply(clinicSettings) && (

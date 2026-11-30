@@ -145,13 +145,14 @@ router.get('/specialties', async (req, res) => {
     const { rows } = await db_(req).query(
       `SELECT s.code, s.name, s.parent_code, s.sort_order,
               p.version AS pack_version, p.label AS pack_label,
-              p.clinical_review_status
+              p.clinical_review_status, p.code AS pack_code
          FROM public.specialties s
          LEFT JOIN LATERAL (
-           SELECT version, label, clinical_review_status
+           -- Its own pack, else its parent specialty's (a sub-specialty starts from that).
+           SELECT code, version, label, clinical_review_status
              FROM public.specialty_packs
-            WHERE code = s.code AND is_active = true
-            ORDER BY version DESC LIMIT 1
+            WHERE (code = s.code OR code = s.parent_code) AND is_active = true
+            ORDER BY (code = s.code) DESC, version DESC LIMIT 1
          ) p ON true
         WHERE s.is_active = true
         ORDER BY s.sort_order, s.name`
@@ -162,6 +163,7 @@ router.get('/specialties', async (req, res) => {
       packVersion: r.pack_version,
       packLabel: r.pack_label,
       clinicalReviewStatus: r.clinical_review_status,
+      packFromParent: r.pack_code !== null && r.pack_code !== r.code ? r.pack_code : null,
     })));
   } catch (err) { fail(res, err, 'to list specialties'); }
 });
@@ -188,7 +190,11 @@ router.get('/footprint', authorize('admin'), async (req, res) => {
 /** Resolve the requested pack(s) into one definition, merging for multi-specialty. */
 async function resolve(db, codes) {
   const list = [];
-  for (const code of codes) list.push(await packs.loadPack(db, code));
+  for (const code of codes) {
+    const p = await packs.loadPack(db, code);
+    // Two sub-specialties of one parent (orthodontics + endodontics) share its pack: apply it once.
+    if (!list.some((x) => x.id === p.id)) list.push(p);
+  }
   if (list.length === 1) return { pack: list[0], clashes: [] };
   const { definition, clashes } = packs.mergePacks(list);
   // The merged pseudo-pack carries the primary's identity: that is what rows get stamped

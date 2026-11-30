@@ -20,8 +20,8 @@ export async function pdfBlob(path) {
 // Mirrors backend/services/clinicalFeatures.js — keep the lists in step.
 export const FEATURE_SPECIALTIES = {
   psychotherapyNotes: ['behavioral_health', 'psychiatry'],
-  dentalChart: ['dentistry'],
-  bodyChart: ['dermatology', 'chiropractic', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery'],
+  dentalChart: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery'],
+  bodyChart: ['dermatology', 'chiropractic', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery', 'sports_medicine', 'spine_surgery', 'joint_replacement'],
   outcomeMeasures: ['behavioral_health', 'psychiatry', 'general_practice', 'internal_medicine', 'geriatrics'],
   mealPlans: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
 };

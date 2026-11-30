@@ -28,7 +28,45 @@ SET search_path TO public;
 
 -- ─── anaesthesiology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('anaesthesiology', 1, 'Anaesthesia and Pain Medicine', '{"code":"anaesthesiology","version":1,"label":"Anaesthesia and Pain Medicine","description":"Starting configuration for an anaesthetic and pain service: pre-assessment and pain-clinic appointment types. Anaesthesia itself is billed by time and physical status, so those codes are left for the practice to configure.","modules":{"hide":["camps","patientPortal"]},"terminology":{"provider":"Anaesthetist","providers":"Anaesthetists"},"appointmentTypes":[{"name":"Pre-anaesthetic Assessment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Pain Clinic, New Patient","durationMinutes":45,"color":"#0EA5E9","displayOrder":20},{"name":"Pain Clinic, Follow-up","durationMinutes":25,"color":"#14B8A6","displayOrder":30},{"name":"Interventional Procedure","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Post-anaesthetic Review","durationMinutes":20,"color":"#F59E0B","displayOrder":50}],"serviceCategories":[{"name":"Pre-assessment","icon":"clipboard-check","displayOrder":10},{"name":"Chronic Pain","icon":"activity","displayOrder":20},{"name":"Interventional Procedures","icon":"syringe","displayOrder":30}],"offerings":[{"name":"Pre-anaesthetic Assessment","categoryName":"Pre-assessment","durationMinutes":45},{"name":"High-risk Anaesthetic Review","categoryName":"Pre-assessment","durationMinutes":60},{"name":"Post-anaesthetic Review","categoryName":"Pre-assessment","durationMinutes":20},{"name":"Chronic Pain Assessment","categoryName":"Chronic Pain","durationMinutes":45},{"name":"Chronic Pain Follow-up","categoryName":"Chronic Pain","durationMinutes":25},{"name":"Opioid Stewardship Review","categoryName":"Chronic Pain","durationMinutes":30},{"name":"Epidural Steroid Injection","categoryName":"Interventional Procedures","durationMinutes":45,"consentFormRequired":true},{"name":"Facet Joint Injection","categoryName":"Interventional Procedures","durationMinutes":45,"consentFormRequired":true},{"name":"Nerve Block","categoryName":"Interventional Procedures","durationMinutes":40,"consentFormRequired":true},{"name":"Trigger Point Injection","categoryName":"Interventional Procedures","durationMinutes":25,"cptCodes":["20552"],"consentFormRequired":true},{"name":"Radiofrequency Denervation","categoryName":"Interventional Procedures","durationMinutes":60,"consentFormRequired":true}],"inventoryCategories":[{"code":"anae_airway","name":"Airway Equipment"},{"code":"anae_drugs","name":"Anaesthetic Drugs"},{"code":"anae_regional","name":"Regional Block Supplies"},{"code":"anae_monitoring","name":"Monitoring Consumables"}],"codeSets":{"icd10":["M54.5","M54.16","G89.29","M79.7","G58.9","Z01.818"],"cpt":["20552"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('anaesthesiology', 1, 'Anaesthesia and Pain Medicine', convert_from(decode('
+eyJjb2RlIjoiYW5hZXN0aGVzaW9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJBbmFlc3RoZXNpYSBhbmQgUGFpbiBNZWRpY2lu
+ZSIsImRlc2NyaXB0aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYW4gYW5hZXN0aGV0aWMgYW5kIHBhaW4gc2Vydmlj
+ZTogcHJlLWFzc2Vzc21lbnQgYW5kIHBhaW4tY2xpbmljIGFwcG9pbnRtZW50IHR5cGVzLiBBbmFlc3RoZXNpYSBpdHNlbGYgaXMg
+YmlsbGVkIGJ5IHRpbWUgYW5kIHBoeXNpY2FsIHN0YXR1cywgc28gdGhvc2UgY29kZXMgYXJlIGxlZnQgZm9yIHRoZSBwcmFjdGlj
+ZSB0byBjb25maWd1cmUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIiwicGF0aWVudFBvcnRhbCJdfSwidGVybWlub2xvZ3ki
+OnsicHJvdmlkZXIiOiJBbmFlc3RoZXRpc3QiLCJwcm92aWRlcnMiOiJBbmFlc3RoZXRpc3RzIn0sImFwcG9pbnRtZW50VHlwZXMi
+Olt7Im5hbWUiOiJQcmUtYW5hZXN0aGV0aWMgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1NjNF
+QiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IlBhaW4gQ2xpbmljLCBOZXcgUGF0aWVudCIsImR1cmF0aW9uTWludXRlcyI6
+NDUsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlBhaW4gQ2xpbmljLCBGb2xsb3ctdXAiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjI1LCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJJbnRlcnZlbnRp
+b25hbCBQcm9jZWR1cmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7
+Im5hbWUiOiJQb3N0LWFuYWVzdGhldGljIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiI0Y1OUUwQiIsImRp
+c3BsYXlPcmRlciI6NTB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJQcmUtYXNzZXNzbWVudCIsImljb24iOiJjbGlw
+Ym9hcmQtY2hlY2siLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJDaHJvbmljIFBhaW4iLCJpY29uIjoiYWN0aXZpdHkiLCJk
+aXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJJbnRlcnZlbnRpb25hbCBQcm9jZWR1cmVzIiwiaWNvbiI6InN5cmluZ2UiLCJkaXNw
+bGF5T3JkZXIiOjMwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6IlByZS1hbmFlc3RoZXRpYyBBc3Nlc3NtZW50IiwiY2F0ZWdvcnlO
+YW1lIjoiUHJlLWFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJIaWdoLXJpc2sgQW5hZXN0aGV0aWMg
+UmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiUHJlLWFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwfSx7Im5hbWUiOiJQb3N0
+LWFuYWVzdGhldGljIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IlByZS1hc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjoyMH0s
+eyJuYW1lIjoiQ2hyb25pYyBQYWluIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJDaHJvbmljIFBhaW4iLCJkdXJhdGlvbk1p
+bnV0ZXMiOjQ1fSx7Im5hbWUiOiJDaHJvbmljIFBhaW4gRm9sbG93LXVwIiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBQYWluIiwi
+ZHVyYXRpb25NaW51dGVzIjoyNX0seyJuYW1lIjoiT3Bpb2lkIFN0ZXdhcmRzaGlwIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNo
+cm9uaWMgUGFpbiIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IkVwaWR1cmFsIFN0ZXJvaWQgSW5qZWN0aW9uIiwiY2F0
+ZWdvcnlOYW1lIjoiSW50ZXJ2ZW50aW9uYWwgUHJvY2VkdXJlcyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbnNlbnRGb3JtUmVx
+dWlyZWQiOnRydWV9LHsibmFtZSI6IkZhY2V0IEpvaW50IEluamVjdGlvbiIsImNhdGVnb3J5TmFtZSI6IkludGVydmVudGlvbmFs
+IFByb2NlZHVyZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJOZXJ2
+ZSBCbG9jayIsImNhdGVnb3J5TmFtZSI6IkludGVydmVudGlvbmFsIFByb2NlZHVyZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJj
+b25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJUcmlnZ2VyIFBvaW50IEluamVjdGlvbiIsImNhdGVnb3J5TmFtZSI6
+IkludGVydmVudGlvbmFsIFByb2NlZHVyZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJjcHRDb2RlcyI6WyIyMDU1MiJdLCJjb25z
+ZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJSYWRpb2ZyZXF1ZW5jeSBEZW5lcnZhdGlvbiIsImNhdGVnb3J5TmFtZSI6
+IkludGVydmVudGlvbmFsIFByb2NlZHVyZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVl
+fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJhbmFlX2FpcndheSIsIm5hbWUiOiJBaXJ3YXkgRXF1aXBtZW50In0s
+eyJjb2RlIjoiYW5hZV9kcnVncyIsIm5hbWUiOiJBbmFlc3RoZXRpYyBEcnVncyJ9LHsiY29kZSI6ImFuYWVfcmVnaW9uYWwiLCJu
+YW1lIjoiUmVnaW9uYWwgQmxvY2sgU3VwcGxpZXMifSx7ImNvZGUiOiJhbmFlX21vbml0b3JpbmciLCJuYW1lIjoiTW9uaXRvcmlu
+ZyBDb25zdW1hYmxlcyJ9XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiTTU0LjUiLCJNNTQuMTYiLCJHODkuMjkiLCJNNzkuNyIsIkc1
+OC45IiwiWjAxLjgxOCJdLCJjcHQiOlsiMjA1NTIiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjoz
+MCwic2xvdEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -39,13 +77,73 @@ ON CONFLICT (code, version) DO UPDATE
 -- anaesthesiology v1: form 1/1 — pre-anaesthetic-assessment (11 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"pre-anaesthetic-assessment","name":"Pre-anaesthetic Assessment","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"planned_procedure","type":"text","label":"Planned procedure","required":true},{"id":"previous_anaesthetic","type":"radio","label":"Have you had an anaesthetic before?","options":["No","Yes"],"required":true},{"id":"anaesthetic_problems","type":"textarea","label":"Any problems with an anaesthetic — sickness, slow waking, awareness"},{"id":"family_anaesthetic","type":"checkbox","label":"Has anyone in your family had a serious reaction to an anaesthetic?"},{"id":"airway_history","type":"checkboxes","label":"Do any of these apply?","options":["Difficult intubation in the past","Limited neck movement","Limited mouth opening","Loose teeth, caps or crowns","Sleep apnoea","None of these"]},{"id":"reflux","type":"checkbox","label":"Do you get heartburn or reflux?"},{"id":"exercise_tolerance","type":"select","label":"Can you climb two flights of stairs without stopping?","options":["Yes","With difficulty","No"],"required":true},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"anticoagulants","type":"radio","label":"Do you take a blood thinner?","options":["No","Yes"],"required":true},{"id":"allergies","type":"textarea","label":"Allergies, including latex"},{"id":"fasting_understood","type":"checkbox","label":"I understand the fasting instructions I have been given","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InByZS1hbmFlc3RoZXRpYy1hc3Nlc3NtZW50IiwibmFtZSI6IlByZS1hbmFlc3RoZXRpYyBBc3Nlc3NtZW50Iiwi
+dGVtcGxhdGVUeXBlIjoiY2xpbmljYWwiLCJjYXRlZ29yeVNsdWciOiJjbGluaWNhbCIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFn
+ZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InBsYW5uZWRfcHJvY2VkdXJlIiwi
+dHlwZSI6InRleHQiLCJsYWJlbCI6IlBsYW5uZWQgcHJvY2VkdXJlIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJwcmV2aW91c19h
+bmFlc3RoZXRpYyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiSGF2ZSB5b3UgaGFkIGFuIGFuYWVzdGhldGljIGJlZm9yZT8iLCJv
+cHRpb25zIjpbIk5vIiwiWWVzIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiYW5hZXN0aGV0aWNfcHJvYmxlbXMiLCJ0eXBlIjoi
+dGV4dGFyZWEiLCJsYWJlbCI6IkFueSBwcm9ibGVtcyB3aXRoIGFuIGFuYWVzdGhldGljIOKAlCBzaWNrbmVzcywgc2xvdyB3YWtp
+bmcsIGF3YXJlbmVzcyJ9LHsiaWQiOiJmYW1pbHlfYW5hZXN0aGV0aWMiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkhhcyBh
+bnlvbmUgaW4geW91ciBmYW1pbHkgaGFkIGEgc2VyaW91cyByZWFjdGlvbiB0byBhbiBhbmFlc3RoZXRpYz8ifSx7ImlkIjoiYWly
+d2F5X2hpc3RvcnkiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiRG8gYW55IG9mIHRoZXNlIGFwcGx5PyIsIm9wdGlvbnMi
+OlsiRGlmZmljdWx0IGludHViYXRpb24gaW4gdGhlIHBhc3QiLCJMaW1pdGVkIG5lY2sgbW92ZW1lbnQiLCJMaW1pdGVkIG1vdXRo
+IG9wZW5pbmciLCJMb29zZSB0ZWV0aCwgY2FwcyBvciBjcm93bnMiLCJTbGVlcCBhcG5vZWEiLCJOb25lIG9mIHRoZXNlIl19LHsi
+aWQiOiJyZWZsdXgiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkRvIHlvdSBnZXQgaGVhcnRidXJuIG9yIHJlZmx1eD8ifSx7
+ImlkIjoiZXhlcmNpc2VfdG9sZXJhbmNlIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiQ2FuIHlvdSBjbGltYiB0d28gZmxpZ2h0
+cyBvZiBzdGFpcnMgd2l0aG91dCBzdG9wcGluZz8iLCJvcHRpb25zIjpbIlllcyIsIldpdGggZGlmZmljdWx0eSIsIk5vIl0sInJl
+cXVpcmVkIjp0cnVlfSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNp
+bmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbnRpY29hZ3VsYW50cyIsInR5cGUiOiJyYWRpbyIsImxh
+YmVsIjoiRG8geW91IHRha2UgYSBibG9vZCB0aGlubmVyPyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMiXSwicmVxdWlyZWQiOnRydWV9
+LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFsbGVyZ2llcywgaW5jbHVkaW5nIGxhdGV4In0s
+eyJpZCI6ImZhc3RpbmdfdW5kZXJzdG9vZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiSSB1bmRlcnN0YW5kIHRoZSBmYXN0
+aW5nIGluc3RydWN0aW9ucyBJIGhhdmUgYmVlbiBnaXZlbiIsInJlcXVpcmVkIjp0cnVlfV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'anaesthesiology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── audiology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('audiology', 1, 'Audiology and Speech Therapy', '{"code":"audiology","version":1,"label":"Audiology and Speech Therapy","description":"Starting configuration for an audiology and speech service: hearing assessment, hearing aid and therapy appointment types.","modules":{"hide":["camps","rcm"]},"terminology":{"provider":"Audiologist","providers":"Audiologists"},"appointmentTypes":[{"name":"Hearing Assessment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Hearing Aid Fitting","durationMinutes":60,"color":"#0EA5E9","displayOrder":20},{"name":"Hearing Aid Review","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Tinnitus Consultation","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Speech and Language Assessment","durationMinutes":60,"color":"#F59E0B","displayOrder":50},{"name":"Speech Therapy Session","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Hearing Assessment","icon":"ear","displayOrder":10},{"name":"Hearing Aids","icon":"volume-2","displayOrder":20},{"name":"Tinnitus and Balance","icon":"activity","displayOrder":30},{"name":"Speech and Language","icon":"message-circle","displayOrder":40}],"offerings":[{"name":"Comprehensive Audiometry","categoryName":"Hearing Assessment","durationMinutes":45,"cptCodes":["92557"]},{"name":"Tympanometry","categoryName":"Hearing Assessment","durationMinutes":20,"cptCodes":["92567"]},{"name":"Otoacoustic Emissions Testing","categoryName":"Hearing Assessment","durationMinutes":30,"cptCodes":["92587"]},{"name":"Paediatric Hearing Assessment","categoryName":"Hearing Assessment","durationMinutes":45,"maxAge":17},{"name":"Hearing Aid Assessment","categoryName":"Hearing Aids","durationMinutes":45},{"name":"Hearing Aid Fitting","categoryName":"Hearing Aids","durationMinutes":60},{"name":"Hearing Aid Adjustment","categoryName":"Hearing Aids","durationMinutes":30},{"name":"Earmould Impression","categoryName":"Hearing Aids","durationMinutes":20},{"name":"Tinnitus Assessment and Counselling","categoryName":"Tinnitus and Balance","durationMinutes":45},{"name":"Balance Assessment","categoryName":"Tinnitus and Balance","durationMinutes":45},{"name":"Speech and Language Assessment","categoryName":"Speech and Language","durationMinutes":60},{"name":"Speech Therapy Session","categoryName":"Speech and Language","durationMinutes":45}],"inventoryCategories":[{"code":"aud_aids","name":"Hearing Aids and Accessories"},{"code":"aud_earmoulds","name":"Earmould Materials"},{"code":"aud_batteries","name":"Batteries and Consumables"}],"codeSets":{"icd10":["H90.3","H93.19","H81.10","H61.20","F80.9","R47.1","H90.5"],"cpt":["92557","92567","92587"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('audiology', 1, 'Audiology and Speech Therapy', convert_from(decode('
+eyJjb2RlIjoiYXVkaW9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJBdWRpb2xvZ3kgYW5kIFNwZWVjaCBUaGVyYXB5IiwiZGVz
+Y3JpcHRpb24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhbiBhdWRpb2xvZ3kgYW5kIHNwZWVjaCBzZXJ2aWNlOiBoZWFy
+aW5nIGFzc2Vzc21lbnQsIGhlYXJpbmcgYWlkIGFuZCB0aGVyYXB5IGFwcG9pbnRtZW50IHR5cGVzLiIsIm1vZHVsZXMiOnsiaGlk
+ZSI6WyJjYW1wcyIsInJjbSJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJBdWRpb2xvZ2lzdCIsInByb3ZpZGVycyI6IkF1
+ZGlvbG9naXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiSGVhcmluZyBBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51
+dGVzIjo0NSwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiSGVhcmluZyBBaWQgRml0dGluZyIs
+ImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkhlYXJpbmcg
+QWlkIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFt
+ZSI6IlRpbm5pdHVzIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlP
+cmRlciI6NDB9LHsibmFtZSI6IlNwZWVjaCBhbmQgTGFuZ3VhZ2UgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NjAsImNv
+bG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IlNwZWVjaCBUaGVyYXB5IFNlc3Npb24iLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJu
+YW1lIjoiSGVhcmluZyBBc3Nlc3NtZW50IiwiaWNvbiI6ImVhciIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkhlYXJpbmcg
+QWlkcyIsImljb24iOiJ2b2x1bWUtMiIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlRpbm5pdHVzIGFuZCBCYWxhbmNlIiwi
+aWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiU3BlZWNoIGFuZCBMYW5ndWFnZSIsImljb24iOiJt
+ZXNzYWdlLWNpcmNsZSIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiQ29tcHJlaGVuc2l2ZSBBdWRp
+b21ldHJ5IiwiY2F0ZWdvcnlOYW1lIjoiSGVhcmluZyBBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMi
+OlsiOTI1NTciXX0seyJuYW1lIjoiVHltcGFub21ldHJ5IiwiY2F0ZWdvcnlOYW1lIjoiSGVhcmluZyBBc3Nlc3NtZW50IiwiZHVy
+YXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTI1NjciXX0seyJuYW1lIjoiT3RvYWNvdXN0aWMgRW1pc3Npb25zIFRlc3Rp
+bmciLCJjYXRlZ29yeU5hbWUiOiJIZWFyaW5nIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5
+MjU4NyJdfSx7Im5hbWUiOiJQYWVkaWF0cmljIEhlYXJpbmcgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkhlYXJpbmcgQXNz
+ZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsIm1heEFnZSI6MTd9LHsibmFtZSI6IkhlYXJpbmcgQWlkIEFzc2Vzc21lbnQi
+LCJjYXRlZ29yeU5hbWUiOiJIZWFyaW5nIEFpZHMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJIZWFyaW5nIEFpZCBG
+aXR0aW5nIiwiY2F0ZWdvcnlOYW1lIjoiSGVhcmluZyBBaWRzIiwiZHVyYXRpb25NaW51dGVzIjo2MH0seyJuYW1lIjoiSGVhcmlu
+ZyBBaWQgQWRqdXN0bWVudCIsImNhdGVnb3J5TmFtZSI6IkhlYXJpbmcgQWlkcyIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFt
+ZSI6IkVhcm1vdWxkIEltcHJlc3Npb24iLCJjYXRlZ29yeU5hbWUiOiJIZWFyaW5nIEFpZHMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIw
+fSx7Im5hbWUiOiJUaW5uaXR1cyBBc3Nlc3NtZW50IGFuZCBDb3Vuc2VsbGluZyIsImNhdGVnb3J5TmFtZSI6IlRpbm5pdHVzIGFu
+ZCBCYWxhbmNlIiwiZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1lIjoiQmFsYW5jZSBBc3Nlc3NtZW50IiwiY2F0ZWdvcnlOYW1l
+IjoiVGlubml0dXMgYW5kIEJhbGFuY2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJTcGVlY2ggYW5kIExhbmd1YWdl
+IEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJTcGVlY2ggYW5kIExhbmd1YWdlIiwiZHVyYXRpb25NaW51dGVzIjo2MH0seyJu
+YW1lIjoiU3BlZWNoIFRoZXJhcHkgU2Vzc2lvbiIsImNhdGVnb3J5TmFtZSI6IlNwZWVjaCBhbmQgTGFuZ3VhZ2UiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJhdWRfYWlkcyIsIm5hbWUiOiJIZWFyaW5nIEFp
+ZHMgYW5kIEFjY2Vzc29yaWVzIn0seyJjb2RlIjoiYXVkX2Vhcm1vdWxkcyIsIm5hbWUiOiJFYXJtb3VsZCBNYXRlcmlhbHMifSx7
+ImNvZGUiOiJhdWRfYmF0dGVyaWVzIiwibmFtZSI6IkJhdHRlcmllcyBhbmQgQ29uc3VtYWJsZXMifV0sImNvZGVTZXRzIjp7Imlj
+ZDEwIjpbIkg5MC4zIiwiSDkzLjE5IiwiSDgxLjEwIiwiSDYxLjIwIiwiRjgwLjkiLCJSNDcuMSIsIkg5MC41Il0sImNwdCI6WyI5
+MjU1NyIsIjkyNTY3IiwiOTI1ODciXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjozMCwic2xvdElu
+dGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -56,13 +154,74 @@ ON CONFLICT (code, version) DO UPDATE
 -- audiology v1: form 1/1 — audiology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"audiology-intake","name":"Audiology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_concern","type":"checkboxes","label":"What brings you in?","options":["Hearing loss","Ringing in the ears","Dizziness","Ear discharge","Speech difficulty","Hearing aid problem"],"required":true},{"id":"side","type":"radio","label":"Which side?","options":["Left","Right","Both"]},{"id":"onset","type":"select","label":"How did it come on?","options":["Gradually","Suddenly","Since birth","After an illness or injury"]},{"id":"noise_exposure","type":"checkboxes","label":"Noise exposure","options":["Loud workplace","Firearms","Music","Machinery","None"]},{"id":"difficulty_situations","type":"checkboxes","label":"Where is hearing hardest?","options":["In groups","On the phone","Watching television","In quiet one to one","Background noise"]},{"id":"current_aids","type":"radio","label":"Do you currently wear hearing aids?","options":["No","One","Both ears"]},{"id":"tinnitus_impact","type":"scale","label":"If you have tinnitus, how much does it bother you, out of 10"},{"id":"ear_surgery","type":"textarea","label":"Previous ear surgery or infections"},{"id":"family_hearing","type":"checkbox","label":"Hearing loss in the family"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImF1ZGlvbG9neS1pbnRha2UiLCJuYW1lIjoiQXVkaW9sb2d5IEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9h
+cmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21w
+bGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoibWFpbl9jb25jZXJuIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJs
+YWJlbCI6IldoYXQgYnJpbmdzIHlvdSBpbj8iLCJvcHRpb25zIjpbIkhlYXJpbmcgbG9zcyIsIlJpbmdpbmcgaW4gdGhlIGVhcnMi
+LCJEaXp6aW5lc3MiLCJFYXIgZGlzY2hhcmdlIiwiU3BlZWNoIGRpZmZpY3VsdHkiLCJIZWFyaW5nIGFpZCBwcm9ibGVtIl0sInJl
+cXVpcmVkIjp0cnVlfSx7ImlkIjoic2lkZSIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiV2hpY2ggc2lkZT8iLCJvcHRpb25zIjpb
+IkxlZnQiLCJSaWdodCIsIkJvdGgiXX0seyJpZCI6Im9uc2V0IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiSG93IGRpZCBpdCBj
+b21lIG9uPyIsIm9wdGlvbnMiOlsiR3JhZHVhbGx5IiwiU3VkZGVubHkiLCJTaW5jZSBiaXJ0aCIsIkFmdGVyIGFuIGlsbG5lc3Mg
+b3IgaW5qdXJ5Il19LHsiaWQiOiJub2lzZV9leHBvc3VyZSIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJOb2lzZSBleHBv
+c3VyZSIsIm9wdGlvbnMiOlsiTG91ZCB3b3JrcGxhY2UiLCJGaXJlYXJtcyIsIk11c2ljIiwiTWFjaGluZXJ5IiwiTm9uZSJdfSx7
+ImlkIjoiZGlmZmljdWx0eV9zaXR1YXRpb25zIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IldoZXJlIGlzIGhlYXJpbmcg
+aGFyZGVzdD8iLCJvcHRpb25zIjpbIkluIGdyb3VwcyIsIk9uIHRoZSBwaG9uZSIsIldhdGNoaW5nIHRlbGV2aXNpb24iLCJJbiBx
+dWlldCBvbmUgdG8gb25lIiwiQmFja2dyb3VuZCBub2lzZSJdfSx7ImlkIjoiY3VycmVudF9haWRzIiwidHlwZSI6InJhZGlvIiwi
+bGFiZWwiOiJEbyB5b3UgY3VycmVudGx5IHdlYXIgaGVhcmluZyBhaWRzPyIsIm9wdGlvbnMiOlsiTm8iLCJPbmUiLCJCb3RoIGVh
+cnMiXX0seyJpZCI6InRpbm5pdHVzX2ltcGFjdCIsInR5cGUiOiJzY2FsZSIsImxhYmVsIjoiSWYgeW91IGhhdmUgdGlubml0dXMs
+IGhvdyBtdWNoIGRvZXMgaXQgYm90aGVyIHlvdSwgb3V0IG9mIDEwIn0seyJpZCI6ImVhcl9zdXJnZXJ5IiwidHlwZSI6InRleHRh
+cmVhIiwibGFiZWwiOiJQcmV2aW91cyBlYXIgc3VyZ2VyeSBvciBpbmZlY3Rpb25zIn0seyJpZCI6ImZhbWlseV9oZWFyaW5nIiwi
+dHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJIZWFyaW5nIGxvc3MgaW4gdGhlIGZhbWlseSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'audiology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── behavioral_health v1 — 3 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('behavioral_health', 1, 'Behavioural Health Practice', '{"code":"behavioral_health","version":1,"label":"Behavioural Health Practice","description":"Starting configuration for a behavioural health or counselling practice: session-length appointment types, and the screening instruments and intake a first appointment needs.","modules":{"hide":["rcm","inventory","clinicalServices"]},"terminology":{"provider":"Clinician","providers":"Clinicians","appointment":"Session","appointments":"Sessions"},"appointmentTypes":[{"name":"Initial Assessment","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Individual Therapy, 50 minutes","durationMinutes":50,"color":"#0EA5E9","displayOrder":20},{"name":"Individual Therapy, 30 minutes","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Couples or Family Session","durationMinutes":80,"color":"#8B5CF6","displayOrder":40},{"name":"Group Session","durationMinutes":90,"color":"#F59E0B","displayOrder":50},{"name":"Medication Review","durationMinutes":20,"color":"#64748B","displayOrder":60},{"name":"Crisis Appointment","durationMinutes":45,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","color":"#2563EB","displayOrder":10},{"name":"Psychotherapy","icon":"message-circle","color":"#0EA5E9","displayOrder":20},{"name":"Group Work","icon":"users","color":"#F59E0B","displayOrder":30},{"name":"Medication Management","icon":"pill","color":"#64748B","displayOrder":40}],"offerings":[{"name":"Psychiatric Diagnostic Evaluation","categoryName":"Assessment","durationMinutes":60,"cptCodes":["90791"]},{"name":"Psychiatric Diagnostic Evaluation with Medical Services","categoryName":"Assessment","durationMinutes":60,"cptCodes":["90792"]},{"name":"Psychotherapy, 30 minutes","categoryName":"Psychotherapy","durationMinutes":30,"cptCodes":["90832"]},{"name":"Psychotherapy, 45 minutes","categoryName":"Psychotherapy","durationMinutes":45,"cptCodes":["90834"]},{"name":"Psychotherapy, 60 minutes","categoryName":"Psychotherapy","durationMinutes":60,"cptCodes":["90837"]},{"name":"Psychotherapy for Crisis, first 60 minutes","categoryName":"Psychotherapy","durationMinutes":60,"cptCodes":["90839"]},{"name":"Family Psychotherapy without Patient","categoryName":"Psychotherapy","durationMinutes":50,"cptCodes":["90846"]},{"name":"Family Psychotherapy with Patient","categoryName":"Psychotherapy","durationMinutes":50,"cptCodes":["90847"]},{"name":"Group Psychotherapy","categoryName":"Group Work","durationMinutes":90,"cptCodes":["90853"]},{"name":"Medication Management","categoryName":"Medication Management","durationMinutes":20,"cptCodes":["99213"]},{"name":"Brief Emotional or Behavioural Assessment","categoryName":"Assessment","durationMinutes":20,"cptCodes":["96127"]}],"codeSets":{"icd10":["F32.9","F33.1","F41.1","F41.9","F43.10","F43.21","F90.9","F31.9","F10.20"],"cpt":["90791","90792","90832","90834","90837","90839","90846","90847","90853","96127"]},"settings":{"defaultAppointmentDuration":50,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('behavioral_health', 1, 'Behavioural Health Practice', convert_from(decode('
+eyJjb2RlIjoiYmVoYXZpb3JhbF9oZWFsdGgiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IkJlaGF2aW91cmFsIEhlYWx0aCBQcmFjdGlj
+ZSIsImRlc2NyaXB0aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSBiZWhhdmlvdXJhbCBoZWFsdGggb3IgY291bnNl
+bGxpbmcgcHJhY3RpY2U6IHNlc3Npb24tbGVuZ3RoIGFwcG9pbnRtZW50IHR5cGVzLCBhbmQgdGhlIHNjcmVlbmluZyBpbnN0cnVt
+ZW50cyBhbmQgaW50YWtlIGEgZmlyc3QgYXBwb2ludG1lbnQgbmVlZHMuIiwibW9kdWxlcyI6eyJoaWRlIjpbInJjbSIsImludmVu
+dG9yeSIsImNsaW5pY2FsU2VydmljZXMiXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiQ2xpbmljaWFuIiwicHJvdmlkZXJz
+IjoiQ2xpbmljaWFucyIsImFwcG9pbnRtZW50IjoiU2Vzc2lvbiIsImFwcG9pbnRtZW50cyI6IlNlc3Npb25zIn0sImFwcG9pbnRt
+ZW50VHlwZXMiOlt7Im5hbWUiOiJJbml0aWFsIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjb2xvciI6IiMyNTYz
+RUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJJbmRpdmlkdWFsIFRoZXJhcHksIDUwIG1pbnV0ZXMiLCJkdXJhdGlvbk1p
+bnV0ZXMiOjUwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJJbmRpdmlkdWFsIFRoZXJhcHks
+IDMwIG1pbnV0ZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5h
+bWUiOiJDb3VwbGVzIG9yIEZhbWlseSBTZXNzaW9uIiwiZHVyYXRpb25NaW51dGVzIjo4MCwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlz
+cGxheU9yZGVyIjo0MH0seyJuYW1lIjoiR3JvdXAgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6OTAsImNvbG9yIjoiI0Y1OUUw
+QiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6Ik1lZGljYXRpb24gUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29s
+b3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH0seyJuYW1lIjoiQ3Jpc2lzIEFwcG9pbnRtZW50IiwiZHVyYXRpb25NaW51
+dGVzIjo0NSwiY29sb3IiOiIjREMyNjI2IiwiZGlzcGxheU9yZGVyIjo3MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6
+IkFzc2Vzc21lbnQiLCJpY29uIjoiY2xpcGJvYXJkLWxpc3QiLCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7
+Im5hbWUiOiJQc3ljaG90aGVyYXB5IiwiaWNvbiI6Im1lc3NhZ2UtY2lyY2xlIiwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9y
+ZGVyIjoyMH0seyJuYW1lIjoiR3JvdXAgV29yayIsImljb24iOiJ1c2VycyIsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRl
+ciI6MzB9LHsibmFtZSI6Ik1lZGljYXRpb24gTWFuYWdlbWVudCIsImljb24iOiJwaWxsIiwiY29sb3IiOiIjNjQ3NDhCIiwiZGlz
+cGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJQc3ljaGlhdHJpYyBEaWFnbm9zdGljIEV2YWx1YXRpb24iLCJj
+YXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTA3OTEiXX0seyJuYW1l
+IjoiUHN5Y2hpYXRyaWMgRGlhZ25vc3RpYyBFdmFsdWF0aW9uIHdpdGggTWVkaWNhbCBTZXJ2aWNlcyIsImNhdGVnb3J5TmFtZSI6
+IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6WyI5MDc5MiJdfSx7Im5hbWUiOiJQc3ljaG90aGVy
+YXB5LCAzMCBtaW51dGVzIiwiY2F0ZWdvcnlOYW1lIjoiUHN5Y2hvdGhlcmFweSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENv
+ZGVzIjpbIjkwODMyIl19LHsibmFtZSI6IlBzeWNob3RoZXJhcHksIDQ1IG1pbnV0ZXMiLCJjYXRlZ29yeU5hbWUiOiJQc3ljaG90
+aGVyYXB5IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTA4MzQiXX0seyJuYW1lIjoiUHN5Y2hvdGhlcmFweSwg
+NjAgbWludXRlcyIsImNhdGVnb3J5TmFtZSI6IlBzeWNob3RoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6
+WyI5MDgzNyJdfSx7Im5hbWUiOiJQc3ljaG90aGVyYXB5IGZvciBDcmlzaXMsIGZpcnN0IDYwIG1pbnV0ZXMiLCJjYXRlZ29yeU5h
+bWUiOiJQc3ljaG90aGVyYXB5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTA4MzkiXX0seyJuYW1lIjoiRmFt
+aWx5IFBzeWNob3RoZXJhcHkgd2l0aG91dCBQYXRpZW50IiwiY2F0ZWdvcnlOYW1lIjoiUHN5Y2hvdGhlcmFweSIsImR1cmF0aW9u
+TWludXRlcyI6NTAsImNwdENvZGVzIjpbIjkwODQ2Il19LHsibmFtZSI6IkZhbWlseSBQc3ljaG90aGVyYXB5IHdpdGggUGF0aWVu
+dCIsImNhdGVnb3J5TmFtZSI6IlBzeWNob3RoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjUwLCJjcHRDb2RlcyI6WyI5MDg0NyJd
+fSx7Im5hbWUiOiJHcm91cCBQc3ljaG90aGVyYXB5IiwiY2F0ZWdvcnlOYW1lIjoiR3JvdXAgV29yayIsImR1cmF0aW9uTWludXRl
+cyI6OTAsImNwdENvZGVzIjpbIjkwODUzIl19LHsibmFtZSI6Ik1lZGljYXRpb24gTWFuYWdlbWVudCIsImNhdGVnb3J5TmFtZSI6
+Ik1lZGljYXRpb24gTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk5MjEzIl19LHsibmFtZSI6
+IkJyaWVmIEVtb3Rpb25hbCBvciBCZWhhdmlvdXJhbCBBc3Nlc3NtZW50IiwiY2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIsImR1
+cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk2MTI3Il19XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiRjMyLjkiLCJGMzMu
+MSIsIkY0MS4xIiwiRjQxLjkiLCJGNDMuMTAiLCJGNDMuMjEiLCJGOTAuOSIsIkYzMS45IiwiRjEwLjIwIl0sImNwdCI6WyI5MDc5
+MSIsIjkwNzkyIiwiOTA4MzIiLCI5MDgzNCIsIjkwODM3IiwiOTA4MzkiLCI5MDg0NiIsIjkwODQ3IiwiOTA4NTMiLCI5NjEyNyJd
+fSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjUwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJl
+cG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -73,27 +232,180 @@ ON CONFLICT (code, version) DO UPDATE
 -- behavioral_health v1: form 1/3 — phq9-depression-screening (13 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"phq9-depression-screening","name":"PHQ-9 Depression Screening","description":"Standard Patient Health Questionnaire-9 for depression screening and severity assessment.","templateType":"clinical","categorySlug":"behavioral_health","version":"1.0","subcategory":"Depression Screening","languages":["en","es"],"tags":["PHQ-9","depression","mental health","screening"],"complianceTags":["HIPAA"],"fields":[{"id":"patient_name","type":"text","label":"Patient Name","required":true},{"id":"visit_date","type":"date","label":"Date","required":true},{"id":"paragraph_intro","type":"paragraph","label":"Over the last 2 weeks, how often have you been bothered by any of the following problems? (0=Not at all, 1=Several days, 2=More than half the days, 3=Nearly every day)"},{"id":"phq1","type":"select","label":"1. Little interest or pleasure in doing things","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq2","type":"select","label":"2. Feeling down, depressed, or hopeless","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq3","type":"select","label":"3. Trouble falling or staying asleep, or sleeping too much","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq4","type":"select","label":"4. Feeling tired or having little energy","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq5","type":"select","label":"5. Poor appetite or overeating","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq6","type":"select","label":"6. Feeling bad about yourself – or that you are a failure","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq7","type":"select","label":"7. Trouble concentrating on things","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq8","type":"select","label":"8. Moving or speaking so slowly that other people could have noticed","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq9","type":"select","label":"9. Thoughts that you would be better off dead or of hurting yourself","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"phq_difficulty","type":"select","label":"How difficult have these problems made it for you at work, home, or with other people?","required":false,"options":["Not difficult at all","Somewhat difficult","Very difficult","Extremely difficult"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBocTktZGVwcmVzc2lvbi1zY3JlZW5pbmciLCJuYW1lIjoiUEhRLTkgRGVwcmVzc2lvbiBTY3JlZW5pbmciLCJk
+ZXNjcmlwdGlvbiI6IlN0YW5kYXJkIFBhdGllbnQgSGVhbHRoIFF1ZXN0aW9ubmFpcmUtOSBmb3IgZGVwcmVzc2lvbiBzY3JlZW5p
+bmcgYW5kIHNldmVyaXR5IGFzc2Vzc21lbnQuIiwidGVtcGxhdGVUeXBlIjoiY2xpbmljYWwiLCJjYXRlZ29yeVNsdWciOiJiZWhh
+dmlvcmFsX2hlYWx0aCIsInZlcnNpb24iOiIxLjAiLCJzdWJjYXRlZ29yeSI6IkRlcHJlc3Npb24gU2NyZWVuaW5nIiwibGFuZ3Vh
+Z2VzIjpbImVuIiwiZXMiXSwidGFncyI6WyJQSFEtOSIsImRlcHJlc3Npb24iLCJtZW50YWwgaGVhbHRoIiwic2NyZWVuaW5nIl0s
+ImNvbXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJwYXRpZW50X25hbWUiLCJ0eXBlIjoidGV4dCIsImxh
+YmVsIjoiUGF0aWVudCBOYW1lIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJ2aXNpdF9kYXRlIiwidHlwZSI6ImRhdGUiLCJsYWJl
+bCI6IkRhdGUiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InBhcmFncmFwaF9pbnRybyIsInR5cGUiOiJwYXJhZ3JhcGgiLCJsYWJl
+bCI6Ik92ZXIgdGhlIGxhc3QgMiB3ZWVrcywgaG93IG9mdGVuIGhhdmUgeW91IGJlZW4gYm90aGVyZWQgYnkgYW55IG9mIHRoZSBm
+b2xsb3dpbmcgcHJvYmxlbXM/ICgwPU5vdCBhdCBhbGwsIDE9U2V2ZXJhbCBkYXlzLCAyPU1vcmUgdGhhbiBoYWxmIHRoZSBkYXlz
+LCAzPU5lYXJseSBldmVyeSBkYXkpIn0seyJpZCI6InBocTEiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiIxLiBMaXR0bGUgaW50
+ZXJlc3Qgb3IgcGxlYXN1cmUgaW4gZG9pbmcgdGhpbmdzIiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiMCDigJMgTm90IGF0
+IGFsbCIsIjEg4oCTIFNldmVyYWwgZGF5cyIsIjIg4oCTIE1vcmUgdGhhbiBoYWxmIHRoZSBkYXlzIiwiMyDigJMgTmVhcmx5IGV2
+ZXJ5IGRheSJdfSx7ImlkIjoicGhxMiIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjIuIEZlZWxpbmcgZG93biwgZGVwcmVzc2Vk
+LCBvciBob3BlbGVzcyIsInJlcXVpcmVkIjp0cnVlLCJvcHRpb25zIjpbIjAg4oCTIE5vdCBhdCBhbGwiLCIxIOKAkyBTZXZlcmFs
+IGRheXMiLCIyIOKAkyBNb3JlIHRoYW4gaGFsZiB0aGUgZGF5cyIsIjMg4oCTIE5lYXJseSBldmVyeSBkYXkiXX0seyJpZCI6InBo
+cTMiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiIzLiBUcm91YmxlIGZhbGxpbmcgb3Igc3RheWluZyBhc2xlZXAsIG9yIHNsZWVw
+aW5nIHRvbyBtdWNoIiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiMCDigJMgTm90IGF0IGFsbCIsIjEg4oCTIFNldmVyYWwg
+ZGF5cyIsIjIg4oCTIE1vcmUgdGhhbiBoYWxmIHRoZSBkYXlzIiwiMyDigJMgTmVhcmx5IGV2ZXJ5IGRheSJdfSx7ImlkIjoicGhx
+NCIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjQuIEZlZWxpbmcgdGlyZWQgb3IgaGF2aW5nIGxpdHRsZSBlbmVyZ3kiLCJyZXF1
+aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyIwIOKAkyBOb3QgYXQgYWxsIiwiMSDigJMgU2V2ZXJhbCBkYXlzIiwiMiDigJMgTW9yZSB0
+aGFuIGhhbGYgdGhlIGRheXMiLCIzIOKAkyBOZWFybHkgZXZlcnkgZGF5Il19LHsiaWQiOiJwaHE1IiwidHlwZSI6InNlbGVjdCIs
+ImxhYmVsIjoiNS4gUG9vciBhcHBldGl0ZSBvciBvdmVyZWF0aW5nIiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiMCDigJMg
+Tm90IGF0IGFsbCIsIjEg4oCTIFNldmVyYWwgZGF5cyIsIjIg4oCTIE1vcmUgdGhhbiBoYWxmIHRoZSBkYXlzIiwiMyDigJMgTmVh
+cmx5IGV2ZXJ5IGRheSJdfSx7ImlkIjoicGhxNiIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjYuIEZlZWxpbmcgYmFkIGFib3V0
+IHlvdXJzZWxmIOKAkyBvciB0aGF0IHlvdSBhcmUgYSBmYWlsdXJlIiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiMCDigJMg
+Tm90IGF0IGFsbCIsIjEg4oCTIFNldmVyYWwgZGF5cyIsIjIg4oCTIE1vcmUgdGhhbiBoYWxmIHRoZSBkYXlzIiwiMyDigJMgTmVh
+cmx5IGV2ZXJ5IGRheSJdfSx7ImlkIjoicGhxNyIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjcuIFRyb3VibGUgY29uY2VudHJh
+dGluZyBvbiB0aGluZ3MiLCJyZXF1aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyIwIOKAkyBOb3QgYXQgYWxsIiwiMSDigJMgU2V2ZXJh
+bCBkYXlzIiwiMiDigJMgTW9yZSB0aGFuIGhhbGYgdGhlIGRheXMiLCIzIOKAkyBOZWFybHkgZXZlcnkgZGF5Il19LHsiaWQiOiJw
+aHE4IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiOC4gTW92aW5nIG9yIHNwZWFraW5nIHNvIHNsb3dseSB0aGF0IG90aGVyIHBl
+b3BsZSBjb3VsZCBoYXZlIG5vdGljZWQiLCJyZXF1aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyIwIOKAkyBOb3QgYXQgYWxsIiwiMSDi
+gJMgU2V2ZXJhbCBkYXlzIiwiMiDigJMgTW9yZSB0aGFuIGhhbGYgdGhlIGRheXMiLCIzIOKAkyBOZWFybHkgZXZlcnkgZGF5Il19
+LHsiaWQiOiJwaHE5IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiOS4gVGhvdWdodHMgdGhhdCB5b3Ugd291bGQgYmUgYmV0dGVy
+IG9mZiBkZWFkIG9yIG9mIGh1cnRpbmcgeW91cnNlbGYiLCJyZXF1aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyIwIOKAkyBOb3QgYXQg
+YWxsIiwiMSDigJMgU2V2ZXJhbCBkYXlzIiwiMiDigJMgTW9yZSB0aGFuIGhhbGYgdGhlIGRheXMiLCIzIOKAkyBOZWFybHkgZXZl
+cnkgZGF5Il19LHsiaWQiOiJwaHFfZGlmZmljdWx0eSIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkhvdyBkaWZmaWN1bHQgaGF2
+ZSB0aGVzZSBwcm9ibGVtcyBtYWRlIGl0IGZvciB5b3UgYXQgd29yaywgaG9tZSwgb3Igd2l0aCBvdGhlciBwZW9wbGU/IiwicmVx
+dWlyZWQiOmZhbHNlLCJvcHRpb25zIjpbIk5vdCBkaWZmaWN1bHQgYXQgYWxsIiwiU29tZXdoYXQgZGlmZmljdWx0IiwiVmVyeSBk
+aWZmaWN1bHQiLCJFeHRyZW1lbHkgZGlmZmljdWx0Il19XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'behavioral_health' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- behavioral_health v1: form 2/3 — gad7-anxiety-screening (11 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"gad7-anxiety-screening","name":"GAD-7 Anxiety Screening","description":"Generalized Anxiety Disorder 7-item scale for anxiety screening and severity measurement.","templateType":"clinical","categorySlug":"behavioral_health","version":"1.0","subcategory":"Anxiety Screening","languages":["en","es"],"tags":["GAD-7","anxiety","mental health","screening"],"complianceTags":["HIPAA"],"fields":[{"id":"patient_name","type":"text","label":"Patient Name","required":true},{"id":"visit_date","type":"date","label":"Date","required":true},{"id":"paragraph_intro","type":"paragraph","label":"Over the last 2 weeks, how often have you been bothered by the following problems?"},{"id":"gad1","type":"select","label":"1. Feeling nervous, anxious, or on edge","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad2","type":"select","label":"2. Not being able to stop or control worrying","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad3","type":"select","label":"3. Worrying too much about different things","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad4","type":"select","label":"4. Trouble relaxing","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad5","type":"select","label":"5. Being so restless that it''s hard to sit still","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad6","type":"select","label":"6. Becoming easily annoyed or irritable","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad7","type":"select","label":"7. Feeling afraid as if something awful might happen","required":true,"options":["0 – Not at all","1 – Several days","2 – More than half the days","3 – Nearly every day"]},{"id":"gad_difficulty","type":"select","label":"How difficult have these problems made it for you at work, home, or with other people?","required":false,"options":["Not difficult at all","Somewhat difficult","Very difficult","Extremely difficult"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImdhZDctYW54aWV0eS1zY3JlZW5pbmciLCJuYW1lIjoiR0FELTcgQW54aWV0eSBTY3JlZW5pbmciLCJkZXNjcmlw
+dGlvbiI6IkdlbmVyYWxpemVkIEFueGlldHkgRGlzb3JkZXIgNy1pdGVtIHNjYWxlIGZvciBhbnhpZXR5IHNjcmVlbmluZyBhbmQg
+c2V2ZXJpdHkgbWVhc3VyZW1lbnQuIiwidGVtcGxhdGVUeXBlIjoiY2xpbmljYWwiLCJjYXRlZ29yeVNsdWciOiJiZWhhdmlvcmFs
+X2hlYWx0aCIsInZlcnNpb24iOiIxLjAiLCJzdWJjYXRlZ29yeSI6IkFueGlldHkgU2NyZWVuaW5nIiwibGFuZ3VhZ2VzIjpbImVu
+IiwiZXMiXSwidGFncyI6WyJHQUQtNyIsImFueGlldHkiLCJtZW50YWwgaGVhbHRoIiwic2NyZWVuaW5nIl0sImNvbXBsaWFuY2VU
+YWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJwYXRpZW50X25hbWUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUGF0aWVu
+dCBOYW1lIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJ2aXNpdF9kYXRlIiwidHlwZSI6ImRhdGUiLCJsYWJlbCI6IkRhdGUiLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InBhcmFncmFwaF9pbnRybyIsInR5cGUiOiJwYXJhZ3JhcGgiLCJsYWJlbCI6Ik92ZXIgdGhl
+IGxhc3QgMiB3ZWVrcywgaG93IG9mdGVuIGhhdmUgeW91IGJlZW4gYm90aGVyZWQgYnkgdGhlIGZvbGxvd2luZyBwcm9ibGVtcz8i
+fSx7ImlkIjoiZ2FkMSIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjEuIEZlZWxpbmcgbmVydm91cywgYW54aW91cywgb3Igb24g
+ZWRnZSIsInJlcXVpcmVkIjp0cnVlLCJvcHRpb25zIjpbIjAg4oCTIE5vdCBhdCBhbGwiLCIxIOKAkyBTZXZlcmFsIGRheXMiLCIy
+IOKAkyBNb3JlIHRoYW4gaGFsZiB0aGUgZGF5cyIsIjMg4oCTIE5lYXJseSBldmVyeSBkYXkiXX0seyJpZCI6ImdhZDIiLCJ0eXBl
+Ijoic2VsZWN0IiwibGFiZWwiOiIyLiBOb3QgYmVpbmcgYWJsZSB0byBzdG9wIG9yIGNvbnRyb2wgd29ycnlpbmciLCJyZXF1aXJl
+ZCI6dHJ1ZSwib3B0aW9ucyI6WyIwIOKAkyBOb3QgYXQgYWxsIiwiMSDigJMgU2V2ZXJhbCBkYXlzIiwiMiDigJMgTW9yZSB0aGFu
+IGhhbGYgdGhlIGRheXMiLCIzIOKAkyBOZWFybHkgZXZlcnkgZGF5Il19LHsiaWQiOiJnYWQzIiwidHlwZSI6InNlbGVjdCIsImxh
+YmVsIjoiMy4gV29ycnlpbmcgdG9vIG11Y2ggYWJvdXQgZGlmZmVyZW50IHRoaW5ncyIsInJlcXVpcmVkIjp0cnVlLCJvcHRpb25z
+IjpbIjAg4oCTIE5vdCBhdCBhbGwiLCIxIOKAkyBTZXZlcmFsIGRheXMiLCIyIOKAkyBNb3JlIHRoYW4gaGFsZiB0aGUgZGF5cyIs
+IjMg4oCTIE5lYXJseSBldmVyeSBkYXkiXX0seyJpZCI6ImdhZDQiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiI0LiBUcm91Ymxl
+IHJlbGF4aW5nIiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiMCDigJMgTm90IGF0IGFsbCIsIjEg4oCTIFNldmVyYWwgZGF5
+cyIsIjIg4oCTIE1vcmUgdGhhbiBoYWxmIHRoZSBkYXlzIiwiMyDigJMgTmVhcmx5IGV2ZXJ5IGRheSJdfSx7ImlkIjoiZ2FkNSIs
+InR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IjUuIEJlaW5nIHNvIHJlc3RsZXNzIHRoYXQgaXQncyBoYXJkIHRvIHNpdCBzdGlsbCIs
+InJlcXVpcmVkIjp0cnVlLCJvcHRpb25zIjpbIjAg4oCTIE5vdCBhdCBhbGwiLCIxIOKAkyBTZXZlcmFsIGRheXMiLCIyIOKAkyBN
+b3JlIHRoYW4gaGFsZiB0aGUgZGF5cyIsIjMg4oCTIE5lYXJseSBldmVyeSBkYXkiXX0seyJpZCI6ImdhZDYiLCJ0eXBlIjoic2Vs
+ZWN0IiwibGFiZWwiOiI2LiBCZWNvbWluZyBlYXNpbHkgYW5ub3llZCBvciBpcnJpdGFibGUiLCJyZXF1aXJlZCI6dHJ1ZSwib3B0
+aW9ucyI6WyIwIOKAkyBOb3QgYXQgYWxsIiwiMSDigJMgU2V2ZXJhbCBkYXlzIiwiMiDigJMgTW9yZSB0aGFuIGhhbGYgdGhlIGRh
+eXMiLCIzIOKAkyBOZWFybHkgZXZlcnkgZGF5Il19LHsiaWQiOiJnYWQ3IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiNy4gRmVl
+bGluZyBhZnJhaWQgYXMgaWYgc29tZXRoaW5nIGF3ZnVsIG1pZ2h0IGhhcHBlbiIsInJlcXVpcmVkIjp0cnVlLCJvcHRpb25zIjpb
+IjAg4oCTIE5vdCBhdCBhbGwiLCIxIOKAkyBTZXZlcmFsIGRheXMiLCIyIOKAkyBNb3JlIHRoYW4gaGFsZiB0aGUgZGF5cyIsIjMg
+4oCTIE5lYXJseSBldmVyeSBkYXkiXX0seyJpZCI6ImdhZF9kaWZmaWN1bHR5IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiSG93
+IGRpZmZpY3VsdCBoYXZlIHRoZXNlIHByb2JsZW1zIG1hZGUgaXQgZm9yIHlvdSBhdCB3b3JrLCBob21lLCBvciB3aXRoIG90aGVy
+IHBlb3BsZT8iLCJyZXF1aXJlZCI6ZmFsc2UsIm9wdGlvbnMiOlsiTm90IGRpZmZpY3VsdCBhdCBhbGwiLCJTb21ld2hhdCBkaWZm
+aWN1bHQiLCJWZXJ5IGRpZmZpY3VsdCIsIkV4dHJlbWVseSBkaWZmaWN1bHQiXX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'behavioral_health' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- behavioral_health v1: form 3/3 — behavioral-health-intake (17 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"behavioral-health-intake","name":"Behavioral Health Intake","description":"Comprehensive behavioral health assessment including mental health history, substance use, and safety screening.","templateType":"onboarding","categorySlug":"behavioral_health","version":"1.3","subcategory":"Mental Health Intake","requireSignature":true,"languages":["en"],"tags":["behavioral health","mental health","intake","substance use"],"complianceTags":["HIPAA"],"fields":[{"id":"patient_name","type":"text","label":"Patient Name","required":true},{"id":"dob","type":"date","label":"Date of Birth","required":true},{"id":"heading_presenting","type":"heading","label":"Presenting Concerns"},{"id":"presenting_problem","type":"textarea","label":"What brings you here today? Describe your main concerns.","required":true},{"id":"symptom_duration","type":"text","label":"How long have these concerns been present?","required":false},{"id":"heading_mh_history","type":"heading","label":"Mental Health History"},{"id":"prior_mh_treatment","type":"select","label":"Prior mental health treatment?","required":true,"options":["No","Yes – outpatient therapy","Yes – psychiatric medication","Yes – inpatient/residential","Yes – multiple types"]},{"id":"diagnoses_history","type":"textarea","label":"Previous mental health diagnoses (if known)","required":false},{"id":"current_meds","type":"textarea","label":"Current psychiatric medications","required":false},{"id":"heading_substance","type":"heading","label":"Substance Use"},{"id":"alcohol_use","type":"select","label":"Alcohol use","required":false,"options":["None","Rarely","1-2 drinks/week","3-7 drinks/week","Daily","In recovery"]},{"id":"drug_use","type":"checkboxes","label":"Other substance use (check all that apply)","required":false,"options":["Cannabis","Tobacco","Stimulants","Opioids","Benzodiazepines","Other","None"]},{"id":"heading_safety","type":"heading","label":"Safety Screening"},{"id":"suicidal_ideation","type":"select","label":"Current thoughts of suicide or self-harm?","required":true,"options":["No","Passive thoughts only","With plan","With intent"]},{"id":"homicidal_ideation","type":"select","label":"Current thoughts of harming others?","required":true,"options":["No","Passive thoughts only","With plan","With intent"]},{"id":"trauma_history","type":"select","label":"History of trauma or abuse?","required":false,"options":["No","Yes – prefer not to detail","Yes – willing to discuss"]},{"id":"signature","type":"signature","label":"Patient Signature","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImJlaGF2aW9yYWwtaGVhbHRoLWludGFrZSIsIm5hbWUiOiJCZWhhdmlvcmFsIEhlYWx0aCBJbnRha2UiLCJkZXNj
+cmlwdGlvbiI6IkNvbXByZWhlbnNpdmUgYmVoYXZpb3JhbCBoZWFsdGggYXNzZXNzbWVudCBpbmNsdWRpbmcgbWVudGFsIGhlYWx0
+aCBoaXN0b3J5LCBzdWJzdGFuY2UgdXNlLCBhbmQgc2FmZXR5IHNjcmVlbmluZy4iLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJkaW5n
+IiwiY2F0ZWdvcnlTbHVnIjoiYmVoYXZpb3JhbF9oZWFsdGgiLCJ2ZXJzaW9uIjoiMS4zIiwic3ViY2F0ZWdvcnkiOiJNZW50YWwg
+SGVhbHRoIEludGFrZSIsInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImxhbmd1YWdlcyI6WyJlbiJdLCJ0YWdzIjpbImJlaGF2aW9y
+YWwgaGVhbHRoIiwibWVudGFsIGhlYWx0aCIsImludGFrZSIsInN1YnN0YW5jZSB1c2UiXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQ
+QUEiXSwiZmllbGRzIjpbeyJpZCI6InBhdGllbnRfbmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJQYXRpZW50IE5hbWUiLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImRvYiIsInR5cGUiOiJkYXRlIiwibGFiZWwiOiJEYXRlIG9mIEJpcnRoIiwicmVxdWlyZWQi
+OnRydWV9LHsiaWQiOiJoZWFkaW5nX3ByZXNlbnRpbmciLCJ0eXBlIjoiaGVhZGluZyIsImxhYmVsIjoiUHJlc2VudGluZyBDb25j
+ZXJucyJ9LHsiaWQiOiJwcmVzZW50aW5nX3Byb2JsZW0iLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IldoYXQgYnJpbmdzIHlv
+dSBoZXJlIHRvZGF5PyBEZXNjcmliZSB5b3VyIG1haW4gY29uY2VybnMuIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJzeW1wdG9t
+X2R1cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhdmUgdGhlc2UgY29uY2VybnMgYmVlbiBwcmVzZW50
+PyIsInJlcXVpcmVkIjpmYWxzZX0seyJpZCI6ImhlYWRpbmdfbWhfaGlzdG9yeSIsInR5cGUiOiJoZWFkaW5nIiwibGFiZWwiOiJN
+ZW50YWwgSGVhbHRoIEhpc3RvcnkifSx7ImlkIjoicHJpb3JfbWhfdHJlYXRtZW50IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoi
+UHJpb3IgbWVudGFsIGhlYWx0aCB0cmVhdG1lbnQ/IiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiTm8iLCJZZXMg4oCTIG91
+dHBhdGllbnQgdGhlcmFweSIsIlllcyDigJMgcHN5Y2hpYXRyaWMgbWVkaWNhdGlvbiIsIlllcyDigJMgaW5wYXRpZW50L3Jlc2lk
+ZW50aWFsIiwiWWVzIOKAkyBtdWx0aXBsZSB0eXBlcyJdfSx7ImlkIjoiZGlhZ25vc2VzX2hpc3RvcnkiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IlByZXZpb3VzIG1lbnRhbCBoZWFsdGggZGlhZ25vc2VzIChpZiBrbm93bikiLCJyZXF1aXJlZCI6ZmFsc2V9
+LHsiaWQiOiJjdXJyZW50X21lZHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgcHN5Y2hpYXRyaWMgbWVkaWNh
+dGlvbnMiLCJyZXF1aXJlZCI6ZmFsc2V9LHsiaWQiOiJoZWFkaW5nX3N1YnN0YW5jZSIsInR5cGUiOiJoZWFkaW5nIiwibGFiZWwi
+OiJTdWJzdGFuY2UgVXNlIn0seyJpZCI6ImFsY29ob2xfdXNlIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiQWxjb2hvbCB1c2Ui
+LCJyZXF1aXJlZCI6ZmFsc2UsIm9wdGlvbnMiOlsiTm9uZSIsIlJhcmVseSIsIjEtMiBkcmlua3Mvd2VlayIsIjMtNyBkcmlua3Mv
+d2VlayIsIkRhaWx5IiwiSW4gcmVjb3ZlcnkiXX0seyJpZCI6ImRydWdfdXNlIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6
+Ik90aGVyIHN1YnN0YW5jZSB1c2UgKGNoZWNrIGFsbCB0aGF0IGFwcGx5KSIsInJlcXVpcmVkIjpmYWxzZSwib3B0aW9ucyI6WyJD
+YW5uYWJpcyIsIlRvYmFjY28iLCJTdGltdWxhbnRzIiwiT3Bpb2lkcyIsIkJlbnpvZGlhemVwaW5lcyIsIk90aGVyIiwiTm9uZSJd
+fSx7ImlkIjoiaGVhZGluZ19zYWZldHkiLCJ0eXBlIjoiaGVhZGluZyIsImxhYmVsIjoiU2FmZXR5IFNjcmVlbmluZyJ9LHsiaWQi
+OiJzdWljaWRhbF9pZGVhdGlvbiIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkN1cnJlbnQgdGhvdWdodHMgb2Ygc3VpY2lkZSBv
+ciBzZWxmLWhhcm0/IiwicmVxdWlyZWQiOnRydWUsIm9wdGlvbnMiOlsiTm8iLCJQYXNzaXZlIHRob3VnaHRzIG9ubHkiLCJXaXRo
+IHBsYW4iLCJXaXRoIGludGVudCJdfSx7ImlkIjoiaG9taWNpZGFsX2lkZWF0aW9uIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoi
+Q3VycmVudCB0aG91Z2h0cyBvZiBoYXJtaW5nIG90aGVycz8iLCJyZXF1aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyJObyIsIlBhc3Np
+dmUgdGhvdWdodHMgb25seSIsIldpdGggcGxhbiIsIldpdGggaW50ZW50Il19LHsiaWQiOiJ0cmF1bWFfaGlzdG9yeSIsInR5cGUi
+OiJzZWxlY3QiLCJsYWJlbCI6Ikhpc3Rvcnkgb2YgdHJhdW1hIG9yIGFidXNlPyIsInJlcXVpcmVkIjpmYWxzZSwib3B0aW9ucyI6
+WyJObyIsIlllcyDigJMgcHJlZmVyIG5vdCB0byBkZXRhaWwiLCJZZXMg4oCTIHdpbGxpbmcgdG8gZGlzY3VzcyJdfSx7ImlkIjoi
+c2lnbmF0dXJlIiwidHlwZSI6InNpZ25hdHVyZSIsImxhYmVsIjoiUGF0aWVudCBTaWduYXR1cmUiLCJyZXF1aXJlZCI6dHJ1ZX1d
+fV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'behavioral_health' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── cardiac_surgery v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('cardiac_surgery', 1, 'Cardiothoracic Surgery', '{"code":"cardiac_surgery","version":1,"label":"Cardiothoracic Surgery","description":"Starting configuration for a cardiothoracic service: consultation, work-up and theatre appointment types, with a coronary, valve and thoracic catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Cardiothoracic Surgeon","providers":"Cardiothoracic Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Pre-operative Work-up","durationMinutes":60,"color":"#14B8A6","displayOrder":30},{"name":"Post-operative Review","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Wound Review","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Multidisciplinary Review","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Coronary Surgery","icon":"heart","displayOrder":20},{"name":"Valve Surgery","icon":"activity","displayOrder":30},{"name":"Thoracic Surgery","icon":"wind","displayOrder":40}],"offerings":[{"name":"New Patient Cardiothoracic Consultation","categoryName":"Consultations","durationMinutes":60,"cptCodes":["99205"]},{"name":"Follow-up Cardiothoracic Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99214"]},{"name":"Pre-operative Work-up","categoryName":"Consultations","durationMinutes":60},{"name":"Coronary Artery Bypass Grafting","categoryName":"Coronary Surgery","durationMinutes":300,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"You will be admitted the day before. Stop smoking as far in advance as you can, and bring every medicine you take in its original packaging."},{"name":"Aortic Valve Replacement","categoryName":"Valve Surgery","durationMinutes":300,"consentFormRequired":true},{"name":"Mitral Valve Repair or Replacement","categoryName":"Valve Surgery","durationMinutes":300,"consentFormRequired":true},{"name":"Valve Clinic Review","categoryName":"Valve Surgery","durationMinutes":30},{"name":"Lung Resection","categoryName":"Thoracic Surgery","durationMinutes":240,"consentFormRequired":true},{"name":"Pleural Procedure","categoryName":"Thoracic Surgery","durationMinutes":60,"consentFormRequired":true},{"name":"Thoracic Outpatient Review","categoryName":"Thoracic Surgery","durationMinutes":30},{"name":"Sternal Wound Review","categoryName":"Consultations","durationMinutes":20},{"name":"Post-operative Rehabilitation Review","categoryName":"Consultations","durationMinutes":30}],"inventoryCategories":[{"code":"cts_theatre","name":"Cardiothoracic Theatre Consumables"},{"code":"cts_prostheses","name":"Valves and Grafts"},{"code":"cts_drains","name":"Chest Drains"}],"codeSets":{"icd10":["I25.10","I35.0","I34.0","C34.90","J93.9","I71.2","Z95.1"],"cpt":["99205","99214"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('cardiac_surgery', 1, 'Cardiothoracic Surgery', convert_from(decode('
+eyJjb2RlIjoiY2FyZGlhY19zdXJnZXJ5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJDYXJkaW90aG9yYWNpYyBTdXJnZXJ5IiwiZGVz
+Y3JpcHRpb24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhIGNhcmRpb3Rob3JhY2ljIHNlcnZpY2U6IGNvbnN1bHRhdGlv
+biwgd29yay11cCBhbmQgdGhlYXRyZSBhcHBvaW50bWVudCB0eXBlcywgd2l0aCBhIGNvcm9uYXJ5LCB2YWx2ZSBhbmQgdGhvcmFj
+aWMgY2F0YWxvZ3VlLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJDYXJk
+aW90aG9yYWNpYyBTdXJnZW9uIiwicHJvdmlkZXJzIjoiQ2FyZGlvdGhvcmFjaWMgU3VyZ2VvbnMifSwiYXBwb2ludG1lbnRUeXBl
+cyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzI1NjNF
+QiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+LCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJQcmUtb3BlcmF0aXZlIFdvcmstdXAiLCJkdXJh
+dGlvbk1pbnV0ZXMiOjYwLCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJQb3N0LW9wZXJhdGl2
+ZSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUi
+OiJXb3VuZCBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7
+Im5hbWUiOiJNdWx0aWRpc2NpcGxpbmFyeSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2NDc0OEIiLCJk
+aXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0
+aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkNvcm9uYXJ5IFN1cmdlcnkiLCJpY29uIjoiaGVhcnQiLCJkaXNw
+bGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJWYWx2ZSBTdXJnZXJ5IiwiaWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjozMH0s
+eyJuYW1lIjoiVGhvcmFjaWMgU3VyZ2VyeSIsImljb24iOiJ3aW5kIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7
+Im5hbWUiOiJOZXcgUGF0aWVudCBDYXJkaW90aG9yYWNpYyBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRp
+b25zIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTkyMDUiXX0seyJuYW1lIjoiRm9sbG93LXVwIENhcmRpb3Ro
+b3JhY2ljIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJj
+cHRDb2RlcyI6WyI5OTIxNCJdfSx7Im5hbWUiOiJQcmUtb3BlcmF0aXZlIFdvcmstdXAiLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0
+YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo2MH0seyJuYW1lIjoiQ29yb25hcnkgQXJ0ZXJ5IEJ5cGFzcyBHcmFmdGluZyIsImNh
+dGVnb3J5TmFtZSI6IkNvcm9uYXJ5IFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwMCwiY29uc2VudEZvcm1SZXF1aXJlZCI6
+dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJZb3Ugd2lsbCBiZSBhZG1p
+dHRlZCB0aGUgZGF5IGJlZm9yZS4gU3RvcCBzbW9raW5nIGFzIGZhciBpbiBhZHZhbmNlIGFzIHlvdSBjYW4sIGFuZCBicmluZyBl
+dmVyeSBtZWRpY2luZSB5b3UgdGFrZSBpbiBpdHMgb3JpZ2luYWwgcGFja2FnaW5nLiJ9LHsibmFtZSI6IkFvcnRpYyBWYWx2ZSBS
+ZXBsYWNlbWVudCIsImNhdGVnb3J5TmFtZSI6IlZhbHZlIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwMCwiY29uc2VudEZv
+cm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiTWl0cmFsIFZhbHZlIFJlcGFpciBvciBSZXBsYWNlbWVudCIsImNhdGVnb3J5TmFt
+ZSI6IlZhbHZlIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwMCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1l
+IjoiVmFsdmUgQ2xpbmljIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IlZhbHZlIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+fSx7Im5hbWUiOiJMdW5nIFJlc2VjdGlvbiIsImNhdGVnb3J5TmFtZSI6IlRob3JhY2ljIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjI0MCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiUGxldXJhbCBQcm9jZWR1cmUiLCJjYXRlZ29yeU5h
+bWUiOiJUaG9yYWNpYyBTdXJnZXJ5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJu
+YW1lIjoiVGhvcmFjaWMgT3V0cGF0aWVudCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJUaG9yYWNpYyBTdXJnZXJ5IiwiZHVyYXRp
+b25NaW51dGVzIjozMH0seyJuYW1lIjoiU3Rlcm5hbCBXb3VuZCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25z
+IiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJuYW1lIjoiUG9zdC1vcGVyYXRpdmUgUmVoYWJpbGl0YXRpb24gUmV2aWV3IiwiY2F0
+ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzB9XSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3si
+Y29kZSI6ImN0c190aGVhdHJlIiwibmFtZSI6IkNhcmRpb3Rob3JhY2ljIFRoZWF0cmUgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJj
+dHNfcHJvc3RoZXNlcyIsIm5hbWUiOiJWYWx2ZXMgYW5kIEdyYWZ0cyJ9LHsiY29kZSI6ImN0c19kcmFpbnMiLCJuYW1lIjoiQ2hl
+c3QgRHJhaW5zIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJJMjUuMTAiLCJJMzUuMCIsIkkzNC4wIiwiQzM0LjkwIiwiSjkzLjki
+LCJJNzEuMiIsIlo5NS4xIl0sImNwdCI6WyI5OTIwNSIsIjk5MjE0Il19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnRE
+dXJhdGlvbiI6MzAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0
+aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -104,13 +416,78 @@ ON CONFLICT (code, version) DO UPDATE
 -- cardiac_surgery v1: form 1/1 — cardiothoracic-preoperative (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"cardiothoracic-preoperative","name":"Cardiothoracic Pre-operative Assessment","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"planned_procedure","type":"text","label":"Planned procedure","required":true},{"id":"symptoms","type":"checkboxes","label":"Current symptoms","options":["Chest pain","Breathlessness","Palpitations","Blackouts","Swollen ankles","None"]},{"id":"exercise_tolerance","type":"select","label":"How far can you walk on the flat?","options":["Unlimited","Several hundred metres","About 100 metres","Only around the house","Breathless at rest"]},{"id":"previous_cardiac","type":"textarea","label":"Previous heart procedures, with dates"},{"id":"dental_status","type":"radio","label":"Have you had a recent dental check?","options":["Yes","No"],"required":true},{"id":"smoking","type":"radio","label":"Smoking","options":["Never","Ex-smoker","Current smoker"],"required":true},{"id":"anticoagulants","type":"textarea","label":"Blood thinners and antiplatelets, with the last dose taken","required":true},{"id":"medications","type":"textarea","label":"All other medicines, with doses","required":true},{"id":"allergies","type":"textarea","label":"Allergies and reactions"},{"id":"support_at_home","type":"textarea","label":"Who will be at home with you after discharge?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImNhcmRpb3Rob3JhY2ljLXByZW9wZXJhdGl2ZSIsIm5hbWUiOiJDYXJkaW90aG9yYWNpYyBQcmUtb3BlcmF0aXZl
+IEFzc2Vzc21lbnQiLCJ0ZW1wbGF0ZVR5cGUiOiJjbGluaWNhbCIsImNhdGVnb3J5U2x1ZyI6ImNsaW5pY2FsIiwidmVyc2lvbiI6
+IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicGxhbm5l
+ZF9wcm9jZWR1cmUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUGxhbm5lZCBwcm9jZWR1cmUiLCJyZXF1aXJlZCI6dHJ1ZX0seyJp
+ZCI6InN5bXB0b21zIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IkN1cnJlbnQgc3ltcHRvbXMiLCJvcHRpb25zIjpbIkNo
+ZXN0IHBhaW4iLCJCcmVhdGhsZXNzbmVzcyIsIlBhbHBpdGF0aW9ucyIsIkJsYWNrb3V0cyIsIlN3b2xsZW4gYW5rbGVzIiwiTm9u
+ZSJdfSx7ImlkIjoiZXhlcmNpc2VfdG9sZXJhbmNlIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiSG93IGZhciBjYW4geW91IHdh
+bGsgb24gdGhlIGZsYXQ/Iiwib3B0aW9ucyI6WyJVbmxpbWl0ZWQiLCJTZXZlcmFsIGh1bmRyZWQgbWV0cmVzIiwiQWJvdXQgMTAw
+IG1ldHJlcyIsIk9ubHkgYXJvdW5kIHRoZSBob3VzZSIsIkJyZWF0aGxlc3MgYXQgcmVzdCJdfSx7ImlkIjoicHJldmlvdXNfY2Fy
+ZGlhYyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgaGVhcnQgcHJvY2VkdXJlcywgd2l0aCBkYXRlcyJ9LHsi
+aWQiOiJkZW50YWxfc3RhdHVzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJIYXZlIHlvdSBoYWQgYSByZWNlbnQgZGVudGFsIGNo
+ZWNrPyIsIm9wdGlvbnMiOlsiWWVzIiwiTm8iXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJzbW9raW5nIiwidHlwZSI6InJhZGlv
+IiwibGFiZWwiOiJTbW9raW5nIiwib3B0aW9ucyI6WyJOZXZlciIsIkV4LXNtb2tlciIsIkN1cnJlbnQgc21va2VyIl0sInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoiYW50aWNvYWd1bGFudHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkJsb29kIHRoaW5uZXJz
+IGFuZCBhbnRpcGxhdGVsZXRzLCB3aXRoIHRoZSBsYXN0IGRvc2UgdGFrZW4iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Im1lZGlj
+YXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJBbGwgb3RoZXIgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWly
+ZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFsbGVyZ2llcyBhbmQgcmVhY3Rp
+b25zIn0seyJpZCI6InN1cHBvcnRfYXRfaG9tZSIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hvIHdpbGwgYmUgYXQgaG9t
+ZSB3aXRoIHlvdSBhZnRlciBkaXNjaGFyZ2U/In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'cardiac_surgery' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── cardiology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('cardiology', 1, 'Cardiology', '{"code":"cardiology","version":1,"label":"Cardiology","description":"Starting configuration for a cardiology practice: consultation and investigation appointment types, with an ECG, echo and stress-testing catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Cardiologist","providers":"Cardiologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Echocardiogram","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Exercise Stress Test","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Holter Fitting","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Device Check","durationMinutes":30,"color":"#64748B","displayOrder":60},{"name":"Results Review","durationMinutes":15,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Non-invasive Diagnostics","icon":"activity","displayOrder":20},{"name":"Rhythm Monitoring","icon":"heart-pulse","displayOrder":30},{"name":"Rehabilitation","icon":"trending-up","displayOrder":40}],"offerings":[{"name":"New Patient Cardiology Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Cardiology Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Electrocardiogram with Interpretation","categoryName":"Non-invasive Diagnostics","durationMinutes":15,"cptCodes":["93000"]},{"name":"Electrocardiogram, Interpretation Only","categoryName":"Non-invasive Diagnostics","durationMinutes":10,"cptCodes":["93010"]},{"name":"Transthoracic Echocardiogram, Complete","categoryName":"Non-invasive Diagnostics","durationMinutes":45,"cptCodes":["93306"]},{"name":"Exercise Stress Test","categoryName":"Non-invasive Diagnostics","durationMinutes":60,"cptCodes":["93015"],"requiresPreparation":true,"preparationInstructions":"Wear comfortable shoes and loose clothing. Avoid caffeine for 12 hours beforehand, and ask whether to hold any of your heart medicines."},{"name":"Ambulatory ECG Monitoring, 24 Hour","categoryName":"Rhythm Monitoring","durationMinutes":20},{"name":"Ambulatory Blood Pressure Monitoring","categoryName":"Rhythm Monitoring","durationMinutes":20},{"name":"Pacemaker or ICD Check","categoryName":"Rhythm Monitoring","durationMinutes":30},{"name":"Heart Failure Review","categoryName":"Consultations","durationMinutes":30},{"name":"Anticoagulation Review","categoryName":"Consultations","durationMinutes":20},{"name":"Cardiac Rehabilitation Session","categoryName":"Rehabilitation","durationMinutes":60}],"inventoryCategories":[{"code":"card_electrodes","name":"ECG Electrodes and Leads"},{"code":"card_monitors","name":"Ambulatory Monitors"},{"code":"card_echo","name":"Echo Consumables"},{"code":"card_drugs","name":"Cardiac Drugs"}],"codeSets":{"icd10":["I25.10","I48.91","I50.9","I10","R00.2","R07.9","I35.0","E78.5"],"cpt":["99204","99213","93000","93010","93306","93015"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('cardiology', 1, 'Cardiology', convert_from(decode('
+eyJjb2RlIjoiY2FyZGlvbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiQ2FyZGlvbG9neSIsImRlc2NyaXB0aW9uIjoiU3RhcnRp
+bmcgY29uZmlndXJhdGlvbiBmb3IgYSBjYXJkaW9sb2d5IHByYWN0aWNlOiBjb25zdWx0YXRpb24gYW5kIGludmVzdGlnYXRpb24g
+YXBwb2ludG1lbnQgdHlwZXMsIHdpdGggYW4gRUNHLCBlY2hvIGFuZCBzdHJlc3MtdGVzdGluZyBjYXRhbG9ndWUuIiwibW9kdWxl
+cyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IkNhcmRpb2xvZ2lzdCIsInByb3ZpZGVycyI6
+IkNhcmRpb2xvZ2lzdHMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlvbiIsImR1
+cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBD
+b25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5h
+bWUiOiJFY2hvY2FyZGlvZ3JhbSIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6
+MzB9LHsibmFtZSI6IkV4ZXJjaXNlIFN0cmVzcyBUZXN0IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjOEI1Q0Y2Iiwi
+ZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiSG9sdGVyIEZpdHRpbmciLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiNG
+NTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJEZXZpY2UgQ2hlY2siLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xv
+ciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfSx7Im5hbWUiOiJSZXN1bHRzIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6
+MTUsImNvbG9yIjoiI0RDMjYyNiIsImRpc3BsYXlPcmRlciI6NzB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25z
+dWx0YXRpb25zIiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTm9uLWludmFzaXZlIERp
+YWdub3N0aWNzIiwiaWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiUmh5dGhtIE1vbml0b3Jpbmci
+LCJpY29uIjoiaGVhcnQtcHVsc2UiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJSZWhhYmlsaXRhdGlvbiIsImljb24iOiJ0
+cmVuZGluZy11cCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgQ2FyZGlvbG9n
+eSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29k
+ZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIENhcmRpb2xvZ3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoi
+Q29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk5MjEzIl19LHsibmFtZSI6IkVsZWN0cm9j
+YXJkaW9ncmFtIHdpdGggSW50ZXJwcmV0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJOb24taW52YXNpdmUgRGlhZ25vc3RpY3MiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5MzAwMCJdfSx7Im5hbWUiOiJFbGVjdHJvY2FyZGlvZ3JhbSwgSW50ZXJw
+cmV0YXRpb24gT25seSIsImNhdGVnb3J5TmFtZSI6Ik5vbi1pbnZhc2l2ZSBEaWFnbm9zdGljcyIsImR1cmF0aW9uTWludXRlcyI6
+MTAsImNwdENvZGVzIjpbIjkzMDEwIl19LHsibmFtZSI6IlRyYW5zdGhvcmFjaWMgRWNob2NhcmRpb2dyYW0sIENvbXBsZXRlIiwi
+Y2F0ZWdvcnlOYW1lIjoiTm9uLWludmFzaXZlIERpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsi
+OTMzMDYiXX0seyJuYW1lIjoiRXhlcmNpc2UgU3RyZXNzIFRlc3QiLCJjYXRlZ29yeU5hbWUiOiJOb24taW52YXNpdmUgRGlhZ25v
+c3RpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6WyI5MzAxNSJdLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVl
+LCJwcmVwYXJhdGlvbkluc3RydWN0aW9ucyI6IldlYXIgY29tZm9ydGFibGUgc2hvZXMgYW5kIGxvb3NlIGNsb3RoaW5nLiBBdm9p
+ZCBjYWZmZWluZSBmb3IgMTIgaG91cnMgYmVmb3JlaGFuZCwgYW5kIGFzayB3aGV0aGVyIHRvIGhvbGQgYW55IG9mIHlvdXIgaGVh
+cnQgbWVkaWNpbmVzLiJ9LHsibmFtZSI6IkFtYnVsYXRvcnkgRUNHIE1vbml0b3JpbmcsIDI0IEhvdXIiLCJjYXRlZ29yeU5hbWUi
+OiJSaHl0aG0gTW9uaXRvcmluZyIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IkFtYnVsYXRvcnkgQmxvb2QgUHJlc3N1
+cmUgTW9uaXRvcmluZyIsImNhdGVnb3J5TmFtZSI6IlJoeXRobSBNb25pdG9yaW5nIiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJu
+YW1lIjoiUGFjZW1ha2VyIG9yIElDRCBDaGVjayIsImNhdGVnb3J5TmFtZSI6IlJoeXRobSBNb25pdG9yaW5nIiwiZHVyYXRpb25N
+aW51dGVzIjozMH0seyJuYW1lIjoiSGVhcnQgRmFpbHVyZSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwi
+ZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiQW50aWNvYWd1bGF0aW9uIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNvbnN1
+bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJDYXJkaWFjIFJlaGFiaWxpdGF0aW9uIFNlc3Npb24iLCJj
+YXRlZ29yeU5hbWUiOiJSZWhhYmlsaXRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NjB9XSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6
+W3siY29kZSI6ImNhcmRfZWxlY3Ryb2RlcyIsIm5hbWUiOiJFQ0cgRWxlY3Ryb2RlcyBhbmQgTGVhZHMifSx7ImNvZGUiOiJjYXJk
+X21vbml0b3JzIiwibmFtZSI6IkFtYnVsYXRvcnkgTW9uaXRvcnMifSx7ImNvZGUiOiJjYXJkX2VjaG8iLCJuYW1lIjoiRWNobyBD
+b25zdW1hYmxlcyJ9LHsiY29kZSI6ImNhcmRfZHJ1Z3MiLCJuYW1lIjoiQ2FyZGlhYyBEcnVncyJ9XSwiY29kZVNldHMiOnsiaWNk
+MTAiOlsiSTI1LjEwIiwiSTQ4LjkxIiwiSTUwLjkiLCJJMTAiLCJSMDAuMiIsIlIwNy45IiwiSTM1LjAiLCJFNzguNSJdLCJjcHQi
+OlsiOTkyMDQiLCI5OTIxMyIsIjkzMDAwIiwiOTMwMTAiLCI5MzMwNiIsIjkzMDE1Il19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBw
+b2ludG1lbnREdXJhdGlvbiI6MjAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2Fs
+Iiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -121,13 +498,296 @@ ON CONFLICT (code, version) DO UPDATE
 -- cardiology v1: form 1/1 — cardiology-intake (8 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"cardiology-intake","name":"Cardiology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"presenting_symptom","type":"checkboxes","label":"What brings you in?","options":["Chest pain","Breathlessness","Palpitations","Blackouts","Swollen ankles","Abnormal ECG","Referred for an opinion"],"required":true},{"id":"symptom_detail","type":"textarea","label":"Describe the symptoms in your own words","required":true},{"id":"exertion","type":"select","label":"How much activity brings it on?","options":["No limit","Climbing stairs","Walking on the flat","Minimal activity","At rest"]},{"id":"cardiac_history","type":"checkboxes","label":"Have you had any of these?","options":["Heart attack","Angina","Stent or angioplasty","Bypass surgery","Atrial fibrillation","Heart failure","Pacemaker or ICD","Valve problem"]},{"id":"risk_factors","type":"checkboxes","label":"Do any of these apply?","options":["High blood pressure","High cholesterol","Diabetes","Smoker","Ex-smoker","Family history of heart disease"]},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"allergies","type":"textarea","label":"Allergies"},{"id":"family_sudden_death","type":"checkbox","label":"Has anyone in your family died suddenly before the age of 50?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImNhcmRpb2xvZ3ktaW50YWtlIiwibmFtZSI6IkNhcmRpb2xvZ3kgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoib25i
+b2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwibGFuZ3VhZ2VzIjpbImVuIl0sImNv
+bXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJwcmVzZW50aW5nX3N5bXB0b20iLCJ0eXBlIjoiY2hlY2ti
+b3hlcyIsImxhYmVsIjoiV2hhdCBicmluZ3MgeW91IGluPyIsIm9wdGlvbnMiOlsiQ2hlc3QgcGFpbiIsIkJyZWF0aGxlc3NuZXNz
+IiwiUGFscGl0YXRpb25zIiwiQmxhY2tvdXRzIiwiU3dvbGxlbiBhbmtsZXMiLCJBYm5vcm1hbCBFQ0ciLCJSZWZlcnJlZCBmb3Ig
+YW4gb3BpbmlvbiJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InN5bXB0b21fZGV0YWlsIiwidHlwZSI6InRleHRhcmVhIiwibGFi
+ZWwiOiJEZXNjcmliZSB0aGUgc3ltcHRvbXMgaW4geW91ciBvd24gd29yZHMiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImV4ZXJ0
+aW9uIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiSG93IG11Y2ggYWN0aXZpdHkgYnJpbmdzIGl0IG9uPyIsIm9wdGlvbnMiOlsi
+Tm8gbGltaXQiLCJDbGltYmluZyBzdGFpcnMiLCJXYWxraW5nIG9uIHRoZSBmbGF0IiwiTWluaW1hbCBhY3Rpdml0eSIsIkF0IHJl
+c3QiXX0seyJpZCI6ImNhcmRpYWNfaGlzdG9yeSIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJIYXZlIHlvdSBoYWQgYW55
+IG9mIHRoZXNlPyIsIm9wdGlvbnMiOlsiSGVhcnQgYXR0YWNrIiwiQW5naW5hIiwiU3RlbnQgb3IgYW5naW9wbGFzdHkiLCJCeXBh
+c3Mgc3VyZ2VyeSIsIkF0cmlhbCBmaWJyaWxsYXRpb24iLCJIZWFydCBmYWlsdXJlIiwiUGFjZW1ha2VyIG9yIElDRCIsIlZhbHZl
+IHByb2JsZW0iXX0seyJpZCI6InJpc2tfZmFjdG9ycyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJEbyBhbnkgb2YgdGhl
+c2UgYXBwbHk/Iiwib3B0aW9ucyI6WyJIaWdoIGJsb29kIHByZXNzdXJlIiwiSGlnaCBjaG9sZXN0ZXJvbCIsIkRpYWJldGVzIiwi
+U21va2VyIiwiRXgtc21va2VyIiwiRmFtaWx5IGhpc3Rvcnkgb2YgaGVhcnQgZGlzZWFzZSJdfSx7ImlkIjoibWVkaWNhdGlvbnMi
+LCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9
+LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFsbGVyZ2llcyJ9LHsiaWQiOiJmYW1pbHlfc3Vk
+ZGVuX2RlYXRoIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJIYXMgYW55b25lIGluIHlvdXIgZmFtaWx5IGRpZWQgc3VkZGVu
+bHkgYmVmb3JlIHRoZSBhZ2Ugb2YgNTA/In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'cardiology' AND version = 1
+   AND clinical_review_status <> 'approved';
+
+-- ─── chiropractic v1 — 2 form template(s) ───────────────────────────
+INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
+VALUES ('chiropractic', 1, 'Chiropractic', convert_from(decode('
+eyJjb2RlIjoiY2hpcm9wcmFjdGljIiwidmVyc2lvbiI6MSwibGFiZWwiOiJDaGlyb3ByYWN0aWMiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgY2hpcm9wcmFjdGljIGNsaW5pYzogbmV3LXBhdGllbnQgZXhhbWluYXRpb24sIGFk
+anVzdG1lbnRzIGFuZCBtYWludGVuYW5jZSBjYXJlLCBzcGluYWwgbWFuaXB1bGF0aW9uIGNvZGVzLCBhIG5ldy1wYXRpZW50IGlu
+dGFrZSBhbmQgY29uc2VudCB0byB0cmVhdG1lbnQuIFBhaXJzIHdpdGggYm9keS1yZWdpb24gY2hhcnRpbmcgZm9yIHN1Ymx1eGF0
+aW9ucyBhbmQgcmVzdHJpY3RlZCBtb3Rpb24uIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIiwiY2xpbmljYWxTZXJ2aWNlcyJd
+fSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJDaGlyb3ByYWN0b3IiLCJwcm92aWRlcnMiOiJDaGlyb3ByYWN0b3JzIiwiYXBw
+b2ludG1lbnQiOiJWaXNpdCIsImFwcG9pbnRtZW50cyI6IlZpc2l0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3
+IFBhdGllbnQgRXhhbWluYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIi
+OjEwfSx7Im5hbWUiOiJSZXBvcnQgb2YgRmluZGluZ3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiM3QzNBRUQiLCJk
+aXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJBZGp1c3RtZW50IiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY29sb3IiOiIjMDU5NjY5
+IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiRXh0ZW5kZWQgVHJlYXRtZW50IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29s
+b3IiOiIjMEQ5NDg4IiwiZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiUmUtZXhhbWluYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwLCJjb2xvciI6IiNEOTc3MDYiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJNYWludGVuYW5jZSBDYXJlIiwiZHVyYXRp
+b25NaW51dGVzIjoxNSwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3si
+bmFtZSI6IkV4YW1pbmF0aW9uIiwiaWNvbiI6ImNsaXBib2FyZC1saXN0IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTWFu
+aXB1bGF0aW9uIiwiaWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiU29mdCBUaXNzdWUgYW5kIFJl
+aGFiaWxpdGF0aW9uIiwiaWNvbiI6ImR1bWJiZWxsIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiVHJlYXRtZW50IFBsYW5z
+IiwiaWNvbiI6ImNhbGVuZGFyLXJhbmdlIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0
+aWVudCBFeGFtaW5hdGlvbiIsImNhdGVnb3J5TmFtZSI6IkV4YW1pbmF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29k
+ZXMiOlsiOTkyMDMiXX0seyJuYW1lIjoiUmUtZXhhbWluYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJFeGFtaW5hdGlvbiIsImR1cmF0
+aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5MjEzIl19LHsibmFtZSI6IlNwaW5hbCBNYW5pcHVsYXRpb24sIDEtMiBSZWdp
+b25zIiwiY2F0ZWdvcnlOYW1lIjoiTWFuaXB1bGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTg5NDAi
+XX0seyJuYW1lIjoiU3BpbmFsIE1hbmlwdWxhdGlvbiwgMy00IFJlZ2lvbnMiLCJjYXRlZ29yeU5hbWUiOiJNYW5pcHVsYXRpb24i
+LCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5ODk0MSJdfSx7Im5hbWUiOiJTcGluYWwgTWFuaXB1bGF0aW9uLCA1
+IFJlZ2lvbnMiLCJjYXRlZ29yeU5hbWUiOiJNYW5pcHVsYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5
+ODk0MiJdfSx7Im5hbWUiOiJFeHRyYXNwaW5hbCBNYW5pcHVsYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJNYW5pcHVsYXRpb24iLCJk
+dXJhdGlvbk1pbnV0ZXMiOjEwLCJjcHRDb2RlcyI6WyI5ODk0MyJdfSx7Im5hbWUiOiJNYW51YWwgVGhlcmFweSAvIFNvZnQgVGlz
+c3VlIiwiY2F0ZWdvcnlOYW1lIjoiU29mdCBUaXNzdWUgYW5kIFJlaGFiaWxpdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoxNSwi
+Y3B0Q29kZXMiOlsiOTcxNDAiXX0seyJuYW1lIjoiVGhlcmFwZXV0aWMgRXhlcmNpc2UiLCJjYXRlZ29yeU5hbWUiOiJTb2Z0IFRp
+c3N1ZSBhbmQgUmVoYWJpbGl0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5NzExMCJdfSx7Im5hbWUi
+OiJOZXVyb211c2N1bGFyIFJlLWVkdWNhdGlvbiIsImNhdGVnb3J5TmFtZSI6IlNvZnQgVGlzc3VlIGFuZCBSZWhhYmlsaXRhdGlv
+biIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjk3MTEyIl19LHsibmFtZSI6Ik1lY2hhbmljYWwgVHJhY3Rpb24i
+LCJjYXRlZ29yeU5hbWUiOiJTb2Z0IFRpc3N1ZSBhbmQgUmVoYWJpbGl0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRD
+b2RlcyI6WyI5NzAxMiJdfSx7Im5hbWUiOiJFbGVjdHJpY2FsIFN0aW11bGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiU29mdCBUaXNz
+dWUgYW5kIFJlaGFiaWxpdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTcwMTQiXX0seyJuYW1lIjoi
+Q29ycmVjdGl2ZSBDYXJlIFBsYW4gKDEyIHZpc2l0cykiLCJjYXRlZ29yeU5hbWUiOiJUcmVhdG1lbnQgUGxhbnMiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5ODk0MSJdfV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIk05OS4wMSIsIk05OS4wMiIs
+Ik05OS4wMyIsIk05OS4wNCIsIk01NC4yIiwiTTU0LjYiLCJNNTQuNTAiLCJNNTMuMyIsIk02Mi44MzAiLCJHNDQuMjA5IiwiUzEz
+LjRYWEEiLCJTMzMuNVhYQSJdLCJjcHQiOlsiOTg5NDAiLCI5ODk0MSIsIjk4OTQyIiwiOTg5NDMiLCI5NzE0MCIsIjk3MTEwIiwi
+OTcxMTIiLCI5NzAxMiIsIjk3MDE0IiwiOTkyMDMiLCI5OTIxMyJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVy
+YXRpb24iOjE1LCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxNX0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlv
+bmFsIiwiZmluYW5jaWFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
+ON CONFLICT (code, version) DO UPDATE
+   SET label = EXCLUDED.label,
+       definition = EXCLUDED.definition,
+       is_active = true,
+       updated_at = CURRENT_TIMESTAMP
+ WHERE public.specialty_packs.clinical_review_status <> 'approved';
+
+-- chiropractic v1: form 1/2 — chiropractic-new-patient (11 fields)
+UPDATE public.specialty_packs
+   SET definition = jsonb_set(definition, '{formTemplates}',
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImNoaXJvcHJhY3RpYy1uZXctcGF0aWVudCIsIm5hbWUiOiJDaGlyb3ByYWN0aWMgTmV3IFBhdGllbnQgSW50YWtl
+IiwidGVtcGxhdGVUeXBlIjoib25ib2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwi
+bGFuZ3VhZ2VzIjpbImVuIl0sImNvbXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJtYWluX2NvbXBsYWlu
+dCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hhdCBicmluZ3MgeW91IGluIHRvZGF5PyIsInJlcXVpcmVkIjp0cnVlfSx7
+ImlkIjoiYXJlYXMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiV2hlcmUgZG8geW91IGZlZWwgaXQ/Iiwib3B0aW9ucyI6
+WyJOZWNrIiwiVXBwZXIgYmFjayIsIkxvd2VyIGJhY2siLCJTaG91bGRlciIsIkFybSBvciBoYW5kIiwiSGlwIiwiTGVnIG9yIGZv
+b3QiLCJIZWFkYWNoZSIsIkphdyJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Im9uc2V0IiwidHlwZSI6InNlbGVjdCIsImxhYmVs
+IjoiSG93IGRpZCBpdCBzdGFydD8iLCJvcHRpb25zIjpbIkdyYWR1YWxseSIsIlN1ZGRlbmx5IiwiQWZ0ZXIgYW4gYWNjaWRlbnQg
+b3IgZmFsbCIsIkFmdGVyIGxpZnRpbmcgb3IgZXhlcmNpc2UiLCJOb3Qgc3VyZSJdfSx7ImlkIjoiZHVyYXRpb24iLCJ0eXBlIjoi
+dGV4dCIsImxhYmVsIjoiSG93IGxvbmcgaGF2ZSB5b3UgaGFkIGl0PyJ9LHsiaWQiOiJwYWluX25vdyIsInR5cGUiOiJzY2FsZSIs
+ImxhYmVsIjoiUGFpbiByaWdodCBub3csIG91dCBvZiAxMCJ9LHsiaWQiOiJwYWluX3dvcnN0IiwidHlwZSI6InNjYWxlIiwibGFi
+ZWwiOiJQYWluIGF0IGl0cyB3b3JzdCwgb3V0IG9mIDEwIn0seyJpZCI6InJhZGlhdGluZyIsInR5cGUiOiJyYWRpbyIsImxhYmVs
+IjoiRG9lcyBwYWluIHRyYXZlbCBpbnRvIGFuIGFybSBvciBsZWc/Iiwib3B0aW9ucyI6WyJObyIsIlllcywgYXJtIiwiWWVzLCBs
+ZWciXX0seyJpZCI6InJlZF9mbGFncyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJIYXZlIHlvdSBoYWQgYW55IG9mIHRo
+ZXNlPyAodGVsbCB1cyBiZWZvcmUgdHJlYXRtZW50KSIsIm9wdGlvbnMiOlsiTG9zcyBvZiBibGFkZGVyIG9yIGJvd2VsIGNvbnRy
+b2wiLCJOdW1ibmVzcyBhcm91bmQgdGhlIGdyb2luIiwiVW5leHBsYWluZWQgd2VpZ2h0IGxvc3MiLCJGZXZlciB3aXRoIGJhY2sg
+cGFpbiIsIkhpc3Rvcnkgb2YgY2FuY2VyIiwiUmVjZW50IHNpZ25pZmljYW50IHRyYXVtYSIsIk9zdGVvcG9yb3NpcyIsIkJsb29k
+LXRoaW5uaW5nIG1lZGljYXRpb24iLCJOb25lIG9mIHRoZXNlIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicHJldmlvdXNfY2Fy
+ZSIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgY2hpcm9wcmFjdGljLCBwaHlzaW90aGVyYXB5IG9yIG90aGVy
+IHRyZWF0bWVudCBmb3IgdGhpcyJ9LHsiaWQiOiJ3b3JrX2FjdGl2aXR5IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJZb3Vy
+IHdvcmsgYW5kIGRhaWx5IGFjdGl2aXRpZXMifSx7ImlkIjoiZ29hbHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IldoYXQg
+d291bGQgeW91IGxpa2UgdG8gYmUgYWJsZSB0byBkbyBhZ2Fpbj8ifV19XQ==
+', 'base64'), 'UTF8')::jsonb)
+ WHERE code = 'chiropractic' AND version = 1
+   AND clinical_review_status <> 'approved';
+
+-- chiropractic v1: form 2/2 — chiropractic-treatment-consent (6 fields)
+UPDATE public.specialty_packs
+   SET definition = jsonb_set(definition, '{formTemplates}',
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImNoaXJvcHJhY3RpYy10cmVhdG1lbnQtY29uc2VudCIsIm5hbWUiOiJDb25zZW50IHRvIENoaXJvcHJhY3RpYyBU
+cmVhdG1lbnQiLCJ0ZW1wbGF0ZVR5cGUiOiJjb25zZW50IiwiY2F0ZWdvcnlTbHVnIjoiY29uc2VudCIsInZlcnNpb24iOiIxLjAi
+LCJsYW5ndWFnZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwicmVxdWlyZVNpZ25hdHVyZSI6dHJ1ZSwiZmll
+bGRzIjpbeyJpZCI6ImludHJvIiwidHlwZSI6InBhcmFncmFwaCIsImxhYmVsIjoiQ2hpcm9wcmFjdGljIGNhcmUgbWF5IGluY2x1
+ZGUgc3BpbmFsIGFuZCBqb2ludCBtYW5pcHVsYXRpb24gKGFkanVzdG1lbnRzKSwgc29mdC10aXNzdWUgd29yaywgZXhlcmNpc2Ug
+YW5kIG90aGVyIHRoZXJhcGllcy4gWW91ciBjaGlyb3ByYWN0b3Igd2lsbCBleHBsYWluIHRoZSBmaW5kaW5ncywgdGhlIHByb3Bv
+c2VkIGNhcmUsIHRoZSBhbHRlcm5hdGl2ZXMgYW5kIHRoZSByaXNrcyBiZWZvcmUgdHJlYXRtZW50LiJ9LHsiaWQiOiJyaXNrcyIs
+InR5cGUiOiJwYXJhZ3JhcGgiLCJsYWJlbCI6IkNvbW1vbiBlZmZlY3RzIGFyZSB0ZW1wb3Jhcnkgc29yZW5lc3Mgb3Igc3RpZmZu
+ZXNzLiBSYXJlIGJ1dCBzZXJpb3VzIHJpc2tzIGluY2x1ZGUgZnJhY3R1cmVzIGluIHdlYWtlbmVkIGJvbmUsIGRpc2MgaW5qdXJ5
+IGFuZCwgdmVyeSByYXJlbHksIHN0cm9rZSBhZnRlciBuZWNrIG1hbmlwdWxhdGlvbi4gWW91IG1heSBhc2sgcXVlc3Rpb25zIGFu
+ZCBtYXkgZGVjbGluZSBvciBzdG9wIGFueSBwYXJ0IG9mIHRoZSB0cmVhdG1lbnQgYXQgYW55IHRpbWUuIn0seyJpZCI6InVuZGVy
+c3Rvb2QiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkkgaGF2ZSByZWFkIGFuZCB1bmRlcnN0b29kIHRoaXMsIGFuZCBteSBx
+dWVzdGlvbnMgaGF2ZSBiZWVuIGFuc3dlcmVkLiIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiY29uc2VudCIsInR5cGUiOiJjaGVj
+a2JveCIsImxhYmVsIjoiSSBjb25zZW50IHRvIGV4YW1pbmF0aW9uIGFuZCBjaGlyb3ByYWN0aWMgdHJlYXRtZW50LiIsInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoic2lnbmF0dXJlIiwidHlwZSI6InNpZ25hdHVyZSIsImxhYmVsIjoiU2lnbmF0dXJlIiwicmVxdWly
+ZWQiOnRydWV9LHsiaWQiOiJkYXRlIiwidHlwZSI6ImRhdGUiLCJsYWJlbCI6IkRhdGUiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
+ WHERE code = 'chiropractic' AND version = 1
+   AND clinical_review_status <> 'approved';
+
+-- ─── complementary_medicine v1 — 2 form template(s) ───────────────────────────
+INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
+VALUES ('complementary_medicine', 1, 'Complementary and Integrative Medicine', convert_from(decode('
+eyJjb2RlIjoiY29tcGxlbWVudGFyeV9tZWRpY2luZSIsInZlcnNpb24iOjEsImxhYmVsIjoiQ29tcGxlbWVudGFyeSBhbmQgSW50
+ZWdyYXRpdmUgTWVkaWNpbmUiLCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGNvbXBsZW1lbnRhcnkg
+YW5kIGludGVncmF0aXZlIHByYWN0aWNlczogYWN1cHVuY3R1cmUsIG5hdHVyb3BhdGh5LCBudXRyaXRpb24sIG1hc3NhZ2UgYW5k
+IG1pbmQtYm9keSBzZXNzaW9ucywgd2l0aCBhbiBpbnRha2UsIGFuIGFjdXB1bmN0dXJlIGNvbnNlbnQgYW5kIGNvdXJzZXMgb2Yg
+c2Vzc2lvbnMuIFBhaXJzIHdpdGggYm9keS1yZWdpb24gY2hhcnRpbmcgZm9yIHBvaW50cyBhbmQgYXJlYXMgdHJlYXRlZC4iLCJt
+b2R1bGVzIjp7ImhpZGUiOlsiY2FtcHMiLCJyY20iXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiUHJhY3RpdGlvbmVyIiwi
+cHJvdmlkZXJzIjoiUHJhY3RpdGlvbmVycyIsImFwcG9pbnRtZW50IjoiU2Vzc2lvbiIsImFwcG9pbnRtZW50cyI6IlNlc3Npb25z
+In0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJJbml0aWFsIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NjAs
+ImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkFjdXB1bmN0dXJlIiwiZHVyYXRpb25NaW51dGVz
+Ijo0NSwiY29sb3IiOiIjREMyNjI2IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiTmF0dXJvcGF0aGljIEZvbGxvdy11cCIs
+ImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzA1OTY2OSIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6Ik51dHJpdGlv
+biBQcm9ncmFtbWUgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiI0Q5NzcwNiIsImRpc3BsYXlPcmRlciI6
+NDB9LHsibmFtZSI6IlRoZXJhcGV1dGljIE1hc3NhZ2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjb2xvciI6IiM3QzNBRUQiLCJk
+aXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJNaW5kLUJvZHkgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoi
+IzBFQTVFOSIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25zdWx0YXRpb25zIiwi
+aWNvbiI6ImNsaXBib2FyZC1saXN0IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiQWN1cHVuY3R1cmUiLCJpY29uIjoidGFy
+Z2V0IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiTnV0cml0aW9uIGFuZCBMaWZlc3R5bGUiLCJpY29uIjoiYXBwbGUiLCJk
+aXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJCb2R5d29yayIsImljb24iOiJoYW5kIiwiZGlzcGxheU9yZGVyIjo0MH0seyJuYW1l
+IjoiUHJvZ3JhbW1lcyIsImljb24iOiJjYWxlbmRhci1yYW5nZSIsImRpc3BsYXlPcmRlciI6NTB9XSwib2ZmZXJpbmdzIjpbeyJu
+YW1lIjoiSW50ZWdyYXRpdmUgSW5pdGlhbCBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVy
+YXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIENvbnN1bHRhdGlvbiIsImNh
+dGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5h
+bWUiOiJBY3VwdW5jdHVyZSwgaW5pdGlhbCAxNSBtaW51dGVzIiwiY2F0ZWdvcnlOYW1lIjoiQWN1cHVuY3R1cmUiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5NzgxMCJdfSx7Im5hbWUiOiJBY3VwdW5jdHVyZSwgZWFjaCBhZGRpdGlvbmFsIDE1
+IG1pbnV0ZXMiLCJjYXRlZ29yeU5hbWUiOiJBY3VwdW5jdHVyZSIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjk3
+ODExIl19LHsibmFtZSI6IkVsZWN0cm8tYWN1cHVuY3R1cmUsIGluaXRpYWwgMTUgbWludXRlcyIsImNhdGVnb3J5TmFtZSI6IkFj
+dXB1bmN0dXJlIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTc4MTMiXX0seyJuYW1lIjoiRWxlY3Ryby1hY3Vw
+dW5jdHVyZSwgZWFjaCBhZGRpdGlvbmFsIDE1IG1pbnV0ZXMiLCJjYXRlZ29yeU5hbWUiOiJBY3VwdW5jdHVyZSIsImR1cmF0aW9u
+TWludXRlcyI6MTUsImNwdENvZGVzIjpbIjk3ODE0Il19LHsibmFtZSI6Ik1lZGljYWwgTnV0cml0aW9uIFRoZXJhcHksIGluaXRp
+YWwiLCJjYXRlZ29yeU5hbWUiOiJOdXRyaXRpb24gYW5kIExpZmVzdHlsZSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVz
+IjpbIjk3ODAyIl19LHsibmFtZSI6Ik1lZGljYWwgTnV0cml0aW9uIFRoZXJhcHksIGZvbGxvdy11cCIsImNhdGVnb3J5TmFtZSI6
+Ik51dHJpdGlvbiBhbmQgTGlmZXN0eWxlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTc4MDMiXX0seyJuYW1l
+IjoiVGhlcmFwZXV0aWMgTWFzc2FnZSAocGVyIDE1IG1pbnV0ZXMpIiwiY2F0ZWdvcnlOYW1lIjoiQm9keXdvcmsiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5NzEyNCJdfSx7Im5hbWUiOiJDdXBwaW5nIiwiY2F0ZWdvcnlOYW1lIjoiQm9keXdv
+cmsiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6W119LHsibmFtZSI6IjgtV2VlayBOdXRyaXRpb24gUHJvZ3JhbW1l
+IiwiY2F0ZWdvcnlOYW1lIjoiUHJvZ3JhbW1lcyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk3ODAzIl19LHsi
+bmFtZSI6IjYtU2Vzc2lvbiBBY3VwdW5jdHVyZSBDb3Vyc2UiLCJjYXRlZ29yeU5hbWUiOiJQcm9ncmFtbWVzIiwiZHVyYXRpb25N
+aW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTc4MTAiLCI5NzgxMSJdfV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIk01NC41MCIsIk01
+NC4yIiwiRzQ0LjIwOSIsIkc0Ny4wMCIsIlI1My44MyIsIkY0MS45IiwiSzU4LjkiLCJaNzEuMyIsIkU2Ni45IiwiTjk0LjYiXSwi
+Y3B0IjpbIjk3ODEwIiwiOTc4MTEiLCI5NzgxMyIsIjk3ODE0IiwiOTc4MDIiLCI5NzgwMyIsIjk3MTI0IiwiOTkyMDQiLCI5OTIx
+MyJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjQ1LCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxNX0s
+InJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIiwiZmluYW5jaWFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
+ON CONFLICT (code, version) DO UPDATE
+   SET label = EXCLUDED.label,
+       definition = EXCLUDED.definition,
+       is_active = true,
+       updated_at = CURRENT_TIMESTAMP
+ WHERE public.specialty_packs.clinical_review_status <> 'approved';
+
+-- complementary_medicine v1: form 1/2 — integrative-intake (11 fields)
+UPDATE public.specialty_packs
+   SET definition = jsonb_set(definition, '{formTemplates}',
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImludGVncmF0aXZlLWludGFrZSIsIm5hbWUiOiJDb21wbGVtZW50YXJ5IE1lZGljaW5lIEludGFrZSIsInRlbXBs
+YXRlVHlwZSI6Im9uYm9hcmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdl
+cyI6WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicmVhc29uIiwidHlwZSI6InRleHRh
+cmVhIiwibGFiZWwiOiJXaGF0IHdvdWxkIHlvdSBsaWtlIGhlbHAgd2l0aD8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImdvYWxz
+IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJXaGF0IHdvdWxkIGEgZ29vZCByZXN1bHQgbG9vayBsaWtlIGZvciB5b3U/In0s
+eyJpZCI6ImVuZXJneSIsInR5cGUiOiJzY2FsZSIsImxhYmVsIjoiRW5lcmd5IGxldmVsLCBvdXQgb2YgMTAifSx7ImlkIjoic2xl
+ZXAiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiJIb3cgZG8geW91IHNsZWVwPyIsIm9wdGlvbnMiOlsiV2VsbCIsIlRyb3VibGUg
+ZmFsbGluZyBhc2xlZXAiLCJXYWtpbmcgaW4gdGhlIG5pZ2h0IiwiV2FraW5nIHRvbyBlYXJseSIsIlBvb3JseSBvdmVyYWxsIl19
+LHsiaWQiOiJzdHJlc3MiLCJ0eXBlIjoic2NhbGUiLCJsYWJlbCI6IlN0cmVzcyBsZXZlbCwgb3V0IG9mIDEwIn0seyJpZCI6ImRp
+Z2VzdGlvbiIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJEaWdlc3Rpb24iLCJvcHRpb25zIjpbIk5vIHByb2JsZW1zIiwi
+QmxvYXRpbmciLCJSZWZsdXgiLCJDb25zdGlwYXRpb24iLCJMb29zZSBzdG9vbHMiLCJGb29kIGludG9sZXJhbmNlcyJdfSx7Imlk
+IjoiZGlldCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQSB0eXBpY2FsIGRheSBvZiBlYXRpbmcgYW5kIGRyaW5raW5nIn0s
+eyJpZCI6InN1cHBsZW1lbnRzIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJTdXBwbGVtZW50cywgaGVyYnMgYW5kIHJlbWVk
+aWVzIHlvdSB0YWtlIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJtZWRpY2F0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiUHJlc2NyaWJlZCBtZWRpY2luZXMgKHNvbWUgaGVyYnMgaW50ZXJhY3Qgd2l0aCB0aGVtKSIsInJlcXVpcmVkIjp0cnVlfSx7
+ImlkIjoicHJlZ25hbnQiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkFyZSB5b3UsIG9yIGNvdWxkIHlvdSBiZSwgcHJlZ25hbnQ/
+Iiwib3B0aW9ucyI6WyJObyIsIlllcyIsIk5vdCBzdXJlIiwiTm90IGFwcGxpY2FibGUiXX0seyJpZCI6Im90aGVyX2NhcmUiLCJ0
+eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Ik90aGVyIHByYWN0aXRpb25lcnMgb3IgZG9jdG9ycyB5b3UgYXJlIHNlZWluZyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
+ WHERE code = 'complementary_medicine' AND version = 1
+   AND clinical_review_status <> 'approved';
+
+-- complementary_medicine v1: form 2/2 — acupuncture-consent (7 fields)
+UPDATE public.specialty_packs
+   SET definition = jsonb_set(definition, '{formTemplates}',
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImFjdXB1bmN0dXJlLWNvbnNlbnQiLCJuYW1lIjoiQ29uc2VudCB0byBBY3VwdW5jdHVyZSIsInRlbXBsYXRlVHlw
+ZSI6ImNvbnNlbnQiLCJjYXRlZ29yeVNsdWciOiJjb25zZW50IiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJj
+b21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJyZXF1aXJlU2lnbmF0dXJlIjp0cnVlLCJmaWVsZHMiOlt7ImlkIjoiaW50cm8iLCJ0
+eXBlIjoicGFyYWdyYXBoIiwibGFiZWwiOiJBY3VwdW5jdHVyZSB1c2VzIGZpbmUsIHN0ZXJpbGUsIHNpbmdsZS11c2UgbmVlZGxl
+cyBhdCBwb2ludHMgb24gdGhlIGJvZHkuIFlvdXIgcHJhY3RpdGlvbmVyIHdpbGwgZXhwbGFpbiB0aGUgcHJvcG9zZWQgdHJlYXRt
+ZW50IGFuZCBhbHRlcm5hdGl2ZXMgYmVmb3JlIHN0YXJ0aW5nLiJ9LHsiaWQiOiJlZmZlY3RzIiwidHlwZSI6InBhcmFncmFwaCIs
+ImxhYmVsIjoiUG9zc2libGUgZWZmZWN0cyBpbmNsdWRlIG1pbm9yIGJsZWVkaW5nIG9yIGJydWlzaW5nLCB0ZW1wb3Jhcnkgc29y
+ZW5lc3MsIGxpZ2h0LWhlYWRlZG5lc3MgYW5kLCByYXJlbHksIGZhaW50aW5nLiBTZXJpb3VzIGNvbXBsaWNhdGlvbnMgYXJlIHZl
+cnkgcmFyZS4gVGVsbCB5b3VyIHByYWN0aXRpb25lciBpZiB5b3UgaGF2ZSBhIGJsZWVkaW5nIGRpc29yZGVyLCB0YWtlIGJsb29k
+IHRoaW5uZXJzLCBoYXZlIGEgcGFjZW1ha2VyLCBhcmUgcHJlZ25hbnQgb3IgaGF2ZSBhIGZlYXIgb2YgbmVlZGxlcy4ifSx7Imlk
+IjoiYmxlZWRpbmciLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGEgYmxlZWRpbmcgZGlzb3JkZXIgb3IgdGFr
+ZSBibG9vZC10aGlubmluZyBtZWRpY2F0aW9uPyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQi
+OiJwYWNlbWFrZXIiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGEgcGFjZW1ha2VyIG9yIG90aGVyIGltcGxh
+bnRlZCBlbGVjdHJpY2FsIGRldmljZT8iLCJvcHRpb25zIjpbIk5vIiwiWWVzIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiY29u
+c2VudCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiSSB1bmRlcnN0YW5kIHRoZSBhYm92ZSBhbmQgY29uc2VudCB0byBhY3Vw
+dW5jdHVyZS4gSSBtYXkgc3RvcCB0cmVhdG1lbnQgYXQgYW55IHRpbWUuIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJzaWduYXR1
+cmUiLCJ0eXBlIjoic2lnbmF0dXJlIiwibGFiZWwiOiJTaWduYXR1cmUiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImRhdGUiLCJ0
+eXBlIjoiZGF0ZSIsImxhYmVsIjoiRGF0ZSIsInJlcXVpcmVkIjp0cnVlfV19XQ==
+', 'base64'), 'UTF8')::jsonb)
+ WHERE code = 'complementary_medicine' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── dentistry v1 — 3 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('dentistry', 1, 'Dental Practice', '{"code":"dentistry","version":1,"label":"Dental Practice","description":"Starting configuration for a general dental practice: chair-side appointment types, a restorative and preventive service catalogue, and the consent forms dental work needs.","modules":{"hide":["rcm","clinicalServices","telehealth"]},"terminology":{"appointment":"Chair Visit","appointments":"Chair Visits","provider":"Dentist","providers":"Dentists"},"appointmentTypes":[{"name":"New Patient Examination","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Routine Check-up","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Scale and Polish","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Restorative Treatment","durationMinutes":60,"color":"#F59E0B","displayOrder":40},{"name":"Extraction","durationMinutes":45,"color":"#EF4444","displayOrder":50},{"name":"Root Canal Treatment","durationMinutes":90,"color":"#8B5CF6","displayOrder":60},{"name":"Emergency Attendance","durationMinutes":20,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Preventive","icon":"shield","color":"#14B8A6","displayOrder":10},{"name":"Restorative","icon":"wrench","color":"#F59E0B","displayOrder":20},{"name":"Endodontics","icon":"activity","color":"#8B5CF6","displayOrder":30},{"name":"Oral Surgery","icon":"scissors","color":"#EF4444","displayOrder":40},{"name":"Orthodontics","icon":"align-center","color":"#2563EB","displayOrder":50}],"offerings":[{"name":"Periodic Oral Evaluation","categoryName":"Preventive","durationMinutes":20,"cptCodes":["D0120"]},{"name":"Comprehensive Oral Evaluation","categoryName":"Preventive","durationMinutes":45,"cptCodes":["D0150"]},{"name":"Adult Prophylaxis","categoryName":"Preventive","durationMinutes":30,"cptCodes":["D1110"],"minAge":14},{"name":"Child Prophylaxis","categoryName":"Preventive","durationMinutes":25,"cptCodes":["D1120"],"maxAge":13},{"name":"Topical Fluoride Application","categoryName":"Preventive","durationMinutes":15,"cptCodes":["D1208"]},{"name":"Composite Filling, One Surface","categoryName":"Restorative","durationMinutes":45,"cptCodes":["D2391"]},{"name":"Composite Filling, Two Surfaces","categoryName":"Restorative","durationMinutes":60,"cptCodes":["D2392"]},{"name":"Porcelain Crown","categoryName":"Restorative","durationMinutes":90,"cptCodes":["D2740"]},{"name":"Root Canal, Anterior","categoryName":"Endodontics","durationMinutes":75,"cptCodes":["D3310"]},{"name":"Root Canal, Molar","categoryName":"Endodontics","durationMinutes":120,"cptCodes":["D3330"]},{"name":"Simple Extraction","categoryName":"Oral Surgery","durationMinutes":30,"cptCodes":["D7140"],"consentFormRequired":true},{"name":"Surgical Extraction","categoryName":"Oral Surgery","durationMinutes":60,"cptCodes":["D7210"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours before the appointment if sedation is planned. Bring a list of current medicines."},{"name":"Orthodontic Assessment","categoryName":"Orthodontics","durationMinutes":45,"cptCodes":["D8660"]}],"codeSets":{"icd10":["K02.9","K04.0","K05.10","K08.109","K01.1","K12.30"],"cpt":["D0120","D0150","D0210","D1110","D1120","D1208","D2391","D2392","D2740","D3310","D3330","D7140","D7210"]},"inventoryCategories":[{"code":"restorative","name":"Restorative Materials"},{"code":"endodontic","name":"Endodontic Supplies"},{"code":"anaesthetic","name":"Local Anaesthetics"},{"code":"burs","name":"Burs and Rotary Instruments"},{"code":"impression","name":"Impression Materials"}],"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","financial","operational"]}}'::jsonb, true)
+VALUES ('dentistry', 1, 'Dental Practice', convert_from(decode('
+eyJjb2RlIjoiZGVudGlzdHJ5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJEZW50YWwgUHJhY3RpY2UiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgZ2VuZXJhbCBkZW50YWwgcHJhY3RpY2U6IGNoYWlyLXNpZGUgYXBwb2ludG1lbnQg
+dHlwZXMsIGEgcmVzdG9yYXRpdmUgYW5kIHByZXZlbnRpdmUgc2VydmljZSBjYXRhbG9ndWUsIGFuZCB0aGUgY29uc2VudCBmb3Jt
+cyBkZW50YWwgd29yayBuZWVkcy4iLCJtb2R1bGVzIjp7ImhpZGUiOlsicmNtIiwiY2xpbmljYWxTZXJ2aWNlcyIsInRlbGVoZWFs
+dGgiXX0sInRlcm1pbm9sb2d5Ijp7ImFwcG9pbnRtZW50IjoiQ2hhaXIgVmlzaXQiLCJhcHBvaW50bWVudHMiOiJDaGFpciBWaXNp
+dHMiLCJwcm92aWRlciI6IkRlbnRpc3QiLCJwcm92aWRlcnMiOiJEZW50aXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1l
+IjoiTmV3IFBhdGllbnQgRXhhbWluYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5
+T3JkZXIiOjEwfSx7Im5hbWUiOiJSb3V0aW5lIENoZWNrLXVwIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjMEVBNUU5
+IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiU2NhbGUgYW5kIFBvbGlzaCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9y
+IjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlJlc3RvcmF0aXZlIFRyZWF0bWVudCIsImR1cmF0aW9uTWlu
+dXRlcyI6NjAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkV4dHJhY3Rpb24iLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJSb290IENhbmFsIFRyZWF0
+bWVudCIsImR1cmF0aW9uTWludXRlcyI6OTAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NjB9LHsibmFtZSI6IkVt
+ZXJnZW5jeSBBdHRlbmRhbmNlIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjREMyNjI2IiwiZGlzcGxheU9yZGVyIjo3
+MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6IlByZXZlbnRpdmUiLCJpY29uIjoic2hpZWxkIiwiY29sb3IiOiIjMTRC
+OEE2IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiUmVzdG9yYXRpdmUiLCJpY29uIjoid3JlbmNoIiwiY29sb3IiOiIjRjU5
+RTBCIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiRW5kb2RvbnRpY3MiLCJpY29uIjoiYWN0aXZpdHkiLCJjb2xvciI6IiM4
+QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJPcmFsIFN1cmdlcnkiLCJpY29uIjoic2Npc3NvcnMiLCJjb2xvciI6
+IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJPcnRob2RvbnRpY3MiLCJpY29uIjoiYWxpZ24tY2VudGVyIiwi
+Y29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjo1MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJQZXJpb2RpYyBPcmFsIEV2
+YWx1YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiRDAx
+MjAiXX0seyJuYW1lIjoiQ29tcHJlaGVuc2l2ZSBPcmFsIEV2YWx1YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwi
+ZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiRDAxNTAiXX0seyJuYW1lIjoiQWR1bHQgUHJvcGh5bGF4aXMiLCJjYXRl
+Z29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiRDExMTAiXSwibWluQWdlIjox
+NH0seyJuYW1lIjoiQ2hpbGQgUHJvcGh5bGF4aXMiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVz
+IjoyNSwiY3B0Q29kZXMiOlsiRDExMjAiXSwibWF4QWdlIjoxM30seyJuYW1lIjoiVG9waWNhbCBGbHVvcmlkZSBBcHBsaWNhdGlv
+biIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyJEMTIwOCJdfSx7
+Im5hbWUiOiJDb21wb3NpdGUgRmlsbGluZywgT25lIFN1cmZhY2UiLCJjYXRlZ29yeU5hbWUiOiJSZXN0b3JhdGl2ZSIsImR1cmF0
+aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIkQyMzkxIl19LHsibmFtZSI6IkNvbXBvc2l0ZSBGaWxsaW5nLCBUd28gU3VyZmFj
+ZXMiLCJjYXRlZ29yeU5hbWUiOiJSZXN0b3JhdGl2ZSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIkQyMzkyIl19
+LHsibmFtZSI6IlBvcmNlbGFpbiBDcm93biIsImNhdGVnb3J5TmFtZSI6IlJlc3RvcmF0aXZlIiwiZHVyYXRpb25NaW51dGVzIjo5
+MCwiY3B0Q29kZXMiOlsiRDI3NDAiXX0seyJuYW1lIjoiUm9vdCBDYW5hbCwgQW50ZXJpb3IiLCJjYXRlZ29yeU5hbWUiOiJFbmRv
+ZG9udGljcyIsImR1cmF0aW9uTWludXRlcyI6NzUsImNwdENvZGVzIjpbIkQzMzEwIl19LHsibmFtZSI6IlJvb3QgQ2FuYWwsIE1v
+bGFyIiwiY2F0ZWdvcnlOYW1lIjoiRW5kb2RvbnRpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY3B0Q29kZXMiOlsiRDMzMzAi
+XX0seyJuYW1lIjoiU2ltcGxlIEV4dHJhY3Rpb24iLCJjYXRlZ29yeU5hbWUiOiJPcmFsIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjcHRDb2RlcyI6WyJENzE0MCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJTdXJnaWNhbCBF
+eHRyYWN0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiT3JhbCBTdXJnZXJ5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsi
+RDcyMTAiXSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25J
+bnN0cnVjdGlvbnMiOiJOb3RoaW5nIHRvIGVhdCBmb3Igc2l4IGhvdXJzIGJlZm9yZSB0aGUgYXBwb2ludG1lbnQgaWYgc2VkYXRp
+b24gaXMgcGxhbm5lZC4gQnJpbmcgYSBsaXN0IG9mIGN1cnJlbnQgbWVkaWNpbmVzLiJ9LHsibmFtZSI6Ik9ydGhvZG9udGljIEFz
+c2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJPcnRob2RvbnRpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjcHRDb2RlcyI6WyJE
+ODY2MCJdfV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIkswMi45IiwiSzA0LjAiLCJLMDUuMTAiLCJLMDguMTA5IiwiSzAxLjEiLCJL
+MTIuMzAiXSwiY3B0IjpbIkQwMTIwIiwiRDAxNTAiLCJEMDIxMCIsIkQxMTEwIiwiRDExMjAiLCJEMTIwOCIsIkQyMzkxIiwiRDIz
+OTIiLCJEMjc0MCIsIkQzMzEwIiwiRDMzMzAiLCJENzE0MCIsIkQ3MjEwIl19LCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2Rl
+IjoicmVzdG9yYXRpdmUiLCJuYW1lIjoiUmVzdG9yYXRpdmUgTWF0ZXJpYWxzIn0seyJjb2RlIjoiZW5kb2RvbnRpYyIsIm5hbWUi
+OiJFbmRvZG9udGljIFN1cHBsaWVzIn0seyJjb2RlIjoiYW5hZXN0aGV0aWMiLCJuYW1lIjoiTG9jYWwgQW5hZXN0aGV0aWNzIn0s
+eyJjb2RlIjoiYnVycyIsIm5hbWUiOiJCdXJzIGFuZCBSb3RhcnkgSW5zdHJ1bWVudHMifSx7ImNvZGUiOiJpbXByZXNzaW9uIiwi
+bmFtZSI6IkltcHJlc3Npb24gTWF0ZXJpYWxzIn1dLCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MzAs
+InNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwiZmluYW5jaWFsIiwib3BlcmF0
+aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -138,27 +798,106 @@ ON CONFLICT (code, version) DO UPDATE
 -- dentistry v1: form 1/3 — dental-intake (7 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-intake","name":"Dental Intake","templateType":"onboarding","fields":[{"id":"reason_for_visit","type":"textarea","label":"What brings you in today?","required":true},{"id":"last_dental_visit","type":"date","label":"Date of last dental visit"},{"id":"pain_now","type":"radio","label":"Are you in pain at the moment?","options":["No","Mild","Moderate","Severe"],"required":true},{"id":"bleeding_gums","type":"checkbox","label":"Do your gums bleed when brushing?"},{"id":"grinding","type":"checkbox","label":"Do you grind or clench your teeth?"},{"id":"anaesthetic_reaction","type":"textarea","label":"Any previous reaction to local anaesthetic?"},{"id":"bisphosphonates","type":"checkbox","label":"Have you ever taken bisphosphonate medicines?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1pbnRha2UiLCJuYW1lIjoiRGVudGFsIEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9hcmRpbmci
+LCJmaWVsZHMiOlt7ImlkIjoicmVhc29uX2Zvcl92aXNpdCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hhdCBicmluZ3Mg
+eW91IGluIHRvZGF5PyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoibGFzdF9kZW50YWxfdmlzaXQiLCJ0eXBlIjoiZGF0ZSIsImxh
+YmVsIjoiRGF0ZSBvZiBsYXN0IGRlbnRhbCB2aXNpdCJ9LHsiaWQiOiJwYWluX25vdyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoi
+QXJlIHlvdSBpbiBwYWluIGF0IHRoZSBtb21lbnQ/Iiwib3B0aW9ucyI6WyJObyIsIk1pbGQiLCJNb2RlcmF0ZSIsIlNldmVyZSJd
+LCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImJsZWVkaW5nX2d1bXMiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkRvIHlvdXIg
+Z3VtcyBibGVlZCB3aGVuIGJydXNoaW5nPyJ9LHsiaWQiOiJncmluZGluZyIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG8g
+eW91IGdyaW5kIG9yIGNsZW5jaCB5b3VyIHRlZXRoPyJ9LHsiaWQiOiJhbmFlc3RoZXRpY19yZWFjdGlvbiIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiQW55IHByZXZpb3VzIHJlYWN0aW9uIHRvIGxvY2FsIGFuYWVzdGhldGljPyJ9LHsiaWQiOiJiaXNwaG9z
+cGhvbmF0ZXMiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkhhdmUgeW91IGV2ZXIgdGFrZW4gYmlzcGhvc3Bob25hdGUgbWVk
+aWNpbmVzPyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- dentistry v1: form 2/3 — dental-extraction-consent (4 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-extraction-consent","name":"Consent to Extraction","templateType":"consent","requireSignature":true,"fields":[{"id":"tooth_reference","type":"text","label":"Tooth or teeth to be removed","required":true},{"id":"risks_explained","type":"checkbox","label":"The risks have been explained to me, including bleeding, infection, swelling, bruising and possible nerve injury","required":true},{"id":"alternatives_explained","type":"checkbox","label":"The alternatives to extraction have been explained to me","required":true},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1leHRyYWN0aW9uLWNvbnNlbnQiLCJuYW1lIjoiQ29uc2VudCB0byBFeHRyYWN0aW9uIiwidGVtcGxh
+dGVUeXBlIjoiY29uc2VudCIsInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImZpZWxkcyI6W3siaWQiOiJ0b290aF9yZWZlcmVuY2Ui
+LCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiVG9vdGggb3IgdGVldGggdG8gYmUgcmVtb3ZlZCIsInJlcXVpcmVkIjp0cnVlfSx7Imlk
+Ijoicmlza3NfZXhwbGFpbmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJUaGUgcmlza3MgaGF2ZSBiZWVuIGV4cGxhaW5l
+ZCB0byBtZSwgaW5jbHVkaW5nIGJsZWVkaW5nLCBpbmZlY3Rpb24sIHN3ZWxsaW5nLCBicnVpc2luZyBhbmQgcG9zc2libGUgbmVy
+dmUgaW5qdXJ5IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbHRlcm5hdGl2ZXNfZXhwbGFpbmVkIiwidHlwZSI6ImNoZWNrYm94
+IiwibGFiZWwiOiJUaGUgYWx0ZXJuYXRpdmVzIHRvIGV4dHJhY3Rpb24gaGF2ZSBiZWVuIGV4cGxhaW5lZCB0byBtZSIsInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoicXVlc3Rpb25zX2Fuc3dlcmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJJIGhhdmUgaGFk
+IHRoZSBjaGFuY2UgdG8gYXNrIHF1ZXN0aW9ucyBhbmQgdGhleSB3ZXJlIGFuc3dlcmVkIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- dentistry v1: form 3/3 — dental-post-op-instructions (3 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-post-op-instructions","name":"Post-operative Instructions","templateType":"clinical","fields":[{"id":"procedure","type":"text","label":"Procedure carried out","required":true},{"id":"given_to_patient","type":"checkbox","label":"Written instructions given to the patient","required":true},{"id":"review_date","type":"date","label":"Review appointment"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1wb3N0LW9wLWluc3RydWN0aW9ucyIsIm5hbWUiOiJQb3N0LW9wZXJhdGl2ZSBJbnN0cnVjdGlvbnMi
+LCJ0ZW1wbGF0ZVR5cGUiOiJjbGluaWNhbCIsImZpZWxkcyI6W3siaWQiOiJwcm9jZWR1cmUiLCJ0eXBlIjoidGV4dCIsImxhYmVs
+IjoiUHJvY2VkdXJlIGNhcnJpZWQgb3V0IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJnaXZlbl90b19wYXRpZW50IiwidHlwZSI6
+ImNoZWNrYm94IiwibGFiZWwiOiJXcml0dGVuIGluc3RydWN0aW9ucyBnaXZlbiB0byB0aGUgcGF0aWVudCIsInJlcXVpcmVkIjp0
+cnVlfSx7ImlkIjoicmV2aWV3X2RhdGUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiUmV2aWV3IGFwcG9pbnRtZW50In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── dentistry v2 — 4 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('dentistry', 2, 'Dental Practice', '{"code":"dentistry","version":2,"label":"Dental Practice","description":"Starting configuration for a general dental practice: chair-side appointment types, a restorative and preventive service catalogue, and the consent forms dental work needs.","modules":{"hide":["rcm","clinicalServices","telehealth"]},"terminology":{"appointment":"Chair Visit","appointments":"Chair Visits","provider":"Dentist","providers":"Dentists"},"appointmentTypes":[{"name":"New Patient Examination","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Routine Check-up","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Scale and Polish","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Restorative Treatment","durationMinutes":60,"color":"#F59E0B","displayOrder":40},{"name":"Extraction","durationMinutes":45,"color":"#EF4444","displayOrder":50},{"name":"Root Canal Treatment","durationMinutes":90,"color":"#8B5CF6","displayOrder":60},{"name":"Emergency Attendance","durationMinutes":20,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Preventive","icon":"shield","color":"#14B8A6","displayOrder":10},{"name":"Restorative","icon":"wrench","color":"#F59E0B","displayOrder":20},{"name":"Endodontics","icon":"activity","color":"#8B5CF6","displayOrder":30},{"name":"Oral Surgery","icon":"scissors","color":"#EF4444","displayOrder":40},{"name":"Orthodontics","icon":"align-center","color":"#2563EB","displayOrder":50}],"offerings":[{"name":"Periodic Oral Evaluation","categoryName":"Preventive","durationMinutes":20,"cptCodes":["D0120"]},{"name":"Comprehensive Oral Evaluation","categoryName":"Preventive","durationMinutes":45,"cptCodes":["D0150"]},{"name":"Adult Prophylaxis","categoryName":"Preventive","durationMinutes":30,"cptCodes":["D1110"],"minAge":14},{"name":"Child Prophylaxis","categoryName":"Preventive","durationMinutes":25,"cptCodes":["D1120"],"maxAge":13},{"name":"Topical Fluoride Application","categoryName":"Preventive","durationMinutes":15,"cptCodes":["D1208"]},{"name":"Composite Filling, One Surface","categoryName":"Restorative","durationMinutes":45,"cptCodes":["D2391"]},{"name":"Composite Filling, Two Surfaces","categoryName":"Restorative","durationMinutes":60,"cptCodes":["D2392"]},{"name":"Porcelain Crown","categoryName":"Restorative","durationMinutes":90,"cptCodes":["D2740"]},{"name":"Root Canal, Anterior","categoryName":"Endodontics","durationMinutes":75,"cptCodes":["D3310"]},{"name":"Root Canal, Molar","categoryName":"Endodontics","durationMinutes":120,"cptCodes":["D3330"]},{"name":"Simple Extraction","categoryName":"Oral Surgery","durationMinutes":30,"cptCodes":["D7140"],"consentFormRequired":true},{"name":"Surgical Extraction","categoryName":"Oral Surgery","durationMinutes":60,"cptCodes":["D7210"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours before the appointment if sedation is planned. Bring a list of current medicines."},{"name":"Orthodontic Assessment","categoryName":"Orthodontics","durationMinutes":45,"cptCodes":["D8660"]}],"codeSets":{"icd10":["K02.9","K04.0","K05.10","K08.109","K01.1","K12.30"],"cpt":["D0120","D0150","D0210","D1110","D1120","D1208","D2391","D2392","D2740","D3310","D3330","D7140","D7210"]},"inventoryCategories":[{"code":"restorative","name":"Restorative Materials"},{"code":"endodontic","name":"Endodontic Supplies"},{"code":"anaesthetic","name":"Local Anaesthetics"},{"code":"burs","name":"Burs and Rotary Instruments"},{"code":"impression","name":"Impression Materials"}],"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","financial","operational"]}}'::jsonb, true)
+VALUES ('dentistry', 2, 'Dental Practice', convert_from(decode('
+eyJjb2RlIjoiZGVudGlzdHJ5IiwidmVyc2lvbiI6MiwibGFiZWwiOiJEZW50YWwgUHJhY3RpY2UiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgZ2VuZXJhbCBkZW50YWwgcHJhY3RpY2U6IGNoYWlyLXNpZGUgYXBwb2ludG1lbnQg
+dHlwZXMsIGEgcmVzdG9yYXRpdmUgYW5kIHByZXZlbnRpdmUgc2VydmljZSBjYXRhbG9ndWUsIGFuZCB0aGUgY29uc2VudCBmb3Jt
+cyBkZW50YWwgd29yayBuZWVkcy4iLCJtb2R1bGVzIjp7ImhpZGUiOlsicmNtIiwiY2xpbmljYWxTZXJ2aWNlcyIsInRlbGVoZWFs
+dGgiXX0sInRlcm1pbm9sb2d5Ijp7ImFwcG9pbnRtZW50IjoiQ2hhaXIgVmlzaXQiLCJhcHBvaW50bWVudHMiOiJDaGFpciBWaXNp
+dHMiLCJwcm92aWRlciI6IkRlbnRpc3QiLCJwcm92aWRlcnMiOiJEZW50aXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1l
+IjoiTmV3IFBhdGllbnQgRXhhbWluYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5
+T3JkZXIiOjEwfSx7Im5hbWUiOiJSb3V0aW5lIENoZWNrLXVwIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjMEVBNUU5
+IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiU2NhbGUgYW5kIFBvbGlzaCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9y
+IjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlJlc3RvcmF0aXZlIFRyZWF0bWVudCIsImR1cmF0aW9uTWlu
+dXRlcyI6NjAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkV4dHJhY3Rpb24iLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJSb290IENhbmFsIFRyZWF0
+bWVudCIsImR1cmF0aW9uTWludXRlcyI6OTAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NjB9LHsibmFtZSI6IkVt
+ZXJnZW5jeSBBdHRlbmRhbmNlIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjREMyNjI2IiwiZGlzcGxheU9yZGVyIjo3
+MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6IlByZXZlbnRpdmUiLCJpY29uIjoic2hpZWxkIiwiY29sb3IiOiIjMTRC
+OEE2IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiUmVzdG9yYXRpdmUiLCJpY29uIjoid3JlbmNoIiwiY29sb3IiOiIjRjU5
+RTBCIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiRW5kb2RvbnRpY3MiLCJpY29uIjoiYWN0aXZpdHkiLCJjb2xvciI6IiM4
+QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJPcmFsIFN1cmdlcnkiLCJpY29uIjoic2Npc3NvcnMiLCJjb2xvciI6
+IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJPcnRob2RvbnRpY3MiLCJpY29uIjoiYWxpZ24tY2VudGVyIiwi
+Y29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjo1MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJQZXJpb2RpYyBPcmFsIEV2
+YWx1YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiRDAx
+MjAiXX0seyJuYW1lIjoiQ29tcHJlaGVuc2l2ZSBPcmFsIEV2YWx1YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwi
+ZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiRDAxNTAiXX0seyJuYW1lIjoiQWR1bHQgUHJvcGh5bGF4aXMiLCJjYXRl
+Z29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiRDExMTAiXSwibWluQWdlIjox
+NH0seyJuYW1lIjoiQ2hpbGQgUHJvcGh5bGF4aXMiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIiwiZHVyYXRpb25NaW51dGVz
+IjoyNSwiY3B0Q29kZXMiOlsiRDExMjAiXSwibWF4QWdlIjoxM30seyJuYW1lIjoiVG9waWNhbCBGbHVvcmlkZSBBcHBsaWNhdGlv
+biIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyJEMTIwOCJdfSx7
+Im5hbWUiOiJDb21wb3NpdGUgRmlsbGluZywgT25lIFN1cmZhY2UiLCJjYXRlZ29yeU5hbWUiOiJSZXN0b3JhdGl2ZSIsImR1cmF0
+aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIkQyMzkxIl19LHsibmFtZSI6IkNvbXBvc2l0ZSBGaWxsaW5nLCBUd28gU3VyZmFj
+ZXMiLCJjYXRlZ29yeU5hbWUiOiJSZXN0b3JhdGl2ZSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIkQyMzkyIl19
+LHsibmFtZSI6IlBvcmNlbGFpbiBDcm93biIsImNhdGVnb3J5TmFtZSI6IlJlc3RvcmF0aXZlIiwiZHVyYXRpb25NaW51dGVzIjo5
+MCwiY3B0Q29kZXMiOlsiRDI3NDAiXX0seyJuYW1lIjoiUm9vdCBDYW5hbCwgQW50ZXJpb3IiLCJjYXRlZ29yeU5hbWUiOiJFbmRv
+ZG9udGljcyIsImR1cmF0aW9uTWludXRlcyI6NzUsImNwdENvZGVzIjpbIkQzMzEwIl19LHsibmFtZSI6IlJvb3QgQ2FuYWwsIE1v
+bGFyIiwiY2F0ZWdvcnlOYW1lIjoiRW5kb2RvbnRpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY3B0Q29kZXMiOlsiRDMzMzAi
+XX0seyJuYW1lIjoiU2ltcGxlIEV4dHJhY3Rpb24iLCJjYXRlZ29yeU5hbWUiOiJPcmFsIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjcHRDb2RlcyI6WyJENzE0MCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJTdXJnaWNhbCBF
+eHRyYWN0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiT3JhbCBTdXJnZXJ5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsi
+RDcyMTAiXSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25J
+bnN0cnVjdGlvbnMiOiJOb3RoaW5nIHRvIGVhdCBmb3Igc2l4IGhvdXJzIGJlZm9yZSB0aGUgYXBwb2ludG1lbnQgaWYgc2VkYXRp
+b24gaXMgcGxhbm5lZC4gQnJpbmcgYSBsaXN0IG9mIGN1cnJlbnQgbWVkaWNpbmVzLiJ9LHsibmFtZSI6Ik9ydGhvZG9udGljIEFz
+c2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJPcnRob2RvbnRpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjcHRDb2RlcyI6WyJE
+ODY2MCJdfV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIkswMi45IiwiSzA0LjAiLCJLMDUuMTAiLCJLMDguMTA5IiwiSzAxLjEiLCJL
+MTIuMzAiXSwiY3B0IjpbIkQwMTIwIiwiRDAxNTAiLCJEMDIxMCIsIkQxMTEwIiwiRDExMjAiLCJEMTIwOCIsIkQyMzkxIiwiRDIz
+OTIiLCJEMjc0MCIsIkQzMzEwIiwiRDMzMzAiLCJENzE0MCIsIkQ3MjEwIl19LCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2Rl
+IjoicmVzdG9yYXRpdmUiLCJuYW1lIjoiUmVzdG9yYXRpdmUgTWF0ZXJpYWxzIn0seyJjb2RlIjoiZW5kb2RvbnRpYyIsIm5hbWUi
+OiJFbmRvZG9udGljIFN1cHBsaWVzIn0seyJjb2RlIjoiYW5hZXN0aGV0aWMiLCJuYW1lIjoiTG9jYWwgQW5hZXN0aGV0aWNzIn0s
+eyJjb2RlIjoiYnVycyIsIm5hbWUiOiJCdXJzIGFuZCBSb3RhcnkgSW5zdHJ1bWVudHMifSx7ImNvZGUiOiJpbXByZXNzaW9uIiwi
+bmFtZSI6IkltcHJlc3Npb24gTWF0ZXJpYWxzIn1dLCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MzAs
+InNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwiZmluYW5jaWFsIiwib3BlcmF0
+aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -169,34 +908,134 @@ ON CONFLICT (code, version) DO UPDATE
 -- dentistry v2: form 1/4 — dental-intake (7 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-intake","name":"Dental Intake","templateType":"onboarding","fields":[{"id":"reason_for_visit","type":"textarea","label":"What brings you in today?","required":true},{"id":"last_dental_visit","type":"date","label":"Date of last dental visit"},{"id":"pain_now","type":"radio","label":"Are you in pain at the moment?","options":["No","Mild","Moderate","Severe"],"required":true},{"id":"bleeding_gums","type":"checkbox","label":"Do your gums bleed when brushing?"},{"id":"grinding","type":"checkbox","label":"Do you grind or clench your teeth?"},{"id":"anaesthetic_reaction","type":"textarea","label":"Any previous reaction to local anaesthetic?"},{"id":"bisphosphonates","type":"checkbox","label":"Have you ever taken bisphosphonate medicines?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1pbnRha2UiLCJuYW1lIjoiRGVudGFsIEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9hcmRpbmci
+LCJmaWVsZHMiOlt7ImlkIjoicmVhc29uX2Zvcl92aXNpdCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hhdCBicmluZ3Mg
+eW91IGluIHRvZGF5PyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoibGFzdF9kZW50YWxfdmlzaXQiLCJ0eXBlIjoiZGF0ZSIsImxh
+YmVsIjoiRGF0ZSBvZiBsYXN0IGRlbnRhbCB2aXNpdCJ9LHsiaWQiOiJwYWluX25vdyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoi
+QXJlIHlvdSBpbiBwYWluIGF0IHRoZSBtb21lbnQ/Iiwib3B0aW9ucyI6WyJObyIsIk1pbGQiLCJNb2RlcmF0ZSIsIlNldmVyZSJd
+LCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImJsZWVkaW5nX2d1bXMiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkRvIHlvdXIg
+Z3VtcyBibGVlZCB3aGVuIGJydXNoaW5nPyJ9LHsiaWQiOiJncmluZGluZyIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG8g
+eW91IGdyaW5kIG9yIGNsZW5jaCB5b3VyIHRlZXRoPyJ9LHsiaWQiOiJhbmFlc3RoZXRpY19yZWFjdGlvbiIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiQW55IHByZXZpb3VzIHJlYWN0aW9uIHRvIGxvY2FsIGFuYWVzdGhldGljPyJ9LHsiaWQiOiJiaXNwaG9z
+cGhvbmF0ZXMiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkhhdmUgeW91IGV2ZXIgdGFrZW4gYmlzcGhvc3Bob25hdGUgbWVk
+aWNpbmVzPyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- dentistry v2: form 2/4 — dental-extraction-consent (4 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-extraction-consent","name":"Consent to Extraction","templateType":"consent","requireSignature":true,"fields":[{"id":"tooth_reference","type":"text","label":"Tooth or teeth to be removed","required":true},{"id":"risks_explained","type":"checkbox","label":"The risks have been explained to me, including bleeding, infection, swelling, bruising and possible nerve injury","required":true},{"id":"alternatives_explained","type":"checkbox","label":"The alternatives to extraction have been explained to me","required":true},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1leHRyYWN0aW9uLWNvbnNlbnQiLCJuYW1lIjoiQ29uc2VudCB0byBFeHRyYWN0aW9uIiwidGVtcGxh
+dGVUeXBlIjoiY29uc2VudCIsInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImZpZWxkcyI6W3siaWQiOiJ0b290aF9yZWZlcmVuY2Ui
+LCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiVG9vdGggb3IgdGVldGggdG8gYmUgcmVtb3ZlZCIsInJlcXVpcmVkIjp0cnVlfSx7Imlk
+Ijoicmlza3NfZXhwbGFpbmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJUaGUgcmlza3MgaGF2ZSBiZWVuIGV4cGxhaW5l
+ZCB0byBtZSwgaW5jbHVkaW5nIGJsZWVkaW5nLCBpbmZlY3Rpb24sIHN3ZWxsaW5nLCBicnVpc2luZyBhbmQgcG9zc2libGUgbmVy
+dmUgaW5qdXJ5IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbHRlcm5hdGl2ZXNfZXhwbGFpbmVkIiwidHlwZSI6ImNoZWNrYm94
+IiwibGFiZWwiOiJUaGUgYWx0ZXJuYXRpdmVzIHRvIGV4dHJhY3Rpb24gaGF2ZSBiZWVuIGV4cGxhaW5lZCB0byBtZSIsInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoicXVlc3Rpb25zX2Fuc3dlcmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJJIGhhdmUgaGFk
+IHRoZSBjaGFuY2UgdG8gYXNrIHF1ZXN0aW9ucyBhbmQgdGhleSB3ZXJlIGFuc3dlcmVkIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- dentistry v2: form 3/4 — dental-post-op-instructions (3 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-post-op-instructions","name":"Post-operative Instructions","templateType":"clinical","fields":[{"id":"procedure","type":"text","label":"Procedure carried out","required":true},{"id":"given_to_patient","type":"checkbox","label":"Written instructions given to the patient","required":true},{"id":"review_date","type":"date","label":"Review appointment"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1wb3N0LW9wLWluc3RydWN0aW9ucyIsIm5hbWUiOiJQb3N0LW9wZXJhdGl2ZSBJbnN0cnVjdGlvbnMi
+LCJ0ZW1wbGF0ZVR5cGUiOiJjbGluaWNhbCIsImZpZWxkcyI6W3siaWQiOiJwcm9jZWR1cmUiLCJ0eXBlIjoidGV4dCIsImxhYmVs
+IjoiUHJvY2VkdXJlIGNhcnJpZWQgb3V0IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJnaXZlbl90b19wYXRpZW50IiwidHlwZSI6
+ImNoZWNrYm94IiwibGFiZWwiOiJXcml0dGVuIGluc3RydWN0aW9ucyBnaXZlbiB0byB0aGUgcGF0aWVudCIsInJlcXVpcmVkIjp0
+cnVlfSx7ImlkIjoicmV2aWV3X2RhdGUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiUmV2aWV3IGFwcG9pbnRtZW50In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- dentistry v2: form 4/4 — dental-health-history (13 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dental-health-history","name":"Dental Health History","description":"Dental patient intake form covering oral health history, concerns, medications, and medical conditions affecting dental care.","templateType":"onboarding","categorySlug":"dentistry","version":"1.2","subcategory":"Dental Intake","requireSignature":true,"languages":["en"],"tags":["dental","oral health","dentistry","intake"],"complianceTags":["HIPAA"],"fields":[{"id":"patient_name","type":"text","label":"Patient Name","required":true},{"id":"dob","type":"date","label":"Date of Birth","required":true},{"id":"heading_dental","type":"heading","label":"Dental History"},{"id":"last_visit","type":"text","label":"Date of last dental visit","required":false},{"id":"dental_concerns","type":"textarea","label":"Current dental concerns / reason for visit","required":true},{"id":"dental_anxiety","type":"select","label":"Dental anxiety level","required":false,"options":["None","Mild","Moderate","Severe"]},{"id":"heading_oral_history","type":"heading","label":"Oral Health History"},{"id":"oral_conditions","type":"checkboxes","label":"Check any that apply","required":false,"options":["Bleeding gums","Sensitive teeth","Dry mouth","Jaw pain (TMJ)","Teeth grinding/clenching","Previous orthodontic treatment","Dentures/partials","Dental implants"]},{"id":"heading_medical","type":"heading","label":"Medical Conditions Relevant to Dental Care"},{"id":"medical_conditions","type":"checkboxes","label":"Do you have any of the following?","required":false,"options":["Heart conditions (requires antibiotic premedication?)","Diabetes","Blood thinners","Osteoporosis (bisphosphonates)","HIV/AIDS","Hepatitis","Pregnancy","None"]},{"id":"current_medications","type":"textarea","label":"Current medications","required":false},{"id":"allergies","type":"textarea","label":"Allergies (medications, latex, materials)","required":false},{"id":"signature","type":"signature","label":"Patient Signature","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlbnRhbC1oZWFsdGgtaGlzdG9yeSIsIm5hbWUiOiJEZW50YWwgSGVhbHRoIEhpc3RvcnkiLCJkZXNjcmlwdGlv
+biI6IkRlbnRhbCBwYXRpZW50IGludGFrZSBmb3JtIGNvdmVyaW5nIG9yYWwgaGVhbHRoIGhpc3RvcnksIGNvbmNlcm5zLCBtZWRp
+Y2F0aW9ucywgYW5kIG1lZGljYWwgY29uZGl0aW9ucyBhZmZlY3RpbmcgZGVudGFsIGNhcmUuIiwidGVtcGxhdGVUeXBlIjoib25i
+b2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6ImRlbnRpc3RyeSIsInZlcnNpb24iOiIxLjIiLCJzdWJjYXRlZ29yeSI6IkRlbnRhbCBJ
+bnRha2UiLCJyZXF1aXJlU2lnbmF0dXJlIjp0cnVlLCJsYW5ndWFnZXMiOlsiZW4iXSwidGFncyI6WyJkZW50YWwiLCJvcmFsIGhl
+YWx0aCIsImRlbnRpc3RyeSIsImludGFrZSJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicGF0
+aWVudF9uYW1lIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlBhdGllbnQgTmFtZSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZG9i
+IiwidHlwZSI6ImRhdGUiLCJsYWJlbCI6IkRhdGUgb2YgQmlydGgiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImhlYWRpbmdfZGVu
+dGFsIiwidHlwZSI6ImhlYWRpbmciLCJsYWJlbCI6IkRlbnRhbCBIaXN0b3J5In0seyJpZCI6Imxhc3RfdmlzaXQiLCJ0eXBlIjoi
+dGV4dCIsImxhYmVsIjoiRGF0ZSBvZiBsYXN0IGRlbnRhbCB2aXNpdCIsInJlcXVpcmVkIjpmYWxzZX0seyJpZCI6ImRlbnRhbF9j
+b25jZXJucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ3VycmVudCBkZW50YWwgY29uY2VybnMgLyByZWFzb24gZm9yIHZp
+c2l0IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkZW50YWxfYW54aWV0eSIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkRlbnRh
+bCBhbnhpZXR5IGxldmVsIiwicmVxdWlyZWQiOmZhbHNlLCJvcHRpb25zIjpbIk5vbmUiLCJNaWxkIiwiTW9kZXJhdGUiLCJTZXZl
+cmUiXX0seyJpZCI6ImhlYWRpbmdfb3JhbF9oaXN0b3J5IiwidHlwZSI6ImhlYWRpbmciLCJsYWJlbCI6Ik9yYWwgSGVhbHRoIEhp
+c3RvcnkifSx7ImlkIjoib3JhbF9jb25kaXRpb25zIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IkNoZWNrIGFueSB0aGF0
+IGFwcGx5IiwicmVxdWlyZWQiOmZhbHNlLCJvcHRpb25zIjpbIkJsZWVkaW5nIGd1bXMiLCJTZW5zaXRpdmUgdGVldGgiLCJEcnkg
+bW91dGgiLCJKYXcgcGFpbiAoVE1KKSIsIlRlZXRoIGdyaW5kaW5nL2NsZW5jaGluZyIsIlByZXZpb3VzIG9ydGhvZG9udGljIHRy
+ZWF0bWVudCIsIkRlbnR1cmVzL3BhcnRpYWxzIiwiRGVudGFsIGltcGxhbnRzIl19LHsiaWQiOiJoZWFkaW5nX21lZGljYWwiLCJ0
+eXBlIjoiaGVhZGluZyIsImxhYmVsIjoiTWVkaWNhbCBDb25kaXRpb25zIFJlbGV2YW50IHRvIERlbnRhbCBDYXJlIn0seyJpZCI6
+Im1lZGljYWxfY29uZGl0aW9ucyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJEbyB5b3UgaGF2ZSBhbnkgb2YgdGhlIGZv
+bGxvd2luZz8iLCJyZXF1aXJlZCI6ZmFsc2UsIm9wdGlvbnMiOlsiSGVhcnQgY29uZGl0aW9ucyAocmVxdWlyZXMgYW50aWJpb3Rp
+YyBwcmVtZWRpY2F0aW9uPykiLCJEaWFiZXRlcyIsIkJsb29kIHRoaW5uZXJzIiwiT3N0ZW9wb3Jvc2lzIChiaXNwaG9zcGhvbmF0
+ZXMpIiwiSElWL0FJRFMiLCJIZXBhdGl0aXMiLCJQcmVnbmFuY3kiLCJOb25lIl19LHsiaWQiOiJjdXJyZW50X21lZGljYXRpb25z
+IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGljYXRpb25zIiwicmVxdWlyZWQiOmZhbHNlfSx7ImlkIjoi
+YWxsZXJnaWVzIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJBbGxlcmdpZXMgKG1lZGljYXRpb25zLCBsYXRleCwgbWF0ZXJp
+YWxzKSIsInJlcXVpcmVkIjpmYWxzZX0seyJpZCI6InNpZ25hdHVyZSIsInR5cGUiOiJzaWduYXR1cmUiLCJsYWJlbCI6IlBhdGll
+bnQgU2lnbmF0dXJlIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dentistry' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- ─── dermatology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('dermatology', 1, 'Dermatology', '{"code":"dermatology","version":1,"label":"Dermatology","description":"Starting configuration for a dermatology practice: clinic and procedure appointment types, with a lesion, biopsy and phototherapy catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Dermatologist","providers":"Dermatologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Mole and Skin Check","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Minor Procedure","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Phototherapy","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Patch Test Application","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Lesion Management","icon":"scissors","displayOrder":20},{"name":"Inflammatory Skin Disease","icon":"activity","displayOrder":30},{"name":"Allergy Testing","icon":"search","displayOrder":40}],"offerings":[{"name":"New Patient Dermatology Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99203"]},{"name":"Follow-up Dermatology Consultation","categoryName":"Consultations","durationMinutes":15,"cptCodes":["99213"]},{"name":"Full Skin Examination","categoryName":"Consultations","durationMinutes":30},{"name":"Skin Biopsy, Tangential","categoryName":"Lesion Management","durationMinutes":25,"cptCodes":["11102"],"consentFormRequired":true},{"name":"Skin Biopsy, Punch","categoryName":"Lesion Management","durationMinutes":25,"cptCodes":["11104"],"consentFormRequired":true},{"name":"Cryotherapy, First Lesion","categoryName":"Lesion Management","durationMinutes":15,"cptCodes":["17000"]},{"name":"Cryotherapy, Additional Lesions","categoryName":"Lesion Management","durationMinutes":15,"cptCodes":["17003"]},{"name":"Excision of Benign Lesion","categoryName":"Lesion Management","durationMinutes":40,"consentFormRequired":true},{"name":"Acne Review","categoryName":"Inflammatory Skin Disease","durationMinutes":20},{"name":"Eczema Review","categoryName":"Inflammatory Skin Disease","durationMinutes":20},{"name":"Psoriasis Review","categoryName":"Inflammatory Skin Disease","durationMinutes":25},{"name":"Patch Testing","categoryName":"Allergy Testing","durationMinutes":45,"requiresPreparation":true,"preparationInstructions":"Keep the test area dry and avoid washing your back for the 48 hours the patches are on. Do not apply steroid creams to your back for a week beforehand."}],"inventoryCategories":[{"code":"derm_biopsy","name":"Biopsy and Excision Packs"},{"code":"derm_cryo","name":"Cryotherapy Supplies"},{"code":"derm_patch","name":"Patch Test Allergens"},{"code":"derm_topicals","name":"Topical Treatments"}],"codeSets":{"icd10":["L70.0","L20.9","L40.0","D22.9","C44.90","L30.9","L50.9","B07.9"],"cpt":["99203","99213","11102","11104","17000","17003"]},"settings":{"defaultAppointmentDuration":15,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('dermatology', 1, 'Dermatology', convert_from(decode('
+eyJjb2RlIjoiZGVybWF0b2xvZ3kiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IkRlcm1hdG9sb2d5IiwiZGVzY3JpcHRpb24iOiJTdGFy
+dGluZyBjb25maWd1cmF0aW9uIGZvciBhIGRlcm1hdG9sb2d5IHByYWN0aWNlOiBjbGluaWMgYW5kIHByb2NlZHVyZSBhcHBvaW50
+bWVudCB0eXBlcywgd2l0aCBhIGxlc2lvbiwgYmlvcHN5IGFuZCBwaG90b3RoZXJhcHkgY2F0YWxvZ3VlLiIsIm1vZHVsZXMiOnsi
+aGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJEZXJtYXRvbG9naXN0IiwicHJvdmlkZXJzIjoiRGVy
+bWF0b2xvZ2lzdHMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0
+aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25z
+dWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUi
+OiJNb2xlIGFuZCBTa2luIENoZWNrIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVy
+IjozMH0seyJuYW1lIjoiTWlub3IgUHJvY2VkdXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlz
+cGxheU9yZGVyIjo0MH0seyJuYW1lIjoiUGhvdG90aGVyYXB5IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjRjU5RTBC
+IiwiZGlzcGxheU9yZGVyIjo1MH0seyJuYW1lIjoiUGF0Y2ggVGVzdCBBcHBsaWNhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUs
+ImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25zdWx0
+YXRpb25zIiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTGVzaW9uIE1hbmFnZW1lbnQi
+LCJpY29uIjoic2Npc3NvcnMiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJJbmZsYW1tYXRvcnkgU2tpbiBEaXNlYXNlIiwi
+aWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQWxsZXJneSBUZXN0aW5nIiwiaWNvbiI6InNlYXJj
+aCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgRGVybWF0b2xvZ3kgQ29uc3Vs
+dGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5
+MjAzIl19LHsibmFtZSI6IkZvbGxvdy11cCBEZXJtYXRvbG9neSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0
+YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1lIjoiRnVsbCBTa2luIEV4YW1p
+bmF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlNraW4g
+QmlvcHN5LCBUYW5nZW50aWFsIiwiY2F0ZWdvcnlOYW1lIjoiTGVzaW9uIE1hbmFnZW1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1
+LCJjcHRDb2RlcyI6WyIxMTEwMiJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJTa2luIEJpb3BzeSwgUHVu
+Y2giLCJjYXRlZ29yeU5hbWUiOiJMZXNpb24gTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjUsImNwdENvZGVzIjpbIjEx
+MTA0Il0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNyeW90aGVyYXB5LCBGaXJzdCBMZXNpb24iLCJjYXRl
+Z29yeU5hbWUiOiJMZXNpb24gTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjE3MDAwIl19LHsi
+bmFtZSI6IkNyeW90aGVyYXB5LCBBZGRpdGlvbmFsIExlc2lvbnMiLCJjYXRlZ29yeU5hbWUiOiJMZXNpb24gTWFuYWdlbWVudCIs
+ImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjE3MDAzIl19LHsibmFtZSI6IkV4Y2lzaW9uIG9mIEJlbmlnbiBMZXNp
+b24iLCJjYXRlZ29yeU5hbWUiOiJMZXNpb24gTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDAsImNvbnNlbnRGb3JtUmVx
+dWlyZWQiOnRydWV9LHsibmFtZSI6IkFjbmUgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiSW5mbGFtbWF0b3J5IFNraW4gRGlzZWFz
+ZSIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IkVjemVtYSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJJbmZsYW1tYXRv
+cnkgU2tpbiBEaXNlYXNlIiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJuYW1lIjoiUHNvcmlhc2lzIFJldmlldyIsImNhdGVnb3J5
+TmFtZSI6IkluZmxhbW1hdG9yeSBTa2luIERpc2Vhc2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUiOiJQYXRjaCBUZXN0
+aW5nIiwiY2F0ZWdvcnlOYW1lIjoiQWxsZXJneSBUZXN0aW5nIiwiZHVyYXRpb25NaW51dGVzIjo0NSwicmVxdWlyZXNQcmVwYXJh
+dGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJLZWVwIHRoZSB0ZXN0IGFyZWEgZHJ5IGFuZCBhdm9pZCB3YXNo
+aW5nIHlvdXIgYmFjayBmb3IgdGhlIDQ4IGhvdXJzIHRoZSBwYXRjaGVzIGFyZSBvbi4gRG8gbm90IGFwcGx5IHN0ZXJvaWQgY3Jl
+YW1zIHRvIHlvdXIgYmFjayBmb3IgYSB3ZWVrIGJlZm9yZWhhbmQuIn1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoi
+ZGVybV9iaW9wc3kiLCJuYW1lIjoiQmlvcHN5IGFuZCBFeGNpc2lvbiBQYWNrcyJ9LHsiY29kZSI6ImRlcm1fY3J5byIsIm5hbWUi
+OiJDcnlvdGhlcmFweSBTdXBwbGllcyJ9LHsiY29kZSI6ImRlcm1fcGF0Y2giLCJuYW1lIjoiUGF0Y2ggVGVzdCBBbGxlcmdlbnMi
+fSx7ImNvZGUiOiJkZXJtX3RvcGljYWxzIiwibmFtZSI6IlRvcGljYWwgVHJlYXRtZW50cyJ9XSwiY29kZVNldHMiOnsiaWNkMTAi
+OlsiTDcwLjAiLCJMMjAuOSIsIkw0MC4wIiwiRDIyLjkiLCJDNDQuOTAiLCJMMzAuOSIsIkw1MC45IiwiQjA3LjkiXSwiY3B0Ijpb
+Ijk5MjAzIiwiOTkyMTMiLCIxMTEwMiIsIjExMTA0IiwiMTcwMDAiLCIxNzAwMyJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9p
+bnRtZW50RHVyYXRpb24iOjE1LCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIs
+Im9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -207,13 +1046,65 @@ ON CONFLICT (code, version) DO UPDATE
 -- dermatology v1: form 1/1 — dermatology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dermatology-intake","name":"Dermatology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_concern","type":"textarea","label":"What would you like looked at?","required":true},{"id":"location","type":"text","label":"Where on the body?","required":true},{"id":"duration","type":"text","label":"How long has it been there?"},{"id":"changing","type":"checkboxes","label":"Has it changed?","options":["Grown","Changed colour","Bled","Itched","Become painful","No change"]},{"id":"sun_exposure","type":"select","label":"Sun exposure over your life","options":["Minimal","Moderate","Heavy","Sunbed use"]},{"id":"skin_cancer_history","type":"checkbox","label":"Have you had a skin cancer before?"},{"id":"family_melanoma","type":"checkbox","label":"Melanoma in a close relative"},{"id":"treatments_tried","type":"textarea","label":"Creams or treatments already tried"},{"id":"medications","type":"textarea","label":"Current medicines"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRlcm1hdG9sb2d5LWludGFrZSIsIm5hbWUiOiJEZXJtYXRvbG9neSBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJv
+bmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwi
+Y29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6Im1haW5fY29uY2VybiIsInR5cGUiOiJ0ZXh0YXJlYSIs
+ImxhYmVsIjoiV2hhdCB3b3VsZCB5b3UgbGlrZSBsb29rZWQgYXQ/IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJsb2NhdGlvbiIs
+InR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJXaGVyZSBvbiB0aGUgYm9keT8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImR1cmF0aW9u
+IiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhcyBpdCBiZWVuIHRoZXJlPyJ9LHsiaWQiOiJjaGFuZ2luZyIsInR5
+cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJIYXMgaXQgY2hhbmdlZD8iLCJvcHRpb25zIjpbIkdyb3duIiwiQ2hhbmdlZCBjb2xv
+dXIiLCJCbGVkIiwiSXRjaGVkIiwiQmVjb21lIHBhaW5mdWwiLCJObyBjaGFuZ2UiXX0seyJpZCI6InN1bl9leHBvc3VyZSIsInR5
+cGUiOiJzZWxlY3QiLCJsYWJlbCI6IlN1biBleHBvc3VyZSBvdmVyIHlvdXIgbGlmZSIsIm9wdGlvbnMiOlsiTWluaW1hbCIsIk1v
+ZGVyYXRlIiwiSGVhdnkiLCJTdW5iZWQgdXNlIl19LHsiaWQiOiJza2luX2NhbmNlcl9oaXN0b3J5IiwidHlwZSI6ImNoZWNrYm94
+IiwibGFiZWwiOiJIYXZlIHlvdSBoYWQgYSBza2luIGNhbmNlciBiZWZvcmU/In0seyJpZCI6ImZhbWlseV9tZWxhbm9tYSIsInR5
+cGUiOiJjaGVja2JveCIsImxhYmVsIjoiTWVsYW5vbWEgaW4gYSBjbG9zZSByZWxhdGl2ZSJ9LHsiaWQiOiJ0cmVhdG1lbnRzX3Ry
+aWVkIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDcmVhbXMgb3IgdHJlYXRtZW50cyBhbHJlYWR5IHRyaWVkIn0seyJpZCI6
+Im1lZGljYXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGljaW5lcyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'dermatology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── emergency_medicine v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('emergency_medicine', 1, 'Urgent and Emergency Care', '{"code":"emergency_medicine","version":1,"label":"Urgent and Emergency Care","description":"Starting configuration for an urgent care or emergency department: triage-driven appointment types and a catalogue of the presentations and procedures seen most.","modules":{"hide":["camps","crm"]},"terminology":{"appointment":"Attendance","appointments":"Attendances"},"appointmentTypes":[{"name":"Triage","durationMinutes":10,"color":"#2563EB","displayOrder":10},{"name":"Minor Injury","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Minor Illness","durationMinutes":15,"color":"#14B8A6","displayOrder":30},{"name":"Urgent Assessment","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Wound Care","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Observation Review","durationMinutes":15,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Assessment","icon":"activity","displayOrder":10},{"name":"Minor Injuries","icon":"bandage","displayOrder":20},{"name":"Minor Illness","icon":"thermometer","displayOrder":30},{"name":"Procedures","icon":"scissors","displayOrder":40}],"offerings":[{"name":"Emergency Department Visit, Low Complexity","categoryName":"Assessment","durationMinutes":20,"cptCodes":["99282"]},{"name":"Emergency Department Visit, Moderate Complexity","categoryName":"Assessment","durationMinutes":30,"cptCodes":["99283"]},{"name":"Emergency Department Visit, High Complexity","categoryName":"Assessment","durationMinutes":45,"cptCodes":["99284"]},{"name":"Wound Closure, Simple","categoryName":"Procedures","durationMinutes":30,"consentFormRequired":true},{"name":"Wound Dressing","categoryName":"Procedures","durationMinutes":20},{"name":"Splint Application","categoryName":"Minor Injuries","durationMinutes":25},{"name":"Sprain and Strain Assessment","categoryName":"Minor Injuries","durationMinutes":20},{"name":"Foreign Body Removal","categoryName":"Procedures","durationMinutes":30,"consentFormRequired":true},{"name":"Minor Illness Assessment","categoryName":"Minor Illness","durationMinutes":15},{"name":"Nebulisation","categoryName":"Minor Illness","durationMinutes":30,"cptCodes":["94640"]}],"inventoryCategories":[{"code":"ec_wound","name":"Wound Closure and Dressings"},{"code":"ec_splints","name":"Splints and Immobilisation"},{"code":"ec_resus","name":"Resuscitation Consumables"},{"code":"ec_drugs","name":"Emergency Drugs"}],"codeSets":{"icd10":["S61.409A","S93.401A","R07.9","R10.9","J06.9","S52.501A","T14.90XA","R51.9"],"cpt":["99281","99282","99283","99284","99285","94640"]},"settings":{"defaultAppointmentDuration":15,"slotIntervalMinutes":5},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('emergency_medicine', 1, 'Urgent and Emergency Care', convert_from(decode('
+eyJjb2RlIjoiZW1lcmdlbmN5X21lZGljaW5lIiwidmVyc2lvbiI6MSwibGFiZWwiOiJVcmdlbnQgYW5kIEVtZXJnZW5jeSBDYXJl
+IiwiZGVzY3JpcHRpb24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhbiB1cmdlbnQgY2FyZSBvciBlbWVyZ2VuY3kgZGVw
+YXJ0bWVudDogdHJpYWdlLWRyaXZlbiBhcHBvaW50bWVudCB0eXBlcyBhbmQgYSBjYXRhbG9ndWUgb2YgdGhlIHByZXNlbnRhdGlv
+bnMgYW5kIHByb2NlZHVyZXMgc2VlbiBtb3N0LiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyIsImNybSJdfSwidGVybWlub2xv
+Z3kiOnsiYXBwb2ludG1lbnQiOiJBdHRlbmRhbmNlIiwiYXBwb2ludG1lbnRzIjoiQXR0ZW5kYW5jZXMifSwiYXBwb2ludG1lbnRU
+eXBlcyI6W3sibmFtZSI6IlRyaWFnZSIsImR1cmF0aW9uTWludXRlcyI6MTAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRl
+ciI6MTB9LHsibmFtZSI6Ik1pbm9yIEluanVyeSIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzBFQTVFOSIsImRpc3Bs
+YXlPcmRlciI6MjB9LHsibmFtZSI6Ik1pbm9yIElsbG5lc3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiMxNEI4QTYi
+LCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJVcmdlbnQgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9y
+IjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IldvdW5kIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJj
+b2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJPYnNlcnZhdGlvbiBSZXZpZXciLCJkdXJhdGlvbk1p
+bnV0ZXMiOjE1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1l
+IjoiQXNzZXNzbWVudCIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6Ik1pbm9yIEluanVyaWVz
+IiwiaWNvbiI6ImJhbmRhZ2UiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJNaW5vciBJbGxuZXNzIiwiaWNvbiI6InRoZXJt
+b21ldGVyIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiUHJvY2VkdXJlcyIsImljb24iOiJzY2lzc29ycyIsImRpc3BsYXlP
+cmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiRW1lcmdlbmN5IERlcGFydG1lbnQgVmlzaXQsIExvdyBDb21wbGV4aXR5
+IiwiY2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk5MjgyIl19LHsi
+bmFtZSI6IkVtZXJnZW5jeSBEZXBhcnRtZW50IFZpc2l0LCBNb2RlcmF0ZSBDb21wbGV4aXR5IiwiY2F0ZWdvcnlOYW1lIjoiQXNz
+ZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5MjgzIl19LHsibmFtZSI6IkVtZXJnZW5jeSBEZXBh
+cnRtZW50IFZpc2l0LCBIaWdoIENvbXBsZXhpdHkiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVz
+Ijo0NSwiY3B0Q29kZXMiOlsiOTkyODQiXX0seyJuYW1lIjoiV291bmQgQ2xvc3VyZSwgU2ltcGxlIiwiY2F0ZWdvcnlOYW1lIjoi
+UHJvY2VkdXJlcyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IldvdW5k
+IERyZXNzaW5nIiwiY2F0ZWdvcnlOYW1lIjoiUHJvY2VkdXJlcyIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IlNwbGlu
+dCBBcHBsaWNhdGlvbiIsImNhdGVnb3J5TmFtZSI6Ik1pbm9yIEluanVyaWVzIiwiZHVyYXRpb25NaW51dGVzIjoyNX0seyJuYW1l
+IjoiU3ByYWluIGFuZCBTdHJhaW4gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6Ik1pbm9yIEluanVyaWVzIiwiZHVyYXRpb25N
+aW51dGVzIjoyMH0seyJuYW1lIjoiRm9yZWlnbiBCb2R5IFJlbW92YWwiLCJjYXRlZ29yeU5hbWUiOiJQcm9jZWR1cmVzIiwiZHVy
+YXRpb25NaW51dGVzIjozMCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiTWlub3IgSWxsbmVzcyBBc3Nlc3Nt
+ZW50IiwiY2F0ZWdvcnlOYW1lIjoiTWlub3IgSWxsbmVzcyIsImR1cmF0aW9uTWludXRlcyI6MTV9LHsibmFtZSI6Ik5lYnVsaXNh
+dGlvbiIsImNhdGVnb3J5TmFtZSI6Ik1pbm9yIElsbG5lc3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5NDY0
+MCJdfV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJlY193b3VuZCIsIm5hbWUiOiJXb3VuZCBDbG9zdXJlIGFuZCBE
+cmVzc2luZ3MifSx7ImNvZGUiOiJlY19zcGxpbnRzIiwibmFtZSI6IlNwbGludHMgYW5kIEltbW9iaWxpc2F0aW9uIn0seyJjb2Rl
+IjoiZWNfcmVzdXMiLCJuYW1lIjoiUmVzdXNjaXRhdGlvbiBDb25zdW1hYmxlcyJ9LHsiY29kZSI6ImVjX2RydWdzIiwibmFtZSI6
+IkVtZXJnZW5jeSBEcnVncyJ9XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiUzYxLjQwOUEiLCJTOTMuNDAxQSIsIlIwNy45IiwiUjEw
+LjkiLCJKMDYuOSIsIlM1Mi41MDFBIiwiVDE0LjkwWEEiLCJSNTEuOSJdLCJjcHQiOlsiOTkyODEiLCI5OTI4MiIsIjk5MjgzIiwi
+OTkyODQiLCI5OTI4NSIsIjk0NjQwIl19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MTUsInNsb3RJ
+bnRlcnZhbE1pbnV0ZXMiOjV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -224,13 +1115,67 @@ ON CONFLICT (code, version) DO UPDATE
 -- emergency_medicine v1: form 1/1 — urgent-care-triage (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"urgent-care-triage","name":"Urgent Care Triage","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"presenting_complaint","type":"textarea","label":"Presenting complaint","required":true},{"id":"onset","type":"text","label":"When did it start?","required":true},{"id":"pain_score","type":"scale","label":"Pain score out of 10"},{"id":"injury_mechanism","type":"textarea","label":"If an injury, how did it happen?"},{"id":"allergies","type":"textarea","label":"Allergies"},{"id":"medications","type":"textarea","label":"Current medicines"},{"id":"tetanus","type":"radio","label":"Tetanus cover up to date?","options":["Yes","No","Not sure"]},{"id":"pregnant","type":"radio","label":"Is there any chance of pregnancy?","options":["No","Yes","Not applicable"]},{"id":"arrived_by","type":"select","label":"Arrived by","options":["Walk-in","Ambulance","Referred by GP","Transfer"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InVyZ2VudC1jYXJlLXRyaWFnZSIsIm5hbWUiOiJVcmdlbnQgQ2FyZSBUcmlhZ2UiLCJ0ZW1wbGF0ZVR5cGUiOiJj
+bGluaWNhbCIsImNhdGVnb3J5U2x1ZyI6ImNsaW5pY2FsIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21w
+bGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicHJlc2VudGluZ19jb21wbGFpbnQiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IlByZXNlbnRpbmcgY29tcGxhaW50IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJvbnNldCIsInR5cGUiOiJ0
+ZXh0IiwibGFiZWwiOiJXaGVuIGRpZCBpdCBzdGFydD8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InBhaW5fc2NvcmUiLCJ0eXBl
+Ijoic2NhbGUiLCJsYWJlbCI6IlBhaW4gc2NvcmUgb3V0IG9mIDEwIn0seyJpZCI6ImluanVyeV9tZWNoYW5pc20iLCJ0eXBlIjoi
+dGV4dGFyZWEiLCJsYWJlbCI6IklmIGFuIGluanVyeSwgaG93IGRpZCBpdCBoYXBwZW4/In0seyJpZCI6ImFsbGVyZ2llcyIsInR5
+cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQWxsZXJnaWVzIn0seyJpZCI6Im1lZGljYXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwi
+bGFiZWwiOiJDdXJyZW50IG1lZGljaW5lcyJ9LHsiaWQiOiJ0ZXRhbnVzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJUZXRhbnVz
+IGNvdmVyIHVwIHRvIGRhdGU/Iiwib3B0aW9ucyI6WyJZZXMiLCJObyIsIk5vdCBzdXJlIl19LHsiaWQiOiJwcmVnbmFudCIsInR5
+cGUiOiJyYWRpbyIsImxhYmVsIjoiSXMgdGhlcmUgYW55IGNoYW5jZSBvZiBwcmVnbmFuY3k/Iiwib3B0aW9ucyI6WyJObyIsIlll
+cyIsIk5vdCBhcHBsaWNhYmxlIl19LHsiaWQiOiJhcnJpdmVkX2J5IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiQXJyaXZlZCBi
+eSIsIm9wdGlvbnMiOlsiV2Fsay1pbiIsIkFtYnVsYW5jZSIsIlJlZmVycmVkIGJ5IEdQIiwiVHJhbnNmZXIiXX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'emergency_medicine' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── endocrinology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('endocrinology', 1, 'Endocrinology and Diabetes', '{"code":"endocrinology","version":1,"label":"Endocrinology and Diabetes","description":"Starting configuration for an endocrine and diabetes service: review and education appointment types, with a glucose-monitoring and thyroid catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Endocrinologist","providers":"Endocrinologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":25,"color":"#0EA5E9","displayOrder":20},{"name":"Diabetes Review","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Insulin Start","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"CGM Fitting and Review","durationMinutes":40,"color":"#F59E0B","displayOrder":50},{"name":"Diabetic Foot Check","durationMinutes":30,"color":"#64748B","displayOrder":60},{"name":"Education Session","durationMinutes":90,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Diabetes","icon":"droplet","displayOrder":20},{"name":"Thyroid","icon":"activity","displayOrder":30},{"name":"Education","icon":"book-open","displayOrder":40}],"offerings":[{"name":"New Patient Endocrine Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Endocrine Consultation","categoryName":"Consultations","durationMinutes":25,"cptCodes":["99213"]},{"name":"Diabetes Annual Review","categoryName":"Diabetes","durationMinutes":40},{"name":"Insulin Initiation and Titration","categoryName":"Diabetes","durationMinutes":60},{"name":"Continuous Glucose Monitor Fitting","categoryName":"Diabetes","durationMinutes":40,"cptCodes":["95250"]},{"name":"Continuous Glucose Monitor Interpretation","categoryName":"Diabetes","durationMinutes":20,"cptCodes":["95251"]},{"name":"Insulin Pump Review","categoryName":"Diabetes","durationMinutes":45},{"name":"Diabetic Foot Screening","categoryName":"Diabetes","durationMinutes":30},{"name":"Thyroid Function Review","categoryName":"Thyroid","durationMinutes":25},{"name":"Thyroid Nodule Assessment","categoryName":"Thyroid","durationMinutes":30},{"name":"Osteoporosis Review","categoryName":"Consultations","durationMinutes":30},{"name":"Structured Diabetes Education","categoryName":"Education","durationMinutes":90}],"inventoryCategories":[{"code":"endo_glucose","name":"Glucose Monitoring Supplies"},{"code":"endo_insulin","name":"Insulin and Pen Needles"},{"code":"endo_cgm","name":"CGM Sensors"},{"code":"endo_foot","name":"Foot Screening Equipment"}],"codeSets":{"icd10":["E11.9","E10.9","E03.9","E05.90","E66.9","E21.3","M81.0","E27.1"],"cpt":["99204","99213","95250","95251"]},"settings":{"defaultAppointmentDuration":25,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('endocrinology', 1, 'Endocrinology and Diabetes', convert_from(decode('
+eyJjb2RlIjoiZW5kb2NyaW5vbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiRW5kb2NyaW5vbG9neSBhbmQgRGlhYmV0ZXMiLCJk
+ZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGFuIGVuZG9jcmluZSBhbmQgZGlhYmV0ZXMgc2VydmljZTog
+cmV2aWV3IGFuZCBlZHVjYXRpb24gYXBwb2ludG1lbnQgdHlwZXMsIHdpdGggYSBnbHVjb3NlLW1vbml0b3JpbmcgYW5kIHRoeXJv
+aWQgY2F0YWxvZ3VlLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJFbmRv
+Y3Jpbm9sb2dpc3QiLCJwcm92aWRlcnMiOiJFbmRvY3Jpbm9sb2dpc3RzIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJO
+ZXcgUGF0aWVudCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3Jk
+ZXIiOjEwfSx7Im5hbWUiOiJGb2xsb3ctdXAgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoyNSwiY29sb3IiOiIjMEVB
+NUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiRGlhYmV0ZXMgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29s
+b3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiSW5zdWxpbiBTdGFydCIsImR1cmF0aW9uTWludXRlcyI6
+NjAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkNHTSBGaXR0aW5nIGFuZCBSZXZpZXciLCJk
+dXJhdGlvbk1pbnV0ZXMiOjQwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJEaWFiZXRpYyBG
+b290IENoZWNrIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH0seyJuYW1l
+IjoiRWR1Y2F0aW9uIFNlc3Npb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjkwLCJjb2xvciI6IiNEQzI2MjYiLCJkaXNwbGF5T3JkZXIi
+OjcwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRp
+c3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkRpYWJldGVzIiwiaWNvbiI6ImRyb3BsZXQiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5h
+bWUiOiJUaHlyb2lkIiwiaWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiRWR1Y2F0aW9uIiwiaWNv
+biI6ImJvb2stb3BlbiIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgRW5kb2Ny
+aW5lIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjcHRD
+b2RlcyI6WyI5OTIwNCJdfSx7Im5hbWUiOiJGb2xsb3ctdXAgRW5kb2NyaW5lIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6
+IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJEaWFiZXRl
+cyBBbm51YWwgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiRGlhYmV0ZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJJ
+bnN1bGluIEluaXRpYXRpb24gYW5kIFRpdHJhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkRpYWJldGVzIiwiZHVyYXRpb25NaW51dGVz
+Ijo2MH0seyJuYW1lIjoiQ29udGludW91cyBHbHVjb3NlIE1vbml0b3IgRml0dGluZyIsImNhdGVnb3J5TmFtZSI6IkRpYWJldGVz
+IiwiZHVyYXRpb25NaW51dGVzIjo0MCwiY3B0Q29kZXMiOlsiOTUyNTAiXX0seyJuYW1lIjoiQ29udGludW91cyBHbHVjb3NlIE1v
+bml0b3IgSW50ZXJwcmV0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJEaWFiZXRlcyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENv
+ZGVzIjpbIjk1MjUxIl19LHsibmFtZSI6Ikluc3VsaW4gUHVtcCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJEaWFiZXRlcyIsImR1
+cmF0aW9uTWludXRlcyI6NDV9LHsibmFtZSI6IkRpYWJldGljIEZvb3QgU2NyZWVuaW5nIiwiY2F0ZWdvcnlOYW1lIjoiRGlhYmV0
+ZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJUaHlyb2lkIEZ1bmN0aW9uIFJldmlldyIsImNhdGVnb3J5TmFtZSI6
+IlRoeXJvaWQiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUiOiJUaHlyb2lkIE5vZHVsZSBBc3Nlc3NtZW50IiwiY2F0ZWdv
+cnlOYW1lIjoiVGh5cm9pZCIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6Ik9zdGVvcG9yb3NpcyBSZXZpZXciLCJjYXRl
+Z29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiU3RydWN0dXJlZCBEaWFiZXRl
+cyBFZHVjYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJFZHVjYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjkwfV0sImludmVudG9yeUNh
+dGVnb3JpZXMiOlt7ImNvZGUiOiJlbmRvX2dsdWNvc2UiLCJuYW1lIjoiR2x1Y29zZSBNb25pdG9yaW5nIFN1cHBsaWVzIn0seyJj
+b2RlIjoiZW5kb19pbnN1bGluIiwibmFtZSI6Ikluc3VsaW4gYW5kIFBlbiBOZWVkbGVzIn0seyJjb2RlIjoiZW5kb19jZ20iLCJu
+YW1lIjoiQ0dNIFNlbnNvcnMifSx7ImNvZGUiOiJlbmRvX2Zvb3QiLCJuYW1lIjoiRm9vdCBTY3JlZW5pbmcgRXF1aXBtZW50In1d
+LCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJFMTEuOSIsIkUxMC45IiwiRTAzLjkiLCJFMDUuOTAiLCJFNjYuOSIsIkUyMS4zIiwiTTgx
+LjAiLCJFMjcuMSJdLCJjcHQiOlsiOTkyMDQiLCI5OTIxMyIsIjk1MjUwIiwiOTUyNTEiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRB
+cHBvaW50bWVudER1cmF0aW9uIjoyNSwic2xvdEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmlj
+YWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -241,13 +1186,69 @@ ON CONFLICT (code, version) DO UPDATE
 -- endocrinology v1: form 1/1 — diabetes-endocrine-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"diabetes-endocrine-intake","name":"Diabetes and Endocrine Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"referral_reason","type":"textarea","label":"Reason for referral","required":true},{"id":"diabetes_type","type":"select","label":"Diabetes","options":["None","Type 1","Type 2","Gestational","Other"]},{"id":"year_diagnosed","type":"text","label":"Year diagnosed"},{"id":"current_treatment","type":"checkboxes","label":"Current treatment","options":["Diet only","Tablets","Injectables other than insulin","Insulin","Insulin pump"]},{"id":"monitoring","type":"select","label":"How do you check your glucose?","options":["Not at all","Finger prick","Flash sensor","Continuous monitor"]},{"id":"hypos","type":"text","label":"Hypos in the last month, and whether you felt them coming"},{"id":"complications","type":"checkboxes","label":"Have you been told you have any of these?","options":["Eye changes","Kidney changes","Nerve damage","Foot ulcer","Heart disease"]},{"id":"thyroid_symptoms","type":"checkboxes","label":"Any of these?","options":["Weight change","Feeling hot or cold","Palpitations","Tiredness","Hair or skin change","Neck swelling"]},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRpYWJldGVzLWVuZG9jcmluZS1pbnRha2UiLCJuYW1lIjoiRGlhYmV0ZXMgYW5kIEVuZG9jcmluZSBJbnRha2Ui
+LCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJs
+YW5ndWFnZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InJlZmVycmFsX3JlYXNv
+biIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUmVhc29uIGZvciByZWZlcnJhbCIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoi
+ZGlhYmV0ZXNfdHlwZSIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkRpYWJldGVzIiwib3B0aW9ucyI6WyJOb25lIiwiVHlwZSAx
+IiwiVHlwZSAyIiwiR2VzdGF0aW9uYWwiLCJPdGhlciJdfSx7ImlkIjoieWVhcl9kaWFnbm9zZWQiLCJ0eXBlIjoidGV4dCIsImxh
+YmVsIjoiWWVhciBkaWFnbm9zZWQifSx7ImlkIjoiY3VycmVudF90cmVhdG1lbnQiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVs
+IjoiQ3VycmVudCB0cmVhdG1lbnQiLCJvcHRpb25zIjpbIkRpZXQgb25seSIsIlRhYmxldHMiLCJJbmplY3RhYmxlcyBvdGhlciB0
+aGFuIGluc3VsaW4iLCJJbnN1bGluIiwiSW5zdWxpbiBwdW1wIl19LHsiaWQiOiJtb25pdG9yaW5nIiwidHlwZSI6InNlbGVjdCIs
+ImxhYmVsIjoiSG93IGRvIHlvdSBjaGVjayB5b3VyIGdsdWNvc2U/Iiwib3B0aW9ucyI6WyJOb3QgYXQgYWxsIiwiRmluZ2VyIHBy
+aWNrIiwiRmxhc2ggc2Vuc29yIiwiQ29udGludW91cyBtb25pdG9yIl19LHsiaWQiOiJoeXBvcyIsInR5cGUiOiJ0ZXh0IiwibGFi
+ZWwiOiJIeXBvcyBpbiB0aGUgbGFzdCBtb250aCwgYW5kIHdoZXRoZXIgeW91IGZlbHQgdGhlbSBjb21pbmcifSx7ImlkIjoiY29t
+cGxpY2F0aW9ucyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJIYXZlIHlvdSBiZWVuIHRvbGQgeW91IGhhdmUgYW55IG9m
+IHRoZXNlPyIsIm9wdGlvbnMiOlsiRXllIGNoYW5nZXMiLCJLaWRuZXkgY2hhbmdlcyIsIk5lcnZlIGRhbWFnZSIsIkZvb3QgdWxj
+ZXIiLCJIZWFydCBkaXNlYXNlIl19LHsiaWQiOiJ0aHlyb2lkX3N5bXB0b21zIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6
+IkFueSBvZiB0aGVzZT8iLCJvcHRpb25zIjpbIldlaWdodCBjaGFuZ2UiLCJGZWVsaW5nIGhvdCBvciBjb2xkIiwiUGFscGl0YXRp
+b25zIiwiVGlyZWRuZXNzIiwiSGFpciBvciBza2luIGNoYW5nZSIsIk5lY2sgc3dlbGxpbmciXX0seyJpZCI6Im1lZGljYXRpb25z
+IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGljaW5lcywgd2l0aCBkb3NlcyIsInJlcXVpcmVkIjp0cnVl
+fV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'endocrinology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── ent v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('ent', 1, 'ENT', '{"code":"ent","version":1,"label":"ENT","description":"Starting configuration for an ear, nose and throat practice: clinic, endoscopy and audiology appointment types.","modules":{"hide":["camps"]},"terminology":{"provider":"ENT Surgeon","providers":"ENT Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Nasal Endoscopy","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Microsuction","durationMinutes":20,"color":"#8B5CF6","displayOrder":40},{"name":"Hearing Assessment","durationMinutes":40,"color":"#F59E0B","displayOrder":50},{"name":"Day Surgery","durationMinutes":90,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Ear","icon":"ear","displayOrder":20},{"name":"Nose and Sinus","icon":"wind","displayOrder":30},{"name":"Throat","icon":"mic","displayOrder":40}],"offerings":[{"name":"New Patient ENT Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99204"]},{"name":"Follow-up ENT Consultation","categoryName":"Consultations","durationMinutes":15,"cptCodes":["99213"]},{"name":"Cerumen Removal","categoryName":"Ear","durationMinutes":20,"cptCodes":["69210"]},{"name":"Microsuction of Ear","categoryName":"Ear","durationMinutes":20},{"name":"Comprehensive Audiometry","categoryName":"Ear","durationMinutes":40,"cptCodes":["92557"]},{"name":"Tympanometry","categoryName":"Ear","durationMinutes":20,"cptCodes":["92567"]},{"name":"Nasal Endoscopy","categoryName":"Nose and Sinus","durationMinutes":30,"cptCodes":["31231"],"consentFormRequired":true},{"name":"Sinusitis Review","categoryName":"Nose and Sinus","durationMinutes":20},{"name":"Epistaxis Management","categoryName":"Nose and Sinus","durationMinutes":30},{"name":"Tonsillitis Review","categoryName":"Throat","durationMinutes":20},{"name":"Hoarseness Assessment","categoryName":"Throat","durationMinutes":30},{"name":"Dizziness and Vertigo Assessment","categoryName":"Ear","durationMinutes":40}],"inventoryCategories":[{"code":"ent_endoscopy","name":"Endoscopy Consumables"},{"code":"ent_microsuction","name":"Microsuction Supplies"},{"code":"ent_packs","name":"Nasal Packs and Cautery"}],"codeSets":{"icd10":["H61.20","H90.3","H93.19","J32.9","J35.01","R49.0","H81.10","R22.1"],"cpt":["99204","99213","69210","92557","92567","31231"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('ent', 1, 'ENT', convert_from(decode('
+eyJjb2RlIjoiZW50IiwidmVyc2lvbiI6MSwibGFiZWwiOiJFTlQiLCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRp
+b24gZm9yIGFuIGVhciwgbm9zZSBhbmQgdGhyb2F0IHByYWN0aWNlOiBjbGluaWMsIGVuZG9zY29weSBhbmQgYXVkaW9sb2d5IGFw
+cG9pbnRtZW50IHR5cGVzLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJF
+TlQgU3VyZ2VvbiIsInByb3ZpZGVycyI6IkVOVCBTdXJnZW9ucyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3IFBh
+dGllbnQgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjox
+MH0seyJuYW1lIjoiRm9sbG93LXVwIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzBFQTVFOSIs
+ImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6Ik5hc2FsIEVuZG9zY29weSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoi
+IzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6Ik1pY3Jvc3VjdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MjAsImNv
+bG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkhlYXJpbmcgQXNzZXNzbWVudCIsImR1cmF0aW9uTWlu
+dXRlcyI6NDAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IkRheSBTdXJnZXJ5IiwiZHVyYXRp
+b25NaW51dGVzIjo5MCwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3si
+bmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJpY29uIjoic3RldGhvc2NvcGUiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJFYXIi
+LCJpY29uIjoiZWFyIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiTm9zZSBhbmQgU2ludXMiLCJpY29uIjoid2luZCIsImRp
+c3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlRocm9hdCIsImljb24iOiJtaWMiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5n
+cyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IEVOVCBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwi
+ZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIEVOVCBDb25zdWx0YXRp
+b24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTkyMTMi
+XX0seyJuYW1lIjoiQ2VydW1lbiBSZW1vdmFsIiwiY2F0ZWdvcnlOYW1lIjoiRWFyIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0
+Q29kZXMiOlsiNjkyMTAiXX0seyJuYW1lIjoiTWljcm9zdWN0aW9uIG9mIEVhciIsImNhdGVnb3J5TmFtZSI6IkVhciIsImR1cmF0
+aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IkNvbXByZWhlbnNpdmUgQXVkaW9tZXRyeSIsImNhdGVnb3J5TmFtZSI6IkVhciIsImR1
+cmF0aW9uTWludXRlcyI6NDAsImNwdENvZGVzIjpbIjkyNTU3Il19LHsibmFtZSI6IlR5bXBhbm9tZXRyeSIsImNhdGVnb3J5TmFt
+ZSI6IkVhciIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjkyNTY3Il19LHsibmFtZSI6Ik5hc2FsIEVuZG9zY29w
+eSIsImNhdGVnb3J5TmFtZSI6Ik5vc2UgYW5kIFNpbnVzIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiMzEyMzEi
+XSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiU2ludXNpdGlzIFJldmlldyIsImNhdGVnb3J5TmFtZSI6Ik5v
+c2UgYW5kIFNpbnVzIiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJuYW1lIjoiRXBpc3RheGlzIE1hbmFnZW1lbnQiLCJjYXRlZ29y
+eU5hbWUiOiJOb3NlIGFuZCBTaW51cyIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlRvbnNpbGxpdGlzIFJldmlldyIs
+ImNhdGVnb3J5TmFtZSI6IlRocm9hdCIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IkhvYXJzZW5lc3MgQXNzZXNzbWVu
+dCIsImNhdGVnb3J5TmFtZSI6IlRocm9hdCIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IkRpenppbmVzcyBhbmQgVmVy
+dGlnbyBBc3Nlc3NtZW50IiwiY2F0ZWdvcnlOYW1lIjoiRWFyIiwiZHVyYXRpb25NaW51dGVzIjo0MH1dLCJpbnZlbnRvcnlDYXRl
+Z29yaWVzIjpbeyJjb2RlIjoiZW50X2VuZG9zY29weSIsIm5hbWUiOiJFbmRvc2NvcHkgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJl
+bnRfbWljcm9zdWN0aW9uIiwibmFtZSI6Ik1pY3Jvc3VjdGlvbiBTdXBwbGllcyJ9LHsiY29kZSI6ImVudF9wYWNrcyIsIm5hbWUi
+OiJOYXNhbCBQYWNrcyBhbmQgQ2F1dGVyeSJ9XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiSDYxLjIwIiwiSDkwLjMiLCJIOTMuMTki
+LCJKMzIuOSIsIkozNS4wMSIsIlI0OS4wIiwiSDgxLjEwIiwiUjIyLjEiXSwiY3B0IjpbIjk5MjA0IiwiOTkyMTMiLCI2OTIxMCIs
+IjkyNTU3IiwiOTI1NjciLCIzMTIzMSJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjIwLCJzbG90
+SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -258,13 +1259,73 @@ ON CONFLICT (code, version) DO UPDATE
 -- ent v1: form 1/1 — ent-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ent-intake","name":"ENT Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_problem","type":"checkboxes","label":"What brings you in?","options":["Hearing loss","Ear pain","Ringing in the ears","Dizziness","Blocked nose","Nosebleeds","Sore throat","Hoarseness","Lump in the neck","Snoring"],"required":true},{"id":"side","type":"radio","label":"Which side?","options":["Left","Right","Both","Not applicable"]},{"id":"duration","type":"text","label":"How long has it been going on?"},{"id":"noise_exposure","type":"checkbox","label":"Any history of loud noise exposure at work or otherwise"},{"id":"hearing_aids","type":"radio","label":"Do you wear hearing aids?","options":["No","One","Both ears"]},{"id":"allergies_nasal","type":"checkbox","label":"Do you have hay fever or nasal allergies?"},{"id":"previous_ent_surgery","type":"textarea","label":"Previous ear, nose or throat surgery"},{"id":"smoking","type":"radio","label":"Smoking","options":["Never","Ex-smoker","Current smoker"]},{"id":"medications","type":"textarea","label":"Current medicines"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImVudC1pbnRha2UiLCJuYW1lIjoiRU5UIEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9hcmRpbmciLCJjYXRl
+Z29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6
+WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoibWFpbl9wcm9ibGVtIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IldoYXQg
+YnJpbmdzIHlvdSBpbj8iLCJvcHRpb25zIjpbIkhlYXJpbmcgbG9zcyIsIkVhciBwYWluIiwiUmluZ2luZyBpbiB0aGUgZWFycyIs
+IkRpenppbmVzcyIsIkJsb2NrZWQgbm9zZSIsIk5vc2VibGVlZHMiLCJTb3JlIHRocm9hdCIsIkhvYXJzZW5lc3MiLCJMdW1wIGlu
+IHRoZSBuZWNrIiwiU25vcmluZyJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InNpZGUiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6
+IldoaWNoIHNpZGU/Iiwib3B0aW9ucyI6WyJMZWZ0IiwiUmlnaHQiLCJCb3RoIiwiTm90IGFwcGxpY2FibGUiXX0seyJpZCI6ImR1
+cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhcyBpdCBiZWVuIGdvaW5nIG9uPyJ9LHsiaWQiOiJub2lz
+ZV9leHBvc3VyZSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiQW55IGhpc3Rvcnkgb2YgbG91ZCBub2lzZSBleHBvc3VyZSBh
+dCB3b3JrIG9yIG90aGVyd2lzZSJ9LHsiaWQiOiJoZWFyaW5nX2FpZHMiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkRvIHlvdSB3
+ZWFyIGhlYXJpbmcgYWlkcz8iLCJvcHRpb25zIjpbIk5vIiwiT25lIiwiQm90aCBlYXJzIl19LHsiaWQiOiJhbGxlcmdpZXNfbmFz
+YWwiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGhheSBmZXZlciBvciBuYXNhbCBhbGxlcmdpZXM/In0s
+eyJpZCI6InByZXZpb3VzX2VudF9zdXJnZXJ5IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJQcmV2aW91cyBlYXIsIG5vc2Ug
+b3IgdGhyb2F0IHN1cmdlcnkifSx7ImlkIjoic21va2luZyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiU21va2luZyIsIm9wdGlv
+bnMiOlsiTmV2ZXIiLCJFeC1zbW9rZXIiLCJDdXJyZW50IHNtb2tlciJdfSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4
+dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ent' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── fertility v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('fertility', 1, 'Fertility and Reproductive Medicine', '{"code":"fertility","version":1,"label":"Fertility and Reproductive Medicine","description":"Starting configuration for a fertility service: consultation, monitoring and treatment appointment types built around a stimulation cycle.","modules":{"hide":["camps"]},"terminology":{"provider":"Fertility Specialist","providers":"Fertility Specialists","appointment":"Visit","appointments":"Visits"},"appointmentTypes":[{"name":"Initial Fertility Consultation","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Monitoring Scan","durationMinutes":20,"color":"#14B8A6","displayOrder":30},{"name":"Egg Collection","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Embryo Transfer","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Counselling Session","durationMinutes":60,"color":"#64748B","displayOrder":60},{"name":"Treatment Planning","durationMinutes":45,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Monitoring","icon":"search","displayOrder":20},{"name":"Treatment","icon":"activity","displayOrder":30},{"name":"Counselling","icon":"message-circle","displayOrder":40}],"offerings":[{"name":"Initial Fertility Assessment","categoryName":"Assessment","durationMinutes":60},{"name":"Follow-up Fertility Consultation","categoryName":"Assessment","durationMinutes":30},{"name":"Ovarian Reserve Assessment","categoryName":"Assessment","durationMinutes":30},{"name":"Semen Analysis Review","categoryName":"Assessment","durationMinutes":30},{"name":"Follicle Tracking Scan","categoryName":"Monitoring","durationMinutes":20},{"name":"Baseline Scan","categoryName":"Monitoring","durationMinutes":20},{"name":"Ovulation Induction Review","categoryName":"Treatment","durationMinutes":30},{"name":"Intrauterine Insemination","categoryName":"Treatment","durationMinutes":30,"consentFormRequired":true},{"name":"Egg Collection","categoryName":"Treatment","durationMinutes":60,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours and nothing to drink for two hours beforehand. Arrange for someone to take you home; you must not drive for 24 hours."},{"name":"Embryo Transfer","categoryName":"Treatment","durationMinutes":45,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Arrive with a comfortably full bladder, which makes the transfer easier to guide."},{"name":"Fertility Counselling","categoryName":"Counselling","durationMinutes":60},{"name":"Pregnancy Test Review","categoryName":"Monitoring","durationMinutes":20}],"inventoryCategories":[{"code":"fert_media","name":"Culture Media and Lab Consumables"},{"code":"fert_drugs","name":"Stimulation Drugs"},{"code":"fert_procedure","name":"Procedure Packs"},{"code":"fert_cryo","name":"Cryostorage Supplies"}],"codeSets":{"icd10":["N97.9","N97.0","E28.2","N80.9","N46.9","Z31.41"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('fertility', 1, 'Fertility and Reproductive Medicine', convert_from(decode('
+eyJjb2RlIjoiZmVydGlsaXR5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJGZXJ0aWxpdHkgYW5kIFJlcHJvZHVjdGl2ZSBNZWRpY2lu
+ZSIsImRlc2NyaXB0aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSBmZXJ0aWxpdHkgc2VydmljZTogY29uc3VsdGF0
+aW9uLCBtb25pdG9yaW5nIGFuZCB0cmVhdG1lbnQgYXBwb2ludG1lbnQgdHlwZXMgYnVpbHQgYXJvdW5kIGEgc3RpbXVsYXRpb24g
+Y3ljbGUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IkZlcnRpbGl0eSBT
+cGVjaWFsaXN0IiwicHJvdmlkZXJzIjoiRmVydGlsaXR5IFNwZWNpYWxpc3RzIiwiYXBwb2ludG1lbnQiOiJWaXNpdCIsImFwcG9p
+bnRtZW50cyI6IlZpc2l0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiSW5pdGlhbCBGZXJ0aWxpdHkgQ29uc3VsdGF0
+aW9uIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiRm9s
+bG93LXVwIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6
+MjB9LHsibmFtZSI6Ik1vbml0b3JpbmcgU2NhbiIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3Bs
+YXlPcmRlciI6MzB9LHsibmFtZSI6IkVnZyBDb2xsZWN0aW9uIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjOEI1Q0Y2
+IiwiZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiRW1icnlvIFRyYW5zZmVyIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY29sb3Ii
+OiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0seyJuYW1lIjoiQ291bnNlbGxpbmcgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRl
+cyI6NjAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9LHsibmFtZSI6IlRyZWF0bWVudCBQbGFubmluZyIsImR1
+cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiI0RDMjYyNiIsImRpc3BsYXlPcmRlciI6NzB9XSwic2VydmljZUNhdGVnb3JpZXMi
+Olt7Im5hbWUiOiJBc3Nlc3NtZW50IiwiaWNvbiI6ImNsaXBib2FyZC1saXN0IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoi
+TW9uaXRvcmluZyIsImljb24iOiJzZWFyY2giLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJUcmVhdG1lbnQiLCJpY29uIjoi
+YWN0aXZpdHkiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJDb3Vuc2VsbGluZyIsImljb24iOiJtZXNzYWdlLWNpcmNsZSIs
+ImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiSW5pdGlhbCBGZXJ0aWxpdHkgQXNzZXNzbWVudCIsImNh
+dGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwfSx7Im5hbWUiOiJGb2xsb3ctdXAgRmVydGlsaXR5
+IENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJP
+dmFyaWFuIFJlc2VydmUgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+fSx7Im5hbWUiOiJTZW1lbiBBbmFseXNpcyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51
+dGVzIjozMH0seyJuYW1lIjoiRm9sbGljbGUgVHJhY2tpbmcgU2NhbiIsImNhdGVnb3J5TmFtZSI6Ik1vbml0b3JpbmciLCJkdXJh
+dGlvbk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJCYXNlbGluZSBTY2FuIiwiY2F0ZWdvcnlOYW1lIjoiTW9uaXRvcmluZyIsImR1cmF0
+aW9uTWludXRlcyI6MjB9LHsibmFtZSI6Ik92dWxhdGlvbiBJbmR1Y3Rpb24gUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiVHJlYXRt
+ZW50IiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiSW50cmF1dGVyaW5lIEluc2VtaW5hdGlvbiIsImNhdGVnb3J5TmFt
+ZSI6IlRyZWF0bWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkVn
+ZyBDb2xsZWN0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiVHJlYXRtZW50IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29uc2VudEZvcm1S
+ZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJOb3RoaW5n
+IHRvIGVhdCBmb3Igc2l4IGhvdXJzIGFuZCBub3RoaW5nIHRvIGRyaW5rIGZvciB0d28gaG91cnMgYmVmb3JlaGFuZC4gQXJyYW5n
+ZSBmb3Igc29tZW9uZSB0byB0YWtlIHlvdSBob21lOyB5b3UgbXVzdCBub3QgZHJpdmUgZm9yIDI0IGhvdXJzLiJ9LHsibmFtZSI6
+IkVtYnJ5byBUcmFuc2ZlciIsImNhdGVnb3J5TmFtZSI6IlRyZWF0bWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbnNlbnRG
+b3JtUmVxdWlyZWQiOnRydWUsInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25zIjoiQXJy
+aXZlIHdpdGggYSBjb21mb3J0YWJseSBmdWxsIGJsYWRkZXIsIHdoaWNoIG1ha2VzIHRoZSB0cmFuc2ZlciBlYXNpZXIgdG8gZ3Vp
+ZGUuIn0seyJuYW1lIjoiRmVydGlsaXR5IENvdW5zZWxsaW5nIiwiY2F0ZWdvcnlOYW1lIjoiQ291bnNlbGxpbmciLCJkdXJhdGlv
+bk1pbnV0ZXMiOjYwfSx7Im5hbWUiOiJQcmVnbmFuY3kgVGVzdCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJNb25pdG9yaW5nIiwi
+ZHVyYXRpb25NaW51dGVzIjoyMH1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoiZmVydF9tZWRpYSIsIm5hbWUiOiJD
+dWx0dXJlIE1lZGlhIGFuZCBMYWIgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJmZXJ0X2RydWdzIiwibmFtZSI6IlN0aW11bGF0aW9u
+IERydWdzIn0seyJjb2RlIjoiZmVydF9wcm9jZWR1cmUiLCJuYW1lIjoiUHJvY2VkdXJlIFBhY2tzIn0seyJjb2RlIjoiZmVydF9j
+cnlvIiwibmFtZSI6IkNyeW9zdG9yYWdlIFN1cHBsaWVzIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJOOTcuOSIsIk45Ny4wIiwi
+RTI4LjIiLCJOODAuOSIsIk40Ni45IiwiWjMxLjQxIl19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6
+MjAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -275,13 +1336,83 @@ ON CONFLICT (code, version) DO UPDATE
 -- fertility v1: form 1/1 — fertility-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"fertility-intake","name":"Fertility Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"trying_duration","type":"text","label":"How long have you been trying to conceive?","required":true},{"id":"previous_pregnancies","type":"text","label":"Previous pregnancies and outcomes"},{"id":"cycle_regular","type":"radio","label":"Are your periods regular?","options":["Yes","No","Not applicable"]},{"id":"cycle_length","type":"text","label":"Usual cycle length"},{"id":"previous_treatment","type":"textarea","label":"Any fertility treatment already tried, and the outcome"},{"id":"conditions","type":"checkboxes","label":"Have you been told you have any of these?","options":["Polycystic ovaries","Endometriosis","Fibroids","Blocked tubes","Thyroid problem","None of these"]},{"id":"partner_assessment","type":"radio","label":"Has your partner had a semen analysis?","options":["Yes","No","Not applicable"]},{"id":"smoking_alcohol","type":"textarea","label":"Smoking and alcohol, for both partners where it applies"},{"id":"medications","type":"textarea","label":"Current medicines and supplements"},{"id":"support_needs","type":"textarea","label":"Anything that would help us support you through treatment"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImZlcnRpbGl0eS1pbnRha2UiLCJuYW1lIjoiRmVydGlsaXR5IEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9h
+cmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21w
+bGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoidHJ5aW5nX2R1cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJl
+bCI6IkhvdyBsb25nIGhhdmUgeW91IGJlZW4gdHJ5aW5nIHRvIGNvbmNlaXZlPyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicHJl
+dmlvdXNfcHJlZ25hbmNpZXMiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUHJldmlvdXMgcHJlZ25hbmNpZXMgYW5kIG91dGNvbWVz
+In0seyJpZCI6ImN5Y2xlX3JlZ3VsYXIiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkFyZSB5b3VyIHBlcmlvZHMgcmVndWxhcj8i
+LCJvcHRpb25zIjpbIlllcyIsIk5vIiwiTm90IGFwcGxpY2FibGUiXX0seyJpZCI6ImN5Y2xlX2xlbmd0aCIsInR5cGUiOiJ0ZXh0
+IiwibGFiZWwiOiJVc3VhbCBjeWNsZSBsZW5ndGgifSx7ImlkIjoicHJldmlvdXNfdHJlYXRtZW50IiwidHlwZSI6InRleHRhcmVh
+IiwibGFiZWwiOiJBbnkgZmVydGlsaXR5IHRyZWF0bWVudCBhbHJlYWR5IHRyaWVkLCBhbmQgdGhlIG91dGNvbWUifSx7ImlkIjoi
+Y29uZGl0aW9ucyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJIYXZlIHlvdSBiZWVuIHRvbGQgeW91IGhhdmUgYW55IG9m
+IHRoZXNlPyIsIm9wdGlvbnMiOlsiUG9seWN5c3RpYyBvdmFyaWVzIiwiRW5kb21ldHJpb3NpcyIsIkZpYnJvaWRzIiwiQmxvY2tl
+ZCB0dWJlcyIsIlRoeXJvaWQgcHJvYmxlbSIsIk5vbmUgb2YgdGhlc2UiXX0seyJpZCI6InBhcnRuZXJfYXNzZXNzbWVudCIsInR5
+cGUiOiJyYWRpbyIsImxhYmVsIjoiSGFzIHlvdXIgcGFydG5lciBoYWQgYSBzZW1lbiBhbmFseXNpcz8iLCJvcHRpb25zIjpbIlll
+cyIsIk5vIiwiTm90IGFwcGxpY2FibGUiXX0seyJpZCI6InNtb2tpbmdfYWxjb2hvbCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiU21va2luZyBhbmQgYWxjb2hvbCwgZm9yIGJvdGggcGFydG5lcnMgd2hlcmUgaXQgYXBwbGllcyJ9LHsiaWQiOiJtZWRpY2F0
+aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ3VycmVudCBtZWRpY2luZXMgYW5kIHN1cHBsZW1lbnRzIn0seyJpZCI6
+InN1cHBvcnRfbmVlZHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFueXRoaW5nIHRoYXQgd291bGQgaGVscCB1cyBzdXBw
+b3J0IHlvdSB0aHJvdWdoIHRyZWF0bWVudCJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'fertility' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── gastroenterology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('gastroenterology', 1, 'Gastroenterology', '{"code":"gastroenterology","version":1,"label":"Gastroenterology","description":"Starting configuration for a gastroenterology practice: endoscopy and clinic appointment types, with the procedures and preparation instructions a list runs on.","modules":{"hide":["camps"]},"terminology":{"provider":"Gastroenterologist","providers":"Gastroenterologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Upper GI Endoscopy","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Colonoscopy","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Pre-procedure Assessment","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Infusion Review","durationMinutes":90,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Endoscopy","icon":"search","displayOrder":20},{"name":"Inflammatory Bowel Disease","icon":"activity","displayOrder":30},{"name":"Liver","icon":"droplet","displayOrder":40}],"offerings":[{"name":"New Patient Gastroenterology Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Gastroenterology Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Upper GI Endoscopy, Diagnostic","categoryName":"Endoscopy","durationMinutes":45,"cptCodes":["43235"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours and nothing to drink for two hours before the procedure. Arrange for someone to take you home if you are having sedation."},{"name":"Upper GI Endoscopy with Biopsy","categoryName":"Endoscopy","durationMinutes":45,"cptCodes":["43239"],"consentFormRequired":true},{"name":"Colonoscopy, Diagnostic","categoryName":"Endoscopy","durationMinutes":60,"cptCodes":["45378"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Follow the bowel preparation instructions exactly, starting the day before. Clear fluids only from the morning before. Arrange for someone to take you home."},{"name":"Colonoscopy with Biopsy","categoryName":"Endoscopy","durationMinutes":60,"cptCodes":["45380"],"consentFormRequired":true},{"name":"Colonoscopy with Polypectomy","categoryName":"Endoscopy","durationMinutes":75,"cptCodes":["45385"],"consentFormRequired":true},{"name":"Inflammatory Bowel Disease Review","categoryName":"Inflammatory Bowel Disease","durationMinutes":30},{"name":"Biologic Infusion","categoryName":"Inflammatory Bowel Disease","durationMinutes":120,"consentFormRequired":true},{"name":"Liver Clinic Review","categoryName":"Liver","durationMinutes":30},{"name":"Coeliac Disease Review","categoryName":"Consultations","durationMinutes":25},{"name":"Helicobacter Breath Test","categoryName":"Consultations","durationMinutes":45,"requiresPreparation":true,"preparationInstructions":"No antibiotics for four weeks and no acid-suppressing medicines for two weeks beforehand. Nothing to eat for six hours."}],"inventoryCategories":[{"code":"gi_endoscopy","name":"Endoscopy Accessories"},{"code":"gi_bowel_prep","name":"Bowel Preparation"},{"code":"gi_biologics","name":"Biologic Agents"},{"code":"gi_sedation","name":"Sedation Drugs"}],"codeSets":{"icd10":["K21.9","K58.9","K50.90","K51.90","K29.70","K76.0","K90.0","R10.9"],"cpt":["99204","99213","43235","43239","45378","45380","45385"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('gastroenterology', 1, 'Gastroenterology', convert_from(decode('
+eyJjb2RlIjoiZ2FzdHJvZW50ZXJvbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiR2FzdHJvZW50ZXJvbG9neSIsImRlc2NyaXB0
+aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSBnYXN0cm9lbnRlcm9sb2d5IHByYWN0aWNlOiBlbmRvc2NvcHkgYW5k
+IGNsaW5pYyBhcHBvaW50bWVudCB0eXBlcywgd2l0aCB0aGUgcHJvY2VkdXJlcyBhbmQgcHJlcGFyYXRpb24gaW5zdHJ1Y3Rpb25z
+IGEgbGlzdCBydW5zIG9uLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJH
+YXN0cm9lbnRlcm9sb2dpc3QiLCJwcm92aWRlcnMiOiJHYXN0cm9lbnRlcm9sb2dpc3RzIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7
+Im5hbWUiOiJOZXcgUGF0aWVudCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJk
+aXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJGb2xsb3ctdXAgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29s
+b3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiVXBwZXIgR0kgRW5kb3Njb3B5IiwiZHVyYXRpb25NaW51
+dGVzIjo0NSwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQ29sb25vc2NvcHkiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjYwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJQcmUtcHJvY2VkdXJlIEFz
+c2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUi
+OiJJbmZ1c2lvbiBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjkwLCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYw
+fV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3Bs
+YXlPcmRlciI6MTB9LHsibmFtZSI6IkVuZG9zY29weSIsImljb24iOiJzZWFyY2giLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUi
+OiJJbmZsYW1tYXRvcnkgQm93ZWwgRGlzZWFzZSIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6
+IkxpdmVyIiwiaWNvbiI6ImRyb3BsZXQiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6Ik5ldyBQYXRp
+ZW50IEdhc3Ryb2VudGVyb2xvZ3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9u
+TWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk5MjA0Il19LHsibmFtZSI6IkZvbGxvdy11cCBHYXN0cm9lbnRlcm9sb2d5IENvbnN1
+bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5
+OTIxMyJdfSx7Im5hbWUiOiJVcHBlciBHSSBFbmRvc2NvcHksIERpYWdub3N0aWMiLCJjYXRlZ29yeU5hbWUiOiJFbmRvc2NvcHki
+LCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjcHRDb2RlcyI6WyI0MzIzNSJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlLCJyZXF1
+aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJwcmVwYXJhdGlvbkluc3RydWN0aW9ucyI6Ik5vdGhpbmcgdG8gZWF0IGZvciBzaXggaG91
+cnMgYW5kIG5vdGhpbmcgdG8gZHJpbmsgZm9yIHR3byBob3VycyBiZWZvcmUgdGhlIHByb2NlZHVyZS4gQXJyYW5nZSBmb3Igc29t
+ZW9uZSB0byB0YWtlIHlvdSBob21lIGlmIHlvdSBhcmUgaGF2aW5nIHNlZGF0aW9uLiJ9LHsibmFtZSI6IlVwcGVyIEdJIEVuZG9z
+Y29weSB3aXRoIEJpb3BzeSIsImNhdGVnb3J5TmFtZSI6IkVuZG9zY29weSIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVz
+IjpbIjQzMjM5Il0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNvbG9ub3Njb3B5LCBEaWFnbm9zdGljIiwi
+Y2F0ZWdvcnlOYW1lIjoiRW5kb3Njb3B5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiNDUzNzgiXSwiY29uc2Vu
+dEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJG
+b2xsb3cgdGhlIGJvd2VsIHByZXBhcmF0aW9uIGluc3RydWN0aW9ucyBleGFjdGx5LCBzdGFydGluZyB0aGUgZGF5IGJlZm9yZS4g
+Q2xlYXIgZmx1aWRzIG9ubHkgZnJvbSB0aGUgbW9ybmluZyBiZWZvcmUuIEFycmFuZ2UgZm9yIHNvbWVvbmUgdG8gdGFrZSB5b3Ug
+aG9tZS4ifSx7Im5hbWUiOiJDb2xvbm9zY29weSB3aXRoIEJpb3BzeSIsImNhdGVnb3J5TmFtZSI6IkVuZG9zY29weSIsImR1cmF0
+aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjQ1MzgwIl0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNv
+bG9ub3Njb3B5IHdpdGggUG9seXBlY3RvbXkiLCJjYXRlZ29yeU5hbWUiOiJFbmRvc2NvcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjc1
+LCJjcHRDb2RlcyI6WyI0NTM4NSJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJJbmZsYW1tYXRvcnkgQm93
+ZWwgRGlzZWFzZSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJJbmZsYW1tYXRvcnkgQm93ZWwgRGlzZWFzZSIsImR1cmF0aW9uTWlu
+dXRlcyI6MzB9LHsibmFtZSI6IkJpb2xvZ2ljIEluZnVzaW9uIiwiY2F0ZWdvcnlOYW1lIjoiSW5mbGFtbWF0b3J5IEJvd2VsIERp
+c2Vhc2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiTGl2ZXIgQ2xp
+bmljIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkxpdmVyIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiQ29lbGlhYyBE
+aXNlYXNlIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUi
+OiJIZWxpY29iYWN0ZXIgQnJlYXRoIFRlc3QiLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVz
+Ijo0NSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJObyBhbnRpYmlvdGljcyBm
+b3IgZm91ciB3ZWVrcyBhbmQgbm8gYWNpZC1zdXBwcmVzc2luZyBtZWRpY2luZXMgZm9yIHR3byB3ZWVrcyBiZWZvcmVoYW5kLiBO
+b3RoaW5nIHRvIGVhdCBmb3Igc2l4IGhvdXJzLiJ9XSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3siY29kZSI6ImdpX2VuZG9zY29w
+eSIsIm5hbWUiOiJFbmRvc2NvcHkgQWNjZXNzb3JpZXMifSx7ImNvZGUiOiJnaV9ib3dlbF9wcmVwIiwibmFtZSI6IkJvd2VsIFBy
+ZXBhcmF0aW9uIn0seyJjb2RlIjoiZ2lfYmlvbG9naWNzIiwibmFtZSI6IkJpb2xvZ2ljIEFnZW50cyJ9LHsiY29kZSI6ImdpX3Nl
+ZGF0aW9uIiwibmFtZSI6IlNlZGF0aW9uIERydWdzIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJLMjEuOSIsIks1OC45IiwiSzUw
+LjkwIiwiSzUxLjkwIiwiSzI5LjcwIiwiSzc2LjAiLCJLOTAuMCIsIlIxMC45Il0sImNwdCI6WyI5OTIwNCIsIjk5MjEzIiwiNDMy
+MzUiLCI0MzIzOSIsIjQ1Mzc4IiwiNDUzODAiLCI0NTM4NSJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRp
+b24iOjIwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFs
+Il19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -292,13 +1423,78 @@ ON CONFLICT (code, version) DO UPDATE
 -- gastroenterology v1: form 1/1 — gastroenterology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"gastroenterology-intake","name":"Gastroenterology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"symptoms","type":"checkboxes","label":"What brings you in?","options":["Abdominal pain","Heartburn","Difficulty swallowing","Nausea or vomiting","Diarrhoea","Constipation","Blood in stool","Weight loss"],"required":true},{"id":"duration","type":"text","label":"How long has this been going on?"},{"id":"bowel_pattern","type":"text","label":"Usual bowel pattern, and how it has changed"},{"id":"weight_change","type":"text","label":"Any unintended weight change, and over what period"},{"id":"previous_endoscopy","type":"textarea","label":"Previous endoscopy or colonoscopy, and when"},{"id":"family_bowel_cancer","type":"checkbox","label":"Bowel cancer in a close relative"},{"id":"medications","type":"textarea","label":"Current medicines, especially blood thinners and anti-inflammatories","required":true},{"id":"anticoagulants","type":"radio","label":"Do you take a blood thinner?","options":["No","Yes"],"required":true},{"id":"alcohol","type":"text","label":"Alcohol in a typical week"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Imdhc3Ryb2VudGVyb2xvZ3ktaW50YWtlIiwibmFtZSI6Ikdhc3Ryb2VudGVyb2xvZ3kgSW50YWtlIiwidGVtcGxh
+dGVUeXBlIjoib25ib2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwibGFuZ3VhZ2Vz
+IjpbImVuIl0sImNvbXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJzeW1wdG9tcyIsInR5cGUiOiJjaGVj
+a2JveGVzIiwibGFiZWwiOiJXaGF0IGJyaW5ncyB5b3UgaW4/Iiwib3B0aW9ucyI6WyJBYmRvbWluYWwgcGFpbiIsIkhlYXJ0YnVy
+biIsIkRpZmZpY3VsdHkgc3dhbGxvd2luZyIsIk5hdXNlYSBvciB2b21pdGluZyIsIkRpYXJyaG9lYSIsIkNvbnN0aXBhdGlvbiIs
+IkJsb29kIGluIHN0b29sIiwiV2VpZ2h0IGxvc3MiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkdXJhdGlvbiIsInR5cGUiOiJ0
+ZXh0IiwibGFiZWwiOiJIb3cgbG9uZyBoYXMgdGhpcyBiZWVuIGdvaW5nIG9uPyJ9LHsiaWQiOiJib3dlbF9wYXR0ZXJuIiwidHlw
+ZSI6InRleHQiLCJsYWJlbCI6IlVzdWFsIGJvd2VsIHBhdHRlcm4sIGFuZCBob3cgaXQgaGFzIGNoYW5nZWQifSx7ImlkIjoid2Vp
+Z2h0X2NoYW5nZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJBbnkgdW5pbnRlbmRlZCB3ZWlnaHQgY2hhbmdlLCBhbmQgb3ZlciB3
+aGF0IHBlcmlvZCJ9LHsiaWQiOiJwcmV2aW91c19lbmRvc2NvcHkiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IlByZXZpb3Vz
+IGVuZG9zY29weSBvciBjb2xvbm9zY29weSwgYW5kIHdoZW4ifSx7ImlkIjoiZmFtaWx5X2Jvd2VsX2NhbmNlciIsInR5cGUiOiJj
+aGVja2JveCIsImxhYmVsIjoiQm93ZWwgY2FuY2VyIGluIGEgY2xvc2UgcmVsYXRpdmUifSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0
+eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzLCBlc3BlY2lhbGx5IGJsb29kIHRoaW5uZXJzIGFuZCBh
+bnRpLWluZmxhbW1hdG9yaWVzIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbnRpY29hZ3VsYW50cyIsInR5cGUiOiJyYWRpbyIs
+ImxhYmVsIjoiRG8geW91IHRha2UgYSBibG9vZCB0aGlubmVyPyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMiXSwicmVxdWlyZWQiOnRy
+dWV9LHsiaWQiOiJhbGNvaG9sIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkFsY29ob2wgaW4gYSB0eXBpY2FsIHdlZWsifV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'gastroenterology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── general_practice v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('general_practice', 1, 'General Practice', '{"code":"general_practice","version":1,"label":"General Practice","description":"Starting configuration for a family medicine or general practice: routine and same-day appointment types, a preventive and chronic-care service catalogue, and a general intake form.","modules":{"hide":["camps"]},"terminology":{"provider":"GP","providers":"GPs"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Routine Appointment","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Same-day / Urgent","durationMinutes":10,"color":"#14B8A6","displayOrder":30},{"name":"Chronic Disease Review","durationMinutes":20,"color":"#8B5CF6","displayOrder":40},{"name":"Health Check","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Immunisation","durationMinutes":10,"color":"#64748B","displayOrder":60},{"name":"Telephone Consultation","durationMinutes":10,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Preventive Care","icon":"shield","displayOrder":20},{"name":"Chronic Disease Management","icon":"activity","displayOrder":30},{"name":"Minor Procedures","icon":"scissors","displayOrder":40}],"offerings":[{"name":"New Patient Office Visit","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99204"]},{"name":"Established Patient Office Visit, Brief","categoryName":"Consultations","durationMinutes":10,"cptCodes":["99212"]},{"name":"Established Patient Office Visit, Standard","categoryName":"Consultations","durationMinutes":15,"cptCodes":["99213"]},{"name":"Established Patient Office Visit, Extended","categoryName":"Consultations","durationMinutes":25,"cptCodes":["99214"]},{"name":"Adult Preventive Visit, 18-39","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99385"],"minAge":18,"maxAge":39},{"name":"Adult Preventive Visit, 40-64","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99386"],"minAge":40,"maxAge":64},{"name":"Adult Preventive Visit, 65+","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99387"],"minAge":65},{"name":"Immunisation Administration","categoryName":"Preventive Care","durationMinutes":10,"cptCodes":["90471"]},{"name":"Venepuncture","categoryName":"Preventive Care","durationMinutes":10,"cptCodes":["36415"]},{"name":"Diabetes Review","categoryName":"Chronic Disease Management","durationMinutes":20},{"name":"Hypertension Review","categoryName":"Chronic Disease Management","durationMinutes":15},{"name":"Asthma / COPD Review","categoryName":"Chronic Disease Management","durationMinutes":20},{"name":"Medication Review","categoryName":"Chronic Disease Management","durationMinutes":15},{"name":"Wound Care and Dressing","categoryName":"Minor Procedures","durationMinutes":20},{"name":"Ear Syringing","categoryName":"Minor Procedures","durationMinutes":15,"cptCodes":["69210"]}],"inventoryCategories":[{"code":"gp_consumables","name":"Consultation Consumables"},{"code":"gp_vaccines","name":"Vaccines"},{"code":"gp_dressings","name":"Dressings and Wound Care"},{"code":"gp_diagnostics","name":"Point-of-care Diagnostics"}],"codeSets":{"icd10":["Z00.00","I10","E11.9","J45.909","M54.5","J06.9","E78.5","F41.9"],"cpt":["99204","99212","99213","99214","99385","99386","99387","90471","36415","69210"]},"settings":{"defaultAppointmentDuration":15,"slotIntervalMinutes":5},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('general_practice', 1, 'General Practice', convert_from(decode('
+eyJjb2RlIjoiZ2VuZXJhbF9wcmFjdGljZSIsInZlcnNpb24iOjEsImxhYmVsIjoiR2VuZXJhbCBQcmFjdGljZSIsImRlc2NyaXB0
+aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSBmYW1pbHkgbWVkaWNpbmUgb3IgZ2VuZXJhbCBwcmFjdGljZTogcm91
+dGluZSBhbmQgc2FtZS1kYXkgYXBwb2ludG1lbnQgdHlwZXMsIGEgcHJldmVudGl2ZSBhbmQgY2hyb25pYy1jYXJlIHNlcnZpY2Ug
+Y2F0YWxvZ3VlLCBhbmQgYSBnZW5lcmFsIGludGFrZSBmb3JtLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlu
+b2xvZ3kiOnsicHJvdmlkZXIiOiJHUCIsInByb3ZpZGVycyI6IkdQcyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3
+IFBhdGllbnQgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVy
+IjoxMH0seyJuYW1lIjoiUm91dGluZSBBcHBvaW50bWVudCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzBFQTVFOSIs
+ImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlNhbWUtZGF5IC8gVXJnZW50IiwiZHVyYXRpb25NaW51dGVzIjoxMCwiY29sb3Ii
+OiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQ2hyb25pYyBEaXNlYXNlIFJldmlldyIsImR1cmF0aW9uTWlu
+dXRlcyI6MjAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkhlYWx0aCBDaGVjayIsImR1cmF0
+aW9uTWludXRlcyI6MzAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IkltbXVuaXNhdGlvbiIs
+ImR1cmF0aW9uTWludXRlcyI6MTAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9LHsibmFtZSI6IlRlbGVwaG9u
+ZSBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjEwLCJjb2xvciI6IiNEQzI2MjYiLCJkaXNwbGF5T3JkZXIiOjcwfV0s
+InNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlP
+cmRlciI6MTB9LHsibmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImljb24iOiJzaGllbGQiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5h
+bWUiOiJDaHJvbmljIERpc2Vhc2UgTWFuYWdlbWVudCIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFt
+ZSI6Ik1pbm9yIFByb2NlZHVyZXMiLCJpY29uIjoic2Npc3NvcnMiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3si
+bmFtZSI6Ik5ldyBQYXRpZW50IE9mZmljZSBWaXNpdCIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1p
+bnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTIwNCJdfSx7Im5hbWUiOiJFc3RhYmxpc2hlZCBQYXRpZW50IE9mZmljZSBWaXNpdCwg
+QnJpZWYiLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjoxMCwiY3B0Q29kZXMiOlsiOTky
+MTIiXX0seyJuYW1lIjoiRXN0YWJsaXNoZWQgUGF0aWVudCBPZmZpY2UgVmlzaXQsIFN0YW5kYXJkIiwiY2F0ZWdvcnlOYW1lIjoi
+Q29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjk5MjEzIl19LHsibmFtZSI6IkVzdGFibGlz
+aGVkIFBhdGllbnQgT2ZmaWNlIFZpc2l0LCBFeHRlbmRlZCIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjI1LCJjcHRDb2RlcyI6WyI5OTIxNCJdfSx7Im5hbWUiOiJBZHVsdCBQcmV2ZW50aXZlIFZpc2l0LCAxOC0zOSIs
+ImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5Mzg1Il0s
+Im1pbkFnZSI6MTgsIm1heEFnZSI6Mzl9LHsibmFtZSI6IkFkdWx0IFByZXZlbnRpdmUgVmlzaXQsIDQwLTY0IiwiY2F0ZWdvcnlO
+YW1lIjoiUHJldmVudGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkzODYiXSwibWluQWdlIjo0
+MCwibWF4QWdlIjo2NH0seyJuYW1lIjoiQWR1bHQgUHJldmVudGl2ZSBWaXNpdCwgNjUrIiwiY2F0ZWdvcnlOYW1lIjoiUHJldmVu
+dGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkzODciXSwibWluQWdlIjo2NX0seyJuYW1lIjoi
+SW1tdW5pc2F0aW9uIEFkbWluaXN0cmF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiUHJldmVudGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51
+dGVzIjoxMCwiY3B0Q29kZXMiOlsiOTA0NzEiXX0seyJuYW1lIjoiVmVuZXB1bmN0dXJlIiwiY2F0ZWdvcnlOYW1lIjoiUHJldmVu
+dGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjoxMCwiY3B0Q29kZXMiOlsiMzY0MTUiXX0seyJuYW1lIjoiRGlhYmV0ZXMgUmV2
+aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBEaXNlYXNlIE1hbmFnZW1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwfSx7Im5h
+bWUiOiJIeXBlcnRlbnNpb24gUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBEaXNlYXNlIE1hbmFnZW1lbnQiLCJkdXJh
+dGlvbk1pbnV0ZXMiOjE1fSx7Im5hbWUiOiJBc3RobWEgLyBDT1BEIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNocm9uaWMgRGlz
+ZWFzZSBNYW5hZ2VtZW50IiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJuYW1lIjoiTWVkaWNhdGlvbiBSZXZpZXciLCJjYXRlZ29y
+eU5hbWUiOiJDaHJvbmljIERpc2Vhc2UgTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6MTV9LHsibmFtZSI6IldvdW5kIENh
+cmUgYW5kIERyZXNzaW5nIiwiY2F0ZWdvcnlOYW1lIjoiTWlub3IgUHJvY2VkdXJlcyIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsi
+bmFtZSI6IkVhciBTeXJpbmdpbmciLCJjYXRlZ29yeU5hbWUiOiJNaW5vciBQcm9jZWR1cmVzIiwiZHVyYXRpb25NaW51dGVzIjox
+NSwiY3B0Q29kZXMiOlsiNjkyMTAiXX1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoiZ3BfY29uc3VtYWJsZXMiLCJu
+YW1lIjoiQ29uc3VsdGF0aW9uIENvbnN1bWFibGVzIn0seyJjb2RlIjoiZ3BfdmFjY2luZXMiLCJuYW1lIjoiVmFjY2luZXMifSx7
+ImNvZGUiOiJncF9kcmVzc2luZ3MiLCJuYW1lIjoiRHJlc3NpbmdzIGFuZCBXb3VuZCBDYXJlIn0seyJjb2RlIjoiZ3BfZGlhZ25v
+c3RpY3MiLCJuYW1lIjoiUG9pbnQtb2YtY2FyZSBEaWFnbm9zdGljcyJ9XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiWjAwLjAwIiwi
+STEwIiwiRTExLjkiLCJKNDUuOTA5IiwiTTU0LjUiLCJKMDYuOSIsIkU3OC41IiwiRjQxLjkiXSwiY3B0IjpbIjk5MjA0IiwiOTky
+MTIiLCI5OTIxMyIsIjk5MjE0IiwiOTkzODUiLCI5OTM4NiIsIjk5Mzg3IiwiOTA0NzEiLCIzNjQxNSIsIjY5MjEwIl19LCJzZXR0
+aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MTUsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjV9LCJyZXBvcnRzIjp7
+InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -309,13 +1505,75 @@ ON CONFLICT (code, version) DO UPDATE
 -- general_practice v1: form 1/1 — gp-new-patient-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"gp-new-patient-intake","name":"New Patient Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"reason","type":"textarea","label":"What brings you in today?","required":true},{"id":"duration","type":"text","label":"How long has this been going on?"},{"id":"past_conditions","type":"textarea","label":"Ongoing medical conditions"},{"id":"medications","type":"textarea","label":"Current medicines, including anything bought over the counter"},{"id":"allergies","type":"textarea","label":"Allergies and what happens"},{"id":"surgeries","type":"textarea","label":"Previous operations"},{"id":"family_history","type":"textarea","label":"Conditions that run in your family"},{"id":"smoking","type":"radio","label":"Do you smoke?","options":["Never","Ex-smoker","Current smoker"]},{"id":"alcohol","type":"text","label":"Alcohol in a typical week"},{"id":"exercise","type":"text","label":"Exercise in a typical week"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImdwLW5ldy1wYXRpZW50LWludGFrZSIsIm5hbWUiOiJOZXcgUGF0aWVudCBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUi
+OiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4i
+XSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InJlYXNvbiIsInR5cGUiOiJ0ZXh0YXJlYSIsImxh
+YmVsIjoiV2hhdCBicmluZ3MgeW91IGluIHRvZGF5PyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZHVyYXRpb24iLCJ0eXBlIjoi
+dGV4dCIsImxhYmVsIjoiSG93IGxvbmcgaGFzIHRoaXMgYmVlbiBnb2luZyBvbj8ifSx7ImlkIjoicGFzdF9jb25kaXRpb25zIiwi
+dHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJPbmdvaW5nIG1lZGljYWwgY29uZGl0aW9ucyJ9LHsiaWQiOiJtZWRpY2F0aW9ucyIs
+InR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ3VycmVudCBtZWRpY2luZXMsIGluY2x1ZGluZyBhbnl0aGluZyBib3VnaHQgb3Zl
+ciB0aGUgY291bnRlciJ9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFsbGVyZ2llcyBhbmQg
+d2hhdCBoYXBwZW5zIn0seyJpZCI6InN1cmdlcmllcyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgb3BlcmF0
+aW9ucyJ9LHsiaWQiOiJmYW1pbHlfaGlzdG9yeSIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ29uZGl0aW9ucyB0aGF0IHJ1
+biBpbiB5b3VyIGZhbWlseSJ9LHsiaWQiOiJzbW9raW5nIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJEbyB5b3Ugc21va2U/Iiwi
+b3B0aW9ucyI6WyJOZXZlciIsIkV4LXNtb2tlciIsIkN1cnJlbnQgc21va2VyIl19LHsiaWQiOiJhbGNvaG9sIiwidHlwZSI6InRl
+eHQiLCJsYWJlbCI6IkFsY29ob2wgaW4gYSB0eXBpY2FsIHdlZWsifSx7ImlkIjoiZXhlcmNpc2UiLCJ0eXBlIjoidGV4dCIsImxh
+YmVsIjoiRXhlcmNpc2UgaW4gYSB0eXBpY2FsIHdlZWsifV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'general_practice' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── general_surgery v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('general_surgery', 1, 'General Surgery', '{"code":"general_surgery","version":1,"label":"General Surgery","description":"Starting configuration for a general surgical practice: clinic, pre-operative and theatre appointment types, with a hernia, gallbladder and soft-tissue catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Surgeon","providers":"Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Pre-operative Assessment","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Day Surgery","durationMinutes":120,"color":"#8B5CF6","displayOrder":40},{"name":"Minor Procedure","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Post-operative Review","durationMinutes":15,"color":"#64748B","displayOrder":60},{"name":"Wound Review","durationMinutes":20,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Hernia","icon":"shield","displayOrder":20},{"name":"Upper GI and Gallbladder","icon":"droplet","displayOrder":30},{"name":"Soft Tissue","icon":"scissors","displayOrder":40}],"offerings":[{"name":"New Patient Surgical Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99204"]},{"name":"Follow-up Surgical Consultation","categoryName":"Consultations","durationMinutes":15,"cptCodes":["99213"]},{"name":"Pre-operative Assessment","categoryName":"Consultations","durationMinutes":45},{"name":"Inguinal Hernia Repair","categoryName":"Hernia","durationMinutes":90,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours and nothing to drink for two hours beforehand. Arrange for someone to take you home and stay with you overnight."},{"name":"Umbilical Hernia Repair","categoryName":"Hernia","durationMinutes":75,"consentFormRequired":true},{"name":"Incisional Hernia Repair","categoryName":"Hernia","durationMinutes":120,"consentFormRequired":true},{"name":"Laparoscopic Cholecystectomy","categoryName":"Upper GI and Gallbladder","durationMinutes":120,"cptCodes":["47562"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours and nothing to drink for two hours beforehand. Arrange for someone to take you home."},{"name":"Appendicectomy","categoryName":"Upper GI and Gallbladder","durationMinutes":90,"consentFormRequired":true},{"name":"Excision of Skin or Soft Tissue Lesion","categoryName":"Soft Tissue","durationMinutes":45,"consentFormRequired":true},{"name":"Incision and Drainage of Abscess","categoryName":"Soft Tissue","durationMinutes":30,"consentFormRequired":true},{"name":"Ingrown Toenail Procedure","categoryName":"Soft Tissue","durationMinutes":30,"consentFormRequired":true},{"name":"Post-operative Wound Review","categoryName":"Consultations","durationMinutes":20}],"inventoryCategories":[{"code":"surg_theatre","name":"Theatre Consumables"},{"code":"surg_sutures","name":"Sutures and Staplers"},{"code":"surg_mesh","name":"Hernia Mesh"},{"code":"surg_dressings","name":"Post-operative Dressings"}],"codeSets":{"icd10":["K40.90","K42.9","K80.20","K35.80","L02.91","D17.9","K43.9"],"cpt":["99204","99213","47562"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('general_surgery', 1, 'General Surgery', convert_from(decode('
+eyJjb2RlIjoiZ2VuZXJhbF9zdXJnZXJ5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJHZW5lcmFsIFN1cmdlcnkiLCJkZXNjcmlwdGlv
+biI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgZ2VuZXJhbCBzdXJnaWNhbCBwcmFjdGljZTogY2xpbmljLCBwcmUtb3Bl
+cmF0aXZlIGFuZCB0aGVhdHJlIGFwcG9pbnRtZW50IHR5cGVzLCB3aXRoIGEgaGVybmlhLCBnYWxsYmxhZGRlciBhbmQgc29mdC10
+aXNzdWUgY2F0YWxvZ3VlLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJT
+dXJnZW9uIiwicHJvdmlkZXJzIjoiU3VyZ2VvbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENv
+bnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFt
+ZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5
+T3JkZXIiOjIwfSx7Im5hbWUiOiJQcmUtb3BlcmF0aXZlIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6
+IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJEYXkgU3VyZ2VyeSIsImR1cmF0aW9uTWludXRlcyI6MTIwLCJj
+b2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJNaW5vciBQcm9jZWR1cmUiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjQ1LCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJQb3N0LW9wZXJhdGl2ZSBSZXZpZXci
+LCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfSx7Im5hbWUiOiJXb3VuZCBS
+ZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiNEQzI2MjYiLCJkaXNwbGF5T3JkZXIiOjcwfV0sInNlcnZpY2VD
+YXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9
+LHsibmFtZSI6Ikhlcm5pYSIsImljb24iOiJzaGllbGQiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJVcHBlciBHSSBhbmQg
+R2FsbGJsYWRkZXIiLCJpY29uIjoiZHJvcGxldCIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlNvZnQgVGlzc3VlIiwiaWNv
+biI6InNjaXNzb3JzIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBTdXJnaWNh
+bCBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29k
+ZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIFN1cmdpY2FsIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNv
+bnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJQcmUtb3BlcmF0
+aXZlIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1l
+IjoiSW5ndWluYWwgSGVybmlhIFJlcGFpciIsImNhdGVnb3J5TmFtZSI6Ikhlcm5pYSIsImR1cmF0aW9uTWludXRlcyI6OTAsImNv
+bnNlbnRGb3JtUmVxdWlyZWQiOnRydWUsInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25z
+IjoiTm90aGluZyB0byBlYXQgZm9yIHNpeCBob3VycyBhbmQgbm90aGluZyB0byBkcmluayBmb3IgdHdvIGhvdXJzIGJlZm9yZWhh
+bmQuIEFycmFuZ2UgZm9yIHNvbWVvbmUgdG8gdGFrZSB5b3UgaG9tZSBhbmQgc3RheSB3aXRoIHlvdSBvdmVybmlnaHQuIn0seyJu
+YW1lIjoiVW1iaWxpY2FsIEhlcm5pYSBSZXBhaXIiLCJjYXRlZ29yeU5hbWUiOiJIZXJuaWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjc1
+LCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJJbmNpc2lvbmFsIEhlcm5pYSBSZXBhaXIiLCJjYXRlZ29yeU5h
+bWUiOiJIZXJuaWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiTGFw
+YXJvc2NvcGljIENob2xlY3lzdGVjdG9teSIsImNhdGVnb3J5TmFtZSI6IlVwcGVyIEdJIGFuZCBHYWxsYmxhZGRlciIsImR1cmF0
+aW9uTWludXRlcyI6MTIwLCJjcHRDb2RlcyI6WyI0NzU2MiJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlLCJyZXF1aXJlc1By
+ZXBhcmF0aW9uIjp0cnVlLCJwcmVwYXJhdGlvbkluc3RydWN0aW9ucyI6Ik5vdGhpbmcgdG8gZWF0IGZvciBzaXggaG91cnMgYW5k
+IG5vdGhpbmcgdG8gZHJpbmsgZm9yIHR3byBob3VycyBiZWZvcmVoYW5kLiBBcnJhbmdlIGZvciBzb21lb25lIHRvIHRha2UgeW91
+IGhvbWUuIn0seyJuYW1lIjoiQXBwZW5kaWNlY3RvbXkiLCJjYXRlZ29yeU5hbWUiOiJVcHBlciBHSSBhbmQgR2FsbGJsYWRkZXIi
+LCJkdXJhdGlvbk1pbnV0ZXMiOjkwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJFeGNpc2lvbiBvZiBTa2lu
+IG9yIFNvZnQgVGlzc3VlIExlc2lvbiIsImNhdGVnb3J5TmFtZSI6IlNvZnQgVGlzc3VlIiwiZHVyYXRpb25NaW51dGVzIjo0NSwi
+Y29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiSW5jaXNpb24gYW5kIERyYWluYWdlIG9mIEFic2Nlc3MiLCJjYXRl
+Z29yeU5hbWUiOiJTb2Z0IFRpc3N1ZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsi
+bmFtZSI6IkluZ3Jvd24gVG9lbmFpbCBQcm9jZWR1cmUiLCJjYXRlZ29yeU5hbWUiOiJTb2Z0IFRpc3N1ZSIsImR1cmF0aW9uTWlu
+dXRlcyI6MzAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlBvc3Qtb3BlcmF0aXZlIFdvdW5kIFJldmlldyIs
+ImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwfV0sImludmVudG9yeUNhdGVnb3JpZXMi
+Olt7ImNvZGUiOiJzdXJnX3RoZWF0cmUiLCJuYW1lIjoiVGhlYXRyZSBDb25zdW1hYmxlcyJ9LHsiY29kZSI6InN1cmdfc3V0dXJl
+cyIsIm5hbWUiOiJTdXR1cmVzIGFuZCBTdGFwbGVycyJ9LHsiY29kZSI6InN1cmdfbWVzaCIsIm5hbWUiOiJIZXJuaWEgTWVzaCJ9
+LHsiY29kZSI6InN1cmdfZHJlc3NpbmdzIiwibmFtZSI6IlBvc3Qtb3BlcmF0aXZlIERyZXNzaW5ncyJ9XSwiY29kZVNldHMiOnsi
+aWNkMTAiOlsiSzQwLjkwIiwiSzQyLjkiLCJLODAuMjAiLCJLMzUuODAiLCJMMDIuOTEiLCJEMTcuOSIsIks0My45Il0sImNwdCI6
+WyI5OTIwNCIsIjk5MjEzIiwiNDc1NjIiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjoyMCwic2xv
+dEludGVydmFsTWludXRlcyI6MTB9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -326,13 +1584,68 @@ ON CONFLICT (code, version) DO UPDATE
 -- general_surgery v1: form 1/1 — surgical-pre-operative-assessment (11 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"surgical-pre-operative-assessment","name":"Pre-operative Assessment","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"planned_procedure","type":"text","label":"Planned procedure","required":true},{"id":"side","type":"radio","label":"Side, where it applies","options":["Not applicable","Left","Right","Both"]},{"id":"conditions","type":"textarea","label":"Medical conditions","required":true},{"id":"previous_anaesthetic","type":"textarea","label":"Previous anaesthetics, and any problems with them"},{"id":"anaesthetic_family","type":"checkbox","label":"Has anyone in your family had a serious reaction to an anaesthetic?"},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"anticoagulants","type":"radio","label":"Do you take a blood thinner?","options":["No","Yes"],"required":true},{"id":"allergies","type":"textarea","label":"Allergies, including latex and plasters"},{"id":"smoking","type":"radio","label":"Smoking","options":["Never","Ex-smoker","Current smoker"]},{"id":"loose_teeth","type":"checkbox","label":"Any loose teeth, caps or crowns"},{"id":"escort","type":"checkbox","label":"I have arranged for someone to take me home and stay with me","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InN1cmdpY2FsLXByZS1vcGVyYXRpdmUtYXNzZXNzbWVudCIsIm5hbWUiOiJQcmUtb3BlcmF0aXZlIEFzc2Vzc21l
+bnQiLCJ0ZW1wbGF0ZVR5cGUiOiJjbGluaWNhbCIsImNhdGVnb3J5U2x1ZyI6ImNsaW5pY2FsIiwidmVyc2lvbiI6IjEuMCIsImxh
+bmd1YWdlcyI6WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicGxhbm5lZF9wcm9jZWR1
+cmUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUGxhbm5lZCBwcm9jZWR1cmUiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InNpZGUi
+LCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IlNpZGUsIHdoZXJlIGl0IGFwcGxpZXMiLCJvcHRpb25zIjpbIk5vdCBhcHBsaWNhYmxl
+IiwiTGVmdCIsIlJpZ2h0IiwiQm90aCJdfSx7ImlkIjoiY29uZGl0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiTWVk
+aWNhbCBjb25kaXRpb25zIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJwcmV2aW91c19hbmFlc3RoZXRpYyIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgYW5hZXN0aGV0aWNzLCBhbmQgYW55IHByb2JsZW1zIHdpdGggdGhlbSJ9LHsiaWQiOiJh
+bmFlc3RoZXRpY19mYW1pbHkiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkhhcyBhbnlvbmUgaW4geW91ciBmYW1pbHkgaGFk
+IGEgc2VyaW91cyByZWFjdGlvbiB0byBhbiBhbmFlc3RoZXRpYz8ifSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbnRpY29h
+Z3VsYW50cyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiRG8geW91IHRha2UgYSBibG9vZCB0aGlubmVyPyIsIm9wdGlvbnMiOlsi
+Tm8iLCJZZXMiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFs
+bGVyZ2llcywgaW5jbHVkaW5nIGxhdGV4IGFuZCBwbGFzdGVycyJ9LHsiaWQiOiJzbW9raW5nIiwidHlwZSI6InJhZGlvIiwibGFi
+ZWwiOiJTbW9raW5nIiwib3B0aW9ucyI6WyJOZXZlciIsIkV4LXNtb2tlciIsIkN1cnJlbnQgc21va2VyIl19LHsiaWQiOiJsb29z
+ZV90ZWV0aCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiQW55IGxvb3NlIHRlZXRoLCBjYXBzIG9yIGNyb3ducyJ9LHsiaWQi
+OiJlc2NvcnQiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkkgaGF2ZSBhcnJhbmdlZCBmb3Igc29tZW9uZSB0byB0YWtlIG1l
+IGhvbWUgYW5kIHN0YXkgd2l0aCBtZSIsInJlcXVpcmVkIjp0cnVlfV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'general_surgery' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── geriatrics v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('geriatrics', 1, 'Geriatric Medicine', '{"code":"geriatrics","version":1,"label":"Geriatric Medicine","description":"Starting configuration for a geriatric practice: longer appointment types, and a catalogue built around assessment, falls, cognition and advance care planning.","modules":{"hide":["camps"]},"terminology":{"provider":"Geriatrician","providers":"Geriatricians"},"appointmentTypes":[{"name":"Comprehensive Geriatric Assessment","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Review","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Memory Clinic Assessment","durationMinutes":60,"color":"#14B8A6","displayOrder":30},{"name":"Falls Assessment","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Medication Review","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Home Visit","durationMinutes":60,"color":"#64748B","displayOrder":60},{"name":"Family Meeting","durationMinutes":45,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Cognition","icon":"brain","displayOrder":20},{"name":"Falls and Mobility","icon":"footprints","displayOrder":30},{"name":"Care Planning","icon":"file-text","displayOrder":40}],"offerings":[{"name":"Comprehensive Geriatric Assessment","categoryName":"Assessment","durationMinutes":60},{"name":"Established Patient Review","categoryName":"Assessment","durationMinutes":30,"cptCodes":["99214"]},{"name":"Cognitive Assessment and Care Plan","categoryName":"Cognition","durationMinutes":60,"cptCodes":["99483"]},{"name":"Dementia Follow-up","categoryName":"Cognition","durationMinutes":30},{"name":"Falls Risk Assessment","categoryName":"Falls and Mobility","durationMinutes":45},{"name":"Gait and Balance Assessment","categoryName":"Falls and Mobility","durationMinutes":30},{"name":"Polypharmacy and Deprescribing Review","categoryName":"Care Planning","durationMinutes":30},{"name":"Advance Care Planning","categoryName":"Care Planning","durationMinutes":45,"cptCodes":["99497"]},{"name":"Continence Assessment","categoryName":"Assessment","durationMinutes":30},{"name":"Frailty Review","categoryName":"Assessment","durationMinutes":30}],"inventoryCategories":[{"code":"ger_assessment","name":"Assessment Tools"},{"code":"ger_mobility","name":"Mobility Aids"},{"code":"ger_continence","name":"Continence Supplies"}],"codeSets":{"icd10":["R26.81","F03.90","R41.3","M81.0","R54","N39.0","E86.0","Z91.81"],"cpt":["99214","99483","99497"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('geriatrics', 1, 'Geriatric Medicine', convert_from(decode('
+eyJjb2RlIjoiZ2VyaWF0cmljcyIsInZlcnNpb24iOjEsImxhYmVsIjoiR2VyaWF0cmljIE1lZGljaW5lIiwiZGVzY3JpcHRpb24i
+OiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhIGdlcmlhdHJpYyBwcmFjdGljZTogbG9uZ2VyIGFwcG9pbnRtZW50IHR5cGVz
+LCBhbmQgYSBjYXRhbG9ndWUgYnVpbHQgYXJvdW5kIGFzc2Vzc21lbnQsIGZhbGxzLCBjb2duaXRpb24gYW5kIGFkdmFuY2UgY2Fy
+ZSBwbGFubmluZy4iLCJtb2R1bGVzIjp7ImhpZGUiOlsiY2FtcHMiXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiR2VyaWF0
+cmljaWFuIiwicHJvdmlkZXJzIjoiR2VyaWF0cmljaWFucyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiQ29tcHJlaGVu
+c2l2ZSBHZXJpYXRyaWMgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlP
+cmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiMwRUE1RTki
+LCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJNZW1vcnkgQ2xpbmljIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYw
+LCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJGYWxscyBBc3Nlc3NtZW50IiwiZHVyYXRpb25N
+aW51dGVzIjo0NSwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiTWVkaWNhdGlvbiBSZXZpZXci
+LCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJIb21lIFZp
+c2l0IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH0seyJuYW1lIjoiRmFt
+aWx5IE1lZXRpbmciLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiNEQzI2MjYiLCJkaXNwbGF5T3JkZXIiOjcwfV0sInNl
+cnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQXNzZXNzbWVudCIsImljb24iOiJjbGlwYm9hcmQtbGlzdCIsImRpc3BsYXlPcmRl
+ciI6MTB9LHsibmFtZSI6IkNvZ25pdGlvbiIsImljb24iOiJicmFpbiIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkZhbGxz
+IGFuZCBNb2JpbGl0eSIsImljb24iOiJmb290cHJpbnRzIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQ2FyZSBQbGFubmlu
+ZyIsImljb24iOiJmaWxlLXRleHQiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6IkNvbXByZWhlbnNp
+dmUgR2VyaWF0cmljIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo2MH0s
+eyJuYW1lIjoiRXN0YWJsaXNoZWQgUGF0aWVudCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25N
+aW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkyMTQiXX0seyJuYW1lIjoiQ29nbml0aXZlIEFzc2Vzc21lbnQgYW5kIENhcmUgUGxh
+biIsImNhdGVnb3J5TmFtZSI6IkNvZ25pdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjk5NDgzIl19LHsi
+bmFtZSI6IkRlbWVudGlhIEZvbGxvdy11cCIsImNhdGVnb3J5TmFtZSI6IkNvZ25pdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzB9
+LHsibmFtZSI6IkZhbGxzIFJpc2sgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkZhbGxzIGFuZCBNb2JpbGl0eSIsImR1cmF0
+aW9uTWludXRlcyI6NDV9LHsibmFtZSI6IkdhaXQgYW5kIEJhbGFuY2UgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkZhbGxz
+IGFuZCBNb2JpbGl0eSIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlBvbHlwaGFybWFjeSBhbmQgRGVwcmVzY3JpYmlu
+ZyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJDYXJlIFBsYW5uaW5nIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiQWR2
+YW5jZSBDYXJlIFBsYW5uaW5nIiwiY2F0ZWdvcnlOYW1lIjoiQ2FyZSBQbGFubmluZyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNw
+dENvZGVzIjpbIjk5NDk3Il19LHsibmFtZSI6IkNvbnRpbmVuY2UgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21l
+bnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJGcmFpbHR5IFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21l
+bnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJnZXJfYXNzZXNzbWVudCIs
+Im5hbWUiOiJBc3Nlc3NtZW50IFRvb2xzIn0seyJjb2RlIjoiZ2VyX21vYmlsaXR5IiwibmFtZSI6Ik1vYmlsaXR5IEFpZHMifSx7
+ImNvZGUiOiJnZXJfY29udGluZW5jZSIsIm5hbWUiOiJDb250aW5lbmNlIFN1cHBsaWVzIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6
+WyJSMjYuODEiLCJGMDMuOTAiLCJSNDEuMyIsIk04MS4wIiwiUjU0IiwiTjM5LjAiLCJFODYuMCIsIlo5MS44MSJdLCJjcHQiOlsi
+OTkyMTQiLCI5OTQ4MyIsIjk5NDk3Il19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MzAsInNsb3RJ
+bnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -343,13 +1656,73 @@ ON CONFLICT (code, version) DO UPDATE
 -- geriatrics v1: form 1/1 — geriatric-assessment-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"geriatric-assessment-intake","name":"Geriatric Assessment Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"completed_by","type":"select","label":"Who is completing this form?","options":["The patient","A relative","A carer"],"required":true},{"id":"living_situation","type":"select","label":"Living situation","options":["Alone","With a partner","With family","Residential care","Nursing home"],"required":true},{"id":"mobility","type":"select","label":"Mobility","options":["Independent","Walking stick","Walking frame","Wheelchair","Bed-bound"],"required":true},{"id":"falls_12m","type":"number","label":"Falls in the last 12 months"},{"id":"memory_concerns","type":"checkbox","label":"Are there concerns about memory?"},{"id":"adls","type":"checkboxes","label":"Which of these need help?","options":["Washing","Dressing","Toileting","Eating","Moving about","Managing medicines","Shopping","Cooking"]},{"id":"continence","type":"select","label":"Continence","options":["Continent","Occasional accidents","Incontinent of urine","Incontinent of both"]},{"id":"carer_name","type":"text","label":"Main carer, and their contact number"},{"id":"advance_directive","type":"radio","label":"Is there an advance decision or living will?","options":["Yes","No","Not sure"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImdlcmlhdHJpYy1hc3Nlc3NtZW50LWludGFrZSIsIm5hbWUiOiJHZXJpYXRyaWMgQXNzZXNzbWVudCBJbnRha2Ui
+LCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJs
+YW5ndWFnZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6ImNvbXBsZXRlZF9ieSIs
+InR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IldobyBpcyBjb21wbGV0aW5nIHRoaXMgZm9ybT8iLCJvcHRpb25zIjpbIlRoZSBwYXRp
+ZW50IiwiQSByZWxhdGl2ZSIsIkEgY2FyZXIiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJsaXZpbmdfc2l0dWF0aW9uIiwidHlw
+ZSI6InNlbGVjdCIsImxhYmVsIjoiTGl2aW5nIHNpdHVhdGlvbiIsIm9wdGlvbnMiOlsiQWxvbmUiLCJXaXRoIGEgcGFydG5lciIs
+IldpdGggZmFtaWx5IiwiUmVzaWRlbnRpYWwgY2FyZSIsIk51cnNpbmcgaG9tZSJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Im1v
+YmlsaXR5IiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiTW9iaWxpdHkiLCJvcHRpb25zIjpbIkluZGVwZW5kZW50IiwiV2Fsa2lu
+ZyBzdGljayIsIldhbGtpbmcgZnJhbWUiLCJXaGVlbGNoYWlyIiwiQmVkLWJvdW5kIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoi
+ZmFsbHNfMTJtIiwidHlwZSI6Im51bWJlciIsImxhYmVsIjoiRmFsbHMgaW4gdGhlIGxhc3QgMTIgbW9udGhzIn0seyJpZCI6Im1l
+bW9yeV9jb25jZXJucyIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiQXJlIHRoZXJlIGNvbmNlcm5zIGFib3V0IG1lbW9yeT8i
+fSx7ImlkIjoiYWRscyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJXaGljaCBvZiB0aGVzZSBuZWVkIGhlbHA/Iiwib3B0
+aW9ucyI6WyJXYXNoaW5nIiwiRHJlc3NpbmciLCJUb2lsZXRpbmciLCJFYXRpbmciLCJNb3ZpbmcgYWJvdXQiLCJNYW5hZ2luZyBt
+ZWRpY2luZXMiLCJTaG9wcGluZyIsIkNvb2tpbmciXX0seyJpZCI6ImNvbnRpbmVuY2UiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwi
+OiJDb250aW5lbmNlIiwib3B0aW9ucyI6WyJDb250aW5lbnQiLCJPY2Nhc2lvbmFsIGFjY2lkZW50cyIsIkluY29udGluZW50IG9m
+IHVyaW5lIiwiSW5jb250aW5lbnQgb2YgYm90aCJdfSx7ImlkIjoiY2FyZXJfbmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJN
+YWluIGNhcmVyLCBhbmQgdGhlaXIgY29udGFjdCBudW1iZXIifSx7ImlkIjoiYWR2YW5jZV9kaXJlY3RpdmUiLCJ0eXBlIjoicmFk
+aW8iLCJsYWJlbCI6IklzIHRoZXJlIGFuIGFkdmFuY2UgZGVjaXNpb24gb3IgbGl2aW5nIHdpbGw/Iiwib3B0aW9ucyI6WyJZZXMi
+LCJObyIsIk5vdCBzdXJlIl19XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'geriatrics' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── internal_medicine v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('internal_medicine', 1, 'Internal Medicine', '{"code":"internal_medicine","version":1,"label":"Internal Medicine","description":"Starting configuration for an internal medicine practice: consultation and chronic-care appointment types, and a catalogue weighted towards complex adult medicine.","modules":{"hide":["camps"]},"terminology":{"provider":"Physician","providers":"Physicians"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Annual Review","durationMinutes":40,"color":"#14B8A6","displayOrder":30},{"name":"Chronic Disease Review","durationMinutes":25,"color":"#8B5CF6","displayOrder":40},{"name":"Pre-operative Assessment","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Results Review","durationMinutes":15,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Chronic Disease Management","icon":"activity","displayOrder":20},{"name":"Preventive Care","icon":"shield","displayOrder":30},{"name":"Diagnostics","icon":"search","displayOrder":40}],"offerings":[{"name":"New Patient Consultation, Comprehensive","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99205"]},{"name":"Established Patient Visit, Standard","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Established Patient Visit, Complex","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99215"]},{"name":"Annual Wellness Visit","categoryName":"Preventive Care","durationMinutes":40,"cptCodes":["99386"]},{"name":"Advance Care Planning","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99497"]},{"name":"Diabetes Management","categoryName":"Chronic Disease Management","durationMinutes":25},{"name":"Hypertension Management","categoryName":"Chronic Disease Management","durationMinutes":20},{"name":"Heart Failure Review","categoryName":"Chronic Disease Management","durationMinutes":30},{"name":"Anticoagulation Review","categoryName":"Chronic Disease Management","durationMinutes":15},{"name":"Polypharmacy Review","categoryName":"Chronic Disease Management","durationMinutes":30},{"name":"Electrocardiogram with Interpretation","categoryName":"Diagnostics","durationMinutes":15,"cptCodes":["93000"]},{"name":"Pre-operative Medical Clearance","categoryName":"Diagnostics","durationMinutes":30}],"inventoryCategories":[{"code":"im_consumables","name":"Clinic Consumables"},{"code":"im_diagnostics","name":"Diagnostic Supplies"},{"code":"im_injectables","name":"Injectables"}],"codeSets":{"icd10":["I10","E11.9","I50.9","N18.3","E78.5","D64.9","K21.9","M79.7"],"cpt":["99205","99213","99215","99386","99497","93000"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('internal_medicine', 1, 'Internal Medicine', convert_from(decode('
+eyJjb2RlIjoiaW50ZXJuYWxfbWVkaWNpbmUiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IkludGVybmFsIE1lZGljaW5lIiwiZGVzY3Jp
+cHRpb24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhbiBpbnRlcm5hbCBtZWRpY2luZSBwcmFjdGljZTogY29uc3VsdGF0
+aW9uIGFuZCBjaHJvbmljLWNhcmUgYXBwb2ludG1lbnQgdHlwZXMsIGFuZCBhIGNhdGFsb2d1ZSB3ZWlnaHRlZCB0b3dhcmRzIGNv
+bXBsZXggYWR1bHQgbWVkaWNpbmUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRl
+ciI6IlBoeXNpY2lhbiIsInByb3ZpZGVycyI6IlBoeXNpY2lhbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQ
+YXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6
+MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiMwRUE1RTki
+LCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJBbm51YWwgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjo0MCwiY29sb3IiOiIj
+MTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQ2hyb25pYyBEaXNlYXNlIFJldmlldyIsImR1cmF0aW9uTWludXRl
+cyI6MjUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlByZS1vcGVyYXRpdmUgQXNzZXNzbWVu
+dCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IlJlc3Vs
+dHMgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH1dLCJzZXJ2
+aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJpY29uIjoic3RldGhvc2NvcGUiLCJkaXNwbGF5T3JkZXIi
+OjEwfSx7Im5hbWUiOiJDaHJvbmljIERpc2Vhc2UgTWFuYWdlbWVudCIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6
+MjB9LHsibmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImljb24iOiJzaGllbGQiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJE
+aWFnbm9zdGljcyIsImljb24iOiJzZWFyY2giLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6Ik5ldyBQ
+YXRpZW50IENvbnN1bHRhdGlvbiwgQ29tcHJlaGVuc2l2ZSIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1LCJjcHRDb2RlcyI6WyI5OTIwNSJdfSx7Im5hbWUiOiJFc3RhYmxpc2hlZCBQYXRpZW50IFZpc2l0LCBTdGFu
+ZGFyZCIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5OTIx
+MyJdfSx7Im5hbWUiOiJFc3RhYmxpc2hlZCBQYXRpZW50IFZpc2l0LCBDb21wbGV4IiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0
+aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5MjE1Il19LHsibmFtZSI6IkFubnVhbCBXZWxsbmVzcyBW
+aXNpdCIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6NDAsImNwdENvZGVzIjpbIjk5
+Mzg2Il19LHsibmFtZSI6IkFkdmFuY2UgQ2FyZSBQbGFubmluZyIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImR1
+cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5NDk3Il19LHsibmFtZSI6IkRpYWJldGVzIE1hbmFnZW1lbnQiLCJjYXRl
+Z29yeU5hbWUiOiJDaHJvbmljIERpc2Vhc2UgTWFuYWdlbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjV9LHsibmFtZSI6Ikh5cGVy
+dGVuc2lvbiBNYW5hZ2VtZW50IiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBEaXNlYXNlIE1hbmFnZW1lbnQiLCJkdXJhdGlvbk1p
+bnV0ZXMiOjIwfSx7Im5hbWUiOiJIZWFydCBGYWlsdXJlIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNocm9uaWMgRGlzZWFzZSBN
+YW5hZ2VtZW50IiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiQW50aWNvYWd1bGF0aW9uIFJldmlldyIsImNhdGVnb3J5
+TmFtZSI6IkNocm9uaWMgRGlzZWFzZSBNYW5hZ2VtZW50IiwiZHVyYXRpb25NaW51dGVzIjoxNX0seyJuYW1lIjoiUG9seXBoYXJt
+YWN5IFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNocm9uaWMgRGlzZWFzZSBNYW5hZ2VtZW50IiwiZHVyYXRpb25NaW51dGVzIjoz
+MH0seyJuYW1lIjoiRWxlY3Ryb2NhcmRpb2dyYW0gd2l0aCBJbnRlcnByZXRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0
+aWNzIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTMwMDAiXX0seyJuYW1lIjoiUHJlLW9wZXJhdGl2ZSBNZWRp
+Y2FsIENsZWFyYW5jZSIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjozMH1dLCJpbnZlbnRv
+cnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoiaW1fY29uc3VtYWJsZXMiLCJuYW1lIjoiQ2xpbmljIENvbnN1bWFibGVzIn0seyJjb2Rl
+IjoiaW1fZGlhZ25vc3RpY3MiLCJuYW1lIjoiRGlhZ25vc3RpYyBTdXBwbGllcyJ9LHsiY29kZSI6ImltX2luamVjdGFibGVzIiwi
+bmFtZSI6IkluamVjdGFibGVzIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJJMTAiLCJFMTEuOSIsIkk1MC45IiwiTjE4LjMiLCJF
+NzguNSIsIkQ2NC45IiwiSzIxLjkiLCJNNzkuNyJdLCJjcHQiOlsiOTkyMDUiLCI5OTIxMyIsIjk5MjE1IiwiOTkzODYiLCI5OTQ5
+NyIsIjkzMDAwIl19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MjAsInNsb3RJbnRlcnZhbE1pbnV0
+ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -360,13 +1733,65 @@ ON CONFLICT (code, version) DO UPDATE
 -- internal_medicine v1: form 1/1 — internal-medicine-intake (8 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"internal-medicine-intake","name":"Internal Medicine Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"referral_reason","type":"textarea","label":"Reason for referral or visit","required":true},{"id":"referring_doctor","type":"text","label":"Referring doctor"},{"id":"conditions","type":"textarea","label":"All current medical conditions","required":true},{"id":"medications","type":"textarea","label":"Every medicine you take, with doses","required":true},{"id":"allergies","type":"textarea","label":"Drug allergies and the reaction"},{"id":"hospital_admissions","type":"textarea","label":"Hospital admissions in the last two years"},{"id":"specialists","type":"textarea","label":"Other specialists involved in your care"},{"id":"functional_status","type":"select","label":"How much do your symptoms limit daily activity?","options":["Not at all","A little","Moderately","Severely"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImludGVybmFsLW1lZGljaW5lLWludGFrZSIsIm5hbWUiOiJJbnRlcm5hbCBNZWRpY2luZSBJbnRha2UiLCJ0ZW1w
+bGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFn
+ZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InJlZmVycmFsX3JlYXNvbiIsInR5
+cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUmVhc29uIGZvciByZWZlcnJhbCBvciB2aXNpdCIsInJlcXVpcmVkIjp0cnVlfSx7Imlk
+IjoicmVmZXJyaW5nX2RvY3RvciIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJSZWZlcnJpbmcgZG9jdG9yIn0seyJpZCI6ImNvbmRp
+dGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFsbCBjdXJyZW50IG1lZGljYWwgY29uZGl0aW9ucyIsInJlcXVpcmVk
+Ijp0cnVlfSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkV2ZXJ5IG1lZGljaW5lIHlvdSB0
+YWtlLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJl
+bCI6IkRydWcgYWxsZXJnaWVzIGFuZCB0aGUgcmVhY3Rpb24ifSx7ImlkIjoiaG9zcGl0YWxfYWRtaXNzaW9ucyIsInR5cGUiOiJ0
+ZXh0YXJlYSIsImxhYmVsIjoiSG9zcGl0YWwgYWRtaXNzaW9ucyBpbiB0aGUgbGFzdCB0d28geWVhcnMifSx7ImlkIjoic3BlY2lh
+bGlzdHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Ik90aGVyIHNwZWNpYWxpc3RzIGludm9sdmVkIGluIHlvdXIgY2FyZSJ9
+LHsiaWQiOiJmdW5jdGlvbmFsX3N0YXR1cyIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkhvdyBtdWNoIGRvIHlvdXIgc3ltcHRv
+bXMgbGltaXQgZGFpbHkgYWN0aXZpdHk/Iiwib3B0aW9ucyI6WyJOb3QgYXQgYWxsIiwiQSBsaXR0bGUiLCJNb2RlcmF0ZWx5Iiwi
+U2V2ZXJlbHkiXX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'internal_medicine' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── nephrology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('nephrology', 1, 'Nephrology', '{"code":"nephrology","version":1,"label":"Nephrology","description":"Starting configuration for a renal service: clinic and dialysis appointment types, with a CKD, dialysis and transplant catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Nephrologist","providers":"Nephrologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"CKD Review","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Dialysis Session","durationMinutes":240,"color":"#8B5CF6","displayOrder":40},{"name":"Access Review","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Transplant Follow-up","durationMinutes":40,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Chronic Kidney Disease","icon":"activity","displayOrder":20},{"name":"Dialysis","icon":"droplet","displayOrder":30},{"name":"Transplant","icon":"heart","displayOrder":40}],"offerings":[{"name":"New Patient Nephrology Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Nephrology Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99214"]},{"name":"Chronic Kidney Disease Review","categoryName":"Chronic Kidney Disease","durationMinutes":30},{"name":"Proteinuria Assessment","categoryName":"Chronic Kidney Disease","durationMinutes":30},{"name":"Renal Anaemia Management","categoryName":"Chronic Kidney Disease","durationMinutes":25},{"name":"Haemodialysis Session","categoryName":"Dialysis","durationMinutes":240,"consentFormRequired":true},{"name":"Peritoneal Dialysis Training","categoryName":"Dialysis","durationMinutes":90},{"name":"Dialysis Access Assessment","categoryName":"Dialysis","durationMinutes":30},{"name":"Pre-dialysis Education","categoryName":"Dialysis","durationMinutes":60},{"name":"Transplant Work-up","categoryName":"Transplant","durationMinutes":60},{"name":"Post-transplant Review","categoryName":"Transplant","durationMinutes":40},{"name":"Hypertension and Renal Review","categoryName":"Consultations","durationMinutes":25}],"inventoryCategories":[{"code":"neph_dialysis","name":"Dialysis Consumables"},{"code":"neph_access","name":"Vascular Access Supplies"},{"code":"neph_drugs","name":"Renal Drugs and ESAs"}],"codeSets":{"icd10":["N18.3","N18.4","N18.6","N04.9","I12.9","E11.21","D63.1","N17.9"],"cpt":["99204","99214"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('nephrology', 1, 'Nephrology', convert_from(decode('
+eyJjb2RlIjoibmVwaHJvbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiTmVwaHJvbG9neSIsImRlc2NyaXB0aW9uIjoiU3RhcnRp
+bmcgY29uZmlndXJhdGlvbiBmb3IgYSByZW5hbCBzZXJ2aWNlOiBjbGluaWMgYW5kIGRpYWx5c2lzIGFwcG9pbnRtZW50IHR5cGVz
+LCB3aXRoIGEgQ0tELCBkaWFseXNpcyBhbmQgdHJhbnNwbGFudCBjYXRhbG9ndWUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBz
+Il19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6Ik5lcGhyb2xvZ2lzdCIsInByb3ZpZGVycyI6Ik5lcGhyb2xvZ2lzdHMifSwi
+YXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUs
+ImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJh
+dGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJDS0QgUmV2aWV3Iiwi
+ZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiRGlhbHlzaXMg
+U2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6MjQwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUi
+OiJBY2Nlc3MgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0s
+eyJuYW1lIjoiVHJhbnNwbGFudCBGb2xsb3ctdXAiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJjb2xvciI6IiM2NDc0OEIiLCJkaXNw
+bGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9z
+Y29wZSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkNocm9uaWMgS2lkbmV5IERpc2Vhc2UiLCJpY29uIjoiYWN0aXZpdHki
+LCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJEaWFseXNpcyIsImljb24iOiJkcm9wbGV0IiwiZGlzcGxheU9yZGVyIjozMH0s
+eyJuYW1lIjoiVHJhbnNwbGFudCIsImljb24iOiJoZWFydCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1l
+IjoiTmV3IFBhdGllbnQgTmVwaHJvbG9neSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVy
+YXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIE5lcGhyb2xvZ3kgQ29uc3Vs
+dGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk5
+MjE0Il19LHsibmFtZSI6IkNocm9uaWMgS2lkbmV5IERpc2Vhc2UgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBLaWRu
+ZXkgRGlzZWFzZSIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlByb3RlaW51cmlhIEFzc2Vzc21lbnQiLCJjYXRlZ29y
+eU5hbWUiOiJDaHJvbmljIEtpZG5leSBEaXNlYXNlIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiUmVuYWwgQW5hZW1p
+YSBNYW5hZ2VtZW50IiwiY2F0ZWdvcnlOYW1lIjoiQ2hyb25pYyBLaWRuZXkgRGlzZWFzZSIsImR1cmF0aW9uTWludXRlcyI6MjV9
+LHsibmFtZSI6IkhhZW1vZGlhbHlzaXMgU2Vzc2lvbiIsImNhdGVnb3J5TmFtZSI6IkRpYWx5c2lzIiwiZHVyYXRpb25NaW51dGVz
+IjoyNDAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlBlcml0b25lYWwgRGlhbHlzaXMgVHJhaW5pbmciLCJj
+YXRlZ29yeU5hbWUiOiJEaWFseXNpcyIsImR1cmF0aW9uTWludXRlcyI6OTB9LHsibmFtZSI6IkRpYWx5c2lzIEFjY2VzcyBBc3Nl
+c3NtZW50IiwiY2F0ZWdvcnlOYW1lIjoiRGlhbHlzaXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJQcmUtZGlhbHlz
+aXMgRWR1Y2F0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiRGlhbHlzaXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwfSx7Im5hbWUiOiJUcmFu
+c3BsYW50IFdvcmstdXAiLCJjYXRlZ29yeU5hbWUiOiJUcmFuc3BsYW50IiwiZHVyYXRpb25NaW51dGVzIjo2MH0seyJuYW1lIjoi
+UG9zdC10cmFuc3BsYW50IFJldmlldyIsImNhdGVnb3J5TmFtZSI6IlRyYW5zcGxhbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7
+Im5hbWUiOiJIeXBlcnRlbnNpb24gYW5kIFJlbmFsIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJh
+dGlvbk1pbnV0ZXMiOjI1fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJuZXBoX2RpYWx5c2lzIiwibmFtZSI6IkRp
+YWx5c2lzIENvbnN1bWFibGVzIn0seyJjb2RlIjoibmVwaF9hY2Nlc3MiLCJuYW1lIjoiVmFzY3VsYXIgQWNjZXNzIFN1cHBsaWVz
+In0seyJjb2RlIjoibmVwaF9kcnVncyIsIm5hbWUiOiJSZW5hbCBEcnVncyBhbmQgRVNBcyJ9XSwiY29kZVNldHMiOnsiaWNkMTAi
+OlsiTjE4LjMiLCJOMTguNCIsIk4xOC42IiwiTjA0LjkiLCJJMTIuOSIsIkUxMS4yMSIsIkQ2My4xIiwiTjE3LjkiXSwiY3B0Ijpb
+Ijk5MjA0IiwiOTkyMTQiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjozMCwic2xvdEludGVydmFs
+TWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -377,13 +1802,72 @@ ON CONFLICT (code, version) DO UPDATE
 -- nephrology v1: form 1/1 — nephrology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"nephrology-intake","name":"Nephrology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"referral_reason","type":"textarea","label":"Reason for referral","required":true},{"id":"known_kidney_disease","type":"radio","label":"Have you been told you have kidney disease?","options":["No","Yes","Not sure"]},{"id":"urine_changes","type":"checkboxes","label":"Any of these?","options":["Frothy urine","Blood in urine","Passing less urine","Passing more at night","Swollen ankles or face"]},{"id":"bp_history","type":"text","label":"How long have you had high blood pressure, if at all?"},{"id":"diabetes","type":"radio","label":"Do you have diabetes?","options":["No","Type 1","Type 2"]},{"id":"nsaids","type":"radio","label":"Do you take anti-inflammatory painkillers?","options":["No","Occasionally","Regularly"]},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"family_kidney","type":"checkbox","label":"Kidney disease in the family"},{"id":"dialysis_history","type":"textarea","label":"Any previous dialysis or transplant"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im5lcGhyb2xvZ3ktaW50YWtlIiwibmFtZSI6Ik5lcGhyb2xvZ3kgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoib25i
+b2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwibGFuZ3VhZ2VzIjpbImVuIl0sImNv
+bXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJyZWZlcnJhbF9yZWFzb24iLCJ0eXBlIjoidGV4dGFyZWEi
+LCJsYWJlbCI6IlJlYXNvbiBmb3IgcmVmZXJyYWwiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Imtub3duX2tpZG5leV9kaXNlYXNl
+IiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJIYXZlIHlvdSBiZWVuIHRvbGQgeW91IGhhdmUga2lkbmV5IGRpc2Vhc2U/Iiwib3B0
+aW9ucyI6WyJObyIsIlllcyIsIk5vdCBzdXJlIl19LHsiaWQiOiJ1cmluZV9jaGFuZ2VzIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJs
+YWJlbCI6IkFueSBvZiB0aGVzZT8iLCJvcHRpb25zIjpbIkZyb3RoeSB1cmluZSIsIkJsb29kIGluIHVyaW5lIiwiUGFzc2luZyBs
+ZXNzIHVyaW5lIiwiUGFzc2luZyBtb3JlIGF0IG5pZ2h0IiwiU3dvbGxlbiBhbmtsZXMgb3IgZmFjZSJdfSx7ImlkIjoiYnBfaGlz
+dG9yeSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJIb3cgbG9uZyBoYXZlIHlvdSBoYWQgaGlnaCBibG9vZCBwcmVzc3VyZSwgaWYg
+YXQgYWxsPyJ9LHsiaWQiOiJkaWFiZXRlcyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiRG8geW91IGhhdmUgZGlhYmV0ZXM/Iiwi
+b3B0aW9ucyI6WyJObyIsIlR5cGUgMSIsIlR5cGUgMiJdfSx7ImlkIjoibnNhaWRzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJE
+byB5b3UgdGFrZSBhbnRpLWluZmxhbW1hdG9yeSBwYWlua2lsbGVycz8iLCJvcHRpb25zIjpbIk5vIiwiT2NjYXNpb25hbGx5Iiwi
+UmVndWxhcmx5Il19LHsiaWQiOiJtZWRpY2F0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ3VycmVudCBtZWRpY2lu
+ZXMsIHdpdGggZG9zZXMiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImZhbWlseV9raWRuZXkiLCJ0eXBlIjoiY2hlY2tib3giLCJs
+YWJlbCI6IktpZG5leSBkaXNlYXNlIGluIHRoZSBmYW1pbHkifSx7ImlkIjoiZGlhbHlzaXNfaGlzdG9yeSIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiQW55IHByZXZpb3VzIGRpYWx5c2lzIG9yIHRyYW5zcGxhbnQifV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'nephrology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── neurology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('neurology', 1, 'Neurology', '{"code":"neurology","version":1,"label":"Neurology","description":"Starting configuration for a neurology practice: clinic and neurophysiology appointment types, with a headache, epilepsy and movement-disorder catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Neurologist","providers":"Neurologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Electroencephalogram","durationMinutes":60,"color":"#14B8A6","displayOrder":30},{"name":"Nerve Conduction Study","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Botulinum Toxin Clinic","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Infusion","durationMinutes":120,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Neurophysiology","icon":"activity","displayOrder":20},{"name":"Headache","icon":"brain","displayOrder":30},{"name":"Movement Disorders","icon":"move","displayOrder":40}],"offerings":[{"name":"New Patient Neurology Consultation","categoryName":"Consultations","durationMinutes":60,"cptCodes":["99205"]},{"name":"Follow-up Neurology Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99214"]},{"name":"Routine Electroencephalogram","categoryName":"Neurophysiology","durationMinutes":60,"cptCodes":["95816"],"requiresPreparation":true,"preparationInstructions":"Wash your hair the night before and use no conditioner, gel or spray. Avoid caffeine on the day. Sleep less than usual if you have been asked to."},{"name":"Electromyography","categoryName":"Neurophysiology","durationMinutes":60,"cptCodes":["95886"],"consentFormRequired":true},{"name":"Headache and Migraine Review","categoryName":"Headache","durationMinutes":30},{"name":"Botulinum Toxin for Chronic Migraine","categoryName":"Headache","durationMinutes":30,"consentFormRequired":true},{"name":"Epilepsy Review","categoryName":"Consultations","durationMinutes":30},{"name":"Parkinson Disease Review","categoryName":"Movement Disorders","durationMinutes":40},{"name":"Tremor Assessment","categoryName":"Movement Disorders","durationMinutes":40},{"name":"Multiple Sclerosis Review","categoryName":"Consultations","durationMinutes":40},{"name":"Memory and Cognition Assessment","categoryName":"Consultations","durationMinutes":60},{"name":"Neuropathy Assessment","categoryName":"Consultations","durationMinutes":40}],"inventoryCategories":[{"code":"neuro_eeg","name":"EEG Electrodes and Gel"},{"code":"neuro_emg","name":"EMG Needles"},{"code":"neuro_botulinum","name":"Botulinum Toxin"},{"code":"neuro_infusion","name":"Infusion Supplies"}],"codeSets":{"icd10":["G43.909","G40.909","G20","G35","G62.9","R42","R51.9","G56.00"],"cpt":["99205","99214","95816","95886"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('neurology', 1, 'Neurology', convert_from(decode('
+eyJjb2RlIjoibmV1cm9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJOZXVyb2xvZ3kiLCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5n
+IGNvbmZpZ3VyYXRpb24gZm9yIGEgbmV1cm9sb2d5IHByYWN0aWNlOiBjbGluaWMgYW5kIG5ldXJvcGh5c2lvbG9neSBhcHBvaW50
+bWVudCB0eXBlcywgd2l0aCBhIGhlYWRhY2hlLCBlcGlsZXBzeSBhbmQgbW92ZW1lbnQtZGlzb3JkZXIgY2F0YWxvZ3VlLiIsIm1v
+ZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJOZXVyb2xvZ2lzdCIsInByb3ZpZGVy
+cyI6Ik5ldXJvbG9naXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgQ29uc3VsdGF0aW9uIiwi
+ZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiRm9sbG93LXVw
+IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsi
+bmFtZSI6IkVsZWN0cm9lbmNlcGhhbG9ncmFtIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxh
+eU9yZGVyIjozMH0seyJuYW1lIjoiTmVydmUgQ29uZHVjdGlvbiBTdHVkeSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoi
+IzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkJvdHVsaW51bSBUb3hpbiBDbGluaWMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJJbmZ1c2lvbiIsImR1cmF0aW9uTWlu
+dXRlcyI6MTIwLCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1l
+IjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6Ik5ldXJvcGh5
+c2lvbG9neSIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkhlYWRhY2hlIiwiaWNvbiI6ImJy
+YWluIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiTW92ZW1lbnQgRGlzb3JkZXJzIiwiaWNvbiI6Im1vdmUiLCJkaXNwbGF5
+T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IE5ldXJvbG9neSBDb25zdWx0YXRpb24iLCJjYXRl
+Z29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTkyMDUiXX0seyJuYW1l
+IjoiRm9sbG93LXVwIE5ldXJvbG9neSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRp
+b25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkyMTQiXX0seyJuYW1lIjoiUm91dGluZSBFbGVjdHJvZW5jZXBoYWxvZ3JhbSIs
+ImNhdGVnb3J5TmFtZSI6Ik5ldXJvcGh5c2lvbG9neSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjk1ODE2Il0s
+InJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25zIjoiV2FzaCB5b3VyIGhhaXIgdGhlIG5p
+Z2h0IGJlZm9yZSBhbmQgdXNlIG5vIGNvbmRpdGlvbmVyLCBnZWwgb3Igc3ByYXkuIEF2b2lkIGNhZmZlaW5lIG9uIHRoZSBkYXku
+IFNsZWVwIGxlc3MgdGhhbiB1c3VhbCBpZiB5b3UgaGF2ZSBiZWVuIGFza2VkIHRvLiJ9LHsibmFtZSI6IkVsZWN0cm9teW9ncmFw
+aHkiLCJjYXRlZ29yeU5hbWUiOiJOZXVyb3BoeXNpb2xvZ3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6WyI5NTg4
+NiJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJIZWFkYWNoZSBhbmQgTWlncmFpbmUgUmV2aWV3IiwiY2F0
+ZWdvcnlOYW1lIjoiSGVhZGFjaGUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJCb3R1bGludW0gVG94aW4gZm9yIENo
+cm9uaWMgTWlncmFpbmUiLCJjYXRlZ29yeU5hbWUiOiJIZWFkYWNoZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbnNlbnRGb3Jt
+UmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkVwaWxlcHN5IFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJQYXJraW5zb24gRGlzZWFzZSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJNb3Zl
+bWVudCBEaXNvcmRlcnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJUcmVtb3IgQXNzZXNzbWVudCIsImNhdGVnb3J5
+TmFtZSI6Ik1vdmVtZW50IERpc29yZGVycyIsImR1cmF0aW9uTWludXRlcyI6NDB9LHsibmFtZSI6Ik11bHRpcGxlIFNjbGVyb3Np
+cyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0MH0seyJuYW1lIjoiTWVt
+b3J5IGFuZCBDb2duaXRpb24gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjYwfSx7Im5hbWUiOiJOZXVyb3BhdGh5IEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVy
+YXRpb25NaW51dGVzIjo0MH1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoibmV1cm9fZWVnIiwibmFtZSI6IkVFRyBF
+bGVjdHJvZGVzIGFuZCBHZWwifSx7ImNvZGUiOiJuZXVyb19lbWciLCJuYW1lIjoiRU1HIE5lZWRsZXMifSx7ImNvZGUiOiJuZXVy
+b19ib3R1bGludW0iLCJuYW1lIjoiQm90dWxpbnVtIFRveGluIn0seyJjb2RlIjoibmV1cm9faW5mdXNpb24iLCJuYW1lIjoiSW5m
+dXNpb24gU3VwcGxpZXMifV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIkc0My45MDkiLCJHNDAuOTA5IiwiRzIwIiwiRzM1IiwiRzYy
+LjkiLCJSNDIiLCJSNTEuOSIsIkc1Ni4wMCJdLCJjcHQiOlsiOTkyMDUiLCI5OTIxNCIsIjk1ODE2IiwiOTU4ODYiXX0sInNldHRp
+bmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjozMCwic2xvdEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7
+InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -394,13 +1878,72 @@ ON CONFLICT (code, version) DO UPDATE
 -- neurology v1: form 1/1 — neurology-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"neurology-intake","name":"Neurology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_problem","type":"checkboxes","label":"What brings you in?","options":["Headaches","Blackouts or seizures","Dizziness","Weakness","Numbness or tingling","Tremor","Memory problems","Walking difficulty","Vision problems"],"required":true},{"id":"description","type":"textarea","label":"Describe what happens, in your own words","required":true},{"id":"onset","type":"text","label":"When did it start, and did it come on suddenly or gradually?"},{"id":"frequency","type":"text","label":"How often does it happen?"},{"id":"witness_account","type":"textarea","label":"If anyone has seen an episode, what did they describe?"},{"id":"triggers","type":"textarea","label":"Anything that brings it on or makes it worse"},{"id":"head_injury","type":"checkbox","label":"Any significant head injury in the past"},{"id":"family_neuro","type":"textarea","label":"Neurological conditions in the family"},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"driving","type":"radio","label":"Do you drive?","options":["No","Yes"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im5ldXJvbG9neS1pbnRha2UiLCJuYW1lIjoiTmV1cm9sb2d5IEludGFrZSIsInRlbXBsYXRlVHlwZSI6Im9uYm9h
+cmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJdLCJjb21w
+bGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoibWFpbl9wcm9ibGVtIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJs
+YWJlbCI6IldoYXQgYnJpbmdzIHlvdSBpbj8iLCJvcHRpb25zIjpbIkhlYWRhY2hlcyIsIkJsYWNrb3V0cyBvciBzZWl6dXJlcyIs
+IkRpenppbmVzcyIsIldlYWtuZXNzIiwiTnVtYm5lc3Mgb3IgdGluZ2xpbmciLCJUcmVtb3IiLCJNZW1vcnkgcHJvYmxlbXMiLCJX
+YWxraW5nIGRpZmZpY3VsdHkiLCJWaXNpb24gcHJvYmxlbXMiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkZXNjcmlwdGlvbiIs
+InR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiRGVzY3JpYmUgd2hhdCBoYXBwZW5zLCBpbiB5b3VyIG93biB3b3JkcyIsInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoib25zZXQiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiV2hlbiBkaWQgaXQgc3RhcnQsIGFuZCBkaWQg
+aXQgY29tZSBvbiBzdWRkZW5seSBvciBncmFkdWFsbHk/In0seyJpZCI6ImZyZXF1ZW5jeSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwi
+OiJIb3cgb2Z0ZW4gZG9lcyBpdCBoYXBwZW4/In0seyJpZCI6IndpdG5lc3NfYWNjb3VudCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxh
+YmVsIjoiSWYgYW55b25lIGhhcyBzZWVuIGFuIGVwaXNvZGUsIHdoYXQgZGlkIHRoZXkgZGVzY3JpYmU/In0seyJpZCI6InRyaWdn
+ZXJzIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJBbnl0aGluZyB0aGF0IGJyaW5ncyBpdCBvbiBvciBtYWtlcyBpdCB3b3Jz
+ZSJ9LHsiaWQiOiJoZWFkX2luanVyeSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiQW55IHNpZ25pZmljYW50IGhlYWQgaW5q
+dXJ5IGluIHRoZSBwYXN0In0seyJpZCI6ImZhbWlseV9uZXVybyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiTmV1cm9sb2dp
+Y2FsIGNvbmRpdGlvbnMgaW4gdGhlIGZhbWlseSJ9LHsiaWQiOiJtZWRpY2F0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiQ3VycmVudCBtZWRpY2luZXMsIHdpdGggZG9zZXMiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImRyaXZpbmciLCJ0eXBlIjoi
+cmFkaW8iLCJsYWJlbCI6IkRvIHlvdSBkcml2ZT8iLCJvcHRpb25zIjpbIk5vIiwiWWVzIl19XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'neurology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── neurosurgery v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('neurosurgery', 1, 'Neurosurgery', '{"code":"neurosurgery","version":1,"label":"Neurosurgery","description":"Starting configuration for a neurosurgical practice: consultation, imaging-review and theatre appointment types, with a spinal and cranial catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Neurosurgeon","providers":"Neurosurgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":25,"color":"#0EA5E9","displayOrder":20},{"name":"Imaging Review","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Pre-operative Assessment","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Post-operative Review","durationMinutes":25,"color":"#F59E0B","displayOrder":50},{"name":"Spinal Injection","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Spine","icon":"align-center","displayOrder":20},{"name":"Cranial","icon":"brain","displayOrder":30},{"name":"Pain Procedures","icon":"syringe","displayOrder":40}],"offerings":[{"name":"New Patient Neurosurgical Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99205"]},{"name":"Follow-up Neurosurgical Consultation","categoryName":"Consultations","durationMinutes":25,"cptCodes":["99214"]},{"name":"Imaging Review Consultation","categoryName":"Consultations","durationMinutes":30},{"name":"Lumbar Disc Surgery","categoryName":"Spine","durationMinutes":120,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours beforehand. Arrange help at home; you will be advised not to lift or drive for several weeks."},{"name":"Cervical Spine Surgery","categoryName":"Spine","durationMinutes":150,"consentFormRequired":true},{"name":"Lumbar Decompression","categoryName":"Spine","durationMinutes":120,"consentFormRequired":true},{"name":"Spinal Fusion Assessment","categoryName":"Spine","durationMinutes":45},{"name":"Craniotomy","categoryName":"Cranial","durationMinutes":240,"consentFormRequired":true},{"name":"Hydrocephalus and Shunt Review","categoryName":"Cranial","durationMinutes":30},{"name":"Brain Tumour Review","categoryName":"Cranial","durationMinutes":45},{"name":"Epidural Steroid Injection","categoryName":"Pain Procedures","durationMinutes":45,"consentFormRequired":true},{"name":"Nerve Root Block","categoryName":"Pain Procedures","durationMinutes":45,"consentFormRequired":true}],"inventoryCategories":[{"code":"nsurg_implants","name":"Spinal Implants"},{"code":"nsurg_theatre","name":"Neurosurgical Theatre Consumables"},{"code":"nsurg_injectables","name":"Injectables for Pain Procedures"}],"codeSets":{"icd10":["M51.26","M48.061","M54.16","G91.9","C71.9","S06.0X0A","M47.816"],"cpt":["99205","99214"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('neurosurgery', 1, 'Neurosurgery', convert_from(decode('
+eyJjb2RlIjoibmV1cm9zdXJnZXJ5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJOZXVyb3N1cmdlcnkiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgbmV1cm9zdXJnaWNhbCBwcmFjdGljZTogY29uc3VsdGF0aW9uLCBpbWFnaW5nLXJl
+dmlldyBhbmQgdGhlYXRyZSBhcHBvaW50bWVudCB0eXBlcywgd2l0aCBhIHNwaW5hbCBhbmQgY3JhbmlhbCBjYXRhbG9ndWUuIiwi
+bW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6Ik5ldXJvc3VyZ2VvbiIsInByb3Zp
+ZGVycyI6Ik5ldXJvc3VyZ2VvbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlv
+biIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxv
+dy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIw
+fSx7Im5hbWUiOiJJbWFnaW5nIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlP
+cmRlciI6MzB9LHsibmFtZSI6IlByZS1vcGVyYXRpdmUgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoi
+IzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlBvc3Qtb3BlcmF0aXZlIFJldmlldyIsImR1cmF0aW9uTWludXRl
+cyI6MjUsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IlNwaW5hbCBJbmplY3Rpb24iLCJkdXJh
+dGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpb
+eyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IlNw
+aW5lIiwiaWNvbiI6ImFsaWduLWNlbnRlciIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkNyYW5pYWwiLCJpY29uIjoiYnJh
+aW4iLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJQYWluIFByb2NlZHVyZXMiLCJpY29uIjoic3lyaW5nZSIsImRpc3BsYXlP
+cmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgTmV1cm9zdXJnaWNhbCBDb25zdWx0YXRpb24iLCJj
+YXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTkyMDUiXX0seyJu
+YW1lIjoiRm9sbG93LXVwIE5ldXJvc3VyZ2ljYWwgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIs
+ImR1cmF0aW9uTWludXRlcyI6MjUsImNwdENvZGVzIjpbIjk5MjE0Il19LHsibmFtZSI6IkltYWdpbmcgUmV2aWV3IENvbnN1bHRh
+dGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJMdW1iYXIg
+RGlzYyBTdXJnZXJ5IiwiY2F0ZWdvcnlOYW1lIjoiU3BpbmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY29uc2VudEZvcm1SZXF1
+aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJOb3RoaW5nIHRv
+IGVhdCBmb3Igc2l4IGhvdXJzIGJlZm9yZWhhbmQuIEFycmFuZ2UgaGVscCBhdCBob21lOyB5b3Ugd2lsbCBiZSBhZHZpc2VkIG5v
+dCB0byBsaWZ0IG9yIGRyaXZlIGZvciBzZXZlcmFsIHdlZWtzLiJ9LHsibmFtZSI6IkNlcnZpY2FsIFNwaW5lIFN1cmdlcnkiLCJj
+YXRlZ29yeU5hbWUiOiJTcGluZSIsImR1cmF0aW9uTWludXRlcyI6MTUwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5h
+bWUiOiJMdW1iYXIgRGVjb21wcmVzc2lvbiIsImNhdGVnb3J5TmFtZSI6IlNwaW5lIiwiZHVyYXRpb25NaW51dGVzIjoxMjAsImNv
+bnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlNwaW5hbCBGdXNpb24gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6
+IlNwaW5lIiwiZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1lIjoiQ3JhbmlvdG9teSIsImNhdGVnb3J5TmFtZSI6IkNyYW5pYWwi
+LCJkdXJhdGlvbk1pbnV0ZXMiOjI0MCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiSHlkcm9jZXBoYWx1cyBh
+bmQgU2h1bnQgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ3JhbmlhbCIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IkJy
+YWluIFR1bW91ciBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJDcmFuaWFsIiwiZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1lIjoi
+RXBpZHVyYWwgU3Rlcm9pZCBJbmplY3Rpb24iLCJjYXRlZ29yeU5hbWUiOiJQYWluIFByb2NlZHVyZXMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjQ1LCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJOZXJ2ZSBSb290IEJsb2NrIiwiY2F0ZWdvcnlOYW1l
+IjoiUGFpbiBQcm9jZWR1cmVzIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX1dLCJpbnZl
+bnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoibnN1cmdfaW1wbGFudHMiLCJuYW1lIjoiU3BpbmFsIEltcGxhbnRzIn0seyJjb2Rl
+IjoibnN1cmdfdGhlYXRyZSIsIm5hbWUiOiJOZXVyb3N1cmdpY2FsIFRoZWF0cmUgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJuc3Vy
+Z19pbmplY3RhYmxlcyIsIm5hbWUiOiJJbmplY3RhYmxlcyBmb3IgUGFpbiBQcm9jZWR1cmVzIn1dLCJjb2RlU2V0cyI6eyJpY2Qx
+MCI6WyJNNTEuMjYiLCJNNDguMDYxIiwiTTU0LjE2IiwiRzkxLjkiLCJDNzEuOSIsIlMwNi4wWDBBIiwiTTQ3LjgxNiJdLCJjcHQi
+OlsiOTkyMDUiLCI5OTIxNCJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjMwLCJzbG90SW50ZXJ2
+YWxNaW51dGVzIjoxNX0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -411,13 +1954,67 @@ ON CONFLICT (code, version) DO UPDATE
 -- neurosurgery v1: form 1/1 — neurosurgical-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"neurosurgical-intake","name":"Neurosurgical Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"referral_reason","type":"textarea","label":"Reason for referral","required":true},{"id":"symptom_area","type":"checkboxes","label":"Where are the symptoms?","options":["Head","Neck","Arm","Back","Leg"],"required":true},{"id":"pain_vs_weakness","type":"checkboxes","label":"What are you experiencing?","options":["Pain","Numbness","Pins and needles","Weakness","Loss of balance","Bladder or bowel changes"]},{"id":"red_flags","type":"checkboxes","label":"Any of these?","options":["Loss of bladder control","Loss of bowel control","Numbness between the legs","Rapidly worsening weakness","None of these"],"required":true},{"id":"onset","type":"text","label":"When did it start?"},{"id":"imaging","type":"textarea","label":"Scans already done, where and when"},{"id":"previous_spine_surgery","type":"textarea","label":"Previous spine or brain surgery"},{"id":"medications","type":"textarea","label":"Current medicines, including blood thinners","required":true},{"id":"walking_aid","type":"radio","label":"Do you use a walking aid?","options":["No","Stick","Frame","Wheelchair"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im5ldXJvc3VyZ2ljYWwtaW50YWtlIiwibmFtZSI6Ik5ldXJvc3VyZ2ljYWwgSW50YWtlIiwidGVtcGxhdGVUeXBl
+Ijoib25ib2FyZGluZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwibGFuZ3VhZ2VzIjpbImVu
+Il0sImNvbXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJyZWZlcnJhbF9yZWFzb24iLCJ0eXBlIjoidGV4
+dGFyZWEiLCJsYWJlbCI6IlJlYXNvbiBmb3IgcmVmZXJyYWwiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InN5bXB0b21fYXJlYSIs
+InR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJXaGVyZSBhcmUgdGhlIHN5bXB0b21zPyIsIm9wdGlvbnMiOlsiSGVhZCIsIk5l
+Y2siLCJBcm0iLCJCYWNrIiwiTGVnIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicGFpbl92c193ZWFrbmVzcyIsInR5cGUiOiJj
+aGVja2JveGVzIiwibGFiZWwiOiJXaGF0IGFyZSB5b3UgZXhwZXJpZW5jaW5nPyIsIm9wdGlvbnMiOlsiUGFpbiIsIk51bWJuZXNz
+IiwiUGlucyBhbmQgbmVlZGxlcyIsIldlYWtuZXNzIiwiTG9zcyBvZiBiYWxhbmNlIiwiQmxhZGRlciBvciBib3dlbCBjaGFuZ2Vz
+Il19LHsiaWQiOiJyZWRfZmxhZ3MiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiQW55IG9mIHRoZXNlPyIsIm9wdGlvbnMi
+OlsiTG9zcyBvZiBibGFkZGVyIGNvbnRyb2wiLCJMb3NzIG9mIGJvd2VsIGNvbnRyb2wiLCJOdW1ibmVzcyBiZXR3ZWVuIHRoZSBs
+ZWdzIiwiUmFwaWRseSB3b3JzZW5pbmcgd2Vha25lc3MiLCJOb25lIG9mIHRoZXNlIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoi
+b25zZXQiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiV2hlbiBkaWQgaXQgc3RhcnQ/In0seyJpZCI6ImltYWdpbmciLCJ0eXBlIjoi
+dGV4dGFyZWEiLCJsYWJlbCI6IlNjYW5zIGFscmVhZHkgZG9uZSwgd2hlcmUgYW5kIHdoZW4ifSx7ImlkIjoicHJldmlvdXNfc3Bp
+bmVfc3VyZ2VyeSIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgc3BpbmUgb3IgYnJhaW4gc3VyZ2VyeSJ9LHsi
+aWQiOiJtZWRpY2F0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQ3VycmVudCBtZWRpY2luZXMsIGluY2x1ZGluZyBi
+bG9vZCB0aGlubmVycyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoid2Fsa2luZ19haWQiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6
+IkRvIHlvdSB1c2UgYSB3YWxraW5nIGFpZD8iLCJvcHRpb25zIjpbIk5vIiwiU3RpY2siLCJGcmFtZSIsIldoZWVsY2hhaXIiXX1d
+fV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'neurosurgery' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── nutrition v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('nutrition', 1, 'Nutrition and Dietetics', '{"code":"nutrition","version":1,"label":"Nutrition and Dietetics","description":"Starting configuration for a dietetic service: assessment and review appointment types built around medical nutrition therapy.","modules":{"hide":["camps","rcm","clinicalServices"]},"terminology":{"provider":"Dietitian","providers":"Dietitians"},"appointmentTypes":[{"name":"Initial Dietetic Assessment","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Review","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Group Session","durationMinutes":90,"color":"#14B8A6","displayOrder":30},{"name":"Body Composition Assessment","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Telephone Review","durationMinutes":20,"color":"#F59E0B","displayOrder":50}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Medical Nutrition Therapy","icon":"apple","displayOrder":20},{"name":"Group Programmes","icon":"users","displayOrder":30}],"offerings":[{"name":"Medical Nutrition Therapy, Initial Assessment","categoryName":"Assessment","durationMinutes":60,"cptCodes":["97802"]},{"name":"Medical Nutrition Therapy, Follow-up","categoryName":"Assessment","durationMinutes":30,"cptCodes":["97803"]},{"name":"Group Medical Nutrition Therapy","categoryName":"Group Programmes","durationMinutes":90,"cptCodes":["97804"]},{"name":"Diabetes Nutrition Counselling","categoryName":"Medical Nutrition Therapy","durationMinutes":45},{"name":"Weight Management Programme","categoryName":"Medical Nutrition Therapy","durationMinutes":45},{"name":"Coeliac and Food Intolerance Counselling","categoryName":"Medical Nutrition Therapy","durationMinutes":45},{"name":"Renal Diet Counselling","categoryName":"Medical Nutrition Therapy","durationMinutes":45},{"name":"Enteral Feeding Review","categoryName":"Medical Nutrition Therapy","durationMinutes":30},{"name":"Paediatric Nutrition Assessment","categoryName":"Assessment","durationMinutes":45,"maxAge":17},{"name":"Body Composition Analysis","categoryName":"Assessment","durationMinutes":30}],"inventoryCategories":[{"code":"nut_supplements","name":"Nutritional Supplements"},{"code":"nut_enteral","name":"Enteral Feeds and Giving Sets"},{"code":"nut_measurement","name":"Measurement Equipment"}],"codeSets":{"icd10":["E66.9","E11.9","E43","K90.0","N18.3","R63.4","E44.0"],"cpt":["97802","97803","97804"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('nutrition', 1, 'Nutrition and Dietetics', convert_from(decode('
+eyJjb2RlIjoibnV0cml0aW9uIiwidmVyc2lvbiI6MSwibGFiZWwiOiJOdXRyaXRpb24gYW5kIERpZXRldGljcyIsImRlc2NyaXB0
+aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSBkaWV0ZXRpYyBzZXJ2aWNlOiBhc3Nlc3NtZW50IGFuZCByZXZpZXcg
+YXBwb2ludG1lbnQgdHlwZXMgYnVpbHQgYXJvdW5kIG1lZGljYWwgbnV0cml0aW9uIHRoZXJhcHkuIiwibW9kdWxlcyI6eyJoaWRl
+IjpbImNhbXBzIiwicmNtIiwiY2xpbmljYWxTZXJ2aWNlcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJEaWV0aXRpYW4i
+LCJwcm92aWRlcnMiOiJEaWV0aXRpYW5zIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJJbml0aWFsIERpZXRldGljIEFz
+c2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUi
+OiJGb2xsb3ctdXAgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoy
+MH0seyJuYW1lIjoiR3JvdXAgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6OTAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlP
+cmRlciI6MzB9LHsibmFtZSI6IkJvZHkgQ29tcG9zaXRpb24gQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9y
+IjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlRlbGVwaG9uZSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMi
+OjIwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQXNz
+ZXNzbWVudCIsImljb24iOiJjbGlwYm9hcmQtbGlzdCIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6Ik1lZGljYWwgTnV0cml0
+aW9uIFRoZXJhcHkiLCJpY29uIjoiYXBwbGUiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJHcm91cCBQcm9ncmFtbWVzIiwi
+aWNvbiI6InVzZXJzIiwiZGlzcGxheU9yZGVyIjozMH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJNZWRpY2FsIE51dHJpdGlvbiBU
+aGVyYXB5LCBJbml0aWFsIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo2
+MCwiY3B0Q29kZXMiOlsiOTc4MDIiXX0seyJuYW1lIjoiTWVkaWNhbCBOdXRyaXRpb24gVGhlcmFweSwgRm9sbG93LXVwIiwiY2F0
+ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk3ODAzIl19LHsibmFtZSI6
+Ikdyb3VwIE1lZGljYWwgTnV0cml0aW9uIFRoZXJhcHkiLCJjYXRlZ29yeU5hbWUiOiJHcm91cCBQcm9ncmFtbWVzIiwiZHVyYXRp
+b25NaW51dGVzIjo5MCwiY3B0Q29kZXMiOlsiOTc4MDQiXX0seyJuYW1lIjoiRGlhYmV0ZXMgTnV0cml0aW9uIENvdW5zZWxsaW5n
+IiwiY2F0ZWdvcnlOYW1lIjoiTWVkaWNhbCBOdXRyaXRpb24gVGhlcmFweSIsImR1cmF0aW9uTWludXRlcyI6NDV9LHsibmFtZSI6
+IldlaWdodCBNYW5hZ2VtZW50IFByb2dyYW1tZSIsImNhdGVnb3J5TmFtZSI6Ik1lZGljYWwgTnV0cml0aW9uIFRoZXJhcHkiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJDb2VsaWFjIGFuZCBGb29kIEludG9sZXJhbmNlIENvdW5zZWxsaW5nIiwiY2F0
+ZWdvcnlOYW1lIjoiTWVkaWNhbCBOdXRyaXRpb24gVGhlcmFweSIsImR1cmF0aW9uTWludXRlcyI6NDV9LHsibmFtZSI6IlJlbmFs
+IERpZXQgQ291bnNlbGxpbmciLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2FsIE51dHJpdGlvbiBUaGVyYXB5IiwiZHVyYXRpb25NaW51
+dGVzIjo0NX0seyJuYW1lIjoiRW50ZXJhbCBGZWVkaW5nIFJldmlldyIsImNhdGVnb3J5TmFtZSI6Ik1lZGljYWwgTnV0cml0aW9u
+IFRoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJQYWVkaWF0cmljIE51dHJpdGlvbiBBc3Nlc3NtZW50Iiwi
+Y2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsIm1heEFnZSI6MTd9LHsibmFtZSI6IkJvZHkg
+Q29tcG9zaXRpb24gQW5hbHlzaXMiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjozMH1dLCJp
+bnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoibnV0X3N1cHBsZW1lbnRzIiwibmFtZSI6Ik51dHJpdGlvbmFsIFN1cHBsZW1l
+bnRzIn0seyJjb2RlIjoibnV0X2VudGVyYWwiLCJuYW1lIjoiRW50ZXJhbCBGZWVkcyBhbmQgR2l2aW5nIFNldHMifSx7ImNvZGUi
+OiJudXRfbWVhc3VyZW1lbnQiLCJuYW1lIjoiTWVhc3VyZW1lbnQgRXF1aXBtZW50In1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJF
+NjYuOSIsIkUxMS45IiwiRTQzIiwiSzkwLjAiLCJOMTguMyIsIlI2My40IiwiRTQ0LjAiXSwiY3B0IjpbIjk3ODAyIiwiOTc4MDMi
+LCI5NzgwNCJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjMwLCJzbG90SW50ZXJ2YWxNaW51dGVz
+IjoxNX0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -428,13 +2025,76 @@ ON CONFLICT (code, version) DO UPDATE
 -- nutrition v1: form 1/1 — dietetic-assessment (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"dietetic-assessment","name":"Dietetic Assessment","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"referral_reason","type":"textarea","label":"Reason for referral","required":true},{"id":"weight_history","type":"textarea","label":"Weight history, and any recent change"},{"id":"typical_day","type":"textarea","label":"What you eat and drink on a typical day","required":true},{"id":"restrictions","type":"checkboxes","label":"Dietary restrictions","options":["Vegetarian","Vegan","Halal","Kosher","Gluten free","Dairy free","Nut free","Other"]},{"id":"allergies","type":"textarea","label":"Food allergies and intolerances"},{"id":"appetite","type":"select","label":"Appetite","options":["Good","Reduced","Poor","Increased"]},{"id":"gi_symptoms","type":"checkboxes","label":"Any of these?","options":["Nausea","Vomiting","Constipation","Diarrhoea","Reflux","Bloating","Difficulty swallowing"]},{"id":"supplements","type":"textarea","label":"Supplements you take"},{"id":"activity","type":"text","label":"Physical activity in a typical week"},{"id":"goals","type":"textarea","label":"What you would like to get out of this"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImRpZXRldGljLWFzc2Vzc21lbnQiLCJuYW1lIjoiRGlldGV0aWMgQXNzZXNzbWVudCIsInRlbXBsYXRlVHlwZSI6
+Im9uYm9hcmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJd
+LCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoicmVmZXJyYWxfcmVhc29uIiwidHlwZSI6InRleHRh
+cmVhIiwibGFiZWwiOiJSZWFzb24gZm9yIHJlZmVycmFsIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJ3ZWlnaHRfaGlzdG9yeSIs
+InR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2VpZ2h0IGhpc3RvcnksIGFuZCBhbnkgcmVjZW50IGNoYW5nZSJ9LHsiaWQiOiJ0
+eXBpY2FsX2RheSIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hhdCB5b3UgZWF0IGFuZCBkcmluayBvbiBhIHR5cGljYWwg
+ZGF5IiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJyZXN0cmljdGlvbnMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiRGll
+dGFyeSByZXN0cmljdGlvbnMiLCJvcHRpb25zIjpbIlZlZ2V0YXJpYW4iLCJWZWdhbiIsIkhhbGFsIiwiS29zaGVyIiwiR2x1dGVu
+IGZyZWUiLCJEYWlyeSBmcmVlIiwiTnV0IGZyZWUiLCJPdGhlciJdfSx7ImlkIjoiYWxsZXJnaWVzIiwidHlwZSI6InRleHRhcmVh
+IiwibGFiZWwiOiJGb29kIGFsbGVyZ2llcyBhbmQgaW50b2xlcmFuY2VzIn0seyJpZCI6ImFwcGV0aXRlIiwidHlwZSI6InNlbGVj
+dCIsImxhYmVsIjoiQXBwZXRpdGUiLCJvcHRpb25zIjpbIkdvb2QiLCJSZWR1Y2VkIiwiUG9vciIsIkluY3JlYXNlZCJdfSx7Imlk
+IjoiZ2lfc3ltcHRvbXMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiQW55IG9mIHRoZXNlPyIsIm9wdGlvbnMiOlsiTmF1
+c2VhIiwiVm9taXRpbmciLCJDb25zdGlwYXRpb24iLCJEaWFycmhvZWEiLCJSZWZsdXgiLCJCbG9hdGluZyIsIkRpZmZpY3VsdHkg
+c3dhbGxvd2luZyJdfSx7ImlkIjoic3VwcGxlbWVudHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IlN1cHBsZW1lbnRzIHlv
+dSB0YWtlIn0seyJpZCI6ImFjdGl2aXR5IiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlBoeXNpY2FsIGFjdGl2aXR5IGluIGEgdHlw
+aWNhbCB3ZWVrIn0seyJpZCI6ImdvYWxzIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJXaGF0IHlvdSB3b3VsZCBsaWtlIHRv
+IGdldCBvdXQgb2YgdGhpcyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'nutrition' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── obstetrics_gynae v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('obstetrics_gynae', 1, 'Obstetrics and Gynaecology', '{"code":"obstetrics_gynae","version":1,"label":"Obstetrics and Gynaecology","description":"Starting configuration for an obstetrics and gynaecology practice: antenatal and gynaecology appointment types, with a screening, colposcopy and scanning catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Obstetrician","providers":"Obstetricians"},"appointmentTypes":[{"name":"Booking Appointment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Antenatal Review","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Obstetric Ultrasound","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Gynaecology, New Patient","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Gynaecology, Follow-up","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Colposcopy","durationMinutes":30,"color":"#64748B","displayOrder":60},{"name":"Postnatal Review","durationMinutes":25,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Antenatal Care","icon":"baby","displayOrder":10},{"name":"Gynaecology","icon":"stethoscope","displayOrder":20},{"name":"Screening","icon":"search","displayOrder":30},{"name":"Contraception","icon":"shield","displayOrder":40}],"offerings":[{"name":"Antenatal Booking Appointment","categoryName":"Antenatal Care","durationMinutes":45},{"name":"Routine Antenatal Review","categoryName":"Antenatal Care","durationMinutes":20},{"name":"Obstetric Ultrasound, Second or Third Trimester","categoryName":"Antenatal Care","durationMinutes":30,"cptCodes":["76805"]},{"name":"Postnatal Review","categoryName":"Antenatal Care","durationMinutes":25},{"name":"New Patient Gynaecology Consultation","categoryName":"Gynaecology","durationMinutes":30,"cptCodes":["99204"]},{"name":"Follow-up Gynaecology Consultation","categoryName":"Gynaecology","durationMinutes":20,"cptCodes":["99213"]},{"name":"Cervical Screening","categoryName":"Screening","durationMinutes":20},{"name":"Colposcopy with Biopsy","categoryName":"Screening","durationMinutes":30,"cptCodes":["57454"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Book it for a time when you are not bleeding if you can. Avoid intercourse, tampons and vaginal creams for 24 hours beforehand."},{"name":"Endometrial Biopsy","categoryName":"Gynaecology","durationMinutes":30,"cptCodes":["58100"],"consentFormRequired":true},{"name":"Contraceptive Implant Fitting or Removal","categoryName":"Contraception","durationMinutes":30,"consentFormRequired":true},{"name":"Intrauterine Device Fitting","categoryName":"Contraception","durationMinutes":30,"consentFormRequired":true},{"name":"Menopause Review","categoryName":"Gynaecology","durationMinutes":30}],"inventoryCategories":[{"code":"og_speculum","name":"Speculum and Examination Supplies"},{"code":"og_contraception","name":"Contraceptive Devices"},{"code":"og_colposcopy","name":"Colposcopy Consumables"},{"code":"og_ultrasound","name":"Ultrasound Supplies"}],"codeSets":{"icd10":["Z34.90","N92.0","N95.1","N80.9","N83.20","Z30.09","O26.90","N93.9"],"cpt":["99204","99213","76805","57454","58100"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('obstetrics_gynae', 1, 'Obstetrics and Gynaecology', convert_from(decode('
+eyJjb2RlIjoib2JzdGV0cmljc19neW5hZSIsInZlcnNpb24iOjEsImxhYmVsIjoiT2JzdGV0cmljcyBhbmQgR3luYWVjb2xvZ3ki
+LCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGFuIG9ic3RldHJpY3MgYW5kIGd5bmFlY29sb2d5IHBy
+YWN0aWNlOiBhbnRlbmF0YWwgYW5kIGd5bmFlY29sb2d5IGFwcG9pbnRtZW50IHR5cGVzLCB3aXRoIGEgc2NyZWVuaW5nLCBjb2xw
+b3Njb3B5IGFuZCBzY2FubmluZyBjYXRhbG9ndWUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6
+eyJwcm92aWRlciI6Ik9ic3RldHJpY2lhbiIsInByb3ZpZGVycyI6Ik9ic3RldHJpY2lhbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6
+W3sibmFtZSI6IkJvb2tpbmcgQXBwb2ludG1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNw
+bGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJBbnRlbmF0YWwgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjMEVB
+NUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiT2JzdGV0cmljIFVsdHJhc291bmQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+LCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJHeW5hZWNvbG9neSwgTmV3IFBhdGllbnQiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJHeW5hZWNvbG9n
+eSwgRm9sbG93LXVwIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0seyJu
+YW1lIjoiQ29scG9zY29weSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9
+LHsibmFtZSI6IlBvc3RuYXRhbCBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJjb2xvciI6IiNEQzI2MjYiLCJkaXNwbGF5
+T3JkZXIiOjcwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQW50ZW5hdGFsIENhcmUiLCJpY29uIjoiYmFieSIsImRp
+c3BsYXlPcmRlciI6MTB9LHsibmFtZSI6Ikd5bmFlY29sb2d5IiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVyIjoy
+MH0seyJuYW1lIjoiU2NyZWVuaW5nIiwiaWNvbiI6InNlYXJjaCIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IkNvbnRyYWNl
+cHRpb24iLCJpY29uIjoic2hpZWxkIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJBbnRlbmF0YWwg
+Qm9va2luZyBBcHBvaW50bWVudCIsImNhdGVnb3J5TmFtZSI6IkFudGVuYXRhbCBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjo0NX0s
+eyJuYW1lIjoiUm91dGluZSBBbnRlbmF0YWwgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQW50ZW5hdGFsIENhcmUiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJPYnN0ZXRyaWMgVWx0cmFzb3VuZCwgU2Vjb25kIG9yIFRoaXJkIFRyaW1lc3RlciIsImNh
+dGVnb3J5TmFtZSI6IkFudGVuYXRhbCBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiNzY4MDUiXX0seyJu
+YW1lIjoiUG9zdG5hdGFsIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkFudGVuYXRhbCBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjoy
+NX0seyJuYW1lIjoiTmV3IFBhdGllbnQgR3luYWVjb2xvZ3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiR3luYWVjb2xv
+Z3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTIwNCJdfSx7Im5hbWUiOiJGb2xsb3ctdXAgR3luYWVjb2xv
+Z3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiR3luYWVjb2xvZ3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2Rl
+cyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJDZXJ2aWNhbCBTY3JlZW5pbmciLCJjYXRlZ29yeU5hbWUiOiJTY3JlZW5pbmciLCJkdXJh
+dGlvbk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJDb2xwb3Njb3B5IHdpdGggQmlvcHN5IiwiY2F0ZWdvcnlOYW1lIjoiU2NyZWVuaW5n
+IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiNTc0NTQiXSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVx
+dWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJCb29rIGl0IGZvciBhIHRpbWUgd2hlbiB5
+b3UgYXJlIG5vdCBibGVlZGluZyBpZiB5b3UgY2FuLiBBdm9pZCBpbnRlcmNvdXJzZSwgdGFtcG9ucyBhbmQgdmFnaW5hbCBjcmVh
+bXMgZm9yIDI0IGhvdXJzIGJlZm9yZWhhbmQuIn0seyJuYW1lIjoiRW5kb21ldHJpYWwgQmlvcHN5IiwiY2F0ZWdvcnlOYW1lIjoi
+R3luYWVjb2xvZ3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI1ODEwMCJdLCJjb25zZW50Rm9ybVJlcXVpcmVk
+Ijp0cnVlfSx7Im5hbWUiOiJDb250cmFjZXB0aXZlIEltcGxhbnQgRml0dGluZyBvciBSZW1vdmFsIiwiY2F0ZWdvcnlOYW1lIjoi
+Q29udHJhY2VwdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6Iklu
+dHJhdXRlcmluZSBEZXZpY2UgRml0dGluZyIsImNhdGVnb3J5TmFtZSI6IkNvbnRyYWNlcHRpb24iLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJNZW5vcGF1c2UgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoi
+R3luYWVjb2xvZ3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJvZ19zcGVj
+dWx1bSIsIm5hbWUiOiJTcGVjdWx1bSBhbmQgRXhhbWluYXRpb24gU3VwcGxpZXMifSx7ImNvZGUiOiJvZ19jb250cmFjZXB0aW9u
+IiwibmFtZSI6IkNvbnRyYWNlcHRpdmUgRGV2aWNlcyJ9LHsiY29kZSI6Im9nX2NvbHBvc2NvcHkiLCJuYW1lIjoiQ29scG9zY29w
+eSBDb25zdW1hYmxlcyJ9LHsiY29kZSI6Im9nX3VsdHJhc291bmQiLCJuYW1lIjoiVWx0cmFzb3VuZCBTdXBwbGllcyJ9XSwiY29k
+ZVNldHMiOnsiaWNkMTAiOlsiWjM0LjkwIiwiTjkyLjAiLCJOOTUuMSIsIk44MC45IiwiTjgzLjIwIiwiWjMwLjA5IiwiTzI2Ljkw
+IiwiTjkzLjkiXSwiY3B0IjpbIjk5MjA0IiwiOTkyMTMiLCI3NjgwNSIsIjU3NDU0IiwiNTgxMDAiXX0sInNldHRpbmdzIjp7ImRl
+ZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjoyMCwic2xvdEludGVydmFsTWludXRlcyI6MTB9LCJyZXBvcnRzIjp7InNob3ciOlsi
+Y2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -445,13 +2105,68 @@ ON CONFLICT (code, version) DO UPDATE
 -- obstetrics_gynae v1: form 1/1 — obgyn-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"obgyn-intake","name":"Obstetrics and Gynaecology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"reason","type":"textarea","label":"Reason for today’s visit","required":true},{"id":"pregnant_now","type":"radio","label":"Are you pregnant?","options":["No","Yes","Not sure"],"required":true},{"id":"lmp","type":"date","label":"First day of your last period"},{"id":"cycle","type":"text","label":"Usual cycle — how often, how long, how heavy"},{"id":"pregnancies","type":"text","label":"Number of pregnancies and births"},{"id":"delivery_history","type":"textarea","label":"How previous births went, including any complications"},{"id":"contraception","type":"select","label":"Current contraception","options":["None","Pill","Implant","Coil","Injection","Barrier","Sterilised","Other"]},{"id":"last_smear","type":"text","label":"Date and result of your last cervical screening"},{"id":"gynae_surgery","type":"textarea","label":"Previous gynaecological surgery"},{"id":"medications","type":"textarea","label":"Current medicines"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9iZ3luLWludGFrZSIsIm5hbWUiOiJPYnN0ZXRyaWNzIGFuZCBHeW5hZWNvbG9neSBJbnRha2UiLCJ0ZW1wbGF0
+ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMi
+OlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InJlYXNvbiIsInR5cGUiOiJ0ZXh0YXJl
+YSIsImxhYmVsIjoiUmVhc29uIGZvciB0b2RheeKAmXMgdmlzaXQiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InByZWduYW50X25v
+dyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiQXJlIHlvdSBwcmVnbmFudD8iLCJvcHRpb25zIjpbIk5vIiwiWWVzIiwiTm90IHN1
+cmUiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJsbXAiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiRmlyc3QgZGF5IG9mIHlvdXIg
+bGFzdCBwZXJpb2QifSx7ImlkIjoiY3ljbGUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiVXN1YWwgY3ljbGUg4oCUIGhvdyBvZnRl
+biwgaG93IGxvbmcsIGhvdyBoZWF2eSJ9LHsiaWQiOiJwcmVnbmFuY2llcyIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJOdW1iZXIg
+b2YgcHJlZ25hbmNpZXMgYW5kIGJpcnRocyJ9LHsiaWQiOiJkZWxpdmVyeV9oaXN0b3J5IiwidHlwZSI6InRleHRhcmVhIiwibGFi
+ZWwiOiJIb3cgcHJldmlvdXMgYmlydGhzIHdlbnQsIGluY2x1ZGluZyBhbnkgY29tcGxpY2F0aW9ucyJ9LHsiaWQiOiJjb250cmFj
+ZXB0aW9uIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiQ3VycmVudCBjb250cmFjZXB0aW9uIiwib3B0aW9ucyI6WyJOb25lIiwi
+UGlsbCIsIkltcGxhbnQiLCJDb2lsIiwiSW5qZWN0aW9uIiwiQmFycmllciIsIlN0ZXJpbGlzZWQiLCJPdGhlciJdfSx7ImlkIjoi
+bGFzdF9zbWVhciIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJEYXRlIGFuZCByZXN1bHQgb2YgeW91ciBsYXN0IGNlcnZpY2FsIHNj
+cmVlbmluZyJ9LHsiaWQiOiJneW5hZV9zdXJnZXJ5IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJQcmV2aW91cyBneW5hZWNv
+bG9naWNhbCBzdXJnZXJ5In0seyJpZCI6Im1lZGljYXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1l
+ZGljaW5lcyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'obstetrics_gynae' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── occupational_health v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('occupational_health', 1, 'Occupational Health', '{"code":"occupational_health","version":1,"label":"Occupational Health","description":"Starting configuration for an occupational health service: fitness-for-work and surveillance appointment types, and the screening a workplace programme runs.","modules":{"hide":["camps","patientPortal"]},"terminology":{"patient":"Employee","patients":"Employees"},"appointmentTypes":[{"name":"Pre-employment Assessment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Fitness for Work Assessment","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Health Surveillance","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Return to Work Review","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Vaccination","durationMinutes":10,"color":"#F59E0B","displayOrder":50},{"name":"Management Referral","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Assessments","icon":"clipboard-check","displayOrder":10},{"name":"Health Surveillance","icon":"shield","displayOrder":20},{"name":"Immunisation","icon":"syringe","displayOrder":30},{"name":"Screening","icon":"search","displayOrder":40}],"offerings":[{"name":"Pre-employment Health Assessment","categoryName":"Assessments","durationMinutes":45},{"name":"Fitness for Work Assessment","categoryName":"Assessments","durationMinutes":30},{"name":"Return to Work Assessment","categoryName":"Assessments","durationMinutes":30},{"name":"Management Referral Assessment","categoryName":"Assessments","durationMinutes":45},{"name":"Audiometry","categoryName":"Health Surveillance","durationMinutes":20,"cptCodes":["92557"]},{"name":"Spirometry","categoryName":"Health Surveillance","durationMinutes":20,"cptCodes":["94010"]},{"name":"Vision Screening","categoryName":"Health Surveillance","durationMinutes":15,"cptCodes":["99173"]},{"name":"Skin Surveillance","categoryName":"Health Surveillance","durationMinutes":20},{"name":"Hand-arm Vibration Assessment","categoryName":"Health Surveillance","durationMinutes":20},{"name":"Occupational Vaccination","categoryName":"Immunisation","durationMinutes":10,"cptCodes":["90471"]},{"name":"Drug and Alcohol Screening","categoryName":"Screening","durationMinutes":20,"consentFormRequired":true},{"name":"Night Worker Health Assessment","categoryName":"Assessments","durationMinutes":30}],"inventoryCategories":[{"code":"oh_screening","name":"Screening Consumables"},{"code":"oh_vaccines","name":"Occupational Vaccines"},{"code":"oh_ppe","name":"PPE and Fit Testing"}],"codeSets":{"icd10":["Z02.1","Z57.0","H83.3X9","J68.9","M54.5","Z56.6"],"cpt":["92557","94010","99173","90471"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('occupational_health', 1, 'Occupational Health', convert_from(decode('
+eyJjb2RlIjoib2NjdXBhdGlvbmFsX2hlYWx0aCIsInZlcnNpb24iOjEsImxhYmVsIjoiT2NjdXBhdGlvbmFsIEhlYWx0aCIsImRl
+c2NyaXB0aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYW4gb2NjdXBhdGlvbmFsIGhlYWx0aCBzZXJ2aWNlOiBmaXRu
+ZXNzLWZvci13b3JrIGFuZCBzdXJ2ZWlsbGFuY2UgYXBwb2ludG1lbnQgdHlwZXMsIGFuZCB0aGUgc2NyZWVuaW5nIGEgd29ya3Bs
+YWNlIHByb2dyYW1tZSBydW5zLiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyIsInBhdGllbnRQb3J0YWwiXX0sInRlcm1pbm9s
+b2d5Ijp7InBhdGllbnQiOiJFbXBsb3llZSIsInBhdGllbnRzIjoiRW1wbG95ZWVzIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5h
+bWUiOiJQcmUtZW1wbG95bWVudCBBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY29sb3IiOiIjMjU2M0VCIiwiZGlz
+cGxheU9yZGVyIjoxMH0seyJuYW1lIjoiRml0bmVzcyBmb3IgV29yayBBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjozMCwi
+Y29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiSGVhbHRoIFN1cnZlaWxsYW5jZSIsImR1cmF0aW9u
+TWludXRlcyI6MzAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlJldHVybiB0byBXb3JrIFJl
+dmlldyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlZh
+Y2NpbmF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoxMCwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0seyJuYW1l
+IjoiTWFuYWdlbWVudCBSZWZlcnJhbCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRl
+ciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJBc3Nlc3NtZW50cyIsImljb24iOiJjbGlwYm9hcmQtY2hlY2si
+LCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJIZWFsdGggU3VydmVpbGxhbmNlIiwiaWNvbiI6InNoaWVsZCIsImRpc3BsYXlP
+cmRlciI6MjB9LHsibmFtZSI6IkltbXVuaXNhdGlvbiIsImljb24iOiJzeXJpbmdlIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1l
+IjoiU2NyZWVuaW5nIiwiaWNvbiI6InNlYXJjaCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiUHJl
+LWVtcGxveW1lbnQgSGVhbHRoIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50cyIsImR1cmF0aW9uTWludXRl
+cyI6NDV9LHsibmFtZSI6IkZpdG5lc3MgZm9yIFdvcmsgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21lbnRzIiwi
+ZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiUmV0dXJuIHRvIFdvcmsgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFz
+c2Vzc21lbnRzIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiTWFuYWdlbWVudCBSZWZlcnJhbCBBc3Nlc3NtZW50Iiwi
+Y2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudHMiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJBdWRpb21ldHJ5IiwiY2F0
+ZWdvcnlOYW1lIjoiSGVhbHRoIFN1cnZlaWxsYW5jZSIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjkyNTU3Il19
+LHsibmFtZSI6IlNwaXJvbWV0cnkiLCJjYXRlZ29yeU5hbWUiOiJIZWFsdGggU3VydmVpbGxhbmNlIiwiZHVyYXRpb25NaW51dGVz
+IjoyMCwiY3B0Q29kZXMiOlsiOTQwMTAiXX0seyJuYW1lIjoiVmlzaW9uIFNjcmVlbmluZyIsImNhdGVnb3J5TmFtZSI6IkhlYWx0
+aCBTdXJ2ZWlsbGFuY2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5OTE3MyJdfSx7Im5hbWUiOiJTa2luIFN1
+cnZlaWxsYW5jZSIsImNhdGVnb3J5TmFtZSI6IkhlYWx0aCBTdXJ2ZWlsbGFuY2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwfSx7Im5h
+bWUiOiJIYW5kLWFybSBWaWJyYXRpb24gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkhlYWx0aCBTdXJ2ZWlsbGFuY2UiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJPY2N1cGF0aW9uYWwgVmFjY2luYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJJbW11
+bmlzYXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjEwLCJjcHRDb2RlcyI6WyI5MDQ3MSJdfSx7Im5hbWUiOiJEcnVnIGFuZCBBbGNv
+aG9sIFNjcmVlbmluZyIsImNhdGVnb3J5TmFtZSI6IlNjcmVlbmluZyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbnNlbnRGb3Jt
+UmVxdWlyZWQiOnRydWV9LHsibmFtZSI6Ik5pZ2h0IFdvcmtlciBIZWFsdGggQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFz
+c2Vzc21lbnRzIiwiZHVyYXRpb25NaW51dGVzIjozMH1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoib2hfc2NyZWVu
+aW5nIiwibmFtZSI6IlNjcmVlbmluZyBDb25zdW1hYmxlcyJ9LHsiY29kZSI6Im9oX3ZhY2NpbmVzIiwibmFtZSI6Ik9jY3VwYXRp
+b25hbCBWYWNjaW5lcyJ9LHsiY29kZSI6Im9oX3BwZSIsIm5hbWUiOiJQUEUgYW5kIEZpdCBUZXN0aW5nIn1dLCJjb2RlU2V0cyI6
+eyJpY2QxMCI6WyJaMDIuMSIsIlo1Ny4wIiwiSDgzLjNYOSIsIko2OC45IiwiTTU0LjUiLCJaNTYuNiJdLCJjcHQiOlsiOTI1NTci
+LCI5NDAxMCIsIjk5MTczIiwiOTA0NzEiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjozMCwic2xv
+dEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -462,13 +2177,71 @@ ON CONFLICT (code, version) DO UPDATE
 -- occupational_health v1: form 1/1 — occupational-health-questionnaire (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"occupational-health-questionnaire","name":"Occupational Health Questionnaire","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"requireSignature":true,"fields":[{"id":"employer","type":"text","label":"Employer","required":true},{"id":"job_title","type":"text","label":"Job title","required":true},{"id":"job_tasks","type":"textarea","label":"Main tasks of the role","required":true},{"id":"exposures","type":"checkboxes","label":"Does the role involve any of these?","options":["Noise","Vibration","Dust or fumes","Chemicals","Night work","Driving","Working at height","Manual handling"]},{"id":"conditions","type":"textarea","label":"Health conditions that could affect this work"},{"id":"medications","type":"textarea","label":"Current medicines"},{"id":"sickness_absence","type":"text","label":"Days of sickness absence in the last 12 months"},{"id":"adjustments","type":"textarea","label":"Any workplace adjustments you think would help"},{"id":"consent_to_report","type":"checkbox","label":"I understand a fitness-for-work report will be shared with my employer, and that it will not contain clinical details","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9jY3VwYXRpb25hbC1oZWFsdGgtcXVlc3Rpb25uYWlyZSIsIm5hbWUiOiJPY2N1cGF0aW9uYWwgSGVhbHRoIFF1
+ZXN0aW9ubmFpcmUiLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNp
+b24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwicmVxdWlyZVNpZ25hdHVyZSI6
+dHJ1ZSwiZmllbGRzIjpbeyJpZCI6ImVtcGxveWVyIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkVtcGxveWVyIiwicmVxdWlyZWQi
+OnRydWV9LHsiaWQiOiJqb2JfdGl0bGUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiSm9iIHRpdGxlIiwicmVxdWlyZWQiOnRydWV9
+LHsiaWQiOiJqb2JfdGFza3MiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Ik1haW4gdGFza3Mgb2YgdGhlIHJvbGUiLCJyZXF1
+aXJlZCI6dHJ1ZX0seyJpZCI6ImV4cG9zdXJlcyIsInR5cGUiOiJjaGVja2JveGVzIiwibGFiZWwiOiJEb2VzIHRoZSByb2xlIGlu
+dm9sdmUgYW55IG9mIHRoZXNlPyIsIm9wdGlvbnMiOlsiTm9pc2UiLCJWaWJyYXRpb24iLCJEdXN0IG9yIGZ1bWVzIiwiQ2hlbWlj
+YWxzIiwiTmlnaHQgd29yayIsIkRyaXZpbmciLCJXb3JraW5nIGF0IGhlaWdodCIsIk1hbnVhbCBoYW5kbGluZyJdfSx7ImlkIjoi
+Y29uZGl0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiSGVhbHRoIGNvbmRpdGlvbnMgdGhhdCBjb3VsZCBhZmZlY3Qg
+dGhpcyB3b3JrIn0seyJpZCI6Im1lZGljYXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGljaW5l
+cyJ9LHsiaWQiOiJzaWNrbmVzc19hYnNlbmNlIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkRheXMgb2Ygc2lja25lc3MgYWJzZW5j
+ZSBpbiB0aGUgbGFzdCAxMiBtb250aHMifSx7ImlkIjoiYWRqdXN0bWVudHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFu
+eSB3b3JrcGxhY2UgYWRqdXN0bWVudHMgeW91IHRoaW5rIHdvdWxkIGhlbHAifSx7ImlkIjoiY29uc2VudF90b19yZXBvcnQiLCJ0
+eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkkgdW5kZXJzdGFuZCBhIGZpdG5lc3MtZm9yLXdvcmsgcmVwb3J0IHdpbGwgYmUgc2hh
+cmVkIHdpdGggbXkgZW1wbG95ZXIsIGFuZCB0aGF0IGl0IHdpbGwgbm90IGNvbnRhaW4gY2xpbmljYWwgZGV0YWlscyIsInJlcXVp
+cmVkIjp0cnVlfV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'occupational_health' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── oncology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('oncology', 1, 'Oncology', '{"code":"oncology","version":1,"label":"Oncology","description":"Starting configuration for an oncology service: clinic and infusion appointment types, with a systemic-therapy and survivorship catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Oncologist","providers":"Oncologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Chemotherapy Infusion","durationMinutes":240,"color":"#14B8A6","displayOrder":30},{"name":"Treatment Review","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Survivorship Review","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Family Meeting","durationMinutes":45,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Systemic Therapy","icon":"droplet","displayOrder":20},{"name":"Supportive Care","icon":"heart","displayOrder":30},{"name":"Survivorship","icon":"trending-up","displayOrder":40}],"offerings":[{"name":"New Patient Oncology Consultation","categoryName":"Consultations","durationMinutes":60,"cptCodes":["99205"]},{"name":"Follow-up Oncology Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99214"]},{"name":"Chemotherapy Infusion, First Hour","categoryName":"Systemic Therapy","durationMinutes":60,"cptCodes":["96413"],"consentFormRequired":true},{"name":"Chemotherapy Infusion, Each Additional Hour","categoryName":"Systemic Therapy","durationMinutes":60,"cptCodes":["96415"]},{"name":"Hydration Therapy","categoryName":"Supportive Care","durationMinutes":60,"cptCodes":["96360"]},{"name":"Treatment Planning Consultation","categoryName":"Consultations","durationMinutes":60},{"name":"Pre-chemotherapy Assessment","categoryName":"Systemic Therapy","durationMinutes":30},{"name":"Antiemetic and Symptom Review","categoryName":"Supportive Care","durationMinutes":20},{"name":"Line Care and Flush","categoryName":"Supportive Care","durationMinutes":30},{"name":"Survivorship Care Plan","categoryName":"Survivorship","durationMinutes":40},{"name":"Surveillance Review","categoryName":"Survivorship","durationMinutes":25},{"name":"Palliative and Supportive Care Review","categoryName":"Supportive Care","durationMinutes":45}],"inventoryCategories":[{"code":"onc_cytotoxics","name":"Cytotoxic Agents"},{"code":"onc_supportive","name":"Supportive Care Drugs"},{"code":"onc_infusion","name":"Infusion Consumables"},{"code":"onc_ppe","name":"Cytotoxic Handling PPE"}],"codeSets":{"icd10":["C50.919","C34.90","C18.9","C61","C78.00","D64.9","R53.0","Z51.11"],"cpt":["99205","99214","96413","96415","96360"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('oncology', 1, 'Oncology', convert_from(decode('
+eyJjb2RlIjoib25jb2xvZ3kiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6Ik9uY29sb2d5IiwiZGVzY3JpcHRpb24iOiJTdGFydGluZyBj
+b25maWd1cmF0aW9uIGZvciBhbiBvbmNvbG9neSBzZXJ2aWNlOiBjbGluaWMgYW5kIGluZnVzaW9uIGFwcG9pbnRtZW50IHR5cGVz
+LCB3aXRoIGEgc3lzdGVtaWMtdGhlcmFweSBhbmQgc3Vydml2b3JzaGlwIGNhdGFsb2d1ZS4iLCJtb2R1bGVzIjp7ImhpZGUiOlsi
+Y2FtcHMiXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiT25jb2xvZ2lzdCIsInByb3ZpZGVycyI6Ik9uY29sb2dpc3RzIn0s
+ImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjYw
+LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJGb2xsb3ctdXAgQ29uc3VsdGF0aW9uIiwiZHVy
+YXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiQ2hlbW90aGVyYXB5
+IEluZnVzaW9uIiwiZHVyYXRpb25NaW51dGVzIjoyNDAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFt
+ZSI6IlRyZWF0bWVudCBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIi
+OjQwfSx7Im5hbWUiOiJTdXJ2aXZvcnNoaXAgUmV2aWV3IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjRjU5RTBCIiwi
+ZGlzcGxheU9yZGVyIjo1MH0seyJuYW1lIjoiRmFtaWx5IE1lZXRpbmciLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2
+NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImlj
+b24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IlN5c3RlbWljIFRoZXJhcHkiLCJpY29uIjoiZHJv
+cGxldCIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlN1cHBvcnRpdmUgQ2FyZSIsImljb24iOiJoZWFydCIsImRpc3BsYXlP
+cmRlciI6MzB9LHsibmFtZSI6IlN1cnZpdm9yc2hpcCIsImljb24iOiJ0cmVuZGluZy11cCIsImRpc3BsYXlPcmRlciI6NDB9XSwi
+b2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgT25jb2xvZ3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29u
+c3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjk5MjA1Il19LHsibmFtZSI6IkZvbGxvdy11cCBP
+bmNvbG9neSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjozMCwi
+Y3B0Q29kZXMiOlsiOTkyMTQiXX0seyJuYW1lIjoiQ2hlbW90aGVyYXB5IEluZnVzaW9uLCBGaXJzdCBIb3VyIiwiY2F0ZWdvcnlO
+YW1lIjoiU3lzdGVtaWMgVGhlcmFweSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjk2NDEzIl0sImNvbnNlbnRG
+b3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNoZW1vdGhlcmFweSBJbmZ1c2lvbiwgRWFjaCBBZGRpdGlvbmFsIEhvdXIiLCJj
+YXRlZ29yeU5hbWUiOiJTeXN0ZW1pYyBUaGVyYXB5IiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY3B0Q29kZXMiOlsiOTY0MTUiXX0s
+eyJuYW1lIjoiSHlkcmF0aW9uIFRoZXJhcHkiLCJjYXRlZ29yeU5hbWUiOiJTdXBwb3J0aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjYwLCJjcHRDb2RlcyI6WyI5NjM2MCJdfSx7Im5hbWUiOiJUcmVhdG1lbnQgUGxhbm5pbmcgQ29uc3VsdGF0aW9uIiwiY2F0
+ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6NjB9LHsibmFtZSI6IlByZS1jaGVtb3RoZXJhcHkg
+QXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IlN5c3RlbWljIFRoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUi
+OiJBbnRpZW1ldGljIGFuZCBTeW1wdG9tIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IlN1cHBvcnRpdmUgQ2FyZSIsImR1cmF0aW9u
+TWludXRlcyI6MjB9LHsibmFtZSI6IkxpbmUgQ2FyZSBhbmQgRmx1c2giLCJjYXRlZ29yeU5hbWUiOiJTdXBwb3J0aXZlIENhcmUi
+LCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJTdXJ2aXZvcnNoaXAgQ2FyZSBQbGFuIiwiY2F0ZWdvcnlOYW1lIjoiU3Vy
+dml2b3JzaGlwIiwiZHVyYXRpb25NaW51dGVzIjo0MH0seyJuYW1lIjoiU3VydmVpbGxhbmNlIFJldmlldyIsImNhdGVnb3J5TmFt
+ZSI6IlN1cnZpdm9yc2hpcCIsImR1cmF0aW9uTWludXRlcyI6MjV9LHsibmFtZSI6IlBhbGxpYXRpdmUgYW5kIFN1cHBvcnRpdmUg
+Q2FyZSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJTdXBwb3J0aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fV0sImludmVu
+dG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJvbmNfY3l0b3RveGljcyIsIm5hbWUiOiJDeXRvdG94aWMgQWdlbnRzIn0seyJjb2Rl
+Ijoib25jX3N1cHBvcnRpdmUiLCJuYW1lIjoiU3VwcG9ydGl2ZSBDYXJlIERydWdzIn0seyJjb2RlIjoib25jX2luZnVzaW9uIiwi
+bmFtZSI6IkluZnVzaW9uIENvbnN1bWFibGVzIn0seyJjb2RlIjoib25jX3BwZSIsIm5hbWUiOiJDeXRvdG94aWMgSGFuZGxpbmcg
+UFBFIn1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJDNTAuOTE5IiwiQzM0LjkwIiwiQzE4LjkiLCJDNjEiLCJDNzguMDAiLCJENjQu
+OSIsIlI1My4wIiwiWjUxLjExIl0sImNwdCI6WyI5OTIwNSIsIjk5MjE0IiwiOTY0MTMiLCI5NjQxNSIsIjk2MzYwIl19LCJzZXR0
+aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MzAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6
+eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -479,13 +2252,87 @@ ON CONFLICT (code, version) DO UPDATE
 -- oncology v1: form 1/1 — oncology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"oncology-intake","name":"Oncology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"diagnosis","type":"text","label":"Diagnosis, if you have been given one","required":true},{"id":"date_diagnosed","type":"date","label":"When were you diagnosed?"},{"id":"treatment_so_far","type":"textarea","label":"Treatment so far, including surgery, chemotherapy and radiotherapy"},{"id":"current_symptoms","type":"checkboxes","label":"How are you feeling at the moment?","options":["Pain","Tiredness","Nausea","Poor appetite","Weight loss","Breathlessness","Low mood","Numbness or tingling"]},{"id":"performance_status","type":"select","label":"How are you managing day to day?","options":["Fully active","Light activity only","Up and about more than half the day","In bed or a chair more than half the day","Completely dependent"]},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true},{"id":"allergies","type":"textarea","label":"Allergies and reactions"},{"id":"support","type":"textarea","label":"Who is supporting you at home?"},{"id":"questions","type":"textarea","label":"Anything you want to be sure we cover today"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9uY29sb2d5LWludGFrZSIsIm5hbWUiOiJPbmNvbG9neSBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJk
+aW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwiY29tcGxp
+YW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6ImRpYWdub3NpcyIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJEaWFn
+bm9zaXMsIGlmIHlvdSBoYXZlIGJlZW4gZ2l2ZW4gb25lIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkYXRlX2RpYWdub3NlZCIs
+InR5cGUiOiJkYXRlIiwibGFiZWwiOiJXaGVuIHdlcmUgeW91IGRpYWdub3NlZD8ifSx7ImlkIjoidHJlYXRtZW50X3NvX2ZhciIs
+InR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiVHJlYXRtZW50IHNvIGZhciwgaW5jbHVkaW5nIHN1cmdlcnksIGNoZW1vdGhlcmFw
+eSBhbmQgcmFkaW90aGVyYXB5In0seyJpZCI6ImN1cnJlbnRfc3ltcHRvbXMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoi
+SG93IGFyZSB5b3UgZmVlbGluZyBhdCB0aGUgbW9tZW50PyIsIm9wdGlvbnMiOlsiUGFpbiIsIlRpcmVkbmVzcyIsIk5hdXNlYSIs
+IlBvb3IgYXBwZXRpdGUiLCJXZWlnaHQgbG9zcyIsIkJyZWF0aGxlc3NuZXNzIiwiTG93IG1vb2QiLCJOdW1ibmVzcyBvciB0aW5n
+bGluZyJdfSx7ImlkIjoicGVyZm9ybWFuY2Vfc3RhdHVzIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiSG93IGFyZSB5b3UgbWFu
+YWdpbmcgZGF5IHRvIGRheT8iLCJvcHRpb25zIjpbIkZ1bGx5IGFjdGl2ZSIsIkxpZ2h0IGFjdGl2aXR5IG9ubHkiLCJVcCBhbmQg
+YWJvdXQgbW9yZSB0aGFuIGhhbGYgdGhlIGRheSIsIkluIGJlZCBvciBhIGNoYWlyIG1vcmUgdGhhbiBoYWxmIHRoZSBkYXkiLCJD
+b21wbGV0ZWx5IGRlcGVuZGVudCJdfSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJl
+bnQgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkFsbGVyZ2llcyBhbmQgcmVhY3Rpb25zIn0seyJpZCI6InN1cHBvcnQiLCJ0eXBlIjoidGV4dGFyZWEiLCJs
+YWJlbCI6IldobyBpcyBzdXBwb3J0aW5nIHlvdSBhdCBob21lPyJ9LHsiaWQiOiJxdWVzdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEi
+LCJsYWJlbCI6IkFueXRoaW5nIHlvdSB3YW50IHRvIGJlIHN1cmUgd2UgY292ZXIgdG9kYXkifV19XQ==
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'oncology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── ophthalmology v1 — 3 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('ophthalmology', 1, 'Eye Clinic', '{"code":"ophthalmology","version":1,"label":"Eye Clinic","description":"Starting configuration for an ophthalmology clinic: refraction and investigation appointment types, a cataract and retina service catalogue, and surgical consent.","modules":{"hide":["telehealth"]},"terminology":{"provider":"Ophthalmologist","providers":"Ophthalmologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":40,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Refraction","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Dilated Fundus Examination","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Intravitreal Injection","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Pre-operative Assessment","durationMinutes":45,"color":"#64748B","displayOrder":60},{"name":"Post-operative Review","durationMinutes":15,"color":"#22C55E","displayOrder":70}],"serviceCategories":[{"name":"Diagnostics","icon":"search","color":"#0EA5E9","displayOrder":10},{"name":"Medical Retina","icon":"eye","color":"#8B5CF6","displayOrder":20},{"name":"Cataract and Lens","icon":"circle","color":"#F59E0B","displayOrder":30},{"name":"Glaucoma","icon":"gauge","color":"#EF4444","displayOrder":40},{"name":"Optical","icon":"glasses","color":"#14B8A6","displayOrder":50}],"offerings":[{"name":"Comprehensive Eye Examination","categoryName":"Diagnostics","durationMinutes":40,"cptCodes":["92004"]},{"name":"Established Patient Eye Examination","categoryName":"Diagnostics","durationMinutes":20,"cptCodes":["92014"]},{"name":"Optical Coherence Tomography","categoryName":"Diagnostics","durationMinutes":20,"cptCodes":["92134"]},{"name":"Visual Field Testing","categoryName":"Diagnostics","durationMinutes":30,"cptCodes":["92083"]},{"name":"Fundus Photography","categoryName":"Diagnostics","durationMinutes":15,"cptCodes":["92250"]},{"name":"Fluorescein Angiography","categoryName":"Medical Retina","durationMinutes":45,"cptCodes":["92235"],"requiresPreparation":true,"preparationInstructions":"Bring someone who can drive you home. Your vision will be blurred for several hours after the dye and the drops."},{"name":"Intravitreal Anti-VEGF Injection","categoryName":"Medical Retina","durationMinutes":30,"cptCodes":["67028"],"consentFormRequired":true},{"name":"Laser Photocoagulation, Retina","categoryName":"Medical Retina","durationMinutes":40,"cptCodes":["67228"],"consentFormRequired":true},{"name":"Cataract Surgery with Intraocular Lens","categoryName":"Cataract and Lens","durationMinutes":60,"cptCodes":["66984"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours beforehand. Continue your usual eye drops unless told otherwise. Arrange someone to take you home."},{"name":"YAG Capsulotomy","categoryName":"Cataract and Lens","durationMinutes":20,"cptCodes":["66821"],"consentFormRequired":true},{"name":"Tonometry and Glaucoma Review","categoryName":"Glaucoma","durationMinutes":25,"cptCodes":["92020"]},{"name":"Selective Laser Trabeculoplasty","categoryName":"Glaucoma","durationMinutes":30,"cptCodes":["65855"],"consentFormRequired":true},{"name":"Spectacle Prescription","categoryName":"Optical","durationMinutes":20,"cptCodes":["92015"]},{"name":"Contact Lens Fitting","categoryName":"Optical","durationMinutes":45,"cptCodes":["92310"]}],"codeSets":{"icd10":["H25.9","H35.31","H40.11X0","H33.20","E11.319","H52.4","H02.401"],"cpt":["92004","92014","92015","92020","92083","92134","92235","92250","92310","65855","66821","66984","67028","67228"]},"inventoryCategories":[{"code":"intraocular_lenses","name":"Intraocular Lenses"},{"code":"ophthalmic_drops","name":"Ophthalmic Drops and Dyes"},{"code":"intravitreal","name":"Intravitreal Agents"},{"code":"viscoelastics","name":"Viscoelastics"},{"code":"surgical_disposables","name":"Surgical Disposables"}],"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('ophthalmology', 1, 'Eye Clinic', convert_from(decode('
+eyJjb2RlIjoib3BodGhhbG1vbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiRXllIENsaW5pYyIsImRlc2NyaXB0aW9uIjoiU3Rh
+cnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYW4gb3BodGhhbG1vbG9neSBjbGluaWM6IHJlZnJhY3Rpb24gYW5kIGludmVzdGlnYXRp
+b24gYXBwb2ludG1lbnQgdHlwZXMsIGEgY2F0YXJhY3QgYW5kIHJldGluYSBzZXJ2aWNlIGNhdGFsb2d1ZSwgYW5kIHN1cmdpY2Fs
+IGNvbnNlbnQuIiwibW9kdWxlcyI6eyJoaWRlIjpbInRlbGVoZWFsdGgiXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiT3Bo
+dGhhbG1vbG9naXN0IiwicHJvdmlkZXJzIjoiT3BodGhhbG1vbG9naXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoi
+TmV3IFBhdGllbnQgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjo0MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9y
+ZGVyIjoxMH0seyJuYW1lIjoiRm9sbG93LXVwIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzBF
+QTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlJlZnJhY3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6
+IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJEaWxhdGVkIEZ1bmR1cyBFeGFtaW5hdGlvbiIsImR1cmF0aW9u
+TWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkludHJhdml0cmVhbCBJbmpl
+Y3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJQ
+cmUtb3BlcmF0aXZlIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3Jk
+ZXIiOjYwfSx7Im5hbWUiOiJQb3N0LW9wZXJhdGl2ZSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiMyMkM1
+NUUiLCJkaXNwbGF5T3JkZXIiOjcwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiRGlhZ25vc3RpY3MiLCJpY29uIjoi
+c2VhcmNoIiwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTWVkaWNhbCBSZXRpbmEiLCJpY29u
+IjoiZXllIiwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiQ2F0YXJhY3QgYW5kIExlbnMiLCJp
+Y29uIjoiY2lyY2xlIiwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiR2xhdWNvbWEiLCJpY29u
+IjoiZ2F1Z2UiLCJjb2xvciI6IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJPcHRpY2FsIiwiaWNvbiI6Imds
+YXNzZXMiLCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjUwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6IkNvbXByZWhl
+bnNpdmUgRXllIEV4YW1pbmF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiRGlhZ25vc3RpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJj
+cHRDb2RlcyI6WyI5MjAwNCJdfSx7Im5hbWUiOiJFc3RhYmxpc2hlZCBQYXRpZW50IEV5ZSBFeGFtaW5hdGlvbiIsImNhdGVnb3J5
+TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTIwMTQiXX0seyJuYW1lIjoiT3B0
+aWNhbCBDb2hlcmVuY2UgVG9tb2dyYXBoeSIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoy
+MCwiY3B0Q29kZXMiOlsiOTIxMzQiXX0seyJuYW1lIjoiVmlzdWFsIEZpZWxkIFRlc3RpbmciLCJjYXRlZ29yeU5hbWUiOiJEaWFn
+bm9zdGljcyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjkyMDgzIl19LHsibmFtZSI6IkZ1bmR1cyBQaG90b2dy
+YXBoeSIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTIyNTAi
+XX0seyJuYW1lIjoiRmx1b3Jlc2NlaW4gQW5naW9ncmFwaHkiLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2FsIFJldGluYSIsImR1cmF0
+aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjkyMjM1Il0sInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9u
+SW5zdHJ1Y3Rpb25zIjoiQnJpbmcgc29tZW9uZSB3aG8gY2FuIGRyaXZlIHlvdSBob21lLiBZb3VyIHZpc2lvbiB3aWxsIGJlIGJs
+dXJyZWQgZm9yIHNldmVyYWwgaG91cnMgYWZ0ZXIgdGhlIGR5ZSBhbmQgdGhlIGRyb3BzLiJ9LHsibmFtZSI6IkludHJhdml0cmVh
+bCBBbnRpLVZFR0YgSW5qZWN0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiTWVkaWNhbCBSZXRpbmEiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+LCJjcHRDb2RlcyI6WyI2NzAyOCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJMYXNlciBQaG90b2NvYWd1
+bGF0aW9uLCBSZXRpbmEiLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2FsIFJldGluYSIsImR1cmF0aW9uTWludXRlcyI6NDAsImNwdENv
+ZGVzIjpbIjY3MjI4Il0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNhdGFyYWN0IFN1cmdlcnkgd2l0aCBJ
+bnRyYW9jdWxhciBMZW5zIiwiY2F0ZWdvcnlOYW1lIjoiQ2F0YXJhY3QgYW5kIExlbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJj
+cHRDb2RlcyI6WyI2Njk4NCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJw
+cmVwYXJhdGlvbkluc3RydWN0aW9ucyI6Ik5vdGhpbmcgdG8gZWF0IGZvciBzaXggaG91cnMgYmVmb3JlaGFuZC4gQ29udGludWUg
+eW91ciB1c3VhbCBleWUgZHJvcHMgdW5sZXNzIHRvbGQgb3RoZXJ3aXNlLiBBcnJhbmdlIHNvbWVvbmUgdG8gdGFrZSB5b3UgaG9t
+ZS4ifSx7Im5hbWUiOiJZQUcgQ2Fwc3Vsb3RvbXkiLCJjYXRlZ29yeU5hbWUiOiJDYXRhcmFjdCBhbmQgTGVucyIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNwdENvZGVzIjpbIjY2ODIxIl0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlRvbm9t
+ZXRyeSBhbmQgR2xhdWNvbWEgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiR2xhdWNvbWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJj
+cHRDb2RlcyI6WyI5MjAyMCJdfSx7Im5hbWUiOiJTZWxlY3RpdmUgTGFzZXIgVHJhYmVjdWxvcGxhc3R5IiwiY2F0ZWdvcnlOYW1l
+IjoiR2xhdWNvbWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI2NTg1NSJdLCJjb25zZW50Rm9ybVJlcXVpcmVk
+Ijp0cnVlfSx7Im5hbWUiOiJTcGVjdGFjbGUgUHJlc2NyaXB0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiT3B0aWNhbCIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNwdENvZGVzIjpbIjkyMDE1Il19LHsibmFtZSI6IkNvbnRhY3QgTGVucyBGaXR0aW5nIiwiY2F0ZWdvcnlO
+YW1lIjoiT3B0aWNhbCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjkyMzEwIl19XSwiY29kZVNldHMiOnsiaWNk
+MTAiOlsiSDI1LjkiLCJIMzUuMzEiLCJINDAuMTFYMCIsIkgzMy4yMCIsIkUxMS4zMTkiLCJINTIuNCIsIkgwMi40MDEiXSwiY3B0
+IjpbIjkyMDA0IiwiOTIwMTQiLCI5MjAxNSIsIjkyMDIwIiwiOTIwODMiLCI5MjEzNCIsIjkyMjM1IiwiOTIyNTAiLCI5MjMxMCIs
+IjY1ODU1IiwiNjY4MjEiLCI2Njk4NCIsIjY3MDI4IiwiNjcyMjgiXX0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJp
+bnRyYW9jdWxhcl9sZW5zZXMiLCJuYW1lIjoiSW50cmFvY3VsYXIgTGVuc2VzIn0seyJjb2RlIjoib3BodGhhbG1pY19kcm9wcyIs
+Im5hbWUiOiJPcGh0aGFsbWljIERyb3BzIGFuZCBEeWVzIn0seyJjb2RlIjoiaW50cmF2aXRyZWFsIiwibmFtZSI6IkludHJhdml0
+cmVhbCBBZ2VudHMifSx7ImNvZGUiOiJ2aXNjb2VsYXN0aWNzIiwibmFtZSI6IlZpc2NvZWxhc3RpY3MifSx7ImNvZGUiOiJzdXJn
+aWNhbF9kaXNwb3NhYmxlcyIsIm5hbWUiOiJTdXJnaWNhbCBEaXNwb3NhYmxlcyJ9XSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9p
+bnRtZW50RHVyYXRpb24iOjIwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIs
+Im9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -496,27 +2343,118 @@ ON CONFLICT (code, version) DO UPDATE
 -- ophthalmology v1: form 1/3 — ophthalmology-intake (8 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-intake","name":"Eye Clinic Intake","templateType":"onboarding","fields":[{"id":"presenting_complaint","type":"textarea","label":"What is the problem with your eyes?","required":true},{"id":"affected_eye","type":"radio","label":"Which eye?","options":["Right","Left","Both"],"required":true},{"id":"duration","type":"text","label":"How long has it been going on?"},{"id":"wears_glasses","type":"radio","label":"Do you wear glasses or contact lenses?","options":["Neither","Glasses","Contact lenses","Both"]},{"id":"eye_surgery_history","type":"textarea","label":"Any previous eye surgery or injury?"},{"id":"family_glaucoma","type":"checkbox","label":"Does anyone in your family have glaucoma?"},{"id":"diabetes","type":"checkbox","label":"Do you have diabetes?"},{"id":"current_eye_drops","type":"textarea","label":"Eye drops you are currently using"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktaW50YWtlIiwibmFtZSI6IkV5ZSBDbGluaWMgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoi
+b25ib2FyZGluZyIsImZpZWxkcyI6W3siaWQiOiJwcmVzZW50aW5nX2NvbXBsYWludCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiV2hhdCBpcyB0aGUgcHJvYmxlbSB3aXRoIHlvdXIgZXllcz8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImFmZmVjdGVkX2V5
+ZSIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiV2hpY2ggZXllPyIsIm9wdGlvbnMiOlsiUmlnaHQiLCJMZWZ0IiwiQm90aCJdLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImR1cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhcyBpdCBiZWVu
+IGdvaW5nIG9uPyJ9LHsiaWQiOiJ3ZWFyc19nbGFzc2VzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJEbyB5b3Ugd2VhciBnbGFz
+c2VzIG9yIGNvbnRhY3QgbGVuc2VzPyIsIm9wdGlvbnMiOlsiTmVpdGhlciIsIkdsYXNzZXMiLCJDb250YWN0IGxlbnNlcyIsIkJv
+dGgiXX0seyJpZCI6ImV5ZV9zdXJnZXJ5X2hpc3RvcnkiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFueSBwcmV2aW91cyBl
+eWUgc3VyZ2VyeSBvciBpbmp1cnk/In0seyJpZCI6ImZhbWlseV9nbGF1Y29tYSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoi
+RG9lcyBhbnlvbmUgaW4geW91ciBmYW1pbHkgaGF2ZSBnbGF1Y29tYT8ifSx7ImlkIjoiZGlhYmV0ZXMiLCJ0eXBlIjoiY2hlY2ti
+b3giLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGRpYWJldGVzPyJ9LHsiaWQiOiJjdXJyZW50X2V5ZV9kcm9wcyIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiRXllIGRyb3BzIHlvdSBhcmUgY3VycmVudGx5IHVzaW5nIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ophthalmology v1: form 2/3 — ophthalmology-surgical-consent (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-surgical-consent","name":"Consent to Eye Surgery","templateType":"consent","requireSignature":true,"fields":[{"id":"procedure","type":"text","label":"Procedure","required":true},{"id":"operative_eye","type":"radio","label":"Eye to be operated on","options":["Right","Left"],"required":true},{"id":"eye_confirmed_with_patient","type":"checkbox","label":"The eye has been confirmed with the patient and marked","required":true},{"id":"risks_explained","type":"checkbox","label":"The risks have been explained, including infection, bleeding, raised pressure, retinal detachment and loss of vision","required":true},{"id":"lens_choice_discussed","type":"checkbox","label":"Lens options and the expected refractive outcome have been discussed"},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktc3VyZ2ljYWwtY29uc2VudCIsIm5hbWUiOiJDb25zZW50IHRvIEV5ZSBTdXJnZXJ5Iiwi
+dGVtcGxhdGVUeXBlIjoiY29uc2VudCIsInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImZpZWxkcyI6W3siaWQiOiJwcm9jZWR1cmUi
+LCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUHJvY2VkdXJlIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJvcGVyYXRpdmVfZXllIiwi
+dHlwZSI6InJhZGlvIiwibGFiZWwiOiJFeWUgdG8gYmUgb3BlcmF0ZWQgb24iLCJvcHRpb25zIjpbIlJpZ2h0IiwiTGVmdCJdLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImV5ZV9jb25maXJtZWRfd2l0aF9wYXRpZW50IiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwi
+OiJUaGUgZXllIGhhcyBiZWVuIGNvbmZpcm1lZCB3aXRoIHRoZSBwYXRpZW50IGFuZCBtYXJrZWQiLCJyZXF1aXJlZCI6dHJ1ZX0s
+eyJpZCI6InJpc2tzX2V4cGxhaW5lZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiVGhlIHJpc2tzIGhhdmUgYmVlbiBleHBs
+YWluZWQsIGluY2x1ZGluZyBpbmZlY3Rpb24sIGJsZWVkaW5nLCByYWlzZWQgcHJlc3N1cmUsIHJldGluYWwgZGV0YWNobWVudCBh
+bmQgbG9zcyBvZiB2aXNpb24iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImxlbnNfY2hvaWNlX2Rpc2N1c3NlZCIsInR5cGUiOiJj
+aGVja2JveCIsImxhYmVsIjoiTGVucyBvcHRpb25zIGFuZCB0aGUgZXhwZWN0ZWQgcmVmcmFjdGl2ZSBvdXRjb21lIGhhdmUgYmVl
+biBkaXNjdXNzZWQifSx7ImlkIjoicXVlc3Rpb25zX2Fuc3dlcmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJJIGhhdmUg
+aGFkIHRoZSBjaGFuY2UgdG8gYXNrIHF1ZXN0aW9ucyBhbmQgdGhleSB3ZXJlIGFuc3dlcmVkIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ophthalmology v1: form 3/3 — ophthalmology-injection-record (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-injection-record","name":"Intravitreal Injection Record","templateType":"clinical","fields":[{"id":"drug","type":"text","label":"Agent injected","required":true},{"id":"eye","type":"radio","label":"Eye","options":["Right","Left"],"required":true},{"id":"batch_number","type":"text","label":"Batch number"},{"id":"injection_number","type":"number","label":"Injection number in this series"},{"id":"complications","type":"textarea","label":"Complications"},{"id":"next_due","type":"date","label":"Next injection due"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktaW5qZWN0aW9uLXJlY29yZCIsIm5hbWUiOiJJbnRyYXZpdHJlYWwgSW5qZWN0aW9uIFJl
+Y29yZCIsInRlbXBsYXRlVHlwZSI6ImNsaW5pY2FsIiwiZmllbGRzIjpbeyJpZCI6ImRydWciLCJ0eXBlIjoidGV4dCIsImxhYmVs
+IjoiQWdlbnQgaW5qZWN0ZWQiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImV5ZSIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiRXll
+Iiwib3B0aW9ucyI6WyJSaWdodCIsIkxlZnQiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJiYXRjaF9udW1iZXIiLCJ0eXBlIjoi
+dGV4dCIsImxhYmVsIjoiQmF0Y2ggbnVtYmVyIn0seyJpZCI6ImluamVjdGlvbl9udW1iZXIiLCJ0eXBlIjoibnVtYmVyIiwibGFi
+ZWwiOiJJbmplY3Rpb24gbnVtYmVyIGluIHRoaXMgc2VyaWVzIn0seyJpZCI6ImNvbXBsaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkNvbXBsaWNhdGlvbnMifSx7ImlkIjoibmV4dF9kdWUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiTmV4dCBp
+bmplY3Rpb24gZHVlIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── ophthalmology v2 — 3 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('ophthalmology', 2, 'Eye Clinic', '{"code":"ophthalmology","version":2,"label":"Eye Clinic","description":"Starting configuration for an ophthalmology clinic: refraction and investigation appointment types, a cataract and retina service catalogue, and surgical consent.","modules":{"hide":["telehealth"]},"terminology":{"provider":"Ophthalmologist","providers":"Ophthalmologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":40,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Refraction","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Dilated Fundus Examination","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Intravitreal Injection","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Pre-operative Assessment","durationMinutes":45,"color":"#64748B","displayOrder":60},{"name":"Post-operative Review","durationMinutes":15,"color":"#22C55E","displayOrder":70}],"serviceCategories":[{"name":"Diagnostics","icon":"search","color":"#0EA5E9","displayOrder":10},{"name":"Medical Retina","icon":"eye","color":"#8B5CF6","displayOrder":20},{"name":"Cataract and Lens","icon":"circle","color":"#F59E0B","displayOrder":30},{"name":"Glaucoma","icon":"gauge","color":"#EF4444","displayOrder":40},{"name":"Optical","icon":"glasses","color":"#14B8A6","displayOrder":50}],"offerings":[{"name":"Comprehensive Eye Examination","categoryName":"Diagnostics","durationMinutes":40,"cptCodes":["92004"]},{"name":"Established Patient Eye Examination","categoryName":"Diagnostics","durationMinutes":20,"cptCodes":["92014"]},{"name":"Optical Coherence Tomography","categoryName":"Diagnostics","durationMinutes":20,"cptCodes":["92134"]},{"name":"Visual Field Testing","categoryName":"Diagnostics","durationMinutes":30,"cptCodes":["92083"]},{"name":"Fundus Photography","categoryName":"Diagnostics","durationMinutes":15,"cptCodes":["92250"]},{"name":"Fluorescein Angiography","categoryName":"Medical Retina","durationMinutes":45,"cptCodes":["92235"],"requiresPreparation":true,"preparationInstructions":"Bring someone who can drive you home. Your vision will be blurred for several hours after the dye and the drops."},{"name":"Intravitreal Anti-VEGF Injection","categoryName":"Medical Retina","durationMinutes":30,"cptCodes":["67028"],"consentFormRequired":true},{"name":"Laser Photocoagulation, Retina","categoryName":"Medical Retina","durationMinutes":40,"cptCodes":["67228"],"consentFormRequired":true},{"name":"Cataract Surgery with Intraocular Lens","categoryName":"Cataract and Lens","durationMinutes":60,"cptCodes":["66984"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours beforehand. Continue your usual eye drops unless told otherwise. Arrange someone to take you home."},{"name":"YAG Capsulotomy","categoryName":"Cataract and Lens","durationMinutes":20,"cptCodes":["66821"],"consentFormRequired":true},{"name":"Tonometry and Glaucoma Review","categoryName":"Glaucoma","durationMinutes":25,"cptCodes":["92020"]},{"name":"Selective Laser Trabeculoplasty","categoryName":"Glaucoma","durationMinutes":30,"cptCodes":["65855"],"consentFormRequired":true},{"name":"Spectacle Prescription","categoryName":"Optical","durationMinutes":20,"cptCodes":["92015"]},{"name":"Contact Lens Fitting","categoryName":"Optical","durationMinutes":45,"cptCodes":["92310"]}],"codeSets":{"icd10":["H25.9","H35.31","H40.11X0","H33.20","E11.319","H52.4","H02.401"],"cpt":["92004","92014","92015","92020","92083","92134","92235","92250","92310","65855","66821","66984","67028","67228"]},"inventoryCategories":[{"code":"intraocular_lenses","name":"Intraocular Lenses"},{"code":"ophthalmic_drops","name":"Ophthalmic Drops and Dyes"},{"code":"intravitreal","name":"Intravitreal Agents"},{"code":"viscoelastics","name":"Viscoelastics"},{"code":"surgical_disposables","name":"Surgical Disposables"}],"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('ophthalmology', 2, 'Eye Clinic', convert_from(decode('
+eyJjb2RlIjoib3BodGhhbG1vbG9neSIsInZlcnNpb24iOjIsImxhYmVsIjoiRXllIENsaW5pYyIsImRlc2NyaXB0aW9uIjoiU3Rh
+cnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYW4gb3BodGhhbG1vbG9neSBjbGluaWM6IHJlZnJhY3Rpb24gYW5kIGludmVzdGlnYXRp
+b24gYXBwb2ludG1lbnQgdHlwZXMsIGEgY2F0YXJhY3QgYW5kIHJldGluYSBzZXJ2aWNlIGNhdGFsb2d1ZSwgYW5kIHN1cmdpY2Fs
+IGNvbnNlbnQuIiwibW9kdWxlcyI6eyJoaWRlIjpbInRlbGVoZWFsdGgiXX0sInRlcm1pbm9sb2d5Ijp7InByb3ZpZGVyIjoiT3Bo
+dGhhbG1vbG9naXN0IiwicHJvdmlkZXJzIjoiT3BodGhhbG1vbG9naXN0cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoi
+TmV3IFBhdGllbnQgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjo0MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9y
+ZGVyIjoxMH0seyJuYW1lIjoiRm9sbG93LXVwIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzBF
+QTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlJlZnJhY3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6
+IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJEaWxhdGVkIEZ1bmR1cyBFeGFtaW5hdGlvbiIsImR1cmF0aW9u
+TWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkludHJhdml0cmVhbCBJbmpl
+Y3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJQ
+cmUtb3BlcmF0aXZlIEFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3Jk
+ZXIiOjYwfSx7Im5hbWUiOiJQb3N0LW9wZXJhdGl2ZSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjb2xvciI6IiMyMkM1
+NUUiLCJkaXNwbGF5T3JkZXIiOjcwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiRGlhZ25vc3RpY3MiLCJpY29uIjoi
+c2VhcmNoIiwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTWVkaWNhbCBSZXRpbmEiLCJpY29u
+IjoiZXllIiwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiQ2F0YXJhY3QgYW5kIExlbnMiLCJp
+Y29uIjoiY2lyY2xlIiwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiR2xhdWNvbWEiLCJpY29u
+IjoiZ2F1Z2UiLCJjb2xvciI6IiNFRjQ0NDQiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJPcHRpY2FsIiwiaWNvbiI6Imds
+YXNzZXMiLCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjUwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6IkNvbXByZWhl
+bnNpdmUgRXllIEV4YW1pbmF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiRGlhZ25vc3RpY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJj
+cHRDb2RlcyI6WyI5MjAwNCJdfSx7Im5hbWUiOiJFc3RhYmxpc2hlZCBQYXRpZW50IEV5ZSBFeGFtaW5hdGlvbiIsImNhdGVnb3J5
+TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTIwMTQiXX0seyJuYW1lIjoiT3B0
+aWNhbCBDb2hlcmVuY2UgVG9tb2dyYXBoeSIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoy
+MCwiY3B0Q29kZXMiOlsiOTIxMzQiXX0seyJuYW1lIjoiVmlzdWFsIEZpZWxkIFRlc3RpbmciLCJjYXRlZ29yeU5hbWUiOiJEaWFn
+bm9zdGljcyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjkyMDgzIl19LHsibmFtZSI6IkZ1bmR1cyBQaG90b2dy
+YXBoeSIsImNhdGVnb3J5TmFtZSI6IkRpYWdub3N0aWNzIiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTIyNTAi
+XX0seyJuYW1lIjoiRmx1b3Jlc2NlaW4gQW5naW9ncmFwaHkiLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2FsIFJldGluYSIsImR1cmF0
+aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjkyMjM1Il0sInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9u
+SW5zdHJ1Y3Rpb25zIjoiQnJpbmcgc29tZW9uZSB3aG8gY2FuIGRyaXZlIHlvdSBob21lLiBZb3VyIHZpc2lvbiB3aWxsIGJlIGJs
+dXJyZWQgZm9yIHNldmVyYWwgaG91cnMgYWZ0ZXIgdGhlIGR5ZSBhbmQgdGhlIGRyb3BzLiJ9LHsibmFtZSI6IkludHJhdml0cmVh
+bCBBbnRpLVZFR0YgSW5qZWN0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiTWVkaWNhbCBSZXRpbmEiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+LCJjcHRDb2RlcyI6WyI2NzAyOCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJMYXNlciBQaG90b2NvYWd1
+bGF0aW9uLCBSZXRpbmEiLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2FsIFJldGluYSIsImR1cmF0aW9uTWludXRlcyI6NDAsImNwdENv
+ZGVzIjpbIjY3MjI4Il0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkNhdGFyYWN0IFN1cmdlcnkgd2l0aCBJ
+bnRyYW9jdWxhciBMZW5zIiwiY2F0ZWdvcnlOYW1lIjoiQ2F0YXJhY3QgYW5kIExlbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJj
+cHRDb2RlcyI6WyI2Njk4NCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJw
+cmVwYXJhdGlvbkluc3RydWN0aW9ucyI6Ik5vdGhpbmcgdG8gZWF0IGZvciBzaXggaG91cnMgYmVmb3JlaGFuZC4gQ29udGludWUg
+eW91ciB1c3VhbCBleWUgZHJvcHMgdW5sZXNzIHRvbGQgb3RoZXJ3aXNlLiBBcnJhbmdlIHNvbWVvbmUgdG8gdGFrZSB5b3UgaG9t
+ZS4ifSx7Im5hbWUiOiJZQUcgQ2Fwc3Vsb3RvbXkiLCJjYXRlZ29yeU5hbWUiOiJDYXRhcmFjdCBhbmQgTGVucyIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNwdENvZGVzIjpbIjY2ODIxIl0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlRvbm9t
+ZXRyeSBhbmQgR2xhdWNvbWEgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiR2xhdWNvbWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1LCJj
+cHRDb2RlcyI6WyI5MjAyMCJdfSx7Im5hbWUiOiJTZWxlY3RpdmUgTGFzZXIgVHJhYmVjdWxvcGxhc3R5IiwiY2F0ZWdvcnlOYW1l
+IjoiR2xhdWNvbWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI2NTg1NSJdLCJjb25zZW50Rm9ybVJlcXVpcmVk
+Ijp0cnVlfSx7Im5hbWUiOiJTcGVjdGFjbGUgUHJlc2NyaXB0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiT3B0aWNhbCIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNwdENvZGVzIjpbIjkyMDE1Il19LHsibmFtZSI6IkNvbnRhY3QgTGVucyBGaXR0aW5nIiwiY2F0ZWdvcnlO
+YW1lIjoiT3B0aWNhbCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjkyMzEwIl19XSwiY29kZVNldHMiOnsiaWNk
+MTAiOlsiSDI1LjkiLCJIMzUuMzEiLCJINDAuMTFYMCIsIkgzMy4yMCIsIkUxMS4zMTkiLCJINTIuNCIsIkgwMi40MDEiXSwiY3B0
+IjpbIjkyMDA0IiwiOTIwMTQiLCI5MjAxNSIsIjkyMDIwIiwiOTIwODMiLCI5MjEzNCIsIjkyMjM1IiwiOTIyNTAiLCI5MjMxMCIs
+IjY1ODU1IiwiNjY4MjEiLCI2Njk4NCIsIjY3MDI4IiwiNjcyMjgiXX0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJp
+bnRyYW9jdWxhcl9sZW5zZXMiLCJuYW1lIjoiSW50cmFvY3VsYXIgTGVuc2VzIn0seyJjb2RlIjoib3BodGhhbG1pY19kcm9wcyIs
+Im5hbWUiOiJPcGh0aGFsbWljIERyb3BzIGFuZCBEeWVzIn0seyJjb2RlIjoiaW50cmF2aXRyZWFsIiwibmFtZSI6IkludHJhdml0
+cmVhbCBBZ2VudHMifSx7ImNvZGUiOiJ2aXNjb2VsYXN0aWNzIiwibmFtZSI6IlZpc2NvZWxhc3RpY3MifSx7ImNvZGUiOiJzdXJn
+aWNhbF9kaXNwb3NhYmxlcyIsIm5hbWUiOiJTdXJnaWNhbCBEaXNwb3NhYmxlcyJ9XSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9p
+bnRtZW50RHVyYXRpb24iOjIwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIs
+Im9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -527,27 +2465,108 @@ ON CONFLICT (code, version) DO UPDATE
 -- ophthalmology v2: form 1/3 — ophthalmology-intake (8 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-intake","name":"Eye Clinic Intake","templateType":"onboarding","fields":[{"id":"presenting_complaint","type":"textarea","label":"What is the problem with your eyes?","required":true},{"id":"affected_eye","type":"radio","label":"Which eye?","options":["Right","Left","Both"],"required":true},{"id":"duration","type":"text","label":"How long has it been going on?"},{"id":"wears_glasses","type":"radio","label":"Do you wear glasses or contact lenses?","options":["Neither","Glasses","Contact lenses","Both"]},{"id":"eye_surgery_history","type":"textarea","label":"Any previous eye surgery or injury?"},{"id":"family_glaucoma","type":"checkbox","label":"Does anyone in your family have glaucoma?"},{"id":"diabetes","type":"checkbox","label":"Do you have diabetes?"},{"id":"current_eye_drops","type":"textarea","label":"Eye drops you are currently using"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktaW50YWtlIiwibmFtZSI6IkV5ZSBDbGluaWMgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoi
+b25ib2FyZGluZyIsImZpZWxkcyI6W3siaWQiOiJwcmVzZW50aW5nX2NvbXBsYWludCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiV2hhdCBpcyB0aGUgcHJvYmxlbSB3aXRoIHlvdXIgZXllcz8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImFmZmVjdGVkX2V5
+ZSIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiV2hpY2ggZXllPyIsIm9wdGlvbnMiOlsiUmlnaHQiLCJMZWZ0IiwiQm90aCJdLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImR1cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhcyBpdCBiZWVu
+IGdvaW5nIG9uPyJ9LHsiaWQiOiJ3ZWFyc19nbGFzc2VzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJEbyB5b3Ugd2VhciBnbGFz
+c2VzIG9yIGNvbnRhY3QgbGVuc2VzPyIsIm9wdGlvbnMiOlsiTmVpdGhlciIsIkdsYXNzZXMiLCJDb250YWN0IGxlbnNlcyIsIkJv
+dGgiXX0seyJpZCI6ImV5ZV9zdXJnZXJ5X2hpc3RvcnkiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFueSBwcmV2aW91cyBl
+eWUgc3VyZ2VyeSBvciBpbmp1cnk/In0seyJpZCI6ImZhbWlseV9nbGF1Y29tYSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoi
+RG9lcyBhbnlvbmUgaW4geW91ciBmYW1pbHkgaGF2ZSBnbGF1Y29tYT8ifSx7ImlkIjoiZGlhYmV0ZXMiLCJ0eXBlIjoiY2hlY2ti
+b3giLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGRpYWJldGVzPyJ9LHsiaWQiOiJjdXJyZW50X2V5ZV9kcm9wcyIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiRXllIGRyb3BzIHlvdSBhcmUgY3VycmVudGx5IHVzaW5nIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- ophthalmology v2: form 2/3 — ophthalmology-surgical-consent (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-surgical-consent","name":"Consent to Eye Surgery","templateType":"consent","requireSignature":true,"fields":[{"id":"procedure","type":"text","label":"Procedure","required":true},{"id":"operative_eye","type":"radio","label":"Eye to be operated on","options":["Right","Left"],"required":true},{"id":"eye_confirmed_with_patient","type":"checkbox","label":"The eye has been confirmed with the patient and marked","required":true},{"id":"risks_explained","type":"checkbox","label":"The risks have been explained, including infection, bleeding, raised pressure, retinal detachment and loss of vision","required":true},{"id":"lens_choice_discussed","type":"checkbox","label":"Lens options and the expected refractive outcome have been discussed"},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktc3VyZ2ljYWwtY29uc2VudCIsIm5hbWUiOiJDb25zZW50IHRvIEV5ZSBTdXJnZXJ5Iiwi
+dGVtcGxhdGVUeXBlIjoiY29uc2VudCIsInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImZpZWxkcyI6W3siaWQiOiJwcm9jZWR1cmUi
+LCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUHJvY2VkdXJlIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJvcGVyYXRpdmVfZXllIiwi
+dHlwZSI6InJhZGlvIiwibGFiZWwiOiJFeWUgdG8gYmUgb3BlcmF0ZWQgb24iLCJvcHRpb25zIjpbIlJpZ2h0IiwiTGVmdCJdLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImV5ZV9jb25maXJtZWRfd2l0aF9wYXRpZW50IiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwi
+OiJUaGUgZXllIGhhcyBiZWVuIGNvbmZpcm1lZCB3aXRoIHRoZSBwYXRpZW50IGFuZCBtYXJrZWQiLCJyZXF1aXJlZCI6dHJ1ZX0s
+eyJpZCI6InJpc2tzX2V4cGxhaW5lZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiVGhlIHJpc2tzIGhhdmUgYmVlbiBleHBs
+YWluZWQsIGluY2x1ZGluZyBpbmZlY3Rpb24sIGJsZWVkaW5nLCByYWlzZWQgcHJlc3N1cmUsIHJldGluYWwgZGV0YWNobWVudCBh
+bmQgbG9zcyBvZiB2aXNpb24iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImxlbnNfY2hvaWNlX2Rpc2N1c3NlZCIsInR5cGUiOiJj
+aGVja2JveCIsImxhYmVsIjoiTGVucyBvcHRpb25zIGFuZCB0aGUgZXhwZWN0ZWQgcmVmcmFjdGl2ZSBvdXRjb21lIGhhdmUgYmVl
+biBkaXNjdXNzZWQifSx7ImlkIjoicXVlc3Rpb25zX2Fuc3dlcmVkIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJJIGhhdmUg
+aGFkIHRoZSBjaGFuY2UgdG8gYXNrIHF1ZXN0aW9ucyBhbmQgdGhleSB3ZXJlIGFuc3dlcmVkIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- ophthalmology v2: form 3/3 — ophthalmology-injection-record (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"ophthalmology-injection-record","name":"Intravitreal Injection Record","templateType":"clinical","fields":[{"id":"drug","type":"text","label":"Agent injected","required":true},{"id":"eye","type":"radio","label":"Eye","options":["Right","Left"],"required":true},{"id":"batch_number","type":"text","label":"Batch number"},{"id":"injection_number","type":"number","label":"Injection number in this series"},{"id":"complications","type":"textarea","label":"Complications"},{"id":"next_due","type":"date","label":"Next injection due"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9waHRoYWxtb2xvZ3ktaW5qZWN0aW9uLXJlY29yZCIsIm5hbWUiOiJJbnRyYXZpdHJlYWwgSW5qZWN0aW9uIFJl
+Y29yZCIsInRlbXBsYXRlVHlwZSI6ImNsaW5pY2FsIiwiZmllbGRzIjpbeyJpZCI6ImRydWciLCJ0eXBlIjoidGV4dCIsImxhYmVs
+IjoiQWdlbnQgaW5qZWN0ZWQiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImV5ZSIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiRXll
+Iiwib3B0aW9ucyI6WyJSaWdodCIsIkxlZnQiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJiYXRjaF9udW1iZXIiLCJ0eXBlIjoi
+dGV4dCIsImxhYmVsIjoiQmF0Y2ggbnVtYmVyIn0seyJpZCI6ImluamVjdGlvbl9udW1iZXIiLCJ0eXBlIjoibnVtYmVyIiwibGFi
+ZWwiOiJJbmplY3Rpb24gbnVtYmVyIGluIHRoaXMgc2VyaWVzIn0seyJpZCI6ImNvbXBsaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkNvbXBsaWNhdGlvbnMifSx7ImlkIjoibmV4dF9kdWUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiTmV4dCBp
+bmplY3Rpb24gZHVlIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'ophthalmology' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- ─── orthopaedics v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('orthopaedics', 1, 'Orthopaedics', '{"code":"orthopaedics","version":1,"label":"Orthopaedics","description":"Starting configuration for an orthopaedic practice: clinic, injection and theatre appointment types, with a joint, spine and sports-injury catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Orthopaedic Surgeon","providers":"Orthopaedic Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Joint Injection","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Fracture Clinic","durationMinutes":20,"color":"#8B5CF6","displayOrder":40},{"name":"Pre-operative Assessment","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Post-operative Review","durationMinutes":20,"color":"#64748B","displayOrder":60},{"name":"Cast or Splint Application","durationMinutes":30,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Joint Replacement","icon":"bone","displayOrder":20},{"name":"Sports Injury","icon":"activity","displayOrder":30},{"name":"Spine","icon":"align-center","displayOrder":40},{"name":"Trauma","icon":"bandage","displayOrder":50}],"offerings":[{"name":"New Patient Orthopaedic Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99204"]},{"name":"Follow-up Orthopaedic Consultation","categoryName":"Consultations","durationMinutes":15,"cptCodes":["99213"]},{"name":"Major Joint Injection or Aspiration","categoryName":"Consultations","durationMinutes":30,"cptCodes":["20610"],"consentFormRequired":true},{"name":"Total Knee Replacement","categoryName":"Joint Replacement","durationMinutes":120,"cptCodes":["27447"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours beforehand. Bring crutches or a frame if you have them, and arrange help at home for the first fortnight."},{"name":"Total Hip Replacement","categoryName":"Joint Replacement","durationMinutes":120,"cptCodes":["27130"],"consentFormRequired":true},{"name":"Knee Arthroscopy","categoryName":"Sports Injury","durationMinutes":60,"consentFormRequired":true},{"name":"Shoulder Assessment","categoryName":"Sports Injury","durationMinutes":30},{"name":"ACL Reconstruction","categoryName":"Sports Injury","durationMinutes":120,"consentFormRequired":true},{"name":"Carpal Tunnel Release","categoryName":"Consultations","durationMinutes":45,"consentFormRequired":true},{"name":"Back and Spine Assessment","categoryName":"Spine","durationMinutes":40},{"name":"Fracture Review","categoryName":"Trauma","durationMinutes":20},{"name":"Cast Application or Removal","categoryName":"Trauma","durationMinutes":30}],"inventoryCategories":[{"code":"ortho_implants","name":"Implants and Prostheses"},{"code":"ortho_casting","name":"Casting and Splinting"},{"code":"ortho_injectables","name":"Injectables"},{"code":"ortho_theatre","name":"Theatre Consumables"}],"codeSets":{"icd10":["M17.9","M16.9","M54.5","M75.100","S83.209A","G56.00","M25.561","S52.501A"],"cpt":["99204","99213","20610","27447","27130"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('orthopaedics', 1, 'Orthopaedics', convert_from(decode('
+eyJjb2RlIjoib3J0aG9wYWVkaWNzIiwidmVyc2lvbiI6MSwibGFiZWwiOiJPcnRob3BhZWRpY3MiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGFuIG9ydGhvcGFlZGljIHByYWN0aWNlOiBjbGluaWMsIGluamVjdGlvbiBhbmQgdGhl
+YXRyZSBhcHBvaW50bWVudCB0eXBlcywgd2l0aCBhIGpvaW50LCBzcGluZSBhbmQgc3BvcnRzLWluanVyeSBjYXRhbG9ndWUuIiwi
+bW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6Ik9ydGhvcGFlZGljIFN1cmdlb24i
+LCJwcm92aWRlcnMiOiJPcnRob3BhZWRpYyBTdXJnZW9ucyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3IFBhdGll
+bnQgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoxMH0s
+eyJuYW1lIjoiRm9sbG93LXVwIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzBFQTVFOSIsImRp
+c3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkpvaW50IEluamVjdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzE0
+QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IkZyYWN0dXJlIENsaW5pYyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNv
+bG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlByZS1vcGVyYXRpdmUgQXNzZXNzbWVudCIsImR1cmF0
+aW9uTWludXRlcyI6NDUsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IlBvc3Qtb3BlcmF0aXZl
+IFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9LHsibmFtZSI6
+IkNhc3Qgb3IgU3BsaW50IEFwcGxpY2F0aW9uIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjREMyNjI2IiwiZGlzcGxh
+eU9yZGVyIjo3MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJpY29uIjoic3RldGhvc2Nv
+cGUiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJKb2ludCBSZXBsYWNlbWVudCIsImljb24iOiJib25lIiwiZGlzcGxheU9y
+ZGVyIjoyMH0seyJuYW1lIjoiU3BvcnRzIEluanVyeSIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFt
+ZSI6IlNwaW5lIiwiaWNvbiI6ImFsaWduLWNlbnRlciIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlRyYXVtYSIsImljb24i
+OiJiYW5kYWdlIiwiZGlzcGxheU9yZGVyIjo1MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBPcnRob3BhZWRp
+YyBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29k
+ZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIE9ydGhvcGFlZGljIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6
+IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJNYWpvciBK
+b2ludCBJbmplY3Rpb24gb3IgQXNwaXJhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjcHRDb2RlcyI6WyIyMDYxMCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJUb3RhbCBLbmVl
+IFJlcGxhY2VtZW50IiwiY2F0ZWdvcnlOYW1lIjoiSm9pbnQgUmVwbGFjZW1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY3B0
+Q29kZXMiOlsiMjc0NDciXSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJl
+cGFyYXRpb25JbnN0cnVjdGlvbnMiOiJOb3RoaW5nIHRvIGVhdCBmb3Igc2l4IGhvdXJzIGJlZm9yZWhhbmQuIEJyaW5nIGNydXRj
+aGVzIG9yIGEgZnJhbWUgaWYgeW91IGhhdmUgdGhlbSwgYW5kIGFycmFuZ2UgaGVscCBhdCBob21lIGZvciB0aGUgZmlyc3QgZm9y
+dG5pZ2h0LiJ9LHsibmFtZSI6IlRvdGFsIEhpcCBSZXBsYWNlbWVudCIsImNhdGVnb3J5TmFtZSI6IkpvaW50IFJlcGxhY2VtZW50
+IiwiZHVyYXRpb25NaW51dGVzIjoxMjAsImNwdENvZGVzIjpbIjI3MTMwIl0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsi
+bmFtZSI6IktuZWUgQXJ0aHJvc2NvcHkiLCJjYXRlZ29yeU5hbWUiOiJTcG9ydHMgSW5qdXJ5IiwiZHVyYXRpb25NaW51dGVzIjo2
+MCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiU2hvdWxkZXIgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6
+IlNwb3J0cyBJbmp1cnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJBQ0wgUmVjb25zdHJ1Y3Rpb24iLCJjYXRlZ29y
+eU5hbWUiOiJTcG9ydHMgSW5qdXJ5IiwiZHVyYXRpb25NaW51dGVzIjoxMjAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsi
+bmFtZSI6IkNhcnBhbCBUdW5uZWwgUmVsZWFzZSIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjQ1LCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUiOiJCYWNrIGFuZCBTcGluZSBBc3Nlc3NtZW50IiwiY2F0
+ZWdvcnlOYW1lIjoiU3BpbmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJGcmFjdHVyZSBSZXZpZXciLCJjYXRlZ29y
+eU5hbWUiOiJUcmF1bWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwfSx7Im5hbWUiOiJDYXN0IEFwcGxpY2F0aW9uIG9yIFJlbW92YWwi
+LCJjYXRlZ29yeU5hbWUiOiJUcmF1bWEiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNv
+ZGUiOiJvcnRob19pbXBsYW50cyIsIm5hbWUiOiJJbXBsYW50cyBhbmQgUHJvc3RoZXNlcyJ9LHsiY29kZSI6Im9ydGhvX2Nhc3Rp
+bmciLCJuYW1lIjoiQ2FzdGluZyBhbmQgU3BsaW50aW5nIn0seyJjb2RlIjoib3J0aG9faW5qZWN0YWJsZXMiLCJuYW1lIjoiSW5q
+ZWN0YWJsZXMifSx7ImNvZGUiOiJvcnRob190aGVhdHJlIiwibmFtZSI6IlRoZWF0cmUgQ29uc3VtYWJsZXMifV0sImNvZGVTZXRz
+Ijp7ImljZDEwIjpbIk0xNy45IiwiTTE2LjkiLCJNNTQuNSIsIk03NS4xMDAiLCJTODMuMjA5QSIsIkc1Ni4wMCIsIk0yNS41NjEi
+LCJTNTIuNTAxQSJdLCJjcHQiOlsiOTkyMDQiLCI5OTIxMyIsIjIwNjEwIiwiMjc0NDciLCIyNzEzMCJdfSwic2V0dGluZ3MiOnsi
+ZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjIwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9ydHMiOnsic2hvdyI6
+WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -558,13 +2577,79 @@ ON CONFLICT (code, version) DO UPDATE
 -- orthopaedics v1: form 1/1 — orthopaedic-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"orthopaedic-intake","name":"Orthopaedic Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"affected_area","type":"select","label":"Which area?","options":["Neck","Shoulder","Elbow","Wrist or hand","Back","Hip","Knee","Ankle or foot"],"required":true},{"id":"side","type":"radio","label":"Side","options":["Left","Right","Both","Not applicable"],"required":true},{"id":"how_started","type":"textarea","label":"How did it start? Include any injury","required":true},{"id":"pain_score","type":"scale","label":"Pain at its worst, out of 10"},{"id":"worse_with","type":"checkboxes","label":"What makes it worse?","options":["Walking","Stairs","Standing","Sitting","Lifting","At night","Nothing in particular"]},{"id":"walking_distance","type":"text","label":"How far can you walk before it stops you?"},{"id":"previous_surgery","type":"textarea","label":"Previous surgery or injections to this area"},{"id":"imaging","type":"textarea","label":"Any X-rays or scans already done, and where"},{"id":"physio","type":"checkbox","label":"Have you had physiotherapy for this?"},{"id":"medications","type":"textarea","label":"Painkillers and other medicines you take"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6Im9ydGhvcGFlZGljLWludGFrZSIsIm5hbWUiOiJPcnRob3BhZWRpYyBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJv
+bmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwi
+Y29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6ImFmZmVjdGVkX2FyZWEiLCJ0eXBlIjoic2VsZWN0Iiwi
+bGFiZWwiOiJXaGljaCBhcmVhPyIsIm9wdGlvbnMiOlsiTmVjayIsIlNob3VsZGVyIiwiRWxib3ciLCJXcmlzdCBvciBoYW5kIiwi
+QmFjayIsIkhpcCIsIktuZWUiLCJBbmtsZSBvciBmb290Il0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoic2lkZSIsInR5cGUiOiJy
+YWRpbyIsImxhYmVsIjoiU2lkZSIsIm9wdGlvbnMiOlsiTGVmdCIsIlJpZ2h0IiwiQm90aCIsIk5vdCBhcHBsaWNhYmxlIl0sInJl
+cXVpcmVkIjp0cnVlfSx7ImlkIjoiaG93X3N0YXJ0ZWQiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkhvdyBkaWQgaXQgc3Rh
+cnQ/IEluY2x1ZGUgYW55IGluanVyeSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicGFpbl9zY29yZSIsInR5cGUiOiJzY2FsZSIs
+ImxhYmVsIjoiUGFpbiBhdCBpdHMgd29yc3QsIG91dCBvZiAxMCJ9LHsiaWQiOiJ3b3JzZV93aXRoIiwidHlwZSI6ImNoZWNrYm94
+ZXMiLCJsYWJlbCI6IldoYXQgbWFrZXMgaXQgd29yc2U/Iiwib3B0aW9ucyI6WyJXYWxraW5nIiwiU3RhaXJzIiwiU3RhbmRpbmci
+LCJTaXR0aW5nIiwiTGlmdGluZyIsIkF0IG5pZ2h0IiwiTm90aGluZyBpbiBwYXJ0aWN1bGFyIl19LHsiaWQiOiJ3YWxraW5nX2Rp
+c3RhbmNlIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBmYXIgY2FuIHlvdSB3YWxrIGJlZm9yZSBpdCBzdG9wcyB5b3U/In0s
+eyJpZCI6InByZXZpb3VzX3N1cmdlcnkiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IlByZXZpb3VzIHN1cmdlcnkgb3IgaW5q
+ZWN0aW9ucyB0byB0aGlzIGFyZWEifSx7ImlkIjoiaW1hZ2luZyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQW55IFgtcmF5
+cyBvciBzY2FucyBhbHJlYWR5IGRvbmUsIGFuZCB3aGVyZSJ9LHsiaWQiOiJwaHlzaW8iLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJl
+bCI6IkhhdmUgeW91IGhhZCBwaHlzaW90aGVyYXB5IGZvciB0aGlzPyJ9LHsiaWQiOiJtZWRpY2F0aW9ucyIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiUGFpbmtpbGxlcnMgYW5kIG90aGVyIG1lZGljaW5lcyB5b3UgdGFrZSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'orthopaedics' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── paediatrics v1 — 3 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('paediatrics', 1, 'Paediatric Practice', '{"code":"paediatrics","version":1,"label":"Paediatric Practice","description":"Starting configuration for a paediatric practice: well-child and immunisation visit types, growth and development services, and the consent a guardian signs.","modules":{"hide":["rcm"]},"terminology":{"patient":"Child","patients":"Children","provider":"Paediatrician","providers":"Paediatricians"},"appointmentTypes":[{"name":"Newborn Visit","durationMinutes":40,"color":"#F472B6","displayOrder":10},{"name":"Well-child Visit","durationMinutes":30,"color":"#2563EB","displayOrder":20},{"name":"Immunisation","durationMinutes":15,"color":"#14B8A6","displayOrder":30},{"name":"Sick Visit","durationMinutes":20,"color":"#F59E0B","displayOrder":40},{"name":"Development Review","durationMinutes":45,"color":"#8B5CF6","displayOrder":50},{"name":"Follow-up","durationMinutes":15,"color":"#0EA5E9","displayOrder":60}],"serviceCategories":[{"name":"Preventive Care","icon":"shield","color":"#14B8A6","displayOrder":10},{"name":"Immunisation","icon":"syringe","color":"#2563EB","displayOrder":20},{"name":"Growth and Development","icon":"trending-up","color":"#8B5CF6","displayOrder":30},{"name":"Acute Care","icon":"thermometer","color":"#F59E0B","displayOrder":40}],"offerings":[{"name":"Newborn Examination","categoryName":"Preventive Care","durationMinutes":40,"cptCodes":["99391"],"maxAge":1},{"name":"Well-child Visit, Infant","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99391"],"maxAge":1},{"name":"Well-child Visit, Early Childhood","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99392"],"minAge":1,"maxAge":4},{"name":"Well-child Visit, Late Childhood","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99393"],"minAge":5,"maxAge":11},{"name":"Well-child Visit, Adolescent","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99394"],"minAge":12,"maxAge":17},{"name":"Routine Immunisation Administration","categoryName":"Immunisation","durationMinutes":15,"cptCodes":["90460"]},{"name":"Influenza Vaccination","categoryName":"Immunisation","durationMinutes":10,"cptCodes":["90686"]},{"name":"Growth Monitoring","categoryName":"Growth and Development","durationMinutes":20,"cptCodes":["99212"]},{"name":"Developmental Screening","categoryName":"Growth and Development","durationMinutes":45,"cptCodes":["96110"]},{"name":"Autism Screening","categoryName":"Growth and Development","durationMinutes":45,"cptCodes":["96110"],"minAge":1,"maxAge":3},{"name":"Hearing Screening","categoryName":"Growth and Development","durationMinutes":15,"cptCodes":["92551"]},{"name":"Vision Screening","categoryName":"Growth and Development","durationMinutes":15,"cptCodes":["99173"]},{"name":"Acute Illness Review","categoryName":"Acute Care","durationMinutes":20,"cptCodes":["99213"]},{"name":"Nebulisation","categoryName":"Acute Care","durationMinutes":30,"cptCodes":["94640"]}],"codeSets":{"icd10":["Z00.129","Z23","J06.9","R50.9","A09","J45.909","R62.51","L20.9"],"cpt":["99391","99392","99393","99394","90460","90686","96110","92551","99173","99212","99213","94640"]},"inventoryCategories":[{"code":"vaccines","name":"Vaccines"},{"code":"paed_consumables","name":"Paediatric Consumables"},{"code":"nebuliser","name":"Nebuliser Supplies"},{"code":"growth_charts","name":"Growth Charts and Screening Tools"}],"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('paediatrics', 1, 'Paediatric Practice', convert_from(decode('
+eyJjb2RlIjoicGFlZGlhdHJpY3MiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IlBhZWRpYXRyaWMgUHJhY3RpY2UiLCJkZXNjcmlwdGlv
+biI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgcGFlZGlhdHJpYyBwcmFjdGljZTogd2VsbC1jaGlsZCBhbmQgaW1tdW5p
+c2F0aW9uIHZpc2l0IHR5cGVzLCBncm93dGggYW5kIGRldmVsb3BtZW50IHNlcnZpY2VzLCBhbmQgdGhlIGNvbnNlbnQgYSBndWFy
+ZGlhbiBzaWducy4iLCJtb2R1bGVzIjp7ImhpZGUiOlsicmNtIl19LCJ0ZXJtaW5vbG9neSI6eyJwYXRpZW50IjoiQ2hpbGQiLCJw
+YXRpZW50cyI6IkNoaWxkcmVuIiwicHJvdmlkZXIiOiJQYWVkaWF0cmljaWFuIiwicHJvdmlkZXJzIjoiUGFlZGlhdHJpY2lhbnMi
+fSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ld2Jvcm4gVmlzaXQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJjb2xvciI6
+IiNGNDcyQjYiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJXZWxsLWNoaWxkIFZpc2l0IiwiZHVyYXRpb25NaW51dGVzIjoz
+MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiSW1tdW5pc2F0aW9uIiwiZHVyYXRpb25NaW51
+dGVzIjoxNSwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiU2ljayBWaXNpdCIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkRldmVsb3BtZW50IFJldmll
+dyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IkZvbGxv
+dy11cCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNh
+dGVnb3JpZXMiOlt7Im5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJpY29uIjoic2hpZWxkIiwiY29sb3IiOiIjMTRCOEE2IiwiZGlz
+cGxheU9yZGVyIjoxMH0seyJuYW1lIjoiSW1tdW5pc2F0aW9uIiwiaWNvbiI6InN5cmluZ2UiLCJjb2xvciI6IiMyNTYzRUIiLCJk
+aXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiaWNvbiI6InRyZW5kaW5nLXVwIiwiY29s
+b3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQWN1dGUgQ2FyZSIsImljb24iOiJ0aGVybW9tZXRlciIs
+ImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3Ym9ybiBFeGFtaW5h
+dGlvbiIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6NDAsImNwdENvZGVzIjpbIjk5
+MzkxIl0sIm1heEFnZSI6MX0seyJuYW1lIjoiV2VsbC1jaGlsZCBWaXNpdCwgSW5mYW50IiwiY2F0ZWdvcnlOYW1lIjoiUHJldmVu
+dGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkzOTEiXSwibWF4QWdlIjoxfSx7Im5hbWUiOiJX
+ZWxsLWNoaWxkIFZpc2l0LCBFYXJseSBDaGlsZGhvb2QiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTM5MiJdLCJtaW5BZ2UiOjEsIm1heEFnZSI6NH0seyJuYW1lIjoiV2VsbC1jaGls
+ZCBWaXNpdCwgTGF0ZSBDaGlsZGhvb2QiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwLCJjcHRDb2RlcyI6WyI5OTM5MyJdLCJtaW5BZ2UiOjUsIm1heEFnZSI6MTF9LHsibmFtZSI6IldlbGwtY2hpbGQgVmlzaXQs
+IEFkb2xlc2NlbnQiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2Rl
+cyI6WyI5OTM5NCJdLCJtaW5BZ2UiOjEyLCJtYXhBZ2UiOjE3fSx7Im5hbWUiOiJSb3V0aW5lIEltbXVuaXNhdGlvbiBBZG1pbmlz
+dHJhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkltbXVuaXNhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjkw
+NDYwIl19LHsibmFtZSI6IkluZmx1ZW56YSBWYWNjaW5hdGlvbiIsImNhdGVnb3J5TmFtZSI6IkltbXVuaXNhdGlvbiIsImR1cmF0
+aW9uTWludXRlcyI6MTAsImNwdENvZGVzIjpbIjkwNjg2Il19LHsibmFtZSI6Ikdyb3d0aCBNb25pdG9yaW5nIiwiY2F0ZWdvcnlO
+YW1lIjoiR3Jvd3RoIGFuZCBEZXZlbG9wbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk5MjEyIl19LHsi
+bmFtZSI6IkRldmVsb3BtZW50YWwgU2NyZWVuaW5nIiwiY2F0ZWdvcnlOYW1lIjoiR3Jvd3RoIGFuZCBEZXZlbG9wbWVudCIsImR1
+cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk2MTEwIl19LHsibmFtZSI6IkF1dGlzbSBTY3JlZW5pbmciLCJjYXRlZ29y
+eU5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTYxMTAiXSwi
+bWluQWdlIjoxLCJtYXhBZ2UiOjN9LHsibmFtZSI6IkhlYXJpbmcgU2NyZWVuaW5nIiwiY2F0ZWdvcnlOYW1lIjoiR3Jvd3RoIGFu
+ZCBEZXZlbG9wbWVudCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjkyNTUxIl19LHsibmFtZSI6IlZpc2lvbiBT
+Y3JlZW5pbmciLCJjYXRlZ29yeU5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0
+Q29kZXMiOlsiOTkxNzMiXX0seyJuYW1lIjoiQWN1dGUgSWxsbmVzcyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJBY3V0ZSBDYXJl
+IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1lIjoiTmVidWxpc2F0aW9uIiwiY2F0ZWdv
+cnlOYW1lIjoiQWN1dGUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk0NjQwIl19XSwiY29kZVNldHMi
+OnsiaWNkMTAiOlsiWjAwLjEyOSIsIloyMyIsIkowNi45IiwiUjUwLjkiLCJBMDkiLCJKNDUuOTA5IiwiUjYyLjUxIiwiTDIwLjki
+XSwiY3B0IjpbIjk5MzkxIiwiOTkzOTIiLCI5OTM5MyIsIjk5Mzk0IiwiOTA0NjAiLCI5MDY4NiIsIjk2MTEwIiwiOTI1NTEiLCI5
+OTE3MyIsIjk5MjEyIiwiOTkyMTMiLCI5NDY0MCJdfSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3siY29kZSI6InZhY2NpbmVzIiwi
+bmFtZSI6IlZhY2NpbmVzIn0seyJjb2RlIjoicGFlZF9jb25zdW1hYmxlcyIsIm5hbWUiOiJQYWVkaWF0cmljIENvbnN1bWFibGVz
+In0seyJjb2RlIjoibmVidWxpc2VyIiwibmFtZSI6Ik5lYnVsaXNlciBTdXBwbGllcyJ9LHsiY29kZSI6Imdyb3d0aF9jaGFydHMi
+LCJuYW1lIjoiR3Jvd3RoIENoYXJ0cyBhbmQgU2NyZWVuaW5nIFRvb2xzIn1dLCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1l
+bnREdXJhdGlvbiI6MjAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3Bl
+cmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -575,27 +2660,114 @@ ON CONFLICT (code, version) DO UPDATE
 -- paediatrics v1: form 1/3 — paediatric-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-intake","name":"Paediatric Intake","templateType":"onboarding","fields":[{"id":"guardian_name","type":"text","label":"Parent or guardian completing this form","required":true},{"id":"relationship","type":"select","label":"Relationship to the child","options":["Mother","Father","Grandparent","Legal guardian","Other"],"required":true},{"id":"reason_for_visit","type":"textarea","label":"Reason for today''s visit","required":true},{"id":"birth_weight","type":"text","label":"Birth weight"},{"id":"gestation_weeks","type":"number","label":"Weeks of gestation at birth"},{"id":"delivery_type","type":"radio","label":"Type of delivery","options":["Vaginal","Caesarean"]},{"id":"feeding","type":"radio","label":"Feeding","options":["Breast","Formula","Mixed","Solids"]},{"id":"immunisations_up_to_date","type":"radio","label":"Are immunisations up to date?","options":["Yes","No","Not sure"],"required":true},{"id":"allergies","type":"textarea","label":"Known allergies"},{"id":"school_nursery","type":"text","label":"School or nursery"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtaW50YWtlIiwibmFtZSI6IlBhZWRpYXRyaWMgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoib25i
+b2FyZGluZyIsImZpZWxkcyI6W3siaWQiOiJndWFyZGlhbl9uYW1lIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlBhcmVudCBvciBn
+dWFyZGlhbiBjb21wbGV0aW5nIHRoaXMgZm9ybSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicmVsYXRpb25zaGlwIiwidHlwZSI6
+InNlbGVjdCIsImxhYmVsIjoiUmVsYXRpb25zaGlwIHRvIHRoZSBjaGlsZCIsIm9wdGlvbnMiOlsiTW90aGVyIiwiRmF0aGVyIiwi
+R3JhbmRwYXJlbnQiLCJMZWdhbCBndWFyZGlhbiIsIk90aGVyIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicmVhc29uX2Zvcl92
+aXNpdCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUmVhc29uIGZvciB0b2RheSdzIHZpc2l0IiwicmVxdWlyZWQiOnRydWV9
+LHsiaWQiOiJiaXJ0aF93ZWlnaHQiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiQmlydGggd2VpZ2h0In0seyJpZCI6Imdlc3RhdGlv
+bl93ZWVrcyIsInR5cGUiOiJudW1iZXIiLCJsYWJlbCI6IldlZWtzIG9mIGdlc3RhdGlvbiBhdCBiaXJ0aCJ9LHsiaWQiOiJkZWxp
+dmVyeV90eXBlIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJUeXBlIG9mIGRlbGl2ZXJ5Iiwib3B0aW9ucyI6WyJWYWdpbmFsIiwi
+Q2Flc2FyZWFuIl19LHsiaWQiOiJmZWVkaW5nIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJGZWVkaW5nIiwib3B0aW9ucyI6WyJC
+cmVhc3QiLCJGb3JtdWxhIiwiTWl4ZWQiLCJTb2xpZHMiXX0seyJpZCI6ImltbXVuaXNhdGlvbnNfdXBfdG9fZGF0ZSIsInR5cGUi
+OiJyYWRpbyIsImxhYmVsIjoiQXJlIGltbXVuaXNhdGlvbnMgdXAgdG8gZGF0ZT8iLCJvcHRpb25zIjpbIlllcyIsIk5vIiwiTm90
+IHN1cmUiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Iktub3du
+IGFsbGVyZ2llcyJ9LHsiaWQiOiJzY2hvb2xfbnVyc2VyeSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJTY2hvb2wgb3IgbnVyc2Vy
+eSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- paediatrics v1: form 2/3 — paediatric-guardian-consent (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-guardian-consent","name":"Guardian Consent to Treatment","templateType":"consent","requireSignature":true,"fields":[{"id":"child_name","type":"text","label":"Child''s full name","required":true},{"id":"guardian_name","type":"text","label":"Parent or guardian name","required":true},{"id":"relationship","type":"text","label":"Relationship to the child","required":true},{"id":"has_parental_responsibility","type":"checkbox","label":"I confirm I hold parental responsibility for this child","required":true},{"id":"treatment_explained","type":"checkbox","label":"The proposed treatment and its alternatives have been explained to me","required":true},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtZ3VhcmRpYW4tY29uc2VudCIsIm5hbWUiOiJHdWFyZGlhbiBDb25zZW50IHRvIFRyZWF0bWVu
+dCIsInRlbXBsYXRlVHlwZSI6ImNvbnNlbnQiLCJyZXF1aXJlU2lnbmF0dXJlIjp0cnVlLCJmaWVsZHMiOlt7ImlkIjoiY2hpbGRf
+bmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJDaGlsZCdzIGZ1bGwgbmFtZSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZ3Vh
+cmRpYW5fbmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJQYXJlbnQgb3IgZ3VhcmRpYW4gbmFtZSIsInJlcXVpcmVkIjp0cnVl
+fSx7ImlkIjoicmVsYXRpb25zaGlwIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlJlbGF0aW9uc2hpcCB0byB0aGUgY2hpbGQiLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Imhhc19wYXJlbnRhbF9yZXNwb25zaWJpbGl0eSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVs
+IjoiSSBjb25maXJtIEkgaG9sZCBwYXJlbnRhbCByZXNwb25zaWJpbGl0eSBmb3IgdGhpcyBjaGlsZCIsInJlcXVpcmVkIjp0cnVl
+fSx7ImlkIjoidHJlYXRtZW50X2V4cGxhaW5lZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiVGhlIHByb3Bvc2VkIHRyZWF0
+bWVudCBhbmQgaXRzIGFsdGVybmF0aXZlcyBoYXZlIGJlZW4gZXhwbGFpbmVkIHRvIG1lIiwicmVxdWlyZWQiOnRydWV9LHsiaWQi
+OiJxdWVzdGlvbnNfYW5zd2VyZWQiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkkgaGF2ZSBoYWQgdGhlIGNoYW5jZSB0byBh
+c2sgcXVlc3Rpb25zIGFuZCB0aGV5IHdlcmUgYW5zd2VyZWQiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- paediatrics v1: form 3/3 — paediatric-immunisation-record (7 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-immunisation-record","name":"Immunisation Record","templateType":"clinical","fields":[{"id":"vaccine","type":"text","label":"Vaccine given","required":true},{"id":"dose_number","type":"number","label":"Dose number"},{"id":"site","type":"select","label":"Site","options":["Left thigh","Right thigh","Left arm","Right arm","Oral"],"required":true},{"id":"batch_number","type":"text","label":"Batch number","required":true},{"id":"expiry","type":"date","label":"Expiry date"},{"id":"guardian_informed_of_reactions","type":"checkbox","label":"Guardian advised what reactions to look out for","required":true},{"id":"next_due","type":"date","label":"Next dose due"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtaW1tdW5pc2F0aW9uLXJlY29yZCIsIm5hbWUiOiJJbW11bmlzYXRpb24gUmVjb3JkIiwidGVt
+cGxhdGVUeXBlIjoiY2xpbmljYWwiLCJmaWVsZHMiOlt7ImlkIjoidmFjY2luZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJWYWNj
+aW5lIGdpdmVuIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkb3NlX251bWJlciIsInR5cGUiOiJudW1iZXIiLCJsYWJlbCI6IkRv
+c2UgbnVtYmVyIn0seyJpZCI6InNpdGUiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiJTaXRlIiwib3B0aW9ucyI6WyJMZWZ0IHRo
+aWdoIiwiUmlnaHQgdGhpZ2giLCJMZWZ0IGFybSIsIlJpZ2h0IGFybSIsIk9yYWwiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJi
+YXRjaF9udW1iZXIiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiQmF0Y2ggbnVtYmVyIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJl
+eHBpcnkiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiRXhwaXJ5IGRhdGUifSx7ImlkIjoiZ3VhcmRpYW5faW5mb3JtZWRfb2ZfcmVh
+Y3Rpb25zIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJHdWFyZGlhbiBhZHZpc2VkIHdoYXQgcmVhY3Rpb25zIHRvIGxvb2sg
+b3V0IGZvciIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoibmV4dF9kdWUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiTmV4dCBkb3Nl
+IGR1ZSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── paediatrics v2 — 4 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('paediatrics', 2, 'Paediatric Practice', '{"code":"paediatrics","version":2,"label":"Paediatric Practice","description":"Starting configuration for a paediatric practice: well-child and immunisation visit types, growth and development services, and the consent a guardian signs.","modules":{"hide":["rcm"]},"terminology":{"patient":"Child","patients":"Children","provider":"Paediatrician","providers":"Paediatricians"},"appointmentTypes":[{"name":"Newborn Visit","durationMinutes":40,"color":"#F472B6","displayOrder":10},{"name":"Well-child Visit","durationMinutes":30,"color":"#2563EB","displayOrder":20},{"name":"Immunisation","durationMinutes":15,"color":"#14B8A6","displayOrder":30},{"name":"Sick Visit","durationMinutes":20,"color":"#F59E0B","displayOrder":40},{"name":"Development Review","durationMinutes":45,"color":"#8B5CF6","displayOrder":50},{"name":"Follow-up","durationMinutes":15,"color":"#0EA5E9","displayOrder":60}],"serviceCategories":[{"name":"Preventive Care","icon":"shield","color":"#14B8A6","displayOrder":10},{"name":"Immunisation","icon":"syringe","color":"#2563EB","displayOrder":20},{"name":"Growth and Development","icon":"trending-up","color":"#8B5CF6","displayOrder":30},{"name":"Acute Care","icon":"thermometer","color":"#F59E0B","displayOrder":40}],"offerings":[{"name":"Newborn Examination","categoryName":"Preventive Care","durationMinutes":40,"cptCodes":["99391"],"maxAge":1},{"name":"Well-child Visit, Infant","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99391"],"maxAge":1},{"name":"Well-child Visit, Early Childhood","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99392"],"minAge":1,"maxAge":4},{"name":"Well-child Visit, Late Childhood","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99393"],"minAge":5,"maxAge":11},{"name":"Well-child Visit, Adolescent","categoryName":"Preventive Care","durationMinutes":30,"cptCodes":["99394"],"minAge":12,"maxAge":17},{"name":"Routine Immunisation Administration","categoryName":"Immunisation","durationMinutes":15,"cptCodes":["90460"]},{"name":"Influenza Vaccination","categoryName":"Immunisation","durationMinutes":10,"cptCodes":["90686"]},{"name":"Growth Monitoring","categoryName":"Growth and Development","durationMinutes":20,"cptCodes":["99212"]},{"name":"Developmental Screening","categoryName":"Growth and Development","durationMinutes":45,"cptCodes":["96110"]},{"name":"Autism Screening","categoryName":"Growth and Development","durationMinutes":45,"cptCodes":["96110"],"minAge":1,"maxAge":3},{"name":"Hearing Screening","categoryName":"Growth and Development","durationMinutes":15,"cptCodes":["92551"]},{"name":"Vision Screening","categoryName":"Growth and Development","durationMinutes":15,"cptCodes":["99173"]},{"name":"Acute Illness Review","categoryName":"Acute Care","durationMinutes":20,"cptCodes":["99213"]},{"name":"Nebulisation","categoryName":"Acute Care","durationMinutes":30,"cptCodes":["94640"]}],"codeSets":{"icd10":["Z00.129","Z23","J06.9","R50.9","A09","J45.909","R62.51","L20.9"],"cpt":["99391","99392","99393","99394","90460","90686","96110","92551","99173","99212","99213","94640"]},"inventoryCategories":[{"code":"vaccines","name":"Vaccines"},{"code":"paed_consumables","name":"Paediatric Consumables"},{"code":"nebuliser","name":"Nebuliser Supplies"},{"code":"growth_charts","name":"Growth Charts and Screening Tools"}],"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('paediatrics', 2, 'Paediatric Practice', convert_from(decode('
+eyJjb2RlIjoicGFlZGlhdHJpY3MiLCJ2ZXJzaW9uIjoyLCJsYWJlbCI6IlBhZWRpYXRyaWMgUHJhY3RpY2UiLCJkZXNjcmlwdGlv
+biI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgcGFlZGlhdHJpYyBwcmFjdGljZTogd2VsbC1jaGlsZCBhbmQgaW1tdW5p
+c2F0aW9uIHZpc2l0IHR5cGVzLCBncm93dGggYW5kIGRldmVsb3BtZW50IHNlcnZpY2VzLCBhbmQgdGhlIGNvbnNlbnQgYSBndWFy
+ZGlhbiBzaWducy4iLCJtb2R1bGVzIjp7ImhpZGUiOlsicmNtIl19LCJ0ZXJtaW5vbG9neSI6eyJwYXRpZW50IjoiQ2hpbGQiLCJw
+YXRpZW50cyI6IkNoaWxkcmVuIiwicHJvdmlkZXIiOiJQYWVkaWF0cmljaWFuIiwicHJvdmlkZXJzIjoiUGFlZGlhdHJpY2lhbnMi
+fSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ld2Jvcm4gVmlzaXQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJjb2xvciI6
+IiNGNDcyQjYiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJXZWxsLWNoaWxkIFZpc2l0IiwiZHVyYXRpb25NaW51dGVzIjoz
+MCwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiSW1tdW5pc2F0aW9uIiwiZHVyYXRpb25NaW51
+dGVzIjoxNSwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiU2ljayBWaXNpdCIsImR1cmF0aW9u
+TWludXRlcyI6MjAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkRldmVsb3BtZW50IFJldmll
+dyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IkZvbGxv
+dy11cCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNh
+dGVnb3JpZXMiOlt7Im5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJpY29uIjoic2hpZWxkIiwiY29sb3IiOiIjMTRCOEE2IiwiZGlz
+cGxheU9yZGVyIjoxMH0seyJuYW1lIjoiSW1tdW5pc2F0aW9uIiwiaWNvbiI6InN5cmluZ2UiLCJjb2xvciI6IiMyNTYzRUIiLCJk
+aXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiaWNvbiI6InRyZW5kaW5nLXVwIiwiY29s
+b3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiQWN1dGUgQ2FyZSIsImljb24iOiJ0aGVybW9tZXRlciIs
+ImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3Ym9ybiBFeGFtaW5h
+dGlvbiIsImNhdGVnb3J5TmFtZSI6IlByZXZlbnRpdmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6NDAsImNwdENvZGVzIjpbIjk5
+MzkxIl0sIm1heEFnZSI6MX0seyJuYW1lIjoiV2VsbC1jaGlsZCBWaXNpdCwgSW5mYW50IiwiY2F0ZWdvcnlOYW1lIjoiUHJldmVu
+dGl2ZSBDYXJlIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTkzOTEiXSwibWF4QWdlIjoxfSx7Im5hbWUiOiJX
+ZWxsLWNoaWxkIFZpc2l0LCBFYXJseSBDaGlsZGhvb2QiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTM5MiJdLCJtaW5BZ2UiOjEsIm1heEFnZSI6NH0seyJuYW1lIjoiV2VsbC1jaGls
+ZCBWaXNpdCwgTGF0ZSBDaGlsZGhvb2QiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwLCJjcHRDb2RlcyI6WyI5OTM5MyJdLCJtaW5BZ2UiOjUsIm1heEFnZSI6MTF9LHsibmFtZSI6IldlbGwtY2hpbGQgVmlzaXQs
+IEFkb2xlc2NlbnQiLCJjYXRlZ29yeU5hbWUiOiJQcmV2ZW50aXZlIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2Rl
+cyI6WyI5OTM5NCJdLCJtaW5BZ2UiOjEyLCJtYXhBZ2UiOjE3fSx7Im5hbWUiOiJSb3V0aW5lIEltbXVuaXNhdGlvbiBBZG1pbmlz
+dHJhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkltbXVuaXNhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjkw
+NDYwIl19LHsibmFtZSI6IkluZmx1ZW56YSBWYWNjaW5hdGlvbiIsImNhdGVnb3J5TmFtZSI6IkltbXVuaXNhdGlvbiIsImR1cmF0
+aW9uTWludXRlcyI6MTAsImNwdENvZGVzIjpbIjkwNjg2Il19LHsibmFtZSI6Ikdyb3d0aCBNb25pdG9yaW5nIiwiY2F0ZWdvcnlO
+YW1lIjoiR3Jvd3RoIGFuZCBEZXZlbG9wbWVudCIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjk5MjEyIl19LHsi
+bmFtZSI6IkRldmVsb3BtZW50YWwgU2NyZWVuaW5nIiwiY2F0ZWdvcnlOYW1lIjoiR3Jvd3RoIGFuZCBEZXZlbG9wbWVudCIsImR1
+cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk2MTEwIl19LHsibmFtZSI6IkF1dGlzbSBTY3JlZW5pbmciLCJjYXRlZ29y
+eU5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTYxMTAiXSwi
+bWluQWdlIjoxLCJtYXhBZ2UiOjN9LHsibmFtZSI6IkhlYXJpbmcgU2NyZWVuaW5nIiwiY2F0ZWdvcnlOYW1lIjoiR3Jvd3RoIGFu
+ZCBEZXZlbG9wbWVudCIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjkyNTUxIl19LHsibmFtZSI6IlZpc2lvbiBT
+Y3JlZW5pbmciLCJjYXRlZ29yeU5hbWUiOiJHcm93dGggYW5kIERldmVsb3BtZW50IiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0
+Q29kZXMiOlsiOTkxNzMiXX0seyJuYW1lIjoiQWN1dGUgSWxsbmVzcyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJBY3V0ZSBDYXJl
+IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1lIjoiTmVidWxpc2F0aW9uIiwiY2F0ZWdv
+cnlOYW1lIjoiQWN1dGUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk0NjQwIl19XSwiY29kZVNldHMi
+OnsiaWNkMTAiOlsiWjAwLjEyOSIsIloyMyIsIkowNi45IiwiUjUwLjkiLCJBMDkiLCJKNDUuOTA5IiwiUjYyLjUxIiwiTDIwLjki
+XSwiY3B0IjpbIjk5MzkxIiwiOTkzOTIiLCI5OTM5MyIsIjk5Mzk0IiwiOTA0NjAiLCI5MDY4NiIsIjk2MTEwIiwiOTI1NTEiLCI5
+OTE3MyIsIjk5MjEyIiwiOTkyMTMiLCI5NDY0MCJdfSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3siY29kZSI6InZhY2NpbmVzIiwi
+bmFtZSI6IlZhY2NpbmVzIn0seyJjb2RlIjoicGFlZF9jb25zdW1hYmxlcyIsIm5hbWUiOiJQYWVkaWF0cmljIENvbnN1bWFibGVz
+In0seyJjb2RlIjoibmVidWxpc2VyIiwibmFtZSI6Ik5lYnVsaXNlciBTdXBwbGllcyJ9LHsiY29kZSI6Imdyb3d0aF9jaGFydHMi
+LCJuYW1lIjoiR3Jvd3RoIENoYXJ0cyBhbmQgU2NyZWVuaW5nIFRvb2xzIn1dLCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1l
+bnREdXJhdGlvbiI6MjAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3Bl
+cmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -606,34 +2778,151 @@ ON CONFLICT (code, version) DO UPDATE
 -- paediatrics v2: form 1/4 — paediatric-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-intake","name":"Paediatric Intake","templateType":"onboarding","fields":[{"id":"guardian_name","type":"text","label":"Parent or guardian completing this form","required":true},{"id":"relationship","type":"select","label":"Relationship to the child","options":["Mother","Father","Grandparent","Legal guardian","Other"],"required":true},{"id":"reason_for_visit","type":"textarea","label":"Reason for today''s visit","required":true},{"id":"birth_weight","type":"text","label":"Birth weight"},{"id":"gestation_weeks","type":"number","label":"Weeks of gestation at birth"},{"id":"delivery_type","type":"radio","label":"Type of delivery","options":["Vaginal","Caesarean"]},{"id":"feeding","type":"radio","label":"Feeding","options":["Breast","Formula","Mixed","Solids"]},{"id":"immunisations_up_to_date","type":"radio","label":"Are immunisations up to date?","options":["Yes","No","Not sure"],"required":true},{"id":"allergies","type":"textarea","label":"Known allergies"},{"id":"school_nursery","type":"text","label":"School or nursery"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtaW50YWtlIiwibmFtZSI6IlBhZWRpYXRyaWMgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoib25i
+b2FyZGluZyIsImZpZWxkcyI6W3siaWQiOiJndWFyZGlhbl9uYW1lIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlBhcmVudCBvciBn
+dWFyZGlhbiBjb21wbGV0aW5nIHRoaXMgZm9ybSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicmVsYXRpb25zaGlwIiwidHlwZSI6
+InNlbGVjdCIsImxhYmVsIjoiUmVsYXRpb25zaGlwIHRvIHRoZSBjaGlsZCIsIm9wdGlvbnMiOlsiTW90aGVyIiwiRmF0aGVyIiwi
+R3JhbmRwYXJlbnQiLCJMZWdhbCBndWFyZGlhbiIsIk90aGVyIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicmVhc29uX2Zvcl92
+aXNpdCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUmVhc29uIGZvciB0b2RheSdzIHZpc2l0IiwicmVxdWlyZWQiOnRydWV9
+LHsiaWQiOiJiaXJ0aF93ZWlnaHQiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiQmlydGggd2VpZ2h0In0seyJpZCI6Imdlc3RhdGlv
+bl93ZWVrcyIsInR5cGUiOiJudW1iZXIiLCJsYWJlbCI6IldlZWtzIG9mIGdlc3RhdGlvbiBhdCBiaXJ0aCJ9LHsiaWQiOiJkZWxp
+dmVyeV90eXBlIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJUeXBlIG9mIGRlbGl2ZXJ5Iiwib3B0aW9ucyI6WyJWYWdpbmFsIiwi
+Q2Flc2FyZWFuIl19LHsiaWQiOiJmZWVkaW5nIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJGZWVkaW5nIiwib3B0aW9ucyI6WyJC
+cmVhc3QiLCJGb3JtdWxhIiwiTWl4ZWQiLCJTb2xpZHMiXX0seyJpZCI6ImltbXVuaXNhdGlvbnNfdXBfdG9fZGF0ZSIsInR5cGUi
+OiJyYWRpbyIsImxhYmVsIjoiQXJlIGltbXVuaXNhdGlvbnMgdXAgdG8gZGF0ZT8iLCJvcHRpb25zIjpbIlllcyIsIk5vIiwiTm90
+IHN1cmUiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJhbGxlcmdpZXMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Iktub3du
+IGFsbGVyZ2llcyJ9LHsiaWQiOiJzY2hvb2xfbnVyc2VyeSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJTY2hvb2wgb3IgbnVyc2Vy
+eSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- paediatrics v2: form 2/4 — paediatric-guardian-consent (6 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-guardian-consent","name":"Guardian Consent to Treatment","templateType":"consent","requireSignature":true,"fields":[{"id":"child_name","type":"text","label":"Child''s full name","required":true},{"id":"guardian_name","type":"text","label":"Parent or guardian name","required":true},{"id":"relationship","type":"text","label":"Relationship to the child","required":true},{"id":"has_parental_responsibility","type":"checkbox","label":"I confirm I hold parental responsibility for this child","required":true},{"id":"treatment_explained","type":"checkbox","label":"The proposed treatment and its alternatives have been explained to me","required":true},{"id":"questions_answered","type":"checkbox","label":"I have had the chance to ask questions and they were answered","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtZ3VhcmRpYW4tY29uc2VudCIsIm5hbWUiOiJHdWFyZGlhbiBDb25zZW50IHRvIFRyZWF0bWVu
+dCIsInRlbXBsYXRlVHlwZSI6ImNvbnNlbnQiLCJyZXF1aXJlU2lnbmF0dXJlIjp0cnVlLCJmaWVsZHMiOlt7ImlkIjoiY2hpbGRf
+bmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJDaGlsZCdzIGZ1bGwgbmFtZSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZ3Vh
+cmRpYW5fbmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJQYXJlbnQgb3IgZ3VhcmRpYW4gbmFtZSIsInJlcXVpcmVkIjp0cnVl
+fSx7ImlkIjoicmVsYXRpb25zaGlwIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlJlbGF0aW9uc2hpcCB0byB0aGUgY2hpbGQiLCJy
+ZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Imhhc19wYXJlbnRhbF9yZXNwb25zaWJpbGl0eSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVs
+IjoiSSBjb25maXJtIEkgaG9sZCBwYXJlbnRhbCByZXNwb25zaWJpbGl0eSBmb3IgdGhpcyBjaGlsZCIsInJlcXVpcmVkIjp0cnVl
+fSx7ImlkIjoidHJlYXRtZW50X2V4cGxhaW5lZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiVGhlIHByb3Bvc2VkIHRyZWF0
+bWVudCBhbmQgaXRzIGFsdGVybmF0aXZlcyBoYXZlIGJlZW4gZXhwbGFpbmVkIHRvIG1lIiwicmVxdWlyZWQiOnRydWV9LHsiaWQi
+OiJxdWVzdGlvbnNfYW5zd2VyZWQiLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkkgaGF2ZSBoYWQgdGhlIGNoYW5jZSB0byBh
+c2sgcXVlc3Rpb25zIGFuZCB0aGV5IHdlcmUgYW5zd2VyZWQiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- paediatrics v2: form 3/4 — paediatric-immunisation-record (7 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"paediatric-immunisation-record","name":"Immunisation Record","templateType":"clinical","fields":[{"id":"vaccine","type":"text","label":"Vaccine given","required":true},{"id":"dose_number","type":"number","label":"Dose number"},{"id":"site","type":"select","label":"Site","options":["Left thigh","Right thigh","Left arm","Right arm","Oral"],"required":true},{"id":"batch_number","type":"text","label":"Batch number","required":true},{"id":"expiry","type":"date","label":"Expiry date"},{"id":"guardian_informed_of_reactions","type":"checkbox","label":"Guardian advised what reactions to look out for","required":true},{"id":"next_due","type":"date","label":"Next dose due"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBhZWRpYXRyaWMtaW1tdW5pc2F0aW9uLXJlY29yZCIsIm5hbWUiOiJJbW11bmlzYXRpb24gUmVjb3JkIiwidGVt
+cGxhdGVUeXBlIjoiY2xpbmljYWwiLCJmaWVsZHMiOlt7ImlkIjoidmFjY2luZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJWYWNj
+aW5lIGdpdmVuIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkb3NlX251bWJlciIsInR5cGUiOiJudW1iZXIiLCJsYWJlbCI6IkRv
+c2UgbnVtYmVyIn0seyJpZCI6InNpdGUiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiJTaXRlIiwib3B0aW9ucyI6WyJMZWZ0IHRo
+aWdoIiwiUmlnaHQgdGhpZ2giLCJMZWZ0IGFybSIsIlJpZ2h0IGFybSIsIk9yYWwiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJi
+YXRjaF9udW1iZXIiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiQmF0Y2ggbnVtYmVyIiwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJl
+eHBpcnkiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiRXhwaXJ5IGRhdGUifSx7ImlkIjoiZ3VhcmRpYW5faW5mb3JtZWRfb2ZfcmVh
+Y3Rpb25zIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJHdWFyZGlhbiBhZHZpc2VkIHdoYXQgcmVhY3Rpb25zIHRvIGxvb2sg
+b3V0IGZvciIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoibmV4dF9kdWUiLCJ0eXBlIjoiZGF0ZSIsImxhYmVsIjoiTmV4dCBkb3Nl
+IGR1ZSJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- paediatrics v2: form 4/4 — pediatric-wellness-intake (17 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"pediatric-wellness-intake","name":"Pediatric Wellness Intake","description":"Well-child visit questionnaire including developmental milestones, feeding, sleep, and behavioral concerns.","templateType":"onboarding","categorySlug":"pediatrics","version":"1.1","subcategory":"Well-Child Visit","requireSignature":true,"languages":["en","es"],"tags":["pediatrics","well-child","developmental","immunization"],"complianceTags":["HIPAA"],"fields":[{"id":"child_name","type":"text","label":"Child''s Full Name","required":true},{"id":"child_dob","type":"date","label":"Child''s Date of Birth","required":true},{"id":"parent_name","type":"text","label":"Parent / Guardian Name","required":true},{"id":"parent_relationship","type":"select","label":"Relationship to Child","required":true,"options":["Mother","Father","Legal Guardian","Other"]},{"id":"heading_development","type":"heading","label":"Developmental History"},{"id":"birth_complications","type":"select","label":"Birth complications?","required":false,"options":["None","Premature birth","NICU stay","Delivery complications","Other"]},{"id":"developmental_concerns","type":"textarea","label":"Any developmental concerns? (speech, motor, learning)","required":false},{"id":"heading_nutrition","type":"heading","label":"Nutrition & Feeding"},{"id":"feeding_type","type":"select","label":"Feeding method","required":false,"options":["Breastfed","Formula","Table food","Mix"]},{"id":"diet_concerns","type":"textarea","label":"Any feeding or dietary concerns?","required":false},{"id":"heading_sleep","type":"heading","label":"Sleep"},{"id":"sleep_hours","type":"select","label":"Hours of sleep per night","required":false,"options":["Less than 8","8-10","10-12","More than 12"]},{"id":"sleep_concerns","type":"textarea","label":"Any sleep concerns?","required":false},{"id":"heading_immunizations","type":"heading","label":"Immunizations"},{"id":"immunizations_uptodate","type":"select","label":"Are immunizations up to date?","required":true,"options":["Yes","No","Unknown"]},{"id":"immunization_concerns","type":"textarea","label":"Any immunization concerns or refusals?","required":false},{"id":"signature","type":"signature","label":"Parent / Guardian Signature","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBlZGlhdHJpYy13ZWxsbmVzcy1pbnRha2UiLCJuYW1lIjoiUGVkaWF0cmljIFdlbGxuZXNzIEludGFrZSIsImRl
+c2NyaXB0aW9uIjoiV2VsbC1jaGlsZCB2aXNpdCBxdWVzdGlvbm5haXJlIGluY2x1ZGluZyBkZXZlbG9wbWVudGFsIG1pbGVzdG9u
+ZXMsIGZlZWRpbmcsIHNsZWVwLCBhbmQgYmVoYXZpb3JhbCBjb25jZXJucy4iLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwi
+Y2F0ZWdvcnlTbHVnIjoicGVkaWF0cmljcyIsInZlcnNpb24iOiIxLjEiLCJzdWJjYXRlZ29yeSI6IldlbGwtQ2hpbGQgVmlzaXQi
+LCJyZXF1aXJlU2lnbmF0dXJlIjp0cnVlLCJsYW5ndWFnZXMiOlsiZW4iLCJlcyJdLCJ0YWdzIjpbInBlZGlhdHJpY3MiLCJ3ZWxs
+LWNoaWxkIiwiZGV2ZWxvcG1lbnRhbCIsImltbXVuaXphdGlvbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMi
+Olt7ImlkIjoiY2hpbGRfbmFtZSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJDaGlsZCdzIEZ1bGwgTmFtZSIsInJlcXVpcmVkIjp0
+cnVlfSx7ImlkIjoiY2hpbGRfZG9iIiwidHlwZSI6ImRhdGUiLCJsYWJlbCI6IkNoaWxkJ3MgRGF0ZSBvZiBCaXJ0aCIsInJlcXVp
+cmVkIjp0cnVlfSx7ImlkIjoicGFyZW50X25hbWUiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiUGFyZW50IC8gR3VhcmRpYW4gTmFt
+ZSIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoicGFyZW50X3JlbGF0aW9uc2hpcCIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IlJl
+bGF0aW9uc2hpcCB0byBDaGlsZCIsInJlcXVpcmVkIjp0cnVlLCJvcHRpb25zIjpbIk1vdGhlciIsIkZhdGhlciIsIkxlZ2FsIEd1
+YXJkaWFuIiwiT3RoZXIiXX0seyJpZCI6ImhlYWRpbmdfZGV2ZWxvcG1lbnQiLCJ0eXBlIjoiaGVhZGluZyIsImxhYmVsIjoiRGV2
+ZWxvcG1lbnRhbCBIaXN0b3J5In0seyJpZCI6ImJpcnRoX2NvbXBsaWNhdGlvbnMiLCJ0eXBlIjoic2VsZWN0IiwibGFiZWwiOiJC
+aXJ0aCBjb21wbGljYXRpb25zPyIsInJlcXVpcmVkIjpmYWxzZSwib3B0aW9ucyI6WyJOb25lIiwiUHJlbWF0dXJlIGJpcnRoIiwi
+TklDVSBzdGF5IiwiRGVsaXZlcnkgY29tcGxpY2F0aW9ucyIsIk90aGVyIl19LHsiaWQiOiJkZXZlbG9wbWVudGFsX2NvbmNlcm5z
+IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJBbnkgZGV2ZWxvcG1lbnRhbCBjb25jZXJucz8gKHNwZWVjaCwgbW90b3IsIGxl
+YXJuaW5nKSIsInJlcXVpcmVkIjpmYWxzZX0seyJpZCI6ImhlYWRpbmdfbnV0cml0aW9uIiwidHlwZSI6ImhlYWRpbmciLCJsYWJl
+bCI6Ik51dHJpdGlvbiAmIEZlZWRpbmcifSx7ImlkIjoiZmVlZGluZ190eXBlIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiRmVl
+ZGluZyBtZXRob2QiLCJyZXF1aXJlZCI6ZmFsc2UsIm9wdGlvbnMiOlsiQnJlYXN0ZmVkIiwiRm9ybXVsYSIsIlRhYmxlIGZvb2Qi
+LCJNaXgiXX0seyJpZCI6ImRpZXRfY29uY2VybnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFueSBmZWVkaW5nIG9yIGRp
+ZXRhcnkgY29uY2VybnM/IiwicmVxdWlyZWQiOmZhbHNlfSx7ImlkIjoiaGVhZGluZ19zbGVlcCIsInR5cGUiOiJoZWFkaW5nIiwi
+bGFiZWwiOiJTbGVlcCJ9LHsiaWQiOiJzbGVlcF9ob3VycyIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IkhvdXJzIG9mIHNsZWVw
+IHBlciBuaWdodCIsInJlcXVpcmVkIjpmYWxzZSwib3B0aW9ucyI6WyJMZXNzIHRoYW4gOCIsIjgtMTAiLCIxMC0xMiIsIk1vcmUg
+dGhhbiAxMiJdfSx7ImlkIjoic2xlZXBfY29uY2VybnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkFueSBzbGVlcCBjb25j
+ZXJucz8iLCJyZXF1aXJlZCI6ZmFsc2V9LHsiaWQiOiJoZWFkaW5nX2ltbXVuaXphdGlvbnMiLCJ0eXBlIjoiaGVhZGluZyIsImxh
+YmVsIjoiSW1tdW5pemF0aW9ucyJ9LHsiaWQiOiJpbW11bml6YXRpb25zX3VwdG9kYXRlIiwidHlwZSI6InNlbGVjdCIsImxhYmVs
+IjoiQXJlIGltbXVuaXphdGlvbnMgdXAgdG8gZGF0ZT8iLCJyZXF1aXJlZCI6dHJ1ZSwib3B0aW9ucyI6WyJZZXMiLCJObyIsIlVu
+a25vd24iXX0seyJpZCI6ImltbXVuaXphdGlvbl9jb25jZXJucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQW55IGltbXVu
+aXphdGlvbiBjb25jZXJucyBvciByZWZ1c2Fscz8iLCJyZXF1aXJlZCI6ZmFsc2V9LHsiaWQiOiJzaWduYXR1cmUiLCJ0eXBlIjoi
+c2lnbmF0dXJlIiwibGFiZWwiOiJQYXJlbnQgLyBHdWFyZGlhbiBTaWduYXR1cmUiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'paediatrics' AND version = 2
    AND clinical_review_status <> 'approved';
 
 -- ─── pathology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('pathology', 1, 'Pathology and Laboratory Medicine', '{"code":"pathology","version":1,"label":"Pathology and Laboratory Medicine","description":"Starting configuration for a laboratory service: phlebotomy and specimen appointment types, with a routine panel and histology catalogue. Most laboratory work is ordered rather than booked, so the appointment types cover collection.","modules":{"hide":["camps","telehealth","patientPortal"]},"terminology":{"provider":"Pathologist","providers":"Pathologists"},"appointmentTypes":[{"name":"Phlebotomy","durationMinutes":15,"color":"#2563EB","displayOrder":10},{"name":"Fasting Blood Test","durationMinutes":15,"color":"#0EA5E9","displayOrder":20},{"name":"Specimen Delivery","durationMinutes":10,"color":"#14B8A6","displayOrder":30},{"name":"Glucose Tolerance Test","durationMinutes":150,"color":"#8B5CF6","displayOrder":40},{"name":"Results Consultation","durationMinutes":20,"color":"#F59E0B","displayOrder":50}],"serviceCategories":[{"name":"Specimen Collection","icon":"droplet","displayOrder":10},{"name":"Haematology and Chemistry","icon":"flask","displayOrder":20},{"name":"Histopathology","icon":"microscope","displayOrder":30},{"name":"Microbiology","icon":"bug","displayOrder":40}],"offerings":[{"name":"Venepuncture","categoryName":"Specimen Collection","durationMinutes":15,"cptCodes":["36415"]},{"name":"Full Blood Count with Differential","categoryName":"Haematology and Chemistry","durationMinutes":15,"cptCodes":["85025"]},{"name":"Comprehensive Metabolic Panel","categoryName":"Haematology and Chemistry","durationMinutes":15,"cptCodes":["80053"],"requiresPreparation":true,"preparationInstructions":"Fast for 8 to 12 hours beforehand unless you have been told otherwise. Water is fine."},{"name":"Basic Metabolic Panel","categoryName":"Haematology and Chemistry","durationMinutes":15,"cptCodes":["80048"]},{"name":"Lipid Panel","categoryName":"Haematology and Chemistry","durationMinutes":15,"cptCodes":["80061"],"requiresPreparation":true,"preparationInstructions":"Fast for 9 to 12 hours beforehand. Water is fine."},{"name":"Haemoglobin A1c","categoryName":"Haematology and Chemistry","durationMinutes":15,"cptCodes":["83036"]},{"name":"Thyroid Function Panel","categoryName":"Haematology and Chemistry","durationMinutes":15},{"name":"Coagulation Screen","categoryName":"Haematology and Chemistry","durationMinutes":15},{"name":"Glucose Tolerance Test","categoryName":"Haematology and Chemistry","durationMinutes":150,"requiresPreparation":true,"preparationInstructions":"Fast for 8 to 12 hours beforehand. Allow about two hours in the department, and bring something to read."},{"name":"Surgical Pathology Examination","categoryName":"Histopathology","durationMinutes":15,"cptCodes":["88305"]},{"name":"Cytology Specimen Processing","categoryName":"Histopathology","durationMinutes":15},{"name":"Culture and Sensitivity","categoryName":"Microbiology","durationMinutes":15}],"inventoryCategories":[{"code":"path_tubes","name":"Collection Tubes"},{"code":"path_reagents","name":"Reagents"},{"code":"path_phlebotomy","name":"Phlebotomy Consumables"},{"code":"path_histology","name":"Histology Consumables"}],"codeSets":{"icd10":["Z01.812","D64.9","E78.5","E11.9","E03.9","R79.89","N39.0"],"cpt":["36415","80048","80053","80061","83036","85025","88305"]},"settings":{"defaultAppointmentDuration":15,"slotIntervalMinutes":5},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('pathology', 1, 'Pathology and Laboratory Medicine', convert_from(decode('
+eyJjb2RlIjoicGF0aG9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJQYXRob2xvZ3kgYW5kIExhYm9yYXRvcnkgTWVkaWNpbmUi
+LCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgbGFib3JhdG9yeSBzZXJ2aWNlOiBwaGxlYm90b215
+IGFuZCBzcGVjaW1lbiBhcHBvaW50bWVudCB0eXBlcywgd2l0aCBhIHJvdXRpbmUgcGFuZWwgYW5kIGhpc3RvbG9neSBjYXRhbG9n
+dWUuIE1vc3QgbGFib3JhdG9yeSB3b3JrIGlzIG9yZGVyZWQgcmF0aGVyIHRoYW4gYm9va2VkLCBzbyB0aGUgYXBwb2ludG1lbnQg
+dHlwZXMgY292ZXIgY29sbGVjdGlvbi4iLCJtb2R1bGVzIjp7ImhpZGUiOlsiY2FtcHMiLCJ0ZWxlaGVhbHRoIiwicGF0aWVudFBv
+cnRhbCJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJQYXRob2xvZ2lzdCIsInByb3ZpZGVycyI6IlBhdGhvbG9naXN0cyJ9
+LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiUGhsZWJvdG9teSIsImR1cmF0aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzI1
+NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZhc3RpbmcgQmxvb2QgVGVzdCIsImR1cmF0aW9uTWludXRlcyI6MTUs
+ImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlNwZWNpbWVuIERlbGl2ZXJ5IiwiZHVyYXRpb25N
+aW51dGVzIjoxMCwiY29sb3IiOiIjMTRCOEE2IiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoiR2x1Y29zZSBUb2xlcmFuY2Ug
+VGVzdCIsImR1cmF0aW9uTWludXRlcyI6MTUwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJS
+ZXN1bHRzIENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6
+NTB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJTcGVjaW1lbiBDb2xsZWN0aW9uIiwiaWNvbiI6ImRyb3BsZXQiLCJk
+aXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJIYWVtYXRvbG9neSBhbmQgQ2hlbWlzdHJ5IiwiaWNvbiI6ImZsYXNrIiwiZGlzcGxh
+eU9yZGVyIjoyMH0seyJuYW1lIjoiSGlzdG9wYXRob2xvZ3kiLCJpY29uIjoibWljcm9zY29wZSIsImRpc3BsYXlPcmRlciI6MzB9
+LHsibmFtZSI6Ik1pY3JvYmlvbG9neSIsImljb24iOiJidWciLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFt
+ZSI6IlZlbmVwdW5jdHVyZSIsImNhdGVnb3J5TmFtZSI6IlNwZWNpbWVuIENvbGxlY3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjE1
+LCJjcHRDb2RlcyI6WyIzNjQxNSJdfSx7Im5hbWUiOiJGdWxsIEJsb29kIENvdW50IHdpdGggRGlmZmVyZW50aWFsIiwiY2F0ZWdv
+cnlOYW1lIjoiSGFlbWF0b2xvZ3kgYW5kIENoZW1pc3RyeSIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjg1MDI1
+Il19LHsibmFtZSI6IkNvbXByZWhlbnNpdmUgTWV0YWJvbGljIFBhbmVsIiwiY2F0ZWdvcnlOYW1lIjoiSGFlbWF0b2xvZ3kgYW5k
+IENoZW1pc3RyeSIsImR1cmF0aW9uTWludXRlcyI6MTUsImNwdENvZGVzIjpbIjgwMDUzIl0sInJlcXVpcmVzUHJlcGFyYXRpb24i
+OnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25zIjoiRmFzdCBmb3IgOCB0byAxMiBob3VycyBiZWZvcmVoYW5kIHVubGVzcyB5
+b3UgaGF2ZSBiZWVuIHRvbGQgb3RoZXJ3aXNlLiBXYXRlciBpcyBmaW5lLiJ9LHsibmFtZSI6IkJhc2ljIE1ldGFib2xpYyBQYW5l
+bCIsImNhdGVnb3J5TmFtZSI6IkhhZW1hdG9sb2d5IGFuZCBDaGVtaXN0cnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2Rl
+cyI6WyI4MDA0OCJdfSx7Im5hbWUiOiJMaXBpZCBQYW5lbCIsImNhdGVnb3J5TmFtZSI6IkhhZW1hdG9sb2d5IGFuZCBDaGVtaXN0
+cnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI4MDA2MSJdLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJw
+cmVwYXJhdGlvbkluc3RydWN0aW9ucyI6IkZhc3QgZm9yIDkgdG8gMTIgaG91cnMgYmVmb3JlaGFuZC4gV2F0ZXIgaXMgZmluZS4i
+fSx7Im5hbWUiOiJIYWVtb2dsb2JpbiBBMWMiLCJjYXRlZ29yeU5hbWUiOiJIYWVtYXRvbG9neSBhbmQgQ2hlbWlzdHJ5IiwiZHVy
+YXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiODMwMzYiXX0seyJuYW1lIjoiVGh5cm9pZCBGdW5jdGlvbiBQYW5lbCIsImNh
+dGVnb3J5TmFtZSI6IkhhZW1hdG9sb2d5IGFuZCBDaGVtaXN0cnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1fSx7Im5hbWUiOiJDb2Fn
+dWxhdGlvbiBTY3JlZW4iLCJjYXRlZ29yeU5hbWUiOiJIYWVtYXRvbG9neSBhbmQgQ2hlbWlzdHJ5IiwiZHVyYXRpb25NaW51dGVz
+IjoxNX0seyJuYW1lIjoiR2x1Y29zZSBUb2xlcmFuY2UgVGVzdCIsImNhdGVnb3J5TmFtZSI6IkhhZW1hdG9sb2d5IGFuZCBDaGVt
+aXN0cnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1MCwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVj
+dGlvbnMiOiJGYXN0IGZvciA4IHRvIDEyIGhvdXJzIGJlZm9yZWhhbmQuIEFsbG93IGFib3V0IHR3byBob3VycyBpbiB0aGUgZGVw
+YXJ0bWVudCwgYW5kIGJyaW5nIHNvbWV0aGluZyB0byByZWFkLiJ9LHsibmFtZSI6IlN1cmdpY2FsIFBhdGhvbG9neSBFeGFtaW5h
+dGlvbiIsImNhdGVnb3J5TmFtZSI6Ikhpc3RvcGF0aG9sb2d5IiwiZHVyYXRpb25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiODgz
+MDUiXX0seyJuYW1lIjoiQ3l0b2xvZ3kgU3BlY2ltZW4gUHJvY2Vzc2luZyIsImNhdGVnb3J5TmFtZSI6Ikhpc3RvcGF0aG9sb2d5
+IiwiZHVyYXRpb25NaW51dGVzIjoxNX0seyJuYW1lIjoiQ3VsdHVyZSBhbmQgU2Vuc2l0aXZpdHkiLCJjYXRlZ29yeU5hbWUiOiJN
+aWNyb2Jpb2xvZ3kiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJwYXRoX3R1
+YmVzIiwibmFtZSI6IkNvbGxlY3Rpb24gVHViZXMifSx7ImNvZGUiOiJwYXRoX3JlYWdlbnRzIiwibmFtZSI6IlJlYWdlbnRzIn0s
+eyJjb2RlIjoicGF0aF9waGxlYm90b215IiwibmFtZSI6IlBobGVib3RvbXkgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJwYXRoX2hp
+c3RvbG9neSIsIm5hbWUiOiJIaXN0b2xvZ3kgQ29uc3VtYWJsZXMifV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIlowMS44MTIiLCJE
+NjQuOSIsIkU3OC41IiwiRTExLjkiLCJFMDMuOSIsIlI3OS44OSIsIk4zOS4wIl0sImNwdCI6WyIzNjQxNSIsIjgwMDQ4IiwiODAw
+NTMiLCI4MDA2MSIsIjgzMDM2IiwiODUwMjUiLCI4ODMwNSJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRp
+b24iOjE1LCJzbG90SW50ZXJ2YWxNaW51dGVzIjo1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwi
+XX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -644,13 +2933,70 @@ ON CONFLICT (code, version) DO UPDATE
 -- pathology v1: form 1/1 — laboratory-request (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"laboratory-request","name":"Laboratory Request and Consent","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"tests_requested","type":"textarea","label":"Tests requested","required":true},{"id":"clinical_details","type":"textarea","label":"Clinical details and reason for testing","required":true},{"id":"fasting","type":"radio","label":"Has the patient fasted?","options":["Yes","No","Not required"],"required":true},{"id":"last_meal","type":"text","label":"Time of last food or drink other than water"},{"id":"anticoagulants","type":"radio","label":"Is the patient on a blood thinner?","options":["No","Yes"],"required":true},{"id":"difficult_veins","type":"checkbox","label":"Known difficult venous access"},{"id":"needle_anxiety","type":"checkbox","label":"History of fainting or needle anxiety"},{"id":"specimen_site","type":"text","label":"For a tissue specimen, the site and side"},{"id":"urgent","type":"radio","label":"Urgency","options":["Routine","Urgent","Same day"]}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImxhYm9yYXRvcnktcmVxdWVzdCIsIm5hbWUiOiJMYWJvcmF0b3J5IFJlcXVlc3QgYW5kIENvbnNlbnQiLCJ0ZW1w
+bGF0ZVR5cGUiOiJjbGluaWNhbCIsImNhdGVnb3J5U2x1ZyI6ImNsaW5pY2FsIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6
+WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoidGVzdHNfcmVxdWVzdGVkIiwidHlwZSI6
+InRleHRhcmVhIiwibGFiZWwiOiJUZXN0cyByZXF1ZXN0ZWQiLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImNsaW5pY2FsX2RldGFp
+bHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkNsaW5pY2FsIGRldGFpbHMgYW5kIHJlYXNvbiBmb3IgdGVzdGluZyIsInJl
+cXVpcmVkIjp0cnVlfSx7ImlkIjoiZmFzdGluZyIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiSGFzIHRoZSBwYXRpZW50IGZhc3Rl
+ZD8iLCJvcHRpb25zIjpbIlllcyIsIk5vIiwiTm90IHJlcXVpcmVkIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoibGFzdF9tZWFs
+IiwidHlwZSI6InRleHQiLCJsYWJlbCI6IlRpbWUgb2YgbGFzdCBmb29kIG9yIGRyaW5rIG90aGVyIHRoYW4gd2F0ZXIifSx7Imlk
+IjoiYW50aWNvYWd1bGFudHMiLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IklzIHRoZSBwYXRpZW50IG9uIGEgYmxvb2QgdGhpbm5l
+cj8iLCJvcHRpb25zIjpbIk5vIiwiWWVzIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZGlmZmljdWx0X3ZlaW5zIiwidHlwZSI6
+ImNoZWNrYm94IiwibGFiZWwiOiJLbm93biBkaWZmaWN1bHQgdmVub3VzIGFjY2VzcyJ9LHsiaWQiOiJuZWVkbGVfYW54aWV0eSIs
+InR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiSGlzdG9yeSBvZiBmYWludGluZyBvciBuZWVkbGUgYW54aWV0eSJ9LHsiaWQiOiJz
+cGVjaW1lbl9zaXRlIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkZvciBhIHRpc3N1ZSBzcGVjaW1lbiwgdGhlIHNpdGUgYW5kIHNp
+ZGUifSx7ImlkIjoidXJnZW50IiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJVcmdlbmN5Iiwib3B0aW9ucyI6WyJSb3V0aW5lIiwi
+VXJnZW50IiwiU2FtZSBkYXkiXX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'pathology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── physiotherapy v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('physiotherapy', 1, 'Physiotherapy and Rehabilitation', '{"code":"physiotherapy","version":1,"label":"Physiotherapy and Rehabilitation","description":"Starting configuration for a physiotherapy service: assessment and treatment appointment types, with a musculoskeletal and rehabilitation catalogue.","modules":{"hide":["camps","rcm","clinicalServices"]},"terminology":{"provider":"Physiotherapist","providers":"Physiotherapists","appointment":"Session","appointments":"Sessions"},"appointmentTypes":[{"name":"Initial Assessment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Treatment","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Extended Treatment","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Group Exercise Class","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Post-operative Rehabilitation","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Home Exercise Review","durationMinutes":20,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Musculoskeletal","icon":"activity","displayOrder":20},{"name":"Rehabilitation","icon":"trending-up","displayOrder":30},{"name":"Group Programmes","icon":"users","displayOrder":40}],"offerings":[{"name":"Physiotherapy Evaluation, Low Complexity","categoryName":"Assessment","durationMinutes":30,"cptCodes":["97161"]},{"name":"Physiotherapy Evaluation, Moderate Complexity","categoryName":"Assessment","durationMinutes":45,"cptCodes":["97162"]},{"name":"Physiotherapy Evaluation, High Complexity","categoryName":"Assessment","durationMinutes":60,"cptCodes":["97163"]},{"name":"Therapeutic Exercise","categoryName":"Musculoskeletal","durationMinutes":30,"cptCodes":["97110"]},{"name":"Manual Therapy","categoryName":"Musculoskeletal","durationMinutes":30,"cptCodes":["97140"]},{"name":"Neuromuscular Re-education","categoryName":"Rehabilitation","durationMinutes":30,"cptCodes":["97112"]},{"name":"Therapeutic Activities","categoryName":"Rehabilitation","durationMinutes":30,"cptCodes":["97530"]},{"name":"Gait Training","categoryName":"Rehabilitation","durationMinutes":30,"cptCodes":["97116"]},{"name":"Post-operative Knee Rehabilitation","categoryName":"Rehabilitation","durationMinutes":45},{"name":"Back Pain Programme","categoryName":"Musculoskeletal","durationMinutes":45},{"name":"Vestibular Rehabilitation","categoryName":"Rehabilitation","durationMinutes":45},{"name":"Group Exercise Class","categoryName":"Group Programmes","durationMinutes":60}],"inventoryCategories":[{"code":"physio_consumables","name":"Treatment Consumables"},{"code":"physio_tape","name":"Taping and Strapping"},{"code":"physio_equipment","name":"Exercise Equipment"}],"codeSets":{"icd10":["M54.5","M25.561","M75.100","M54.2","M62.81","R26.81","M79.7"],"cpt":["97161","97162","97163","97110","97112","97116","97140","97530"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('physiotherapy', 1, 'Physiotherapy and Rehabilitation', convert_from(decode('
+eyJjb2RlIjoicGh5c2lvdGhlcmFweSIsInZlcnNpb24iOjEsImxhYmVsIjoiUGh5c2lvdGhlcmFweSBhbmQgUmVoYWJpbGl0YXRp
+b24iLCJkZXNjcmlwdGlvbiI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgcGh5c2lvdGhlcmFweSBzZXJ2aWNlOiBhc3Nl
+c3NtZW50IGFuZCB0cmVhdG1lbnQgYXBwb2ludG1lbnQgdHlwZXMsIHdpdGggYSBtdXNjdWxvc2tlbGV0YWwgYW5kIHJlaGFiaWxp
+dGF0aW9uIGNhdGFsb2d1ZS4iLCJtb2R1bGVzIjp7ImhpZGUiOlsiY2FtcHMiLCJyY20iLCJjbGluaWNhbFNlcnZpY2VzIl19LCJ0
+ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IlBoeXNpb3RoZXJhcGlzdCIsInByb3ZpZGVycyI6IlBoeXNpb3RoZXJhcGlzdHMiLCJh
+cHBvaW50bWVudCI6IlNlc3Npb24iLCJhcHBvaW50bWVudHMiOiJTZXNzaW9ucyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1l
+IjoiSW5pdGlhbCBBc3Nlc3NtZW50IiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVy
+IjoxMH0seyJuYW1lIjoiRm9sbG93LXVwIFRyZWF0bWVudCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzBFQTVFOSIs
+ImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkV4dGVuZGVkIFRyZWF0bWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9y
+IjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6Ikdyb3VwIEV4ZXJjaXNlIENsYXNzIiwiZHVyYXRpb25NaW51
+dGVzIjo2MCwiY29sb3IiOiIjOEI1Q0Y2IiwiZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiUG9zdC1vcGVyYXRpdmUgUmVoYWJp
+bGl0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUi
+OiJIb21lIEV4ZXJjaXNlIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRl
+ciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJBc3Nlc3NtZW50IiwiaWNvbiI6ImNsaXBib2FyZC1saXN0Iiwi
+ZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiTXVzY3Vsb3NrZWxldGFsIiwiaWNvbiI6ImFjdGl2aXR5IiwiZGlzcGxheU9yZGVy
+IjoyMH0seyJuYW1lIjoiUmVoYWJpbGl0YXRpb24iLCJpY29uIjoidHJlbmRpbmctdXAiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5h
+bWUiOiJHcm91cCBQcm9ncmFtbWVzIiwiaWNvbiI6InVzZXJzIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5h
+bWUiOiJQaHlzaW90aGVyYXB5IEV2YWx1YXRpb24sIExvdyBDb21wbGV4aXR5IiwiY2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIs
+ImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk3MTYxIl19LHsibmFtZSI6IlBoeXNpb3RoZXJhcHkgRXZhbHVhdGlv
+biwgTW9kZXJhdGUgQ29tcGxleGl0eSIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJj
+cHRDb2RlcyI6WyI5NzE2MiJdfSx7Im5hbWUiOiJQaHlzaW90aGVyYXB5IEV2YWx1YXRpb24sIEhpZ2ggQ29tcGxleGl0eSIsImNh
+dGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6WyI5NzE2MyJdfSx7Im5hbWUi
+OiJUaGVyYXBldXRpYyBFeGVyY2lzZSIsImNhdGVnb3J5TmFtZSI6Ik11c2N1bG9za2VsZXRhbCIsImR1cmF0aW9uTWludXRlcyI6
+MzAsImNwdENvZGVzIjpbIjk3MTEwIl19LHsibmFtZSI6Ik1hbnVhbCBUaGVyYXB5IiwiY2F0ZWdvcnlOYW1lIjoiTXVzY3Vsb3Nr
+ZWxldGFsIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiOTcxNDAiXX0seyJuYW1lIjoiTmV1cm9tdXNjdWxhciBS
+ZS1lZHVjYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJSZWhhYmlsaXRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVz
+IjpbIjk3MTEyIl19LHsibmFtZSI6IlRoZXJhcGV1dGljIEFjdGl2aXRpZXMiLCJjYXRlZ29yeU5hbWUiOiJSZWhhYmlsaXRhdGlv
+biIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk3NTMwIl19LHsibmFtZSI6IkdhaXQgVHJhaW5pbmciLCJjYXRl
+Z29yeU5hbWUiOiJSZWhhYmlsaXRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjk3MTE2Il19LHsibmFt
+ZSI6IlBvc3Qtb3BlcmF0aXZlIEtuZWUgUmVoYWJpbGl0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJSZWhhYmlsaXRhdGlvbiIsImR1
+cmF0aW9uTWludXRlcyI6NDV9LHsibmFtZSI6IkJhY2sgUGFpbiBQcm9ncmFtbWUiLCJjYXRlZ29yeU5hbWUiOiJNdXNjdWxvc2tl
+bGV0YWwiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJWZXN0aWJ1bGFyIFJlaGFiaWxpdGF0aW9uIiwiY2F0ZWdvcnlO
+YW1lIjoiUmVoYWJpbGl0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJHcm91cCBFeGVyY2lzZSBDbGFzcyIs
+ImNhdGVnb3J5TmFtZSI6Ikdyb3VwIFByb2dyYW1tZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwfV0sImludmVudG9yeUNhdGVnb3Jp
+ZXMiOlt7ImNvZGUiOiJwaHlzaW9fY29uc3VtYWJsZXMiLCJuYW1lIjoiVHJlYXRtZW50IENvbnN1bWFibGVzIn0seyJjb2RlIjoi
+cGh5c2lvX3RhcGUiLCJuYW1lIjoiVGFwaW5nIGFuZCBTdHJhcHBpbmcifSx7ImNvZGUiOiJwaHlzaW9fZXF1aXBtZW50IiwibmFt
+ZSI6IkV4ZXJjaXNlIEVxdWlwbWVudCJ9XSwiY29kZVNldHMiOnsiaWNkMTAiOlsiTTU0LjUiLCJNMjUuNTYxIiwiTTc1LjEwMCIs
+Ik01NC4yIiwiTTYyLjgxIiwiUjI2LjgxIiwiTTc5LjciXSwiY3B0IjpbIjk3MTYxIiwiOTcxNjIiLCI5NzE2MyIsIjk3MTEwIiwi
+OTcxMTIiLCI5NzExNiIsIjk3MTQwIiwiOTc1MzAiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjoz
+MCwic2xvdEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -661,13 +3007,72 @@ ON CONFLICT (code, version) DO UPDATE
 -- physiotherapy v1: form 1/1 — physiotherapy-assessment (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"physiotherapy-assessment","name":"Physiotherapy Assessment","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"problem_area","type":"select","label":"Main area of difficulty","options":["Neck","Shoulder","Elbow","Wrist or hand","Back","Hip","Knee","Ankle or foot","Balance","General weakness"],"required":true},{"id":"how_started","type":"textarea","label":"How did it start?","required":true},{"id":"duration","type":"text","label":"How long have you had it?"},{"id":"pain_now","type":"scale","label":"Pain right now, out of 10"},{"id":"pain_worst","type":"scale","label":"Pain at its worst, out of 10"},{"id":"aggravating","type":"textarea","label":"What makes it worse?"},{"id":"easing","type":"textarea","label":"What makes it better?"},{"id":"function_limits","type":"checkboxes","label":"What is it stopping you doing?","options":["Work","Sleep","Driving","Sport","Housework","Walking","Lifting","Nothing in particular"]},{"id":"previous_physio","type":"textarea","label":"Previous physiotherapy for this, and whether it helped"},{"id":"goals","type":"textarea","label":"What do you want to be able to do again?","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBoeXNpb3RoZXJhcHktYXNzZXNzbWVudCIsIm5hbWUiOiJQaHlzaW90aGVyYXB5IEFzc2Vzc21lbnQiLCJ0ZW1w
+bGF0ZVR5cGUiOiJvbmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFn
+ZXMiOlsiZW4iXSwiY29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InByb2JsZW1fYXJlYSIsInR5cGUi
+OiJzZWxlY3QiLCJsYWJlbCI6Ik1haW4gYXJlYSBvZiBkaWZmaWN1bHR5Iiwib3B0aW9ucyI6WyJOZWNrIiwiU2hvdWxkZXIiLCJF
+bGJvdyIsIldyaXN0IG9yIGhhbmQiLCJCYWNrIiwiSGlwIiwiS25lZSIsIkFua2xlIG9yIGZvb3QiLCJCYWxhbmNlIiwiR2VuZXJh
+bCB3ZWFrbmVzcyJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Imhvd19zdGFydGVkIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwi
+OiJIb3cgZGlkIGl0IHN0YXJ0PyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZHVyYXRpb24iLCJ0eXBlIjoidGV4dCIsImxhYmVs
+IjoiSG93IGxvbmcgaGF2ZSB5b3UgaGFkIGl0PyJ9LHsiaWQiOiJwYWluX25vdyIsInR5cGUiOiJzY2FsZSIsImxhYmVsIjoiUGFp
+biByaWdodCBub3csIG91dCBvZiAxMCJ9LHsiaWQiOiJwYWluX3dvcnN0IiwidHlwZSI6InNjYWxlIiwibGFiZWwiOiJQYWluIGF0
+IGl0cyB3b3JzdCwgb3V0IG9mIDEwIn0seyJpZCI6ImFnZ3JhdmF0aW5nIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJXaGF0
+IG1ha2VzIGl0IHdvcnNlPyJ9LHsiaWQiOiJlYXNpbmciLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IldoYXQgbWFrZXMgaXQg
+YmV0dGVyPyJ9LHsiaWQiOiJmdW5jdGlvbl9saW1pdHMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiV2hhdCBpcyBpdCBz
+dG9wcGluZyB5b3UgZG9pbmc/Iiwib3B0aW9ucyI6WyJXb3JrIiwiU2xlZXAiLCJEcml2aW5nIiwiU3BvcnQiLCJIb3VzZXdvcmsi
+LCJXYWxraW5nIiwiTGlmdGluZyIsIk5vdGhpbmcgaW4gcGFydGljdWxhciJdfSx7ImlkIjoicHJldmlvdXNfcGh5c2lvIiwidHlw
+ZSI6InRleHRhcmVhIiwibGFiZWwiOiJQcmV2aW91cyBwaHlzaW90aGVyYXB5IGZvciB0aGlzLCBhbmQgd2hldGhlciBpdCBoZWxw
+ZWQifSx7ImlkIjoiZ29hbHMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IldoYXQgZG8geW91IHdhbnQgdG8gYmUgYWJsZSB0
+byBkbyBhZ2Fpbj8iLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'physiotherapy' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── plastic_surgery v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('plastic_surgery', 1, 'Plastic and Reconstructive Surgery', '{"code":"plastic_surgery","version":1,"label":"Plastic and Reconstructive Surgery","description":"Starting configuration for a plastic surgery practice: consultation, minor procedure and theatre appointment types, with a reconstructive and scar catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Plastic Surgeon","providers":"Plastic Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Minor Procedure","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Day Surgery","durationMinutes":120,"color":"#8B5CF6","displayOrder":40},{"name":"Dressing Clinic","durationMinutes":20,"color":"#F59E0B","displayOrder":50},{"name":"Scar Review","durationMinutes":20,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Skin Lesions","icon":"scissors","displayOrder":20},{"name":"Hand Surgery","icon":"hand","displayOrder":30},{"name":"Reconstruction","icon":"layers","displayOrder":40},{"name":"Scar and Wound","icon":"bandage","displayOrder":50}],"offerings":[{"name":"New Patient Plastic Surgery Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Excision of Skin Lesion with Closure","categoryName":"Skin Lesions","durationMinutes":45,"consentFormRequired":true},{"name":"Skin Graft","categoryName":"Reconstruction","durationMinutes":90,"consentFormRequired":true},{"name":"Local Flap Reconstruction","categoryName":"Reconstruction","durationMinutes":120,"consentFormRequired":true},{"name":"Carpal Tunnel Release","categoryName":"Hand Surgery","durationMinutes":45,"consentFormRequired":true},{"name":"Trigger Finger Release","categoryName":"Hand Surgery","durationMinutes":30,"consentFormRequired":true},{"name":"Dupuytren Assessment","categoryName":"Hand Surgery","durationMinutes":30},{"name":"Scar Revision","categoryName":"Scar and Wound","durationMinutes":60,"consentFormRequired":true},{"name":"Keloid Injection","categoryName":"Scar and Wound","durationMinutes":20,"consentFormRequired":true},{"name":"Complex Wound Review","categoryName":"Scar and Wound","durationMinutes":30},{"name":"Burns Review","categoryName":"Reconstruction","durationMinutes":30}],"inventoryCategories":[{"code":"plast_sutures","name":"Fine Sutures"},{"code":"plast_dressings","name":"Specialist Dressings"},{"code":"plast_theatre","name":"Theatre Consumables"},{"code":"plast_injectables","name":"Injectables"}],"codeSets":{"icd10":["L91.0","D22.9","G56.00","M65.30","M72.0","T30.0","L89.90","S51.809A"],"cpt":["99204","99213"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('plastic_surgery', 1, 'Plastic and Reconstructive Surgery', convert_from(decode('
+eyJjb2RlIjoicGxhc3RpY19zdXJnZXJ5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJQbGFzdGljIGFuZCBSZWNvbnN0cnVjdGl2ZSBT
+dXJnZXJ5IiwiZGVzY3JpcHRpb24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhIHBsYXN0aWMgc3VyZ2VyeSBwcmFjdGlj
+ZTogY29uc3VsdGF0aW9uLCBtaW5vciBwcm9jZWR1cmUgYW5kIHRoZWF0cmUgYXBwb2ludG1lbnQgdHlwZXMsIHdpdGggYSByZWNv
+bnN0cnVjdGl2ZSBhbmQgc2NhciBjYXRhbG9ndWUuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6
+eyJwcm92aWRlciI6IlBsYXN0aWMgU3VyZ2VvbiIsInByb3ZpZGVycyI6IlBsYXN0aWMgU3VyZ2VvbnMifSwiYXBwb2ludG1lbnRU
+eXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1
+NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMi
+OjIwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJNaW5vciBQcm9jZWR1cmUiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJEYXkgU3VyZ2VyeSIsImR1
+cmF0aW9uTWludXRlcyI6MTIwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJEcmVzc2luZyBD
+bGluaWMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJT
+Y2FyIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9XSwic2Vy
+dmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25zdWx0YXRpb25zIiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVy
+IjoxMH0seyJuYW1lIjoiU2tpbiBMZXNpb25zIiwiaWNvbiI6InNjaXNzb3JzIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoi
+SGFuZCBTdXJnZXJ5IiwiaWNvbiI6ImhhbmQiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJSZWNvbnN0cnVjdGlvbiIsImlj
+b24iOiJsYXllcnMiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJTY2FyIGFuZCBXb3VuZCIsImljb24iOiJiYW5kYWdlIiwi
+ZGlzcGxheU9yZGVyIjo1MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBQbGFzdGljIFN1cmdlcnkgQ29uc3Vs
+dGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk5
+MjA0Il19LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVy
+YXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1lIjoiRXhjaXNpb24gb2YgU2tpbiBMZXNpb24gd2l0
+aCBDbG9zdXJlIiwiY2F0ZWdvcnlOYW1lIjoiU2tpbiBMZXNpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0NSwiY29uc2VudEZvcm1S
+ZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiU2tpbiBHcmFmdCIsImNhdGVnb3J5TmFtZSI6IlJlY29uc3RydWN0aW9uIiwiZHVyYXRp
+b25NaW51dGVzIjo5MCwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiTG9jYWwgRmxhcCBSZWNvbnN0cnVjdGlv
+biIsImNhdGVnb3J5TmFtZSI6IlJlY29uc3RydWN0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoxMjAsImNvbnNlbnRGb3JtUmVxdWly
+ZWQiOnRydWV9LHsibmFtZSI6IkNhcnBhbCBUdW5uZWwgUmVsZWFzZSIsImNhdGVnb3J5TmFtZSI6IkhhbmQgU3VyZ2VyeSIsImR1
+cmF0aW9uTWludXRlcyI6NDUsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IlRyaWdnZXIgRmluZ2VyIFJlbGVh
+c2UiLCJjYXRlZ29yeU5hbWUiOiJIYW5kIFN1cmdlcnkiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb25zZW50Rm9ybVJlcXVpcmVk
+Ijp0cnVlfSx7Im5hbWUiOiJEdXB1eXRyZW4gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkhhbmQgU3VyZ2VyeSIsImR1cmF0
+aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlNjYXIgUmV2aXNpb24iLCJjYXRlZ29yeU5hbWUiOiJTY2FyIGFuZCBXb3VuZCIsImR1
+cmF0aW9uTWludXRlcyI6NjAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IktlbG9pZCBJbmplY3Rpb24iLCJj
+YXRlZ29yeU5hbWUiOiJTY2FyIGFuZCBXb3VuZCIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRy
+dWV9LHsibmFtZSI6IkNvbXBsZXggV291bmQgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiU2NhciBhbmQgV291bmQiLCJkdXJhdGlv
+bk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJCdXJucyBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJSZWNvbnN0cnVjdGlvbiIsImR1cmF0
+aW9uTWludXRlcyI6MzB9XSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3siY29kZSI6InBsYXN0X3N1dHVyZXMiLCJuYW1lIjoiRmlu
+ZSBTdXR1cmVzIn0seyJjb2RlIjoicGxhc3RfZHJlc3NpbmdzIiwibmFtZSI6IlNwZWNpYWxpc3QgRHJlc3NpbmdzIn0seyJjb2Rl
+IjoicGxhc3RfdGhlYXRyZSIsIm5hbWUiOiJUaGVhdHJlIENvbnN1bWFibGVzIn0seyJjb2RlIjoicGxhc3RfaW5qZWN0YWJsZXMi
+LCJuYW1lIjoiSW5qZWN0YWJsZXMifV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIkw5MS4wIiwiRDIyLjkiLCJHNTYuMDAiLCJNNjUu
+MzAiLCJNNzIuMCIsIlQzMC4wIiwiTDg5LjkwIiwiUzUxLjgwOUEiXSwiY3B0IjpbIjk5MjA0IiwiOTkyMTMiXX0sInNldHRpbmdz
+Ijp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjozMCwic2xvdEludGVydmFsTWludXRlcyI6MTV9LCJyZXBvcnRzIjp7InNo
+b3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -678,13 +3083,71 @@ ON CONFLICT (code, version) DO UPDATE
 -- plastic_surgery v1: form 1/1 — plastic-surgery-consultation (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"plastic-surgery-consultation","name":"Plastic Surgery Consultation","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"concern","type":"textarea","label":"What would you like to discuss?","required":true},{"id":"area","type":"text","label":"Which part of the body?","required":true},{"id":"duration","type":"text","label":"How long has it been a problem?"},{"id":"functional_impact","type":"textarea","label":"How does it affect what you can do day to day?"},{"id":"previous_surgery_area","type":"textarea","label":"Previous surgery or injury to this area"},{"id":"healing_problems","type":"checkboxes","label":"Have you ever had any of these?","options":["Thick or raised scars","Keloid scars","Wound infection","Slow healing","None of these"]},{"id":"smoking","type":"radio","label":"Smoking","options":["Never","Ex-smoker","Current smoker"],"required":true},{"id":"diabetes","type":"checkbox","label":"Do you have diabetes?"},{"id":"medications","type":"textarea","label":"Current medicines, including blood thinners","required":true},{"id":"expectations","type":"textarea","label":"What are you hoping for from treatment?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBsYXN0aWMtc3VyZ2VyeS1jb25zdWx0YXRpb24iLCJuYW1lIjoiUGxhc3RpYyBTdXJnZXJ5IENvbnN1bHRhdGlv
+biIsInRlbXBsYXRlVHlwZSI6Im9uYm9hcmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIs
+Imxhbmd1YWdlcyI6WyJlbiJdLCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoiY29uY2VybiIsInR5
+cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiV2hhdCB3b3VsZCB5b3UgbGlrZSB0byBkaXNjdXNzPyIsInJlcXVpcmVkIjp0cnVlfSx7
+ImlkIjoiYXJlYSIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJXaGljaCBwYXJ0IG9mIHRoZSBib2R5PyIsInJlcXVpcmVkIjp0cnVl
+fSx7ImlkIjoiZHVyYXRpb24iLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiSG93IGxvbmcgaGFzIGl0IGJlZW4gYSBwcm9ibGVtPyJ9
+LHsiaWQiOiJmdW5jdGlvbmFsX2ltcGFjdCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiSG93IGRvZXMgaXQgYWZmZWN0IHdo
+YXQgeW91IGNhbiBkbyBkYXkgdG8gZGF5PyJ9LHsiaWQiOiJwcmV2aW91c19zdXJnZXJ5X2FyZWEiLCJ0eXBlIjoidGV4dGFyZWEi
+LCJsYWJlbCI6IlByZXZpb3VzIHN1cmdlcnkgb3IgaW5qdXJ5IHRvIHRoaXMgYXJlYSJ9LHsiaWQiOiJoZWFsaW5nX3Byb2JsZW1z
+IiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IkhhdmUgeW91IGV2ZXIgaGFkIGFueSBvZiB0aGVzZT8iLCJvcHRpb25zIjpb
+IlRoaWNrIG9yIHJhaXNlZCBzY2FycyIsIktlbG9pZCBzY2FycyIsIldvdW5kIGluZmVjdGlvbiIsIlNsb3cgaGVhbGluZyIsIk5v
+bmUgb2YgdGhlc2UiXX0seyJpZCI6InNtb2tpbmciLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IlNtb2tpbmciLCJvcHRpb25zIjpb
+Ik5ldmVyIiwiRXgtc21va2VyIiwiQ3VycmVudCBzbW9rZXIiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJkaWFiZXRlcyIsInR5
+cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG8geW91IGhhdmUgZGlhYmV0ZXM/In0seyJpZCI6Im1lZGljYXRpb25zIiwidHlwZSI6
+InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGljaW5lcywgaW5jbHVkaW5nIGJsb29kIHRoaW5uZXJzIiwicmVxdWlyZWQi
+OnRydWV9LHsiaWQiOiJleHBlY3RhdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IldoYXQgYXJlIHlvdSBob3Bpbmcg
+Zm9yIGZyb20gdHJlYXRtZW50PyJ9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'plastic_surgery' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── podiatry v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('podiatry', 1, 'Podiatry', '{"code":"podiatry","version":1,"label":"Podiatry","description":"Starting configuration for a podiatry practice: routine care, nail surgery and biomechanics appointment types, with a diabetic foot catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Podiatrist","providers":"Podiatrists"},"appointmentTypes":[{"name":"New Patient Assessment","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Routine Foot Care","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Diabetic Foot Check","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Nail Surgery","durationMinutes":60,"color":"#8B5CF6","displayOrder":40},{"name":"Biomechanical Assessment","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Orthotic Fitting","durationMinutes":30,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Routine Care","icon":"scissors","displayOrder":20},{"name":"Diabetic Foot","icon":"shield","displayOrder":30},{"name":"Biomechanics","icon":"footprints","displayOrder":40}],"offerings":[{"name":"New Patient Podiatry Assessment","categoryName":"Assessment","durationMinutes":45},{"name":"Nail Debridement","categoryName":"Routine Care","durationMinutes":30,"cptCodes":["11721"]},{"name":"Paring of Corn or Callus, Single Lesion","categoryName":"Routine Care","durationMinutes":20,"cptCodes":["11055"]},{"name":"Paring of Corns or Calluses, Multiple","categoryName":"Routine Care","durationMinutes":30,"cptCodes":["11056"]},{"name":"Ingrown Toenail Surgery","categoryName":"Routine Care","durationMinutes":60,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Wear open or loose footwear to the appointment, and bring someone with you if you would rather not travel home alone."},{"name":"Diabetic Foot Screening","categoryName":"Diabetic Foot","durationMinutes":30},{"name":"Diabetic Foot Ulcer Care","categoryName":"Diabetic Foot","durationMinutes":40},{"name":"Offloading and Footwear Advice","categoryName":"Diabetic Foot","durationMinutes":30},{"name":"Biomechanical Assessment","categoryName":"Biomechanics","durationMinutes":45},{"name":"Gait Analysis","categoryName":"Biomechanics","durationMinutes":45},{"name":"Custom Orthotic Casting","categoryName":"Biomechanics","durationMinutes":40},{"name":"Verruca Treatment","categoryName":"Routine Care","durationMinutes":25}],"inventoryCategories":[{"code":"pod_instruments","name":"Podiatry Instruments"},{"code":"pod_orthotics","name":"Orthotic Materials"},{"code":"pod_dressings","name":"Foot Dressings"},{"code":"pod_nailsurgery","name":"Nail Surgery Packs"}],"codeSets":{"icd10":["L84","B07.0","M20.11","E11.621","L60.0","M77.31","L97.509"],"cpt":["11055","11056","11721"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('podiatry', 1, 'Podiatry', convert_from(decode('
+eyJjb2RlIjoicG9kaWF0cnkiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IlBvZGlhdHJ5IiwiZGVzY3JpcHRpb24iOiJTdGFydGluZyBj
+b25maWd1cmF0aW9uIGZvciBhIHBvZGlhdHJ5IHByYWN0aWNlOiByb3V0aW5lIGNhcmUsIG5haWwgc3VyZ2VyeSBhbmQgYmlvbWVj
+aGFuaWNzIGFwcG9pbnRtZW50IHR5cGVzLCB3aXRoIGEgZGlhYmV0aWMgZm9vdCBjYXRhbG9ndWUuIiwibW9kdWxlcyI6eyJoaWRl
+IjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IlBvZGlhdHJpc3QiLCJwcm92aWRlcnMiOiJQb2RpYXRyaXN0
+cyJ9LCJhcHBvaW50bWVudFR5cGVzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6
+NDUsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IlJvdXRpbmUgRm9vdCBDYXJlIiwiZHVyYXRp
+b25NaW51dGVzIjozMCwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiRGlhYmV0aWMgRm9vdCBD
+aGVjayIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6Ik5h
+aWwgU3VyZ2VyeSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFt
+ZSI6IkJpb21lY2hhbmljYWwgQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3Bs
+YXlPcmRlciI6NTB9LHsibmFtZSI6Ik9ydGhvdGljIEZpdHRpbmciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiM2NDc0
+OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VDYXRlZ29yaWVzIjpbeyJuYW1lIjoiQXNzZXNzbWVudCIsImljb24iOiJj
+bGlwYm9hcmQtbGlzdCIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFtZSI6IlJvdXRpbmUgQ2FyZSIsImljb24iOiJzY2lzc29ycyIs
+ImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkRpYWJldGljIEZvb3QiLCJpY29uIjoic2hpZWxkIiwiZGlzcGxheU9yZGVyIjoz
+MH0seyJuYW1lIjoiQmlvbWVjaGFuaWNzIiwiaWNvbiI6ImZvb3RwcmludHMiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5n
+cyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50IFBvZGlhdHJ5IEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJBc3Nlc3NtZW50Iiwi
+ZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1lIjoiTmFpbCBEZWJyaWRlbWVudCIsImNhdGVnb3J5TmFtZSI6IlJvdXRpbmUgQ2Fy
+ZSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjExNzIxIl19LHsibmFtZSI6IlBhcmluZyBvZiBDb3JuIG9yIENh
+bGx1cywgU2luZ2xlIExlc2lvbiIsImNhdGVnb3J5TmFtZSI6IlJvdXRpbmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6MjAsImNw
+dENvZGVzIjpbIjExMDU1Il19LHsibmFtZSI6IlBhcmluZyBvZiBDb3JucyBvciBDYWxsdXNlcywgTXVsdGlwbGUiLCJjYXRlZ29y
+eU5hbWUiOiJSb3V0aW5lIENhcmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyIxMTA1NiJdfSx7Im5hbWUiOiJJ
+bmdyb3duIFRvZW5haWwgU3VyZ2VyeSIsImNhdGVnb3J5TmFtZSI6IlJvdXRpbmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6NjAs
+ImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWUsInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rp
+b25zIjoiV2VhciBvcGVuIG9yIGxvb3NlIGZvb3R3ZWFyIHRvIHRoZSBhcHBvaW50bWVudCwgYW5kIGJyaW5nIHNvbWVvbmUgd2l0
+aCB5b3UgaWYgeW91IHdvdWxkIHJhdGhlciBub3QgdHJhdmVsIGhvbWUgYWxvbmUuIn0seyJuYW1lIjoiRGlhYmV0aWMgRm9vdCBT
+Y3JlZW5pbmciLCJjYXRlZ29yeU5hbWUiOiJEaWFiZXRpYyBGb290IiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiRGlh
+YmV0aWMgRm9vdCBVbGNlciBDYXJlIiwiY2F0ZWdvcnlOYW1lIjoiRGlhYmV0aWMgRm9vdCIsImR1cmF0aW9uTWludXRlcyI6NDB9
+LHsibmFtZSI6Ik9mZmxvYWRpbmcgYW5kIEZvb3R3ZWFyIEFkdmljZSIsImNhdGVnb3J5TmFtZSI6IkRpYWJldGljIEZvb3QiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJCaW9tZWNoYW5pY2FsIEFzc2Vzc21lbnQiLCJjYXRlZ29yeU5hbWUiOiJCaW9t
+ZWNoYW5pY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJHYWl0IEFuYWx5c2lzIiwiY2F0ZWdvcnlOYW1lIjoiQmlv
+bWVjaGFuaWNzIiwiZHVyYXRpb25NaW51dGVzIjo0NX0seyJuYW1lIjoiQ3VzdG9tIE9ydGhvdGljIENhc3RpbmciLCJjYXRlZ29y
+eU5hbWUiOiJCaW9tZWNoYW5pY3MiLCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJWZXJydWNhIFRyZWF0bWVudCIsImNh
+dGVnb3J5TmFtZSI6IlJvdXRpbmUgQ2FyZSIsImR1cmF0aW9uTWludXRlcyI6MjV9XSwiaW52ZW50b3J5Q2F0ZWdvcmllcyI6W3si
+Y29kZSI6InBvZF9pbnN0cnVtZW50cyIsIm5hbWUiOiJQb2RpYXRyeSBJbnN0cnVtZW50cyJ9LHsiY29kZSI6InBvZF9vcnRob3Rp
+Y3MiLCJuYW1lIjoiT3J0aG90aWMgTWF0ZXJpYWxzIn0seyJjb2RlIjoicG9kX2RyZXNzaW5ncyIsIm5hbWUiOiJGb290IERyZXNz
+aW5ncyJ9LHsiY29kZSI6InBvZF9uYWlsc3VyZ2VyeSIsIm5hbWUiOiJOYWlsIFN1cmdlcnkgUGFja3MifV0sImNvZGVTZXRzIjp7
+ImljZDEwIjpbIkw4NCIsIkIwNy4wIiwiTTIwLjExIiwiRTExLjYyMSIsIkw2MC4wIiwiTTc3LjMxIiwiTDk3LjUwOSJdLCJjcHQi
+OlsiMTEwNTUiLCIxMTA1NiIsIjExNzIxIl19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MzAsInNs
+b3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -695,13 +3158,70 @@ ON CONFLICT (code, version) DO UPDATE
 -- podiatry v1: form 1/1 — podiatry-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"podiatry-intake","name":"Podiatry Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_concern","type":"textarea","label":"What would you like us to look at?","required":true},{"id":"which_foot","type":"radio","label":"Which foot?","options":["Left","Right","Both"]},{"id":"pain_walking","type":"checkbox","label":"Does it hurt to walk?"},{"id":"diabetes","type":"radio","label":"Do you have diabetes?","options":["No","Type 1","Type 2"],"required":true},{"id":"circulation","type":"checkboxes","label":"Have you been told you have any of these?","options":["Poor circulation","Nerve damage in the feet","Previous foot ulcer","Previous amputation","None of these"]},{"id":"footwear","type":"text","label":"What footwear do you usually wear?"},{"id":"activity","type":"text","label":"Work and activity — how much are you on your feet?"},{"id":"self_care","type":"radio","label":"Can you reach and see your own feet?","options":["Yes","With difficulty","No"]},{"id":"medications","type":"textarea","label":"Current medicines, including blood thinners"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBvZGlhdHJ5LWludGFrZSIsIm5hbWUiOiJQb2RpYXRyeSBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJk
+aW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwiY29tcGxp
+YW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6Im1haW5fY29uY2VybiIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVs
+IjoiV2hhdCB3b3VsZCB5b3UgbGlrZSB1cyB0byBsb29rIGF0PyIsInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoid2hpY2hfZm9vdCIs
+InR5cGUiOiJyYWRpbyIsImxhYmVsIjoiV2hpY2ggZm9vdD8iLCJvcHRpb25zIjpbIkxlZnQiLCJSaWdodCIsIkJvdGgiXX0seyJp
+ZCI6InBhaW5fd2Fsa2luZyIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG9lcyBpdCBodXJ0IHRvIHdhbGs/In0seyJpZCI6
+ImRpYWJldGVzIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJEbyB5b3UgaGF2ZSBkaWFiZXRlcz8iLCJvcHRpb25zIjpbIk5vIiwi
+VHlwZSAxIiwiVHlwZSAyIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiY2lyY3VsYXRpb24iLCJ0eXBlIjoiY2hlY2tib3hlcyIs
+ImxhYmVsIjoiSGF2ZSB5b3UgYmVlbiB0b2xkIHlvdSBoYXZlIGFueSBvZiB0aGVzZT8iLCJvcHRpb25zIjpbIlBvb3IgY2lyY3Vs
+YXRpb24iLCJOZXJ2ZSBkYW1hZ2UgaW4gdGhlIGZlZXQiLCJQcmV2aW91cyBmb290IHVsY2VyIiwiUHJldmlvdXMgYW1wdXRhdGlv
+biIsIk5vbmUgb2YgdGhlc2UiXX0seyJpZCI6ImZvb3R3ZWFyIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IldoYXQgZm9vdHdlYXIg
+ZG8geW91IHVzdWFsbHkgd2Vhcj8ifSx7ImlkIjoiYWN0aXZpdHkiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiV29yayBhbmQgYWN0
+aXZpdHkg4oCUIGhvdyBtdWNoIGFyZSB5b3Ugb24geW91ciBmZWV0PyJ9LHsiaWQiOiJzZWxmX2NhcmUiLCJ0eXBlIjoicmFkaW8i
+LCJsYWJlbCI6IkNhbiB5b3UgcmVhY2ggYW5kIHNlZSB5b3VyIG93biBmZWV0PyIsIm9wdGlvbnMiOlsiWWVzIiwiV2l0aCBkaWZm
+aWN1bHR5IiwiTm8iXX0seyJpZCI6Im1lZGljYXRpb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJDdXJyZW50IG1lZGlj
+aW5lcywgaW5jbHVkaW5nIGJsb29kIHRoaW5uZXJzIn1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'podiatry' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── psychiatry v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('psychiatry', 1, 'Psychiatry', '{"code":"psychiatry","version":1,"label":"Psychiatry","description":"Starting configuration for a psychiatric practice: assessment, review and medication appointment types, with a diagnostic and psychotherapy catalogue.","modules":{"hide":["camps","inventory","clinicalServices"]},"terminology":{"provider":"Psychiatrist","providers":"Psychiatrists","appointment":"Session","appointments":"Sessions"},"appointmentTypes":[{"name":"Initial Psychiatric Assessment","durationMinutes":60,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Review","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"Medication Review","durationMinutes":20,"color":"#14B8A6","displayOrder":30},{"name":"Psychotherapy Session","durationMinutes":50,"color":"#8B5CF6","displayOrder":40},{"name":"Crisis Appointment","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Family Meeting","durationMinutes":60,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Assessment","icon":"clipboard-list","displayOrder":10},{"name":"Medication Management","icon":"pill","displayOrder":20},{"name":"Psychotherapy","icon":"message-circle","displayOrder":30},{"name":"Crisis Care","icon":"alert-circle","displayOrder":40}],"offerings":[{"name":"Psychiatric Diagnostic Evaluation","categoryName":"Assessment","durationMinutes":60,"cptCodes":["90791"]},{"name":"Psychiatric Diagnostic Evaluation with Medical Services","categoryName":"Assessment","durationMinutes":60,"cptCodes":["90792"]},{"name":"Medication Management Review","categoryName":"Medication Management","durationMinutes":20,"cptCodes":["99213"]},{"name":"Complex Medication Review","categoryName":"Medication Management","durationMinutes":30,"cptCodes":["99214"]},{"name":"Clozapine Monitoring","categoryName":"Medication Management","durationMinutes":25},{"name":"Lithium Monitoring","categoryName":"Medication Management","durationMinutes":25},{"name":"Psychotherapy, 30 minutes","categoryName":"Psychotherapy","durationMinutes":30,"cptCodes":["90832"]},{"name":"Psychotherapy, 45 minutes","categoryName":"Psychotherapy","durationMinutes":45,"cptCodes":["90834"]},{"name":"Psychotherapy, 60 minutes","categoryName":"Psychotherapy","durationMinutes":60,"cptCodes":["90837"]},{"name":"Psychotherapy for Crisis","categoryName":"Crisis Care","durationMinutes":60,"cptCodes":["90839"]},{"name":"Family Psychotherapy with Patient","categoryName":"Psychotherapy","durationMinutes":50,"cptCodes":["90847"]},{"name":"Risk Assessment and Safety Planning","categoryName":"Crisis Care","durationMinutes":45}],"codeSets":{"icd10":["F32.9","F33.1","F41.1","F41.9","F31.9","F20.9","F43.10","F90.9"],"cpt":["90791","90792","90832","90834","90837","90839","90847","99213","99214"]},"settings":{"defaultAppointmentDuration":30,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('psychiatry', 1, 'Psychiatry', convert_from(decode('
+eyJjb2RlIjoicHN5Y2hpYXRyeSIsInZlcnNpb24iOjEsImxhYmVsIjoiUHN5Y2hpYXRyeSIsImRlc2NyaXB0aW9uIjoiU3RhcnRp
+bmcgY29uZmlndXJhdGlvbiBmb3IgYSBwc3ljaGlhdHJpYyBwcmFjdGljZTogYXNzZXNzbWVudCwgcmV2aWV3IGFuZCBtZWRpY2F0
+aW9uIGFwcG9pbnRtZW50IHR5cGVzLCB3aXRoIGEgZGlhZ25vc3RpYyBhbmQgcHN5Y2hvdGhlcmFweSBjYXRhbG9ndWUuIiwibW9k
+dWxlcyI6eyJoaWRlIjpbImNhbXBzIiwiaW52ZW50b3J5IiwiY2xpbmljYWxTZXJ2aWNlcyJdfSwidGVybWlub2xvZ3kiOnsicHJv
+dmlkZXIiOiJQc3ljaGlhdHJpc3QiLCJwcm92aWRlcnMiOiJQc3ljaGlhdHJpc3RzIiwiYXBwb2ludG1lbnQiOiJTZXNzaW9uIiwi
+YXBwb2ludG1lbnRzIjoiU2Vzc2lvbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6IkluaXRpYWwgUHN5Y2hpYXRyaWMg
+QXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsibmFt
+ZSI6IkZvbGxvdy11cCBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNwbGF5T3JkZXIi
+OjIwfSx7Im5hbWUiOiJNZWRpY2F0aW9uIFJldmlldyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzE0QjhBNiIsImRp
+c3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IlBzeWNob3RoZXJhcHkgU2Vzc2lvbiIsImR1cmF0aW9uTWludXRlcyI6NTAsImNvbG9y
+IjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IkNyaXNpcyBBcHBvaW50bWVudCIsImR1cmF0aW9uTWludXRl
+cyI6NDUsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6IkZhbWlseSBNZWV0aW5nIiwiZHVyYXRp
+b25NaW51dGVzIjo2MCwiY29sb3IiOiIjNjQ3NDhCIiwiZGlzcGxheU9yZGVyIjo2MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3si
+bmFtZSI6IkFzc2Vzc21lbnQiLCJpY29uIjoiY2xpcGJvYXJkLWxpc3QiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJNZWRp
+Y2F0aW9uIE1hbmFnZW1lbnQiLCJpY29uIjoicGlsbCIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlBzeWNob3RoZXJhcHki
+LCJpY29uIjoibWVzc2FnZS1jaXJjbGUiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJDcmlzaXMgQ2FyZSIsImljb24iOiJh
+bGVydC1jaXJjbGUiLCJkaXNwbGF5T3JkZXIiOjQwfV0sIm9mZmVyaW5ncyI6W3sibmFtZSI6IlBzeWNoaWF0cmljIERpYWdub3N0
+aWMgRXZhbHVhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkFzc2Vzc21lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6
+WyI5MDc5MSJdfSx7Im5hbWUiOiJQc3ljaGlhdHJpYyBEaWFnbm9zdGljIEV2YWx1YXRpb24gd2l0aCBNZWRpY2FsIFNlcnZpY2Vz
+IiwiY2F0ZWdvcnlOYW1lIjoiQXNzZXNzbWVudCIsImR1cmF0aW9uTWludXRlcyI6NjAsImNwdENvZGVzIjpbIjkwNzkyIl19LHsi
+bmFtZSI6Ik1lZGljYXRpb24gTWFuYWdlbWVudCBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2F0aW9uIE1hbmFnZW1lbnQi
+LCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJDb21wbGV4IE1lZGljYXRpb24gUmV2
+aWV3IiwiY2F0ZWdvcnlOYW1lIjoiTWVkaWNhdGlvbiBNYW5hZ2VtZW50IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMi
+OlsiOTkyMTQiXX0seyJuYW1lIjoiQ2xvemFwaW5lIE1vbml0b3JpbmciLCJjYXRlZ29yeU5hbWUiOiJNZWRpY2F0aW9uIE1hbmFn
+ZW1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUiOiJMaXRoaXVtIE1vbml0b3JpbmciLCJjYXRlZ29yeU5hbWUiOiJN
+ZWRpY2F0aW9uIE1hbmFnZW1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUiOiJQc3ljaG90aGVyYXB5LCAzMCBtaW51
+dGVzIiwiY2F0ZWdvcnlOYW1lIjoiUHN5Y2hvdGhlcmFweSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNwdENvZGVzIjpbIjkwODMy
+Il19LHsibmFtZSI6IlBzeWNob3RoZXJhcHksIDQ1IG1pbnV0ZXMiLCJjYXRlZ29yeU5hbWUiOiJQc3ljaG90aGVyYXB5IiwiZHVy
+YXRpb25NaW51dGVzIjo0NSwiY3B0Q29kZXMiOlsiOTA4MzQiXX0seyJuYW1lIjoiUHN5Y2hvdGhlcmFweSwgNjAgbWludXRlcyIs
+ImNhdGVnb3J5TmFtZSI6IlBzeWNob3RoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjcHRDb2RlcyI6WyI5MDgzNyJdfSx7
+Im5hbWUiOiJQc3ljaG90aGVyYXB5IGZvciBDcmlzaXMiLCJjYXRlZ29yeU5hbWUiOiJDcmlzaXMgQ2FyZSIsImR1cmF0aW9uTWlu
+dXRlcyI6NjAsImNwdENvZGVzIjpbIjkwODM5Il19LHsibmFtZSI6IkZhbWlseSBQc3ljaG90aGVyYXB5IHdpdGggUGF0aWVudCIs
+ImNhdGVnb3J5TmFtZSI6IlBzeWNob3RoZXJhcHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjUwLCJjcHRDb2RlcyI6WyI5MDg0NyJdfSx7
+Im5hbWUiOiJSaXNrIEFzc2Vzc21lbnQgYW5kIFNhZmV0eSBQbGFubmluZyIsImNhdGVnb3J5TmFtZSI6IkNyaXNpcyBDYXJlIiwi
+ZHVyYXRpb25NaW51dGVzIjo0NX1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJGMzIuOSIsIkYzMy4xIiwiRjQxLjEiLCJGNDEuOSIs
+IkYzMS45IiwiRjIwLjkiLCJGNDMuMTAiLCJGOTAuOSJdLCJjcHQiOlsiOTA3OTEiLCI5MDc5MiIsIjkwODMyIiwiOTA4MzQiLCI5
+MDgzNyIsIjkwODM5IiwiOTA4NDciLCI5OTIxMyIsIjk5MjE0Il19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJh
+dGlvbiI6MzAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9u
+YWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -712,13 +3232,74 @@ ON CONFLICT (code, version) DO UPDATE
 -- psychiatry v1: form 1/1 — psychiatric-intake (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"psychiatric-intake","name":"Psychiatric Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"presenting_concern","type":"textarea","label":"What has brought you here?","required":true},{"id":"duration","type":"text","label":"How long have you been feeling this way?"},{"id":"symptoms","type":"checkboxes","label":"Have you experienced any of these recently?","options":["Low mood","Loss of interest","Anxiety","Panic attacks","Sleep problems","Appetite change","Poor concentration","Irritability","Unusual experiences"]},{"id":"previous_treatment","type":"textarea","label":"Previous mental health treatment, and what helped"},{"id":"current_medication","type":"textarea","label":"Medicines you take now, including anything for mental health"},{"id":"hospital_admissions","type":"textarea","label":"Any previous admissions to a mental health unit"},{"id":"substances","type":"textarea","label":"Alcohol, cannabis or other substances, and roughly how much"},{"id":"self_harm","type":"radio","label":"Have you had thoughts of harming yourself recently?","options":["No","Yes, fleeting thoughts","Yes, with a plan"],"required":true},{"id":"support_network","type":"textarea","label":"Who do you turn to for support?"},{"id":"goals","type":"textarea","label":"What would you like to be different?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InBzeWNoaWF0cmljLWludGFrZSIsIm5hbWUiOiJQc3ljaGlhdHJpYyBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJv
+bmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwi
+Y29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6InByZXNlbnRpbmdfY29uY2VybiIsInR5cGUiOiJ0ZXh0
+YXJlYSIsImxhYmVsIjoiV2hhdCBoYXMgYnJvdWdodCB5b3UgaGVyZT8iLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6ImR1cmF0aW9u
+IiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhdmUgeW91IGJlZW4gZmVlbGluZyB0aGlzIHdheT8ifSx7ImlkIjoi
+c3ltcHRvbXMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiSGF2ZSB5b3UgZXhwZXJpZW5jZWQgYW55IG9mIHRoZXNlIHJl
+Y2VudGx5PyIsIm9wdGlvbnMiOlsiTG93IG1vb2QiLCJMb3NzIG9mIGludGVyZXN0IiwiQW54aWV0eSIsIlBhbmljIGF0dGFja3Mi
+LCJTbGVlcCBwcm9ibGVtcyIsIkFwcGV0aXRlIGNoYW5nZSIsIlBvb3IgY29uY2VudHJhdGlvbiIsIklycml0YWJpbGl0eSIsIlVu
+dXN1YWwgZXhwZXJpZW5jZXMiXX0seyJpZCI6InByZXZpb3VzX3RyZWF0bWVudCIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoi
+UHJldmlvdXMgbWVudGFsIGhlYWx0aCB0cmVhdG1lbnQsIGFuZCB3aGF0IGhlbHBlZCJ9LHsiaWQiOiJjdXJyZW50X21lZGljYXRp
+b24iLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6Ik1lZGljaW5lcyB5b3UgdGFrZSBub3csIGluY2x1ZGluZyBhbnl0aGluZyBm
+b3IgbWVudGFsIGhlYWx0aCJ9LHsiaWQiOiJob3NwaXRhbF9hZG1pc3Npb25zIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJB
+bnkgcHJldmlvdXMgYWRtaXNzaW9ucyB0byBhIG1lbnRhbCBoZWFsdGggdW5pdCJ9LHsiaWQiOiJzdWJzdGFuY2VzIiwidHlwZSI6
+InRleHRhcmVhIiwibGFiZWwiOiJBbGNvaG9sLCBjYW5uYWJpcyBvciBvdGhlciBzdWJzdGFuY2VzLCBhbmQgcm91Z2hseSBob3cg
+bXVjaCJ9LHsiaWQiOiJzZWxmX2hhcm0iLCJ0eXBlIjoicmFkaW8iLCJsYWJlbCI6IkhhdmUgeW91IGhhZCB0aG91Z2h0cyBvZiBo
+YXJtaW5nIHlvdXJzZWxmIHJlY2VudGx5PyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMsIGZsZWV0aW5nIHRob3VnaHRzIiwiWWVzLCB3
+aXRoIGEgcGxhbiJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6InN1cHBvcnRfbmV0d29yayIsInR5cGUiOiJ0ZXh0YXJlYSIsImxh
+YmVsIjoiV2hvIGRvIHlvdSB0dXJuIHRvIGZvciBzdXBwb3J0PyJ9LHsiaWQiOiJnb2FscyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxh
+YmVsIjoiV2hhdCB3b3VsZCB5b3UgbGlrZSB0byBiZSBkaWZmZXJlbnQ/In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'psychiatry' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── pulmonology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('pulmonology', 1, 'Respiratory Medicine', '{"code":"pulmonology","version":1,"label":"Respiratory Medicine","description":"Starting configuration for a respiratory practice: lung function and sleep appointment types, with an asthma, COPD and sleep-apnoea catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Respiratory Physician","providers":"Respiratory Physicians"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Lung Function Testing","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Sleep Study Review","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"CPAP Review","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Nebuliser Treatment","durationMinutes":30,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Lung Function","icon":"wind","displayOrder":20},{"name":"Sleep Medicine","icon":"moon","displayOrder":30},{"name":"Treatment","icon":"droplet","displayOrder":40}],"offerings":[{"name":"New Patient Respiratory Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Respiratory Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Spirometry","categoryName":"Lung Function","durationMinutes":20,"cptCodes":["94010"],"requiresPreparation":true,"preparationInstructions":"Avoid your reliever inhaler for four hours and your preventer for twelve, unless you have been told otherwise. Do not smoke on the day of the test."},{"name":"Spirometry with Bronchodilator","categoryName":"Lung Function","durationMinutes":40,"cptCodes":["94060"]},{"name":"Nebulisation","categoryName":"Treatment","durationMinutes":30,"cptCodes":["94640"]},{"name":"Asthma Review","categoryName":"Consultations","durationMinutes":25},{"name":"COPD Review","categoryName":"Consultations","durationMinutes":25},{"name":"Sleep Apnoea Assessment","categoryName":"Sleep Medicine","durationMinutes":45},{"name":"CPAP Titration and Review","categoryName":"Sleep Medicine","durationMinutes":30},{"name":"Smoking Cessation Counselling","categoryName":"Treatment","durationMinutes":30},{"name":"Inhaler Technique Review","categoryName":"Treatment","durationMinutes":20},{"name":"Pulmonary Rehabilitation Session","categoryName":"Treatment","durationMinutes":60}],"inventoryCategories":[{"code":"resp_spirometry","name":"Spirometry Consumables"},{"code":"resp_nebuliser","name":"Nebuliser Supplies"},{"code":"resp_cpap","name":"CPAP Masks and Tubing"},{"code":"resp_oxygen","name":"Oxygen Delivery"}],"codeSets":{"icd10":["J45.909","J44.9","G47.33","J18.9","R05.9","R06.02","J30.9"],"cpt":["99204","99213","94010","94060","94640"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('pulmonology', 1, 'Respiratory Medicine', convert_from(decode('
+eyJjb2RlIjoicHVsbW9ub2xvZ3kiLCJ2ZXJzaW9uIjoxLCJsYWJlbCI6IlJlc3BpcmF0b3J5IE1lZGljaW5lIiwiZGVzY3JpcHRp
+b24iOiJTdGFydGluZyBjb25maWd1cmF0aW9uIGZvciBhIHJlc3BpcmF0b3J5IHByYWN0aWNlOiBsdW5nIGZ1bmN0aW9uIGFuZCBz
+bGVlcCBhcHBvaW50bWVudCB0eXBlcywgd2l0aCBhbiBhc3RobWEsIENPUEQgYW5kIHNsZWVwLWFwbm9lYSBjYXRhbG9ndWUuIiwi
+bW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IlJlc3BpcmF0b3J5IFBoeXNpY2lh
+biIsInByb3ZpZGVycyI6IlJlc3BpcmF0b3J5IFBoeXNpY2lhbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQ
+YXRpZW50IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6
+MTB9LHsibmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiMwRUE1RTki
+LCJkaXNwbGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJMdW5nIEZ1bmN0aW9uIFRlc3RpbmciLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJj
+b2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJTbGVlcCBTdHVkeSBSZXZpZXciLCJkdXJhdGlvbk1p
+bnV0ZXMiOjMwLCJjb2xvciI6IiM4QjVDRjYiLCJkaXNwbGF5T3JkZXIiOjQwfSx7Im5hbWUiOiJDUEFQIFJldmlldyIsImR1cmF0
+aW9uTWludXRlcyI6MzAsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3BsYXlPcmRlciI6NTB9LHsibmFtZSI6Ik5lYnVsaXNlciBUcmVh
+dG1lbnQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiM2NDc0OEIiLCJkaXNwbGF5T3JkZXIiOjYwfV0sInNlcnZpY2VD
+YXRlZ29yaWVzIjpbeyJuYW1lIjoiQ29uc3VsdGF0aW9ucyIsImljb24iOiJzdGV0aG9zY29wZSIsImRpc3BsYXlPcmRlciI6MTB9
+LHsibmFtZSI6Ikx1bmcgRnVuY3Rpb24iLCJpY29uIjoid2luZCIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IlNsZWVwIE1l
+ZGljaW5lIiwiaWNvbiI6Im1vb24iLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJUcmVhdG1lbnQiLCJpY29uIjoiZHJvcGxl
+dCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJpbmdzIjpbeyJuYW1lIjoiTmV3IFBhdGllbnQgUmVzcGlyYXRvcnkgQ29uc3Vs
+dGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk5
+MjA0Il19LHsibmFtZSI6IkZvbGxvdy11cCBSZXNwaXJhdG9yeSBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0
+YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1lIjoiU3Bpcm9tZXRyeSIsImNh
+dGVnb3J5TmFtZSI6Ikx1bmcgRnVuY3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5NDAxMCJdLCJyZXF1
+aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJwcmVwYXJhdGlvbkluc3RydWN0aW9ucyI6IkF2b2lkIHlvdXIgcmVsaWV2ZXIgaW5oYWxl
+ciBmb3IgZm91ciBob3VycyBhbmQgeW91ciBwcmV2ZW50ZXIgZm9yIHR3ZWx2ZSwgdW5sZXNzIHlvdSBoYXZlIGJlZW4gdG9sZCBv
+dGhlcndpc2UuIERvIG5vdCBzbW9rZSBvbiB0aGUgZGF5IG9mIHRoZSB0ZXN0LiJ9LHsibmFtZSI6IlNwaXJvbWV0cnkgd2l0aCBC
+cm9uY2hvZGlsYXRvciIsImNhdGVnb3J5TmFtZSI6Ikx1bmcgRnVuY3Rpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQwLCJjcHRDb2Rl
+cyI6WyI5NDA2MCJdfSx7Im5hbWUiOiJOZWJ1bGlzYXRpb24iLCJjYXRlZ29yeU5hbWUiOiJUcmVhdG1lbnQiLCJkdXJhdGlvbk1p
+bnV0ZXMiOjMwLCJjcHRDb2RlcyI6WyI5NDY0MCJdfSx7Im5hbWUiOiJBc3RobWEgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ29u
+c3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MjV9LHsibmFtZSI6IkNPUEQgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiQ29u
+c3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MjV9LHsibmFtZSI6IlNsZWVwIEFwbm9lYSBBc3Nlc3NtZW50IiwiY2F0ZWdv
+cnlOYW1lIjoiU2xlZXAgTWVkaWNpbmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1fSx7Im5hbWUiOiJDUEFQIFRpdHJhdGlvbiBhbmQg
+UmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiU2xlZXAgTWVkaWNpbmUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJTbW9r
+aW5nIENlc3NhdGlvbiBDb3Vuc2VsbGluZyIsImNhdGVnb3J5TmFtZSI6IlRyZWF0bWVudCIsImR1cmF0aW9uTWludXRlcyI6MzB9
+LHsibmFtZSI6IkluaGFsZXIgVGVjaG5pcXVlIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IlRyZWF0bWVudCIsImR1cmF0aW9uTWlu
+dXRlcyI6MjB9LHsibmFtZSI6IlB1bG1vbmFyeSBSZWhhYmlsaXRhdGlvbiBTZXNzaW9uIiwiY2F0ZWdvcnlOYW1lIjoiVHJlYXRt
+ZW50IiwiZHVyYXRpb25NaW51dGVzIjo2MH1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoicmVzcF9zcGlyb21ldHJ5
+IiwibmFtZSI6IlNwaXJvbWV0cnkgQ29uc3VtYWJsZXMifSx7ImNvZGUiOiJyZXNwX25lYnVsaXNlciIsIm5hbWUiOiJOZWJ1bGlz
+ZXIgU3VwcGxpZXMifSx7ImNvZGUiOiJyZXNwX2NwYXAiLCJuYW1lIjoiQ1BBUCBNYXNrcyBhbmQgVHViaW5nIn0seyJjb2RlIjoi
+cmVzcF9veHlnZW4iLCJuYW1lIjoiT3h5Z2VuIERlbGl2ZXJ5In1dLCJjb2RlU2V0cyI6eyJpY2QxMCI6WyJKNDUuOTA5IiwiSjQ0
+LjkiLCJHNDcuMzMiLCJKMTguOSIsIlIwNS45IiwiUjA2LjAyIiwiSjMwLjkiXSwiY3B0IjpbIjk5MjA0IiwiOTkyMTMiLCI5NDAx
+MCIsIjk0MDYwIiwiOTQ2NDAiXX0sInNldHRpbmdzIjp7ImRlZmF1bHRBcHBvaW50bWVudER1cmF0aW9uIjoyMCwic2xvdEludGVy
+dmFsTWludXRlcyI6MTB9LCJyZXBvcnRzIjp7InNob3ciOlsiY2xpbmljYWwiLCJvcGVyYXRpb25hbCJdfX0=
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -729,13 +3310,85 @@ ON CONFLICT (code, version) DO UPDATE
 -- pulmonology v1: form 1/1 — respiratory-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"respiratory-intake","name":"Respiratory Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_symptom","type":"checkboxes","label":"What brings you in?","options":["Breathlessness","Cough","Wheeze","Chest tightness","Coughing blood","Snoring or daytime sleepiness"],"required":true},{"id":"duration","type":"text","label":"How long has this been going on?"},{"id":"breathless_when","type":"select","label":"When are you breathless?","options":["Not breathless","Hurrying or uphill","Walking on the flat","After 100 metres","Dressing or at rest"]},{"id":"smoking","type":"radio","label":"Smoking","options":["Never smoked","Ex-smoker","Current smoker"]},{"id":"pack_years","type":"text","label":"If you have smoked, roughly how much and for how long?"},{"id":"occupational_exposure","type":"textarea","label":"Any dust, fumes or asbestos exposure at work"},{"id":"inhalers","type":"textarea","label":"Inhalers you use, and how often"},{"id":"admissions","type":"text","label":"Hospital admissions for breathing problems in the last year"},{"id":"epworth","type":"scale","label":"How likely are you to doze off during the day, out of 10?"}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InJlc3BpcmF0b3J5LWludGFrZSIsIm5hbWUiOiJSZXNwaXJhdG9yeSBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJv
+bmJvYXJkaW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwi
+Y29tcGxpYW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6Im1haW5fc3ltcHRvbSIsInR5cGUiOiJjaGVja2JveGVz
+IiwibGFiZWwiOiJXaGF0IGJyaW5ncyB5b3UgaW4/Iiwib3B0aW9ucyI6WyJCcmVhdGhsZXNzbmVzcyIsIkNvdWdoIiwiV2hlZXpl
+IiwiQ2hlc3QgdGlnaHRuZXNzIiwiQ291Z2hpbmcgYmxvb2QiLCJTbm9yaW5nIG9yIGRheXRpbWUgc2xlZXBpbmVzcyJdLCJyZXF1
+aXJlZCI6dHJ1ZX0seyJpZCI6ImR1cmF0aW9uIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IkhvdyBsb25nIGhhcyB0aGlzIGJlZW4g
+Z29pbmcgb24/In0seyJpZCI6ImJyZWF0aGxlc3Nfd2hlbiIsInR5cGUiOiJzZWxlY3QiLCJsYWJlbCI6IldoZW4gYXJlIHlvdSBi
+cmVhdGhsZXNzPyIsIm9wdGlvbnMiOlsiTm90IGJyZWF0aGxlc3MiLCJIdXJyeWluZyBvciB1cGhpbGwiLCJXYWxraW5nIG9uIHRo
+ZSBmbGF0IiwiQWZ0ZXIgMTAwIG1ldHJlcyIsIkRyZXNzaW5nIG9yIGF0IHJlc3QiXX0seyJpZCI6InNtb2tpbmciLCJ0eXBlIjoi
+cmFkaW8iLCJsYWJlbCI6IlNtb2tpbmciLCJvcHRpb25zIjpbIk5ldmVyIHNtb2tlZCIsIkV4LXNtb2tlciIsIkN1cnJlbnQgc21v
+a2VyIl19LHsiaWQiOiJwYWNrX3llYXJzIiwidHlwZSI6InRleHQiLCJsYWJlbCI6IklmIHlvdSBoYXZlIHNtb2tlZCwgcm91Z2hs
+eSBob3cgbXVjaCBhbmQgZm9yIGhvdyBsb25nPyJ9LHsiaWQiOiJvY2N1cGF0aW9uYWxfZXhwb3N1cmUiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkFueSBkdXN0LCBmdW1lcyBvciBhc2Jlc3RvcyBleHBvc3VyZSBhdCB3b3JrIn0seyJpZCI6ImluaGFsZXJz
+IiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJJbmhhbGVycyB5b3UgdXNlLCBhbmQgaG93IG9mdGVuIn0seyJpZCI6ImFkbWlz
+c2lvbnMiLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiSG9zcGl0YWwgYWRtaXNzaW9ucyBmb3IgYnJlYXRoaW5nIHByb2JsZW1zIGlu
+IHRoZSBsYXN0IHllYXIifSx7ImlkIjoiZXB3b3J0aCIsInR5cGUiOiJzY2FsZSIsImxhYmVsIjoiSG93IGxpa2VseSBhcmUgeW91
+IHRvIGRvemUgb2ZmIGR1cmluZyB0aGUgZGF5LCBvdXQgb2YgMTA/In1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'pulmonology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── radiology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('radiology', 1, 'Radiology and Imaging', '{"code":"radiology","version":1,"label":"Radiology and Imaging","description":"Starting configuration for an imaging service: modality-based appointment types, with a plain film, ultrasound, CT and MRI catalogue and the preparation each needs.","modules":{"hide":["camps","patientPortal"]},"terminology":{"provider":"Radiologist","providers":"Radiologists","appointment":"Scan","appointments":"Scans"},"appointmentTypes":[{"name":"Plain Radiograph","durationMinutes":15,"color":"#2563EB","displayOrder":10},{"name":"Ultrasound","durationMinutes":30,"color":"#0EA5E9","displayOrder":20},{"name":"CT Scan","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"MRI Scan","durationMinutes":45,"color":"#8B5CF6","displayOrder":40},{"name":"Mammography","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Image-guided Procedure","durationMinutes":60,"color":"#64748B","displayOrder":60},{"name":"Results Consultation","durationMinutes":20,"color":"#DC2626","displayOrder":70}],"serviceCategories":[{"name":"Plain Radiography","icon":"image","displayOrder":10},{"name":"Ultrasound","icon":"radio","displayOrder":20},{"name":"Cross-sectional Imaging","icon":"layers","displayOrder":30},{"name":"Breast Imaging","icon":"search","displayOrder":40}],"offerings":[{"name":"Chest Radiograph, Two Views","categoryName":"Plain Radiography","durationMinutes":15,"cptCodes":["71046"]},{"name":"Limb Radiograph","categoryName":"Plain Radiography","durationMinutes":15},{"name":"Spine Radiograph","categoryName":"Plain Radiography","durationMinutes":20},{"name":"Abdominal Ultrasound, Complete","categoryName":"Ultrasound","durationMinutes":30,"cptCodes":["76700"],"requiresPreparation":true,"preparationInstructions":"Nothing to eat for six hours beforehand. You may drink water. This keeps the gallbladder visible."},{"name":"Pelvic Ultrasound","categoryName":"Ultrasound","durationMinutes":30,"requiresPreparation":true,"preparationInstructions":"Arrive with a full bladder. Drink about a pint of water an hour before and do not empty your bladder."},{"name":"Soft Tissue Ultrasound","categoryName":"Ultrasound","durationMinutes":25},{"name":"CT Head without Contrast","categoryName":"Cross-sectional Imaging","durationMinutes":20,"cptCodes":["70450"]},{"name":"CT Abdomen and Pelvis","categoryName":"Cross-sectional Imaging","durationMinutes":30,"requiresPreparation":true,"preparationInstructions":"Nothing to eat for four hours beforehand. Tell us if you have ever reacted to contrast dye, or if you have kidney problems."},{"name":"MRI Lumbar Spine without Contrast","categoryName":"Cross-sectional Imaging","durationMinutes":45,"cptCodes":["72148"],"requiresPreparation":true,"preparationInstructions":"Leave all metal at home or in the locker. Tell us beforehand about any pacemaker, implant, surgical clip or metal fragment in the eye."},{"name":"MRI Brain","categoryName":"Cross-sectional Imaging","durationMinutes":45,"requiresPreparation":true,"preparationInstructions":"Leave all metal at home or in the locker. Tell us beforehand about any pacemaker, implant or surgical clip."},{"name":"Screening Mammography, Bilateral","categoryName":"Breast Imaging","durationMinutes":30,"cptCodes":["77067"],"requiresPreparation":true,"preparationInstructions":"Do not use deodorant, talc or body lotion on the day. Wear a two-piece outfit so you only need to undress to the waist."},{"name":"Ultrasound-guided Biopsy","categoryName":"Ultrasound","durationMinutes":60,"consentFormRequired":true}],"inventoryCategories":[{"code":"rad_contrast","name":"Contrast Media"},{"code":"rad_consumables","name":"Imaging Consumables"},{"code":"rad_biopsy","name":"Biopsy Needles and Kits"}],"codeSets":{"icd10":["R07.9","M54.5","R10.9","R91.8","Z12.31","S52.501A","R51.9"],"cpt":["71046","70450","72148","76700","77067"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('radiology', 1, 'Radiology and Imaging', convert_from(decode('
+eyJjb2RlIjoicmFkaW9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJSYWRpb2xvZ3kgYW5kIEltYWdpbmciLCJkZXNjcmlwdGlv
+biI6IlN0YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGFuIGltYWdpbmcgc2VydmljZTogbW9kYWxpdHktYmFzZWQgYXBwb2ludG1l
+bnQgdHlwZXMsIHdpdGggYSBwbGFpbiBmaWxtLCB1bHRyYXNvdW5kLCBDVCBhbmQgTVJJIGNhdGFsb2d1ZSBhbmQgdGhlIHByZXBh
+cmF0aW9uIGVhY2ggbmVlZHMuIiwibW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIiwicGF0aWVudFBvcnRhbCJdfSwidGVybWlub2xv
+Z3kiOnsicHJvdmlkZXIiOiJSYWRpb2xvZ2lzdCIsInByb3ZpZGVycyI6IlJhZGlvbG9naXN0cyIsImFwcG9pbnRtZW50IjoiU2Nh
+biIsImFwcG9pbnRtZW50cyI6IlNjYW5zIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJQbGFpbiBSYWRpb2dyYXBoIiwi
+ZHVyYXRpb25NaW51dGVzIjoxNSwiY29sb3IiOiIjMjU2M0VCIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiVWx0cmFzb3Vu
+ZCIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzBFQTVFOSIsImRpc3BsYXlPcmRlciI6MjB9LHsibmFtZSI6IkNUIFNj
+YW4iLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJjb2xvciI6IiMxNEI4QTYiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJNUkkg
+U2NhbiIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6Ik1h
+bW1vZ3JhcGh5IiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0seyJuYW1l
+IjoiSW1hZ2UtZ3VpZGVkIFByb2NlZHVyZSIsImR1cmF0aW9uTWludXRlcyI6NjAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlP
+cmRlciI6NjB9LHsibmFtZSI6IlJlc3VsdHMgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjREMy
+NjI2IiwiZGlzcGxheU9yZGVyIjo3MH1dLCJzZXJ2aWNlQ2F0ZWdvcmllcyI6W3sibmFtZSI6IlBsYWluIFJhZGlvZ3JhcGh5Iiwi
+aWNvbiI6ImltYWdlIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiVWx0cmFzb3VuZCIsImljb24iOiJyYWRpbyIsImRpc3Bs
+YXlPcmRlciI6MjB9LHsibmFtZSI6IkNyb3NzLXNlY3Rpb25hbCBJbWFnaW5nIiwiaWNvbiI6ImxheWVycyIsImRpc3BsYXlPcmRl
+ciI6MzB9LHsibmFtZSI6IkJyZWFzdCBJbWFnaW5nIiwiaWNvbiI6InNlYXJjaCIsImRpc3BsYXlPcmRlciI6NDB9XSwib2ZmZXJp
+bmdzIjpbeyJuYW1lIjoiQ2hlc3QgUmFkaW9ncmFwaCwgVHdvIFZpZXdzIiwiY2F0ZWdvcnlOYW1lIjoiUGxhaW4gUmFkaW9ncmFw
+aHkiLCJkdXJhdGlvbk1pbnV0ZXMiOjE1LCJjcHRDb2RlcyI6WyI3MTA0NiJdfSx7Im5hbWUiOiJMaW1iIFJhZGlvZ3JhcGgiLCJj
+YXRlZ29yeU5hbWUiOiJQbGFpbiBSYWRpb2dyYXBoeSIsImR1cmF0aW9uTWludXRlcyI6MTV9LHsibmFtZSI6IlNwaW5lIFJhZGlv
+Z3JhcGgiLCJjYXRlZ29yeU5hbWUiOiJQbGFpbiBSYWRpb2dyYXBoeSIsImR1cmF0aW9uTWludXRlcyI6MjB9LHsibmFtZSI6IkFi
+ZG9taW5hbCBVbHRyYXNvdW5kLCBDb21wbGV0ZSIsImNhdGVnb3J5TmFtZSI6IlVsdHJhc291bmQiLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwLCJjcHRDb2RlcyI6WyI3NjcwMCJdLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJwcmVwYXJhdGlvbkluc3RydWN0aW9u
+cyI6Ik5vdGhpbmcgdG8gZWF0IGZvciBzaXggaG91cnMgYmVmb3JlaGFuZC4gWW91IG1heSBkcmluayB3YXRlci4gVGhpcyBrZWVw
+cyB0aGUgZ2FsbGJsYWRkZXIgdmlzaWJsZS4ifSx7Im5hbWUiOiJQZWx2aWMgVWx0cmFzb3VuZCIsImNhdGVnb3J5TmFtZSI6IlVs
+dHJhc291bmQiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVlLCJwcmVwYXJhdGlvbkluc3Ry
+dWN0aW9ucyI6IkFycml2ZSB3aXRoIGEgZnVsbCBibGFkZGVyLiBEcmluayBhYm91dCBhIHBpbnQgb2Ygd2F0ZXIgYW4gaG91ciBi
+ZWZvcmUgYW5kIGRvIG5vdCBlbXB0eSB5b3VyIGJsYWRkZXIuIn0seyJuYW1lIjoiU29mdCBUaXNzdWUgVWx0cmFzb3VuZCIsImNh
+dGVnb3J5TmFtZSI6IlVsdHJhc291bmQiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5hbWUiOiJDVCBIZWFkIHdpdGhvdXQgQ29u
+dHJhc3QiLCJjYXRlZ29yeU5hbWUiOiJDcm9zcy1zZWN0aW9uYWwgSW1hZ2luZyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENv
+ZGVzIjpbIjcwNDUwIl19LHsibmFtZSI6IkNUIEFiZG9tZW4gYW5kIFBlbHZpcyIsImNhdGVnb3J5TmFtZSI6IkNyb3NzLXNlY3Rp
+b25hbCBJbWFnaW5nIiwiZHVyYXRpb25NaW51dGVzIjozMCwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25J
+bnN0cnVjdGlvbnMiOiJOb3RoaW5nIHRvIGVhdCBmb3IgZm91ciBob3VycyBiZWZvcmVoYW5kLiBUZWxsIHVzIGlmIHlvdSBoYXZl
+IGV2ZXIgcmVhY3RlZCB0byBjb250cmFzdCBkeWUsIG9yIGlmIHlvdSBoYXZlIGtpZG5leSBwcm9ibGVtcy4ifSx7Im5hbWUiOiJN
+UkkgTHVtYmFyIFNwaW5lIHdpdGhvdXQgQ29udHJhc3QiLCJjYXRlZ29yeU5hbWUiOiJDcm9zcy1zZWN0aW9uYWwgSW1hZ2luZyIs
+ImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjcyMTQ4Il0sInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBh
+cmF0aW9uSW5zdHJ1Y3Rpb25zIjoiTGVhdmUgYWxsIG1ldGFsIGF0IGhvbWUgb3IgaW4gdGhlIGxvY2tlci4gVGVsbCB1cyBiZWZv
+cmVoYW5kIGFib3V0IGFueSBwYWNlbWFrZXIsIGltcGxhbnQsIHN1cmdpY2FsIGNsaXAgb3IgbWV0YWwgZnJhZ21lbnQgaW4gdGhl
+IGV5ZS4ifSx7Im5hbWUiOiJNUkkgQnJhaW4iLCJjYXRlZ29yeU5hbWUiOiJDcm9zcy1zZWN0aW9uYWwgSW1hZ2luZyIsImR1cmF0
+aW9uTWludXRlcyI6NDUsInJlcXVpcmVzUHJlcGFyYXRpb24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25zIjoiTGVhdmUg
+YWxsIG1ldGFsIGF0IGhvbWUgb3IgaW4gdGhlIGxvY2tlci4gVGVsbCB1cyBiZWZvcmVoYW5kIGFib3V0IGFueSBwYWNlbWFrZXIs
+IGltcGxhbnQgb3Igc3VyZ2ljYWwgY2xpcC4ifSx7Im5hbWUiOiJTY3JlZW5pbmcgTWFtbW9ncmFwaHksIEJpbGF0ZXJhbCIsImNh
+dGVnb3J5TmFtZSI6IkJyZWFzdCBJbWFnaW5nIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY3B0Q29kZXMiOlsiNzcwNjciXSwicmVx
+dWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJEbyBub3QgdXNlIGRlb2RvcmFudCwgdGFs
+YyBvciBib2R5IGxvdGlvbiBvbiB0aGUgZGF5LiBXZWFyIGEgdHdvLXBpZWNlIG91dGZpdCBzbyB5b3Ugb25seSBuZWVkIHRvIHVu
+ZHJlc3MgdG8gdGhlIHdhaXN0LiJ9LHsibmFtZSI6IlVsdHJhc291bmQtZ3VpZGVkIEJpb3BzeSIsImNhdGVnb3J5TmFtZSI6IlVs
+dHJhc291bmQiLCJkdXJhdGlvbk1pbnV0ZXMiOjYwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfV0sImludmVudG9yeUNhdGVn
+b3JpZXMiOlt7ImNvZGUiOiJyYWRfY29udHJhc3QiLCJuYW1lIjoiQ29udHJhc3QgTWVkaWEifSx7ImNvZGUiOiJyYWRfY29uc3Vt
+YWJsZXMiLCJuYW1lIjoiSW1hZ2luZyBDb25zdW1hYmxlcyJ9LHsiY29kZSI6InJhZF9iaW9wc3kiLCJuYW1lIjoiQmlvcHN5IE5l
+ZWRsZXMgYW5kIEtpdHMifV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIlIwNy45IiwiTTU0LjUiLCJSMTAuOSIsIlI5MS44IiwiWjEy
+LjMxIiwiUzUyLjUwMUEiLCJSNTEuOSJdLCJjcHQiOlsiNzEwNDYiLCI3MDQ1MCIsIjcyMTQ4IiwiNzY3MDAiLCI3NzA2NyJdfSwi
+c2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9pbnRtZW50RHVyYXRpb24iOjIwLCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxMH0sInJlcG9y
+dHMiOnsic2hvdyI6WyJjbGluaWNhbCIsIm9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -746,13 +3399,76 @@ ON CONFLICT (code, version) DO UPDATE
 -- radiology v1: form 1/1 — imaging-safety-questionnaire (10 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"imaging-safety-questionnaire","name":"Imaging Safety Questionnaire","templateType":"clinical","categorySlug":"clinical","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"requireSignature":true,"fields":[{"id":"examination","type":"text","label":"Examination requested","required":true},{"id":"clinical_question","type":"textarea","label":"What is the scan looking for?"},{"id":"pregnant","type":"radio","label":"Is there any chance you are pregnant?","options":["No","Yes","Not applicable"],"required":true},{"id":"metal_implants","type":"checkboxes","label":"Do you have any of these?","options":["Pacemaker or defibrillator","Cochlear implant","Aneurysm clip","Joint replacement","Metal fragment in the eye","Surgical staples or clips","None of these"],"required":true},{"id":"metal_work_history","type":"checkbox","label":"Have you ever worked with metal, or had a metal injury to the eye?"},{"id":"contrast_reaction","type":"radio","label":"Have you ever reacted to contrast dye?","options":["No","Yes","Not sure"],"required":true},{"id":"kidney_problems","type":"checkbox","label":"Do you have kidney problems?"},{"id":"claustrophobia","type":"checkbox","label":"Do you get claustrophobic?"},{"id":"weight","type":"text","label":"Weight, which we need for scanner limits and contrast dosing"},{"id":"confirmed","type":"checkbox","label":"I confirm the answers above are correct to the best of my knowledge","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6ImltYWdpbmctc2FmZXR5LXF1ZXN0aW9ubmFpcmUiLCJuYW1lIjoiSW1hZ2luZyBTYWZldHkgUXVlc3Rpb25uYWly
+ZSIsInRlbXBsYXRlVHlwZSI6ImNsaW5pY2FsIiwiY2F0ZWdvcnlTbHVnIjoiY2xpbmljYWwiLCJ2ZXJzaW9uIjoiMS4wIiwibGFu
+Z3VhZ2VzIjpbImVuIl0sImNvbXBsaWFuY2VUYWdzIjpbIkhJUEFBIl0sInJlcXVpcmVTaWduYXR1cmUiOnRydWUsImZpZWxkcyI6
+W3siaWQiOiJleGFtaW5hdGlvbiIsInR5cGUiOiJ0ZXh0IiwibGFiZWwiOiJFeGFtaW5hdGlvbiByZXF1ZXN0ZWQiLCJyZXF1aXJl
+ZCI6dHJ1ZX0seyJpZCI6ImNsaW5pY2FsX3F1ZXN0aW9uIiwidHlwZSI6InRleHRhcmVhIiwibGFiZWwiOiJXaGF0IGlzIHRoZSBz
+Y2FuIGxvb2tpbmcgZm9yPyJ9LHsiaWQiOiJwcmVnbmFudCIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiSXMgdGhlcmUgYW55IGNo
+YW5jZSB5b3UgYXJlIHByZWduYW50PyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMiLCJOb3QgYXBwbGljYWJsZSJdLCJyZXF1aXJlZCI6
+dHJ1ZX0seyJpZCI6Im1ldGFsX2ltcGxhbnRzIiwidHlwZSI6ImNoZWNrYm94ZXMiLCJsYWJlbCI6IkRvIHlvdSBoYXZlIGFueSBv
+ZiB0aGVzZT8iLCJvcHRpb25zIjpbIlBhY2VtYWtlciBvciBkZWZpYnJpbGxhdG9yIiwiQ29jaGxlYXIgaW1wbGFudCIsIkFuZXVy
+eXNtIGNsaXAiLCJKb2ludCByZXBsYWNlbWVudCIsIk1ldGFsIGZyYWdtZW50IGluIHRoZSBleWUiLCJTdXJnaWNhbCBzdGFwbGVz
+IG9yIGNsaXBzIiwiTm9uZSBvZiB0aGVzZSJdLCJyZXF1aXJlZCI6dHJ1ZX0seyJpZCI6Im1ldGFsX3dvcmtfaGlzdG9yeSIsInR5
+cGUiOiJjaGVja2JveCIsImxhYmVsIjoiSGF2ZSB5b3UgZXZlciB3b3JrZWQgd2l0aCBtZXRhbCwgb3IgaGFkIGEgbWV0YWwgaW5q
+dXJ5IHRvIHRoZSBleWU/In0seyJpZCI6ImNvbnRyYXN0X3JlYWN0aW9uIiwidHlwZSI6InJhZGlvIiwibGFiZWwiOiJIYXZlIHlv
+dSBldmVyIHJlYWN0ZWQgdG8gY29udHJhc3QgZHllPyIsIm9wdGlvbnMiOlsiTm8iLCJZZXMiLCJOb3Qgc3VyZSJdLCJyZXF1aXJl
+ZCI6dHJ1ZX0seyJpZCI6ImtpZG5leV9wcm9ibGVtcyIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG8geW91IGhhdmUga2lk
+bmV5IHByb2JsZW1zPyJ9LHsiaWQiOiJjbGF1c3Ryb3Bob2JpYSIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG8geW91IGdl
+dCBjbGF1c3Ryb3Bob2JpYz8ifSx7ImlkIjoid2VpZ2h0IiwidHlwZSI6InRleHQiLCJsYWJlbCI6IldlaWdodCwgd2hpY2ggd2Ug
+bmVlZCBmb3Igc2Nhbm5lciBsaW1pdHMgYW5kIGNvbnRyYXN0IGRvc2luZyJ9LHsiaWQiOiJjb25maXJtZWQiLCJ0eXBlIjoiY2hl
+Y2tib3giLCJsYWJlbCI6IkkgY29uZmlybSB0aGUgYW5zd2VycyBhYm92ZSBhcmUgY29ycmVjdCB0byB0aGUgYmVzdCBvZiBteSBr
+bm93bGVkZ2UiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'radiology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── rheumatology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('rheumatology', 1, 'Rheumatology', '{"code":"rheumatology","version":1,"label":"Rheumatology","description":"Starting configuration for a rheumatology practice: review and injection appointment types, with a joint-injection and biologic-monitoring catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Rheumatologist","providers":"Rheumatologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":45,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":25,"color":"#0EA5E9","displayOrder":20},{"name":"Joint Injection","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Infusion","durationMinutes":120,"color":"#8B5CF6","displayOrder":40},{"name":"Disease Activity Review","durationMinutes":30,"color":"#F59E0B","displayOrder":50},{"name":"Monitoring Blood Review","durationMinutes":15,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Injections","icon":"syringe","displayOrder":20},{"name":"Inflammatory Arthritis","icon":"activity","displayOrder":30},{"name":"Infusions","icon":"droplet","displayOrder":40}],"offerings":[{"name":"New Patient Rheumatology Consultation","categoryName":"Consultations","durationMinutes":45,"cptCodes":["99204"]},{"name":"Follow-up Rheumatology Consultation","categoryName":"Consultations","durationMinutes":25,"cptCodes":["99213"]},{"name":"Major Joint Injection or Aspiration","categoryName":"Injections","durationMinutes":30,"cptCodes":["20610"],"consentFormRequired":true},{"name":"Intermediate Joint Injection","categoryName":"Injections","durationMinutes":25,"cptCodes":["20605"],"consentFormRequired":true},{"name":"Small Joint Injection","categoryName":"Injections","durationMinutes":20,"cptCodes":["20600"],"consentFormRequired":true},{"name":"Soft Tissue Injection","categoryName":"Injections","durationMinutes":20,"cptCodes":["20550"],"consentFormRequired":true},{"name":"Therapeutic Injection, Intramuscular","categoryName":"Injections","durationMinutes":15,"cptCodes":["96372"]},{"name":"Rheumatoid Arthritis Review","categoryName":"Inflammatory Arthritis","durationMinutes":30},{"name":"Psoriatic Arthritis Review","categoryName":"Inflammatory Arthritis","durationMinutes":30},{"name":"Axial Spondyloarthritis Review","categoryName":"Inflammatory Arthritis","durationMinutes":30},{"name":"Biologic Infusion","categoryName":"Infusions","durationMinutes":120,"consentFormRequired":true},{"name":"DMARD Monitoring Review","categoryName":"Consultations","durationMinutes":15}],"inventoryCategories":[{"code":"rheum_injectables","name":"Injectable Steroids and Local Anaesthetic"},{"code":"rheum_biologics","name":"Biologic Agents"},{"code":"rheum_procedure","name":"Joint Injection Packs"}],"codeSets":{"icd10":["M06.9","M05.79","L40.50","M45.9","M10.9","M15.9","M32.9","M79.7"],"cpt":["99204","99213","20600","20605","20610","20550","96372"]},"settings":{"defaultAppointmentDuration":25,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('rheumatology', 1, 'Rheumatology', convert_from(decode('
+eyJjb2RlIjoicmhldW1hdG9sb2d5IiwidmVyc2lvbiI6MSwibGFiZWwiOiJSaGV1bWF0b2xvZ3kiLCJkZXNjcmlwdGlvbiI6IlN0
+YXJ0aW5nIGNvbmZpZ3VyYXRpb24gZm9yIGEgcmhldW1hdG9sb2d5IHByYWN0aWNlOiByZXZpZXcgYW5kIGluamVjdGlvbiBhcHBv
+aW50bWVudCB0eXBlcywgd2l0aCBhIGpvaW50LWluamVjdGlvbiBhbmQgYmlvbG9naWMtbW9uaXRvcmluZyBjYXRhbG9ndWUuIiwi
+bW9kdWxlcyI6eyJoaWRlIjpbImNhbXBzIl19LCJ0ZXJtaW5vbG9neSI6eyJwcm92aWRlciI6IlJoZXVtYXRvbG9naXN0IiwicHJv
+dmlkZXJzIjoiUmhldW1hdG9sb2dpc3RzIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBDb25zdWx0
+YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJG
+b2xsb3ctdXAgQ29uc3VsdGF0aW9uIiwiZHVyYXRpb25NaW51dGVzIjoyNSwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVy
+IjoyMH0seyJuYW1lIjoiSm9pbnQgSW5qZWN0aW9uIiwiZHVyYXRpb25NaW51dGVzIjozMCwiY29sb3IiOiIjMTRCOEE2IiwiZGlz
+cGxheU9yZGVyIjozMH0seyJuYW1lIjoiSW5mdXNpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjEyMCwiY29sb3IiOiIjOEI1Q0Y2Iiwi
+ZGlzcGxheU9yZGVyIjo0MH0seyJuYW1lIjoiRGlzZWFzZSBBY3Rpdml0eSBSZXZpZXciLCJkdXJhdGlvbk1pbnV0ZXMiOjMwLCJj
+b2xvciI6IiNGNTlFMEIiLCJkaXNwbGF5T3JkZXIiOjUwfSx7Im5hbWUiOiJNb25pdG9yaW5nIEJsb29kIFJldmlldyIsImR1cmF0
+aW9uTWludXRlcyI6MTUsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7
+Im5hbWUiOiJDb25zdWx0YXRpb25zIiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiSW5q
+ZWN0aW9ucyIsImljb24iOiJzeXJpbmdlIiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiSW5mbGFtbWF0b3J5IEFydGhyaXRp
+cyIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IkluZnVzaW9ucyIsImljb24iOiJkcm9wbGV0
+IiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBSaGV1bWF0b2xvZ3kgQ29uc3Vs
+dGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3VsdGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6NDUsImNwdENvZGVzIjpbIjk5
+MjA0Il19LHsibmFtZSI6IkZvbGxvdy11cCBSaGV1bWF0b2xvZ3kgQ29uc3VsdGF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiQ29uc3Vs
+dGF0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MjUsImNwdENvZGVzIjpbIjk5MjEzIl19LHsibmFtZSI6Ik1ham9yIEpvaW50IElu
+amVjdGlvbiBvciBBc3BpcmF0aW9uIiwiY2F0ZWdvcnlOYW1lIjoiSW5qZWN0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNw
+dENvZGVzIjpbIjIwNjEwIl0sImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9LHsibmFtZSI6IkludGVybWVkaWF0ZSBKb2ludCBJ
+bmplY3Rpb24iLCJjYXRlZ29yeU5hbWUiOiJJbmplY3Rpb25zIiwiZHVyYXRpb25NaW51dGVzIjoyNSwiY3B0Q29kZXMiOlsiMjA2
+MDUiXSwiY29uc2VudEZvcm1SZXF1aXJlZCI6dHJ1ZX0seyJuYW1lIjoiU21hbGwgSm9pbnQgSW5qZWN0aW9uIiwiY2F0ZWdvcnlO
+YW1lIjoiSW5qZWN0aW9ucyIsImR1cmF0aW9uTWludXRlcyI6MjAsImNwdENvZGVzIjpbIjIwNjAwIl0sImNvbnNlbnRGb3JtUmVx
+dWlyZWQiOnRydWV9LHsibmFtZSI6IlNvZnQgVGlzc3VlIEluamVjdGlvbiIsImNhdGVnb3J5TmFtZSI6IkluamVjdGlvbnMiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyIyMDU1MCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi
+OiJUaGVyYXBldXRpYyBJbmplY3Rpb24sIEludHJhbXVzY3VsYXIiLCJjYXRlZ29yeU5hbWUiOiJJbmplY3Rpb25zIiwiZHVyYXRp
+b25NaW51dGVzIjoxNSwiY3B0Q29kZXMiOlsiOTYzNzIiXX0seyJuYW1lIjoiUmhldW1hdG9pZCBBcnRocml0aXMgUmV2aWV3Iiwi
+Y2F0ZWdvcnlOYW1lIjoiSW5mbGFtbWF0b3J5IEFydGhyaXRpcyIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlBzb3Jp
+YXRpYyBBcnRocml0aXMgUmV2aWV3IiwiY2F0ZWdvcnlOYW1lIjoiSW5mbGFtbWF0b3J5IEFydGhyaXRpcyIsImR1cmF0aW9uTWlu
+dXRlcyI6MzB9LHsibmFtZSI6IkF4aWFsIFNwb25keWxvYXJ0aHJpdGlzIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkluZmxhbW1h
+dG9yeSBBcnRocml0aXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJCaW9sb2dpYyBJbmZ1c2lvbiIsImNhdGVnb3J5
+TmFtZSI6IkluZnVzaW9ucyIsImR1cmF0aW9uTWludXRlcyI6MTIwLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlfSx7Im5hbWUi
+OiJETUFSRCBNb25pdG9yaW5nIFJldmlldyIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMi
+OjE1fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNvZGUiOiJyaGV1bV9pbmplY3RhYmxlcyIsIm5hbWUiOiJJbmplY3RhYmxl
+IFN0ZXJvaWRzIGFuZCBMb2NhbCBBbmFlc3RoZXRpYyJ9LHsiY29kZSI6InJoZXVtX2Jpb2xvZ2ljcyIsIm5hbWUiOiJCaW9sb2dp
+YyBBZ2VudHMifSx7ImNvZGUiOiJyaGV1bV9wcm9jZWR1cmUiLCJuYW1lIjoiSm9pbnQgSW5qZWN0aW9uIFBhY2tzIn1dLCJjb2Rl
+U2V0cyI6eyJpY2QxMCI6WyJNMDYuOSIsIk0wNS43OSIsIkw0MC41MCIsIk00NS45IiwiTTEwLjkiLCJNMTUuOSIsIk0zMi45Iiwi
+TTc5LjciXSwiY3B0IjpbIjk5MjA0IiwiOTkyMTMiLCIyMDYwMCIsIjIwNjA1IiwiMjA2MTAiLCIyMDU1MCIsIjk2MzcyIl19LCJz
+ZXR0aW5ncyI6eyJkZWZhdWx0QXBwb2ludG1lbnREdXJhdGlvbiI6MjUsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjE1fSwicmVwb3J0
+cyI6eyJzaG93IjpbImNsaW5pY2FsIiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -763,13 +3479,73 @@ ON CONFLICT (code, version) DO UPDATE
 -- rheumatology v1: form 1/1 — rheumatology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"rheumatology-intake","name":"Rheumatology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"affected_joints","type":"checkboxes","label":"Which joints are affected?","options":["Hands","Wrists","Elbows","Shoulders","Neck","Back","Hips","Knees","Ankles","Feet"],"required":true},{"id":"morning_stiffness","type":"select","label":"Morning stiffness","options":["None","Under 30 minutes","30 to 60 minutes","Over an hour"]},{"id":"pattern","type":"radio","label":"Is the pain worse with rest or with use?","options":["Worse with rest, better with movement","Worse with use","No clear pattern"]},{"id":"swelling","type":"checkbox","label":"Do the joints swell?"},{"id":"skin_psoriasis","type":"checkbox","label":"Do you have psoriasis, or has anyone in your family?"},{"id":"eye_symptoms","type":"checkbox","label":"Any red or painful eyes?"},{"id":"previous_dmards","type":"textarea","label":"Any disease-modifying drugs you have taken before, and why they stopped"},{"id":"infections","type":"textarea","label":"Any recent or recurrent infections, or TB exposure"},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InJoZXVtYXRvbG9neS1pbnRha2UiLCJuYW1lIjoiUmhldW1hdG9sb2d5IEludGFrZSIsInRlbXBsYXRlVHlwZSI6
+Im9uYm9hcmRpbmciLCJjYXRlZ29yeVNsdWciOiJvbmJvYXJkaW5nIiwidmVyc2lvbiI6IjEuMCIsImxhbmd1YWdlcyI6WyJlbiJd
+LCJjb21wbGlhbmNlVGFncyI6WyJISVBBQSJdLCJmaWVsZHMiOlt7ImlkIjoiYWZmZWN0ZWRfam9pbnRzIiwidHlwZSI6ImNoZWNr
+Ym94ZXMiLCJsYWJlbCI6IldoaWNoIGpvaW50cyBhcmUgYWZmZWN0ZWQ/Iiwib3B0aW9ucyI6WyJIYW5kcyIsIldyaXN0cyIsIkVs
+Ym93cyIsIlNob3VsZGVycyIsIk5lY2siLCJCYWNrIiwiSGlwcyIsIktuZWVzIiwiQW5rbGVzIiwiRmVldCJdLCJyZXF1aXJlZCI6
+dHJ1ZX0seyJpZCI6Im1vcm5pbmdfc3RpZmZuZXNzIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiTW9ybmluZyBzdGlmZm5lc3Mi
+LCJvcHRpb25zIjpbIk5vbmUiLCJVbmRlciAzMCBtaW51dGVzIiwiMzAgdG8gNjAgbWludXRlcyIsIk92ZXIgYW4gaG91ciJdfSx7
+ImlkIjoicGF0dGVybiIsInR5cGUiOiJyYWRpbyIsImxhYmVsIjoiSXMgdGhlIHBhaW4gd29yc2Ugd2l0aCByZXN0IG9yIHdpdGgg
+dXNlPyIsIm9wdGlvbnMiOlsiV29yc2Ugd2l0aCByZXN0LCBiZXR0ZXIgd2l0aCBtb3ZlbWVudCIsIldvcnNlIHdpdGggdXNlIiwi
+Tm8gY2xlYXIgcGF0dGVybiJdfSx7ImlkIjoic3dlbGxpbmciLCJ0eXBlIjoiY2hlY2tib3giLCJsYWJlbCI6IkRvIHRoZSBqb2lu
+dHMgc3dlbGw/In0seyJpZCI6InNraW5fcHNvcmlhc2lzIiwidHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJEbyB5b3UgaGF2ZSBw
+c29yaWFzaXMsIG9yIGhhcyBhbnlvbmUgaW4geW91ciBmYW1pbHk/In0seyJpZCI6ImV5ZV9zeW1wdG9tcyIsInR5cGUiOiJjaGVj
+a2JveCIsImxhYmVsIjoiQW55IHJlZCBvciBwYWluZnVsIGV5ZXM/In0seyJpZCI6InByZXZpb3VzX2RtYXJkcyIsInR5cGUiOiJ0
+ZXh0YXJlYSIsImxhYmVsIjoiQW55IGRpc2Vhc2UtbW9kaWZ5aW5nIGRydWdzIHlvdSBoYXZlIHRha2VuIGJlZm9yZSwgYW5kIHdo
+eSB0aGV5IHN0b3BwZWQifSx7ImlkIjoiaW5mZWN0aW9ucyIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiQW55IHJlY2VudCBv
+ciByZWN1cnJlbnQgaW5mZWN0aW9ucywgb3IgVEIgZXhwb3N1cmUifSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFy
+ZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'rheumatology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── urology v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('urology', 1, 'Urology', '{"code":"urology","version":1,"label":"Urology","description":"Starting configuration for a urology practice: clinic, cystoscopy and flow-study appointment types, with a prostate, stone and continence catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Urologist","providers":"Urologists"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":30,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Flexible Cystoscopy","durationMinutes":30,"color":"#14B8A6","displayOrder":30},{"name":"Uroflowmetry","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Prostate Biopsy","durationMinutes":45,"color":"#F59E0B","displayOrder":50},{"name":"Catheter Change","durationMinutes":20,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Prostate","icon":"activity","displayOrder":20},{"name":"Stones","icon":"circle","displayOrder":30},{"name":"Continence","icon":"droplet","displayOrder":40}],"offerings":[{"name":"New Patient Urology Consultation","categoryName":"Consultations","durationMinutes":30,"cptCodes":["99204"]},{"name":"Follow-up Urology Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Flexible Cystoscopy","categoryName":"Consultations","durationMinutes":30,"cptCodes":["52000"],"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Drink normally beforehand. You may be asked for a urine sample on arrival; tell us if you think you have an infection, as the test may need to be postponed."},{"name":"Uroflowmetry and Post-void Residual","categoryName":"Continence","durationMinutes":30,"requiresPreparation":true,"preparationInstructions":"Arrive with a comfortably full bladder. Drink about a pint of water an hour before."},{"name":"Prostate Assessment","categoryName":"Prostate","durationMinutes":30},{"name":"Prostate Biopsy","categoryName":"Prostate","durationMinutes":45,"consentFormRequired":true},{"name":"PSA Review","categoryName":"Prostate","durationMinutes":15},{"name":"Kidney Stone Review","categoryName":"Stones","durationMinutes":25},{"name":"Stone Prevention Counselling","categoryName":"Stones","durationMinutes":30},{"name":"Urinary Incontinence Assessment","categoryName":"Continence","durationMinutes":40},{"name":"Catheter Change","categoryName":"Continence","durationMinutes":20},{"name":"Recurrent Urinary Infection Review","categoryName":"Consultations","durationMinutes":25}],"inventoryCategories":[{"code":"uro_catheters","name":"Catheters and Drainage"},{"code":"uro_cystoscopy","name":"Cystoscopy Consumables"},{"code":"uro_biopsy","name":"Biopsy Supplies"}],"codeSets":{"icd10":["N40.1","N39.0","N20.0","R31.9","N39.41","R35.0","C61","N13.9"],"cpt":["99204","99213","52000"]},"settings":{"defaultAppointmentDuration":20,"slotIntervalMinutes":10},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('urology', 1, 'Urology', convert_from(decode('
+eyJjb2RlIjoidXJvbG9neSIsInZlcnNpb24iOjEsImxhYmVsIjoiVXJvbG9neSIsImRlc2NyaXB0aW9uIjoiU3RhcnRpbmcgY29u
+ZmlndXJhdGlvbiBmb3IgYSB1cm9sb2d5IHByYWN0aWNlOiBjbGluaWMsIGN5c3Rvc2NvcHkgYW5kIGZsb3ctc3R1ZHkgYXBwb2lu
+dG1lbnQgdHlwZXMsIHdpdGggYSBwcm9zdGF0ZSwgc3RvbmUgYW5kIGNvbnRpbmVuY2UgY2F0YWxvZ3VlLiIsIm1vZHVsZXMiOnsi
+aGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJVcm9sb2dpc3QiLCJwcm92aWRlcnMiOiJVcm9sb2dp
+c3RzIn0sImFwcG9pbnRtZW50VHlwZXMiOlt7Im5hbWUiOiJOZXcgUGF0aWVudCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjb2xvciI6IiMyNTYzRUIiLCJkaXNwbGF5T3JkZXIiOjEwfSx7Im5hbWUiOiJGb2xsb3ctdXAgQ29uc3VsdGF0aW9u
+IiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY29sb3IiOiIjMEVBNUU5IiwiZGlzcGxheU9yZGVyIjoyMH0seyJuYW1lIjoiRmxleGli
+bGUgQ3lzdG9zY29weSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzE0QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsi
+bmFtZSI6IlVyb2Zsb3dtZXRyeSIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6
+NDB9LHsibmFtZSI6IlByb3N0YXRlIEJpb3BzeSIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiI0Y1OUUwQiIsImRpc3Bs
+YXlPcmRlciI6NTB9LHsibmFtZSI6IkNhdGhldGVyIENoYW5nZSIsImR1cmF0aW9uTWludXRlcyI6MjAsImNvbG9yIjoiIzY0NzQ4
+QiIsImRpc3BsYXlPcmRlciI6NjB9XSwic2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25zdWx0YXRpb25zIiwiaWNvbiI6
+InN0ZXRob3Njb3BlIiwiZGlzcGxheU9yZGVyIjoxMH0seyJuYW1lIjoiUHJvc3RhdGUiLCJpY29uIjoiYWN0aXZpdHkiLCJkaXNw
+bGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJTdG9uZXMiLCJpY29uIjoiY2lyY2xlIiwiZGlzcGxheU9yZGVyIjozMH0seyJuYW1lIjoi
+Q29udGluZW5jZSIsImljb24iOiJkcm9wbGV0IiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcg
+UGF0aWVudCBVcm9sb2d5IENvbnN1bHRhdGlvbiIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0
+ZXMiOjMwLCJjcHRDb2RlcyI6WyI5OTIwNCJdfSx7Im5hbWUiOiJGb2xsb3ctdXAgVXJvbG9neSBDb25zdWx0YXRpb24iLCJjYXRl
+Z29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjoyMCwiY3B0Q29kZXMiOlsiOTkyMTMiXX0seyJuYW1l
+IjoiRmxleGlibGUgQ3lzdG9zY29weSIsImNhdGVnb3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjMw
+LCJjcHRDb2RlcyI6WyI1MjAwMCJdLCJjb25zZW50Rm9ybVJlcXVpcmVkIjp0cnVlLCJyZXF1aXJlc1ByZXBhcmF0aW9uIjp0cnVl
+LCJwcmVwYXJhdGlvbkluc3RydWN0aW9ucyI6IkRyaW5rIG5vcm1hbGx5IGJlZm9yZWhhbmQuIFlvdSBtYXkgYmUgYXNrZWQgZm9y
+IGEgdXJpbmUgc2FtcGxlIG9uIGFycml2YWw7IHRlbGwgdXMgaWYgeW91IHRoaW5rIHlvdSBoYXZlIGFuIGluZmVjdGlvbiwgYXMg
+dGhlIHRlc3QgbWF5IG5lZWQgdG8gYmUgcG9zdHBvbmVkLiJ9LHsibmFtZSI6IlVyb2Zsb3dtZXRyeSBhbmQgUG9zdC12b2lkIFJl
+c2lkdWFsIiwiY2F0ZWdvcnlOYW1lIjoiQ29udGluZW5jZSIsImR1cmF0aW9uTWludXRlcyI6MzAsInJlcXVpcmVzUHJlcGFyYXRp
+b24iOnRydWUsInByZXBhcmF0aW9uSW5zdHJ1Y3Rpb25zIjoiQXJyaXZlIHdpdGggYSBjb21mb3J0YWJseSBmdWxsIGJsYWRkZXIu
+IERyaW5rIGFib3V0IGEgcGludCBvZiB3YXRlciBhbiBob3VyIGJlZm9yZS4ifSx7Im5hbWUiOiJQcm9zdGF0ZSBBc3Nlc3NtZW50
+IiwiY2F0ZWdvcnlOYW1lIjoiUHJvc3RhdGUiLCJkdXJhdGlvbk1pbnV0ZXMiOjMwfSx7Im5hbWUiOiJQcm9zdGF0ZSBCaW9wc3ki
+LCJjYXRlZ29yeU5hbWUiOiJQcm9zdGF0ZSIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbnNlbnRGb3JtUmVxdWlyZWQiOnRydWV9
+LHsibmFtZSI6IlBTQSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJQcm9zdGF0ZSIsImR1cmF0aW9uTWludXRlcyI6MTV9LHsibmFt
+ZSI6IktpZG5leSBTdG9uZSBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJTdG9uZXMiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fSx7Im5h
+bWUiOiJTdG9uZSBQcmV2ZW50aW9uIENvdW5zZWxsaW5nIiwiY2F0ZWdvcnlOYW1lIjoiU3RvbmVzIiwiZHVyYXRpb25NaW51dGVz
+IjozMH0seyJuYW1lIjoiVXJpbmFyeSBJbmNvbnRpbmVuY2UgQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkNvbnRpbmVuY2Ui
+LCJkdXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJDYXRoZXRlciBDaGFuZ2UiLCJjYXRlZ29yeU5hbWUiOiJDb250aW5lbmNl
+IiwiZHVyYXRpb25NaW51dGVzIjoyMH0seyJuYW1lIjoiUmVjdXJyZW50IFVyaW5hcnkgSW5mZWN0aW9uIFJldmlldyIsImNhdGVn
+b3J5TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjI1fV0sImludmVudG9yeUNhdGVnb3JpZXMiOlt7ImNv
+ZGUiOiJ1cm9fY2F0aGV0ZXJzIiwibmFtZSI6IkNhdGhldGVycyBhbmQgRHJhaW5hZ2UifSx7ImNvZGUiOiJ1cm9fY3lzdG9zY29w
+eSIsIm5hbWUiOiJDeXN0b3Njb3B5IENvbnN1bWFibGVzIn0seyJjb2RlIjoidXJvX2Jpb3BzeSIsIm5hbWUiOiJCaW9wc3kgU3Vw
+cGxpZXMifV0sImNvZGVTZXRzIjp7ImljZDEwIjpbIk40MC4xIiwiTjM5LjAiLCJOMjAuMCIsIlIzMS45IiwiTjM5LjQxIiwiUjM1
+LjAiLCJDNjEiLCJOMTMuOSJdLCJjcHQiOlsiOTkyMDQiLCI5OTIxMyIsIjUyMDAwIl19LCJzZXR0aW5ncyI6eyJkZWZhdWx0QXBw
+b2ludG1lbnREdXJhdGlvbiI6MjAsInNsb3RJbnRlcnZhbE1pbnV0ZXMiOjEwfSwicmVwb3J0cyI6eyJzaG93IjpbImNsaW5pY2Fs
+Iiwib3BlcmF0aW9uYWwiXX19
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -780,13 +3556,72 @@ ON CONFLICT (code, version) DO UPDATE
 -- urology v1: form 1/1 — urology-intake (9 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"urology-intake","name":"Urology Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_problem","type":"checkboxes","label":"What brings you in?","options":["Difficulty passing urine","Going too often","Getting up at night","Leaking","Blood in urine","Pain","Raised PSA","Stones"],"required":true},{"id":"duration","type":"text","label":"How long has this been going on?"},{"id":"nocturia","type":"number","label":"How many times do you get up at night to pass urine?"},{"id":"stream","type":"select","label":"Urinary stream","options":["Normal","Slow","Very slow","Stop-start","Needing to strain"]},{"id":"leakage","type":"select","label":"Leaking","options":["None","On coughing or exercise","With sudden urgency","Both","Continuous"]},{"id":"blood","type":"checkbox","label":"Have you ever seen blood in your urine?"},{"id":"stone_history","type":"textarea","label":"Previous stones, and how they were treated"},{"id":"previous_surgery","type":"textarea","label":"Previous urological surgery"},{"id":"medications","type":"textarea","label":"Current medicines, with doses","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InVyb2xvZ3ktaW50YWtlIiwibmFtZSI6IlVyb2xvZ3kgSW50YWtlIiwidGVtcGxhdGVUeXBlIjoib25ib2FyZGlu
+ZyIsImNhdGVnb3J5U2x1ZyI6Im9uYm9hcmRpbmciLCJ2ZXJzaW9uIjoiMS4wIiwibGFuZ3VhZ2VzIjpbImVuIl0sImNvbXBsaWFu
+Y2VUYWdzIjpbIkhJUEFBIl0sImZpZWxkcyI6W3siaWQiOiJtYWluX3Byb2JsZW0iLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVs
+IjoiV2hhdCBicmluZ3MgeW91IGluPyIsIm9wdGlvbnMiOlsiRGlmZmljdWx0eSBwYXNzaW5nIHVyaW5lIiwiR29pbmcgdG9vIG9m
+dGVuIiwiR2V0dGluZyB1cCBhdCBuaWdodCIsIkxlYWtpbmciLCJCbG9vZCBpbiB1cmluZSIsIlBhaW4iLCJSYWlzZWQgUFNBIiwi
+U3RvbmVzIl0sInJlcXVpcmVkIjp0cnVlfSx7ImlkIjoiZHVyYXRpb24iLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiSG93IGxvbmcg
+aGFzIHRoaXMgYmVlbiBnb2luZyBvbj8ifSx7ImlkIjoibm9jdHVyaWEiLCJ0eXBlIjoibnVtYmVyIiwibGFiZWwiOiJIb3cgbWFu
+eSB0aW1lcyBkbyB5b3UgZ2V0IHVwIGF0IG5pZ2h0IHRvIHBhc3MgdXJpbmU/In0seyJpZCI6InN0cmVhbSIsInR5cGUiOiJzZWxl
+Y3QiLCJsYWJlbCI6IlVyaW5hcnkgc3RyZWFtIiwib3B0aW9ucyI6WyJOb3JtYWwiLCJTbG93IiwiVmVyeSBzbG93IiwiU3RvcC1z
+dGFydCIsIk5lZWRpbmcgdG8gc3RyYWluIl19LHsiaWQiOiJsZWFrYWdlIiwidHlwZSI6InNlbGVjdCIsImxhYmVsIjoiTGVha2lu
+ZyIsIm9wdGlvbnMiOlsiTm9uZSIsIk9uIGNvdWdoaW5nIG9yIGV4ZXJjaXNlIiwiV2l0aCBzdWRkZW4gdXJnZW5jeSIsIkJvdGgi
+LCJDb250aW51b3VzIl19LHsiaWQiOiJibG9vZCIsInR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiSGF2ZSB5b3UgZXZlciBzZWVu
+IGJsb29kIGluIHlvdXIgdXJpbmU/In0seyJpZCI6InN0b25lX2hpc3RvcnkiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IlBy
+ZXZpb3VzIHN0b25lcywgYW5kIGhvdyB0aGV5IHdlcmUgdHJlYXRlZCJ9LHsiaWQiOiJwcmV2aW91c19zdXJnZXJ5IiwidHlwZSI6
+InRleHRhcmVhIiwibGFiZWwiOiJQcmV2aW91cyB1cm9sb2dpY2FsIHN1cmdlcnkifSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBl
+IjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNpbmVzLCB3aXRoIGRvc2VzIiwicmVxdWlyZWQiOnRydWV9XX1d
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'urology' AND version = 1
    AND clinical_review_status <> 'approved';
 
 -- ─── vascular_surgery v1 — 1 form template(s) ───────────────────────────
 INSERT INTO public.specialty_packs (code, version, label, definition, is_active)
-VALUES ('vascular_surgery', 1, 'Vascular Surgery', '{"code":"vascular_surgery","version":1,"label":"Vascular Surgery","description":"Starting configuration for a vascular service: clinic and duplex appointment types, with an arterial, venous and aneurysm-surveillance catalogue.","modules":{"hide":["camps"]},"terminology":{"provider":"Vascular Surgeon","providers":"Vascular Surgeons"},"appointmentTypes":[{"name":"New Patient Consultation","durationMinutes":40,"color":"#2563EB","displayOrder":10},{"name":"Follow-up Consultation","durationMinutes":20,"color":"#0EA5E9","displayOrder":20},{"name":"Duplex Ultrasound","durationMinutes":45,"color":"#14B8A6","displayOrder":30},{"name":"Aneurysm Surveillance","durationMinutes":30,"color":"#8B5CF6","displayOrder":40},{"name":"Varicose Vein Procedure","durationMinutes":60,"color":"#F59E0B","displayOrder":50},{"name":"Wound and Ulcer Clinic","durationMinutes":30,"color":"#64748B","displayOrder":60}],"serviceCategories":[{"name":"Consultations","icon":"stethoscope","displayOrder":10},{"name":"Arterial Disease","icon":"activity","displayOrder":20},{"name":"Venous Disease","icon":"droplet","displayOrder":30},{"name":"Surveillance","icon":"search","displayOrder":40}],"offerings":[{"name":"New Patient Vascular Consultation","categoryName":"Consultations","durationMinutes":40,"cptCodes":["99204"]},{"name":"Follow-up Vascular Consultation","categoryName":"Consultations","durationMinutes":20,"cptCodes":["99213"]},{"name":"Carotid Duplex Ultrasound","categoryName":"Surveillance","durationMinutes":45,"cptCodes":["93880"]},{"name":"Venous Duplex Ultrasound","categoryName":"Venous Disease","durationMinutes":45,"cptCodes":["93970"]},{"name":"Ankle Brachial Pressure Index","categoryName":"Arterial Disease","durationMinutes":30},{"name":"Claudication Assessment","categoryName":"Arterial Disease","durationMinutes":40},{"name":"Abdominal Aortic Aneurysm Surveillance","categoryName":"Surveillance","durationMinutes":30},{"name":"Varicose Vein Assessment","categoryName":"Venous Disease","durationMinutes":30},{"name":"Endovenous Ablation","categoryName":"Venous Disease","durationMinutes":60,"consentFormRequired":true,"requiresPreparation":true,"preparationInstructions":"Wear loose trousers or a skirt. You will be given compression stockings to wear afterwards, usually for a week or two."},{"name":"Leg Ulcer Assessment","categoryName":"Venous Disease","durationMinutes":40},{"name":"Compression Bandaging","categoryName":"Venous Disease","durationMinutes":30},{"name":"Diabetic Foot Vascular Review","categoryName":"Arterial Disease","durationMinutes":30}],"inventoryCategories":[{"code":"vasc_compression","name":"Compression Bandaging and Hosiery"},{"code":"vasc_ablation","name":"Ablation Consumables"},{"code":"vasc_dressings","name":"Ulcer Dressings"}],"codeSets":{"icd10":["I70.219","I83.90","I71.4","I87.2","L97.909","I82.409","E11.51","I65.29"],"cpt":["99204","99213","93880","93970"]},"settings":{"defaultAppointmentDuration":25,"slotIntervalMinutes":15},"reports":{"show":["clinical","operational"]}}'::jsonb, true)
+VALUES ('vascular_surgery', 1, 'Vascular Surgery', convert_from(decode('
+eyJjb2RlIjoidmFzY3VsYXJfc3VyZ2VyeSIsInZlcnNpb24iOjEsImxhYmVsIjoiVmFzY3VsYXIgU3VyZ2VyeSIsImRlc2NyaXB0
+aW9uIjoiU3RhcnRpbmcgY29uZmlndXJhdGlvbiBmb3IgYSB2YXNjdWxhciBzZXJ2aWNlOiBjbGluaWMgYW5kIGR1cGxleCBhcHBv
+aW50bWVudCB0eXBlcywgd2l0aCBhbiBhcnRlcmlhbCwgdmVub3VzIGFuZCBhbmV1cnlzbS1zdXJ2ZWlsbGFuY2UgY2F0YWxvZ3Vl
+LiIsIm1vZHVsZXMiOnsiaGlkZSI6WyJjYW1wcyJdfSwidGVybWlub2xvZ3kiOnsicHJvdmlkZXIiOiJWYXNjdWxhciBTdXJnZW9u
+IiwicHJvdmlkZXJzIjoiVmFzY3VsYXIgU3VyZ2VvbnMifSwiYXBwb2ludG1lbnRUeXBlcyI6W3sibmFtZSI6Ik5ldyBQYXRpZW50
+IENvbnN1bHRhdGlvbiIsImR1cmF0aW9uTWludXRlcyI6NDAsImNvbG9yIjoiIzI1NjNFQiIsImRpc3BsYXlPcmRlciI6MTB9LHsi
+bmFtZSI6IkZvbGxvdy11cCBDb25zdWx0YXRpb24iLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjb2xvciI6IiMwRUE1RTkiLCJkaXNw
+bGF5T3JkZXIiOjIwfSx7Im5hbWUiOiJEdXBsZXggVWx0cmFzb3VuZCIsImR1cmF0aW9uTWludXRlcyI6NDUsImNvbG9yIjoiIzE0
+QjhBNiIsImRpc3BsYXlPcmRlciI6MzB9LHsibmFtZSI6IkFuZXVyeXNtIFN1cnZlaWxsYW5jZSIsImR1cmF0aW9uTWludXRlcyI6
+MzAsImNvbG9yIjoiIzhCNUNGNiIsImRpc3BsYXlPcmRlciI6NDB9LHsibmFtZSI6IlZhcmljb3NlIFZlaW4gUHJvY2VkdXJlIiwi
+ZHVyYXRpb25NaW51dGVzIjo2MCwiY29sb3IiOiIjRjU5RTBCIiwiZGlzcGxheU9yZGVyIjo1MH0seyJuYW1lIjoiV291bmQgYW5k
+IFVsY2VyIENsaW5pYyIsImR1cmF0aW9uTWludXRlcyI6MzAsImNvbG9yIjoiIzY0NzQ4QiIsImRpc3BsYXlPcmRlciI6NjB9XSwi
+c2VydmljZUNhdGVnb3JpZXMiOlt7Im5hbWUiOiJDb25zdWx0YXRpb25zIiwiaWNvbiI6InN0ZXRob3Njb3BlIiwiZGlzcGxheU9y
+ZGVyIjoxMH0seyJuYW1lIjoiQXJ0ZXJpYWwgRGlzZWFzZSIsImljb24iOiJhY3Rpdml0eSIsImRpc3BsYXlPcmRlciI6MjB9LHsi
+bmFtZSI6IlZlbm91cyBEaXNlYXNlIiwiaWNvbiI6ImRyb3BsZXQiLCJkaXNwbGF5T3JkZXIiOjMwfSx7Im5hbWUiOiJTdXJ2ZWls
+bGFuY2UiLCJpY29uIjoic2VhcmNoIiwiZGlzcGxheU9yZGVyIjo0MH1dLCJvZmZlcmluZ3MiOlt7Im5hbWUiOiJOZXcgUGF0aWVu
+dCBWYXNjdWxhciBDb25zdWx0YXRpb24iLCJjYXRlZ29yeU5hbWUiOiJDb25zdWx0YXRpb25zIiwiZHVyYXRpb25NaW51dGVzIjo0
+MCwiY3B0Q29kZXMiOlsiOTkyMDQiXX0seyJuYW1lIjoiRm9sbG93LXVwIFZhc2N1bGFyIENvbnN1bHRhdGlvbiIsImNhdGVnb3J5
+TmFtZSI6IkNvbnN1bHRhdGlvbnMiLCJkdXJhdGlvbk1pbnV0ZXMiOjIwLCJjcHRDb2RlcyI6WyI5OTIxMyJdfSx7Im5hbWUiOiJD
+YXJvdGlkIER1cGxleCBVbHRyYXNvdW5kIiwiY2F0ZWdvcnlOYW1lIjoiU3VydmVpbGxhbmNlIiwiZHVyYXRpb25NaW51dGVzIjo0
+NSwiY3B0Q29kZXMiOlsiOTM4ODAiXX0seyJuYW1lIjoiVmVub3VzIER1cGxleCBVbHRyYXNvdW5kIiwiY2F0ZWdvcnlOYW1lIjoi
+VmVub3VzIERpc2Vhc2UiLCJkdXJhdGlvbk1pbnV0ZXMiOjQ1LCJjcHRDb2RlcyI6WyI5Mzk3MCJdfSx7Im5hbWUiOiJBbmtsZSBC
+cmFjaGlhbCBQcmVzc3VyZSBJbmRleCIsImNhdGVnb3J5TmFtZSI6IkFydGVyaWFsIERpc2Vhc2UiLCJkdXJhdGlvbk1pbnV0ZXMi
+OjMwfSx7Im5hbWUiOiJDbGF1ZGljYXRpb24gQXNzZXNzbWVudCIsImNhdGVnb3J5TmFtZSI6IkFydGVyaWFsIERpc2Vhc2UiLCJk
+dXJhdGlvbk1pbnV0ZXMiOjQwfSx7Im5hbWUiOiJBYmRvbWluYWwgQW9ydGljIEFuZXVyeXNtIFN1cnZlaWxsYW5jZSIsImNhdGVn
+b3J5TmFtZSI6IlN1cnZlaWxsYW5jZSIsImR1cmF0aW9uTWludXRlcyI6MzB9LHsibmFtZSI6IlZhcmljb3NlIFZlaW4gQXNzZXNz
+bWVudCIsImNhdGVnb3J5TmFtZSI6IlZlbm91cyBEaXNlYXNlIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoiRW5kb3Zl
+bm91cyBBYmxhdGlvbiIsImNhdGVnb3J5TmFtZSI6IlZlbm91cyBEaXNlYXNlIiwiZHVyYXRpb25NaW51dGVzIjo2MCwiY29uc2Vu
+dEZvcm1SZXF1aXJlZCI6dHJ1ZSwicmVxdWlyZXNQcmVwYXJhdGlvbiI6dHJ1ZSwicHJlcGFyYXRpb25JbnN0cnVjdGlvbnMiOiJX
+ZWFyIGxvb3NlIHRyb3VzZXJzIG9yIGEgc2tpcnQuIFlvdSB3aWxsIGJlIGdpdmVuIGNvbXByZXNzaW9uIHN0b2NraW5ncyB0byB3
+ZWFyIGFmdGVyd2FyZHMsIHVzdWFsbHkgZm9yIGEgd2VlayBvciB0d28uIn0seyJuYW1lIjoiTGVnIFVsY2VyIEFzc2Vzc21lbnQi
+LCJjYXRlZ29yeU5hbWUiOiJWZW5vdXMgRGlzZWFzZSIsImR1cmF0aW9uTWludXRlcyI6NDB9LHsibmFtZSI6IkNvbXByZXNzaW9u
+IEJhbmRhZ2luZyIsImNhdGVnb3J5TmFtZSI6IlZlbm91cyBEaXNlYXNlIiwiZHVyYXRpb25NaW51dGVzIjozMH0seyJuYW1lIjoi
+RGlhYmV0aWMgRm9vdCBWYXNjdWxhciBSZXZpZXciLCJjYXRlZ29yeU5hbWUiOiJBcnRlcmlhbCBEaXNlYXNlIiwiZHVyYXRpb25N
+aW51dGVzIjozMH1dLCJpbnZlbnRvcnlDYXRlZ29yaWVzIjpbeyJjb2RlIjoidmFzY19jb21wcmVzc2lvbiIsIm5hbWUiOiJDb21w
+cmVzc2lvbiBCYW5kYWdpbmcgYW5kIEhvc2llcnkifSx7ImNvZGUiOiJ2YXNjX2FibGF0aW9uIiwibmFtZSI6IkFibGF0aW9uIENv
+bnN1bWFibGVzIn0seyJjb2RlIjoidmFzY19kcmVzc2luZ3MiLCJuYW1lIjoiVWxjZXIgRHJlc3NpbmdzIn1dLCJjb2RlU2V0cyI6
+eyJpY2QxMCI6WyJJNzAuMjE5IiwiSTgzLjkwIiwiSTcxLjQiLCJJODcuMiIsIkw5Ny45MDkiLCJJODIuNDA5IiwiRTExLjUxIiwi
+STY1LjI5Il0sImNwdCI6WyI5OTIwNCIsIjk5MjEzIiwiOTM4ODAiLCI5Mzk3MCJdfSwic2V0dGluZ3MiOnsiZGVmYXVsdEFwcG9p
+bnRtZW50RHVyYXRpb24iOjI1LCJzbG90SW50ZXJ2YWxNaW51dGVzIjoxNX0sInJlcG9ydHMiOnsic2hvdyI6WyJjbGluaWNhbCIs
+Im9wZXJhdGlvbmFsIl19fQ==
+', 'base64'), 'UTF8')::jsonb, true)
 ON CONFLICT (code, version) DO UPDATE
    SET label = EXCLUDED.label,
        definition = EXCLUDED.definition,
@@ -797,7 +3632,24 @@ ON CONFLICT (code, version) DO UPDATE
 -- vascular_surgery v1: form 1/1 — vascular-intake (8 fields)
 UPDATE public.specialty_packs
    SET definition = jsonb_set(definition, '{formTemplates}',
-         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || '[{"slug":"vascular-intake","name":"Vascular Intake","templateType":"onboarding","categorySlug":"onboarding","version":"1.0","languages":["en"],"complianceTags":["HIPAA"],"fields":[{"id":"main_problem","type":"checkboxes","label":"What brings you in?","options":["Leg pain on walking","Leg pain at rest","Varicose veins","Leg ulcer","Swelling","Aneurysm follow-up","Cold or discoloured foot"],"required":true},{"id":"walking_distance","type":"text","label":"How far can you walk before the pain stops you?"},{"id":"rest_pain","type":"checkbox","label":"Does the pain wake you at night?"},{"id":"ulcer_duration","type":"text","label":"If you have an ulcer, how long has it been there?"},{"id":"risk_factors","type":"checkboxes","label":"Do any of these apply?","options":["Smoker","Ex-smoker","Diabetes","High blood pressure","High cholesterol","Previous heart attack or stroke"]},{"id":"dvt_history","type":"checkbox","label":"Have you ever had a clot in the leg or lung?"},{"id":"previous_vascular","type":"textarea","label":"Previous vascular surgery or stents"},{"id":"medications","type":"textarea","label":"Current medicines, including blood thinners","required":true}]}]'::jsonb)
+         COALESCE(definition -> 'formTemplates', '[]'::jsonb) || convert_from(decode('
+W3sic2x1ZyI6InZhc2N1bGFyLWludGFrZSIsIm5hbWUiOiJWYXNjdWxhciBJbnRha2UiLCJ0ZW1wbGF0ZVR5cGUiOiJvbmJvYXJk
+aW5nIiwiY2F0ZWdvcnlTbHVnIjoib25ib2FyZGluZyIsInZlcnNpb24iOiIxLjAiLCJsYW5ndWFnZXMiOlsiZW4iXSwiY29tcGxp
+YW5jZVRhZ3MiOlsiSElQQUEiXSwiZmllbGRzIjpbeyJpZCI6Im1haW5fcHJvYmxlbSIsInR5cGUiOiJjaGVja2JveGVzIiwibGFi
+ZWwiOiJXaGF0IGJyaW5ncyB5b3UgaW4/Iiwib3B0aW9ucyI6WyJMZWcgcGFpbiBvbiB3YWxraW5nIiwiTGVnIHBhaW4gYXQgcmVz
+dCIsIlZhcmljb3NlIHZlaW5zIiwiTGVnIHVsY2VyIiwiU3dlbGxpbmciLCJBbmV1cnlzbSBmb2xsb3ctdXAiLCJDb2xkIG9yIGRp
+c2NvbG91cmVkIGZvb3QiXSwicmVxdWlyZWQiOnRydWV9LHsiaWQiOiJ3YWxraW5nX2Rpc3RhbmNlIiwidHlwZSI6InRleHQiLCJs
+YWJlbCI6IkhvdyBmYXIgY2FuIHlvdSB3YWxrIGJlZm9yZSB0aGUgcGFpbiBzdG9wcyB5b3U/In0seyJpZCI6InJlc3RfcGFpbiIs
+InR5cGUiOiJjaGVja2JveCIsImxhYmVsIjoiRG9lcyB0aGUgcGFpbiB3YWtlIHlvdSBhdCBuaWdodD8ifSx7ImlkIjoidWxjZXJf
+ZHVyYXRpb24iLCJ0eXBlIjoidGV4dCIsImxhYmVsIjoiSWYgeW91IGhhdmUgYW4gdWxjZXIsIGhvdyBsb25nIGhhcyBpdCBiZWVu
+IHRoZXJlPyJ9LHsiaWQiOiJyaXNrX2ZhY3RvcnMiLCJ0eXBlIjoiY2hlY2tib3hlcyIsImxhYmVsIjoiRG8gYW55IG9mIHRoZXNl
+IGFwcGx5PyIsIm9wdGlvbnMiOlsiU21va2VyIiwiRXgtc21va2VyIiwiRGlhYmV0ZXMiLCJIaWdoIGJsb29kIHByZXNzdXJlIiwi
+SGlnaCBjaG9sZXN0ZXJvbCIsIlByZXZpb3VzIGhlYXJ0IGF0dGFjayBvciBzdHJva2UiXX0seyJpZCI6ImR2dF9oaXN0b3J5Iiwi
+dHlwZSI6ImNoZWNrYm94IiwibGFiZWwiOiJIYXZlIHlvdSBldmVyIGhhZCBhIGNsb3QgaW4gdGhlIGxlZyBvciBsdW5nPyJ9LHsi
+aWQiOiJwcmV2aW91c192YXNjdWxhciIsInR5cGUiOiJ0ZXh0YXJlYSIsImxhYmVsIjoiUHJldmlvdXMgdmFzY3VsYXIgc3VyZ2Vy
+eSBvciBzdGVudHMifSx7ImlkIjoibWVkaWNhdGlvbnMiLCJ0eXBlIjoidGV4dGFyZWEiLCJsYWJlbCI6IkN1cnJlbnQgbWVkaWNp
+bmVzLCBpbmNsdWRpbmcgYmxvb2QgdGhpbm5lcnMiLCJyZXF1aXJlZCI6dHJ1ZX1dfV0=
+', 'base64'), 'UTF8')::jsonb)
  WHERE code = 'vascular_surgery' AND version = 1
    AND clinical_review_status <> 'approved';
 
@@ -817,8 +3669,8 @@ BEGIN
   SELECT count(*) INTO n_pending FROM public.specialty_packs
    WHERE is_active AND clinical_review_status = 'pending';
 
-  IF n_packs < 39 OR n_forms < 55 THEN
-    RAISE WARNING 'expected at least 39 pack(s) carrying 55 form template(s), found % and %',
+  IF n_packs < 41 OR n_forms < 59 THEN
+    RAISE WARNING 'expected at least 41 pack(s) carrying 59 form template(s), found % and %',
       n_packs, n_forms;
   ELSE
     RAISE NOTICE 'verified: % pack(s) published carrying % form template(s)', n_packs, n_forms;
@@ -836,6 +3688,6 @@ BEGIN
 
   IF n_pending > 0 THEN
     RAISE NOTICE '% pack(s) await clinical review. They can be applied, but the wizard will say the content is an engineering draft.', n_pending;
-    RAISE NOTICE 'A clinician signs one off with: UPDATE public.specialty_packs SET clinical_review_status = ''approved'', reviewed_by = ''name'', reviewed_at = now() WHERE code = ''dentistry'' AND version = 1;';
+    RAISE NOTICE 'A clinician signs one off with: UPDATE public.specialty_packs SET clinical_review_status = ''approved'', reviewed_by = ''name'', reviewed_at = now() WHERE code = ''dentistry'' AND version = 1';
   END IF;
 END $verify$;

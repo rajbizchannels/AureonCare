@@ -17,6 +17,7 @@ const DEFAULT_CLINIC_SETTINGS = {
   npi: '',
   currency: 'USD',
   country: '',
+  timezone: '',
 };
 
 /**
