@@ -555,6 +555,16 @@ const api = {
     }
     return headers;
   },
+  // A person's own WhatsApp alerts (staff or portal patient; same dual sign-in as messaging).
+  whatsappMe: async (method = 'GET', path = '', body) => {
+    const response = await fetch(`${API_BASE_URL}/whatsapp/me${path}`, {
+      method, credentials: 'include', headers: api._messagingHeaders(),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { const e = new Error(data.error || 'WhatsApp alerts are unavailable just now'); e.status = response.status; e.code = data.code; throw e; }
+    return data;
+  },
   _messagingFetch: async (path, options = {}, errorMessage = 'Messaging request failed') => {
     const response = await fetch(`${API_BASE_URL}/messages${path}`, {
       ...options,

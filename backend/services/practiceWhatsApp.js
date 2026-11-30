@@ -1,0 +1,460 @@
+/**
+ * WhatsApp per practice — notify-only (migration 115).
+ *
+ * Each practice connects its OWN WhatsApp Business number (Meta Cloud API): either through Meta's
+ * Embedded Signup (when the platform is a Meta Tech Provider: AC_META_APP_ID, AC_META_APP_SECRET,
+ * AC_META_ES_CONFIG_ID) or by pasting the phone number id, WhatsApp Business Account id and a
+ * permanent access token from their own Meta app. The token is stored encrypted.
+ *
+ * Notify-only: WhatsApp carries only "you have a new secure message — open AureonCare" alerts.
+ * No message content, diagnosis or attachment is ever sent over WhatsApp or stored from it; the
+ * conversation stays in AureonCare's encrypted messaging. Replies on WhatsApp get an automatic
+ * answer pointing back to the app (with an emergency disclaimer).
+ *
+ * Who is alerted: patients and staff of THIS practice who verified their number by sending
+ * "VERIFY <code>" from it to the practice's number (that message is also their opt-in), who have
+ * not sent STOP, and who keep alerts on. Staff are alerted only while they are active members of
+ * the practice. Doctors are never given each other's or patients' numbers: everyone talks to the
+ * practice number, and the conversation happens in the app.
+ */
+const crypto = require('crypto');
+const { encrypt, decrypt } = require('../utils/messageCrypto');
+const { withTenant, assertSchema } = require('../db/tenantClient');
+
+const GRAPH_VERSION = () => process.env.AC_META_GRAPH_VERSION || 'v21.0';
+const VERIFY_TTL_MIN = 30;
+const ALERT_DEBOUNCE_MIN = 15;     // at most one alert per thread and person in this window
+const AUTO_REPLY_EVERY_HOURS = 12; // at most one "this number only sends alerts" reply per sender
+const WINDOW_HOURS = 24;           // Meta's customer-service window for free-form messages
+
+class WhatsAppError extends Error {
+  constructor(message, status = 400, code = 'whatsapp_error') { super(message); this.status = status; this.code = code; }
+}
+
+// ── Graph API transport (replaceable in tests) ──────────────────────────────────────────────────
+let transport = async (method, path, { token, body, query } = {}) => {
+  const url = new URL(`https://graph.facebook.com/${GRAPH_VERSION()}/${path.replace(/^\//, '')}`);
+  for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, v);
+  const res = await fetch(url, {
+    method,
+    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(10000),
+  });
+  let json = null;
+  try { json = await res.json(); } catch { json = null; }
+  return { status: res.status, ok: res.ok, body: json };
+};
+const setTransport = (fn) => { transport = fn; };
+const graph = (...args) => transport(...args);
+const graphError = (r) => (r && r.body && r.body.error && (r.body.error.error_user_msg || r.body.error.message)) || `HTTP ${r && r.status}`;
+
+// ── helpers ─────────────────────────────────────────────────────────────────────────────────────
+const digits = (v) => String(v || '').replace(/\D/g, '');
+const peerHash = (phone) => crypto.createHash('sha256').update(`wa-peer:${digits(phone)}`).digest('hex');
+const codeHash = (practiceId, code) => crypto.createHash('sha256').update(`wa-verify:${practiceId}:${code}`).digest('hex');
+const appBase = () => (process.env.FRONTEND_URL || process.env.AC_FE_URL || '').split(',')[0].trim().replace(/\/+$/, '');
+
+const embeddedSignupConfig = () => {
+  const appId = process.env.AC_META_APP_ID;
+  const configId = process.env.AC_META_ES_CONFIG_ID;
+  return appId && configId && process.env.AC_META_APP_SECRET ? { appId, configId, graphVersion: GRAPH_VERSION() } : null;
+};
+const webhookConfigured = () => Boolean(process.env.AC_META_APP_SECRET && process.env.AC_WA_WEBHOOK_VERIFY_TOKEN);
+
+const publicView = (row) => (row ? {
+  connected: true,
+  phoneNumberId: row.phone_number_id,
+  wabaId: row.waba_id,
+  displayPhoneNumber: row.display_phone_number,
+  verifiedName: row.verified_name,
+  mode: row.mode,
+  templateName: row.template_name,
+  templateLanguage: row.template_language,
+  connectedVia: row.connected_via,
+  connectedAt: row.connected_at,
+  lastError: row.last_error,
+  ownApp: Boolean(row.app_secret_ciphertext),
+  // Shown only for a practice using its own Meta app: its webhook points at AureonCare with this token.
+  webhookVerifyToken: row.app_secret_ciphertext ? row.webhook_verify_token : null,
+} : { connected: false });
+
+async function loadConnection(pool, practiceId) {
+  const { rows: [row] } = await pool.query('SELECT * FROM public.practice_whatsapp WHERE practice_id = $1', [practiceId]);
+  return row || null;
+}
+const tokenOf = (row) => decrypt({ ciphertext: row.token_ciphertext, iv: row.token_iv, tag: row.token_tag });
+
+// ── connecting a number ─────────────────────────────────────────────────────────────────────────
+/**
+ * Check the number with Meta, subscribe the app to its WhatsApp Business Account (so its messages
+ * reach our webhook), and save it for the practice. `via` is 'manual' or 'embedded'.
+ */
+async function connect(pool, practiceId, { phoneNumberId, wabaId, accessToken, appSecret, via = 'manual', userId = null }) {
+  const phoneId = digits(phoneNumberId);
+  const waba = wabaId ? digits(wabaId) : null;
+  const token = String(accessToken || '').trim();
+  if (!phoneId || phoneId.length < 6) throw new WhatsAppError('Enter the phone number ID from WhatsApp Manager (digits only).', 400, 'phone_number_id');
+  if (wabaId && (!waba || waba.length < 6)) throw new WhatsAppError('The WhatsApp Business Account ID is digits only.', 400, 'waba_id');
+  if (token.length < 20 || /\s/.test(token)) throw new WhatsAppError('Paste the full permanent access token.', 400, 'access_token');
+  const secret = appSecret === undefined || appSecret === null ? '' : String(appSecret).trim();
+  if (secret && !/^[0-9a-f]{32}$/i.test(secret)) throw new WhatsAppError('The app secret is 32 letters and digits (App settings → Basic → App secret).', 400, 'app_secret');
+
+  const taken = await pool.query('SELECT practice_id FROM public.practice_whatsapp WHERE phone_number_id = $1 AND practice_id <> $2', [phoneId, practiceId]);
+  if (taken.rowCount) throw new WhatsAppError('That WhatsApp number is already connected to another practice.', 409, 'number_taken');
+
+  const info = await graph('GET', phoneId, { token, query: { fields: 'display_phone_number,verified_name' } });
+  if (!info.ok) throw new WhatsAppError(`Meta did not accept these details: ${graphError(info)}`, 400, 'meta_rejected');
+
+  let lastError = null;
+  if (waba) {
+    const sub = await graph('POST', `${waba}/subscribed_apps`, { token });
+    if (!sub.ok) lastError = `Could not subscribe to the business account's messages: ${graphError(sub)}`;
+  }
+  const enc = encrypt(token);
+  const sec = secret ? encrypt(secret) : null;
+  const { rows: [row] } = await pool.query(
+    `INSERT INTO public.practice_whatsapp (practice_id, phone_number_id, waba_id, display_phone_number, verified_name,
+        token_ciphertext, token_iv, token_tag, token_key_version, connected_via, connected_by, connected_at, last_error,
+        app_secret_ciphertext, app_secret_iv, app_secret_tag, webhook_verify_token, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,now(),$12,$13,$14,$15,$16,now())
+     ON CONFLICT (practice_id) DO UPDATE SET phone_number_id = EXCLUDED.phone_number_id, waba_id = EXCLUDED.waba_id,
+        display_phone_number = EXCLUDED.display_phone_number, verified_name = EXCLUDED.verified_name,
+        token_ciphertext = EXCLUDED.token_ciphertext, token_iv = EXCLUDED.token_iv, token_tag = EXCLUDED.token_tag,
+        token_key_version = EXCLUDED.token_key_version, connected_via = EXCLUDED.connected_via, connected_by = EXCLUDED.connected_by,
+        connected_at = now(), last_error = EXCLUDED.last_error,
+        app_secret_ciphertext = EXCLUDED.app_secret_ciphertext, app_secret_iv = EXCLUDED.app_secret_iv, app_secret_tag = EXCLUDED.app_secret_tag,
+        webhook_verify_token = COALESCE(EXCLUDED.webhook_verify_token, public.practice_whatsapp.webhook_verify_token), updated_at = now()
+     RETURNING *`,
+    [practiceId, phoneId, waba, (info.body && info.body.display_phone_number) || null, (info.body && info.body.verified_name) || null,
+      enc.ciphertext, enc.iv, enc.tag, enc.keyVersion, via, userId, lastError,
+      sec && sec.ciphertext, sec && sec.iv, sec && sec.tag, sec ? crypto.randomBytes(24).toString('hex') : null]);
+  return publicView(row);
+}
+
+/**
+ * Embedded Signup: the practice finished Meta's popup, which returned a one-time `code` plus the
+ * phone number id and business account id it chose. Swap the code for the business's token, then
+ * register the number for the Cloud API (a 6-digit two-step PIN the practice picks) and connect it.
+ */
+async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, pin, userId }) {
+  const cfg = embeddedSignupConfig();
+  if (!cfg) throw new WhatsAppError('WhatsApp Embedded Signup is not set up on this server yet. Connect with your own token instead.', 503, 'embedded_not_configured');
+  if (!code) throw new WhatsAppError('Meta did not return a sign-up code. Try again.', 400, 'code');
+  const ex = await graph('GET', 'oauth/access_token', { query: { client_id: cfg.appId, client_secret: process.env.AC_META_APP_SECRET, code: String(code) } });
+  if (!ex.ok || !ex.body || !ex.body.access_token) throw new WhatsAppError(`Meta did not accept the sign-up: ${graphError(ex)}`, 400, 'meta_rejected');
+  const token = ex.body.access_token;
+  if (pin !== undefined && pin !== null && pin !== '') {
+    if (!/^\d{6}$/.test(String(pin))) throw new WhatsAppError('The two-step verification PIN is 6 digits.', 400, 'pin');
+    const reg = await graph('POST', `${digits(phoneNumberId)}/register`, { token, body: { messaging_product: 'whatsapp', pin: String(pin) } });
+    if (!reg.ok) throw new WhatsAppError(`Meta could not register the number: ${graphError(reg)}`, 400, 'register_failed');
+  }
+  return connect(pool, practiceId, { phoneNumberId, wabaId, accessToken: token, via: 'embedded', userId });
+}
+
+async function updateSettings(pool, practiceId, { mode, templateName, templateLanguage }) {
+  const row = await loadConnection(pool, practiceId);
+  if (!row) throw new WhatsAppError('Connect a WhatsApp number first.', 404, 'not_connected');
+  if (mode !== undefined && !['notify_only', 'off'].includes(mode)) {
+    throw new WhatsAppError(mode === 'relay' ? 'Two-way relay is not available yet; WhatsApp sends alerts only.' : 'Unknown mode.', 400, 'mode');
+  }
+  const tName = templateName === undefined ? row.template_name : (String(templateName || '').trim() || null);
+  if (tName && !/^[a-z0-9_]{1,120}$/.test(tName)) throw new WhatsAppError('Template names are lower-case letters, digits and underscores, as in WhatsApp Manager.', 400, 'template_name');
+  const tLang = templateLanguage === undefined ? row.template_language : (String(templateLanguage || '').trim() || null);
+  if (tLang && !/^[a-z]{2,3}(_[A-Z]{2})?$/.test(tLang)) throw new WhatsAppError('Template language is a code such as en, en_US, fr or de.', 400, 'template_language');
+  const { rows: [out] } = await pool.query(
+    `UPDATE public.practice_whatsapp SET mode = $2, template_name = $3, template_language = $4, updated_at = now()
+      WHERE practice_id = $1 RETURNING *`, [practiceId, mode || row.mode, tName, tLang || (tName ? 'en' : null)]);
+  return publicView(out);
+}
+
+async function disconnect(pool, practiceId) {
+  const { rowCount } = await pool.query('DELETE FROM public.practice_whatsapp WHERE practice_id = $1', [practiceId]);
+  return { disconnected: rowCount > 0 };
+}
+
+// ── sending ─────────────────────────────────────────────────────────────────────────────────────
+async function sendRaw(conn, payload) {
+  const r = await graph('POST', `${conn.phone_number_id}/messages`, { token: tokenOf(conn), body: { messaging_product: 'whatsapp', ...payload } });
+  const id = r.ok && r.body && Array.isArray(r.body.messages) && r.body.messages[0] && r.body.messages[0].id;
+  return id ? { ok: true, id } : { ok: false, error: graphError(r) };
+}
+const sendText = (conn, to, text) => sendRaw(conn, { to: digits(to), type: 'text', text: { body: text, preview_url: false } });
+const sendTemplate = (conn, to, params) => sendRaw(conn, {
+  to: digits(to), type: 'template',
+  template: { name: conn.template_name, language: { code: conn.template_language || 'en' },
+    components: [{ type: 'body', parameters: params.map((p) => ({ type: 'text', text: String(p) })) }] },
+});
+
+// ── contacts: verification and choices ──────────────────────────────────────────────────────────
+/**
+ * Start (or restart) verification for a person in this practice. Returns the code and a wa.me link
+ * that opens WhatsApp with "VERIFY <code>" addressed to the practice's number.
+ */
+async function startVerification(pool, db, practiceId, person) {
+  const conn = await loadConnection(pool, practiceId);
+  if (!conn || conn.mode === 'off') throw new WhatsAppError('This practice has not turned on WhatsApp alerts.', 409, 'not_connected');
+  const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+  await db.query(
+    `INSERT INTO whatsapp_contacts (person_kind, person_id, verify_code_hash, verify_expires_at, verify_attempts)
+     VALUES ($1,$2,$3, now() + make_interval(mins => $4), 0)
+     ON CONFLICT (person_kind, person_id) DO UPDATE SET verify_code_hash = EXCLUDED.verify_code_hash,
+       verify_expires_at = EXCLUDED.verify_expires_at, verify_attempts = 0, updated_at = now()`,
+    [person.kind, person.id, codeHash(practiceId, code), VERIFY_TTL_MIN]);
+  const number = digits(conn.display_phone_number);
+  return {
+    code,
+    expiresInMinutes: VERIFY_TTL_MIN,
+    practiceNumber: conn.display_phone_number,
+    link: number ? `https://wa.me/${number}?text=${encodeURIComponent(`VERIFY ${code}`)}` : null,
+  };
+}
+
+const maskPhone = (p) => (p ? `${String(p).slice(0, 4)}•••${String(p).slice(-3)}` : null);
+
+async function contactStatus(pool, db, practiceId, person) {
+  const conn = await loadConnection(pool, practiceId);
+  const { rows: [c] } = await db.query('SELECT * FROM whatsapp_contacts WHERE person_kind = $1 AND person_id = $2', [person.kind, person.id]);
+  return {
+    available: Boolean(conn && conn.mode !== 'off'),
+    practiceNumber: conn ? conn.display_phone_number : null,
+    verified: Boolean(c && c.verified_at),
+    phone: c && c.verified_at ? maskPhone(c.phone_e164) : null,
+    optedOut: Boolean(c && c.opted_out_at),
+    notifyMessages: c ? c.notify_messages : true,
+    pending: Boolean(c && !c.verified_at && c.verify_expires_at && new Date(c.verify_expires_at) > new Date()),
+  };
+}
+
+async function setNotify(db, person, on) {
+  const { rowCount } = await db.query(
+    'UPDATE whatsapp_contacts SET notify_messages = $3, updated_at = now() WHERE person_kind = $1 AND person_id = $2',
+    [person.kind, person.id, Boolean(on)]);
+  return { updated: rowCount > 0 };
+}
+
+async function forget(db, person) {
+  await db.query('DELETE FROM whatsapp_contacts WHERE person_kind = $1 AND person_id = $2', [person.kind, person.id]);
+  return { removed: true };
+}
+
+// ── inbound (webhook) ───────────────────────────────────────────────────────────────────────────
+const STOP_WORDS = new Set(['STOP', 'STOPP', 'UNSUBSCRIBE', 'CANCEL', 'END', 'QUIT', 'ARRET', 'ARRÊT', 'BAJA', 'ALTO', 'ABMELDEN']);
+const START_WORDS = new Set(['START', 'UNSTOP', 'SUBSCRIBE', 'RESUME']);
+
+const REPLIES = {
+  verified: (practice) => `Thanks — your number is verified. ${practice} will let you know here when you have a new secure message. Messages themselves stay in AureonCare. Reply STOP at any time to stop these alerts.`,
+  badCode: 'That code did not match or has expired. Ask for a new code in AureonCare and send it again.',
+  stopped: 'You will no longer get WhatsApp alerts from this number. Reply START to turn them back on.',
+  started: 'WhatsApp alerts are back on. Reply STOP at any time to stop them.',
+  notifyOnly: (practice) => `This number only sends alerts from ${practice}; messages sent here are not read. Please use the secure messaging in AureonCare${appBase() ? ` (${appBase()})` : ''}. If this is an emergency, call your local emergency number now.`,
+};
+
+async function resolvePractice(pool, phoneNumberId) {
+  const { rows: [row] } = await pool.query(
+    `SELECT w.*, p.name AS practice_name, t.schema_name
+       FROM public.practice_whatsapp w
+       JOIN public.practices p ON p.id = w.practice_id
+       JOIN control.tenants t ON t.practice_id = w.practice_id AND t.status = 'active'
+      WHERE w.phone_number_id = $1`, [digits(phoneNumberId)]);
+  if (!row) return null;
+  try { assertSchema(row.schema_name); } catch { return null; }
+  return row;
+}
+
+async function logEvent(db, ev) {
+  const { rows: [row] } = await db.query(
+    `INSERT INTO whatsapp_events (wa_message_id, direction, kind, status, contact_id, thread_id, peer_hash, error)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (wa_message_id) DO NOTHING RETURNING id`,
+    [ev.waMessageId || null, ev.direction, ev.kind, ev.status || 'sent', ev.contactId || null, ev.threadId || null, ev.peerHash || null, ev.error || null]);
+  return row || null;
+}
+
+async function reply(conn, db, to, text, kind) {
+  const sent = await sendText(conn, to, text);
+  await logEvent(db, { waMessageId: sent.id, direction: 'out', kind, status: sent.ok ? 'sent' : 'failed', peerHash: peerHash(to), error: sent.ok ? null : sent.error });
+  return sent;
+}
+
+async function handleInbound(pool, conn, db, msg) {
+  const from = digits(msg.from);
+  if (!from) return 'ignored';
+  const peer = peerHash(from);
+  const first = await logEvent(db, { waMessageId: msg.id, direction: 'in', kind: 'inbound', status: 'received', peerHash: peer });
+  if (!first) return 'duplicate'; // Meta retries deliveries
+
+  const phone = `+${from}`;
+  await db.query('UPDATE whatsapp_contacts SET last_inbound_at = now(), updated_at = now() WHERE phone_e164 = $1', [phone]);
+  const text = msg.type === 'text' && msg.text ? String(msg.text.body || '').trim() : '';
+  const word = text.toUpperCase().replace(/[.!]+$/, '');
+
+  const verify = /^VERIFY\s+(\d{6})$/.exec(word);
+  if (verify) {
+    const { rows: [c] } = await db.query(
+      `UPDATE whatsapp_contacts SET phone_e164 = $2, verified_at = now(), opted_in_at = now(), opted_out_at = NULL,
+              last_inbound_at = now(), verify_code_hash = NULL, verify_expires_at = NULL, updated_at = now()
+        WHERE verify_code_hash = $1 AND verify_expires_at > now() RETURNING id`,
+      [codeHash(conn.practice_id, verify[1]), phone]);
+    if (c) { await reply(conn, db, from, REPLIES.verified(conn.practice_name), 'verify_ok'); return 'verified'; }
+    await reply(conn, db, from, REPLIES.badCode, 'verify_failed');
+    return 'verify_failed';
+  }
+  if (STOP_WORDS.has(word)) {
+    await db.query('UPDATE whatsapp_contacts SET opted_out_at = now(), updated_at = now() WHERE phone_e164 = $1', [phone]);
+    await reply(conn, db, from, REPLIES.stopped, 'opt_out');
+    return 'opted_out';
+  }
+  if (START_WORDS.has(word)) {
+    const { rowCount } = await db.query(
+      'UPDATE whatsapp_contacts SET opted_out_at = NULL, opted_in_at = now(), updated_at = now() WHERE phone_e164 = $1 AND verified_at IS NOT NULL', [phone]);
+    if (rowCount) { await reply(conn, db, from, REPLIES.started, 'opt_in'); return 'opted_in'; }
+  }
+  // Anything else: notify-only — point them back to the app, at most once per AUTO_REPLY_EVERY_HOURS.
+  const recent = await db.query(
+    `SELECT 1 FROM whatsapp_events WHERE peer_hash = $1 AND kind = 'auto_reply' AND created_at > now() - make_interval(hours => $2) LIMIT 1`,
+    [peer, AUTO_REPLY_EVERY_HOURS]);
+  if (!recent.rowCount) await reply(conn, db, from, REPLIES.notifyOnly(conn.practice_name), 'auto_reply');
+  return 'auto_reply';
+}
+
+const STATUS_ORDER = { sent: 1, delivered: 2, read: 3, failed: 4 };
+async function handleStatus(db, st) {
+  if (!st || !st.id || !STATUS_ORDER[st.status]) return;
+  const err = st.status === 'failed' && Array.isArray(st.errors) && st.errors[0] ? String(st.errors[0].title || st.errors[0].message || st.errors[0].code).slice(0, 300) : null;
+  await db.query(
+    `UPDATE whatsapp_events SET status = $2, error = COALESCE($3, error), updated_at = now()
+      WHERE wa_message_id = $1 AND (CASE status WHEN 'sent' THEN 1 WHEN 'delivered' THEN 2 WHEN 'read' THEN 3 WHEN 'failed' THEN 4 ELSE 0 END) < $4`,
+    [st.id, st.status, err, STATUS_ORDER[st.status]]);
+}
+
+/**
+ * Which numbers a delivery may speak for. Signed with AureonCare's app secret: any connected number.
+ * Signed with a practice's own app secret (a practice on its own Meta app): only that practice's
+ * number. Anything else: nothing (null → reject).
+ */
+async function authorisedNumbers(pool, rawBody, header, payload) {
+  if (verifySignature(rawBody, header)) return 'all';
+  const ids = new Set();
+  for (const entry of (payload && Array.isArray(payload.entry) ? payload.entry : [])) {
+    for (const change of (entry && entry.changes) || []) {
+      const id = change && change.value && change.value.metadata && digits(change.value.metadata.phone_number_id);
+      if (id) ids.add(id);
+    }
+  }
+  if (!ids.size) return null;
+  const { rows } = await pool.query(
+    `SELECT phone_number_id, app_secret_ciphertext, app_secret_iv, app_secret_tag FROM public.practice_whatsapp
+      WHERE phone_number_id = ANY($1::text[]) AND app_secret_ciphertext IS NOT NULL`, [[...ids]]);
+  const ok = new Set();
+  for (const r of rows) {
+    const secret = decrypt({ ciphertext: r.app_secret_ciphertext, iv: r.app_secret_iv, tag: r.app_secret_tag });
+    if (secret && verifySignature(rawBody, header, secret)) ok.add(r.phone_number_id);
+  }
+  return ok.size ? ok : null;
+}
+
+/** Meta's subscription check: AureonCare's verify token, or a practice's own (own-app practices). */
+async function verifyTokenMatches(pool, token) {
+  const t = String(token || '');
+  if (!t) return false;
+  const platform = process.env.AC_WA_WEBHOOK_VERIFY_TOKEN;
+  if (platform) {
+    const a = Buffer.from(t); const b = Buffer.from(platform);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return true;
+  }
+  if (!/^[0-9a-f]{48}$/.test(t)) return false;
+  try {
+    return (await pool.query('SELECT 1 FROM public.practice_whatsapp WHERE webhook_verify_token = $1', [t])).rowCount > 0;
+  } catch { return false; }
+}
+
+/** A verified webhook delivery from Meta. Routes each change to the practice whose number it names. */
+async function handleWebhook(pool, payload, allowed = 'all') {
+  const out = { processed: 0, ignored: 0 };
+  if (!payload || payload.object !== 'whatsapp_business_account' || !Array.isArray(payload.entry)) return out;
+  for (const entry of payload.entry) {
+    for (const change of (entry && entry.changes) || []) {
+      const value = change && change.value;
+      if (!value || change.field !== 'messages' || !value.metadata) { out.ignored += 1; continue; }
+      if (allowed !== 'all' && !(allowed && allowed.has(digits(value.metadata.phone_number_id)))) { out.ignored += 1; continue; }
+      const conn = await resolvePractice(pool, value.metadata.phone_number_id);
+      if (!conn) { out.ignored += 1; continue; }
+      await withTenant(pool, conn.schema_name, async (db) => {
+        for (const st of value.statuses || []) { await handleStatus(db, st); out.processed += 1; }
+        for (const msg of value.messages || []) { await handleInbound(pool, conn, db, msg); out.processed += 1; }
+      });
+    }
+  }
+  return out;
+}
+
+/** Meta signs each delivery with the app secret: X-Hub-Signature-256: sha256=<hex HMAC of the raw body>. */
+function verifySignature(rawBody, header, secret = process.env.AC_META_APP_SECRET) {
+  if (!secret || !header || !/^sha256=[0-9a-f]{64}$/i.test(String(header))) return false;
+  const expected = crypto.createHmac('sha256', secret).update(rawBody).digest();
+  const given = Buffer.from(String(header).slice(7), 'hex');
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
+}
+
+// ── alerts for new secure messages ──────────────────────────────────────────────────────────────
+/**
+ * After a secure message is saved: alert the thread's other participants on WhatsApp — only those
+ * verified, opted in and with alerts on; staff only while active members of the practice; at most
+ * one alert per thread and person every ALERT_DEBOUNCE_MIN. No content: just the practice name and
+ * a link. Inside Meta's 24-hour window a plain text is sent; outside it, the practice's approved
+ * template (or nothing, if it has none). Never throws.
+ */
+async function notifyNewMessage(pool, { practiceId, schemaName, threadId, sender }) {
+  try {
+    if (!practiceId || !schemaName) return { sent: 0 };
+    const conn = await loadConnection(pool, practiceId);
+    if (!conn || conn.mode !== 'notify_only') return { sent: 0 };
+    const { rows: [pr] } = await pool.query('SELECT name FROM public.practices WHERE id = $1', [practiceId]);
+    const practiceName = (pr && pr.name) || 'Your practice';
+    let sent = 0;
+    await withTenant(pool, schemaName, async (db) => {
+      const { rows } = await db.query(
+        `SELECT c.*, p.participant_kind
+           FROM message_thread_participants p
+           JOIN whatsapp_contacts c ON c.person_kind = p.participant_kind AND c.person_id = p.participant_id
+          WHERE p.thread_id = $1 AND COALESCE(p.is_active, true)
+            AND NOT (p.participant_kind = $2 AND p.participant_id = $3)
+            AND c.verified_at IS NOT NULL AND c.opted_out_at IS NULL AND c.notify_messages AND c.phone_e164 IS NOT NULL
+            AND (c.person_kind = 'patient' OR EXISTS (
+                  SELECT 1 FROM public.memberships m WHERE m.user_id = c.person_id AND m.practice_id = $4 AND m.status = 'active'))
+            AND NOT EXISTS (SELECT 1 FROM whatsapp_events e WHERE e.contact_id = c.id AND e.thread_id = $1 AND e.kind = 'message_alert'
+                             AND e.created_at > now() - make_interval(mins => $5))`,
+        [threadId, sender.kind, sender.id, practiceId, ALERT_DEBOUNCE_MIN]);
+      for (const c of rows) {
+        const link = appBase() || 'AureonCare';
+        const inWindow = c.last_inbound_at && Date.now() - new Date(c.last_inbound_at).getTime() < WINDOW_HOURS * 3600 * 1000;
+        let result;
+        if (inWindow) {
+          result = await sendText(conn, c.phone_e164, `You have a new secure message from ${practiceName}. Sign in to AureonCare to read it: ${link}`);
+        } else if (conn.template_name) {
+          result = await sendTemplate(conn, c.phone_e164, [practiceName, link]);
+        } else {
+          result = { ok: false, skipped: true, error: 'Outside the 24-hour window and no approved template is set' };
+        }
+        await logEvent(db, { waMessageId: result.id, direction: 'out', kind: 'message_alert', status: result.ok ? 'sent' : (result.skipped ? 'skipped' : 'failed'),
+          contactId: c.id, threadId, error: result.ok ? null : result.error });
+        if (result.ok) {
+          sent += 1;
+          await db.query('UPDATE whatsapp_contacts SET last_notified_at = now() WHERE id = $1', [c.id]);
+        }
+      }
+    });
+    return { sent };
+  } catch (e) {
+    console.error('[whatsapp] alert failed:', e.message);
+    return { sent: 0, error: e.message };
+  }
+}
+
+module.exports = {
+  WhatsAppError, setTransport, embeddedSignupConfig, webhookConfigured, publicView,
+  loadConnection, connect, connectEmbedded, updateSettings, disconnect,
+  startVerification, contactStatus, setNotify, forget,
+  handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
+  _internal: { codeHash, peerHash, digits, REPLIES },
+};

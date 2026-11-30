@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bell, Mail, MessageCircle, Info, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
+import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
 
 /**
  * My notifications — each staff member picks, per notification and per channel (in the app,
@@ -112,6 +113,8 @@ const NotificationSettingsView = ({ theme, t = {}, api, addNotification }) => {
           Choose what you are told about and how. Only notifications your role receives are listed; each switch saves straight away.
         </p>
       </div>
+
+      <WhatsAppAlertsCard api={api} theme={theme} addNotification={addNotification} />
 
       {unavailable.length ? (
         <div className={`flex gap-3 rounded-xl border p-4 ${dark ? 'border-amber-500/30 bg-amber-500/10' : 'border-amber-300 bg-amber-50'}`}>

@@ -97,6 +97,8 @@ app.use('/api/stripe-webhook', express.raw({ type: 'application/json' }), requir
 // Stripe Connect: events from practices' own Stripe accounts (patient card payments). Its own
 // endpoint and signing secret (AC_STRIPE_CONNECT_WHS), separate from the platform webhook.
 app.use('/api/stripe-connect-webhook', express.raw({ type: 'application/json' }), require('./routes/stripeConnectWebhook'));
+// Meta WhatsApp Cloud API webhook (every practice's own number; signed with the Meta app secret).
+app.use('/api/whatsapp-webhook', express.raw({ type: 'application/json', limit: '1mb' }), require('./routes/whatsappWebhook'));
 
 // Body parsing — Vercel's @vercel/node runtime consumes the request stream
 // before Express middleware runs but does NOT set req.body, so express.json()
@@ -263,6 +265,8 @@ app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/notification-settings', require('./routes/notificationSettings')); // per-channel staff notification choices
 app.use('/api/eligibility', require('./routes/eligibility'));               // insurance eligibility (270/271)
 app.use('/api/messages', require('./routes/messages'));
+app.use('/api/whatsapp/me', require('./routes/whatsapp').me);              // a person's own WhatsApp alerts
+app.use('/api/whatsapp/connection', require('./routes/whatsapp').admin);  // the practice's own WhatsApp number
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/users', require('./routes/users'));
 app.use('/api/providers', require('./routes/providers'));
