@@ -1471,6 +1471,36 @@ router.get('/:patientId/invoices', async (req, res) => {
     res.status(500).json({ error: 'Failed to load invoices' });
   }
 });
+// The patient's own superbill (for their insurer) and statement, as PDFs.
+router.get('/:patientId/invoices/:invoiceId/superbill', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query('SELECT id FROM billing_invoices WHERE id::text = $1 AND patient_id = $2', [req.params.invoiceId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Invoice not found' });
+    const D = require('../services/billingDocuments');
+    const data = await D.superbillData(req.app.locals.pool, db, req.tenant.practiceId, own.id);
+    const pdf = await D.renderSuperbill(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="superbill-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[portal] superbill:', e.message);
+    res.status(500).json({ error: 'Failed to build the superbill' });
+  }
+});
+router.get('/:patientId/statement', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const data = await D.statementData(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId, { from: req.query.from, to: req.query.to });
+    const pdf = await D.renderStatement(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="statement-${data.to}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[portal] statement:', e.message);
+    res.status(500).json({ error: 'Failed to build the statement' });
+  }
+});
 router.post('/:patientId/invoices/:invoiceId/pay', async (req, res) => {
   const { fail, appUrl } = require('./cardPayments');
   try {

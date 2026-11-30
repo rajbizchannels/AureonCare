@@ -1,0 +1,376 @@
+{
+  "code": "complementary_medicine",
+  "version": 1,
+  "label": "Complementary and Integrative Medicine",
+  "description": "Starting configuration for complementary and integrative practices: acupuncture, naturopathy, nutrition, massage and mind-body sessions, with an intake, an acupuncture consent and courses of sessions. Pairs with body-region charting for points and areas treated.",
+  "modules": {
+    "hide": [
+      "camps",
+      "rcm"
+    ]
+  },
+  "terminology": {
+    "provider": "Practitioner",
+    "providers": "Practitioners",
+    "appointment": "Session",
+    "appointments": "Sessions"
+  },
+  "appointmentTypes": [
+    {
+      "name": "Initial Consultation",
+      "durationMinutes": 60,
+      "color": "#2563EB",
+      "displayOrder": 10
+    },
+    {
+      "name": "Acupuncture",
+      "durationMinutes": 45,
+      "color": "#DC2626",
+      "displayOrder": 20
+    },
+    {
+      "name": "Naturopathic Follow-up",
+      "durationMinutes": 30,
+      "color": "#059669",
+      "displayOrder": 30
+    },
+    {
+      "name": "Nutrition Programme Session",
+      "durationMinutes": 30,
+      "color": "#D97706",
+      "displayOrder": 40
+    },
+    {
+      "name": "Therapeutic Massage",
+      "durationMinutes": 60,
+      "color": "#7C3AED",
+      "displayOrder": 50
+    },
+    {
+      "name": "Mind-Body Session",
+      "durationMinutes": 45,
+      "color": "#0EA5E9",
+      "displayOrder": 60
+    }
+  ],
+  "serviceCategories": [
+    {
+      "name": "Consultations",
+      "icon": "clipboard-list",
+      "displayOrder": 10
+    },
+    {
+      "name": "Acupuncture",
+      "icon": "target",
+      "displayOrder": 20
+    },
+    {
+      "name": "Nutrition and Lifestyle",
+      "icon": "apple",
+      "displayOrder": 30
+    },
+    {
+      "name": "Bodywork",
+      "icon": "hand",
+      "displayOrder": 40
+    },
+    {
+      "name": "Programmes",
+      "icon": "calendar-range",
+      "displayOrder": 50
+    }
+  ],
+  "offerings": [
+    {
+      "name": "Integrative Initial Consultation",
+      "categoryName": "Consultations",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "99204"
+      ]
+    },
+    {
+      "name": "Follow-up Consultation",
+      "categoryName": "Consultations",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "99213"
+      ]
+    },
+    {
+      "name": "Acupuncture, initial 15 minutes",
+      "categoryName": "Acupuncture",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97810"
+      ]
+    },
+    {
+      "name": "Acupuncture, each additional 15 minutes",
+      "categoryName": "Acupuncture",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97811"
+      ]
+    },
+    {
+      "name": "Electro-acupuncture, initial 15 minutes",
+      "categoryName": "Acupuncture",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97813"
+      ]
+    },
+    {
+      "name": "Electro-acupuncture, each additional 15 minutes",
+      "categoryName": "Acupuncture",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97814"
+      ]
+    },
+    {
+      "name": "Medical Nutrition Therapy, initial",
+      "categoryName": "Nutrition and Lifestyle",
+      "durationMinutes": 60,
+      "cptCodes": [
+        "97802"
+      ]
+    },
+    {
+      "name": "Medical Nutrition Therapy, follow-up",
+      "categoryName": "Nutrition and Lifestyle",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "97803"
+      ]
+    },
+    {
+      "name": "Therapeutic Massage (per 15 minutes)",
+      "categoryName": "Bodywork",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97124"
+      ]
+    },
+    {
+      "name": "Cupping",
+      "categoryName": "Bodywork",
+      "durationMinutes": 30,
+      "cptCodes": []
+    },
+    {
+      "name": "8-Week Nutrition Programme",
+      "categoryName": "Programmes",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "97803"
+      ]
+    },
+    {
+      "name": "6-Session Acupuncture Course",
+      "categoryName": "Programmes",
+      "durationMinutes": 45,
+      "cptCodes": [
+        "97810",
+        "97811"
+      ]
+    }
+  ],
+  "formTemplates": [
+    {
+      "slug": "integrative-intake",
+      "name": "Complementary Medicine Intake",
+      "templateType": "onboarding",
+      "categorySlug": "onboarding",
+      "version": "1.0",
+      "languages": [
+        "en"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "fields": [
+        {
+          "id": "reason",
+          "type": "textarea",
+          "label": "What would you like help with?",
+          "required": true
+        },
+        {
+          "id": "goals",
+          "type": "textarea",
+          "label": "What would a good result look like for you?"
+        },
+        {
+          "id": "energy",
+          "type": "scale",
+          "label": "Energy level, out of 10"
+        },
+        {
+          "id": "sleep",
+          "type": "select",
+          "label": "How do you sleep?",
+          "options": [
+            "Well",
+            "Trouble falling asleep",
+            "Waking in the night",
+            "Waking too early",
+            "Poorly overall"
+          ]
+        },
+        {
+          "id": "stress",
+          "type": "scale",
+          "label": "Stress level, out of 10"
+        },
+        {
+          "id": "digestion",
+          "type": "checkboxes",
+          "label": "Digestion",
+          "options": [
+            "No problems",
+            "Bloating",
+            "Reflux",
+            "Constipation",
+            "Loose stools",
+            "Food intolerances"
+          ]
+        },
+        {
+          "id": "diet",
+          "type": "textarea",
+          "label": "A typical day of eating and drinking"
+        },
+        {
+          "id": "supplements",
+          "type": "textarea",
+          "label": "Supplements, herbs and remedies you take",
+          "required": true
+        },
+        {
+          "id": "medications",
+          "type": "textarea",
+          "label": "Prescribed medicines (some herbs interact with them)",
+          "required": true
+        },
+        {
+          "id": "pregnant",
+          "type": "radio",
+          "label": "Are you, or could you be, pregnant?",
+          "options": [
+            "No",
+            "Yes",
+            "Not sure",
+            "Not applicable"
+          ]
+        },
+        {
+          "id": "other_care",
+          "type": "textarea",
+          "label": "Other practitioners or doctors you are seeing"
+        }
+      ]
+    },
+    {
+      "slug": "acupuncture-consent",
+      "name": "Consent to Acupuncture",
+      "templateType": "consent",
+      "categorySlug": "consent",
+      "version": "1.0",
+      "languages": [
+        "en"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "intro",
+          "type": "paragraph",
+          "label": "Acupuncture uses fine, sterile, single-use needles at points on the body. Your practitioner will explain the proposed treatment and alternatives before starting."
+        },
+        {
+          "id": "effects",
+          "type": "paragraph",
+          "label": "Possible effects include minor bleeding or bruising, temporary soreness, light-headedness and, rarely, fainting. Serious complications are very rare. Tell your practitioner if you have a bleeding disorder, take blood thinners, have a pacemaker, are pregnant or have a fear of needles."
+        },
+        {
+          "id": "bleeding",
+          "type": "radio",
+          "label": "Do you have a bleeding disorder or take blood-thinning medication?",
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "required": true
+        },
+        {
+          "id": "pacemaker",
+          "type": "radio",
+          "label": "Do you have a pacemaker or other implanted electrical device?",
+          "options": [
+            "No",
+            "Yes"
+          ],
+          "required": true
+        },
+        {
+          "id": "consent",
+          "type": "checkbox",
+          "label": "I understand the above and consent to acupuncture. I may stop treatment at any time.",
+          "required": true
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "label": "Signature",
+          "required": true
+        },
+        {
+          "id": "date",
+          "type": "date",
+          "label": "Date",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "codeSets": {
+    "icd10": [
+      "M54.50",
+      "M54.2",
+      "G44.209",
+      "G47.00",
+      "R53.83",
+      "F41.9",
+      "K58.9",
+      "Z71.3",
+      "E66.9",
+      "N94.6"
+    ],
+    "cpt": [
+      "97810",
+      "97811",
+      "97813",
+      "97814",
+      "97802",
+      "97803",
+      "97124",
+      "99204",
+      "99213"
+    ]
+  },
+  "settings": {
+    "defaultAppointmentDuration": 45,
+    "slotIntervalMinutes": 15
+  },
+  "reports": {
+    "show": [
+      "clinical",
+      "operational",
+      "financial"
+    ]
+  }
+}

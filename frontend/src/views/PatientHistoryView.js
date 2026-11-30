@@ -2,7 +2,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   User, Calendar, Activity, FileText, Pill,
   Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
-  Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download
+  Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
+  Smile, PersonStanding, LineChart, Lock
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -18,6 +19,11 @@ import ThemedSelect from '../components/forms/ThemedSelect';
 import AIAssistButton from '../components/integrations/AIAssistButton';
 import PortalInvitePanel from '../components/patients/PortalInvitePanel';
 import SickNotesPanel from '../components/patients/SickNotesPanel';
+import DentalChartPanel from '../components/clinical/DentalChartPanel';
+import BodyChartPanel from '../components/clinical/BodyChartPanel';
+import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
+import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
+import { useClinicalFeatures } from '../components/clinical/clinicalApi';
 
 // Compact one-line summaries of chart rows, used as the context an AI assist button
 // OFFERS to send (the user sees and can edit it before anything is sent).
@@ -43,6 +49,11 @@ const toTitleCase = (str) => {
 
 const PatientHistoryView = ({ theme, api, addNotification, user, patient, initialTab = 'overview', embedded = false }) => {
   const [activeTab, setActiveTab] = useState(initialTab);
+  // Specialty-driven chart sections (Practice Setup): dental chart, body chart, outcome measures,
+  // psychotherapy notes (mental health only, clinicians only — the API enforces both).
+  const isStaff = user?.role !== 'patient';
+  const clinical = useClinicalFeatures(isStaff);
+  const clinician = ['doctor', 'nurse', 'admin', 'therapist', 'psychologist', 'counsellor'].includes(user?.role);
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -1544,7 +1555,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               { id: 'appointments', label: 'Appointments', icon: Calendar, count: appointments.length },
               { id: 'records', label: 'Records', icon: FileText, count: medicalRecords.length },
               // Staff only: the patient sees their own notes in the portal.
-              ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : [])
+              ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : []),
+              ...(isStaff && clinical.dentalChart ? [{ id: 'dental', label: 'Dental Chart', icon: Smile, count: null }] : []),
+              ...(isStaff && clinical.bodyChart ? [{ id: 'bodyChart', label: 'Body Chart', icon: PersonStanding, count: null }] : []),
+              ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
+              ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1730,6 +1745,18 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         {activeTab === 'labOrders' && renderLabOrders()}
         {activeTab === 'appointments' && renderAppointments()}
         {activeTab === 'records' && renderRecords()}
+        {activeTab === 'dental' && isStaff && (patientData?.id || patient?.id) && (
+          <DentalChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'bodyChart' && isStaff && (patientData?.id || patient?.id) && (
+          <BodyChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'outcomes' && isStaff && (patientData?.id || patient?.id) && (
+          <OutcomeMeasuresPanel patientId={patientData?.id || patient?.id} theme={theme} />
+        )}
+        {activeTab === 'psychNotes' && isStaff && clinician && (patientData?.id || patient?.id) && (
+          <PsychotherapyNotesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
         {activeTab === 'sickNotes' && user?.role !== 'patient' && (patientData?.id || patient?.id) && (
           <SickNotesPanel patientId={patientData?.id || patient?.id} theme={theme} api={api} addNotification={addNotification} />
         )}

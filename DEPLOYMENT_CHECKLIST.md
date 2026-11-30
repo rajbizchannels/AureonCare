@@ -1306,3 +1306,26 @@ Paste `backend/migrations/111_messages_per_practice.sql` (safe to re-run) **befo
   was paid on the invoice (partial refunds add up; a repeated event changes nothing), and marks the payment
   refunded or partially refunded. **Add `charge.refunded` to the Connect webhook's events** (Developers →
   Webhooks → the `/api/stripe-connect-webhook` endpoint → Select events).
+
+## Migration 112 — clinical features (recurring appointments, dental and body charting, psychotherapy notes, outcome measures, vitals)
+
+Paste `backend/migrations/112_clinical_features.sql` (safe to re-run) **before deploying this release**, then load
+the two new specialty packs: `npm run packs:load` (with the production database environment), and have a clinician
+sign them off as for the other packs (`UPDATE public.specialty_packs SET clinical_review_status = 'approved',
+reviewed_by = '…', reviewed_at = now() WHERE code IN ('chiropractic', 'complementary_medicine') AND version = 1;`).
+Until then a practice can still apply them by acknowledging they are unreviewed.
+
+| Feature | Where | Notes |
+|---|---|---|
+| **Recurring appointments** | New appointment → *Repeat* · `/api/appointment-series` | Daily / weekly (chosen weekdays) / monthly, every N, for N sessions (≤ 104) or until a date. Each session is an ordinary appointment linked to the series (own reminder, invoice, status). Clashing sessions are skipped and listed. "This and following" changes time, duration or clinician, or cancels. |
+| **Dental chart + CDT** | Patient chart → *Dental Chart* (dentistry practices) · `/api/dental-chart` | FDI numbering with Universal alongside, primary teeth, surfaces, conditions, existing work, treatment plan, completed work → draft invoice with the CDT code on each line. 46 common CDT codes are added to the code catalogue **with AureonCare's own short labels** — the ADA's official descriptors are copyrighted, so they are not shipped. With a CDT licence the operator can load them into `public.medical_codes` (code_type `CDT`, one row per code); there is no import screen for codes yet. |
+| **Psychotherapy notes** | Patient chart → *Psychotherapy Notes* (behavioural-health / psychiatry practices, clinicians only) · `/api/psychotherapy-notes` | Separate table, encrypted (the messaging key `AC_MSG_KEY`), readable by their author only — not by colleagues or admins, never in the medical record, portal, exports or AI summary. Every read and write is audited without content. |
+| **Superbill + statement** | Billing → Invoices (two new buttons) · portal → Bills · `/api/billing/invoices/:id/superbill`, `/api/billing/patients/:id/statement` | PDF. The superbill carries practice tax ID / NPI, rendering provider NPI / licence, ICD-10 diagnoses, CPT/CDT lines, payments. The statement: balance brought forward, charges, payments, refunds, running balance, ageing (current / 31–60 / 61–90 / 90+). `?format=json` returns the data. |
+| **Outcome measures** | Patient chart → *Outcome Measures* · `/api/outcome-measures` | PHQ-9 and GAD-7 forms (behavioural-health pack) are scored on submission (and any older submissions when first viewed): total, published severity band, change since the first, response (≥ 50 %) and remission (< 5). An incomplete questionnaire gets no total. **PHQ-9 item 9 > 0 raises a risk alert.** |
+| **Chiropractic, complementary medicine packs** | Practice Setup | Appointment types, services with CPT codes, ICD-10 favourites, intake and consent forms. |
+| **Body-region charting** | Patient chart → *Body Chart* (dermatology, chiropractic, physiotherapy, complementary medicine, orthopaedics, podiatry, plastic surgery) · `/api/body-chart` | Front/back figure: click to place a finding; regions, finding types (lesion, mole, rash … subluxation, restriction, trigger point, acupuncture point), size, severity, resolve. |
+| **Vitals + trends (API)** | `/api/vitals` | BP, pulse, respiration, temperature, SpO₂, weight, height, waist, hip, body fat, glucose, pain — entered in either unit system, stored metric. `/patients/:id/trends` gives series, first/latest, change, min/max, derived BMI (latest height) and waist-to-hip ratio, BMI and ACC/AHA blood-pressure categories. No screen yet. |
+
+Which chart tabs appear follows the practice's specialties (Practice Setup); the server enforces the psychotherapy-note
+rule itself. Dental chart, body chart and outcome measures use the *Clinical Records* permission (reception has none by
+default); vitals use *Patients → health metrics*.

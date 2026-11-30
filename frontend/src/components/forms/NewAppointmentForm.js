@@ -4,12 +4,16 @@ import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import { toLocalDateTimeString } from '../../utils/formatters';
 import ThemedSelect from './ThemedSelect';
+import { apiFetch } from '../../api/apiService';
 import {
   isProviderUser, withFallback, bookableProviders, participantName as nameOf,
 } from '../../utils/appointmentParticipants';
 
+const INPUT_BASE = 'px-3 py-2 border rounded-lg text-sm';
+
 const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClose, onSuccess, addNotification, t }) => {
   const { logFormView, logCreate, logError, startAction } = useAudit();
+  const INPUT = `${INPUT_BASE} ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'}`;
   const [formData, setFormData] = useState({
     // Both of these are DEFAULTS, not decisions — see the fields themselves.
     //
@@ -27,7 +31,15 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
     duration: 30,
     reason: '',
     notes: '',
-    offeringId: ''
+    offeringId: '',
+    // Recurring series (weekly therapy, chiropractic courses, nutrition programmes).
+    repeat: false,
+    frequency: 'weekly',
+    interval: 1,
+    weekdays: [],
+    endMode: 'count',
+    occurrences: 6,
+    untilDate: '',
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showSuccessConfirmation, setShowSuccessConfirmation] = useState(false);
@@ -214,6 +226,31 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
       appointmentData.start_time = formattedStartTime;
       appointmentData.end_time = endTime;
+
+      if (formData.repeat) {
+        // A series: every session booked at once; sessions that clash are skipped and reported.
+        const r = await apiFetch('/appointment-series', { method: 'POST', body: JSON.stringify({
+          patient_id: formData.patientId, provider_id: formData.providerId || null, start_time: formattedStartTime,
+          duration_minutes: Number(formData.duration), appointment_type: formData.type, offering_id: formData.offeringId || null,
+          reason: formData.reason, notes: formData.notes, skip_conflicts: true,
+          rule: {
+            frequency: formData.frequency, interval: Number(formData.interval) || 1,
+            weekdays: formData.frequency === 'weekly' && formData.weekdays.length ? formData.weekdays : undefined,
+            ...(formData.endMode === 'count' ? { occurrences: Number(formData.occurrences) } : { untilDate: formData.untilDate }),
+          },
+        }) });
+        const out = await r.json().catch(() => ({}));
+        if (!r.ok) {
+          if (r.status === 409) { setConflictError(out.error || 'Every session clashes with an existing appointment.'); return; }
+          throw new Error(out.error || 'Failed to book the series');
+        }
+        const booked = out.appointments.length;
+        const skipped = (out.skipped || []).length;
+        await addNotification('appointment', `${booked} sessions booked${skipped ? ` — ${skipped} skipped because of a clash (${out.skipped.map((c) => c.start.slice(0, 16)).join(', ')})` : ''}.`);
+        setShowSuccessConfirmation(true);
+        setTimeout(() => { onSuccess(out.appointments[0]); onClose(); }, 2000);
+        return;
+      }
 
       const newAppointment = await api.createAppointment(appointmentData);
 
@@ -514,6 +551,50 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
                 placeholder={t.reasonPlaceholder || 'e.g., Annual physical, Follow-up on treatment'}
                 className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-cyan-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
               />
+            </div>
+
+            {/* Repeat: book a course of sessions in one go. */}
+            <div className={`rounded-lg border p-4 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`} data-testid="appointment-repeat">
+              <label className={`flex items-center gap-2 text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                <input type="checkbox" checked={formData.repeat} onChange={(e) => setFormData({ ...formData, repeat: e.target.checked })} />
+                {t.repeatAppointment || 'Repeat (course of sessions)'}
+              </label>
+              {formData.repeat && (
+                <div className="mt-3 space-y-3">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <span className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>Every</span>
+                    <input type="number" min="1" max="12" value={formData.interval} onChange={(e) => setFormData({ ...formData, interval: e.target.value })} className={`w-20 ${INPUT}`} aria-label="Repeat interval" />
+                    <select value={formData.frequency} onChange={(e) => setFormData({ ...formData, frequency: e.target.value })} className={INPUT} aria-label="Repeat frequency">
+                      <option value="daily">day(s)</option>
+                      <option value="weekly">week(s)</option>
+                      <option value="monthly">month(s)</option>
+                    </select>
+                  </div>
+                  {formData.frequency === 'weekly' && (
+                    <div className="flex flex-wrap gap-1" role="group" aria-label="Days of the week">
+                      {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d, i) => {
+                        const on = formData.weekdays.includes(i);
+                        return (
+                          <button key={d} type="button" aria-pressed={on}
+                            onClick={() => setFormData({ ...formData, weekdays: on ? formData.weekdays.filter((x) => x !== i) : [...formData.weekdays, i].sort() })}
+                            className={`px-2.5 py-1 rounded-md text-xs border ${on ? 'bg-cyan-600 border-cyan-600 text-white' : theme === 'dark' ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>{d}</button>
+                        );
+                      })}
+                      <span className={`text-xs self-center ml-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>none chosen = the first session's day</span>
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <select value={formData.endMode} onChange={(e) => setFormData({ ...formData, endMode: e.target.value })} className={INPUT} aria-label="Series end">
+                      <option value="count">for</option>
+                      <option value="until">until</option>
+                    </select>
+                    {formData.endMode === 'count'
+                      ? (<><input type="number" min="1" max="104" value={formData.occurrences} onChange={(e) => setFormData({ ...formData, occurrences: e.target.value })} className={`w-20 ${INPUT}`} aria-label="Number of sessions" required /><span className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>sessions</span></>)
+                      : <input type="date" value={formData.untilDate} min={formData.date || undefined} onChange={(e) => setFormData({ ...formData, untilDate: e.target.value })} className={INPUT} aria-label="Last date" required />}
+                  </div>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>Sessions that clash with existing appointments are skipped and listed. Each session gets its own reminder.</p>
+                </div>
+              )}
             </div>
 
             <div>

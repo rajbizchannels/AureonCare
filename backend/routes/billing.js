@@ -406,6 +406,40 @@ router.post('/invoices/:id/pay-link', async (req, res) => {
   } catch (e) { fail(res, e, 'create the pay link'); }
 });
 
+// Superbill for one invoice (self-pay / out-of-network reimbursement). ?format=json for the data.
+router.get('/invoices/:id/superbill', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.superbillData(req.app.locals.pool, req.db, practiceId, req.params.id);
+    if (req.query.format === 'json') return res.json(data);
+    const pdf = await D.renderSuperbill(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="superbill-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error building superbill:', e);
+    res.status(500).json({ error: 'Failed to build the superbill' });
+  }
+});
+
+// Patient statement over a period (?from=YYYY-MM-DD&to=YYYY-MM-DD, default: this year). ?format=json for the data.
+router.get('/patients/:patientId/statement', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.statementData(req.app.locals.pool, req.db, practiceId, req.params.patientId, { from: req.query.from, to: req.query.to });
+    if (req.query.format === 'json') return res.json(data);
+    const pdf = await D.renderStatement(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="statement-${data.patient.mrn || data.patient.id}-${data.to}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error building statement:', e);
+    res.status(500).json({ error: 'Failed to build the statement' });
+  }
+});
+
 // Update invoice
 router.put('/invoices/:id', async (req, res) => {
   const { patientId, providerId, status, issueDate, dueDate, subtotal, discountAmount, taxAmount, totalAmount, amountPaid, balanceDue, notes, terms, diagnosisIds, offeringIds, couponId, reminderTaskId, items } = req.body;

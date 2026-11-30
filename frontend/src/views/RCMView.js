@@ -17,6 +17,8 @@ import ClaimCheckDialog from '../components/rcm/ClaimCheckDialog';
 import { useShellTab } from '../hooks/useShellTab';
 import { checkUpload, guidelineText, noteFor } from '../utils/uploadGuidelines';
 import { useOptionalApp } from '../context/AppContext';
+import { openPdf } from '../utils/openPdf';
+import { pdfBlob } from '../components/clinical/clinicalApi';
 
 const RCMView = ({
   theme,
@@ -1385,6 +1387,18 @@ const RCMView = ({
                           <Link2 className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
                         </button>
                       ) : null}
+                      {!['draft', 'cancelled', 'void'].includes(invoice.status) && (
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/invoices/${invoice.id}/superbill`), `superbill-${invoice.invoiceNumber}.pdf`).catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Superbill (for the patient's insurer)" data-testid="invoice-superbill">
+                          <FileText className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
+                      )}
+                      {invoice.patientId && (
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/patients/${invoice.patientId}/statement`), 'statement.pdf').catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Patient statement (this year)" data-testid="invoice-statement">
+                          <Receipt className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
+                      )}
                       <button onClick={() => { setEditingInvoice(invoice); setShowInvoiceForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
