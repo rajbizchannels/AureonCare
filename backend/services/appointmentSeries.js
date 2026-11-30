@@ -132,6 +132,8 @@ async function conflicts(db, occurrences, { providerId, patientId, ignoreIds = [
 async function createSeries(pool, schema, input, actorId) {
   const { patientId, providerId, startTime, durationMinutes, rule, appointmentType, offeringId, locationId, reason, notes, skipConflicts } = input;
   if (!patientId) throw err(400, 'patient_id is required.');
+  // A course of sessions is with a clinician (recurring_appointments.provider_id is required).
+  if (!providerId) throw err(400, 'Choose the provider for a repeating series.');
   const { rule: r, occurrences } = expand(startTime, durationMinutes, rule);
   const client = await pool.connect();
   try {
@@ -168,8 +170,17 @@ async function createSeries(pool, schema, input, actorId) {
       created.push(a);
     }
     if (!created.length) throw err(409, 'Every session clashes with an existing appointment.', { conflicts: clashing });
+    // Same shape as GET /api/appointments (patient and doctor names), so a calendar can show
+    // every session straight away.
+    const { rows: full } = await client.query(
+      `SELECT a.*, CONCAT(p.first_name, ' ', p.last_name) AS patient, CONCAT(pr.first_name, ' ', pr.last_name) AS doctor,
+              pr.first_name AS provider_first_name, pr.last_name AS provider_last_name, pr.specialization AS provider_specialization
+         FROM appointments a
+         LEFT JOIN patients p ON a.patient_id::text = p.id::text
+         LEFT JOIN providers pr ON a.provider_id::text = pr.id::text
+        WHERE a.id = ANY($1::uuid[]) ORDER BY a.start_time`, [created.map((a) => a.id)]);
     await client.query('COMMIT');
-    return { series, appointments: created, skipped: clashing };
+    return { series, appointments: full, skipped: clashing };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});
     throw e;
