@@ -1,6 +1,6 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
-const { requireFeature } = require('../services/practiceProfile');
+const { requireFeature } = require('../services/clinicalFeatures');
 const { encrypt, decrypt, CURRENT_KEY_VERSION } = require('../utils/messageCrypto');
 
 /**

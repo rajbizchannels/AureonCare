@@ -46,6 +46,15 @@ async function loadPack(pool, code, version = null) {
           ORDER BY version DESC LIMIT 1`,
     version ? [code, version] : [code]
   );
+  if (!rows.length && !version) {
+    // A sub-specialty without its own pack (orthodontics, retina, spine surgery …) starts from
+    // its parent specialty's pack (dentistry, ophthalmology, orthopaedics …).
+    const { rows: [sp] } = await pool.query('SELECT parent_code FROM public.specialties WHERE code = $1', [code]);
+    if (sp && sp.parent_code) {
+      const parent = await loadPack(pool, sp.parent_code).catch(() => null);
+      if (parent) return { ...parent, inherited_from: parent.code, requested_code: code };
+    }
+  }
   if (!rows.length) {
     throw packError(404, 'PackNotFound',
       `No ${version ? `version ${version} of ` : 'active '}specialty pack "${code}" is published.`);

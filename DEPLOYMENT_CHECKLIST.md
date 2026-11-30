@@ -1347,14 +1347,16 @@ Paste `backend/migrations/113_nutrition_groups_memberships.sql` (safe to re-run)
 memberships). Permissions: meal plans under *Clinical Records*; group sessions under *Appointments*; membership plans under
 *Services & Pricing*; patients' memberships under *Patients* (reception can enrol).
 
-## Migration 114 — importing ICD-10, CPT and CDT codes, and the 2026 CDT codes
+## Migration 114 — importing ICD-10, CPT and CDT codes
 
-Paste `backend/migrations/114_medical_code_import.sql` (≈500 KB, safe to re-run; the code data is base64-encoded so no description text can be misread by the SQL editor). It extends the shared code catalogue
-(`public.medical_codes`: long description, section, payer guidance, source, version), adds the import log
-(`public.code_imports`) and **loads the 836 CDT 2026 codes** from the *2026 PPO Standard CDT Guide (HMSA)* spreadsheet:
-the ADA descriptor of each code, its section, and HMSA's frequency limitations, exclusions and submission requirements
-**stored as that payer's guidance** (labelled "HMSA 2026 PPO Standard CDT Guide") — they are one insurer's rules, not
-universal ones. Dentists see the descriptor and that guidance when they pick a code on the dental chart.
+Paste `backend/migrations/114_medical_code_import.sql` (schema only, small, safe to re-run). It extends the shared code
+catalogue (`public.medical_codes`: long description, section, payer guidance, source, version) and adds the import log
+(`public.code_imports`). **Then load the CDT 2026 codes** in the platform console → **Codes**: type *CDT*, file
+`CDT_Codes_2026.xlsx` (sheet *All CDT Codes* is picked automatically), source *HMSA 2026 PPO Standard CDT Guide*,
+version *CDT 2026* → *Check file* → *Import*. Expect 836 codes (6 rows are printed twice in the guide and counted as
+duplicates). Each code gets its ADA descriptor and section; HMSA's frequency limitations, exclusions and submission
+requirements are kept **as that payer's guidance** (labelled with the source) — one insurer's rules, not universal ones.
+Dentists see the descriptor and that guidance when they pick a code on the dental chart.
 
 **Importing more codes** (platform operators — the catalogue is shared by every practice):
 - **Platform console → Codes:** choose CDT / CPT / ICD-10, a CSV or Excel file (the sheet with a code column is picked

@@ -83,6 +83,14 @@ const report = (err) => {
   check('stored on the practice row itself', pa.name === `Alpha Clinic ${RUN}` && pa.npi === '1234567893');
   check('bad NPI refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', npi: '12ab', address: '1 High St', country: 'US' })).status === 400);
   check('bad currency refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', currency: 'POUNDS', address: '1 High St', country: 'US' })).status === 400);
+  // Time zone: saved on the practice and its tenant record (reminders), returned by GET, validated.
+  const tz = await api('POST', '/clinic-settings', A.token, { name: `Alpha Clinic ${RUN}`, address: '1 High St, Springfield', country: 'US', timezone: 'America/Chicago' });
+  const tzRows = (await pool.query(`SELECT p.timezone AS p, t.timezone AS t FROM public.practices p JOIN control.tenants t ON t.practice_id = p.id WHERE p.id::text = $1`, [A.t.practiceId])).rows[0];
+  check(`the time zone is saved on the practice and its tenant (got ${tz.status} ${JSON.stringify(tzRows)})`, tz.status === 200 && tzRows.p === 'America/Chicago' && tzRows.t === 'America/Chicago'
+    && obj((await api('GET', '/clinic-settings', A.token)).body).timezone === 'America/Chicago');
+  check('an invalid time zone is refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', address: '1 High St', country: 'US', timezone: 'Mars/Olympus' })).status === 400);
+  check('a save without a time zone keeps the one set', (await api('POST', '/clinic-settings', A.token, { name: `Alpha Clinic ${RUN}`, address: '1 High St, Springfield', country: 'US' })).status === 200
+    && (await pool.query('SELECT timezone FROM public.practices WHERE id::text = $1', [A.t.practiceId])).rows[0].timezone === 'America/Chicago');
   check('name required (400)', (await api('POST', '/clinic-settings', A.token, { name: ' ', address: '1 High St', country: 'US' })).status === 400);
   report();
 })().catch((e) => report(e));

@@ -271,6 +271,13 @@ const tenantSql = (schema) => async (text, params) => {
   check('it marks which specialties have a pack',
     specs.body.filter((s) => s.hasPack).length >= 3);
   check('and surfaces the review status', specs.body.some((s) => s.clinicalReviewStatus === 'pending'));
+  // A sub-specialty without its own pack starts from its parent's (orthodontics → dentistry).
+  const ortho = specs.body.find((s) => s.code === 'orthodontics');
+  check('a sub-specialty without its own pack offers its parent\'s', !ortho || (ortho.hasPack && ortho.packFromParent === 'dentistry'));
+  if (ortho) {
+    const op = await api('POST', '/api/practice-setup/preview', { specialtyCodes: ['orthodontics', 'endodontics'] }, auth(A.admin.token));
+    check(`...and previewing two sub-specialties of one parent applies that pack once (got ${op.status})`, op.status === 200 && sum(op).created > 30 && sum(op).conflicts === 0);
+  }
 
   // ── authorisation ──────────────────────────────────────────────────────────
   const asDoctor = await api('POST', '/api/practice-setup/preview',

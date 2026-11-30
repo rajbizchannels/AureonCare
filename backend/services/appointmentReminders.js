@@ -234,7 +234,7 @@ async function runReminders(pool, { now = new Date(), practiceId = null } = {}) 
   const totals = { practices: 0, sent: { patient: 0, provider: 0, digest: 0 }, failed: 0, skipped: 0 };
   const { getTenantEntitlements } = require('./entitlements');
   const { rows: tenants } = await pool.query(
-    `SELECT t.practice_id, t.schema_name, COALESCE(p.name, t.name) AS name, t.timezone
+    `SELECT t.practice_id, t.schema_name, COALESCE(p.name, t.name) AS name, COALESCE(p.timezone, t.timezone) AS timezone
        FROM control.tenants t LEFT JOIN public.practices p ON p.id = t.practice_id
       WHERE t.status = 'active' AND t.schema_name IS NOT NULL AND t.schema_name <> 'public'
         AND ($1::uuid IS NULL OR t.practice_id = $1)`, [practiceId]);
