@@ -1349,7 +1349,7 @@ memberships). Permissions: meal plans under *Clinical Records*; group sessions u
 
 ## Migration 114 — importing ICD-10, CPT and CDT codes, and the 2026 CDT codes
 
-Paste `backend/migrations/114_medical_code_import.sql` (≈330 KB, safe to re-run). It extends the shared code catalogue
+Paste `backend/migrations/114_medical_code_import.sql` (≈500 KB, safe to re-run; the code data is base64-encoded so no description text can be misread by the SQL editor). It extends the shared code catalogue
 (`public.medical_codes`: long description, section, payer guidance, source, version), adds the import log
 (`public.code_imports`) and **loads the 836 CDT 2026 codes** from the *2026 PPO Standard CDT Guide (HMSA)* spreadsheet:
 the ADA descriptor of each code, its section, and HMSA's frequency limitations, exclusions and submission requirements
