@@ -191,16 +191,40 @@ const sendTemplate = (conn, to, params) => sendRaw(conn, {
  * Start (or restart) verification for a person in this practice. Returns the code and a wa.me link
  * that opens WhatsApp with "VERIFY <code>" addressed to the practice's number.
  */
-async function startVerification(pool, db, practiceId, person) {
+/**
+ * What a patient is told — and must accept — before switching WhatsApp alerts on, so the opt-in is
+ * informed (GDPR explicit consent; under HIPAA, a patient's choice of a less secure channel after
+ * being told the risk). Bump NOTICE_VERSION whenever the wording changes; the accepted version and
+ * time are recorded on the contact.
+ */
+const NOTICE_VERSION = '2026-12-v1';
+const patientNotice = (practiceName) => ({
+  version: NOTICE_VERSION,
+  points: [
+    `Alerts are sent through WhatsApp, a service run by Meta. Meta receives your phone number and the fact that ${practiceName} sent you an alert, and handles them under its own terms — AureonCare and ${practiceName} do not control that.`,
+    `Anyone who can see your phone or its notifications may see that ${practiceName} has contacted you.`,
+    'Alerts never include what a message says. You read your messages by signing in to AureonCare.',
+    'Do not send medical questions or personal details on WhatsApp — replies there are not read. In an emergency, call your local emergency number.',
+    'You can stop at any time by replying STOP, or by removing your number here.',
+  ],
+});
+
+async function startVerification(pool, db, practiceId, person, { acknowledgedNotice } = {}) {
   const conn = await loadConnection(pool, practiceId);
   if (!conn || conn.mode === 'off') throw new WhatsAppError('This practice has not turned on WhatsApp alerts.', 409, 'not_connected');
+  const needsNotice = person.kind === 'patient';
+  if (needsNotice && acknowledgedNotice !== NOTICE_VERSION) {
+    throw new WhatsAppError('Please read and accept the notice about WhatsApp alerts first.', 400, 'notice_required');
+  }
   const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   await db.query(
-    `INSERT INTO whatsapp_contacts (person_kind, person_id, verify_code_hash, verify_expires_at, verify_attempts)
-     VALUES ($1,$2,$3, now() + make_interval(mins => $4), 0)
+    `INSERT INTO whatsapp_contacts (person_kind, person_id, verify_code_hash, verify_expires_at, verify_attempts, notice_version, notice_accepted_at)
+     VALUES ($1,$2,$3, now() + make_interval(mins => $4), 0, $5::varchar, CASE WHEN $5::varchar IS NULL THEN NULL ELSE now() END)
      ON CONFLICT (person_kind, person_id) DO UPDATE SET verify_code_hash = EXCLUDED.verify_code_hash,
-       verify_expires_at = EXCLUDED.verify_expires_at, verify_attempts = 0, updated_at = now()`,
-    [person.kind, person.id, codeHash(practiceId, code), VERIFY_TTL_MIN]);
+       verify_expires_at = EXCLUDED.verify_expires_at, verify_attempts = 0,
+       notice_version = COALESCE(EXCLUDED.notice_version, whatsapp_contacts.notice_version),
+       notice_accepted_at = COALESCE(EXCLUDED.notice_accepted_at, whatsapp_contacts.notice_accepted_at), updated_at = now()`,
+    [person.kind, person.id, codeHash(practiceId, code), VERIFY_TTL_MIN, needsNotice ? NOTICE_VERSION : null]);
   const number = digits(conn.display_phone_number);
   return {
     code,
@@ -215,7 +239,14 @@ const maskPhone = (p) => (p ? `${String(p).slice(0, 4)}•••${String(p).slic
 async function contactStatus(pool, db, practiceId, person) {
   const conn = await loadConnection(pool, practiceId);
   const { rows: [c] } = await db.query('SELECT * FROM whatsapp_contacts WHERE person_kind = $1 AND person_id = $2', [person.kind, person.id]);
+  let notice = null;
+  if (person.kind === 'patient' && conn) {
+    const { rows: [pr] } = await pool.query('SELECT name FROM public.practices WHERE id = $1', [practiceId]);
+    notice = patientNotice((pr && pr.name) || 'your practice');
+  }
   return {
+    notice,
+    noticeAccepted: Boolean(c && c.notice_version === NOTICE_VERSION),
     available: Boolean(conn && conn.mode !== 'off'),
     practiceNumber: conn ? conn.display_phone_number : null,
     verified: Boolean(c && c.verified_at),
@@ -456,5 +487,6 @@ module.exports = {
   loadConnection, connect, connectEmbedded, updateSettings, disconnect,
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
+  NOTICE_VERSION,
   _internal: { codeHash, peerHash, digits, REPLIES },
 };

@@ -76,12 +76,17 @@ CREATE TABLE IF NOT EXISTS whatsapp_contacts (
   opted_out_at timestamptz,
   last_inbound_at timestamptz,
   notify_messages boolean NOT NULL DEFAULT true,
+  -- The risk notice a patient accepted before verifying (which version, when).
+  notice_version varchar(20),
+  notice_accepted_at timestamptz,
   last_notified_at timestamptz,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (person_kind, person_id)
 );
 CREATE INDEX IF NOT EXISTS idx_whatsapp_contacts_phone ON whatsapp_contacts (phone_e164) WHERE phone_e164 IS NOT NULL;
+ALTER TABLE whatsapp_contacts ADD COLUMN IF NOT EXISTS notice_version varchar(20);
+ALTER TABLE whatsapp_contacts ADD COLUMN IF NOT EXISTS notice_accepted_at timestamptz;
 -- Delivery log: ids and statuses only.
 CREATE TABLE IF NOT EXISTS whatsapp_events (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

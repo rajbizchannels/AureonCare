@@ -160,6 +160,21 @@ const report = (err) => {
   const pth = await call('POST', '/api/messages/threads', A.doctor.token, { subject: 'Your appointment', body: 'Hello', patientId: A.patient, participants: [{ kind: 'patient', id: A.patient }] });
   check(`a verified patient is alerted about a message to them (got ${pth.status})`, pth.status === 201 && sent.some((m) => m.to === '447700900002'));
 
+  // Patients must accept the risk notice before verifying; the accepted version is recorded.
+  const { withTenant } = require(path.join(BACKEND, 'db/tenantClient.js'));
+  const pat2 = crypto.randomUUID();
+  await pool.query(`INSERT INTO ${A.schema}.patients (id, first_name, last_name, mrn, date_of_birth) VALUES ($1,'Pia','Alpha',$2,'1990-01-01')`, [pat2, `MRN-WA2-${RUN}`]);
+  const st = await withTenant(pool, A.schema, (db) => wa.contactStatus(pool, db, A.practiceId, { kind: 'patient', id: pat2 }));
+  check('a patient is shown the WhatsApp risk notice (Meta, visible on the phone, no content, STOP)', st.notice && st.notice.points.length === 5
+    && /Meta/.test(st.notice.points[0]) && /notifications/.test(st.notice.points[1]) && /STOP/.test(st.notice.points[4]) && !st.noticeAccepted);
+  let refused = null;
+  try { await withTenant(pool, A.schema, (db) => wa.startVerification(pool, db, A.practiceId, { kind: 'patient', id: pat2 })); } catch (e) { refused = e.code; }
+  check('...and cannot get a code without accepting it', refused === 'notice_required');
+  const pv = await withTenant(pool, A.schema, (db) => wa.startVerification(pool, db, A.practiceId, { kind: 'patient', id: pat2 }, { acknowledgedNotice: wa.NOTICE_VERSION }));
+  const rec = (await pool.query(`SELECT notice_version, notice_accepted_at FROM ${A.schema}.whatsapp_contacts WHERE person_kind = 'patient' AND person_id = $1`, [pat2])).rows[0];
+  check('...accepting it gives a code and records which notice was accepted, and when', /^\d{6}$/.test(pv.code) && rec.notice_version === wa.NOTICE_VERSION && rec.notice_accepted_at);
+  check('staff are not asked to accept the patient notice', (await call('GET', '/api/whatsapp/me', A.doctor.token)).body.notice === null);
+
   // STOP, auto-reply
   sent.length = 0;
   await hook(inbound(PHONE_ID, '447700900001', 'STOP'));

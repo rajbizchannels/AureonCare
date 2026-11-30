@@ -205,22 +205,40 @@ That message proves the phone belongs to the person and is their opt-in. STOP an
    - Retention: until the person removes the number or the practice disconnects.
 
 **Each practice (controller)**
+
+Notify-only alerts carry no message content. The only sensitive fact is that the phone receives messages from this
+practice. What a practice needs depends on who gets the alerts:
+
+| Alerts to | What is needed |
+| --- | --- |
+| **Staff** (colleague to colleague) | Nothing beyond accepting Meta's terms. The alert names only the practice, never a patient. |
+| **Patients, EU/UK** | No legal review required. Accept Meta's terms, update the privacy notice, keep a short DPIA (below). |
+| **Patients, US** | The practice's own informed decision, ideally with advice (below). |
+
 1. Accept the WhatsApp Business Terms and the **WhatsApp Business Messaging Policy** during sign-up. Healthcare
    businesses may message their own patients. Selling prescription medicines over WhatsApp is not allowed.
-2. **DPIA** (GDPR Art. 35, health context). Even with no clinical content, a WhatsApp message from a clinic reveals the
-   patient relationship, for example with a mental-health or sexual-health practice. Record this risk and the
-   mitigations:
-   - opt-in by the patient;
-   - no content in alerts;
+2. **Patient privacy notice:** add WhatsApp alerts, name Meta as a recipient and mention the international transfer.
+3. **DPIA** (GDPR Art. 35). Write a short record. For a general practice it can be brief. It matters more for
+   mental-health, sexual-health or addiction clinics, where being a patient at all is sensitive. Note the risk (the
+   alert reveals the relationship to the practice) and the mitigations, which are already built in:
+   - the patient opts in themselves, after reading and accepting a notice that names Meta, warns that the practice's
+     name is visible on the phone, says that replies are not read and gives the emergency instruction;
+   - the accepted notice version and time are recorded;
+   - alerts carry no content;
    - STOP at any time;
-   - the option to keep alerts paused.
-3. Add WhatsApp alerts to the **patient privacy notice**. Name Meta as a recipient and mention the international
-   transfer.
-4. **US practices:** Meta does not sign a HIPAA BAA. Notify-only alerts carry no clinical content, but the practice's
-   name plus the patient's phone can still be PHI in some contexts. Have counsel confirm before enabling it for US
-   patients. Otherwise keep the mode on **Paused**.
+   - the practice can pause alerts.
+   A specialist clinic may choose to keep patient alerts **Paused** and use them for staff only.
+4. **US practices:**
+   - Meta does not sign a HIPAA BAA, and the fact that someone is a patient of a provider is PHI.
+   - Two things lower the risk. A patient may choose a less secure channel once told the risk; that is the patient's
+     right to communications by alternative means, the same reasoning practices use for unencrypted email. The patient
+     notice and its recorded acceptance serve that purpose, and the alerts contain no clinical content.
+   - Many practices accept this. Because there is no BAA, though, the practice should decide knowingly, ideally with
+     advice. Staff alerts are unaffected.
 5. Keep the **emergency disclaimer**. AureonCare already auto-replies that WhatsApp messages are not read and that
    emergencies need the local emergency number.
+
+This is guidance, not legal advice.
 
 ---
 
