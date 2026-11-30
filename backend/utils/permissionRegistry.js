@@ -51,21 +51,21 @@ const PRESETS = {
 const MODULES = {
   patients: {
     label: 'Patients',
-    resources: ['patients', 'medical_records', 'health_metrics'],
+    resources: ['patients', 'medical_records', 'health_metrics', 'memberships'],
     defaults: {
       doctor: 'rw', nurse: 'rw', receptionist: 'rw', billing_manager: 'ro', crm_manager: 'view', staff: 'rw',
     },
   },
   appointments: {
     label: 'Appointments & Scheduling',
-    resources: ['appointments', 'appointment_types', 'waitlist'],
+    resources: ['appointments', 'appointment_types', 'waitlist', 'group_sessions'],
     defaults: {
       doctor: 'rw', nurse: 'rw', receptionist: 'rw', billing_manager: 'ro', crm_manager: 'view', staff: 'rw',
     },
   },
   clinical: {
     label: 'Clinical Records',
-    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes', 'dental_chart', 'body_chart', 'outcome_measures'],
+    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes', 'dental_chart', 'body_chart', 'outcome_measures', 'meal_plans'],
     defaults: {
       doctor: 'all', nurse: 'rw', receptionist: 'none', billing_manager: 'none', crm_manager: 'none', staff: 'view',
     },
@@ -102,7 +102,7 @@ const MODULES = {
   },
   offerings: {
     label: 'Services & Pricing',
-    resources: ['offerings', 'service_categories'],
+    resources: ['offerings', 'service_categories', 'membership_plans'],
     defaults: {
       doctor: 'view', nurse: 'view', receptionist: 'view', billing_manager: 'rw', crm_manager: 'view', staff: 'view',
     },

@@ -115,7 +115,10 @@ async function conflicts(db, occurrences, { providerId, patientId, ignoreIds = [
           AND a.status NOT IN ${ACTIVE}
           AND a.start_time < $4 AND a.end_time > $3
           AND NOT (a.id::text = ANY($5::text[]))
-        ORDER BY a.start_time LIMIT 1`,
+       UNION ALL
+       SELECT g.id, g.start_time, g.end_time, 'provider' FROM group_sessions g
+        WHERE $1::text IS NOT NULL AND g.provider_id::text = $1::text AND g.status = 'scheduled' AND g.start_time < $4 AND g.end_time > $3
+        ORDER BY 2 LIMIT 1`,
       [providerId || null, patientId, o.start, o.end, ignoreIds.map(String)]);
     out.push(rows[0] ? { start: o.start, end: o.end, conflictWith: rows[0].id, conflictType: rows[0].who } : null);
   }

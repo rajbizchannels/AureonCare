@@ -3,7 +3,8 @@
 // other scheduler (GitHub Actions, Supabase pg_cron, an uptime monitor) can send the same header.
 // Without CRON_SECRET the jobs refuse to run, so nobody can trigger them from outside.
 //
-//   GET /reminders   appointment reminders and daily summaries (services/appointmentReminders.js)
+//   GET /reminders     appointment reminders and daily summaries (services/appointmentReminders.js)
+//   GET /memberships   membership renewals for invoice-billed memberships (services/memberships.js)
 
 const express = require('express');
 const crypto = require('crypto');
@@ -28,6 +29,18 @@ router.get('/reminders', cronAuth, async (req, res) => {
   } catch (e) {
     console.error('[cron] reminders failed:', e);
     res.status(500).json({ error: 'The reminder job failed.' });
+  }
+});
+
+router.get('/memberships', cronAuth, async (req, res) => {
+  const started = Date.now();
+  try {
+    const out = await require('../services/memberships').runBilling(req.app.locals.pool);
+    console.log('[cron] memberships:', JSON.stringify(out), `${Date.now() - started} ms`);
+    res.json({ ok: true, ...out, ms: Date.now() - started });
+  } catch (e) {
+    console.error('[cron] memberships failed:', e);
+    res.status(500).json({ error: 'The membership billing job failed.' });
   }
 });
 

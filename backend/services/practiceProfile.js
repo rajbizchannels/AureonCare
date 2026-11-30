@@ -9,6 +9,7 @@ const FEATURE_SPECIALTIES = {
   dentalChart: ['dentistry'],
   bodyChart: ['dermatology', 'chiropractic', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery'],
   outcomeMeasures: ['behavioral_health', 'psychiatry', 'general_practice', 'internal_medicine', 'geriatrics'],
+  mealPlans: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
 };
 
 async function specialtyCodes(pool, practiceId) {
