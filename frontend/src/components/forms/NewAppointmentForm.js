@@ -228,6 +228,10 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
       appointmentData.end_time = endTime;
 
       if (formData.repeat) {
+        if (!formData.providerId) {
+          addNotification('alert', 'Choose the provider for a repeating series.');
+          return;
+        }
         // A series: every session booked at once; sessions that clash are skipped and reported.
         const r = await apiFetch('/appointment-series', { method: 'POST', body: JSON.stringify({
           patient_id: formData.patientId, provider_id: formData.providerId || null, start_time: formattedStartTime,
@@ -248,7 +252,8 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
         const skipped = (out.skipped || []).length;
         await addNotification('appointment', `${booked} sessions booked${skipped ? ` — ${skipped} skipped because of a clash (${out.skipped.map((c) => c.start.slice(0, 16)).join(', ')})` : ''}.`);
         setShowSuccessConfirmation(true);
-        setTimeout(() => { onSuccess(out.appointments[0]); onClose(); }, 2000);
+        // Every session, not just the first: callers add them all to the calendar.
+        setTimeout(() => { onSuccess(out.appointments[0], { appointments: out.appointments, series: out.series }); onClose(); }, 2000);
         return;
       }
 
@@ -291,7 +296,8 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
       if (conflictType || err.message?.includes('busy at the selected time') || err.message?.includes('already has an appointment booked')) {
         setConflictError(err.message || 'Scheduling conflict detected.');
       } else {
-        addNotification('alert', t.failedToCreateAppointment || 'Failed to create appointment. Please try again.');
+        // A series reports why (no provider, every session clashes …); say that rather than a generic failure.
+        addNotification('alert', (formData.repeat && err.message) ? err.message : (t.failedToCreateAppointment || 'Failed to create appointment. Please try again.'));
       }
 
       // Log error
@@ -514,7 +520,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.provider || 'Provider'}
+                  {t.provider || 'Provider'}{formData.repeat ? ' *' : ''}
                 </label>
                 {/* Defaults to the signed-in provider, and stays editable so a doctor can
                     book on a colleague's behalf. It used to be read-only whenever a caller

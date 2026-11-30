@@ -395,8 +395,10 @@ const DashboardView = ({
             users={users}
             user={user}
             onClose={() => setShowForm(null)}
-            onSuccess={(newAppointment) => {
-              setAppointments([...appointments, newAppointment]);
+            onSuccess={(newAppointment, extra) => {
+              // A recurring series returns every session; add them all.
+              const added = (extra && Array.isArray(extra.appointments) && extra.appointments.length) ? extra.appointments : [newAppointment];
+              setAppointments([...appointments.filter((a) => !added.some((n) => n.id === a.id)), ...added]);
               setShowForm(null);
             }}
             addNotification={addNotification}

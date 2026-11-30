@@ -81,11 +81,13 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const body = { patient_id: P, provider_id: doc.id, start_time: `${mon} 10:00`, duration_minutes: 50, appointment_type: 'Therapy session', rule: { frequency: 'weekly', weekdays: [1, 4], occurrences: 6 } };
   const prev = await call('POST', '/api/appointment-series/preview', desk.token, body);
   check(`preview lists the sessions and marks the clash (got ${prev.status})`, prev.status === 200 && prev.body.sessions.length === 6 && prev.body.sessions.filter((s) => s.conflict).length === 1 && /FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TH;COUNT=6/.test(prev.body.rrule));
+  check('a series needs a provider (clear 400, not a database error)', (await call('POST', '/api/appointment-series', desk.token, { ...body, provider_id: null, skip_conflicts: true })).status === 400);
   const refused = await call('POST', '/api/appointment-series', desk.token, body);
   check(`a series with a clash is refused unless clashes are skipped (got ${refused.status})`, refused.status === 409 && refused.body.conflicts.length === 1);
   const made = await call('POST', '/api/appointment-series', desk.token, { ...body, skip_conflicts: true });
   check(`...with skip_conflicts, 5 sessions are booked and the clash reported (got ${made.status})`, made.status === 201 && made.body.appointments.length === 5 && made.body.skipped.length === 1);
   const sid = made.body.series && made.body.series.id;
+  check('...returning every session in the appointment-list shape (names included), so a calendar can show them at once', made.body.appointments.every((a) => a.patient === 'Pat Lee' && typeof a.doctor === 'string' && a.recurring_appointment_id === sid));
   const { rows: appts } = await pool.query(`SELECT * FROM ${S}.appointments WHERE recurring_appointment_id = $1 ORDER BY start_time`, [sid]);
   check('...each an ordinary appointment linked to the series, numbered in order', appts.length === 5 && appts[0].series_index === 1 && appts[4].series_index === 6 && appts.every((a) => a.status === 'scheduled'));
   check('...and they appear in the appointments list', (await call('GET', '/api/appointments', desk.token)).body.filter((a) => a.recurring_appointment_id === sid).length === 5);
