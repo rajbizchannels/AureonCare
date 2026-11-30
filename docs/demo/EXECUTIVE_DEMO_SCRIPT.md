@@ -2,48 +2,69 @@
 ## One Platform. One Patient Record. End-to-End Care.
 
 **Duration:** ~13.5 minutes
-**Audience:** Executive Management, Clinicians, Operations, IT
+**Audience:** Executive management, clinicians, operations, IT
 **Presenter:** [Your Name]
 **Date:** [Date]
 
 ---
 
+## Read this first
+
+This script was corrected on 30 November 2026 after checking every claim against the MedFlow source code. Each demo step names a screen that exists today. Where a slide in the original plan described something MedFlow does not yet do, the script says so and tells you what to show instead.
+
+**Rules for the presenter**
+
+1. **Demo with synthetic data only.** MedFlow is not ready to hold real patient information (see Slide 10). Never connect it to production vendor accounts or load real records for a demo.
+2. **Quote no outcome numbers.** No figures for no-show rates, denial rates, time saved or ROI have been measured for MedFlow. If asked, say they will come from a pilot.
+3. **Say "not yet" plainly.** This audience includes clinicians and IT, who will spot a gap. Each "Not built yet" note below gives you the wording.
+
+**Features the earlier version of this script described that do not exist**
+
+| Earlier claim | What is true today |
+|---|---|
+| Structured SOAP note entry | Visits are documented as diagnoses plus uploaded record documents. There is no SOAP form. |
+| Claim generated automatically when the visit is saved | Billing staff create claims in the Claims tab. |
+| Real-time insurance eligibility check before billing | Optum eligibility is called only when a prior authorization is requested. |
+| Lab results shown in the chart with abnormal values flagged | Results are fetched from Labcorp and stored, but no screen displays them, and nothing flags abnormal values. |
+| FHIR tracking timeline on screen | The tracking components exist but are not connected to any screen. |
+| HL7 v2 interfaces and HIE connectivity | Not built. FHIR R4 resources are stored and viewable. |
+| Clinical quality dashboards (HbA1c testing, BP control) | Not built. Reports cover operations and revenue. |
+| Audit log of record access | Not built. |
+| HIPAA-ready, encryption, BAA available | Not established. Do not claim. |
+| AI patient summaries, predictive alerts, documentation assist | Not built. |
+| Pricing, implementation timelines, migrations from Epic or Cerner | No basis. Do not quote. |
+
+---
+
 ## Pre-Demo Checklist
 
-- [ ] MedFlow backend running on port 3000
-- [ ] MedFlow frontend running on port 3001
-- [ ] Demo database loaded with sample patients
-- [ ] Test patient credentials ready
-- [ ] Provider account logged in
-- [ ] Telehealth provider configured (Zoom/Google Meet)
-- [ ] Screen recording software ready (if recording)
-- [ ] Presentation slides loaded
-- [ ] Internet connection stable (for telehealth demo)
+- [ ] Backend running on port 3000 and frontend on port 3001
+- [ ] Database loaded with **synthetic** patients only, including Sarah Williams (see `DEMO_SCENARIOS.md`)
+- [ ] Logged in as a doctor account
+- [ ] Telehealth provider (Zoom, Google Meet or Webex) configured with a **test** account, in Admin Panel > Integrations
+- [ ] Surescripts, Labcorp and Optum set to **sandbox** mode, or left disabled
+- [ ] A sample PDF ready to upload as a visit record
+- [ ] A few claims, payments and denials already entered, so the RCM tabs have content
+- [ ] Browser at 100% zoom, notifications off
 
 ---
 
 ## SLIDE 1 – Opening & Value Proposition (1 minute)
 
 ### Visual
-**Title Slide:** One Platform. One Patient Record. End-to-End Care.
-
+**Title:** One Platform. One Patient Record. End-to-End Care.
 **Subtitle:** MedFlow Healthcare Management Platform
 
 ### Talk Track
 
-> "Good [morning/afternoon], everyone. Thank you for joining today's demonstration.
+> "Thank you for joining. In the next thirteen minutes I'll show how MedFlow brings scheduling, the patient chart, telehealth, prescriptions, lab orders and billing into one system, so the same patient record follows the patient from booking to payment.
 >
-> In the next 13 minutes, I'll show you how MedFlow transforms healthcare delivery through a unified platform that supports the entire patient journey—from the moment they schedule an appointment, through clinical care, billing, and beyond.
->
-> Unlike fragmented systems that force your staff to switch between multiple applications, MedFlow provides **one platform** with **one patient record**—ensuring **end-to-end care** coordination.
->
-> This means:
-> - **For Clinicians:** Complete patient information at your fingertips, less time clicking, more time caring
-> - **For Operations:** Real-time visibility into appointments, revenue, and resource utilization
-> - **For IT:** A single system to maintain, secure, and scale—with enterprise-grade security and interoperability built in
-> - **For Executives:** Data-driven insights to improve outcomes, reduce costs, and ensure compliance
->
-> Let's dive in."
+> I'll show what works today, and I'll be clear about what isn't built yet. MedFlow is at the stage where the right next step is a pilot, and I'll close with what that would look like."
+
+### Key Points
+- One platform instead of separate scheduling, clinical, telehealth and billing systems
+- One patient record shared by every module
+- Built on the FHIR R4 standard for exchanging health data
 
 ---
 
@@ -52,50 +73,35 @@
 ### Visual
 **Title:** Comprehensive Healthcare Suite
 
-**Diagram:** High-level architecture showing connected modules:
 ```
-┌─────────────────────────────────────────────────┐
-│           MedFlow Platform Architecture          │
-├─────────────────────────────────────────────────┤
-│  EHR Core          │  Telehealth                 │
-│  - SOAP Notes      │  - Zoom/Google Meet/Webex   │
-│  - Diagnosis       │  - Integrated Video         │
-│  - Prescriptions   │  - Session Management       │
-├─────────────────────────────────────────────────┤
-│  Scheduling        │  RCM & Billing              │
-│  - Appointments    │  - Claims Management        │
-│  - Waitlist        │  - Payment Processing       │
-│  - Availability    │  - Denial Management        │
-├─────────────────────────────────────────────────┤
-│  Lab Orders        │  Integration Engine         │
-│  - Labcorp         │  - HL7 / FHIR               │
-│  - Results         │  - Surescripts (eRx)        │
-│  - Tracking        │  - Optum Clearinghouse      │
-├─────────────────────────────────────────────────┤
-│  Analytics & Reporting                           │
-│  - Revenue Dashboards                            │
-│  - Clinical Metrics                              │
-│  - Operational KPIs                              │
-└─────────────────────────────────────────────────┘
-        │
-        ▼
-  Single Patient Record (PostgreSQL + FHIR)
+┌──────────────────────────────────────────────────┐
+│              MedFlow modules                     │
+├──────────────────────────────────────────────────┤
+│  Patient chart        │  Telehealth              │
+│  - Diagnoses (ICD-10) │  - Zoom / Meet / Webex   │
+│  - Prescriptions      │  - Started from the      │
+│  - Lab orders         │    appointment           │
+│  - Record documents   │                          │
+├──────────────────────────────────────────────────┤
+│  Scheduling           │  Revenue cycle           │
+│  - Appointments       │  - Claims, EDI 837       │
+│  - Waitlist           │  - Payments, postings    │
+│  - Provider hours     │  - Denials, prior auth   │
+├──────────────────────────────────────────────────┤
+│  Integrations         │  Reports                 │
+│  - Surescripts (eRx)  │  - Revenue, patients,    │
+│  - Labcorp (labs)     │    appointments          │
+│  - Optum (claims)     │  - PDF / Excel export    │
+│  - FHIR R4 resources  │                          │
+└──────────────────────────────────────────────────┘
+            One patient record (PostgreSQL)
 ```
 
 ### Talk Track
 
-> "Here's what makes MedFlow different. This is not a collection of third-party tools duct-taped together.
+> "Six areas, one database. A diagnosis entered in the chart is the same diagnosis attached to a lab order and the same code on the claim. Nobody re-types it.
 >
-> Each module—EHR, Telehealth, Scheduling, Revenue Cycle Management, Lab Orders, and our Integration Engine—can run independently **or together**, sharing a **single patient record** and **unified workflow**.
->
-> Notice the foundation: everything runs on a single database with FHIR-compliant data structures. This means:
-> - **No data duplication**
-> - **No synchronization delays**
-> - **No integration headaches**
->
-> Whether you're a small clinic or a multi-location health system, MedFlow scales with you.
->
-> Now, let's see it in action."
+> The integrations are built for Surescripts, Labcorp and Optum, with sandbox and production modes. Going live with any of them requires a contract and credentialing with that vendor. Today we'll use sandboxes."
 
 ---
 
@@ -103,1045 +109,293 @@
 
 ### Demo Actions
 
-**Live Demo Begins**
-
-1. **Navigate to Practice Management**
-   - Click on "Practice Management" from main menu
-   - Show clean, intuitive interface
-
-2. **Search for Existing Patient**
-   - Type patient name in search bar (e.g., "Johnson")
-   - Show instant search results with patient details
-   - Click to view patient profile
-
-3. **Create New Patient (Speed Demo)**
-   - Click "Add New Patient" button
-   - Fill in required fields:
-     - First Name: Sarah
-     - Last Name: Williams
-     - Date of Birth: 1985-05-15
-     - Email: sarah.williams@email.com
-     - Phone: (555) 123-4567
-   - Show automatic MRN generation
-   - Click "Save Patient"
-   - **Time:** Under 30 seconds
-
-4. **Book Appointment**
-   - Select "Schedule Appointment" from patient profile
-   - Choose appointment type: "Follow-up Consultation"
-   - Select provider: Dr. Anderson
-   - Choose date/time from available slots
-   - Toggle "Telehealth" option ON
-   - Add notes: "Patient requesting virtual visit"
-   - Click "Book Appointment"
-   - Show confirmation message
-
-5. **Show Appointment Confirmation**
-   - Display appointment details
-   - Show automated notification preferences
+1. **Find an existing patient.** Open **EHR** ("Patient Records") and type "Williams" in the search box. Sarah Williams appears with her MRN.
+2. **Register a new patient.** Click the new patient button, fill in name, date of birth, phone and email, and save. Point out the MRN assigned in the `MRN-####` format.
+3. **Book an appointment.** Open **Practice Management**, create an appointment for the new patient with a provider, appointment type, date and time.
+4. **Show the waitlist.** Open **Waitlist Management** and show how a waiting patient is converted into a booked slot.
+5. **Show provider availability.** Show a provider's working hours and time off in **Provider Management**.
 
 ### Talk Track
 
-> "Let's start with patient scheduling and registration—the front door of your practice.
+> "Registration takes a few fields, and the record number is assigned automatically. Appointments are booked against each provider's working hours and time off, so the front desk can't book a provider who isn't there. When a slot opens, a patient on the waitlist can be moved into it.
 >
-> [SEARCHING] Here I'm searching for an existing patient. The system instantly finds their record across all our data.
->
-> [NEW PATIENT] Now, let me create a brand new patient. Watch the clock—I can register a complete patient record in under 30 seconds.
->
-> Notice how the system automatically generates a unique Medical Record Number. Every patient gets a permanent identifier that links all their future encounters, prescriptions, and billing.
->
-> [BOOKING] Now I'll book an appointment. The scheduling system is **role-based**—patients can book online through the patient portal, while staff retain full control over availability and resources.
->
-> See how I can toggle between in-person and telehealth appointments? This hybrid model is critical for modern healthcare.
->
-> [CONFIRMATION] The appointment is confirmed instantly, and the patient receives an automated notification via email, SMS, or WhatsApp—whatever they prefer."
+> Patients can also book through the patient portal. Reminders go out by SMS, email or WhatsApp once a messaging account is connected."
 
-### Value Callout (Highlight Box)
+### Value Callout
+- Fewer systems at the front desk
+- Waitlist to fill cancelled slots
+- Patient self-booking through the portal
 
-**Operational Impact:**
-- ✅ **Reduced no-shows** through automated reminders
-- ✅ **Faster front-desk workflows** (30-second registration)
-- ✅ **Multi-location support** with centralized scheduling
-- ✅ **Waitlist management** for automatic slot-filling
-- ✅ **Provider availability** management prevents double-booking
+**Not built yet:** separation by location or department. Do not say "multi-location support".
 
 ---
 
 ## SLIDE 4 – Clinical Encounter (EHR Core) (2 minutes)
 
+### Title: One Chart for the Whole Visit
+
 ### Demo Actions
 
-1. **Open Patient Chart**
-   - Navigate to EHR module
-   - Search and open Sarah Williams' patient chart
-   - Show patient dashboard with tabs
-
-2. **Review Medical History**
-   - Click "Medical History" tab
-   - Show previous diagnoses (e.g., Hypertension, Type 2 Diabetes)
-   - Click "Allergies" tab (e.g., Penicillin)
-   - Click "Medications" tab
-   - Show active prescriptions (e.g., Metformin 500mg)
-   - Show medication status and refills remaining
-
-3. **Start New Encounter**
-   - Click "New Encounter" button
-   - Show encounter form
-
-4. **Enter SOAP Notes**
-   ```
-   Subjective: Patient reports improved blood sugar control.
-                Complains of occasional dizziness.
-
-   Objective:  BP 135/85, HR 78, Temp 98.6°F
-                Weight: 180 lbs
-
-   Assessment: Type 2 Diabetes - improving
-                Possible medication adjustment needed
-
-   Plan:       Continue Metformin
-                Order lipid panel
-                Follow-up in 3 months
-   ```
-
-5. **Select Diagnosis (ICD-10)**
-   - Click "Add Diagnosis"
-   - Search: "Type 2 Diabetes"
-   - Select ICD-10 code: E11.9
-   - Add to encounter
-
-6. **Order Labs**
-   - Click "Order Labs"
-   - Select "Lipid Panel"
-   - Choose lab: Labcorp
-   - Add specimen type: Blood
-   - Link diagnosis: E11.9
-   - Submit order
-
-7. **Save Encounter**
-   - Click "Save Encounter"
-   - Show encounter added to patient timeline
+1. **Open the chart.** From EHR, open Sarah Williams. Walk the tabs: **Overview, Diagnoses, Prescriptions, Lab Orders, Appointments, Records.**
+2. **Review history.** On Overview, show her recorded allergies (penicillin). On Diagnoses, show type 2 diabetes (`E11.9`) and hypertension (`I10`). On Prescriptions, show metformin.
+3. **Add a diagnosis.** On Diagnoses, add one using the ICD-10 code search.
+4. **Document the visit.** On Records, upload the sample visit note PDF with a title and provider.
+5. **Order a lab.** On Lab Orders, order a lipid panel linked to `E11.9`. (Continues in Slide 6.)
 
 ### Talk Track
 
-> "Now we're in the clinical heart of MedFlow—the Electronic Health Record.
+> "Everything about Sarah is in one chart: her problems, her allergy, her medications, her orders, her visits and her documents. The physician doesn't open a second system to check what she's taking.
 >
-> [OPEN CHART] I've opened Sarah Williams' complete patient chart. Notice the clean, tab-based interface. Everything a clinician needs is here—not buried in submenus.
+> Diagnoses are coded with ICD-10 search when they're entered, and those codes carry through to lab orders and claims.
 >
-> [MEDICAL HISTORY] Here's her complete longitudinal record. I can instantly see:
-> - **Medical History:** Previous diagnoses with dates
-> - **Allergies:** Flagged prominently for safety—she's allergic to Penicillin
-> - **Medications:** Active prescriptions with refill status
->
-> No switching systems. No duplicated data. **One patient, one record.**
->
-> [NEW ENCOUNTER] Let's document today's visit. I'm starting a new encounter.
->
-> [SOAP NOTES] MedFlow supports structured SOAP documentation—Subjective, Objective, Assessment, and Plan. This ensures standardized clinical notes that satisfy regulatory requirements and improve care continuity.
->
-> Clinicians can type freely or use templates for common visit types.
->
-> [DIAGNOSIS] I'm adding a diagnosis. The system searches ICD-10 codes in real-time. I select 'Type 2 Diabetes' and it auto-fills the code E11.9.
->
-> [LAB ORDER] Now I'll order a lipid panel. Watch this—I select the test, choose Labcorp as the lab, and link it to the diagnosis for proper coding.
->
-> This order will be transmitted electronically to Labcorp, and results will flow back directly into this patient record. No phone calls, no faxes.
->
-> [SAVE] Encounter saved. The entire patient timeline is updated instantly."
+> Visit documentation today is the diagnosis plus the visit note uploaded as a document. A structured note form is on the roadmap."
 
-### Value Callout (Highlight Box)
+### Value Callout
+- Complete history in one chart
+- ICD-10 coding at the point of entry
+- Codes reused for orders and billing
 
-**Clinical Impact:**
-- ✅ **Time savings for clinicians** (structured documentation)
-- ✅ **Complete patient context** (longitudinal record)
-- ✅ **Decision support & safety alerts** (allergy warnings)
-- ✅ **Standardized documentation** (SOAP notes)
-- ✅ **ICD-10 coding assistance** (search and auto-complete)
-- ✅ **No system switching** (everything in one platform)
+**Not built yet:**
+- **Structured SOAP notes.** Say: "Notes are uploaded documents today; a structured note form is planned."
+- **Note signing.** Saved records can be edited or deleted later and no earlier version is kept. If a clinician asks, say so directly and note it is on the pre-launch list.
+- **Allergies** are a free-text field on the patient, not a coded allergy list.
 
 ---
 
 ## SLIDE 5 – Telehealth Experience (1.5 minutes)
 
+### Title: Virtual Care in the Same Record
+
 ### Demo Actions
 
-1. **Navigate to Telehealth Module**
-   - Click "Telehealth" from main menu
-   - Show telehealth dashboard
-
-2. **Launch Teleconsultation from Appointment**
-   - Find Sarah Williams' upcoming telehealth appointment
-   - Click "Start Session"
-   - Show session creation dialog
-
-3. **Configure Session**
-   - Select provider: Zoom
-   - Enable recording: ON
-   - Click "Create Session"
-
-4. **Show Video Interface**
-   - Display generated Zoom meeting link
-   - Show patient join link
-   - Demonstrate session status: "Active"
-
-5. **Document Notes Live**
-   - Show side-by-side view: video + notes
-   - Type encounter notes in real-time
-   - Add diagnosis code
-   - Add prescription
-
-6. **Generate Prescription Digitally**
-   - Click "Add Prescription"
-   - Select medication: Lisinopril 10mg
-   - Frequency: Once daily
-   - Duration: 90 days
-   - Pharmacy: Sarah's preferred pharmacy (pre-populated)
-   - Click "Send to Pharmacy"
-   - Show Surescripts transmission confirmation
-
-7. **End Session**
-   - Click "Complete Session"
-   - Show session marked "Completed" in timeline
+1. **Start a session from the appointment.** Open **Telehealth**, find Sarah's appointment and create a session. Choose the configured provider (Zoom, Google Meet or Webex).
+2. **Join.** Confirm the join prompt and show the meeting opening in the provider's own window.
+3. **Prescribe after the call.** Return to Sarah's chart, Prescriptions tab, and open **e-prescribe**. Choose lisinopril 10 mg and her preferred pharmacy.
+4. **Show the safety check.** Before sending, the e-prescribe screen checks the medication against her recorded allergies and current medications. Point it out, then send to the Surescripts sandbox.
 
 ### Talk Track
 
-> "Telehealth is no longer optional—it's essential for modern healthcare delivery. But most telehealth solutions are bolt-ons, forcing clinicians to juggle multiple windows and systems.
+> "The video visit starts from the appointment, so there's no separate scheduling in Zoom and no links to copy around. The visit is part of the same record as an office visit.
 >
-> [TELEHEALTH MODULE] MedFlow's telehealth is **fully embedded** into the clinical workflow.
->
-> [START SESSION] I'm starting a teleconsultation with Sarah Williams. Watch what happens:
->
-> The system gives me a choice of providers—Zoom, Google Meet, or Webex—whatever your organization prefers. I'll use Zoom.
->
-> [SESSION CREATED] The meeting is created instantly. Sarah gets a join link via SMS or email. I get a provider link. No separate scheduling, no copy-pasting URLs.
->
-> [VIDEO INTERFACE] During the consultation, I have a side-by-side view: video call on one side, patient chart on the other.
->
-> I can document notes **in real-time** while speaking with the patient. No post-visit documentation backlog.
->
-> [PRESCRIPTION] Sarah needs a new blood pressure medication. I prescribe Lisinopril right here.
->
-> Notice the pharmacy is already populated with her preferred pharmacy from her patient profile. I click 'Send to Pharmacy,' and the prescription is transmitted electronically via Surescripts—the national ePrescribing network.
->
-> Sarah can pick it up in 20 minutes. No phone calls to the pharmacy.
->
-> [COMPLETE] Session complete. Everything is documented, coded, and ready for billing—exactly like an in-person visit."
+> When I prescribe, MedFlow checks the drug against her allergies and current medications before it goes out, then routes it through Surescripts to the pharmacy she's already chosen."
 
-### Value Callout (Highlight Box)
+### Value Callout
+- Telehealth and office visits share one record
+- Choice of Zoom, Google Meet or Webex
+- Allergy and interaction check before e-prescribing
 
-**Telehealth Impact:**
-- ✅ **Hybrid care model** (seamless in-person + virtual)
-- ✅ **Rural & remote patient access** (expand reach)
-- ✅ **Same documentation flow** (no duplicate entry)
-- ✅ **Same billing flow** (telehealth revenue capture)
-- ✅ **Multi-provider support** (Zoom, Meet, Webex)
-- ✅ **Integrated ePrescribing** (Surescripts)
+**Not built yet:** a side-by-side video and charting screen. The call runs in the video provider's window, and documentation happens in the chart.
 
 ---
 
 ## SLIDE 6 – Orders, Labs & Results (1 minute)
 
+### Title: Orders in One Flow
+
 ### Demo Actions
 
-1. **Navigate to Laboratory Management**
-   - Click "Lab Orders" from main menu
-   - Show lab orders dashboard
-
-2. **Review Placed Lab Order**
-   - Find Sarah Williams' lipid panel order (from earlier encounter)
-   - Show order details:
-     - Test: Lipid Panel
-     - Diagnosis: E11.9 (Type 2 Diabetes)
-     - Lab: Labcorp
-     - Status: "Sent to Lab"
-     - Tracking Number: LAB-123456
-
-3. **Show Order Status Tracking**
-   - Click on tracking number
-   - Show FHIR tracking events:
-     - Order Created
-     - Sent to Labcorp
-     - Labcorp Acknowledged
-     - Specimen Received
-     - Processing
-     - Results Pending
-
-4. **View Lab Results (Simulated)**
-   - Navigate to "Lab Results" tab
-   - Open completed lipid panel result
-   - Show results table:
-     - Total Cholesterol: 220 mg/dL (H) ← **Highlighted as abnormal**
-     - LDL: 145 mg/dL (H)
-     - HDL: 45 mg/dL
-     - Triglycerides: 150 mg/dL
-
-5. **Highlight Abnormal Values**
-   - Point to red-highlighted high values
-   - Show automatic flagging system
-
-6. **Link Results to Patient Chart**
-   - Click "Add to Patient Record"
-   - Show result added to Sarah's medical timeline
+1. **Open the order.** In **Laboratory Management** (or the chart's Lab Orders tab), open the lipid panel from Slide 4.
+2. **Show its details.** Order number, linked diagnosis `E11.9`, specimen type, priority and status (pending, sent to lab, in progress, completed).
+3. **Show the lab directory.** Show the laboratories configured for the practice.
 
 ### Talk Track
 
-> "Lab orders are a critical part of care delivery, but they're often a source of frustration—manual faxing, phone follow-ups, lost results.
->
-> [LAB ORDERS] Here's how MedFlow solves this.
->
-> [ORDER REVIEW] Remember the lipid panel I ordered for Sarah during the encounter? Here it is in the lab orders dashboard.
->
-> Notice the status: 'Sent to Lab.' MedFlow transmitted this order electronically to Labcorp using FHIR ServiceRequest standards.
->
-> [TRACKING] Every order gets a unique tracking number. I can click it to see the complete lifecycle:
-> - Order created in MedFlow
-> - Sent to Labcorp
-> - Specimen received
-> - Processing
-> - Results available
->
-> This visibility eliminates 'lost orders' and gives your staff confidence.
->
-> [RESULTS] Results flow back automatically. Here's Sarah's completed lipid panel.
->
-> [ABNORMAL VALUES] Notice the red highlighting—MedFlow automatically flags abnormal values based on reference ranges. Clinicians can see at a glance what needs attention.
->
-> [CHART] With one click, these results are added to Sarah's permanent medical record, linked to the original diagnosis and encounter.
->
-> No printing. No scanning. No manual data entry."
+> "The order carries the diagnosis code it was placed for, and its status shows whether it has gone to the lab, is in progress or is complete. With Labcorp connected, the order is sent electronically and its results are fetched back to the order record."
 
-### Value Callout (Highlight Box)
+**Not built yet:**
+- **Viewing results in the chart.** Results are retrieved from Labcorp and stored, but no screen displays them yet. Do not demonstrate results.
+- **Abnormal value flagging.** Not built.
 
-**Lab Integration Impact:**
-- ✅ **Electronic order transmission** (no faxing)
-- ✅ **Real-time order tracking** (no lost orders)
-- ✅ **Automatic result import** (no manual entry)
-- ✅ **Abnormal value flagging** (clinical decision support)
-- ✅ **FHIR-compliant integration** (Labcorp & others)
+If asked, say: "Results come back to the order record today; displaying them in the chart with reference ranges and flags is the next piece of work on labs."
 
 ---
 
 ## SLIDE 7 – Revenue Cycle Management (RCM) (2 minutes)
 
+### Title: From Care Delivery to Cash Flow
+
 ### Demo Actions
 
-1. **Navigate to RCM Module**
-   - Click "Revenue Cycle Management" from main menu
-   - Show RCM dashboard with key metrics:
-     - Total Claims: 1,245
-     - Pending Claims: 87
-     - Approved Claims: 1,052
-     - Denied Claims: 106
-     - Total Revenue: $1,245,890
-
-2. **Automatic Charge Capture**
-   - Click "Claims" tab
-   - Find Sarah Williams' claim (auto-generated from encounter)
-   - Show claim details:
-     - Claim ID: CLM-2025-001234
-     - Patient: Sarah Williams
-     - Service Date: [Today's date]
-     - Status: "Pending Submission"
-
-3. **Coding Preview (ICD / CPT)**
-   - Show diagnosis code: E11.9 (Type 2 Diabetes)
-   - Show procedure code: 99214 (Established patient office visit)
-   - Show link to encounter documentation
-   - Highlight automatic code capture from clinical documentation
-
-4. **Insurance Eligibility**
-   - Click "Verify Eligibility" button
-   - Show insurance payer: Blue Cross Blue Shield
-   - Show coverage status: "Active"
-   - Show co-pay amount: $30
-   - Show deductible: $1,500 ($850 remaining)
-
-5. **Claim Generation**
-   - Click "Generate Claim"
-   - Show claim form pre-populated:
-     - Provider NPI
-     - Patient demographics
-     - Diagnosis codes
-     - Procedure codes
-     - Charge amounts
-   - Review for accuracy
-   - Click "Submit to Clearinghouse"
-
-6. **Clearinghouse Submission**
-   - Show Optum clearinghouse integration
-   - Show transmission status: "Submitted"
-   - Show tracking number: OPT-2025-567890
-
-7. **Payment Status Dashboard**
-   - Navigate to "Payments" tab
-   - Show payment timeline:
-     - Claim Submitted: Day 1
-     - Claim Acknowledged: Day 2
-     - Claim Processed: Day 15
-     - Payment Posted: Day 30
-   - Show payment amount: $145.00
-   - Show adjustment: $25.00 (contractual)
-
-8. **Denial Management (Optional)**
-   - Click "Denials" tab
-   - Show denied claim example
-   - Show denial reason: "Missing Authorization"
-   - Show appeal deadline: 30 days
-   - Show priority: "High"
-   - Demonstrate appeal workflow
+1. **Open RCM** and walk the tabs: **Claims, Pre-Authorizations, Payments, Payment Postings, Denials, Insurance Payers.**
+2. **Create a claim** for Sarah's visit. The patient, provider and her diagnosis codes are already in the system. Add the procedure code `99214`.
+3. **Explain submission.** Claims are formatted as EDI 837 and submitted through the Optum clearinghouse (sandbox for the demo).
+4. **Prior authorization.** Open Pre-Authorizations and show a request. This is where Optum eligibility is checked.
+5. **Payments and postings.** Show a payment and its posting with allowed amount, adjustment and patient responsibility.
+6. **Denials.** Show a denial with its reason, appeal deadline and priority.
 
 ### Talk Track
 
-> "Now let's talk about what keeps the lights on—revenue cycle management.
+> "Billing works from the same record. The patient, the provider and the diagnosis codes are already there when the claim is created, so the biller adds the procedure and submits.
 >
-> [RCM DASHBOARD] Here's the RCM dashboard. At a glance, I can see:
-> - Total claims volume
-> - Pending claims needing attention
-> - Approval rates
-> - Total revenue collected
->
-> This is critical for executives and practice managers.
->
-> [CLAIM AUTO-CAPTURE] But here's what makes this powerful: **charge capture happens automatically**.
->
-> Remember Sarah Williams' encounter? The claim was generated **automatically** the moment I saved the encounter. No separate billing entry.
->
-> [CODING] Look at the diagnosis and procedure codes. They were captured directly from my clinical documentation:
-> - E11.9 from the diagnosis I selected
-> - 99214 from the visit type
->
-> This eliminates coding errors and revenue leakage.
->
-> [ELIGIBILITY] Before submitting, MedFlow checks insurance eligibility in real-time. Sarah's Blue Cross coverage is active. I can see her co-pay and remaining deductible. This helps with upfront collections.
->
-> [CLAIM GENERATION] Now I generate the claim. Every field is pre-populated:
-> - Provider information from our practice settings
-> - Patient demographics from the patient record
-> - Diagnosis and procedure codes from the encounter
-> - Charge amounts from our fee schedule
->
-> No re-typing. No data entry errors.
->
-> [SUBMIT] I submit the claim electronically to Optum, our clearinghouse partner. Within seconds, it's transmitted to Blue Cross Blue Shield.
->
-> [PAYMENT DASHBOARD] MedFlow tracks the entire payment lifecycle. I can see:
-> - When the claim was submitted
-> - When the payer acknowledged it
-> - When payment was received
-> - Contractual adjustments
->
-> This visibility is critical for cash flow management.
->
-> [DENIALS - if time permits] If a claim is denied, MedFlow flags it immediately with the denial reason and appeal deadline. Staff can prioritize high-value denials and track appeals to completion."
+> Claims go out through the Optum clearinghouse in the standard 837 format. Payments are posted against claims, and denials are tracked with their deadlines and priority so appeals don't slip."
 
-### Value Callout (Highlight Box)
+### Value Callout
+- Claim built from codes already in the record
+- Electronic submission through a clearinghouse
+- Denials and appeal deadlines tracked in one place
 
-**RCM Impact:**
-- ✅ **Automatic charge capture** (no duplicate entry)
-- ✅ **Faster reimbursements** (electronic claims)
-- ✅ **Improved revenue visibility** (real-time dashboards)
-- ✅ **Reduced administrative overhead** (no paper claims)
-- ✅ **Denial management** (track appeals, reduce write-offs)
-- ✅ **Integrated eligibility verification** (reduce rejections)
-- ✅ **Clearinghouse integration** (Optum & others)
+**Not built yet:**
+- **Automatic claim creation** when a visit is saved. Claims are created by billing staff.
+- **Eligibility checking before the visit.** Eligibility is checked only within prior authorization.
 
 ---
 
 ## SLIDE 8 – Clinical Systems Integration (1 minute)
 
+### Title: Interoperability by Design
+
 ### Demo Actions
 
-1. **Navigate to Integration Hub**
-   - Click "Integrations" from admin menu
-   - Show integration dashboard
-
-2. **Show HL7 / FHIR Integration View**
-   - Click "FHIR Resources" tab
-   - Show list of FHIR resources:
-     - Patient
-     - MedicationRequest
-     - ServiceRequest
-     - Observation
-     - Condition
-   - Show FHIR R4 compliance badge
-
-3. **External Lab Integration**
-   - Click "Vendor Integrations" tab
-   - Show connected vendors:
-     - ✅ Labcorp (Lab Orders & Results)
-     - ✅ Surescripts (ePrescribing)
-     - ✅ Optum (Clearinghouse)
-     - ✅ Zoom (Telehealth)
-
-4. **FHIR Tracking**
-   - Click "FHIR Tracking" tab
-   - Show real-time tracking events
-   - Show prescription tracking: RX-123456
-     - Status: Sent to Surescripts
-     - Pharmacy: CVS Pharmacy
-     - Status: Filled
-   - Show lab tracking: LAB-789012
-     - Status: Results Received
-
-5. **HIE Connectivity (Conceptual)**
-   - Show FHIR API endpoint
-   - Show capability statement
-   - Explain HIE integration readiness
+1. **Open FHIR.** Show the FHIR resources view, filter by type (Patient, Condition, Observation, Medication, Procedure) and by patient, and open one resource to show its standard JSON.
+2. **Open Admin Panel > Integrations.** Show the configuration for Surescripts, Labcorp, Optum and the telehealth providers, each with sandbox and production settings.
 
 ### Talk Track
 
-> "Healthcare doesn't exist in a vacuum. Your systems need to talk to each other and to external partners.
+> "MedFlow stores clinical data as FHIR R4 resources, the current standard for exchanging health data. That's the foundation for connecting to other systems.
 >
-> [INTEGRATION HUB] This is MedFlow's Integration Hub—the nervous system of the platform.
->
-> [FHIR] MedFlow is built on **FHIR R4**, the global standard for healthcare data exchange. Every patient record, every prescription, every lab order is stored in FHIR-compliant format.
->
-> What does this mean for you?
->
-> It means MedFlow can exchange data with virtually any modern healthcare system—EHRs, labs, pharmacies, health information exchanges, payers.
->
-> [VENDORS] Here are some of the vendors we're already integrated with:
-> - **Labcorp** for lab orders and results
-> - **Surescripts** for electronic prescribing to 95% of US pharmacies
-> - **Optum** for claim submission to hundreds of payers
-> - **Zoom** for telehealth video
->
-> [TRACKING] Every integration point is monitored. I can see in real-time:
-> - Prescriptions sent to pharmacies and filled
-> - Lab orders transmitted and results received
-> - Claims submitted and acknowledged
->
-> [HIE] For larger health systems, MedFlow can connect to Health Information Exchanges using standard FHIR APIs. This means seamless data sharing with hospitals, specialists, and community partners.
->
-> **The key insight:** MedFlow fits into your existing ecosystem—rather than forcing you to replace everything."
+> Today the live connections are Surescripts for prescriptions, Labcorp for lab orders and Optum for claims."
 
-### Value Callout (Highlight Box)
-
-**Integration Impact:**
-- ✅ **FHIR R4 compliant** (interoperability by design)
-- ✅ **Vendor integrations** (Labcorp, Surescripts, Optum)
-- ✅ **HIE connectivity** (FHIR API)
-- ✅ **Real-time tracking** (monitor all integrations)
-- ✅ **Fits existing ecosystem** (no rip-and-replace)
+**Not built yet:**
+- **HL7 v2 interfaces** and **health information exchange (HIE)** connections.
+- **On-screen order tracking.** Orders get tracking numbers and status history behind the scenes, but the tracking dashboard isn't connected to a screen yet. Do not try to show it.
 
 ---
 
 ## SLIDE 9 – Reporting & Analytics (1.5 minutes)
 
+### Title: Operational and Financial Reporting
+
 ### Demo Actions
 
-1. **Navigate to Reports Module**
-   - Click "Reports & Analytics" from main menu
-   - Show analytics dashboard
-
-2. **Clinical Dashboard**
-   - Show "Clinical Metrics" tab
-   - Display metrics:
-     - Total Patients: 5,847
-     - Active Prescriptions: 1,234
-     - Pending Lab Orders: 45
-     - Completed Encounters: 892 (this month)
-   - Show quality metrics:
-     - Diabetic patients with HbA1c in last 6 months: 87%
-     - Hypertension control rate: 78%
-
-3. **Operational Dashboard**
-   - Click "Operations" tab
-   - Show appointment metrics:
-     - Scheduled Appointments: 342 (this week)
-     - Completed: 298
-     - No-shows: 12 (3.5%)
-     - Cancellations: 32 (9.4%)
-   - Show average wait time: 12 minutes
-   - Show provider utilization: 82%
-
-4. **Financial Dashboard**
-   - Click "Revenue" tab
-   - Show financial metrics:
-     - Total Revenue (MTD): $245,890
-     - Claims Submitted: 456
-     - Claims Paid: 387
-     - Claims Pending: 69
-     - Denial Rate: 4.2%
-   - Show revenue by payer pie chart
-   - Show payment method distribution
-
-5. **Custom Date Range**
-   - Select date range: Last 90 days
-   - Click "Generate Report"
-   - Show updated metrics
-
-6. **Export Options**
-   - Click "Export" button
-   - Show export formats:
-     - PDF
-     - Excel
-   - Click "Export to Excel"
-   - Show download confirmation
+1. **Open Reports** and walk the four reports: **Overview, Revenue Analysis, Patient Analytics, Appointment Trends.**
+2. **Change the date range** and show the figures update.
+3. **Export** the report to PDF and to Excel.
 
 ### Talk Track
 
-> "Data without insights is just noise. MedFlow turns your operational data into **actionable intelligence**.
->
-> [ANALYTICS DASHBOARD] This is the Reports & Analytics module—designed for leadership, quality teams, and administrators.
->
-> [CLINICAL] First, clinical metrics. At a glance, I can see:
-> - Patient population size
-> - Active prescriptions
-> - Pending lab orders
-> - Encounter volume
->
-> But notice the **quality metrics**—this is where healthcare is moving. I can track:
-> - How many diabetic patients have had recent HbA1c tests
-> - Hypertension control rates
-> - Preventive care gaps
->
-> This data supports **value-based care** programs and quality reporting requirements.
->
-> [OPERATIONAL] Now, operational metrics. Practice managers need to know:
-> - Appointment volume and trends
-> - No-show rates—ours is 3.5%, well below the industry average of 10-15%
-> - Provider utilization—are we fully booking our providers?
-> - Wait times—we're averaging 12 minutes
->
-> These insights help optimize scheduling and staffing.
->
-> [FINANCIAL] For the CFO's office, financial dashboards show:
-> - Month-to-date revenue
-> - Claims pipeline—how much is pending vs. paid
-> - Denial rates—we're at 4.2%, which is excellent
-> - Revenue by payer—which contracts are most profitable?
->
-> This is real-time financial visibility. No waiting for month-end reports.
->
-> [DATE RANGE] I can customize date ranges for any analysis.
->
-> [EXPORT] And crucially, I can export everything to Excel or PDF. Your finance team can pull this data into their existing reporting workflows.
->
-> **The key benefit:** Leadership gets **real-time insights** without waiting for IT to run manual reports."
+> "Leadership can see revenue, claim approval rates, patient volume and appointment trends for any date range, and export them to PDF or Excel for board packs."
 
-### Value Callout (Highlight Box)
+**Do not show or quote:**
+- **The "No-Show Rate" figure.** It currently counts cancellations, not no-shows. Skip it, and if asked, say it is being corrected.
+- **Any clinical quality measures.** None exist yet.
 
-**Analytics Impact:**
-- ✅ **Data-driven decisions** (real-time metrics)
-- ✅ **Quality reporting** (value-based care support)
-- ✅ **Operational optimization** (reduce no-shows, improve utilization)
-- ✅ **Financial visibility** (revenue tracking, denial management)
-- ✅ **Regulatory reporting readiness** (export capabilities)
-- ✅ **Customizable dashboards** (filter by date, provider, location)
+Also note: report figures are calculated from the records loaded in the browser. Treat them as indicative until they are verified against the database.
 
 ---
 
 ## SLIDE 10 – Security, Compliance & Scalability (1 minute)
 
+### Title: What Is in Place and What Comes Before Launch
+
+This slide replaces the earlier "Enterprise-Grade Healthcare Platform" claims. This audience includes IT, who will check.
+
 ### Visual
-**Title:** Enterprise-Grade Healthcare Platform
 
-**Security Architecture Diagram:**
-```
-┌─────────────────────────────────────────────────┐
-│          Security & Compliance Layers            │
-├─────────────────────────────────────────────────┤
-│  Authentication Layer                            │
-│  - Email/Password Authentication                 │
-│  - Session Management                            │
-│  - Password Hashing (bcryptjs)                   │
-├─────────────────────────────────────────────────┤
-│  Authorization Layer (RBAC)                      │
-│  - Role-Based Access Control                     │
-│  - Granular Permissions (Create/Read/Update/Del) │
-│  - Module-Level Access                           │
-├─────────────────────────────────────────────────┤
-│  Data Protection                                 │
-│  - Encryption at Rest                            │
-│  - Encryption in Transit (TLS/SSL)               │
-│  - UUID for Sensitive IDs                        │
-│  - Parameterized Queries (SQL Injection Prevent) │
-├─────────────────────────────────────────────────┤
-│  Audit & Compliance                              │
-│  - User Activity Logging                         │
-│  - FHIR Tracking Events                          │
-│  - Compliance: HIPAA/GDPR Ready                  │
-├─────────────────────────────────────────────────┤
-│  Scalability & Deployment                        │
-│  - Cloud or Hybrid Deployment                    │
-│  - PostgreSQL with Horizontal Scaling            │
-│  - Multi-Tenant Architecture Ready               │
-└─────────────────────────────────────────────────┘
-```
-
-### Demo Actions (Quick)
-
-1. **Show User Management**
-   - Navigate to "Users & Roles" (admin menu)
-   - Show user list with roles:
-     - Admin
-     - Doctor
-     - Nurse
-     - Receptionist
-     - Patient
-
-2. **Role-Based Access Control**
-   - Click on "Receptionist" role
-   - Show permissions:
-     - ✅ Appointments (Create, Read, Update)
-     - ✅ Patients (Create, Read, Update)
-     - ❌ Medical Records (Read Only - No Write)
-     - ❌ Billing (No Access)
-     - ❌ Admin Settings (No Access)
-
-3. **Audit Logs**
-   - Click "Audit Logs" tab
-   - Show recent activity:
-     - User: Dr. Anderson
-     - Action: Created Prescription
-     - Patient: Sarah Williams
-     - Timestamp: [timestamp]
-     - IP Address: [IP]
+| In place today | Required before real patient data |
+|---|---|
+| Passwords stored as bcrypt hashes | Sign-in enforced on every function (today 6 of 39 service areas) |
+| Roles and permissions tables (admin, doctor, nurse, receptionist, billing, patient) | Identity verified on the server, not taken from the browser |
+| Separate staff and patient portals | A log of who viewed or changed each record |
+| Prescription history and vendor call logs | Signed notes that lock, with addenda |
+| Parameterized database queries | Independent security assessment |
 
 ### Talk Track
 
-> "Security and compliance aren't afterthoughts—they're built into every layer of MedFlow.
+> "I want to be straightforward about security. The building blocks are there: hashed passwords, a role and permission model, separate staff and patient portals. But sign-in is not yet enforced across every function, there's no log of record access, and clinical notes can still be changed after they're saved.
 >
-> [USER MANAGEMENT] MedFlow uses **role-based access control**. Every user has a role—Admin, Doctor, Nurse, Receptionist, Patient.
->
-> [RBAC] Each role has specific permissions. For example, a receptionist can schedule appointments and register patients, but they **cannot access clinical documentation** or billing information.
->
-> This principle of least privilege ensures that sensitive patient data is only accessible to those who need it.
->
-> [AUDIT LOGS] Every action is logged. Who accessed what patient record, when, and from where. This supports:
-> - **HIPAA compliance** (audit trail requirements)
-> - **Security investigations** (detect unauthorized access)
-> - **Quality assurance** (review clinical workflows)
->
-> **Data Protection:**
-> - **Encryption at rest** and in transit (TLS/SSL)
-> - **Parameterized queries** prevent SQL injection attacks
-> - **UUID identifiers** for sensitive records
-> - **Password hashing** using industry-standard bcrypt
->
-> **Compliance Readiness:**
-> - **HIPAA** (US healthcare privacy law)
-> - **GDPR** (European data protection regulation)
-> - **FHIR tracking** for interoperability compliance
->
-> **Scalability:**
-> MedFlow runs on PostgreSQL, which scales horizontally for growing practices. You can deploy in the cloud (AWS, Azure, Google Cloud) or on-premises in a hybrid model—whatever meets your security and compliance requirements.
->
-> From a 5-person clinic to a 500-provider health system, MedFlow scales with you."
+> Those are the first items on the plan. Nobody should put real patient data in MedFlow until they're fixed and independently tested. That's why the pilot I'll propose starts with synthetic patients."
 
-### Value Callout (Highlight Box)
-
-**Security & Compliance Impact:**
-- ✅ **Role-based access control** (RBAC)
-- ✅ **Audit logs** (complete activity tracking)
-- ✅ **Data encryption** (at rest and in transit)
-- ✅ **HIPAA/GDPR readiness** (compliance built-in)
-- ✅ **Cloud or hybrid deployment** (flexible infrastructure)
-- ✅ **Scalable architecture** (PostgreSQL, multi-tenant ready)
+**Do not claim:** HIPAA or GDPR compliance or readiness, encryption at rest, a BAA, audit logs, or scaling figures.
 
 ---
 
-## SLIDE 11 – AI & Automation (Optional – 1 minute)
+## SLIDE 11 – Automation (Optional – 1 minute)
 
-### Visual
-**Title:** Intelligent Healthcare Operations
+### Title: Automation Available Today
 
-**AI/Automation Features:**
-```
-┌─────────────────────────────────────────────────┐
-│        AI & Automation Capabilities              │
-├─────────────────────────────────────────────────┤
-│  Patient Engagement Automation                   │
-│  - Automated Appointment Reminders (SMS/Email)   │
-│  - WhatsApp Notifications                        │
-│  - Email Campaigns                               │
-├─────────────────────────────────────────────────┤
-│  Clinical Workflow Automation                    │
-│  - Automatic Charge Capture                      │
-│  - Coding Assistance (ICD-10/CPT)                │
-│  - Prescription Refill Reminders                 │
-├─────────────────────────────────────────────────┤
-│  Operational Automation                          │
-│  - Waitlist-to-Appointment Conversion            │
-│  - Appointment Status Auto-Updates               │
-│  - Insurance Eligibility Verification            │
-├─────────────────────────────────────────────────┤
-│  Error Detection & Recovery                      │
-│  - FHIR Tracking Error Detection                 │
-│  - Suggested Action Recommendations              │
-│  - Auto-Retry for Transient Errors               │
-│  - Priority-Based Issue Flagging                 │
-└─────────────────────────────────────────────────┘
-```
+There are no AI features in MedFlow. Present only what is built.
 
-### Demo Actions (Quick)
+### Demo Actions
 
-1. **Automated Reminders**
-   - Navigate to "Notifications" settings
-   - Show appointment reminder configuration:
-     - SMS reminder: 24 hours before
-     - Email reminder: 48 hours before
-     - WhatsApp reminder: 24 hours before
-   - Show automated message templates
-
-2. **Error Detection**
-   - Navigate to FHIR Tracking
-   - Show error detection dashboard
-   - Display example error:
-     - Error: "Pharmacy rejected prescription - Invalid NDC code"
-     - Suggested Action: "Verify medication NDC in drug database"
-     - Priority: High
-     - Auto-retry: No (manual intervention required)
-
-3. **Waitlist Automation**
-   - Show waitlist dashboard
-   - Demonstrate automatic notification when slot opens
-   - Show one-click conversion to appointment
+1. **Waitlist.** Converting a waitlisted patient into a booked appointment (if not shown in Slide 3).
+2. **Campaigns.** Open **Campaigns Management** and show a patient email or SMS campaign.
+3. **Reminder settings.** Show where appointment reminders by SMS, email or WhatsApp are configured.
+4. **E-prescribing safety check.** Refer back to the allergy and interaction check from Slide 5.
 
 ### Talk Track
 
-> "Let me briefly show you how MedFlow reduces administrative burden through intelligent automation.
+> "MedFlow doesn't include AI today. What it does automate is the routine work: reminders, campaigns, filling open slots from the waitlist, and checking prescriptions against allergies and current medications.
 >
-> [PATIENT ENGAGEMENT] First, patient engagement. MedFlow automatically sends appointment reminders via:
-> - SMS
-> - Email
-> - WhatsApp
->
-> Patients confirm with a simple reply, and no-shows drop dramatically.
->
-> [CODING AUTOMATION] Remember the charge capture we saw earlier? That's automation at work—diagnosis codes flow from clinical documentation to billing with **zero manual re-entry**.
->
-> [ERROR DETECTION] Here's a powerful feature for IT and operations teams: intelligent error detection.
->
-> When a prescription fails to transmit to a pharmacy, MedFlow doesn't just log an error—it **suggests a fix**. For example:
-> - 'Invalid NDC code' → 'Verify medication in drug database'
-> - 'Pharmacy offline' → 'Auto-retry in 15 minutes'
->
-> This reduces troubleshooting time and ensures issues get resolved quickly.
->
-> [WAITLIST] Finally, waitlist automation. When a patient cancels, MedFlow automatically notifies patients on the waitlist for that time slot. One click converts them to a scheduled appointment.
->
-> **The Vision:** We're not replacing human decision-making—we're **eliminating repetitive tasks** so your staff can focus on what matters: patient care."
-
-### Value Callout (Highlight Box)
-
-**AI & Automation Impact:**
-- ✅ **Reduced administrative burden** (automated reminders)
-- ✅ **Improved patient engagement** (multi-channel notifications)
-- ✅ **Faster error resolution** (intelligent suggestions)
-- ✅ **Revenue protection** (automatic charge capture)
-- ✅ **Optimized scheduling** (waitlist automation)
+> AI-assisted documentation is something we'd evaluate with clinicians during a pilot, not something we're claiming now."
 
 ---
 
 ## SLIDE 12 – Closing & Next Steps (1 minute)
 
-### Visual
-**Title:** Why MedFlow?
+### Title: Why This Platform, and How to Prove It
 
-**Summary Points:**
-```
-┌─────────────────────────────────────────────────┐
-│          The MedFlow Difference                  │
-├─────────────────────────────────────────────────┤
-│  ONE PATIENT, ONE RECORD                         │
-│  - Unified patient chart across all modules      │
-│  - No data duplication or synchronization        │
-│  - Complete longitudinal care record             │
-├─────────────────────────────────────────────────┤
-│  END-TO-END WORKFLOWS                            │
-│  - Scheduling → EHR → Telehealth → RCM           │
-│  - Integrated lab orders and results             │
-│  - Single login, single system                   │
-├─────────────────────────────────────────────────┤
-│  FASTER CARE, BETTER OUTCOMES, IMPROVED REVENUE  │
-│  - Clinicians: More time with patients           │
-│  - Operations: Real-time visibility              │
-│  - Finance: Faster reimbursements                │
-│  - IT: One system to secure and scale            │
-└─────────────────────────────────────────────────┘
-```
-
-**ROI Snapshot:**
-- ⏱️ **30-second patient registration** (vs. 5-10 minutes)
-- 📉 **3.5% no-show rate** (vs. 10-15% industry average)
-- 💰 **4.2% denial rate** (vs. 8-12% industry average)
-- 🔗 **Zero duplicate data entry** (clinical → billing)
-- 📊 **Real-time reporting** (vs. monthly manual reports)
+### Summary Points
+- **One patient, one record**, across scheduling, chart, telehealth, prescriptions, labs and billing
+- **End-to-end workflows** with codes entered once and reused
+- **Standards-based**, with FHIR R4 data and Surescripts, Labcorp and Optum connections
 
 ### Talk Track
 
-> "Let's recap what you've seen today.
+> "You've seen one record carry a patient from booking through a video visit, a prescription, a lab order and a claim. You've also heard what isn't ready.
 >
-> **One Patient, One Record.**
-> MedFlow unifies your entire practice on a single platform. No more switching between systems. No more duplicate data entry. No more synchronization headaches.
+> So the proposal is a pilot, in steps. First, close the security gaps and have them independently tested. Second, run one clinic's workflows on synthetic patients against vendor sandboxes. Only then, with your compliance team's sign-off, a limited live pilot.
 >
-> **End-to-End Workflows.**
-> From the moment a patient schedules an appointment to the moment a claim is paid, everything flows seamlessly—scheduling, clinical documentation, telehealth, lab orders, prescriptions, billing, and reporting.
->
-> **Faster Care, Better Outcomes, Improved Revenue.**
-> - **For Clinicians:** Complete patient context, less clicking, more time caring
-> - **For Operations:** Real-time dashboards, optimized scheduling, reduced no-shows
-> - **For Finance:** Faster reimbursements, lower denial rates, improved cash flow
-> - **For IT:** One system to secure, maintain, and scale—with enterprise-grade security and interoperability built in
->
-> [ROI] Here's the bottom line:
-> - Patient registration that takes **30 seconds** instead of 5-10 minutes
-> - **3.5% no-show rate**—far below the industry average
-> - **4.2% claim denial rate**—half the typical practice
-> - **Zero duplicate data entry**—charge capture happens automatically
-> - **Real-time reporting**—leadership sees metrics instantly, not monthly
->
-> This is the future of healthcare operations. **Efficient. Integrated. Intelligent.**"
+> During the pilot we measure the numbers you'd want to see: time to register a patient, time to complete a note, how many prescriptions and lab orders needed a phone call or fax, and how many claims were accepted first time. Those figures decide whether this goes further."
 
 ### Call to Action
-
-**Next Steps:**
-1. **Proof of Concept (POC)**
-   30-day pilot with one department to validate workflows
-
-2. **Department Rollout**
-   Phased implementation starting with highest-impact area
-
-3. **Full Implementation**
-   Enterprise-wide deployment with training and support
-
-**Contact Information:**
-- Email: [sales@medflow.com]
-- Phone: [Your Phone]
-- Website: [www.medflow.com]
-
-### Closing
-
-> "Thank you for your time today. I'm excited about the potential of MedFlow to transform your organization.
->
-> I'd love to answer any questions you have—about specific features, implementation timelines, pricing, or technical architecture.
->
-> **Who wants to start the conversation?"
+1. **Scoping review** of the security work and pilot plan
+2. **Sandbox pilot** in one clinic with synthetic patients
+3. **Limited live pilot**, only after compliance sign-off
 
 ---
 
-## Q&A Preparation (5-10 minutes)
+## Q&A Preparation
 
-### Anticipated Questions & Answers
+**What does it cost?**
+> "Pricing isn't set for this engagement. We'd agree it as part of the pilot scope."
 
-**1. How long does implementation take?**
-> "Implementation timelines depend on practice size and complexity. Typical timelines:
-> - Small practice (1-5 providers): 2-4 weeks
-> - Medium practice (10-50 providers): 6-12 weeks
-> - Large health system (50+ providers): 3-6 months in phased rollout
->
-> We include data migration, training, and go-live support."
+**How long does implementation take?**
+> "The first phase is the security work, and its length depends on the independent assessment. We'll give you a dated plan at the scoping review rather than guess now."
 
-**2. What about data migration from our current EHR?**
-> "We've successfully migrated data from [list common EHRs: Epic, Cerner, Athenahealth, etc.]. Our team handles:
-> - Patient demographics
-> - Medical history and encounter notes
-> - Medications and allergies
-> - Appointment history
-> - Billing data
->
-> We use HL7/FHIR standards for smooth migration with data validation."
+**Can you migrate our data from our current EHR?**
+> "We haven't done a migration yet. FHIR R4 gives us a standard path for patient, condition and medication data, and a migration plan would be scoped for your system specifically."
 
-**3. How much does it cost?**
-> "Pricing is based on:
-> - Number of providers
-> - Number of active patients
-> - Modules selected (full suite vs. specific modules)
-> - Deployment model (cloud vs. on-premises)
->
-> Typical pricing: $200-$500 per provider per month for the full suite. We offer flexible licensing—pay only for what you use.
->
-> ROI typically comes from reduced staff time, faster reimbursements, and lower denial rates."
+**Is it HIPAA compliant?**
+> "Not yet, and we won't claim it until the gaps I described are closed and independently assessed. Access logging and enforced sign-in are the first items."
 
-**4. Is this HIPAA compliant?**
-> "Yes. MedFlow is designed for HIPAA compliance:
-> - Encrypted data at rest and in transit
-> - Role-based access controls
-> - Complete audit logs
-> - Business Associate Agreements (BAA) available
-> - Regular security assessments
->
-> We also support GDPR for international practices."
+**Can it connect to our hospital EHR?**
+> "It stores data as FHIR R4 resources, which is the right foundation. HL7 v2 interfaces and HIE connections are not built. We'd scope the specific interfaces you need."
 
-**5. Can we integrate with our existing hospital EHR?**
-> "Absolutely. MedFlow supports FHIR R4 and HL7 v2.x for bidirectional integration with major EHRs like Epic, Cerner, and Meditech. We can exchange:
-> - Patient demographics
-> - Lab results
-> - Radiology reports
-> - Referral notes
-> - Care summaries
->
-> This allows seamless care coordination without duplicating data."
+**Does it work offline?**
+> "No. It's a web application and needs a network connection."
 
-**6. What if internet goes down? Can we still see patients?**
-> "MedFlow can be deployed in hybrid mode:
-> - Local server for offline access to core clinical functions
-> - Cloud sync when internet is available
->
-> You'll always have access to patient charts, even during outages. Claims and external integrations queue and process when connectivity returns."
+**Can clinicians write structured notes?**
+> "Not yet. Today a visit is documented as coded diagnoses plus an uploaded note. A structured note form, with signing and locking, is on the roadmap."
 
-**7. What kind of training is provided?**
-> "We provide comprehensive training:
-> - **Role-based training** (clinicians, front desk, billing staff, admins)
-> - **Live virtual sessions** and **on-site training** (for larger implementations)
-> - **Video tutorials** and **user manuals**
-> - **Ongoing support** via phone, email, and ticketing system
-> - **Dedicated implementation manager** during rollout"
+**Do lab results show up in the chart?**
+> "They're retrieved from Labcorp and stored on the order, but they aren't displayed in the chart yet. That's the next piece of work on labs."
 
-**8. How customizable is the system?**
-> "MedFlow offers customization options:
-> - Configurable appointment types and durations
-> - Customizable encounter templates
-> - Flexible reporting and dashboards
-> - Branded patient portal
-> - Custom integrations via FHIR API
->
-> We balance flexibility with maintaining upgrade paths and support."
-
-**9. What about patient portal capabilities?**
-> "The patient portal allows patients to:
-> - Schedule and manage appointments
-> - View medical history and test results
-> - Request prescription refills
-> - Message their care team (secure messaging)
-> - Update demographics and insurance
-> - Make online payments
->
-> It's mobile-responsive and accessible 24/7."
-
-**10. Can you show us [specific feature]?**
-> "Absolutely! Let me pull that up..."
-> [Be prepared to navigate to any module and demonstrate specific workflows]
+**Can we see [a specific feature]?**
+> Check this script's "Not built yet" notes before agreeing. If it isn't built, say so and offer to add it to the pilot requirements.
 
 ---
 
 ## Post-Demo Actions
 
-- [ ] Send follow-up email within 24 hours
-- [ ] Include demo recording link (if recorded)
-- [ ] Attach one-page feature summary PDF
-- [ ] Schedule follow-up call for questions
-- [ ] Provide POC proposal (if requested)
-- [ ] Connect with stakeholders individually (clinical, IT, finance)
-
----
-
-**End of Script**
+- [ ] Send a follow-up within 24 hours with the executive brochure and this script's "Not built yet" summary
+- [ ] Record every feature request raised, as pilot requirements
+- [ ] Schedule the scoping review with IT, compliance and a clinical lead
 
 ---
 
 ## Notes for Presenter
 
-- **Pace yourself:** 13.5 minutes is tight. Practice to stay on time.
-- **Engage the audience:** Ask questions like "Does anyone here struggle with no-shows?" to make it interactive.
-- **Be confident:** You're showing a comprehensive, production-ready platform.
-- **Handle questions gracefully:** If asked about a missing feature, acknowledge honestly and discuss roadmap.
-- **Know your audience:** Adjust emphasis based on who's in the room (more clinical detail for doctors, more ROI for executives).
-- **Use real data:** If possible, use realistic demo data that mirrors their practice size and specialty.
-- **Be ready to go off-script:** The audience may want to see specific workflows—be flexible.
-
----
-
-**Good luck! You've got this. 🚀**
+- **Keep to time.** Thirteen and a half minutes is tight. Rehearse the click path.
+- **Use the honesty to your advantage.** Clinicians and IT trust a presenter who names gaps before they find them.
+- **Stay off unbuilt screens.** If a click path leads somewhere not covered above, don't improvise in front of the audience.
+- **Check the other demo documents before using them.** The setup guide, scenarios, slide outline and video scripts in this folder were written alongside the earlier version of this script and repeat several of the claims corrected here.
