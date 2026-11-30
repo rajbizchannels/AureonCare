@@ -87,7 +87,9 @@
     "test:card-payments": "node backend/test/billing/card-payments.test.js",
     "test:messages-tenancy": "node backend/test/security/messages-tenancy.test.js",
     "test:clinical": "node backend/test/clinical/clinical-features.test.js",
-    "test:wellness": "node backend/test/clinical/nutrition-groups-memberships.test.js"
+    "test:wellness": "node backend/test/clinical/nutrition-groups-memberships.test.js",
+    "codes:import": "node backend/scripts/import-medical-codes.js",
+    "test:code-import": "node backend/test/platform/code-import.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

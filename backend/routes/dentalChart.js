@@ -40,7 +40,7 @@ router.get('/codes', async (req, res) => {
   try {
     const q = String(req.query.q || '').trim();
     const { rows } = await req.db.query(
-      `SELECT code, description, category FROM public.medical_codes WHERE code_type = 'CDT' AND is_active
+      `SELECT code, description, category, section, payer_rules FROM public.medical_codes WHERE code_type = 'CDT' AND is_active
           AND ($1 = '' OR code ILIKE $1 || '%' OR description ILIKE '%' || $1 || '%') ORDER BY code LIMIT 50`, [q]);
     res.json(rows);
   } catch (e) { console.error('[dental] codes:', e.message); res.status(500).json({ error: 'Failed to load CDT codes' }); }

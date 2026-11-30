@@ -42,6 +42,8 @@ router.get('/search', async (req, res) => {
         sqlQuery += ` AND code_type = 'ICD-10'`;
       } else if (type === 'cpt') {
         sqlQuery += ` AND code_type = 'CPT'`;
+      } else if (type === 'cdt') {
+        sqlQuery += ` AND code_type = 'CDT'`;
       }
     }
 
@@ -155,7 +157,12 @@ router.get('/code/:code', async (req, res) => {
         description,
         code_type as type,
         category,
-        pa_type
+        pa_type,
+        long_description,
+        section,
+        payer_rules,
+        source,
+        version
       FROM medical_codes
       WHERE UPPER(code) = UPPER($1) AND is_active = true
       LIMIT 1`,
@@ -190,6 +197,8 @@ router.get('/categories', async (req, res) => {
         query += ` AND code_type = 'ICD-10'`;
       } else if (type === 'cpt') {
         query += ` AND code_type = 'CPT'`;
+      } else if (type === 'cdt') {
+        query += ` AND code_type = 'CDT'`;
       }
     }
 

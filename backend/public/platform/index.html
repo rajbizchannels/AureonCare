@@ -47,6 +47,7 @@
       <button data-tab="plans">Plans</button>
       <button data-tab="billing">Billing</button>
       <button data-tab="coupons">Coupons</button>
+      <button data-tab="codes">Codes</button>
       <button data-tab="operators">Operators</button>
       <button data-tab="audit">Platform audit</button>
       <button data-tab="security">Security</button>
@@ -187,6 +188,38 @@
     </div>
 
     <!-- Operators -->
+
+    <!-- Code catalogue: ICD-10, CPT, CDT (shared by every practice) -->
+    <div class="tab" data-panel="codes" hidden>
+      <h2>Code catalogue</h2>
+      <p class="muted small">
+        ICD-10 diagnoses, CPT procedures and CDT dental procedures used by every practice (diagnoses, invoices, the dental chart).
+        Import a CSV or Excel file with a code column ("Code", "CDT Code", "CPT Code", "ICD-10 Code") and a description column.
+        Existing codes are updated; codes of another type are never overwritten. Payer guidance columns (frequency limitations,
+        exclusions, submission requirements) are kept as that source's guidance. Only import code sets you are licensed to use
+        (CPT: AMA; CDT: ADA).
+      </p>
+      <div id="codeCounts" class="list"></div>
+      <form id="codeImportForm" class="card inline">
+        <label>Code type
+          <select id="ciType"><option value="CDT">CDT (dental)</option><option value="CPT">CPT (procedures)</option><option value="ICD-10">ICD-10 (diagnoses)</option></select>
+        </label>
+        <label>Source<input id="ciSource" placeholder="e.g. ADA CDT 2026, AMA CPT 2026, CMS ICD-10-CM FY2026" /></label>
+        <label>Version<input id="ciVersion" placeholder="e.g. 2026" /></label>
+        <label>Mode
+          <select id="ciMode"><option value="upsert">Add new and update existing</option><option value="insert_only">Add new codes only</option></select>
+        </label>
+        <label>File<input id="ciFile" type="file" accept=".csv,.xlsx,.xls,.txt" /></label>
+        <label>Sheet<select id="ciSheet"></select></label>
+        <button type="button" id="ciCheck">Check file</button>
+        <button type="submit" class="primary" id="ciImport">Import</button>
+        <p id="ciMsg" class="small"></p>
+      </form>
+      <div id="ciResult" class="list"></div>
+      <h3>Recent imports</h3>
+      <div id="codeImports" class="list"></div>
+    </div>
+
     <div class="tab" data-panel="operators" hidden>
       <h2>Operators</h2>
       <p class="muted small">
@@ -256,6 +289,7 @@
 </main>
 
 <div id="toast" class="toast" hidden role="status"></div>
+<script src="./vendor/xlsx.full.min.js"></script>
 <script src="./console.js"></script>
 </body>
 </html>
