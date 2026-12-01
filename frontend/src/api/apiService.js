@@ -8,6 +8,12 @@
 import { trackRequest } from './activity';
 import { showToast } from '../utils/toast';
 
+// The practice's specialties changed (Practice Setup): charts and menus re-read which specialty
+// features are on (components/clinical/clinicalApi.js listens for this).
+const announceClinicalFeaturesChanged = () => {
+  try { window.dispatchEvent(new Event('aureoncare:clinical-features-changed')); } catch (_) { /* no window */ }
+};
+
 const API_BASE_URL = process.env.REACT_APP_SVC_URL || '/api';
 
 // True when the API shares the SPA's origin — the condition under which the session
@@ -2056,15 +2062,23 @@ const api = {
     if (!response.ok) return null; // no tenant, or not configured — the shell carries on
     return response.json();
   },
-  savePracticeSetupState: async (data) => api._setupWrite('PUT', '/practice-setup/state', data, 'save setup state'),
+  savePracticeSetupState: async (data) => {
+    const out = await api._setupWrite('PUT', '/practice-setup/state', data, 'save setup state');
+    if (data && data.specialtyCodes) announceClinicalFeaturesChanged();
+    return out;
+  },
   getSpecialties: async () => api._setupRead('/practice-setup/specialties'),
   getSpecialtyPacks: async () => api._setupRead('/practice-setup/packs'),
   getPackFootprint: async (code) => api._setupRead(`/practice-setup/footprint?code=${encodeURIComponent(code)}`),
   previewSpecialtyPack: async (specialtyCodes) =>
     api._setupWrite('POST', '/practice-setup/preview', { specialtyCodes }, 'preview the pack'),
-  applySpecialtyPack: async (specialtyCodes, { mode = 'seed', acknowledgeUnreviewed = false } = {}) =>
-    api._setupWrite('POST', '/practice-setup/apply',
-      { specialtyCodes, mode, acknowledgeUnreviewed }, 'apply the pack'),
+  // Applying a pack sets the practice's specialties, which switch specialty features on (charts, menus).
+  applySpecialtyPack: async (specialtyCodes, { mode = 'seed', acknowledgeUnreviewed = false } = {}) => {
+    const out = await api._setupWrite('POST', '/practice-setup/apply',
+      { specialtyCodes, mode, acknowledgeUnreviewed }, 'apply the pack');
+    announceClinicalFeaturesChanged();
+    return out;
+  },
   setPinnedModules: async (pinnedModules) =>
     api._setupWrite('PUT', '/practice-setup/modules', { pinnedModules }, 'update module visibility'),
   setTerminology: async (terminology) =>

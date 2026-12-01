@@ -7,6 +7,8 @@ const MP = require('../services/mealPlans');
  * /api/meal-plans — the food database and patients' meal plans.
  *   GET    /foods?q=&category=         shared catalogue + the practice's own foods
  *   GET    /foods/categories
+ *   GET    /foods/fdc?q=               search USDA FoodData Central (per 100 g)
+ *   POST   /foods/fdc/:fdcId           copy that food into the practice's foods (once)
  *   POST   /foods                      a practice food { name, brand, category, kcal, protein_g, … per 100 g, default_serving_g, serving_label, allergens[] }
  *   PUT    /foods/:id   DELETE /foods/:id (retire)
  *   GET    /patients/:patientId        the patient's plans
@@ -21,6 +23,8 @@ const MP = require('../services/mealPlans');
 const router = express.Router();
 router.use(authenticate);
 router.use(requireModuleAccess('clinical', 'meal_plans'));
+// Specialty-specific: on only when the practice’s specialties include it (services/clinicalFeatures.js).
+router.use(require('../services/clinicalFeatures').requireFeature('mealPlans', 'Meal plans are switched on by the practice’s specialties (Practice Setup → nutrition).'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling);
 
 const fail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ error: e.message })
@@ -51,6 +55,16 @@ router.get('/foods/categories', async (req, res) => {
     const { rows } = await req.db.query('SELECT DISTINCT category FROM (SELECT category FROM public.food_items WHERE is_active UNION SELECT category FROM practice_foods WHERE is_active AND category IS NOT NULL) c ORDER BY 1');
     res.json(rows.map((r) => r.category));
   } catch (e) { fail(res, e, 'load categories'); }
+});
+// USDA FoodData Central (services/fdcLookup.js): search it, and copy a food into the practice's own foods.
+router.get('/foods/fdc', async (req, res) => {
+  try { res.json(await require('../services/fdcLookup').search(req.query.q, { branded: req.query.branded !== '0' })); } catch (e) { fail(res, e, 'search FoodData Central'); }
+});
+router.post('/foods/fdc/:fdcId', async (req, res) => {
+  try {
+    const out = await require('../services/fdcLookup').importFood(req.db, req.params.fdcId, req.user.id);
+    res.status(out.created ? 201 : 200).json({ ...out.food, source: 'practice' });
+  } catch (e) { fail(res, e, 'copy the food'); }
 });
 const foodCols = ['name', 'brand', 'category', ...MP.NUTRIENTS, 'default_serving_g', 'serving_label', 'allergens', 'notes'];
 const foodVals = (b) => foodCols.map((k) => (k === 'allergens' ? (Array.isArray(b.allergens) ? b.allergens.map(String) : []) : MP.NUTRIENTS.includes(k) || k === 'default_serving_g' ? num(b[k]) : (b[k] || null)));

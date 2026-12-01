@@ -39,8 +39,8 @@ async function locationsInUse(db) {
 }
 
 /**
- * Files AureonCare hosts for the practice, in bytes: its message attachments and public-profile
- * photos. Documents and records go to the practice's own cloud storage
+ * Files AureonCare hosts for the practice, in bytes: its message attachments, clinical photos and images,
+ * food-diary photos and public-profile photos. Documents and records go to the practice's own cloud storage
  * (bring-your-own-key) and do not count; platform backups are not per practice.
  */
 async function storageUsed(pool, db, practiceId) {
@@ -55,6 +55,12 @@ async function storageUsed(pool, db, practiceId) {
       // Clinical photos on body-chart findings (migration 117).
       'SELECT COALESCE(sum(size_bytes), 0)::bigint AS b FROM body_chart_photos WHERE voided_at IS NULL')).rows[0].b) || 0;
   } catch { /* photos not set up */ }
+  try {
+    total += Number((await db.query(
+      // X-rays, scans and clinical images, and meal photos in the food diary (migration 119).
+      `SELECT (SELECT COALESCE(sum(size_bytes), 0) FROM clinical_images WHERE voided_at IS NULL)
+            + (SELECT COALESCE(sum(photo_size), 0) FROM food_diary_entries WHERE voided_at IS NULL AND photo_size IS NOT NULL) AS b`)).rows[0].b) || 0;
+  } catch { /* imaging and food diary not set up */ }
   try {
     total += Number((await pool.query('SELECT COALESCE(sum(octet_length(bytes)), 0)::bigint AS b FROM public.practice_profile_photos WHERE practice_id = $1', [practiceId])).rows[0].b) || 0;
   } catch { /* profiles not set up */ }

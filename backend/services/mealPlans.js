@@ -27,7 +27,9 @@ function scale(food, grams) {
 }
 
 async function searchFoods(db, { q = '', category = null, limit = 30 } = {}) {
-  const term = String(q || '').trim();
+  const term = String(q || '').trim().slice(0, 100);
+  // Every word must appear (in the name or brand), so "rice brown" finds "Rice, brown, cooked".
+  const words = term.toLowerCase().replace(/[%_\\]/g, '').split(/[\s,]+/).filter(Boolean).slice(0, 6);
   const { rows } = await db.query(
     `SELECT * FROM (
        SELECT 'catalogue' AS source, id, name, NULL::text AS brand, category, kcal, protein_g, carbs_g, sugar_g, fibre_g, fat_g, sat_fat_g, sodium_mg,
@@ -36,9 +38,11 @@ async function searchFoods(db, { q = '', category = null, limit = 30 } = {}) {
        SELECT 'practice', id, name, brand, category, kcal, protein_g, carbs_g, sugar_g, fibre_g, fat_g, sat_fat_g, sodium_mg,
               default_serving_g, serving_label, allergens FROM practice_foods WHERE is_active
      ) f
-     WHERE ($1 = '' OR f.name ILIKE '%' || $1 || '%' OR f.brand ILIKE '%' || $1 || '%') AND ($2::text IS NULL OR f.category = $2)
-     ORDER BY (f.source = 'practice') DESC, (lower(f.name) LIKE lower($1) || '%') DESC, f.name LIMIT $3`,
-    [term, category, Math.min(Math.max(Number(limit) || 30, 1), 100)]);
+     WHERE (cardinality($1::text[]) = 0 OR NOT EXISTS (
+              SELECT 1 FROM unnest($1::text[]) w WHERE lower(f.name || ' ' || COALESCE(f.brand, '')) NOT LIKE '%' || w || '%'))
+       AND ($2::text IS NULL OR f.category = $2)
+     ORDER BY (f.source = 'practice') DESC, (lower(f.name) LIKE lower($4) || '%') DESC, length(f.name), f.name LIMIT $3`,
+    [words, category, Math.min(Math.max(Number(limit) || 30, 1), 100), term]);
   return rows;
 }
 

@@ -67,9 +67,10 @@ const tenantSql = (schema) => async (text, params) => {
 };
 
 // 22 seeded by tenant/008, less the 5 handed to specialty packs by tenant/009.
-const EXPECTED_TEMPLATES = 17;
+// 17 system templates, plus the seven scored questionnaires of migration 118 (PCL-5, AUDIT, K10, WHO-5, EPDS, pain rating, PSFS).
+const EXPECTED_TEMPLATES = 17 + 7;
 const EXPECTED_CATEGORIES = 14;
-const EXPECTED_FIELDS = 283 - 71; // the five moved templates carry 71 fields between them
+const EXPECTED_FIELDS = 283 - 71 + 86; // the five moved templates carry 71 fields; the seven questionnaires add 86
 
 // The five that are now a specialty pack's job, not the base library's.
 const MOVED_TO_PACKS = [

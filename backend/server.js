@@ -255,6 +255,10 @@ app.use('/api/group-sessions', require('./routes/groupSessions'));
 app.use('/api/memberships', require('./routes/memberships'));
 app.use('/api/gift-vouchers', require('./routes/giftVouchers'));
 app.use('/api/recalls', require('./routes/recalls'));
+// Imaging, food diary, medication monitoring (migration 119).
+app.use('/api/imaging', require('./routes/imaging'));
+app.use('/api/food-diary', require('./routes/foodDiary'));
+app.use('/api/med-monitoring', require('./routes/medMonitoring'));
 app.use('/api/appointment-fees', require('./routes/appointmentFees'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));

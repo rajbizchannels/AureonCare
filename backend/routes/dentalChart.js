@@ -17,6 +17,8 @@ const C = require('../services/clinicalCharts');
 const router = express.Router();
 router.use(authenticate);
 router.use(requireModuleAccess('clinical', 'dental_chart'));
+// Specialty-specific: on only when the practice's specialties include it (services/clinicalFeatures.js).
+router.use(require('../services/clinicalFeatures').requireFeature('dentalChart', 'The dental chart is for dental practices (Practice Setup → dentistry).'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling);
 
 const patientExists = async (db, id) => (await db.query('SELECT 1 FROM patients WHERE id::text = $1::text', [id])).rowCount > 0;

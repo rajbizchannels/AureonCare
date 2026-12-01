@@ -79,6 +79,8 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const doc = await mk('doctor', 'Nia');
   const admin = await mk('admin', 'Ada');
   const desk = await mk('receptionist', 'Ray');
+  // Meal plans are switched on by the practice's specialties (Practice Setup → nutrition).
+  await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: ['nutrition'] });
   const pts = [];
   for (const n of ['Ann', 'Ben', 'Cal', 'Dee', 'Eve']) {
     const id = crypto.randomUUID();

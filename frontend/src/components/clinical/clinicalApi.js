@@ -24,16 +24,35 @@ export const FEATURE_SPECIALTIES = {
   bodyChart: ['dermatology', 'chiropractic', 'osteopathy', 'physiotherapy', 'complementary_medicine', 'orthopaedics', 'podiatry', 'plastic_surgery', 'sports_medicine', 'spine_surgery', 'joint_replacement'],
   outcomeMeasures: ['behavioral_health', 'psychiatry', 'general_practice', 'internal_medicine', 'geriatrics', 'chiropractic', 'physiotherapy', 'osteopathy', 'complementary_medicine', 'sports_medicine', 'obstetrics_gynae'],
   mealPlans: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
+  // Food diary: wherever meal plans are on (patients log meals in the portal; reviewed in the chart).
+  foodDiary: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
+  // X-rays, intra-oral images and scans, with a viewer.
+  imaging: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery', 'chiropractic', 'osteopathy', 'physiotherapy', 'orthopaedics', 'podiatry', 'sports_medicine', 'spine_surgery', 'joint_replacement', 'rheumatology', 'radiology'],
+  // Clozapine, lithium, valproate, carbamazepine and antipsychotic monitoring with alerts.
+  medicationMonitoring: ['psychiatry'],
 };
 export const featuresFor = (codes = []) => Object.fromEntries(Object.entries(FEATURE_SPECIALTIES).map(([k, list]) => [k, codes.some((c) => list.includes(c))]));
 
 let cache = null;
+const EVENT = 'aureoncare:clinical-features-changed';
+/** Call after the practice's specialties change (Practice Setup → apply a pack): every chart re-reads its features. */
+export function refreshClinicalFeatures() {
+  cache = null;
+  try { window.dispatchEvent(new Event(EVENT)); } catch (_) { /* no window (tests) */ }
+}
 export function useClinicalFeatures(enabled = true) {
   const [features, setFeatures] = useState(cache);
+  const [version, setVersion] = useState(0);
   useEffect(() => {
-    if (!enabled || cache) return;
+    const on = () => { cache = null; setVersion((v) => v + 1); };
+    window.addEventListener(EVENT, on);
+    return () => window.removeEventListener(EVENT, on);
+  }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    if (cache) { setFeatures(cache); return; }
     cj('/practice-setup/state').then((s) => { cache = featuresFor(s.specialtyCodes || []); setFeatures(cache); })
       .catch(() => setFeatures(featuresFor([])));
-  }, [enabled]);
+  }, [enabled, version]);
   return features || featuresFor([]);
 }

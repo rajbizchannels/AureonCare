@@ -3,6 +3,7 @@ import SickNoteRequestPanel from '../components/patients/SickNoteRequestPanel';
 import PortalBillsPanel from '../components/portal/PortalBillsPanel';
 import PortalClassesPanel from '../components/portal/PortalClassesPanel';
 import PortalMealPlanPanel from '../components/portal/PortalMealPlanPanel';
+import PortalFoodDiaryPanel, { usePortalFoodDiary } from '../components/portal/PortalFoodDiaryPanel';
 import { openPdf } from '../utils/openPdf';
 import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple } from 'lucide-react';
 import DynamicFormRenderer from '../components/forms/DynamicFormRenderer';
@@ -46,6 +47,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // Google Calendar status, read once and shared by the connect card and the
   // per-appointment "Add to Google Calendar" buttons.
   const calendarSync = useCalendarSync(user?.id);
+  // The food diary tab appears only where the practice's specialties switch it on (nutrition).
+  const foodDiaryOn = usePortalFoodDiary(api, user?.id);
 
   // Data states
   const [appointments, setAppointments] = useState([]);
@@ -3455,6 +3458,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           { id: 'bills', label: t.billsTab || 'Bills', icon: Receipt, count: null },
           { id: 'classes', label: t.classesTab || 'Classes', icon: Users, count: null },
           { id: 'mealPlan', label: t.mealPlanTab || 'Meal plan', icon: Apple, count: null },
+          ...(foodDiaryOn ? [{ id: 'foodDiary', label: t.foodDiaryTab || 'Food diary', icon: Apple, count: null }] : []),
           { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 },
           { id: 'messages', label: t.messages || 'Messages', icon: MessageCircle, count: unreadMessages || null, highlight: unreadMessages > 0 }
         ].map((tab) => (
@@ -3496,6 +3500,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {currentView === 'forms' && renderForms()}
       {currentView === 'classes' && <PortalClassesPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'mealPlan' && <PortalMealPlanPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'foodDiary' && foodDiaryOn && <PortalFoodDiaryPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'bills' && <PortalBillsPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'messages' && (
         <SecureMessaging
