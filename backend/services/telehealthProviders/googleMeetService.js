@@ -85,7 +85,7 @@ class GoogleMeetService {
       const endDateTime = new Date(startDateTime.getTime() + (sessionData.duration || 30) * 60000);
 
       const event = {
-        summary: sessionData.topic || `Telehealth Session - ${sessionData.patientName}`,
+        summary: sessionData.topic || 'Telehealth session',
         description: sessionData.agenda || 'Telehealth consultation',
         start: { dateTime: startDateTime.toISOString(), timeZone: 'UTC' },
         end: { dateTime: endDateTime.toISOString(), timeZone: 'UTC' },

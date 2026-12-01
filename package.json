@@ -90,6 +90,8 @@
     "test:billing-extras": "node backend/test/clinical/billing-extras.test.js",
     "test:practice-extras": "node backend/test/clinical/practice-extras.test.js",
     "test:imaging-diary-monitoring": "node backend/test/clinical/imaging-diary-monitoring.test.js",
+    "test:dpa": "node backend/test/legal/dpa.test.js",
+    "legal:build": "node backend/scripts/build-legal-pages.js",
     "test:clinical": "node backend/test/clinical/clinical-features.test.js",
     "test:wellness": "node backend/test/clinical/nutrition-groups-memberships.test.js",
     "codes:import": "node backend/scripts/import-medical-codes.js",

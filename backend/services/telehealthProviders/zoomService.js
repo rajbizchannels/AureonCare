@@ -242,7 +242,7 @@ class ZoomService {
         (this.config.settings && this.config.settings.user_id) || 'me';
 
       const meetingData = {
-        topic: sessionData.topic || `Telehealth Session - ${sessionData.patientName}`,
+        topic: sessionData.topic || 'Telehealth session',
         type: sessionData.instant ? 1 : 2,
         start_time: sessionData.instant ? undefined : sessionData.startTime,
         duration: sessionData.duration || 30,

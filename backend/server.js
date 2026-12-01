@@ -256,6 +256,8 @@ app.use('/api/memberships', require('./routes/memberships'));
 app.use('/api/gift-vouchers', require('./routes/giftVouchers'));
 app.use('/api/recalls', require('./routes/recalls'));
 // Imaging, food diary, medication monitoring (migration 119).
+// Self-serve DPA and the subprocessor list (migration 121).
+app.use('/api/legal', require('./routes/legal'));
 app.use('/api/imaging', require('./routes/imaging'));
 app.use('/api/food-diary', require('./routes/foodDiary'));
 app.use('/api/med-monitoring', require('./routes/medMonitoring'));

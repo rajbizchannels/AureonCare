@@ -99,7 +99,7 @@ class WebexService {
       const endDateTime = new Date(startDateTime.getTime() + (sessionData.duration || 30) * 60000);
 
       const meetingData = {
-        title: sessionData.topic || `Telehealth Session - ${sessionData.patientName}`,
+        title: sessionData.topic || 'Telehealth session',
         agenda: sessionData.agenda || 'Telehealth consultation',
         start: startDateTime.toISOString(),
         end: endDateTime.toISOString(),

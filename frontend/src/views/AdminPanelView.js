@@ -34,6 +34,7 @@ import PracticeProfileTab from '../components/admin/PracticeProfileTab';
 import DataImportTab from '../components/admin/DataImportTab';
 import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
+import DpaTab from '../components/admin/DpaTab';
 import ModulePermissionsTab from '../components/admin/ModulePermissionsTab';
 import BusyButton from '../components/common/BusyButton';
 import { useClinicSettings } from '../hooks/useClinicSettings';
@@ -466,6 +467,7 @@ const AdminPanelView = ({
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.PLANS, label: t.subscriptionPlans || 'Subscription Plans', icon: CreditCard }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.CARD_PAYMENTS, label: t.cardPayments || 'Card payments', icon: CreditCard }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.WHATSAPP, label: 'WhatsApp', icon: MessageCircle }] : []),
+      ...(isAdmin(user) ? [{ id: ADMIN_TABS.DPA, label: 'Data processing agreement', icon: Shield }] : []),
       { id: ADMIN_TABS.TELEHEALTH, label: t.telehealthSetup || 'Telehealth Setup', icon: Video },
       { id: ADMIN_TABS.HOURS, label: t.workingHours || 'Working Hours', icon: Clock },
       { id: ADMIN_TABS.APPOINTMENTS, label: t.appointmentSettings || 'Appointment Settings', icon: Settings },
@@ -4057,6 +4059,9 @@ const AdminPanelView = ({
           {activeTab === ADMIN_TABS.WHATSAPP && (isAdmin(user)
             ? <WhatsAppTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can connect WhatsApp.</p>)}
+          {activeTab === ADMIN_TABS.DPA && (isAdmin(user)
+            ? <DpaTab theme={theme} addNotification={addNotification} />
+            : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can accept the data processing agreement.</p>)}
           {activeTab === ADMIN_TABS.TELEHEALTH && renderTelehealthTab()}
           {activeTab === ADMIN_TABS.HOURS && renderWorkingHoursTab()}
           {activeTab === ADMIN_TABS.APPOINTMENTS && renderAppointmentSettingsTab()}
