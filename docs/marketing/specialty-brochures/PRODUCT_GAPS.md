@@ -103,16 +103,16 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending items only (1 December 2026)
 
-### To go live (deployment, in order)
+### To go live
+
+Done and checked on production (1 December 2026): branch merged to `main`; migrations 117 and 118 applied (finding
+photos, gum chart and recall tables in every practice; the seven new questionnaires in the base library); 45 specialty
+packs including osteopathy v1; email and cron settings confirmed.
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Merge `claude/security-audit-impact-vEc4g` into `main` | Pending: gum charting, recalls, osteopathy, new outcome measures, online vouchers, typed / printed / emailed prescriptions, finding photos, vitals in the chart are not on `main` yet |
-| 2 | Paste migration 117, then 118 | Pending (production has 115 and 116) |
-| 3 | Paste the regenerated `apply-specialty-packs.sql` (adds osteopathy) | Pending (production has 44 packs, no osteopathy) |
-| 4 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
-| 5 | Confirm `AC_SM_U` / `AC_SM_W` (email) and `CRON_SECRET` in Vercel | Confirm: emailed prescriptions, recall reminders, voucher emails, appointment reminders and membership billing need them |
-| 6 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
+| 1 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
+| 2 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
 
 ### Product
 
@@ -131,7 +131,7 @@ brochures, so the brochures keep matching the product.
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
-## 5. Readiness by audience (after steps 1–5)
+## 5. Readiness by audience (production, 1 December 2026)
 
 | Audience | Verdict | Strong today | Main gaps |
 |---|---|---|---|
@@ -140,5 +140,5 @@ brochures, so the brochures keep matching the product.
 | Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, ePrescribe with checks, printed or emailed prescriptions, vitals for monitoring | No controlled-drug e-prescribing (deliberate); no monitoring alerts; no EU e-prescribing |
 | Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, weight and waist trends in the chart, groups, programmes and memberships | Small food database (about 116 foods); no food diary |
 | Chiropractors | Ready to pilot | Spine body chart, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Imaging; licensed measures (Oswestry) excluded |
-| Osteopaths | Ready to pilot after step 3 | New starter content, body chart, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath; imaging |
+| Osteopaths | Ready to pilot | New starter content, body chart, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath; imaging |
 | Homeopaths | Basic pilot | Case-taking and follow-up forms with remedy and potency, typed prescriptions printed or emailed, memberships, online booking and vouchers | No remedy library or repertory; no dispensing |
