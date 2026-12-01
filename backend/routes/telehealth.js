@@ -124,9 +124,9 @@ router.post('/', async (req, res) => {
     }
 
     const sessionData = {
-      patientName: `${patient.first_name} ${patient.last_name}`,
       providerName: `${provider.first_name} ${provider.last_name}`,
-      topic: `Telehealth Session - ${patient.first_name} ${patient.last_name}`,
+      // Neutral title: the video provider never receives the patient's name (data minimisation).
+      topic: 'Telehealth session',
       startTime: startTime,
       duration: duration || 30,
       recordingEnabled: recordingEnabled

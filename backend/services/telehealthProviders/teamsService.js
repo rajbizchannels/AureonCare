@@ -150,7 +150,7 @@ class TeamsService {
     const meetingData = {
       subject:
         sessionData.topic ||
-        `Telehealth Session - ${sessionData.patientName}`,
+        'Telehealth session',
       startDateTime: startDateTime.toISOString(),
       endDateTime: endDateTime.toISOString(),
       lobbyBypassSettings: {

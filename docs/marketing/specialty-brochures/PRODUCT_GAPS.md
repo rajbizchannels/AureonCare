@@ -115,6 +115,7 @@ Already done on production (1 December 2026): migrations up to 118, 45 specialty
 | 4 | Set `FDC_API_KEY` in Vercel (free key from api.data.gov) | Optional: without it USDA FoodData Central searches are limited to a few an hour |
 | 5 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
 | 6 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
+| 7 | Paste migration 121 (DPA acceptances); have counsel review `/dpa.html` and `/subprocessors.html`; confirm the email provider (`AC_SM_H`) | Pending: the DPA and subprocessor list are published with the next deploy |
 
 ### Product
 

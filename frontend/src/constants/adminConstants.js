@@ -200,6 +200,7 @@ export const ADMIN_TABS = {
   PLANS: 'plans',
   CARD_PAYMENTS: 'cardPayments',
   WHATSAPP: 'whatsapp',
+  DPA: 'dpa',
   TELEHEALTH: 'telehealth',
   HOURS: 'hours',
   APPOINTMENTS: 'appointments',

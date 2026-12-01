@@ -1535,3 +1535,25 @@ What practices see:
 
 Tests: `npm run test:imaging-diary-monitoring` (64 checks); `test:clinical`, `test:wellness` and `test:forms` were
 updated for specialty gating and migration 118.
+
+## Migration 121 — self-serve Data Processing Agreement and subprocessor list
+
+1. Paste `backend/migrations/121_dpa_acceptances.sql` (the table `public.dpa_acceptances`). Safe to re-run.
+2. Deploy. The public pages are static: `/dpa.html` (DPA version 1.0) and `/subprocessors.html` (version 2026-12-01).
+   The Terms (§6.2, §6.4, §6.6), the Privacy Policy (§6, §7) and every public footer now link to them.
+3. **Settings ▸ Data processing agreement** (administrators): read the DPA, record acceptance (legal entity, address,
+   signer, position, notice email). Each acceptance is kept; `GET /api/legal/dpa`, `POST /api/legal/dpa/accept`.
+   `GET /api/legal/subprocessors` is public.
+
+Changing a subprocessor:
+- Edit `backend/data/legal/subprocessors.json` (new `version`, a line in `changes`).
+- Run `npm run legal:build`, which regenerates both pages.
+- Email the notice addresses at least 30 days before the change: `SELECT DISTINCT ON (practice_id) notice_email
+  FROM public.dpa_acceptances ORDER BY practice_id, accepted_at DESC`. Use the practice administrators for practices
+  without a record.
+
+Data minimisation that the DPA relies on (made in the same change): video-meeting titles sent to Zoom, Meet, Teams
+and Webex are now "Telehealth session" (no patient name), and patient calendar events no longer carry the visit
+reason.
+
+Tests: `npm run test:dpa` (16 checks).

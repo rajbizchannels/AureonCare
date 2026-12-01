@@ -1,0 +1,68 @@
+const express = require('express');
+const { authenticate, requireAdmin } = require('../middleware/auth');
+const LIST = require('../data/legal/subprocessors.json');
+
+/**
+ * /api/legal — the self-serve Data Processing Agreement (frontend/public/dpa.html) and the
+ * subprocessor list (frontend/public/subprocessors.html, built from data/legal/subprocessors.json).
+ *   GET  /subprocessors     the list (public: anyone may read it)
+ *   GET  /dpa               the practice's acceptance history and whether the current version is accepted (admin)
+ *   POST /dpa/accept        { entity_name, entity_address, signer_name, signer_title, notice_email, dpa_version } (admin)
+ */
+const router = express.Router();
+
+router.get('/subprocessors', (req, res) => {
+  res.set('Cache-Control', 'public, max-age=3600');
+  res.json(LIST);
+});
+
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id) || null;
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+
+router.get('/dpa', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const practiceId = practiceOf(req);
+    if (!practiceId) return res.status(400).json({ error: 'No practice selected.' });
+    const { rows } = await req.app.locals.pool.query(
+      `SELECT a.id, a.dpa_version, a.subprocessors_version, a.entity_name, a.entity_address, a.signer_name, a.signer_title,
+              a.notice_email, a.accepted_at, CONCAT(u.first_name, ' ', u.last_name) AS accepted_by_name
+         FROM public.dpa_acceptances a LEFT JOIN public.users u ON u.id = a.accepted_by
+        WHERE a.practice_id::text = $1 ORDER BY a.accepted_at DESC LIMIT 20`, [practiceId]);
+    res.json({
+      dpaVersion: LIST.dpaVersion, dpaEffective: LIST.dpaEffective, subprocessorsVersion: LIST.version,
+      current: rows.find((r) => r.dpa_version === LIST.dpaVersion) || null, history: rows,
+    });
+  } catch (e) {
+    if (e.code === '42P01') return res.status(503).json({ error: 'The DPA record is not set up on this server yet (database migration 121).' });
+    console.error('[legal] dpa:', e.message); res.status(500).json({ error: 'Failed to load the agreement status' });
+  }
+});
+
+router.post('/dpa/accept', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const practiceId = practiceOf(req);
+    if (!practiceId) return res.status(400).json({ error: 'No practice selected.' });
+    const b = req.body || {};
+    if (b.dpa_version !== LIST.dpaVersion) return res.status(409).json({ error: `The agreement has been updated to version ${LIST.dpaVersion}. Reload the page and read it before accepting.` });
+    const row = {
+      entity_name: clip(b.entity_name, 200), entity_address: clip(b.entity_address, 1000),
+      signer_name: clip(b.signer_name, 160), signer_title: clip(b.signer_title, 160) || null, notice_email: clip(b.notice_email, 254),
+    };
+    if (!row.entity_name || !row.entity_address || !row.signer_name) return res.status(400).json({ error: 'Enter the legal name and address of the practice and the name of the person accepting.' });
+    if (!EMAIL.test(row.notice_email)) return res.status(400).json({ error: 'Enter a valid email address for notices about subprocessor changes.' });
+    if (b.confirm !== true) return res.status(400).json({ error: 'Confirm that you are authorised to accept the agreement for the practice.' });
+    const { rows: [saved] } = await req.app.locals.pool.query(
+      `INSERT INTO public.dpa_acceptances (practice_id, dpa_version, subprocessors_version, entity_name, entity_address, signer_name, signer_title,
+                                           notice_email, accepted_by, ip_address, user_agent)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+      [practiceId, LIST.dpaVersion, LIST.version, row.entity_name, row.entity_address, row.signer_name, row.signer_title, row.notice_email,
+        req.user.id, clip(req.ip, 64) || null, clip(req.headers['user-agent'], 400) || null]);
+    res.status(201).json(saved);
+  } catch (e) {
+    if (e.code === '42P01') return res.status(503).json({ error: 'The DPA record is not set up on this server yet (database migration 121).' });
+    console.error('[legal] accept:', e.message); res.status(500).json({ error: 'Failed to record the acceptance' });
+  }
+});
+
+module.exports = router;

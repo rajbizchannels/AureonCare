@@ -1,0 +1,101 @@
+{
+  "version": "2026-12-01",
+  "dpaVersion": "1.0",
+  "dpaEffective": "2026-12-01",
+  "changes": [
+    {
+      "date": "2026-12-01",
+      "change": "First published list."
+    }
+  ],
+  "core": [
+    {
+      "name": "Supabase, Inc.",
+      "service": "Managed PostgreSQL database: stores all practice and patient data, including encrypted files.",
+      "data": "All personal data held in AureonCare, including health data.",
+      "location": "European Union — AWS region eu-north-1 (Stockholm, Sweden). Supabase runs on Amazon Web Services.",
+      "safeguard": "Data stored in the EU. Supabase's DPA, with Standard Contractual Clauses for any access from outside the EEA."
+    },
+    {
+      "name": "Vercel Inc.",
+      "service": "Application hosting: runs the AureonCare web application and API and delivers the web app's files.",
+      "data": "All personal data passing through the application while a request is handled; not stored by Vercel beyond operational logs.",
+      "location": "Application servers in Frankfurt, Germany (fra1). The web app's static files (no personal data) are delivered from Vercel's global network.",
+      "safeguard": "Vercel's DPA, with Standard Contractual Clauses / EU–US Data Privacy Framework for any access from outside the EEA."
+    },
+    {
+      "name": "Google Cloud EMEA Limited (Google Workspace)",
+      "service": "Outgoing email (SMTP): appointment and recall reminders, account emails, portal invitations, gift-voucher codes, and prescriptions emailed as PDF attachments.",
+      "data": "Recipient name and email address and the email content. Reminder emails contain no clinical details; an emailed prescription carries the prescription as an attachment.",
+      "location": "Google's data centres (EU and other regions).",
+      "safeguard": "Google Cloud Data Processing Addendum with Standard Contractual Clauses / EU–US Data Privacy Framework."
+    },
+    {
+      "name": "Stripe Payments Europe, Limited",
+      "service": "AureonCare's own subscription billing for the practice.",
+      "data": "The practice's billing contact, billing address and payment card (held by Stripe). No patient data.",
+      "location": "Ireland and other Stripe locations.",
+      "safeguard": "Stripe's DPA with Standard Contractual Clauses / EU–US Data Privacy Framework."
+    }
+  ],
+  "optional": [
+    {
+      "name": "Meta Platforms Ireland Limited (WhatsApp Business Platform)",
+      "service": "WhatsApp notifications from the practice's connected number: new-message alerts and appointment notices.",
+      "data": "Recipient's WhatsApp phone number and the notice text. Notices say only that a message is waiting or give the appointment time; no clinical content.",
+      "location": "Meta's data centres (EU and US).",
+      "safeguard": "WhatsApp Business data processing terms with Standard Contractual Clauses.",
+      "when": "Only when the practice connects WhatsApp (Settings → WhatsApp)."
+    },
+    {
+      "name": "Twilio Ireland Limited",
+      "service": "Alternative delivery route for WhatsApp notifications.",
+      "data": "Recipient's phone number and the notice text (no clinical content).",
+      "location": "Twilio's data centres (US and EU).",
+      "safeguard": "Twilio's DPA with Standard Contractual Clauses / EU–US Data Privacy Framework.",
+      "when": "Only if AureonCare switches WhatsApp delivery to Twilio. Not in use at the date of this list."
+    }
+  ],
+  "customerConnected": [
+    {
+      "name": "Stripe (Connect)",
+      "use": "Patient card payments, deposits, no-show fees and gift vouchers, paid into the practice's own Stripe account. The practice contracts with Stripe directly."
+    },
+    {
+      "name": "Zoom, Google Meet, Microsoft Teams, Cisco Webex",
+      "use": "Video consultations, using the practice's own account. AureonCare sends the meeting time, length and a neutral title, never the patient's name."
+    },
+    {
+      "name": "Google Calendar, Microsoft Outlook calendar",
+      "use": "Calendar sync, using the person's own account (a patient adding visits to their own calendar). The event shows the time and clinician only, not the reason for the visit."
+    },
+    {
+      "name": "Google Drive, Microsoft OneDrive",
+      "use": "Document storage and backups in the practice's own cloud storage."
+    },
+    {
+      "name": "Sign in with Google or Microsoft",
+      "use": "Optional sign-in. The identity provider confirms who is signing in."
+    },
+    {
+      "name": "AI providers: Anthropic, OpenAI, Microsoft Azure OpenAI, Google Gemini, Mistral, or a self-hosted model",
+      "use": "AI drafting features, using the practice's own API key. Names, dates, identifiers and other known personal details are replaced with placeholders before any text is sent."
+    }
+  ],
+  "noPersonalData": [
+    {
+      "name": "USDA FoodData Central (U.S. Department of Agriculture)",
+      "use": "Food search in meal plans. Only the food name typed in the search is sent."
+    },
+    {
+      "name": "Have I Been Pwned — Pwned Passwords",
+      "use": "Checks a new password against known breaches. Only the first five characters of the password's SHA-1 hash are sent (k-anonymity); never the password or the account."
+    }
+  ],
+  "notInUse": [
+    {
+      "name": "Surescripts, Optum (eligibility), Labcorp",
+      "use": "US e-prescribing, insurance and laboratory connections exist in the software but are not switched on and are not offered in the EU."
+    }
+  ]
+}

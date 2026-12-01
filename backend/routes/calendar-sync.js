@@ -326,7 +326,8 @@ router.post('/sync-appointment', authenticate, requireGoogleConfig, authorizePat
       calendarId: 'primary',
       requestBody: {
         summary: providerName ? `Appointment with Dr. ${providerName}` : 'Medical appointment',
-        description: appointment.reason || 'Medical appointment',
+        // No visit reason in an outside calendar (it can be clinical): time and clinician only.
+        description: 'Appointment booked through AureonCare',
         start: {
           dateTime: new Date(appointment.start_time).toISOString(),
           timeZone: appointment.timezone || 'America/New_York'
