@@ -61,9 +61,9 @@ function sanitizePng(buf) {
  * @returns {{ mime, bytes, width, height }} metadata-free image
  * @throws {ImageRejected} with a message safe to show the user
  */
-function sanitizeImage(buf) {
+function sanitizeImage(buf, { maxBytes = MAX_BYTES } = {}) {
   if (!Buffer.isBuffer(buf) || buf.length === 0) throw new ImageRejected('No image was received.');
-  if (buf.length > MAX_BYTES) throw new ImageRejected('Images must be 2 MB or smaller.');
+  if (buf.length > maxBytes) throw new ImageRejected(`Images must be ${Math.round(maxBytes / 1048576)} MB or smaller.`);
   if (buf[0] === 0xff && buf[1] === 0xd8) return sanitizeJpeg(buf);
   if (buf.subarray(0, 8).equals(PNG_SIG)) return sanitizePng(buf);
   throw new ImageRejected('Only JPEG and PNG images can be used.');

@@ -27,6 +27,8 @@ async function refresh(db, v) {
     const { rows: [inv] } = await db.query('SELECT status FROM billing_invoices WHERE id = $1', [v.sale_invoice_id]);
     if (inv && inv.status === 'paid') status = 'active';
   }
+  // An online purchase that was never paid (Checkout abandoned) lapses after two days.
+  if (status === 'pending_payment' && v.source === 'online' && Date.now() - new Date(v.created_at).getTime() > 2 * 864e5) status = 'void';
   if (['active', 'pending_payment'].includes(status) && v.expires_on && new Date(`${String(v.expires_on).slice(0, 10)}T23:59:59Z`) < new Date()) status = 'expired';
   if (status === 'active' && Number(v.balance) <= 0) status = 'redeemed';
   if (status !== v.status) {
@@ -36,7 +38,7 @@ async function refresh(db, v) {
   return v;
 }
 
-async function sell(pool, db, practiceId, b, actorId) {
+async function sell(pool, db, practiceId, b, actorId, { source = 'desk', skipPayLink = false } = {}) {
   const amount = round2(b.amount);
   if (!(amount > 0) || amount > 10000) throw err(400, 'The voucher value must be more than zero (up to 10,000).');
   if (!emailOk(b.purchaser_email) || !emailOk(b.recipient_email)) throw err(400, 'Check the email addresses.');
@@ -63,10 +65,10 @@ async function sell(pool, db, practiceId, b, actorId) {
   });
   const { rows: [v] } = await db.query(
     `INSERT INTO gift_vouchers (code, initial_amount, balance, status, purchaser_patient_id, purchaser_name, purchaser_email,
-                                recipient_name, recipient_email, message, expires_on, sale_invoice_id, created_by)
-     VALUES ($1, $2, $2, 'pending_payment', $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING *`,
+                                recipient_name, recipient_email, message, expires_on, sale_invoice_id, created_by, source)
+     VALUES ($1, $2, $2, 'pending_payment', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
     [code, amount, purchaser ? purchaser.id : null, purchaserName || null, b.purchaser_email || (purchaser && purchaser.email) || null,
-      String(b.recipient_name || '').slice(0, 160) || null, b.recipient_email || null, String(b.message || '').slice(0, 500) || null, expires, inv.id, actorId || null]);
+      String(b.recipient_name || '').slice(0, 160) || null, b.recipient_email || null, String(b.message || '').slice(0, 500) || null, expires, inv.id, actorId || null, source]);
   let payUrl = null;
   if (b.paid_at_desk) {
     const number = (await db.query('SELECT generate_billing_payment_number() AS num')).rows[0].num;
@@ -75,7 +77,7 @@ async function sell(pool, db, practiceId, b, actorId) {
        VALUES ($1, $2, $3, $4, $5, now(), 'completed', $6, 'Gift voucher sale, paid at the desk')`,
       [number, inv.id, purchaser ? purchaser.id : null, amount, b.paid_at_desk, code]);
     await applyPaid(db, inv.id, amount);
-  } else {
+  } else if (!skipPayLink) {
     payUrl = await tryPayLink(pool, db, practiceId, inv.id);
   }
   return { voucher: await refresh(db, v), invoiceId: inv.id, invoiceNumber: inv.invoice_number, payUrl };
@@ -167,4 +169,81 @@ async function voidVoucher(db, id, reason) {
   return detail(db, v.id);
 }
 
-module.exports = { sell, byCode, list, detail, redeem, reverse, voidVoucher, normCode, refresh };
+// ── Selling online (public page /p/<slug>/gift-vouchers) ────────────────────────────────────────
+const ONLINE_DEFAULTS = { enabled: false, amounts: [25, 50, 100], allow_custom: true, min: 10, max: 500, expiry_months: 12, terms: '' };
+
+async function onlineSettings(pool, practiceId) {
+  const { rows: [p] } = await pool.query('SELECT setup, stripe_charges_enabled, currency FROM public.practices WHERE id = $1', [practiceId]);
+  const saved = (p && p.setup && p.setup.giftVouchersOnline) || {};
+  return { ...ONLINE_DEFAULTS, ...saved, cardPaymentsReady: Boolean(p && p.stripe_charges_enabled), currency: (p && p.currency) || 'EUR' };
+}
+
+async function saveOnlineSettings(pool, practiceId, b) {
+  const cur = await onlineSettings(pool, practiceId);
+  const v = { enabled: b.enabled !== undefined ? Boolean(b.enabled) : cur.enabled };
+  const amounts = b.amounts !== undefined ? b.amounts : cur.amounts;
+  if (!Array.isArray(amounts) || amounts.length > 8 || amounts.some((a) => !(Number(a) >= 1 && Number(a) <= 10000))) throw err(400, 'Up to 8 preset amounts, each 1 to 10,000.');
+  v.amounts = [...new Set(amounts.map((a) => round2(a)))].sort((a, c) => a - c);
+  v.allow_custom = b.allow_custom !== undefined ? Boolean(b.allow_custom) : cur.allow_custom;
+  v.min = round2(b.min ?? cur.min); v.max = round2(b.max ?? cur.max);
+  if (!(v.min >= 1) || !(v.max >= v.min) || v.max > 10000) throw err(400, 'Custom amounts: minimum at least 1, maximum at least the minimum (up to 10,000).');
+  v.expiry_months = Number(b.expiry_months ?? cur.expiry_months);
+  if (!Number.isInteger(v.expiry_months) || v.expiry_months < 0 || v.expiry_months > 60) throw err(400, 'Expiry is 0 (never) to 60 months.');
+  v.terms = String(b.terms ?? cur.terms ?? '').slice(0, 1000);
+  if (v.enabled && !v.amounts.length && !v.allow_custom) throw err(400, 'Offer at least one amount.');
+  await pool.query(`UPDATE public.practices SET setup = jsonb_set(COALESCE(setup, '{}'::jsonb), '{giftVouchersOnline}', $2::jsonb), updated_at = now() WHERE id = $1`,
+    [practiceId, JSON.stringify(v)]);
+  return onlineSettings(pool, practiceId);
+}
+
+/** A purchase from the public page: a pending voucher, its sale invoice, and a Stripe Checkout link. */
+async function sellOnline(pool, db, practiceId, form, { successUrl, cancelUrl }) {
+  const cfg = await onlineSettings(pool, practiceId);
+  if (!cfg.enabled) throw err(404, 'This practice does not sell gift vouchers online.');
+  if (!cfg.cardPaymentsReady) throw err(409, 'Online payment is not available at the moment.');
+  const amount = round2(form.amount);
+  const preset = cfg.amounts.includes(amount);
+  if (!preset && !(cfg.allow_custom && amount >= cfg.min && amount <= cfg.max)) throw err(400, 'Choose one of the amounts offered.');
+  const name = String(form.purchaser_name || '').trim();
+  if (!name || !emailOk(form.purchaser_email) || !form.purchaser_email) throw err(400, 'Give your name and email address — the voucher is emailed to you.');
+  if (form.recipient_email && !emailOk(form.recipient_email)) throw err(400, 'Check the recipient’s email address.');
+  const expires = cfg.expiry_months ? new Date(Date.now() + cfg.expiry_months * 30.44 * 864e5).toISOString().slice(0, 10) : null;
+  const out = await sell(pool, db, practiceId, {
+    amount, purchaser_name: name.slice(0, 160), purchaser_email: form.purchaser_email, recipient_name: form.recipient_name,
+    recipient_email: form.recipient_email || null, message: form.message, expires_on: expires,
+  }, null, { source: 'online', skipPayLink: true });
+  const link = await require('./stripeConnect').createPayLink(pool, db, practiceId, out.invoiceId, { successUrl, cancelUrl });
+  return { voucherId: out.voucher.id, url: link.url };
+}
+
+/** After a sale invoice is paid by card (Stripe webhook): email the voucher to the buyer (and recipient). */
+async function onSalePaid(pool, practiceId, invoiceId) {
+  try {
+    const { rows: [t] } = await pool.query("SELECT schema_name FROM control.tenants WHERE practice_id::text = $1 AND status = 'active'", [String(practiceId || '')]);
+    if (!t) return null;
+    const { withTenant } = require('../db/tenantClient');
+    return await withTenant(pool, t.schema_name, async (db) => {
+      const { rows: [v0] } = await db.query('SELECT * FROM gift_vouchers WHERE sale_invoice_id = $1', [invoiceId]);
+      if (!v0 || v0.emailed_at || !v0.purchaser_email) return null;
+      const v = await refresh(db, v0);
+      if (v.status !== 'active') return null;
+      const { rows: [pr] } = await pool.query('SELECT name, currency FROM public.practices WHERE id = $1', [practiceId]);
+      const N = require('./notificationService');
+      const money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: (pr && pr.currency) || 'EUR' }).format(Number(v.initial_amount));
+      const practice = (pr && pr.name) || 'The practice';
+      const rows = [['Voucher code', `<strong style="font-size:18px;letter-spacing:1px">${v.code}</strong>`], ['Value', money],
+        ...(v.expires_on ? [['Valid until', String(v.expires_on).slice(0, 10)]] : []), ...(v.recipient_name ? [['For', N.escapeHtml(v.recipient_name)]] : [])];
+      const html = (to) => N.buildEmailHtml(`A gift voucher from ${N.escapeHtml(practice)}`, '#0f766e', `Hello ${N.escapeHtml(to)},`,
+        `${v.message ? `“${N.escapeHtml(v.message)}”<br><br>` : ''}Show this code when you pay at ${N.escapeHtml(practice)}; it can pay all or part of any bill.`, rows);
+      await N.sendEmail(v.purchaser_email, `Your gift voucher for ${practice}`, html(v.purchaser_name || 'there'));
+      if (v.recipient_email && v.recipient_email !== v.purchaser_email) await N.sendEmail(v.recipient_email, `A gift voucher for ${practice}`, html(v.recipient_name || 'there'));
+      await db.query('UPDATE gift_vouchers SET emailed_at = now(), updated_at = now() WHERE id = $1', [v.id]);
+      return { emailed: true, voucherId: v.id };
+    });
+  } catch (e) {
+    console.error('[gift-vouchers] voucher email failed:', e.message);
+    return null;
+  }
+}
+
+module.exports = { sell, byCode, list, detail, redeem, reverse, voidVoucher, normCode, refresh, onlineSettings, saveOnlineSettings, sellOnline, onSalePaid };

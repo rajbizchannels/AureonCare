@@ -153,4 +153,36 @@ router.post('/patients/:patientId/invoice', async (req, res) => {
   } finally { client.release(); }
 });
 
+// ── Gum (periodontal) charting (services/perioChart.js) ─────────────────────────────────────────
+//   GET    /patients/:patientId/perio     examinations, newest first, with summary and change
+//   POST   /patients/:patientId/perio     { exam_date, teeth: { "16": { pd[6], rec[6], bop[6], plaque[6], supp[6], mobility, furcation, missing } }, notes }
+//   GET    /perio/:id                     one examination with summary and the previous one for comparison
+//   PUT    /perio/:id   DELETE /perio/:id (void)
+const Perio = require('../services/perioChart');
+const perioOn = require('../services/clinicalFeatures').requireFeature('dentalChart', 'Gum charting is for dental practices.');
+const perioFail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ error: e.message })
+  : e.code === '42P01' ? res.status(503).json({ error: 'Gum charting is not set up on this server yet (database migration 117).' })
+    : (console.error(`[perio] ${what}:`, e.message), res.status(500).json({ error: `Failed to ${what}` })));
+router.get('/patients/:patientId/perio', perioOn, async (req, res) => {
+  try {
+    if (!(await patientExists(req.db, req.params.patientId))) return res.status(404).json({ error: 'Patient not found' });
+    res.json(await Perio.list(req.db, req.params.patientId));
+  } catch (e) { perioFail(res, e, 'load gum charts'); }
+});
+router.post('/patients/:patientId/perio', perioOn, async (req, res) => {
+  try {
+    if (!(await patientExists(req.db, req.params.patientId))) return res.status(404).json({ error: 'Patient not found' });
+    res.status(201).json(await Perio.create(req.db, req.params.patientId, req.body || {}, req.user.id));
+  } catch (e) { perioFail(res, e, 'save the gum chart'); }
+});
+router.get('/perio/:id', perioOn, async (req, res) => {
+  try { res.json(await Perio.get(req.db, req.params.id)); } catch (e) { perioFail(res, e, 'load the gum chart'); }
+});
+router.put('/perio/:id', perioOn, async (req, res) => {
+  try { res.json(await Perio.update(req.db, req.params.id, req.body || {})); } catch (e) { perioFail(res, e, 'save the gum chart'); }
+});
+router.delete('/perio/:id', perioOn, async (req, res) => {
+  try { res.json(await Perio.voidExam(req.db, req.params.id)); } catch (e) { perioFail(res, e, 'remove the gum chart'); }
+});
+
 module.exports = router;

@@ -69,7 +69,7 @@ const hoursFromNow = (h) => new Date(Date.now() + h * 3600e3).toISOString();
   const phq = await call('POST', '/api/form-management/submissions', Ps.doctor.token, { template_slug: 'phq9-depression-screening', patient_id: PP, status: 'submitted',
     form_data: { patient_name: 'Noah Test', visit_date: new Date().toISOString().slice(0, 10), ...Object.fromEntries([2, 2, 1, 1, 1, 1, 0, 0, 0].map((v, i) => [`phq${i + 1}`, opts[v]])) } });
   const scored = (await pool.query(`SELECT total FROM ${Ps.schema}.outcome_scores WHERE submission_id = $1`, [phq.body && phq.body.id])).rows[0];
-  check(`...where a PHQ-9 is submitted and scored (got ${phq.status}, total ${scored && scored.total})`, phq.status === 201 && scored && scored.total === 8);
+  check(`...where a PHQ-9 is submitted and scored (got ${phq.status}, total ${scored && scored.total})`, phq.status === 201 && scored && Number(scored.total) === 8);
   const Ci = await mk('Integ');
   await call('POST', '/api/practice-setup/apply', Ci.admin.token, { specialtyCodes: ['complementary_medicine'], mode: 'seed', acknowledgeUnreviewed: true });
   const cslugs = (await pool.query(`SELECT slug FROM ${Ci.schema}.form_templates`)).rows.map((r) => r.slug);

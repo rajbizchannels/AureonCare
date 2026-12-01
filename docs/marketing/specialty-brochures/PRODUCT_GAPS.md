@@ -1,6 +1,6 @@
 # Product gaps by audience, with an action plan
 
-> **Shipped since (December 2026):** PHQ-9/GAD-7 in the psychiatry pack · vitals screen (X4) · automatic member pricing · DAP/BIRP/therapy SOAP notes · TCM and homeopathy forms · deposits and no-show / late-cancellation fees (X3) · gift vouchers. See the tracker at the end.
+> **Shipped since (December 2026):** PHQ-9/GAD-7 in the psychiatry pack · vitals screen (X4) · automatic member pricing · DAP/BIRP/therapy SOAP notes · TCM and homeopathy forms · deposits and no-show / late-cancellation fees (X3) · gift vouchers · gum charting · recalls · osteopathy pack · more outcome measures · typed, printed and emailed prescriptions · photos on body-chart findings with compare (X6). See the tracker at the end.
 
 Found while writing the eight specialty brochures (November 2026). Each gap was checked against the
 code, not assumed. The brochures state the gaps that matter to a buyer under "Straight answers", so
@@ -101,26 +101,44 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker (December 2026)
+## 4. Tracker — pending items only (1 December 2026)
 
-| Item | Status |
-|---|---|
-| PHQ-9 / GAD-7 in the psychiatry pack | Shipped (pack v2) |
-| Vitals screen with trends (X4) | Shipped |
-| Automatic member discount and included sessions | Shipped |
-| DAP / BIRP / therapy SOAP note templates | Shipped (behavioural health and psychiatry v2) |
-| TCM and homeopathy forms | Shipped (complementary medicine v2) |
-| Deposits, no-show and late-cancellation fees (X3) | Shipped (migration 116) |
-| Gift vouchers | Shipped (migration 116); online purchase by the public is not built yet |
-| Clinical review of specialty packs (X1) | Pending — needs reviewing clinicians |
-| Photos on body-chart findings (X6) | Pending |
-| Recall lists (X7) | Pending |
-| SMS channel (X2) | Pending |
-| Outcome-measure registry (X5) | Pending |
-| Periodontal charting | Pending |
-| Osteopathy pack, herbal formula builder | Pending |
-| Imaging, food database import, food diary, card terminal | Later |
-| Clozapine / lithium monitoring alerts | Later |
-| 837D, 42 CFR Part 2 (US only) | Later |
-| EU e-prescribing | Later, per country |
-| Brochure photos | Blocked: photo hosts not reachable from this session |
+### To go live (deployment, in order)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Merge `claude/security-audit-impact-vEc4g` into `main` | Pending: gum charting, recalls, osteopathy, new outcome measures, online vouchers, typed / printed / emailed prescriptions, finding photos, vitals in the chart are not on `main` yet |
+| 2 | Paste migration 117, then 118 | Pending (production has 115 and 116) |
+| 3 | Paste the regenerated `apply-specialty-packs.sql` (adds osteopathy) | Pending (production has 44 packs, no osteopathy) |
+| 4 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
+| 5 | Confirm `AC_SM_U` / `AC_SM_W` (email) and `CRON_SECRET` in Vercel | Confirm: emailed prescriptions, recall reminders, voucher emails, appointment reminders and membership billing need them |
+| 6 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
+
+### Product
+
+| Item | Who it matters to | Notes |
+|---|---|---|
+| Clinical review of the specialty content | Everyone | All packs are labelled drafts until a clinician approves them |
+| Dermatoscope import; biopsy result tracking | Dermatologists | Photos are uploaded as JPEG/PNG; results filed as documents |
+| SMS reminders | Everyone | Email and WhatsApp only today |
+| Homeopathic remedy library / repertory | Homeopaths | Remedies are typed on the case-taking form |
+| Imaging upload and viewer | Dentists, chiropractors, osteopaths | Later |
+| Larger food database; patient food diary | Dietitians, nutritionists | Later |
+| Medication monitoring alerts (clozapine, lithium) | Psychiatrists | Later |
+| National e-prescribing in Europe | Psychiatrists and other prescribers | Later; prescriptions are printed today |
+| In-person card terminal | Self-pay practices | Later |
+| US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | Later |
+| WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
+| Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
+
+## 5. Readiness by audience (after steps 1–5)
+
+| Audience | Verdict | Strong today | Main gaps |
+|---|---|---|---|
+| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, recalls, deposits and no-show fees | Imaging; US insurance claims (837D) |
+| Dermatologists | Ready to pilot | Body chart with size and severity, dated photos on each finding with side-by-side and overlay compare, dermatology services, aesthetics billing, recalls | No dermatoscope import; no biopsy-result tracking list |
+| Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, ePrescribe with checks, printed or emailed prescriptions, vitals for monitoring | No controlled-drug e-prescribing (deliberate); no monitoring alerts; no EU e-prescribing |
+| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, weight and waist trends in the chart, groups, programmes and memberships | Small food database (about 116 foods); no food diary |
+| Chiropractors | Ready to pilot | Spine body chart, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Imaging; licensed measures (Oswestry) excluded |
+| Osteopaths | Ready to pilot after step 3 | New starter content, body chart, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath; imaging |
+| Homeopaths | Basic pilot | Case-taking and follow-up forms with remedy and potency, typed prescriptions printed or emailed, memberships, online booking and vouchers | No remedy library or repertory; no dispensing |

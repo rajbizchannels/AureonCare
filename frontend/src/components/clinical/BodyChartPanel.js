@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, CheckCircle2, Trash2 } from 'lucide-react';
+import { Loader2, CheckCircle2, Trash2, Camera } from 'lucide-react';
+import FindingPhotos from './FindingPhotos';
 import { cj } from './clinicalApi';
 
 // Region boxes on a 100 × 200 figure [x, y, w, h]. Front: the patient's right is on the viewer's
@@ -75,6 +76,7 @@ const BodyChartPanel = ({ patientId, theme, addNotification }) => {
   const [data, setData] = useState(null);
   const [showResolved, setShowResolved] = useState(false);
   const [draft, setDraft] = useState(null);
+  const [photosFor, setPhotosFor] = useState(null);
   const load = useCallback(() => cj(`/body-chart/patients/${patientId}`).then(setData).catch((e) => addNotification?.('alert', e.message)), [patientId, addNotification]);
   useEffect(() => { cj('/body-chart/meta').then(setMeta).catch(() => {}); load(); }, [load]);
   const visible = useMemo(() => (data ? data.findings.filter((f) => showResolved || f.status === 'active') : []), [data, showResolved]);
@@ -142,16 +144,23 @@ const BodyChartPanel = ({ patientId, theme, addNotification }) => {
         {visible.length ? (
           <ul className="divide-y divide-gray-200/30 text-sm">
             {visible.map((f) => (
-              <li key={f.id} className="py-2 flex items-center justify-between gap-3">
+              <li key={f.id} className="py-2">
+              <div className="flex items-center justify-between gap-3">
                 <span className="flex items-center gap-2">
                   <span className="inline-block w-3 h-3 rounded-full" style={{ background: COLORS[f.finding_type] || '#64748b' }} />
                   <span><strong>{f.finding_label}</strong> · {f.region_label}{f.label ? ` · ${f.label}` : ''}{f.size_mm != null ? ` · ${f.size_mm} mm` : ''}{f.severity != null ? ` · ${f.severity}/10` : ''}
                     <span className={`ml-2 ${muted}`}>{String(f.observed_on).slice(0, 10)}{f.status === 'resolved' ? ` · resolved ${String(f.resolved_on).slice(0, 10)}` : ''}</span></span>
                 </span>
                 <span className="flex gap-1">
+                  <button type="button" onClick={() => setPhotosFor(photosFor === f.id ? null : f.id)} aria-expanded={photosFor === f.id}
+                    className={`p-1.5 rounded hover:bg-cyan-500/10 inline-flex items-center gap-1 ${photosFor === f.id ? 'text-cyan-500' : ''}`} title="Photos">
+                    <Camera className="w-4 h-4" />{f.photo_count ? <span className="text-xs">{f.photo_count}</span> : null}
+                  </button>
                   {f.status === 'active' && <button type="button" onClick={() => resolve(f.id)} className="p-1.5 rounded hover:bg-emerald-500/10" title="Mark resolved"><CheckCircle2 className="w-4 h-4 text-emerald-600" /></button>}
                   <button type="button" onClick={() => remove(f.id)} className="p-1.5 rounded hover:bg-red-500/10" title="Remove"><Trash2 className="w-4 h-4 text-red-500" /></button>
                 </span>
+              </div>
+              {photosFor === f.id && <FindingPhotos finding={f} theme={theme} addNotification={(t, m) => { addNotification?.(t, m); if (t === 'success') load(); }} />}
               </li>
             ))}
           </ul>

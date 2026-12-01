@@ -1,57 +1,56 @@
-// Scored outcome measures (migration 112): PHQ-9 and GAD-7, from the practice's form submissions.
+// Scored outcome measures, from the practice's form submissions (migrations 112, 118).
 //
-// The forms come from the behavioural-health pack (slugs phq9-depression-screening,
-// gad7-anxiety-screening). Each item is answered 0–3 ("0 – Not at all" … "3 – Nearly every day").
-// Bands are the published ones (Kroenke 2001; Spitzer 2006). A total is only given when every
-// item is answered — a partly answered questionnaire is kept, marked incomplete, never guessed.
-// PHQ-9 item 9 (thoughts of self-harm) above 0 raises a risk flag whatever the total.
+// The registry — items, ranges, bands, direction, response rule — is services/outcomeMeasureDefs.js.
+// A total is only given when every item is answered: a partly answered questionnaire is kept,
+// marked incomplete, never guessed. A risk item (PHQ-9 item 9, EPDS item 10) above its threshold
+// raises a flag whatever the total.
 
-const MEASURES = {
-  'PHQ-9': {
-    label: 'PHQ-9 (depression)',
-    slugs: ['phq9-depression-screening', 'phq-9', 'phq9'],
-    items: ['phq1', 'phq2', 'phq3', 'phq4', 'phq5', 'phq6', 'phq7', 'phq8', 'phq9'],
-    max: 27,
-    bands: [[0, 4, 'Minimal'], [5, 9, 'Mild'], [10, 14, 'Moderate'], [15, 19, 'Moderately severe'], [20, 27, 'Severe']],
-    riskItem: 'phq9',
-    remission: 5,       // total below this
-  },
-  'GAD-7': {
-    label: 'GAD-7 (anxiety)',
-    slugs: ['gad7-anxiety-screening', 'gad-7', 'gad7'],
-    items: ['gad1', 'gad2', 'gad3', 'gad4', 'gad5', 'gad6', 'gad7'],
-    max: 21,
-    bands: [[0, 4, 'Minimal'], [5, 9, 'Mild'], [10, 14, 'Moderate'], [15, 21, 'Severe']],
-    riskItem: null,
-    remission: 5,
-  },
-};
+const { MEASURES } = require('./outcomeMeasureDefs');
 const ALL_SLUGS = Object.values(MEASURES).flatMap((m) => m.slugs);
 
-/** "2 – More than half the days" / 2 / "2" → 2; anything else → null. */
-function itemValue(v) {
-  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 && v <= 3 ? v : null;
-  const m = /^\s*([0-3])(?:\s|$|[–—-])/.exec(String(v == null ? '' : v));
-  return m ? Number(m[1]) : null;
+/** "2 – More than half the days" / 2 / "2" → 2 (within [min, max]); anything else → null. */
+function itemValue(v, min = 0, max = 3) {
+  let n = null;
+  if (typeof v === 'number') n = v;
+  else {
+    const m = /^\s*(\d{1,2})(?:\s|$|[–—-])/.exec(String(v == null ? '' : v));
+    n = m ? Number(m[1]) : null;
+  }
+  return Number.isInteger(n) && n >= min && n <= max ? n : null;
 }
 
 const measureForSlug = (slug) => Object.keys(MEASURES).find((k) => MEASURES[k].slugs.includes(String(slug || '').toLowerCase())) || null;
+const round1 = (n) => Math.round(n * 10) / 10;
 
 /** Scores one questionnaire's answers. */
 function score(measure, answers = {}) {
   const def = MEASURES[measure];
   if (!def) throw new Error(`Unknown measure ${measure}`);
-  const values = def.items.map((id) => itemValue(answers[id]));
+  const values = def.items.map((id) => itemValue(answers[id], def.itemMin, def.itemMax));
   const answered = values.filter((v) => v !== null).length;
   const complete = answered === def.items.length;
-  const total = complete ? values.reduce((a, b) => a + b, 0) : null;
+  let total = null;
+  if (complete) {
+    const sum = values.reduce((a, b) => a + b, 0);
+    total = def.scoring === 'mean' ? round1(sum / values.length) : def.scoring === 'sum_x4' ? sum * 4 : sum;
+  }
   const band = total == null ? null : def.bands.find(([lo, hi]) => total >= lo && total <= hi);
-  const riskValue = def.riskItem ? itemValue(answers[def.riskItem]) : null;
+  const riskValue = def.risk ? itemValue(answers[def.risk.item], def.itemMin, def.itemMax) : null;
   return {
     measure, total, max: def.max, severity: band ? band[2] : null,
     itemScores: values.map((v) => (v === null ? -1 : v)), answered, complete,
-    riskFlag: Boolean(riskValue && riskValue > 0),
+    riskFlag: Boolean(def.risk && riskValue != null && riskValue > def.risk.above),
   };
+}
+
+/** Did the change from first to last meet the measure's response rule? */
+function responded(def, first, last) {
+  if (!first || !last || first === last || first.total == null || last.total == null) return null;
+  const r = def.response || { type: 'halve' };
+  if (r.type === 'halve') return first.total > 0 ? last.total <= first.total / 2 : null;
+  if (r.type === 'decrease') return first.total - last.total >= r.by;
+  if (r.type === 'increase') return last.total - first.total >= r.by;
+  return null;
 }
 
 /** Score (or re-score) one form submission and store it. Returns the stored row or null. */
@@ -91,7 +90,7 @@ async function history(db, patientId) {
   return Object.keys(MEASURES).map((measure) => {
     const def = MEASURES[measure];
     const points = rows.filter((r) => r.measure === measure).map((r) => ({
-      id: r.id, submissionId: r.submission_id, administeredAt: r.administered_at, total: r.total, max: def.max,
+      id: r.id, submissionId: r.submission_id, administeredAt: r.administered_at, total: r.total == null ? null : Number(r.total), max: def.max,
       severity: r.severity, complete: r.complete, answered: r.answered, riskFlag: r.risk_flag, itemScores: r.item_scores,
     }));
     const scored = points.filter((p) => p.total != null);
@@ -103,9 +102,10 @@ async function history(db, patientId) {
       points,
       latest: last || null,
       change,
-      // Conventional readings: response = at least 50% lower than the first score; remission = below 5.
-      response: first && last && first.total > 0 && first !== last ? last.total <= first.total / 2 : null,
-      remission: last ? last.total < def.remission : null,
+      direction: def.direction, min: def.min || 0,
+      responseRule: def.response,
+      response: responded(def, first, last),
+      remission: last && def.remission != null ? last.total < def.remission : null,
       riskFlag: points.some((p) => p.riskFlag),
       latestRiskFlag: points.length ? points[points.length - 1].riskFlag : false,
     };

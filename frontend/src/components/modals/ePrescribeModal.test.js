@@ -20,6 +20,10 @@ jest.mock('../../hooks/useAudit', () => ({
   }),
 }));
 
+jest.mock('../../api/apiService', () => ({ apiFetch: jest.fn() }));
+// eslint-disable-next-line import/first
+import { apiFetch } from '../../api/apiService';
+
 let api;
 beforeEach(() => {
   api = {
@@ -81,4 +85,44 @@ test('nothing in the empty state mentions the database, a port or the console', 
   for (const leak of ['migration', 'console', 'port ', 'localhost', 'F12', 'backend server']) {
     expect(text.toLowerCase()).not.toContain(leak.toLowerCase());
   }
+});
+
+test('a prescription can be typed in by hand, with its composition, and is not sent electronically', async () => {
+  renderModal();
+  await userEvent.click(screen.getByRole('button', { name: 'Type it in' }));
+  await userEvent.type(screen.getByLabelText(/Medicine or formula/), 'Gui Pi Tang granules');
+  await userEvent.type(screen.getByLabelText(/Composition/), 'Huang Qi 12 g{enter}Dang Shen 9 g');
+  await userEvent.type(screen.getByPlaceholderText('e.g., 500mg'), '6 g');
+  await userEvent.click(screen.getAllByRole('combobox').find((c) => /Select frequency/.test(c.textContent)));
+  await userEvent.click(await screen.findByRole('option', { name: /Twice daily/ }));
+  await userEvent.type(screen.getByPlaceholderText('e.g., 30 days'), '14 days');
+  await userEvent.click(screen.getByRole('button', { name: /Add to Prescription/ }));
+  expect(await screen.findByText('typed · print only')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /Create 1 Prescription/ }));
+  await waitFor(() => expect(api.createPrescription).toHaveBeenCalled());
+  const payload = api.createPrescription.mock.calls[0][0];
+  expect(payload.medicationName).toBe('Gui Pi Tang granules');
+  expect(payload.ndcCode).toBeUndefined();
+  expect(payload.instructions).toMatch(/Composition:\nHuang Qi 12 g\nDang Shen 9 g/);
+  expect(api.sendErx).not.toHaveBeenCalled();
+  expect(api.checkPrescriptionSafety).not.toHaveBeenCalled();
+});
+
+test('the prescription can be emailed as a PDF, prefilled with the patient\'s address', async () => {
+  apiFetch.mockResolvedValue({ ok: true, json: async () => ({ sent: true }) });
+  renderModal({ patient: { id: 'pat-1', first_name: 'Ada', last_name: 'Lovelace', mrn: 'MRN-1', email: 'ada@example.com' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Type it in' }));
+  await userEvent.type(screen.getByLabelText(/Medicine or formula/), 'Arnica 30C');
+  await userEvent.type(screen.getByPlaceholderText('e.g., 500mg'), '3 pillules');
+  await userEvent.click(screen.getAllByRole('combobox').find((c) => /Select frequency/.test(c.textContent)));
+  await userEvent.click(await screen.findByRole('option', { name: /Twice daily/ }));
+  await userEvent.type(screen.getByPlaceholderText('e.g., 30 days'), '5 days');
+  await userEvent.click(screen.getByRole('button', { name: /Add to Prescription/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Email' }));
+  expect(screen.getByLabelText('Email address')).toHaveValue('ada@example.com');
+  await userEvent.click(screen.getByRole('button', { name: /Send email/ }));
+  await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/prescriptions/email', expect.objectContaining({ method: 'POST' })));
+  const body = JSON.parse(apiFetch.mock.calls.find((c) => c[0] === '/prescriptions/email')[1].body);
+  expect(body).toEqual(expect.objectContaining({ ids: ['rx-1'], to: 'ada@example.com', recipient: 'patient' }));
+  expect(api.sendErx).not.toHaveBeenCalled();
 });

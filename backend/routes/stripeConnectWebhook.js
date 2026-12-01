@@ -54,6 +54,10 @@ router.post('/', async (req, res) => {
         result = event.data.object && event.data.object.mode === 'subscription'
           ? await require('../services/memberships').onCheckoutCompleted(pool, event)
           : await connect.recordCheckoutPayment(pool, event);
+        // A gift voucher bought online: email the code once its sale invoice is paid.
+        if (result && result.recorded && result.invoiceId) {
+          await require('../services/giftVouchers').onSalePaid(pool, ((event.data.object || {}).metadata || {}).practice_id, result.invoiceId);
+        }
         break;
       // Card-billed patient memberships (Stripe subscriptions on the practice's account).
       case 'invoice.paid':

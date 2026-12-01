@@ -1424,3 +1424,51 @@ What practices see:
   voucher.
 
 Tests: `npm run test:billing-extras` (36 checks).
+
+## Migrations 117 and 118 — gum charting, recalls, outcome measures, online vouchers, osteopathy; typed prescriptions
+
+Paste these, in order. Each is safe to re-run.
+
+1. `backend/migrations/117_gum_recalls_herbal_measures.sql`: the tables `perio_exams`, `recall_rules`,
+   `patient_recalls`, `body_chart_photos` in every practice; decimal outcome scores; the voucher columns
+   `source` and `emailed_at`; and the `osteopathy` specialty.
+2. `backend/migrations/118_outcome_measure_forms.sql`: the PCL-5, AUDIT, K10, WHO-5, EPDS, pain-rating and PSFS
+   questionnaires as base forms in every practice. New practices get them automatically.
+3. `backend/scripts/manual/apply-specialty-packs.sql` (regenerated): adds the osteopathy pack v1.
+
+What practices see:
+
+- **Patients ▸ Outcome Measures:** nine scored questionnaires, each with its own bands, direction and response rule.
+  Self-harm items flag on PHQ-9 and EPDS. Also switched on for chiropractic, physiotherapy, osteopathy,
+  complementary medicine, sports medicine and obstetrics.
+- **Patients ▸ Gum Chart** (dental practices): six sites per tooth (depth, recession, bleeding, plaque), plus
+  mobility and furcation. Summary: mean depth, sites of 4 mm or more and 6 mm or more, bleeding and plaque %, and
+  the change since the last exam.
+- **Scheduling ▸ Recalls:**
+  - Rules such as "Scale and polish every 6 months" create a recall when a matching visit is completed.
+  - Booking a matching visit marks the recall booked; cancelling that booking makes it due again.
+  - Reminders are emailed by hand, in bulk, or daily. The daily run is inside the 06:00 reminders cron, so no new
+    cron entry is needed.
+- **ePrescribe ▸ Type it in:** any medicine not in the drug list, or a herbal or compounded formula, is typed in by hand,
+  with an optional composition (one ingredient per line). Typed items are not interaction-checked and are not sent
+  electronically (`send-erx` answers 422). **Print All** now prints for real: one locked PDF of the prescriptions on
+  the practice letterhead, with a signature line (`GET /api/prescriptions/print?ids=…`). There is no separate herbal
+  module.
+- **ePrescribe ▸ Email:** sends the same locked PDF as an email attachment to the pharmacy, the patient or another
+  address (`POST /api/prescriptions/email`). The email body carries no clinical details; each send is written to the
+  audit log. Needs SMTP (`AC_SM_U` / `AC_SM_W`); without it the button answers "email is not set up" (503).
+- **Body Chart ▸ Photos** (camera button on each finding): dated photos of a mole, lesion or wound, compared side by
+  side or blended as an overlay. Shrunk to 2048 px in the browser, stripped of metadata, stored encrypted, counted
+  towards the plan's storage, and never shown in the patient portal. Opening one is audit-logged.
+- **Patient chart:** vitals and body measures are recorded and trended in the chart overview. There is no separate
+  Vitals tab.
+- **Billing ▸ Gift vouchers ▸ Sell online:**
+  - Buyers purchase at `/p/<slug>/gift-vouchers` and pay through Stripe Checkout on the practice's own account.
+  - The existing Connect webhook (`checkout.session.completed`) records the payment and emails the code to the
+    buyer and the recipient.
+  - It needs a public practice profile (Link only or Searchable) and card payments enabled.
+  - Unpaid online purchases lapse after two days.
+- **Osteopathy:** can be chosen in Practice Setup. It adds services, appointment types, a case history, a consent
+  form and a treatment note, and turns on the body chart and outcome measures.
+
+Tests: `npm run test:practice-extras` (42 checks).

@@ -154,6 +154,66 @@ router.get('/', async (req, res) => {
 });
 
 // Get single prescription
+// GET /api/prescriptions/print?ids=a,b — one locked PDF of a patient's prescriptions (drug-list or
+// typed in by hand), on the practice letterhead with a signature line (services/prescriptionPdf.js).
+router.get('/print', async (req, res) => {
+  try {
+    const ids = String(req.query.ids || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const buf = await require('../services/prescriptionPdf').pdf(req.app.locals.pool, req.db || req.app.locals.pool, practiceId, ids);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="prescription.pdf"', 'Cache-Control': 'no-store' });
+    res.send(buf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error printing prescriptions:', e.message);
+    res.status(500).json({ error: 'Failed to print the prescription' });
+  }
+});
+
+// POST /api/prescriptions/email { ids: [...], to, recipient: 'pharmacy'|'patient', note? } — emails the printed
+// prescription (locked PDF) as an attachment. The email body names no medicine; every send is audited.
+router.post('/email', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+    const to = String(b.to || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return res.status(400).json({ error: 'Enter a valid email address.' });
+    const recipient = b.recipient === 'patient' ? 'patient' : 'pharmacy';
+    const pool = req.db || req.app.locals.pool;
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const P = require('../services/prescriptionPdf');
+    const ctx = await P.load(req.app.locals.pool, pool, practiceId, ids);
+    const buf = await P.render(ctx);
+    const N = require('../services/notificationService');
+    const practice = ctx.practice.name || 'Your practice';
+    const who = recipient === 'patient' ? `${ctx.patient.first_name || ''}`.trim() : '';
+    const note = b.note ? `<br><br>${N.escapeHtml(String(b.note).slice(0, 500))}` : '';
+    const html = N.buildEmailHtml('Prescription', '#0f766e', `Hello${who ? ` ${N.escapeHtml(who)}` : ''},`,
+      recipient === 'patient'
+        ? `Your prescription from ${N.escapeHtml(practice)} is attached as a PDF.${note}`
+        : `${N.escapeHtml(practice)} has sent a prescription for you to dispense. It is attached as a PDF; please contact the practice with any questions.${note}`, []);
+    const out = await N.sendEmail(to, `Prescription from ${practice}`, html, {
+      attachments: [{ filename: 'prescription.pdf', content: buf, contentType: 'application/pdf' }],
+    });
+    if (out && out.sent === false) {
+      return res.status(503).json({ error: out.reason === 'smtp_not_configured' ? 'Email is not set up on this server, so the prescription was not sent. Print it instead.' : `Not sent: ${out.reason}` });
+    }
+    try {
+      await pool.query(
+        `INSERT INTO audit_logs (user_id, user_email, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                                 action_description, module, patient_id, status, metadata)
+         VALUES ($1,$2,$3,$4,$5,'email','prescription','Prescription',$6,$7,'EHR',$8,'success',$9)`,
+        [req.user.id, req.user.email || null, req.user.role || null, req.ip, req.get('user-agent'), ids[0],
+          `Emailed ${ids.length} prescription(s) to the ${recipient}`, ctx.rows[0].patient_id, JSON.stringify({ ids, recipient, to })]);
+    } catch (e) { console.error('[prescriptions] email audit failed:', e.message); }
+    res.json({ sent: true, to, count: ids.length });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error emailing prescriptions:', e.message);
+    res.status(500).json({ error: 'Failed to email the prescription' });
+  }
+});
+
 router.get('/:id', auditPhiRead('prescription'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -534,6 +594,12 @@ router.post('/:id/send-erx', async (req, res) => {
     }
 
     const prescription = prescriptionResult.rows[0];
+
+    // A prescription typed in by hand (not from the drug list, e.g. a herbal formula) has no NDC and
+    // cannot go over the e-prescribing network: it is printed instead.
+    if (!prescription.ndc_code) {
+      return res.status(422).json({ error: 'This prescription was typed in by hand, so it cannot be sent electronically. Print it instead.', code: 'typed_prescription' });
+    }
 
     // With Surescripts switched on, the prescription is sent as an NCPDP SCRIPT NewRx and is
     // only marked sent when the network accepts it. Missing data or a network Error is a 422

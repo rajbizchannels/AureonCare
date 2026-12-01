@@ -1,0 +1,113 @@
+{
+  "code": "osteopathy",
+  "version": 1,
+  "label": "Osteopathy",
+  "description": "Starting configuration for an osteopathic practice: case history and examination, osteopathic treatment (structural, cranial, visceral), pregnancy and paediatric care, a case-history form, consent to treatment and a treatment note. Pairs with body-region charting and the pain-rating and PSFS outcome measures.",
+  "modules": { "hide": ["camps", "clinicalServices"] },
+  "terminology": { "provider": "Osteopath", "providers": "Osteopaths", "appointment": "Appointment", "appointments": "Appointments" },
+  "appointmentTypes": [
+    { "name": "Initial Consultation and Treatment", "durationMinutes": 60, "color": "#2563EB", "displayOrder": 10 },
+    { "name": "Follow-up Treatment", "durationMinutes": 30, "color": "#059669", "displayOrder": 20 },
+    { "name": "Extended Treatment", "durationMinutes": 45, "color": "#0891B2", "displayOrder": 30 },
+    { "name": "Pregnancy Osteopathy", "durationMinutes": 45, "color": "#DB2777", "displayOrder": 40 },
+    { "name": "Children and Babies", "durationMinutes": 30, "color": "#F59E0B", "displayOrder": 50 },
+    { "name": "Sports Injury Assessment", "durationMinutes": 45, "color": "#7C3AED", "displayOrder": 60 }
+  ],
+  "serviceCategories": [
+    { "name": "Consultation", "icon": "clipboard-list", "displayOrder": 10 },
+    { "name": "Osteopathic Treatment", "icon": "activity", "displayOrder": 20 },
+    { "name": "Specialist Care", "icon": "heart", "displayOrder": 30 },
+    { "name": "Rehabilitation and Courses", "icon": "dumbbell", "displayOrder": 40 }
+  ],
+  "offerings": [
+    { "name": "Initial Consultation and Treatment", "categoryName": "Consultation", "durationMinutes": 60, "cptCodes": ["99203", "98926"] },
+    { "name": "Follow-up Treatment", "categoryName": "Osteopathic Treatment", "durationMinutes": 30, "cptCodes": ["98925"] },
+    { "name": "Extended Treatment", "categoryName": "Osteopathic Treatment", "durationMinutes": 45, "cptCodes": ["98926"] },
+    { "name": "Osteopathic Manipulative Treatment, 1-2 regions", "categoryName": "Osteopathic Treatment", "durationMinutes": 30, "cptCodes": ["98925"] },
+    { "name": "Osteopathic Manipulative Treatment, 3-4 regions", "categoryName": "Osteopathic Treatment", "durationMinutes": 30, "cptCodes": ["98926"] },
+    { "name": "Osteopathic Manipulative Treatment, 5-6 regions", "categoryName": "Osteopathic Treatment", "durationMinutes": 40, "cptCodes": ["98927"] },
+    { "name": "Cranial Osteopathy", "categoryName": "Osteopathic Treatment", "durationMinutes": 30, "cptCodes": ["98925"] },
+    { "name": "Visceral Osteopathy", "categoryName": "Osteopathic Treatment", "durationMinutes": 30, "cptCodes": ["98926"] },
+    { "name": "Pregnancy Osteopathy", "categoryName": "Specialist Care", "durationMinutes": 45, "cptCodes": ["98926"] },
+    { "name": "Paediatric Osteopathy", "categoryName": "Specialist Care", "durationMinutes": 30, "cptCodes": ["98925"] },
+    { "name": "Sports Injury Assessment and Treatment", "categoryName": "Specialist Care", "durationMinutes": 45, "cptCodes": ["99213", "98926"] },
+    { "name": "Rehabilitation Exercise Session", "categoryName": "Rehabilitation and Courses", "durationMinutes": 30, "cptCodes": ["97110"] },
+    { "name": "Course of 6 Treatments", "categoryName": "Rehabilitation and Courses", "durationMinutes": 30, "cptCodes": ["98925"] }
+  ],
+  "formTemplates": [
+    {
+      "slug": "osteopathic-case-history",
+      "name": "Osteopathic Case History",
+      "description": "Case history before the first appointment: the complaint, its history, general health, medicines and red-flag screening.",
+      "templateType": "onboarding",
+      "categorySlug": "onboarding",
+      "version": "1.0",
+      "languages": ["en"],
+      "complianceTags": [],
+      "fields": [
+        { "id": "main_complaint", "type": "textarea", "label": "What is the main problem you would like help with?", "required": true },
+        { "id": "areas", "type": "checkboxes", "label": "Where do you feel it?", "options": ["Head or jaw", "Neck", "Shoulder", "Upper back", "Lower back", "Pelvis or hip", "Arm or hand", "Knee", "Leg or foot", "Abdomen", "Other"], "required": true },
+        { "id": "onset", "type": "select", "label": "How did it start?", "options": ["Gradually", "Suddenly", "After an injury or fall", "After sport or exercise", "During or after pregnancy", "Not sure"] },
+        { "id": "duration", "type": "text", "label": "How long have you had it?" },
+        { "id": "pain_now", "type": "scale", "label": "Pain right now, out of 10" },
+        { "id": "better_worse", "type": "textarea", "label": "What makes it better, and what makes it worse?" },
+        { "id": "heading_health", "type": "heading", "label": "Your general health" },
+        { "id": "conditions", "type": "checkboxes", "label": "Do you have, or have you had, any of these?", "options": ["Osteoporosis", "Cancer", "Heart or blood pressure problems", "Stroke", "Diabetes", "Inflammatory arthritis", "Blood-thinning medicine", "Recent surgery", "Pregnancy (now)", "None of these"] },
+        { "id": "medicines", "type": "textarea", "label": "Medicines and supplements you take" },
+        { "id": "red_flags", "type": "checkboxes", "label": "Since this started, have you had any of these?", "options": ["Numbness around the groin or buttocks", "New problems passing urine or controlling your bladder or bowels", "Weakness in your legs", "Unexplained weight loss", "Fever or night sweats", "Pain that is worse at night and not eased by rest", "None of these"] },
+        { "id": "red_flag_note", "type": "paragraph", "label": "If you have new numbness around the groin, or new bladder or bowel problems, seek urgent medical help today rather than waiting for this appointment." },
+        { "id": "gp", "type": "text", "label": "Your GP or family doctor (name and practice)" },
+        { "id": "goals", "type": "textarea", "label": "What would you like to be able to do again?" }
+      ]
+    },
+    {
+      "slug": "osteopathy-treatment-consent",
+      "name": "Consent to Osteopathic Treatment",
+      "templateType": "consent",
+      "categorySlug": "consent",
+      "version": "1.0",
+      "languages": ["en"],
+      "complianceTags": [],
+      "requireSignature": true,
+      "fields": [
+        { "id": "intro", "type": "paragraph", "label": "Osteopathic treatment may include soft-tissue techniques, joint articulation and manipulation, muscle energy, cranial and visceral techniques, and exercise advice. Your osteopath will explain the findings, the proposed treatment, the alternatives and the risks before treating you." },
+        { "id": "risks", "type": "paragraph", "label": "Common effects are short-lived soreness, stiffness or tiredness for a day or two. Serious complications are rare. You may ask questions, have a chaperone present, and decline or stop any part of the treatment at any time." },
+        { "id": "chaperone", "type": "radio", "label": "Would you like a chaperone present?", "options": ["No", "Yes"] },
+        { "id": "understood", "type": "checkbox", "label": "I have read and understood this, and my questions have been answered.", "required": true },
+        { "id": "signature", "type": "signature", "label": "Signature", "required": true },
+        { "id": "signed_on", "type": "date", "label": "Date", "required": true }
+      ]
+    },
+    {
+      "slug": "osteopathic-treatment-note",
+      "name": "Osteopathic Treatment Note",
+      "description": "Examination findings, working diagnosis, treatment given and advice, for each appointment.",
+      "templateType": "clinical",
+      "categorySlug": "clinical",
+      "version": "1.0",
+      "languages": ["en"],
+      "complianceTags": [],
+      "requireSignature": true,
+      "fields": [
+        { "id": "patient_name", "type": "text", "label": "Patient Name", "required": true },
+        { "id": "visit_date", "type": "date", "label": "Date", "required": true },
+        { "id": "subjective", "type": "textarea", "label": "Presentation and change since last visit", "required": true },
+        { "id": "observation", "type": "textarea", "label": "Observation, palpation and movement findings" },
+        { "id": "tests", "type": "textarea", "label": "Orthopaedic and neurological tests" },
+        { "id": "working_diagnosis", "type": "textarea", "label": "Working diagnosis", "required": true },
+        { "id": "techniques", "type": "checkboxes", "label": "Techniques used", "options": ["Soft tissue", "Articulation", "High-velocity low-amplitude", "Muscle energy", "Myofascial release", "Counterstrain", "Cranial", "Visceral", "Dry needling", "Exercise prescription"] },
+        { "id": "regions", "type": "text", "label": "Regions treated" },
+        { "id": "consent_confirmed", "type": "checkbox", "label": "Consent confirmed for today's treatment", "required": true },
+        { "id": "advice", "type": "textarea", "label": "Advice and exercises given" },
+        { "id": "plan", "type": "textarea", "label": "Plan and next appointment" },
+        { "id": "osteopath_signature", "type": "signature", "label": "Osteopath signature", "required": true }
+      ]
+    }
+  ],
+  "codeSets": {
+    "icd10": ["M54.2", "M54.50", "M54.6", "M53.3", "M25.511", "M25.512", "M79.18", "M62.830", "G44.209", "M99.01", "M99.03", "M99.04", "O26.899"],
+    "cpt": ["98925", "98926", "98927", "98928", "98929", "97140", "97110", "99203", "99213"]
+  },
+  "settings": { "defaultAppointmentDuration": 30, "slotIntervalMinutes": 15 },
+  "reports": { "show": ["clinical", "operational", "financial"] }
+}

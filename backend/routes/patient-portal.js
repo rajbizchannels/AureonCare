@@ -1395,6 +1395,7 @@ router.post('/:patientId/appointments', async (req, res) => {
       } catch (e) { console.warn('[portal] telehealth link not created:', e.message); }
     }
     const deposit = await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, db, req.tenant.practiceId, appt, { source: 'online' });
+    await require('../services/recalls').onAppointment(db, appt, 'created');
     res.status(201).json(deposit ? { ...appt, deposit: { amount: deposit.amount, invoiceNumber: deposit.invoiceNumber, payUrl: deposit.payUrl } } : appt);
   } catch (error) {
     console.error('[portal] book appointment:', error.message);
