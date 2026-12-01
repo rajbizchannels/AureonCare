@@ -125,7 +125,7 @@ packs including osteopathy v1; email and cron settings confirmed.
 | Imaging upload and viewer | Dentists, chiropractors, osteopaths | Later |
 | Larger food database; patient food diary | Dietitians, nutritionists | Later |
 | Medication monitoring alerts (clozapine, lithium) | Psychiatrists | Later |
-| National e-prescribing in Europe | Psychiatrists and other prescribers | Later; prescriptions are printed today |
+| National e-prescribing in Europe | Psychiatrists and other prescribers | Later; prescriptions are printed or emailed today |
 | In-person card terminal | Self-pay practices | Later |
 | US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | Later |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
