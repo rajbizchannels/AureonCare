@@ -4,7 +4,7 @@
 
 DO $$
 BEGIN
-  IF to_regclass('patients') IS NULL OR to_regclass('outcome_scores') IS NULL OR to_regclass('gift_vouchers') IS NULL THEN
+  IF to_regclass('patients') IS NULL OR to_regclass('outcome_scores') IS NULL OR to_regclass('gift_vouchers') IS NULL OR to_regclass('body_chart_findings') IS NULL THEN
     RAISE NOTICE '026_gum_recalls_herbal_measures: schema % lacks prerequisite tables, skipped', current_schema();
     RETURN;
   END IF;
@@ -64,7 +64,28 @@ CREATE TABLE IF NOT EXISTS patient_recalls (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS patient_recalls_one_open ON patient_recalls (patient_id, rule_id) WHERE status IN ('due', 'booked') AND rule_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_patient_recalls_due ON patient_recalls (due_date) WHERE status = 'due';
--- 4. Gift vouchers bought online (Stripe Checkout on the practice's account).
+-- 4. Clinical photos on body-chart findings: encrypted at rest (the message key), metadata stripped,
+--    never shown in the patient portal. Compared side by side over time.
+CREATE TABLE IF NOT EXISTS body_chart_photos (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  finding_id uuid NOT NULL REFERENCES body_chart_findings(id) ON DELETE CASCADE,
+  patient_id uuid NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  taken_on date NOT NULL DEFAULT CURRENT_DATE,
+  caption varchar(200),
+  mime_type varchar(20) NOT NULL,
+  width integer,
+  height integer,
+  size_bytes integer NOT NULL,
+  content_ciphertext text NOT NULL,
+  content_iv text NOT NULL,
+  content_tag text NOT NULL,
+  key_version smallint NOT NULL DEFAULT 1,
+  created_by uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  voided_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_body_chart_photos_finding ON body_chart_photos (finding_id, taken_on) WHERE voided_at IS NULL;
+-- 5. Gift vouchers bought online (Stripe Checkout on the practice's account).
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS source varchar(10) NOT NULL DEFAULT 'desk';
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS emailed_at timestamptz;
 $ddl$;

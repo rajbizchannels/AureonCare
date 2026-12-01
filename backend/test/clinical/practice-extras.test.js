@@ -176,5 +176,38 @@ const hoursFromNow = (h) => new Date(Date.now() + h * 3600e3).toISOString();
   await pool.query(`UPDATE ${C.schema}.gift_vouchers SET created_at = now() - interval '3 days' WHERE source = 'online' AND status = 'pending_payment'`);
   const list = (await call('GET', '/api/gift-vouchers', C.receptionist.token)).body;
   check('an abandoned online purchase lapses after two days', list.some((x) => x.purchaser_email === 'al@example.com' && x.status === 'void'));
+  // ── 7. Photos on body-chart findings ───────────────────────────────────────────────────────
+  const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const mole = await call('POST', `/api/body-chart/patients/${O.patient}`, O.doctor.token, { body_view: 'front', region: 'left_forearm', finding_type: 'mole', size_mm: 5 });
+  check('a file that is not an image is refused', (await call('POST', `/api/body-chart/findings/${mole.body.id}/photos`, O.doctor.token, { contentBase64: Buffer.from('not an image').toString('base64') })).status === 400);
+  const ph1 = await call('POST', `/api/body-chart/findings/${mole.body.id}/photos`, O.doctor.token, { contentBase64: PNG, taken_on: new Date(Date.now() - 180 * 864e5).toISOString().slice(0, 10), caption: 'baseline' });
+  const ph2 = await call('POST', `/api/body-chart/findings/${mole.body.id}/photos`, O.doctor.token, { contentBase64: `data:image/png;base64,${PNG}` });
+  check(`photos are added to a finding (got ${ph1.status}/${ph2.status})`, ph1.status === 201 && ph2.status === 201 && ph1.body.mime_type === 'image/png');
+  const stored = (await pool.query(`SELECT content_ciphertext FROM ${O.schema}.body_chart_photos WHERE id = $1`, [ph1.body.id])).rows[0];
+  check('...stored encrypted', stored && !stored.content_ciphertext.startsWith('iVBOR'));
+  const plist = await call('GET', `/api/body-chart/findings/${mole.body.id}/photos`, O.doctor.token);
+  check('they are listed oldest first for comparison', plist.body.length === 2 && plist.body[0].id === ph1.body.id && plist.body[0].caption === 'baseline');
+  const img = await fetch(`${BASE}/api/body-chart/photos/${ph2.body.id}`, { headers: { Authorization: `Bearer ${O.doctor.token}` } });
+  const imgBuf = Buffer.from(await img.arrayBuffer());
+  check('a photo is served back as the image', img.status === 200 && img.headers.get('content-type') === 'image/png' && imgBuf.slice(1, 4).toString() === 'PNG');
+  const fl = (await call('GET', `/api/body-chart/patients/${O.patient}`, O.doctor.token)).body.findings.find((f) => f.id === mole.body.id);
+  check('the finding shows its photo count', fl && fl.photo_count === 2);
+  check('reception cannot see clinical photos', (await fetch(`${BASE}/api/body-chart/photos/${ph2.body.id}`, { headers: { Authorization: `Bearer ${O.receptionist.token}` } })).status === 403);
+  check('another practice cannot see them', (await fetch(`${BASE}/api/body-chart/photos/${ph2.body.id}`, { headers: { Authorization: `Bearer ${C.doctor.token}` } })).status === 404);
+  check('a photo can be removed', (await call('DELETE', `/api/body-chart/photos/${ph2.body.id}`, O.doctor.token)).status === 200
+    && (await call('GET', `/api/body-chart/findings/${mole.body.id}/photos`, O.doctor.token)).body.length === 1);
+
+  // ── 8. Emailing prescriptions ───────────────────────────────────────────────────────────────
+  mails.length = 0;
+  check('a bad address is refused', (await call('POST', '/api/prescriptions/email', C.doctor.token, { ids: [typed.body.id], to: 'nope' })).status === 400);
+  const em = await call('POST', '/api/prescriptions/email', C.doctor.token, { ids: [typed.body.id, listed.body.id], to: 'dispensary@example.com', recipient: 'pharmacy', note: 'Please call when ready.' });
+  const rxMail = mails.find((m) => m.to === 'dispensary@example.com');
+  check(`prescriptions are emailed to the pharmacy as a PDF (got ${em.status})`, em.status === 200 && rxMail && rxMail.attachments[0].contentType === 'application/pdf'
+    && rxMail.attachments[0].content.slice(0, 4).toString() === '%PDF' && !/Gui Pi Tang|Amoxicillin/.test(rxMail.html) && /call when ready/.test(rxMail.html));
+  const em2 = await call('POST', '/api/prescriptions/email', C.doctor.token, { ids: [typed.body.id], to: 'patient@example.com', recipient: 'patient' });
+  check('...or to the patient', em2.status === 200 && mails.some((m) => m.to === 'patient@example.com'));
+  check('every email is audited', (await pool.query(`SELECT count(*)::int n FROM ${C.schema}.audit_logs WHERE resource_type = 'prescription' AND action_type = 'email'`)).rows[0].n === 2);
+  check('another practice cannot email them', (await call('POST', '/api/prescriptions/email', D.doctor.token, { ids: [typed.body.id], to: 'x@example.com' })).status === 404);
+
   report();
 })().catch(report);

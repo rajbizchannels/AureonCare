@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { X, Search, AlertCircle, Pill, Building2, Send, Printer, Plus, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+import { X, Search, AlertCircle, Pill, Building2, Send, Printer, Plus, Trash2, ToggleLeft, ToggleRight, Mail } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from '../../components/forms/ThemedSelect';
 import { apiFetch } from '../../api/apiService';
@@ -34,6 +34,8 @@ const EPrescribeModal = ({
   // Typed in by hand (not from the drug list): any medicine, a herbal formula, a compounded item.
   const [manualMode, setManualMode] = useState(false);
   const [manualMed, setManualMed] = useState({ name: '', composition: '' });
+  // Email the printed prescription (PDF) to the pharmacy or the patient.
+  const [emailForm, setEmailForm] = useState(null); // { recipient, to, note }
   const [pharmacies, setPharmacies] = useState([]);
   const [selectedPharmacy, setSelectedPharmacy] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -563,7 +565,7 @@ const EPrescribeModal = ({
   // Directions as saved: a typed item's composition is kept with them (printed as written).
   const directionsFor = (med) => [med.details.instructions || generalInstructions, med.medication.composition ? `Composition:\n${med.medication.composition}` : ''].filter(Boolean).join('\n');
 
-  const handleSubmitPrescriptions = async ({ printAfter = false } = {}) => {
+  const handleSubmitPrescriptions = async ({ printAfter = false, emailAfter = null } = {}) => {
     console.log('[ePrescribe] Submitting prescriptions...');
     console.log('[ePrescribe] Using provider:', normalizedProvider?.id); // SEC-14: not the DEA/NPI record
     console.log('[ePrescribe] Is editing:', !!prescription);
@@ -669,7 +671,7 @@ const EPrescribeModal = ({
         createdPrescriptions.push(resultPrescription);
 
         // Send electronically to pharmacy if selected — never a typed item (no drug-list code), and not when printing.
-        if (selectedPharmacy && !printAfter && !med.medication.manual) {
+        if (selectedPharmacy && !printAfter && !emailAfter && !med.medication.manual) {
           try {
             await api.sendErx(resultPrescription.id);
             console.log('[ePrescribe] Successfully sent to pharmacy');
@@ -680,7 +682,10 @@ const EPrescribeModal = ({
       }
 
       const typedCount = addedMedications.filter((m) => m.medication.manual).length;
-      if (printAfter) {
+      if (emailAfter) {
+        await sendEmail(createdPrescriptions.map((x) => x.id), emailAfter);
+        addNotification('success', `${createdPrescriptions.length} prescription(s) created and emailed to ${emailAfter.to}`);
+      } else if (printAfter) {
         await openPrintout(createdPrescriptions.map((x) => x.id));
         addNotification('success', `${createdPrescriptions.length} prescription(s) created and ready to print`);
       } else if (selectedPharmacy) {
@@ -712,6 +717,34 @@ const EPrescribeModal = ({
     const url = URL.createObjectURL(await r.blob());
     const w = printWindowRef.current;
     if (w && !w.closed) w.location.href = url; else window.open(url, '_blank', 'noopener');
+  };
+
+  const sendEmail = async (ids, { to, recipient, note }) => {
+    const r = await apiFetch('/prescriptions/email', { method: 'POST', body: JSON.stringify({ ids, to, recipient, note }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'The prescription could not be emailed');
+    return d;
+  };
+  const openEmail = () => {
+    const pharmacyEmail = selectedPharmacy && (selectedPharmacy.email || '');
+    setEmailForm({ recipient: pharmacyEmail ? 'pharmacy' : 'patient', to: pharmacyEmail || patient?.email || '', note: '' });
+  };
+  const handleEmailPrescriptions = async () => {
+    const f = emailForm;
+    if (!f || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.to || '')) { addNotification('alert', 'Enter a valid email address'); return; }
+    try {
+      if (prescription && prescription.id) {
+        setLoading(true);
+        await sendEmail([prescription.id], f);
+        addNotification('success', `Prescription emailed to ${f.to}`);
+        setEmailForm(null);
+        return;
+      }
+      if (addedMedications.length === 0) { addNotification('alert', 'Please add at least one medication to email'); return; }
+      await handleSubmitPrescriptions({ emailAfter: f });
+    } catch (e) {
+      addNotification('alert', e.message);
+    } finally { setLoading(false); }
   };
 
   // Print prescriptions: save them (without sending) and open the printout.
@@ -1214,7 +1247,37 @@ const EPrescribeModal = ({
                 </div>
               </div>
 
+              {emailForm && (
+                <div className={`mt-6 p-4 rounded-lg border ${theme === 'dark' ? 'border-slate-700 bg-slate-800/50' : 'border-gray-300 bg-gray-50'}`} data-testid="erx-email">
+                  <p className={`text-sm font-medium mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Email the prescription (PDF)</p>
+                  <div className="flex flex-wrap gap-3 text-sm mb-2">
+                    {[['pharmacy', 'Pharmacy', selectedPharmacy && selectedPharmacy.email], ['patient', 'Patient', patient && patient.email], ['other', 'Other address', '']].map(([v, l, addr]) => (
+                      <label key={v} className={`flex items-center gap-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                        <input type="radio" name="erx-email-to" checked={emailForm.recipient === v} onChange={() => setEmailForm({ ...emailForm, recipient: v, to: addr || (v === 'other' ? '' : emailForm.to) })} /> {l}
+                      </label>
+                    ))}
+                  </div>
+                  <input type="email" aria-label="Email address" value={emailForm.to} onChange={(e) => setEmailForm({ ...emailForm, to: e.target.value })} placeholder="name@example.com"
+                    className={`w-full px-3 py-2 border rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                  <input type="text" aria-label="Note" value={emailForm.note} onChange={(e) => setEmailForm({ ...emailForm, note: e.target.value })} placeholder="Note (optional) — no clinical details in the email body"
+                    className={`w-full mt-2 px-3 py-2 border rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                  <div className="flex gap-2 mt-3">
+                    <button type="button" onClick={handleEmailPrescriptions} disabled={loading} className="px-4 py-2 rounded-lg text-sm bg-blue-500 text-white disabled:opacity-50 inline-flex items-center gap-1"><Send className="w-4 h-4" /> Send email</button>
+                    <button type="button" onClick={() => setEmailForm(null)} className={`px-4 py-2 rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-700 text-white' : 'bg-gray-200 text-gray-900'}`}>Cancel</button>
+                  </div>
+                </div>
+              )}
+
               <div className="flex gap-3 mt-6">
+                <button
+                  onClick={openEmail}
+                  disabled={loading}
+                  className={`px-6 py-2 rounded-lg flex items-center gap-2 disabled:opacity-50 ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
+                  title="Email the prescription as a PDF"
+                >
+                  <Mail className="w-5 h-5" />
+                  Email
+                </button>
                 <button
                   onClick={handlePrintPrescriptions}
                   disabled={loading}

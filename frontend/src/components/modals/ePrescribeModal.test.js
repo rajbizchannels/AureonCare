@@ -20,6 +20,10 @@ jest.mock('../../hooks/useAudit', () => ({
   }),
 }));
 
+jest.mock('../../api/apiService', () => ({ apiFetch: jest.fn() }));
+// eslint-disable-next-line import/first
+import { apiFetch } from '../../api/apiService';
+
 let api;
 beforeEach(() => {
   api = {
@@ -102,4 +106,23 @@ test('a prescription can be typed in by hand, with its composition, and is not s
   expect(payload.instructions).toMatch(/Composition:\nHuang Qi 12 g\nDang Shen 9 g/);
   expect(api.sendErx).not.toHaveBeenCalled();
   expect(api.checkPrescriptionSafety).not.toHaveBeenCalled();
+});
+
+test('the prescription can be emailed as a PDF, prefilled with the patient\'s address', async () => {
+  apiFetch.mockResolvedValue({ ok: true, json: async () => ({ sent: true }) });
+  renderModal({ patient: { id: 'pat-1', first_name: 'Ada', last_name: 'Lovelace', mrn: 'MRN-1', email: 'ada@example.com' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Type it in' }));
+  await userEvent.type(screen.getByLabelText(/Medicine or formula/), 'Arnica 30C');
+  await userEvent.type(screen.getByPlaceholderText('e.g., 500mg'), '3 pillules');
+  await userEvent.click(screen.getAllByRole('combobox').find((c) => /Select frequency/.test(c.textContent)));
+  await userEvent.click(await screen.findByRole('option', { name: /Twice daily/ }));
+  await userEvent.type(screen.getByPlaceholderText('e.g., 30 days'), '5 days');
+  await userEvent.click(screen.getByRole('button', { name: /Add to Prescription/ }));
+  await userEvent.click(screen.getByRole('button', { name: 'Email' }));
+  expect(screen.getByLabelText('Email address')).toHaveValue('ada@example.com');
+  await userEvent.click(screen.getByRole('button', { name: /Send email/ }));
+  await waitFor(() => expect(apiFetch).toHaveBeenCalledWith('/prescriptions/email', expect.objectContaining({ method: 'POST' })));
+  const body = JSON.parse(apiFetch.mock.calls.find((c) => c[0] === '/prescriptions/email')[1].body);
+  expect(body).toEqual(expect.objectContaining({ ids: ['rx-1'], to: 'ada@example.com', recipient: 'patient' }));
+  expect(api.sendErx).not.toHaveBeenCalled();
 });

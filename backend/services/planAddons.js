@@ -51,6 +51,11 @@ async function storageUsed(pool, db, practiceId) {
       'SELECT COALESCE(sum(size_bytes), 0)::bigint AS b FROM message_attachments')).rows[0].b) || 0;
   } catch { /* messaging not set up */ }
   try {
+    total += Number((await db.query(
+      // Clinical photos on body-chart findings (migration 117).
+      'SELECT COALESCE(sum(size_bytes), 0)::bigint AS b FROM body_chart_photos WHERE voided_at IS NULL')).rows[0].b) || 0;
+  } catch { /* photos not set up */ }
+  try {
     total += Number((await pool.query('SELECT COALESCE(sum(octet_length(bytes)), 0)::bigint AS b FROM public.practice_profile_photos WHERE practice_id = $1', [practiceId])).rows[0].b) || 0;
   } catch { /* profiles not set up */ }
   return total;

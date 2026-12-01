@@ -1430,7 +1430,7 @@ Tests: `npm run test:billing-extras` (36 checks).
 Paste these, in order. Each is safe to re-run.
 
 1. `backend/migrations/117_gum_recalls_herbal_measures.sql`: the tables `perio_exams`, `recall_rules`,
-   `patient_recalls` in every practice; decimal outcome scores; the voucher columns
+   `patient_recalls`, `body_chart_photos` in every practice; decimal outcome scores; the voucher columns
    `source` and `emailed_at`; and the `osteopathy` specialty.
 2. `backend/migrations/118_outcome_measure_forms.sql`: the PCL-5, AUDIT, K10, WHO-5, EPDS, pain-rating and PSFS
    questionnaires as base forms in every practice. New practices get them automatically.
@@ -1454,6 +1454,12 @@ What practices see:
   electronically (`send-erx` answers 422). **Print All** now prints for real: one locked PDF of the prescriptions on
   the practice letterhead, with a signature line (`GET /api/prescriptions/print?ids=…`). There is no separate herbal
   module.
+- **ePrescribe ▸ Email:** sends the same locked PDF as an email attachment to the pharmacy, the patient or another
+  address (`POST /api/prescriptions/email`). The email body carries no clinical details; each send is written to the
+  audit log. Needs SMTP (`AC_SM_U` / `AC_SM_W`); without it the button answers "email is not set up" (503).
+- **Body Chart ▸ Photos** (camera button on each finding): dated photos of a mole, lesion or wound, compared side by
+  side or blended as an overlay. Shrunk to 2048 px in the browser, stripped of metadata, stored encrypted, counted
+  towards the plan's storage, and never shown in the patient portal. Opening one is audit-logged.
 - **Patient chart:** vitals and body measures are recorded and trended in the chart overview. There is no separate
   Vitals tab.
 - **Billing ▸ Gift vouchers ▸ Sell online:**

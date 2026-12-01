@@ -1,7 +1,7 @@
 -- Migration 117: gum (periodontal) charting, recall lists, online gift vouchers,
 -- decimal outcome-measure scores, and the osteopathy specialty.
 --
--- In every practice schema and the template: perio_exams, recall_rules, patient_recalls;
+-- In every practice schema and the template: perio_exams, recall_rules, patient_recalls, body_chart_photos;
 -- outcome_scores.total becomes numeric (PSFS is a mean); gift_vouchers gains
 -- source and emailed_at. In public: the 'osteopathy' specialty (its starter pack ships in
 -- backend/data/specialty-packs/osteopathy.v1.json — paste apply-specialty-packs.sql after this).
@@ -16,7 +16,8 @@ INSERT INTO public.specialties (code, name) VALUES ('osteopathy', 'Osteopathy') 
 INSERT INTO control.tenant_tables (table_name, sort_order) VALUES
   ('perio_exams', 640),
   ('recall_rules', 641),
-  ('patient_recalls', 642)
+  ('patient_recalls', 642),
+  ('body_chart_photos', 643)
 ON CONFLICT (table_name) DO NOTHING;
 
 DO $fan$
@@ -24,7 +25,8 @@ DECLARE s text; done int := 0; skipped int := 0;
 BEGIN
   FOR s IN SELECT 'template'::text UNION ALL SELECT schema_name FROM control.tenants ORDER BY 1 LOOP
     IF to_regclass(format('%I.patients', s)) IS NULL OR to_regclass(format('%I.outcome_scores', s)) IS NULL
-       OR to_regclass(format('%I.gift_vouchers', s)) IS NULL THEN skipped := skipped + 1; CONTINUE; END IF;
+       OR to_regclass(format('%I.gift_vouchers', s)) IS NULL
+       OR to_regclass(format('%I.body_chart_findings', s)) IS NULL THEN skipped := skipped + 1; CONTINUE; END IF;
     EXECUTE format('SET search_path TO %I, public', s);
     EXECUTE $ddl$
 -- 1. Outcome measures: decimal scores (PSFS is a mean) and longer band names.
@@ -82,12 +84,33 @@ CREATE TABLE IF NOT EXISTS patient_recalls (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS patient_recalls_one_open ON patient_recalls (patient_id, rule_id) WHERE status IN ('due', 'booked') AND rule_id IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_patient_recalls_due ON patient_recalls (due_date) WHERE status = 'due';
--- 4. Gift vouchers bought online (Stripe Checkout on the practice's account).
+-- 4. Clinical photos on body-chart findings: encrypted at rest (the message key), metadata stripped,
+--    never shown in the patient portal. Compared side by side over time.
+CREATE TABLE IF NOT EXISTS body_chart_photos (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  finding_id uuid NOT NULL REFERENCES body_chart_findings(id) ON DELETE CASCADE,
+  patient_id uuid NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
+  taken_on date NOT NULL DEFAULT CURRENT_DATE,
+  caption varchar(200),
+  mime_type varchar(20) NOT NULL,
+  width integer,
+  height integer,
+  size_bytes integer NOT NULL,
+  content_ciphertext text NOT NULL,
+  content_iv text NOT NULL,
+  content_tag text NOT NULL,
+  key_version smallint NOT NULL DEFAULT 1,
+  created_by uuid,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  voided_at timestamptz
+);
+CREATE INDEX IF NOT EXISTS idx_body_chart_photos_finding ON body_chart_photos (finding_id, taken_on) WHERE voided_at IS NULL;
+-- 5. Gift vouchers bought online (Stripe Checkout on the practice's account).
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS source varchar(10) NOT NULL DEFAULT 'desk';
 ALTER TABLE gift_vouchers ADD COLUMN IF NOT EXISTS emailed_at timestamptz;
 $ddl$;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aureoncare_app') THEN
-      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I.perio_exams, %I.recall_rules, %I.patient_recalls TO aureoncare_app', s, s, s);
+      EXECUTE format('GRANT SELECT, INSERT, UPDATE, DELETE ON %I.perio_exams, %I.recall_rules, %I.patient_recalls, %I.body_chart_photos TO aureoncare_app', s, s, s, s);
     END IF;
     EXECUTE format('CREATE TABLE IF NOT EXISTS %I.schema_migrations (version integer PRIMARY KEY, name text NOT NULL, applied_at timestamptz NOT NULL DEFAULT now())', s);
     EXECUTE format('INSERT INTO %I.schema_migrations (version, name) VALUES (26, %L) ON CONFLICT (version) DO NOTHING', s, '026_gum_recalls_herbal_measures.sql');
