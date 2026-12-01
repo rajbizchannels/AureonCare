@@ -101,20 +101,44 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending items only (December 2026)
+## 4. Tracker — pending items only (1 December 2026)
 
-| Item | Notes |
-|---|---|
-| Clinical review of specialty packs (X1) | Needs reviewing clinicians; packs stay labelled as drafts until approved |
-| Practice card payments | Finish Stripe onboarding (Settings → Card payments → Continue setup) |
-| Meta WhatsApp setup | docs/integrations/WHATSAPP_SETUP.md |
-| WhatsApp appointment Confirm / Cancel buttons; notices from the practice's own number | Awaiting go-ahead |
-| Photos on body-chart findings (X6) | |
-| SMS channel (X2) | |
-| Imaging upload and viewer (dental, chiropractic) | Later |
-| Larger food-composition database; patient food diary | Later |
-| In-person card terminal (Stripe Terminal) | Later |
-| Clozapine / lithium monitoring alerts | Later |
-| 837D dental claims, 42 CFR Part 2 (US only) | Later |
-| EU e-prescribing | Later, country by country |
-| Herbal formula builder with dispensing from stock | Parked |
+### To go live (deployment, in order)
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Merge `claude/security-audit-impact-vEc4g` into `main` | Pending: gum charting, recalls, osteopathy, new outcome measures, online vouchers, typed prescriptions and printing, vitals in the chart are not on `main` yet |
+| 2 | Paste migration 117, then 118 | Pending (production has 115 and 116) |
+| 3 | Paste the regenerated `apply-specialty-packs.sql` (adds osteopathy) | Pending (production has 44 packs, no osteopathy) |
+| 4 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
+| 5 | Confirm `AC_SM_U` / `AC_SM_W` (email) and `CRON_SECRET` in Vercel | Confirm: recall reminders, voucher emails, appointment reminders and membership billing need them |
+| 6 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
+
+### Product
+
+| Item | Who it matters to | Notes |
+|---|---|---|
+| Clinical review of the specialty content | Everyone | All packs are labelled drafts until a clinician approves them |
+| Photos on body-chart findings, with compare | Dermatologists | The main gap for dermatology |
+| SMS reminders | Everyone | Email and WhatsApp only today |
+| Homeopathic remedy library / repertory | Homeopaths | Remedies are typed on the case-taking form |
+| Imaging upload and viewer | Dentists, chiropractors, osteopaths | Later |
+| Larger food database; patient food diary | Dietitians, nutritionists | Later |
+| Medication monitoring alerts (clozapine, lithium) | Psychiatrists | Later |
+| National e-prescribing in Europe | Psychiatrists and other prescribers | Later; prescriptions are printed today |
+| In-person card terminal | Self-pay practices | Later |
+| US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | Later |
+| WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
+| Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
+
+## 5. Readiness by audience (after steps 1–5)
+
+| Audience | Verdict | Strong today | Main gaps |
+|---|---|---|---|
+| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, recalls, deposits and no-show fees | Imaging; US insurance claims (837D) |
+| Dermatologists | Pilot with caveats | Body chart with size and severity, dermatology services, aesthetics billing, recalls | Photos are not linked to findings for comparison; no dermatoscope import |
+| Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, ePrescribe with checks, printed prescriptions, vitals for monitoring | No controlled-drug e-prescribing (deliberate); no monitoring alerts; no EU e-prescribing |
+| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, weight and waist trends in the chart, groups, programmes and memberships | Small food database (about 116 foods); no food diary |
+| Chiropractors | Ready to pilot | Spine body chart, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Imaging; licensed measures (Oswestry) excluded |
+| Osteopaths | Ready to pilot after step 3 | New starter content, body chart, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath; imaging |
+| Homeopaths | Basic pilot | Case-taking and follow-up forms with remedy and potency, typed prescriptions printed, memberships, online booking and vouchers | No remedy library or repertory; no dispensing |
