@@ -409,6 +409,16 @@ export const getNavigation = (t = {}) => [
             module: 'patientDiagnosis',
             access: 'ehr',
           },
+          {
+            // Psychiatry: every patient with an overdue check or a result out of range.
+            id: 'clinical.medMonitoring',
+            label: 'Medication monitoring',
+            description: 'Overdue blood tests and results out of range',
+            icon: BellRing,
+            module: 'medMonitoring',
+            access: 'ehr',
+            feature: 'medicationMonitoring',
+          },
         ],
       },
       {
@@ -1011,14 +1021,14 @@ const flattenItems = (items = []) =>
 
 const filterItems = (items, canAccess) =>
   items
-    .filter((item) => canAccess(accessIdFor(item)))
+    .filter((item) => canAccess(accessIdFor(item), item))
     .map((item) =>
       item.children ? { ...item, children: filterItems(item.children, canAccess) } : item
     );
 
 /**
- * Drop every item the current user cannot reach, then drop the sections and
- * groups that end up empty. Returns a new tree — the source is never mutated.
+ * Drop every item the current user cannot reach (canAccess(accessId, item); an item with a `feature`
+ * also needs that specialty feature switched on), then drop the sections and groups that end up empty. Returns a new tree — the source is never mutated.
  */
 export const filterNavigation = (navigation, canAccess) =>
   navigation

@@ -62,6 +62,9 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const doc = await mk('doctor', 'Dana');
   const doc2 = await mk('doctor', 'Drew');
   const desk = await mk('receptionist', 'Rae');
+  // Specialty charts are switched on by the practice's specialties (Practice Setup).
+  const SPECIALTIES = ['dentistry', 'dermatology', 'general_practice'];
+  await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: SPECIALTIES });
   const P = crypto.randomUUID();
   await pool.query(`INSERT INTO ${S}.patients (id, first_name, last_name, mrn, date_of_birth, email, address) VALUES ($1,'Pat','Lee',$2,'1985-04-03',$3,'1 Main St, Dublin')`,
     [P, `MRN-C${RUN}`, `pat_${RUN}@example.com`]);
@@ -128,6 +131,7 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('psychotherapy notes are off for a practice not set up for mental health', (await call('GET', `/api/psychotherapy-notes/patients/${P}`, doc.token)).status === 403);
   const applied = await call('POST', '/api/practice-setup/apply', admin.token, { specialtyCodes: ['behavioral_health'], mode: 'seed', acknowledgeUnreviewed: true });
   check(`the practice is set up for behavioural health (got ${applied.status})`, applied.status === 200);
+  await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: ['behavioral_health', ...SPECIALTIES] });
   const SECRET = `Explored the patient's relationship with their father ${RUN}`;
   const note = await call('POST', `/api/psychotherapy-notes/patients/${P}`, doc.token, { body: SECRET, session_date: day(0) });
   check(`a therapist writes a psychotherapy note (got ${note.status})`, note.status === 201 && note.body.body === SECRET);

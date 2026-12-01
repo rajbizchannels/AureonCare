@@ -682,6 +682,9 @@ const EPrescribeModal = ({
       }
 
       const typedCount = addedMedications.filter((m) => m.medication.manual).length;
+      // Psychiatry: medicines that need blood tests start a monitoring plan on the server.
+      const monitoring = [...new Set(createdPrescriptions.flatMap((x) => (x && x.monitoringStarted) || []).map((m) => m.label))];
+      if (monitoring.length) addNotification('info', `Monitoring started: ${monitoring.join(', ')}. See the patient's Monitoring tab for the checks due.`);
       if (emailAfter) {
         await sendEmail(createdPrescriptions.map((x) => x.id), emailAfter);
         addNotification('success', `${createdPrescriptions.length} prescription(s) created and emailed to ${emailAfter.to}`);

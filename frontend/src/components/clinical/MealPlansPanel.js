@@ -20,11 +20,13 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
   const [add, setAdd] = useState({ meal: 'breakfast', grams: '', everyDay: false });
   const [newPlan, setNewPlan] = useState(null);
   const [newFood, setNewFood] = useState(null);
+  const [fdc, setFdc] = useState(null); // USDA FoodData Central results for q
+  const [fdcBusy, setFdcBusy] = useState(false);
 
   const load = useCallback(() => cj(`/meal-plans/patients/${patientId}`).then(setPlans).catch((e) => { setPlans([]); addNotification?.('alert', e.message); }), [patientId, addNotification]);
   useEffect(() => { load(); }, [load]);
   const openPlan = useCallback(async (id) => { try { setOpen(await cj(`/meal-plans/${id}`)); } catch (e) { addNotification?.('alert', e.message); } }, [addNotification]);
-  useEffect(() => { if (!q.trim()) { setFoods([]); return undefined; } const h = setTimeout(() => cj(`/meal-plans/foods?q=${encodeURIComponent(q)}`).then(setFoods).catch(() => {}), 200); return () => clearTimeout(h); }, [q]);
+  useEffect(() => { setFdc(null); if (!q.trim()) { setFoods([]); return undefined; } const h = setTimeout(() => cj(`/meal-plans/foods?q=${encodeURIComponent(q)}`).then(setFoods).catch(() => {}), 200); return () => clearTimeout(h); }, [q]);
 
   const create = async () => {
     try {
@@ -37,6 +39,18 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
       await cj(`/meal-plans/${open.plan.id}/items`, { method: 'POST', body: { meal: add.meal, day_number: add.everyDay ? 0 : day, food_source: f.source, food_id: f.id,
         ...(add.grams ? { quantity_g: Number(add.grams) } : { servings: 1 }) } });
       setQ(''); openPlan(open.plan.id);
+    } catch (e) { addNotification?.('alert', e.message); }
+  };
+  // Not in the catalogue: search USDA FoodData Central and copy the food into the practice's list.
+  const searchFdc = async () => {
+    setFdcBusy(true);
+    try { setFdc(await cj(`/meal-plans/foods/fdc?q=${encodeURIComponent(q)}`)); } catch (e) { addNotification?.('alert', e.message); } finally { setFdcBusy(false); }
+  };
+  const addFdc = async (f) => {
+    try {
+      const food = await cj(`/meal-plans/foods/fdc/${f.fdcId}`, { method: 'POST' });
+      addNotification?.('success', `${food.name} added to your practice foods.`);
+      await addFood({ source: 'practice', id: food.id });
     } catch (e) { addNotification?.('alert', e.message); }
   };
   const savePlan = async (patch) => { try { setOpen(await cj(`/meal-plans/${open.plan.id}`, { method: 'PUT', body: patch })); load(); } catch (e) { addNotification?.('alert', e.message); } };
@@ -96,6 +110,29 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
                 </button></li>
               ))}
             </ul>
+          )}
+          {q.trim().length >= 2 && (
+            <div className="mb-3 text-sm">
+              {!fdc ? (
+                <button type="button" onClick={searchFdc} disabled={fdcBusy} className="text-cyan-600 hover:underline disabled:opacity-50">
+                  {fdcBusy ? 'Searching…' : `Not here? Search USDA FoodData Central for “${q.trim()}”`}
+                </button>
+              ) : (
+                <div data-testid="fdc-results">
+                  <p className={`${muted} mb-1`}>USDA FoodData Central (public domain) · values per 100 g · copied into your practice foods when added. Check allergens on the label.</p>
+                  {!fdc.length ? <p className={muted}>Nothing found.</p> : (
+                    <ul className={`max-h-56 overflow-auto rounded-lg border divide-y ${dark ? 'border-slate-700 divide-slate-700' : 'border-gray-200 divide-gray-200'}`}>
+                      {fdc.map((f) => (
+                        <li key={f.fdcId}><button type="button" onClick={() => addFdc(f)} className="w-full text-left px-3 py-1.5 hover:bg-cyan-500/10 flex justify-between gap-2">
+                          <span>{f.name}{f.brand ? ` (${f.brand})` : ''} <span className={muted}>· {f.dataType}</span></span>
+                          <span className={muted}>{n0(f.kcal)} kcal · P {f.protein_g ?? '–'} · C {f.carbs_g ?? '–'} · F {f.fat_g ?? '–'}</span>
+                        </button></li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </div>
           )}
           {MEALS.map(([k, label]) => {
             const ml = lines.filter((i) => i.meal === k);

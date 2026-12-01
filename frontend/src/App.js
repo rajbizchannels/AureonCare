@@ -50,6 +50,8 @@ import GroupSessionsView from './views/GroupSessionsView';
 import MembershipsView from './views/MembershipsView';
 import GiftVouchersView from './views/GiftVouchersView';
 import RecallsView from './views/RecallsView';
+import MedMonitoringView from './views/MedMonitoringView';
+import { useClinicalFeatures } from './components/clinical/clinicalApi';
 import CampaignsManagementView from './views/CampaignsManagementView';
 import AppointmentTypesManagementView from './views/AppointmentTypesManagementView';
 import PatientIntakeView from './views/PatientIntakeView';
@@ -303,9 +305,11 @@ function App() {
   // A patient's Home is the portal, not the practice dashboard, and their rail
   // carries nothing else.
   const isPatient = user?.role === 'patient';
+  // Specialty-specific items (item.feature) show only when the practice's specialties switch them on.
+  const clinicalFeatures = useClinicalFeatures(Boolean(user) && !isPatient);
   const allowedNavigation = filterNavigation(
     isPatient ? getPatientNavigation(t) : getNavigation(t),
-    hasModuleAccess
+    (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
   );
   // The free Listing plan shows only its own screens (the server refuses the rest).
   const navigation = planTier === 'listing' && !isPatient ? pruneNavigation(allowedNavigation, LISTING_NAV) : allowedNavigation;
@@ -755,6 +759,8 @@ function App() {
         return <GroupSessionsView theme={theme} api={api} addNotification={addNotification} />;
       case 'recalls':
         return <RecallsView theme={theme} addNotification={addNotification} user={user} />;
+      case 'medMonitoring':
+        return <MedMonitoringView theme={theme} addNotification={addNotification} onOpenPatient={(patient) => { setSelectedPatient(patient); setPatientHistoryInitialTab('monitoring'); setCurrentModule('patientHistory'); }} />;
       case 'giftVouchers':
         return <GiftVouchersView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'memberships':

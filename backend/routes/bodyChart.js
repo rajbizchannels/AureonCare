@@ -16,6 +16,8 @@ const C = require('../services/clinicalCharts');
 const router = express.Router();
 router.use(authenticate);
 router.use(requireModuleAccess('clinical', 'body_chart'));
+// Specialty-specific: on only when the practice’s specialties include it (services/clinicalFeatures.js).
+router.use(require('../services/clinicalFeatures').requireFeature('bodyChart', 'The body chart is switched on by the practice’s specialties (Practice Setup).'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling);
 
 const label = (r) => ({ ...r, region_label: (C.REGIONS[r.body_view] || {})[r.region] || r.region, finding_label: C.FINDING_TYPES[r.finding_type] || r.finding_type });

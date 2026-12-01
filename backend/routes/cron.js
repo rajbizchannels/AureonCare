@@ -6,6 +6,7 @@
 //   GET /reminders     appointment reminders and daily summaries (services/appointmentReminders.js)
 //   GET /memberships   membership renewals for invoice-billed memberships (services/memberships.js)
 //   GET /recalls       recall reminders that have fallen due (services/recalls.js)
+//   (/reminders also emails prescribers about overdue medication monitoring — services/medMonitoring.js)
 
 const express = require('express');
 const crypto = require('crypto');
@@ -27,6 +28,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     const out = await require('../services/appointmentReminders').runReminders(req.app.locals.pool);
     // Recall reminders ride on this daily job (Vercel's Hobby plan allows two crons); /recalls runs them alone.
     try { out.recalls = await require('../services/recalls').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] recalls failed:', e.message); }
+    // So do medication-monitoring notices to prescribers (overdue checks, red results).
+    try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);
     res.json({ ok: true, ...out, ms: Date.now() - started });
   } catch (e) {

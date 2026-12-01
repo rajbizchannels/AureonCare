@@ -1498,6 +1498,48 @@ router.get('/:patientId/meal-plans/:planId/pdf', async (req, res) => {
   } catch (e) { console.error('[portal] meal plan pdf:', e.message); res.status(500).json({ error: 'Failed to build the meal plan' }); }
 });
 
+// Food diary (migration 119): the patient logs what they ate; their practitioner reviews it in the chart.
+// Only where the practice's specialties switch it on (services/clinicalFeatures.js → foodDiary).
+const foodDiaryOn = async (req, res, next) => {
+  try {
+    const f = await require('../services/clinicalFeatures').practiceFeatures(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+    if (f.foodDiary) return next();
+    return res.status(403).json({ error: 'Your practice does not use the food diary.', code: 'feature_not_enabled' });
+  } catch (e) { return next(e); }
+};
+const diaryFail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ error: e.message })
+  : e.name === 'ImageRejected' || e instanceof require('../utils/imageSanitize').ImageRejected ? res.status(400).json({ error: e.message })
+    : e.code === '42P01' ? res.status(503).json({ error: 'The food diary is not available yet.' })
+      : (console.error(`[portal] food diary ${what}:`, e.message), res.status(500).json({ error: `Failed to ${what}` })));
+router.get('/:patientId/food-diary', foodDiaryOn, async (req, res) => {
+  try { res.json(await require('../services/foodDiary').list(portalDb(req), req.params.patientId, req.query, { forPatient: true })); } catch (e) { diaryFail(res, e, 'load the diary'); }
+});
+router.get('/:patientId/food-diary/foods', foodDiaryOn, async (req, res) => {
+  try {
+    const rows = await require('../services/mealPlans').searchFoods(portalDb(req), { q: req.query.q, limit: 20 });
+    res.json(rows.map((f) => ({ source: f.source, id: f.id, name: f.brand ? `${f.name} (${f.brand})` : f.name, category: f.category, kcal: f.kcal, default_serving_g: f.default_serving_g, serving_label: f.serving_label })));
+  } catch (e) { diaryFail(res, e, 'search foods'); }
+});
+router.post('/:patientId/food-diary', foodDiaryOn, async (req, res) => {
+  try {
+    const b = req.body || {};
+    res.status(201).json(await require('../services/foodDiary').addEntry(portalDb(req), req.params.patientId, {
+      entry_date: b.entry_date, meal: b.meal, entry_time: b.entry_time, food_source: b.food_source, food_id: b.food_id,
+      quantity_g: b.quantity_g, servings: b.servings, name: b.name, notes: b.notes, hunger_before: b.hunger_before, photoBase64: b.photoBase64,
+    }, { loggedBy: 'patient' }));
+  } catch (e) { diaryFail(res, e, 'save the entry'); }
+});
+router.delete('/:patientId/food-diary/:entryId', foodDiaryOn, async (req, res) => {
+  try { await require('../services/foodDiary').removeEntry(portalDb(req), req.params.patientId, req.params.entryId, { patientOnly: true }); res.json({ success: true }); } catch (e) { diaryFail(res, e, 'remove the entry'); }
+});
+router.get('/:patientId/food-diary/:entryId/photo', foodDiaryOn, async (req, res) => {
+  try {
+    const p = await require('../services/foodDiary').photo(portalDb(req), req.params.patientId, req.params.entryId);
+    res.set({ 'Content-Type': p.mime, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline' });
+    res.send(p.bytes);
+  } catch (e) { diaryFail(res, e, 'load the photo'); }
+});
+
 // Memberships: the patient's own, and plans they can join online (paid by card on the practice's Stripe).
 router.get('/:patientId/memberships', async (req, res) => {
   try {

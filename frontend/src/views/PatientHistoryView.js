@@ -3,7 +3,7 @@ import {
   User, Calendar, Activity, FileText, Pill,
   Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
   Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
-  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck
+  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck, ScanLine, BellRing
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -27,6 +27,9 @@ import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPa
 import MealPlansPanel from '../components/clinical/MealPlansPanel';
 import MembershipPanel from '../components/clinical/MembershipPanel';
 import VitalsPanel from '../components/clinical/VitalsPanel';
+import ImagingPanel from '../components/clinical/ImagingPanel';
+import FoodDiaryPanel from '../components/clinical/FoodDiaryPanel';
+import MedMonitoringPanel, { MonitoringAlerts } from '../components/clinical/MedMonitoringPanel';
 import { useClinicalFeatures } from '../components/clinical/clinicalApi';
 
 // Compact one-line summaries of chart rows, used as the context an AI assist button
@@ -377,6 +380,10 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     return (
       <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-white border-gray-300'}`}>
         <div className="max-w-4xl mx-auto space-y-6">
+          {/* Medication monitoring alerts (psychiatry): red results and overdue checks, at the top of the chart */}
+          {isStaff && clinical.medicationMonitoring && (patientData.id || patient?.id) ? (
+            <MonitoringAlerts patientId={patientData.id || patient.id} compact onOpen={() => setActiveTab('monitoring')} />
+          ) : null}
           {/* Patient Header Card */}
           <div className="p-6 rounded-xl">
             <div className="flex items-center justify-between mb-6">
@@ -500,6 +507,15 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             </p>
             <VitalsPanel patientId={patientData.id || patient.id} theme={theme} addNotification={addNotification} />
           </div>
+          ) : null}
+          {/* Food diary the patient keeps in the portal, reviewed here in the chart (nutrition practices) */}
+          {isStaff && clinical.foodDiary && (patientData.id || patient?.id) ? (
+          <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`} data-testid="chart-food-diary">
+            <FoodDiaryPanel patientId={patientData.id || patient.id} theme={theme} addNotification={addNotification} />
+          </div>
+          ) : null}
+          {isStaff && (patientData.id || patient?.id) ? (
+          null
           ) : (
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1575,6 +1591,8 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
               ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : []),
               ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
+              ...(isStaff && clinical.imaging ? [{ id: 'imaging', label: 'Imaging', icon: ScanLine, count: null }] : []),
+              ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
               ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
@@ -1775,6 +1793,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         {activeTab === 'mealPlans' && isStaff && (patientData?.id || patient?.id) && (
           <MealPlansPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'imaging' && isStaff && clinical.imaging && (patientData?.id || patient?.id) && (
+          <ImagingPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} dental={!!clinical.dentalChart} />
+        )}
+        {activeTab === 'monitoring' && isStaff && clinical.medicationMonitoring && (patientData?.id || patient?.id) && (
+          <MedMonitoringPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'membership' && isStaff && (patientData?.id || patient?.id) && (
           <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

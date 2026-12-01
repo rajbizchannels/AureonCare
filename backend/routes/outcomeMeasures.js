@@ -14,6 +14,8 @@ const OM = require('../services/outcomeMeasures');
 const router = express.Router();
 router.use(authenticate);
 router.use(requireModuleAccess('clinical', 'outcome_measures'));
+// Specialty-specific: on only when the practice’s specialties include it (services/clinicalFeatures.js).
+router.use(require('../services/clinicalFeatures').requireFeature('outcomeMeasures', 'Outcome measures are switched on by the practice’s specialties (Practice Setup).'));
 
 router.get('/measures', (req, res) => res.json(Object.fromEntries(Object.entries(OM.MEASURES).map(([k, m]) => [k, { label: m.label, max: m.max, items: m.items, slugs: m.slugs, bands: m.bands.map(([from, to, name]) => ({ from, to, name })) }]))));
 

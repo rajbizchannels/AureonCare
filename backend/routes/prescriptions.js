@@ -460,7 +460,19 @@ router.post('/', async (req, res) => {
       }
     }
 
-    res.status(201).json(toCamelCase(prescription));
+    // Psychiatry: a medicine that needs monitoring (clozapine, lithium, valproate, carbamazepine, an
+    // antipsychotic) starts its monitoring plan, unless one is already running.
+    let monitoringStarted = [];
+    try {
+      const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+      const f = await require('../services/clinicalFeatures').practiceFeatures(req.app.locals.pool, practiceId);
+      if (f.medicationMonitoring && req.db) {
+        monitoringStarted = await require('../services/medMonitoring').autoStart(req.db,
+          { patientId, medicationName, prescriptionId: prescription.id, providerId }, req.user && req.user.id);
+      }
+    } catch (e) { if (e.code !== '42P01') console.error('[prescriptions] monitoring auto-start:', e.message); }
+
+    res.status(201).json({ ...toCamelCase(prescription), monitoringStarted });
 
     // Send notifications (non-blocking)
     notificationService.dispatch(pool, 'prescription.created', {
