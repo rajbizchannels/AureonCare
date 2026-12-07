@@ -1,4 +1,5 @@
 const express = require('express');
+const identity = require('../services/identitySync');
 const router = express.Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const { sendDbError } = require('../utils/dbErrors');
@@ -259,6 +260,13 @@ router.put('/:id', authenticate, async (req, res) => {
     const finalFirstName = first_name || firstName;
     const finalLastName = last_name || lastName;
 
+    // providers.email is the account's sign-in email (providers.id = users.id).
+    if (email) {
+      const refusal = await identity.checkEmailChange(pool, providerId, email,
+        { id: req.user.id, role: req.user.role, practiceId: req.user.practiceId });
+      if (refusal) return identity.sendIdentityError(res, refusal);
+    }
+
     const result = await pool.query(
       `UPDATE providers
        SET first_name = COALESCE($1, first_name),
@@ -279,8 +287,15 @@ router.put('/:id', authenticate, async (req, res) => {
       ]
     );
 
+    // The provider IS the user: name, phone and email go to the account and to any chart
+    // this person has as a patient.
+    await identity.propagateIdentity(pool, providerId,
+      { first_name: finalFirstName, last_name: finalLastName, phone, email });
+    if (email) result.rows[0].email = String(email).trim().toLowerCase();
+
     res.json(toCamelCase(result.rows[0]));
   } catch (error) {
+    if (identity.sendIdentityError(res, error.statusCode ? error : null)) return;
     console.error('Error updating provider:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to update provider')) return;

@@ -351,6 +351,10 @@ router.post('/accept', acceptLimiter, async (req, res) => {
         return res.status(409).json({ error: 'An account with that email already exists. Please sign in.' });
       }
       await client.query('COMMIT');
+      // The adopted account may already have a chart or provider record: names follow it.
+      await require('../services/identitySync').propagateIdentity(pool, adopted.id,
+        { first_name: adopted.first_name, last_name: adopted.last_name }, { skip: { user: true } })
+        .catch((e) => console.error('[invites] identity sync failed:', e.message));
       const { id, email, first_name, last_name, role } = adopted;
       return res.status(201).json({ success: true, user: { id, email, first_name, last_name, role } });
     }

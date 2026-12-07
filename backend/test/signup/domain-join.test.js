@@ -136,7 +136,9 @@ const PW = 'A-Strong-Passphrase!23';
   check('a verification token is issued', Boolean(claim.body && claim.body.verification_token));
 
   const dupe = await api('POST', '/api/team-access/domains', { domain: DOMAIN }, auth(B.token));
-  check('a second practice cannot claim the same domain', dupe.status === 409);
+  // Migration 127: several practices may register a domain nobody has verified; only one
+  // can verify it (checked below, once A has).
+  check('a second practice may register the same unverified domain', dupe.status === 201);
 
   // ── Before verification, the claim grants nothing ──────────────────────────
   const early = await api('POST', '/api/team-access/join',
@@ -157,6 +159,9 @@ const PW = 'A-Strong-Passphrase!23';
 
   const crossVerify = await api('POST', `/api/team-access/domains/${claim.body.id}/verify`, {}, auth(B.token));
   check('another practice cannot verify this claim', crossVerify.status === 404);
+  TXT[DOMAIN].push([dupe.body.verification_token]);
+  const secondVerify = await api('POST', `/api/team-access/domains/${dupe.body.id}/verify`, {}, auth(B.token));
+  check('a second practice cannot verify a domain another practice verified', secondVerify.status === 409);
 
   // ── Self-service signup, pending approval ─────────────────────────────────
   const lookup = await api('GET', `/api/team-access/lookup?email=nurse_${RUN}@${DOMAIN}`);

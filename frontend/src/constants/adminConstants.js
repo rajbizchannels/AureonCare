@@ -197,6 +197,8 @@ export const ADMIN_TABS = {
   IMPORT: 'dataImport',
   USERS: 'users',
   ROLES: 'roles',
+  TEAM_ACCESS: 'teamAccess',
+  MY_PREFERENCES: 'myPreferences',
   PLANS: 'plans',
   CARD_PAYMENTS: 'cardPayments',
   WHATSAPP: 'whatsapp',

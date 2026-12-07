@@ -4212,7 +4212,7 @@ const api = {
       body: JSON.stringify(payload),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || 'Signup failed');
+    if (!r.ok) throw Object.assign(new Error(data.error || 'Signup failed'), { status: r.status, code: data.code, details: data });
     return data;
   },
 
@@ -4224,7 +4224,7 @@ const api = {
       body: JSON.stringify(payload),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || 'Could not start the trial');
+    if (!r.ok) throw Object.assign(new Error(data.error || 'Could not start the trial'), { status: r.status, code: data.code, details: data });
     return data;
   },
 

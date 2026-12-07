@@ -462,6 +462,9 @@ const AdminPanelView = ({
       { id: ADMIN_TABS.LOCATIONS, label: t.locations || 'Locations', icon: MapPin },
       { id: ADMIN_TABS.USERS, label: t.userManagement || 'User Management', icon: Users },
       { id: ADMIN_TABS.ROLES, label: t.rolesPermissions || 'Roles & Permissions', icon: Shield },
+      // Domain join, join requests and the sign-in security policy: admin-only on the API.
+      ...(isAdmin(user) ? [{ id: ADMIN_TABS.TEAM_ACCESS, label: t.teamAccessSecurity || 'Team access & security', icon: Shield }] : []),
+      { id: ADMIN_TABS.MY_PREFERENCES, label: t.myPreferences || 'My preferences', icon: Bell },
       // Billing is admin-only. The API enforces this too (authorize('admin') on
       // PUT /api/plans/current); hiding the tab stops non-admins reaching a 403.
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.PLANS, label: t.subscriptionPlans || 'Subscription Plans', icon: CreditCard }] : []),
@@ -2144,20 +2147,19 @@ const AdminPanelView = ({
   // ==================== RENDER FUNCTIONS ====================
 
   /**
-   * Render User Management Tab with inline form
-   * TODO: Extract to separate component UserManagementTab.js
+   * Access control: who may join the practice by email domain, the queue of people waiting
+   * to be let in, and the practice's sign-in security policy (idle timeout, required 2FA).
+   * Moved out of User Management, which now holds only the people and their accounts.
    */
-  const renderUserManagementTab = () => (
+  const renderTeamAccessTab = () => (
     <div className="space-y-6">
-
-      {/* Self-service onboarding: an admin adds colleagues without any operator action. */}
-      <InviteStaffPanel theme={theme} api={api} addNotification={addNotification} />
-
-      {/* The other half: colleagues who sign themselves up from a verified email domain,
-          and the queue of people waiting to be let in. */}
       <TeamAccessPanel theme={theme} api={api} addNotification={addNotification} />
+    </div>
+  );
 
-      {/* ── My Preferences Card ─────────────────────────────── */}
+  /** The signed-in person's own notification channels (was a card on User Management). */
+  const renderMyPreferencesTab = () => (
+    <div className="space-y-6">
       <div className={`rounded-xl border p-5 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-gray-200'}`}>
         <h3 className={`text-base font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
           <Bell className="w-4 h-4 text-blue-500" />
@@ -2318,7 +2320,15 @@ const AdminPanelView = ({
 
         </div>
       </div>
-      {/* ─────────────────────────────────────────────────────── */}
+    </div>
+  );
+
+  /**
+   * Render User Management Tab with inline form
+   * TODO: Extract to separate component UserManagementTab.js
+   */
+  const renderUserManagementTab = () => (
+    <div className="space-y-6">
 
       <div className="flex justify-between items-center">
         <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -2799,6 +2809,55 @@ const AdminPanelView = ({
         </div>
       )}
 
+      {/* Self-service onboarding: an admin adds colleagues without any operator action. */}
+      <InviteStaffPanel theme={theme} api={api} addNotification={addNotification} />
+
+      {/* Pending Users */}
+      {pendingUsers.length > 0 && (
+        <div>
+          <h3 className={`text-lg font-medium mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+            Pending Approval ({pendingUsers.length})
+          </h3>
+          <div className="space-y-2">
+            {pendingUsers.map((user) => (
+              <div
+                key={user.id}
+                className={`p-4 border rounded-lg flex items-center justify-between ${
+                  theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-300'
+                }`}
+              >
+                <div>
+                  <h4 className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                    {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || user.email)}
+                  </h4>
+                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                    {user.email} • {user.role}{user.otherPractices > 0 ? ` • also at ${user.otherPractices} other practice${user.otherPractices > 1 ? 's' : ''}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleApproveUser(user.id)}
+                    className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                  >
+                    <CheckCircle className="w-5 h-5" />
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => handleDeleteUser(user.id)}
+                    className={`p-2 rounded-lg transition-colors ${
+                      theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-100'
+                    }`}
+                    title="Delete user"
+                  >
+                    <Trash2 className="w-5 h-5 text-red-500" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Active Users */}
       {activeUsers.length > 0 && (
         <div>
@@ -2856,52 +2915,6 @@ const AdminPanelView = ({
                     title="Block user"
                   >
                     <Lock className="w-5 h-5 text-yellow-500" />
-                  </button>
-                  <button
-                    onClick={() => handleDeleteUser(user.id)}
-                    className={`p-2 rounded-lg transition-colors ${
-                      theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-100'
-                    }`}
-                    title="Delete user"
-                  >
-                    <Trash2 className="w-5 h-5 text-red-500" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Pending Users */}
-      {pendingUsers.length > 0 && (
-        <div>
-          <h3 className={`text-lg font-medium mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-            Pending Approval ({pendingUsers.length})
-          </h3>
-          <div className="space-y-2">
-            {pendingUsers.map((user) => (
-              <div
-                key={user.id}
-                className={`p-4 border rounded-lg flex items-center justify-between ${
-                  theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-300'
-                }`}
-              >
-                <div>
-                  <h4 className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {user.name || (user.firstName && user.lastName ? `${user.firstName} ${user.lastName}` : user.firstName || user.lastName || user.email)}
-                  </h4>
-                  <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {user.email} • {user.role}{user.otherPractices > 0 ? ` • also at ${user.otherPractices} other practice${user.otherPractices > 1 ? 's' : ''}` : ''}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handleApproveUser(user.id)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
-                  >
-                    <CheckCircle className="w-5 h-5" />
-                    Approve
                   </button>
                   <button
                     onClick={() => handleDeleteUser(user.id)}
@@ -4052,6 +4065,8 @@ const AdminPanelView = ({
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can import data.</p>)}
           {activeTab === ADMIN_TABS.USERS && renderUserManagementTab()}
           {activeTab === ADMIN_TABS.ROLES && renderRolesPermissionsTab()}
+          {activeTab === ADMIN_TABS.TEAM_ACCESS && (isAdmin(user) ? renderTeamAccessTab() : null)}
+          {activeTab === ADMIN_TABS.MY_PREFERENCES && renderMyPreferencesTab()}
           {activeTab === ADMIN_TABS.PLANS && renderSubscriptionPlansTab()}
           {activeTab === ADMIN_TABS.CARD_PAYMENTS && (isAdmin(user)
             ? <CardPaymentsTab theme={theme} addNotification={addNotification} />

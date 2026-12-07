@@ -326,6 +326,7 @@ const AppProvider = ({ children }) => {
         ready: 'Your free trial workspace is ready — sign in with the email and password you chose. It includes sample data to explore; remove it any time under Settings → Import Data.',
         expired: 'That confirmation link has expired or was already used. If your workspace is ready, sign in; otherwise start the trial again.',
         failed: 'We could not create your workspace. Please try again, or contact support@aureoncare.tech.',
+        domain: 'Your email domain is now verified by an existing practice on AureonCare, so a new practice cannot be created with it. Ask that practice\'s administrator to invite you, or use "Ask to join".',
       };
       const listingDone = params.get('listing') === 'ready' ? 'Your free listing is ready — sign in to set up your public page and online booking.' : null;
       const msg = listingDone || (trial ? notices[trial] : null) || (params.get('subscribed') === '1' ? 'Thank you — your subscription is being set up. It shows under Settings → Subscription Plans within a minute.' : null);

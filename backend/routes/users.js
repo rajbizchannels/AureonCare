@@ -6,6 +6,7 @@ const { getTimezoneFromCountry } = require('../utils/timezoneUtils');
 const { enforceUserQuota, enforceProviderQuota } = require('../middleware/planEnforcement');
 const { BCRYPT_COST, checkNewPassword } = require('../utils/passwordPolicy');
 const { sendDbError } = require('../utils/dbErrors');
+const identity = require('../services/identitySync');
 
 // SEC-05: true only when the target row belongs to the caller's practice. A caller with
 // no practice context never matches, so these checks fail CLOSED. Replaces an earlier
@@ -398,6 +399,14 @@ router.put('/:id', isSelfOrAdmin, async (req, res) => {
     const ids = clinicianIds(req.body);
     if (ids.error) return res.status(400).json({ error: ids.error });
 
+    // The sign-in email: unique, and only the person or whoever may manage this account
+    // changes it (services/identitySync.js).
+    if (email) {
+      const refusal = await identity.checkEmailChange(pool, currentUser.id, email,
+        { id: req.user.id, role: req.user.role, practiceId: req.user.practiceId });
+      if (refusal) return identity.sendIdentityError(res, refusal);
+    }
+
     const result = await pool.query(
       `UPDATE users
        SET first_name = COALESCE($1, first_name),
@@ -504,8 +513,21 @@ router.put('/:id', isSelfOrAdmin, async (req, res) => {
     }
 
     updatedUser = (await saveClinicianIds(pool, updatedUser.id, ids)) || updatedUser;
+    // Name, date of birth, gender, phone, email and address: onto the account (the fields
+    // the UPDATE above does not carry) and from it to the provider record and every chart
+    // this person has.
+    const sync = await identity.propagateIdentity(pool, updatedUser.id, {
+      first_name: finalFirstName, last_name: finalLastName, email, phone,
+      date_of_birth: req.body.date_of_birth ?? req.body.dateOfBirth ?? req.body.dob,
+      gender: req.body.gender, address, city: req.body.city, state: req.body.state, zip: req.body.zip,
+    });
+    if (sync.updated.some((u) => u.table === 'users')) {
+      const { rows: [fresh] } = await pool.query('SELECT * FROM users WHERE id = $1', [updatedUser.id]);
+      if (fresh) updatedUser = fresh;
+    }
     res.json(toCamelCase(updatedUser));
   } catch (error) {
+    if (identity.sendIdentityError(res, error.statusCode ? error : null)) return;
     console.error('Error updating user:', error);
 
     // Handle duplicate email error
