@@ -997,11 +997,13 @@ router.post('/:patientId/link-social', async (req, res) => {
         profile_data = $6,
         updated_at = CURRENT_TIMESTAMP
       RETURNING *
-    `, [patientId, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+    `, [patientId, provider, canonicalProviderId, require('../utils/secretBox').seal(accessToken), require('../utils/secretBox').seal(refreshToken), JSON.stringify(profileData)]);
 
+    // Never send stored tokens back to the browser.
+    const { access_token: _a, refresh_token: _r, ...linked } = result.rows[0] || {};
     res.json({
       message: 'Social account linked successfully',
-      socialAuth: result.rows[0]
+      socialAuth: linked
     });
   } catch (error) {
     console.error('Error linking social auth:', error);
@@ -1387,9 +1389,10 @@ router.post('/:patientId/appointments', async (req, res) => {
         const TelehealthProviderManager = require('../services/telehealthProviders/index');
         const manager = new TelehealthProviderManager(db);
         const active = await manager.getActiveProvider();
+        // Only the practice's connected video provider creates a link; otherwise the practice sends one.
         const meeting = active && active.is_enabled
           ? await manager.createMeeting({ topic: 'Telehealth Appointment', startTime: start_time, duration: duration_minutes || 30, recordingEnabled: false })
-          : manager.createDefaultMeeting({});
+          : null;
         const url = meeting && (meeting.meetingUrl || meeting.meeting_url);
         if (url) appt = (await db.query('UPDATE appointments SET meeting_url = $1 WHERE id = $2 RETURNING *', [url, appt.id])).rows[0];
       } catch (e) { console.warn('[portal] telehealth link not created:', e.message); }

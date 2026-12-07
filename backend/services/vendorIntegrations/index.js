@@ -169,7 +169,9 @@ function vendorsFor(req) {
     if (!db || !schema || schema === 'public') return NONE;
     try {
       const { rows } = await db.query('SELECT * FROM vendor_integration_settings');
-      return new PracticeVendors(schema, db, rows);
+      // Credentials are sealed at rest (utils/secretBox); the vendor clients get them opened.
+      const { openRow } = require('../../utils/secretBox');
+      return new PracticeVendors(schema, db, rows.map((r) => openRow('vendor_integration_settings', r)));
     } catch (error) {
       console.error('[vendors] could not read vendor settings:', error.message);
       return new PracticeVendors(schema, db, []);

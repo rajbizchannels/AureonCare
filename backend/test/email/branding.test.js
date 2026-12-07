@@ -54,7 +54,7 @@ function checkEmail(name, html, mustContain = [], opts = {}) {
   check(`${name}: 600px email-safe column`, html.includes('max-width:600px') && html.includes('role="presentation"'));
   check(`${name}: no external stylesheet or script`, !/<link\b/i.test(html) && !/<script/i.test(html));
   check(`${name}: footer safety text`, html.includes(opts.footerNote || 'This is an automated message. Please do not reply to this email.'));
-  check(`${name}: footer product name`, /&copy; \d{4} AureonCare\. All rights reserved\./.test(html));
+  check(`${name}: footer names the company and the product`, /&copy; \d{4} RAJ Technologies\. AureonCare is a product of RAJ Technologies\./.test(html));
   if (opts.button) check(`${name}: brand teal button`, html.includes(`bgcolor="${BRAND.button}"`));
   if (opts.practice) {
     check(`${name}: "sent by <practice> via AureonCare"`,

@@ -313,7 +313,9 @@ router.post('/', async (req, res) => {
         const providerManager = new TelehealthProviderManager(pool);
         const activeProvider = await providerManager.getActiveProvider();
 
-        let meetingResult;
+        // Only a provider the practice connected (Zoom, Meet, Teams, Webex) creates a link. Without one
+        // the appointment is saved without a link, and the practice adds its own.
+        let meetingResult = null;
         if (activeProvider && activeProvider.is_enabled) {
           meetingResult = await providerManager.createMeeting({
             topic: `Telehealth Appointment`,
@@ -321,12 +323,9 @@ router.post('/', async (req, res) => {
             duration: duration_minutes || 30,
             recordingEnabled: false,
           });
-        } else {
-          // No provider configured — generate a default AureonCare room link
-          meetingResult = providerManager.createDefaultMeeting({});
         }
 
-        const meetingUrl = meetingResult.meetingUrl || meetingResult.meeting_url;
+        const meetingUrl = meetingResult && (meetingResult.meetingUrl || meetingResult.meeting_url);
         if (meetingUrl) {
           await pool.query(
             'UPDATE appointments SET meeting_url = $1 WHERE id = $2',

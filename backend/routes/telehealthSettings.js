@@ -1,6 +1,9 @@
 const express = require('express');
 const { authenticate, authorize } = require('../middleware/auth');
 const { redactRow } = require('../utils/redactSecrets');
+// OAuth tokens, client secrets and keys are sealed at rest (utils/secretBox) and opened only here, on the server.
+const { seal, sealSettings, openRow } = require('../utils/secretBox');
+const T = 'telehealth_provider_settings';
 
 // SEC-36: these settings hold the practice's video-provider credentials. Changing or
 // testing them was open to ANY signed-in user (a patient could replace or delete the
@@ -41,7 +44,7 @@ router.get('/', async (req, res) => {
       ORDER BY provider_type
     `, [Date.now()]);
 
-    res.json(result.rows);
+    res.json(result.rows.map((r) => openRow(T, r)));
   } catch (error) {
     console.error('Error fetching telehealth settings:', error);
     // Check if the error is due to missing table
@@ -70,7 +73,7 @@ router.get('/:providerType', async (req, res) => {
       return res.status(404).json({ error: 'Provider settings not found' });
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(T, result.rows[0])));
   } catch (error) {
     console.error('Error fetching provider settings:', error);
     res.status(500).json({ error: 'Failed to fetch provider settings' });
@@ -114,8 +117,8 @@ router.post('/:providerType', adminOnly, async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
         WHERE provider_type = $8
         RETURNING *
-      `, [is_enabled, api_key, api_secret, client_id, client_secret, webhook_secret,
-          JSON.stringify(settings), providerType]);
+      `, [is_enabled, seal(api_key), seal(api_secret), client_id, seal(client_secret), seal(webhook_secret),
+          settings === undefined ? null : JSON.stringify(sealSettings(settings)), providerType]);
     } else {
       // Insert new
       result = await pool.query(`
@@ -131,11 +134,11 @@ router.post('/:providerType', adminOnly, async (req, res) => {
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
         RETURNING *
-      `, [providerType, is_enabled || false, api_key, api_secret,
-          client_id, client_secret, webhook_secret, JSON.stringify(settings || {})]);
+      `, [providerType, is_enabled || false, seal(api_key), seal(api_secret),
+          client_id, seal(client_secret), seal(webhook_secret), JSON.stringify(sealSettings(settings || {}))]);
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(T, result.rows[0])));
   } catch (error) {
     console.error('Error saving provider settings:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -199,7 +202,7 @@ router.patch('/:providerType/toggle', adminOnly, async (req, res) => {
       `, [providerType, is_enabled]);
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(T, result.rows[0])));
   } catch (error) {
     console.error('Error toggling provider status:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -237,10 +240,10 @@ router.get('/active/provider', async (req, res) => {
     `);
 
     if (result.rows.length === 0) {
-      return res.json({ provider_type: 'aureoncare', is_enabled: false });
+      return res.json({ provider_type: 'none', is_enabled: false });
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(T, result.rows[0])));
   } catch (error) {
     console.error('Error fetching active provider:', error);
     res.status(500).json({ error: 'Failed to fetch active provider' });
@@ -370,7 +373,7 @@ router.get('/zoom/host-token', staffOnly, async (req, res) => {
        WHERE provider_type = 'zoom' AND is_enabled = true LIMIT 1`
     );
 
-    const row = result.rows[0];
+    const row = openRow(T, result.rows[0]);
     if (!row || !row.access_token) {
       return res.status(422).json({
         error: 'Zoom is not connected. Please connect Zoom in Admin Settings.'

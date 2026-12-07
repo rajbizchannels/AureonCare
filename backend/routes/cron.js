@@ -28,6 +28,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     const out = await require('../services/appointmentReminders').runReminders(req.app.locals.pool);
     // Recall reminders ride on this daily job (Vercel's Hobby plan allows two crons); /recalls runs them alone.
     try { out.recalls = await require('../services/recalls').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] recalls failed:', e.message); }
+    // Seal any integration secret still stored in plain text (idempotent; nothing to do once all are sealed).
+    try { out.sealedSecrets = (await require('../services/sealIntegrationSecrets').sealAll(req.app.locals.pool)).rows; } catch (e) { console.error('[cron] sealing secrets failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);

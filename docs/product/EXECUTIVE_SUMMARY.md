@@ -466,7 +466,7 @@
 
 ## 📬 Contact Information
 
-**AureonCare Inc.**  
+**RAJ Technologies** (AureonCare is a product of RAJ Technologies)  
 1234 Healthcare Drive, Suite 500  
 San Francisco, CA 94105
 
@@ -531,7 +531,7 @@ AureonCare Version 1.2 is positioned to deliver **transformational value** to he
 
 ---
 
-*© 2026 AureonCare Inc. All rights reserved. | Confidential - For Business Use Only*
+*© 2026 RAJ Technologies All rights reserved. | Confidential - For Business Use Only*
 
 **Document Version:** 1.0 (Pre-Launch) | **Last Updated:** February 17, 2026  
 **Status:** Product launch scheduled Q2 2026 | **Projections based on pilot program and market research**

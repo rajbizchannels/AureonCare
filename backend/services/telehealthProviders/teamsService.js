@@ -1,3 +1,4 @@
+const { seal } = require('../../utils/secretBox'); // tokens are sealed at rest
 const axios = require('axios');
 
 /**
@@ -122,7 +123,7 @@ class TeamsService {
                token_expires_at = $3,
                updated_at       = CURRENT_TIMESTAMP
            WHERE provider_type = 'microsoft_teams'`,
-          [tokens.access_token, tokens.refresh_token || null, newExpiresAt]
+          [seal(tokens.access_token), seal(tokens.refresh_token || null), newExpiresAt]
         );
       } catch (e) {
         console.error('Failed to persist Teams tokens:', e.message);

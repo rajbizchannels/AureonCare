@@ -1,3 +1,4 @@
+const { seal } = require('../../utils/secretBox'); // tokens are sealed at rest
 const axios = require('axios');
 
 /**
@@ -73,7 +74,7 @@ class WebexService {
                token_expires_at = $3,
                updated_at       = CURRENT_TIMESTAMP
            WHERE provider_type = 'webex'`,
-          [tokens.access_token, tokens.refresh_token || null, newExpiresAt]
+          [seal(tokens.access_token), seal(tokens.refresh_token || null), newExpiresAt]
         );
       } catch (e) {
         console.error('Failed to persist Webex tokens:', e.message);

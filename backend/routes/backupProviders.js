@@ -1,3 +1,5 @@
+// Client secrets and tokens are sealed at rest (utils/secretBox).
+const { seal, sealSettings } = require('../utils/secretBox');
 const express = require('express');
 const { authenticate, authorize } = require('../middleware/auth');
 
@@ -98,8 +100,8 @@ router.post('/:providerType', adminOnly, async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
         WHERE provider_type = $5
         RETURNING *
-      `, [is_enabled, client_id, client_secret,
-          JSON.stringify(settings), providerType]);
+      `, [is_enabled, client_id, seal(client_secret),
+          settings === undefined ? null : JSON.stringify(sealSettings(settings)), providerType]);
     } else {
       // Insert new
       result = await pool.query(`
@@ -112,8 +114,8 @@ router.post('/:providerType', adminOnly, async (req, res) => {
         )
         VALUES ($1, $2, $3, $4, $5)
         RETURNING *
-      `, [providerType, is_enabled || false, client_id, client_secret,
-          JSON.stringify(settings || {})]);
+      `, [providerType, is_enabled || false, client_id, seal(client_secret),
+          JSON.stringify(sealSettings(settings || {}))]);
     }
 
     res.json(redactRow(result.rows[0]));

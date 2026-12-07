@@ -1,3 +1,5 @@
+// Calendar tokens are sealed at rest (utils/secretBox).
+const { seal, open } = require('../utils/secretBox');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { authenticate: authenticateStaff } = require('../middleware/auth');
@@ -206,8 +208,8 @@ router.get('/callback', async (req, res) => {
         patientId,
         'google_calendar',
         userInfo.data.id,
-        tokens.access_token,
-        tokens.refresh_token || null,
+        seal(tokens.access_token),
+        seal(tokens.refresh_token || null),
         tokens.expiry_date ? new Date(tokens.expiry_date) : null,
         JSON.stringify(userInfo.data)
       ]
@@ -296,7 +298,8 @@ router.post('/sync-appointment', authenticate, requireGoogleConfig, authorizePat
       return res.status(404).json({ error: 'Google Calendar not connected' });
     }
 
-    const { access_token, refresh_token } = authResult.rows[0];
+    const access_token = open(authResult.rows[0].access_token);
+    const refresh_token = open(authResult.rows[0].refresh_token);
 
     // Scoped to the patient, so one patient can never sync another's appointment.
     const appointmentResult = await pool.query(
