@@ -1,41 +1,156 @@
 {
   "code": "fertility",
   "language": "ar",
+  "label": "الخصوبة وطب الإنجاب",
+  "description": "إعداد أولي لخدمة خصوبة: أنواع مواعيد للاستشارة والمراقبة والعلاج مبنية حول دورة التنشيط.",
   "terminology": {
+    "provider": "أخصائي خصوبة",
+    "providers": "أخصائيو الخصوبة",
     "appointment": "زيارة",
     "appointments": "زيارات"
   },
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
+    },
+    "Monitoring": {
+      "name": "المراقبة"
+    },
+    "Treatment": {
+      "name": "العلاج"
+    },
+    "Counselling": {
+      "name": "الإرشاد"
     }
   },
   "appointmentTypes": {
+    "Initial Fertility Consultation": {
+      "name": "استشارة الخصوبة الأولية"
+    },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Monitoring Scan": {
+      "name": "فحص المراقبة بالموجات فوق الصوتية"
+    },
+    "Egg Collection": {
+      "name": "سحب البويضات"
+    },
+    "Embryo Transfer": {
+      "name": "نقل الأجنة"
+    },
+    "Counselling Session": {
+      "name": "جلسة إرشاد"
+    },
+    "Treatment Planning": {
+      "name": "التخطيط للعلاج"
+    }
+  },
+  "offerings": {
+    "Initial Fertility Assessment": {
+      "name": "تقييم الخصوبة الأولي"
+    },
+    "Follow-up Fertility Consultation": {
+      "name": "استشارة خصوبة للمتابعة"
+    },
+    "Ovarian Reserve Assessment": {
+      "name": "تقييم مخزون المبيض"
+    },
+    "Semen Analysis Review": {
+      "name": "مراجعة تحليل السائل المنوي"
+    },
+    "Follicle Tracking Scan": {
+      "name": "فحص تتبع الجريبات"
+    },
+    "Baseline Scan": {
+      "name": "فحص الأساس بالموجات فوق الصوتية"
+    },
+    "Ovulation Induction Review": {
+      "name": "مراجعة تحفيز الإباضة"
+    },
+    "Intrauterine Insemination": {
+      "name": "التلقيح داخل الرحم"
+    },
+    "Egg Collection": {
+      "name": "سحب البويضات",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات ولا تشرب شيئًا لمدة ساعتين قبل الإجراء. رتّب لمن يوصلك إلى المنزل؛ يجب ألا تقودي السيارة لمدة 24 ساعة."
+    },
+    "Embryo Transfer": {
+      "name": "نقل الأجنة",
+      "preparationInstructions": "احضري والمثانة ممتلئة بشكل مريح، فذلك يسهّل توجيه عملية النقل."
+    },
+    "Fertility Counselling": {
+      "name": "إرشاد الخصوبة"
+    },
+    "Pregnancy Test Review": {
+      "name": "مراجعة اختبار الحمل"
+    }
+  },
+  "inventoryCategories": {
+    "fert_media": {
+      "name": "أوساط الزرع ومستهلكات المختبر"
+    },
+    "fert_drugs": {
+      "name": "أدوية التنشيط"
+    },
+    "fert_procedure": {
+      "name": "عبوات الإجراءات"
+    },
+    "fert_cryo": {
+      "name": "مستلزمات الحفظ بالتبريد"
     }
   },
   "formTemplates": {
     "fertility-intake": {
+      "name": "استمارة استقبال الخصوبة",
       "fields": {
+        "trying_duration": {
+          "label": "منذ متى تحاولان الإنجاب؟"
+        },
+        "previous_pregnancies": {
+          "label": "الحمل السابق ونتائجه"
+        },
         "cycle_regular": {
+          "label": "هل دورتك الشهرية منتظمة؟",
           "options": {
             "Yes": "نعم",
             "No": "لا",
             "Not applicable": "لا ينطبق"
           }
         },
+        "cycle_length": {
+          "label": "طول الدورة المعتاد"
+        },
+        "previous_treatment": {
+          "label": "أي علاج خصوبة جرّبتماه سابقًا ونتيجته"
+        },
         "conditions": {
+          "label": "هل أُخبرت بأن لديك أيًا مما يلي؟",
           "options": {
+            "Polycystic ovaries": "تكيس المبايض",
+            "Endometriosis": "بطانة الرحم المهاجرة",
+            "Fibroids": "الأورام الليفية",
+            "Blocked tubes": "انسداد قناتي فالوب",
+            "Thyroid problem": "مشكلة في الغدة الدرقية",
             "None of these": "لا شيء مما سبق"
           }
         },
         "partner_assessment": {
+          "label": "هل أجرى شريكك تحليلًا للسائل المنوي؟",
           "options": {
             "Yes": "نعم",
             "No": "لا",
             "Not applicable": "لا ينطبق"
           }
+        },
+        "smoking_alcohol": {
+          "label": "التدخين والكحول، لكلا الشريكين عند الاقتضاء"
+        },
+        "medications": {
+          "label": "الأدوية والمكملات الحالية"
+        },
+        "support_needs": {
+          "label": "أي شيء يساعدنا على دعمكما خلال العلاج"
         }
       }
     }

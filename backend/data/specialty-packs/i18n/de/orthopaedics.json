@@ -13,8 +13,16 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
     "Post-operative Review": {
       "name": "Postoperative Kontrolle"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_theatre": {
+      "name": "OP-Verbrauchsmaterial"
     }
   },
   "formTemplates": {

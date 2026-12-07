@@ -1,9 +1,24 @@
 {
   "code": "gastroenterology",
   "language": "ar",
+  "label": "أمراض الجهاز الهضمي",
+  "description": "إعداد أولي لعيادة أمراض الجهاز الهضمي: أنواع مواعيد للتنظير والعيادة، مع الإجراءات وتعليمات التحضير التي تحتاجها قائمة الفحوصات.",
+  "terminology": {
+    "provider": "طبيب جهاز هضمي",
+    "providers": "أطباء الجهاز الهضمي"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Endoscopy": {
+      "name": "التنظير"
+    },
+    "Inflammatory Bowel Disease": {
+      "name": "مرض الأمعاء الالتهابي"
+    },
+    "Liver": {
+      "name": "الكبد"
     }
   },
   "appointmentTypes": {
@@ -12,21 +27,109 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Upper GI Endoscopy": {
+      "name": "تنظير الجهاز الهضمي العلوي"
+    },
+    "Colonoscopy": {
+      "name": "تنظير القولون"
+    },
+    "Pre-procedure Assessment": {
+      "name": "تقييم ما قبل الإجراء"
+    },
+    "Infusion Review": {
+      "name": "مراجعة التسريب الوريدي"
+    }
+  },
+  "offerings": {
+    "New Patient Gastroenterology Consultation": {
+      "name": "استشارة جهاز هضمي لمريض جديد"
+    },
+    "Follow-up Gastroenterology Consultation": {
+      "name": "استشارة جهاز هضمي للمتابعة"
+    },
+    "Upper GI Endoscopy, Diagnostic": {
+      "name": "تنظير الجهاز الهضمي العلوي، تشخيصي",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات ولا تشرب شيئًا لمدة ساعتين قبل الإجراء. رتّب لمن يوصلك إلى المنزل إذا كنت ستخضع للتخدير الواعي."
+    },
+    "Upper GI Endoscopy with Biopsy": {
+      "name": "تنظير الجهاز الهضمي العلوي مع خزعة"
+    },
+    "Colonoscopy, Diagnostic": {
+      "name": "تنظير القولون، تشخيصي",
+      "preparationInstructions": "اتبع تعليمات تحضير الأمعاء بدقة، بدءًا من اليوم السابق. سوائل صافية فقط من صباح اليوم السابق. رتّب لمن يوصلك إلى المنزل."
+    },
+    "Colonoscopy with Biopsy": {
+      "name": "تنظير القولون مع خزعة"
+    },
+    "Colonoscopy with Polypectomy": {
+      "name": "تنظير القولون مع استئصال السلائل"
+    },
+    "Inflammatory Bowel Disease Review": {
+      "name": "مراجعة مرض الأمعاء الالتهابي"
+    },
+    "Biologic Infusion": {
+      "name": "تسريب العلاج البيولوجي"
+    },
+    "Liver Clinic Review": {
+      "name": "مراجعة في عيادة الكبد"
+    },
+    "Coeliac Disease Review": {
+      "name": "مراجعة الداء البطني (السيلياك)"
+    },
+    "Helicobacter Breath Test": {
+      "name": "اختبار التنفس للجرثومة الملوية",
+      "preparationInstructions": "لا مضادات حيوية لمدة أربعة أسابيع ولا أدوية مثبطة للحموضة لمدة أسبوعين قبل الاختبار. لا تأكل شيئًا لمدة ست ساعات."
+    }
+  },
+  "inventoryCategories": {
+    "gi_endoscopy": {
+      "name": "ملحقات التنظير"
+    },
+    "gi_bowel_prep": {
+      "name": "تحضير الأمعاء"
+    },
+    "gi_biologics": {
+      "name": "العوامل البيولوجية"
+    },
+    "gi_sedation": {
+      "name": "أدوية التخدير الواعي"
     }
   },
   "formTemplates": {
     "gastroenterology-intake": {
+      "name": "استمارة استقبال أمراض الجهاز الهضمي",
       "fields": {
         "symptoms": {
           "label": "ما الذي أتى بك؟",
           "options": {
+            "Abdominal pain": "ألم البطن",
+            "Heartburn": "حرقة المعدة",
             "Difficulty swallowing": "صعوبة البلع",
+            "Nausea or vomiting": "الغثيان أو القيء",
             "Diarrhoea": "الإسهال",
-            "Constipation": "الإمساك"
+            "Constipation": "الإمساك",
+            "Blood in stool": "دم في البراز",
+            "Weight loss": "فقدان الوزن"
           }
         },
         "duration": {
           "label": "منذ متى وهذا مستمر؟"
+        },
+        "bowel_pattern": {
+          "label": "نمط التبرز المعتاد وكيف تغيّر"
+        },
+        "weight_change": {
+          "label": "أي تغيّر غير مقصود في الوزن، وخلال أي فترة"
+        },
+        "previous_endoscopy": {
+          "label": "تنظير سابق للمعدة أو القولون، ومتى"
+        },
+        "family_bowel_cancer": {
+          "label": "سرطان الأمعاء لدى قريب من الدرجة الأولى"
+        },
+        "medications": {
+          "label": "الأدوية الحالية، وخاصة مميعات الدم ومضادات الالتهاب"
         },
         "anticoagulants": {
           "label": "هل تتناول مميعًا للدم؟",

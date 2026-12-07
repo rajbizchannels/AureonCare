@@ -8,6 +8,9 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
     "Post-operative Review": {
       "name": "Contrôle post-opératoire"
     }
@@ -21,6 +24,9 @@
             "Left": "Gauche",
             "Both": "Les deux"
           }
+        },
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
         },
         "wears_glasses": {
           "options": {

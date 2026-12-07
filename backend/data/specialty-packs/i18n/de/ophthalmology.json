@@ -8,6 +8,9 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
     "Post-operative Review": {
       "name": "Postoperative Kontrolle"
     }
@@ -21,6 +24,9 @@
             "Left": "Links",
             "Both": "Beidseits"
           }
+        },
+        "duration": {
+          "label": "Seit wann besteht das?"
         },
         "wears_glasses": {
           "options": {

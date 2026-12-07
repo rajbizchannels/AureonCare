@@ -22,7 +22,9 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Tiredness": "Fatigue",
             "Nausea": "Nausées",
+            "Weight loss": "Perte de poids",
             "Breathlessness": "Essoufflement",
             "Low mood": "Humeur dépressive"
           }

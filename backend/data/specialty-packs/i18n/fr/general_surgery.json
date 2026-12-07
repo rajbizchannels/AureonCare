@@ -1,9 +1,24 @@
 {
   "code": "general_surgery",
   "language": "fr",
+  "label": "Chirurgie générale",
+  "description": "Configuration de départ pour un cabinet de chirurgie générale : types de rendez-vous de consultation, préopératoires et de bloc, avec un catalogue hernies, vésicule biliaire et tissus mous.",
+  "terminology": {
+    "provider": "Chirurgien",
+    "providers": "Chirurgiens"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Hernia": {
+      "name": "Hernies"
+    },
+    "Upper GI and Gallbladder": {
+      "name": "Chirurgie digestive haute et vésicule biliaire"
+    },
+    "Soft Tissue": {
+      "name": "Tissus mous"
     }
   },
   "appointmentTypes": {
@@ -12,6 +27,12 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
+    "Day Surgery": {
+      "name": "Chirurgie ambulatoire"
     },
     "Minor Procedure": {
       "name": "Petit acte"
@@ -23,19 +44,81 @@
       "name": "Contrôle de cicatrice"
     }
   },
+  "offerings": {
+    "New Patient Surgical Consultation": {
+      "name": "Consultation chirurgicale, nouveau patient"
+    },
+    "Follow-up Surgical Consultation": {
+      "name": "Consultation chirurgicale, suivi"
+    },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
+    "Inguinal Hernia Repair": {
+      "name": "Cure de hernie inguinale",
+      "preparationInstructions": "Ne rien manger pendant six heures et ne rien boire pendant deux heures avant. Prévoyez quelqu’un pour vous raccompagner et rester avec vous la nuit."
+    },
+    "Umbilical Hernia Repair": {
+      "name": "Cure de hernie ombilicale"
+    },
+    "Incisional Hernia Repair": {
+      "name": "Cure d’éventration"
+    },
+    "Laparoscopic Cholecystectomy": {
+      "name": "Cholécystectomie par cœlioscopie",
+      "preparationInstructions": "Ne rien manger pendant six heures et ne rien boire pendant deux heures avant. Prévoyez quelqu’un pour vous raccompagner."
+    },
+    "Appendicectomy": {
+      "name": "Appendicectomie"
+    },
+    "Excision of Skin or Soft Tissue Lesion": {
+      "name": "Exérèse d’une lésion cutanée ou des tissus mous"
+    },
+    "Incision and Drainage of Abscess": {
+      "name": "Incision et drainage d’abcès"
+    },
+    "Ingrown Toenail Procedure": {
+      "name": "Traitement d’ongle incarné"
+    },
+    "Post-operative Wound Review": {
+      "name": "Contrôle de plaie post-opératoire"
+    }
+  },
+  "inventoryCategories": {
+    "surg_theatre": {
+      "name": "Consommables de bloc opératoire"
+    },
+    "surg_sutures": {
+      "name": "Fils de suture et agrafeuses"
+    },
+    "surg_mesh": {
+      "name": "Prothèses pariétales (filets)"
+    },
+    "surg_dressings": {
+      "name": "Pansements post-opératoires"
+    }
+  },
   "formTemplates": {
     "surgical-pre-operative-assessment": {
+      "name": "Évaluation préopératoire",
       "fields": {
         "planned_procedure": {
           "label": "Intervention prévue"
         },
         "side": {
+          "label": "Côté, le cas échéant",
           "options": {
             "Not applicable": "Non applicable",
             "Left": "Gauche",
             "Right": "Droit",
             "Both": "Les deux"
           }
+        },
+        "conditions": {
+          "label": "Antécédents médicaux"
+        },
+        "previous_anaesthetic": {
+          "label": "Anesthésies antérieures, et problèmes éventuels"
         },
         "anaesthetic_family": {
           "label": "Un membre de votre famille a-t-il eu une réaction grave à une anesthésie ?"
@@ -50,6 +133,9 @@
             "Yes": "Oui"
           }
         },
+        "allergies": {
+          "label": "Allergies, y compris au latex et aux sparadraps"
+        },
         "smoking": {
           "label": "Tabagisme",
           "options": {
@@ -57,6 +143,12 @@
             "Ex-smoker": "Ancien fumeur",
             "Current smoker": "Fumeur actuel"
           }
+        },
+        "loose_teeth": {
+          "label": "Dents mobiles, couronnes ou facettes"
+        },
+        "escort": {
+          "label": "J’ai prévu quelqu’un pour me raccompagner et rester avec moi"
         }
       }
     }

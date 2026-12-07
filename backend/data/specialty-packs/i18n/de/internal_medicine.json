@@ -22,6 +22,9 @@
     "Chronic Disease Review": {
       "name": "Kontrolle chronischer Erkrankung"
     },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
     "Results Review": {
       "name": "Befundbesprechung"
     }
@@ -35,6 +38,17 @@
     },
     "Electrocardiogram with Interpretation": {
       "name": "Elektrokardiogramm mit Befundung"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "fields": {
+        "functional_status": {
+          "options": {
+            "Not at all": "Gar nicht"
+          }
+        }
+      }
     }
   }
 }

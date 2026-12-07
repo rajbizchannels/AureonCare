@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Treatment": {
+      "name": "Traitement"
     }
   },
   "appointmentTypes": {

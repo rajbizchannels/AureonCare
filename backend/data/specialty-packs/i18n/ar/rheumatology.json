@@ -14,6 +14,16 @@
       "name": "استشارة متابعة"
     }
   },
+  "offerings": {
+    "Biologic Infusion": {
+      "name": "تسريب العلاج البيولوجي"
+    }
+  },
+  "inventoryCategories": {
+    "rheum_biologics": {
+      "name": "العوامل البيولوجية"
+    }
+  },
   "formTemplates": {
     "rheumatology-intake": {
       "fields": {

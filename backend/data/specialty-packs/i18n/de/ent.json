@@ -1,9 +1,24 @@
 {
   "code": "ent",
   "language": "de",
+  "label": "HNO",
+  "description": "Startkonfiguration für eine Hals-Nasen-Ohren-Praxis: Terminarten für Sprechstunde, Endoskopie und Audiologie.",
+  "terminology": {
+    "provider": "HNO-Arzt/HNO-Ärztin",
+    "providers": "HNO-Ärzte"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Ear": {
+      "name": "Ohr"
+    },
+    "Nose and Sinus": {
+      "name": "Nase und Nasennebenhöhlen"
+    },
+    "Throat": {
+      "name": "Hals"
     }
   },
   "appointmentTypes": {
@@ -13,27 +28,85 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Nasal Endoscopy": {
+      "name": "Nasenendoskopie"
+    },
+    "Microsuction": {
+      "name": "Mikrosaugung"
+    },
     "Hearing Assessment": {
       "name": "Hörtest"
+    },
+    "Day Surgery": {
+      "name": "Ambulante Operation"
     }
   },
   "offerings": {
+    "New Patient ENT Consultation": {
+      "name": "HNO-Erstkonsultation"
+    },
+    "Follow-up ENT Consultation": {
+      "name": "HNO-Folgekonsultation"
+    },
+    "Cerumen Removal": {
+      "name": "Cerumenentfernung"
+    },
+    "Microsuction of Ear": {
+      "name": "Mikrosaugung des Ohres"
+    },
     "Comprehensive Audiometry": {
       "name": "Umfassende Audiometrie"
     },
     "Tympanometry": {
       "name": "Tympanometrie"
+    },
+    "Nasal Endoscopy": {
+      "name": "Nasenendoskopie"
+    },
+    "Sinusitis Review": {
+      "name": "Sinusitis-Kontrolle"
+    },
+    "Epistaxis Management": {
+      "name": "Behandlung von Nasenbluten"
+    },
+    "Tonsillitis Review": {
+      "name": "Tonsillitis-Kontrolle"
+    },
+    "Hoarseness Assessment": {
+      "name": "Abklärung von Heiserkeit"
+    },
+    "Dizziness and Vertigo Assessment": {
+      "name": "Abklärung von Schwindel und Vertigo"
+    }
+  },
+  "inventoryCategories": {
+    "ent_endoscopy": {
+      "name": "Endoskopie-Verbrauchsmaterial"
+    },
+    "ent_microsuction": {
+      "name": "Material für Mikrosaugung"
+    },
+    "ent_packs": {
+      "name": "Nasentamponaden und Kauterisation"
     }
   },
   "formTemplates": {
     "ent-intake": {
+      "name": "HNO-Aufnahme",
       "fields": {
         "main_problem": {
           "label": "Was führt Sie zu uns?",
           "options": {
             "Hearing loss": "Hörverlust",
+            "Ear pain": "Ohrenschmerzen",
             "Ringing in the ears": "Ohrgeräusche",
-            "Dizziness": "Schwindel"
+            "Dizziness": "Schwindel",
+            "Blocked nose": "Verstopfte Nase",
+            "Nosebleeds": "Nasenbluten",
+            "Sore throat": "Halsschmerzen",
+            "Hoarseness": "Heiserkeit",
+            "Lump in the neck": "Knoten am Hals",
+            "Snoring": "Schnarchen"
           }
         },
         "side": {
@@ -45,12 +118,25 @@
             "Not applicable": "Nicht zutreffend"
           }
         },
+        "duration": {
+          "label": "Seit wann besteht das?"
+        },
+        "noise_exposure": {
+          "label": "Frühere Lärmbelastung bei der Arbeit oder anderswo"
+        },
         "hearing_aids": {
+          "label": "Tragen Sie Hörgeräte?",
           "options": {
             "No": "Nein",
             "One": "Eines",
             "Both ears": "An beiden Ohren"
           }
+        },
+        "allergies_nasal": {
+          "label": "Haben Sie Heuschnupfen oder nasale Allergien?"
+        },
+        "previous_ent_surgery": {
+          "label": "Frühere Operationen an Ohr, Nase oder Hals"
         },
         "smoking": {
           "label": "Rauchen",

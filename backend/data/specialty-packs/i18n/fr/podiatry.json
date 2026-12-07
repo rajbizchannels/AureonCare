@@ -6,6 +6,16 @@
       "name": "Évaluation"
     }
   },
+  "appointmentTypes": {
+    "Diabetic Foot Check": {
+      "name": "Examen du pied diabétique"
+    }
+  },
+  "offerings": {
+    "Diabetic Foot Screening": {
+      "name": "Dépistage du pied diabétique"
+    }
+  },
   "formTemplates": {
     "podiatry-intake": {
       "fields": {
@@ -18,10 +28,13 @@
         },
         "diabetes": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Type 1": "Type 1",
+            "Type 2": "Type 2"
           }
         },
         "circulation": {
+          "label": "Vous a-t-on dit que vous aviez l’un des problèmes suivants ?",
           "options": {
             "None of these": "Aucun de ces signes"
           }

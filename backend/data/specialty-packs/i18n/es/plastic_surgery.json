@@ -15,11 +15,19 @@
     },
     "Minor Procedure": {
       "name": "Procedimiento menor"
+    },
+    "Day Surgery": {
+      "name": "Cirugía ambulatoria"
     }
   },
   "offerings": {
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    }
+  },
+  "inventoryCategories": {
+    "plast_theatre": {
+      "name": "Material fungible de quirófano"
     }
   },
   "formTemplates": {

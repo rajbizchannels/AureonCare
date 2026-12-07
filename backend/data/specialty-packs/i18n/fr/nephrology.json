@@ -32,7 +32,9 @@
         },
         "diabetes": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Type 1": "Type 1",
+            "Type 2": "Type 2"
           }
         },
         "nsaids": {

@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Treatment": {
+      "name": "العلاج"
     }
   },
   "appointmentTypes": {

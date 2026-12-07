@@ -22,6 +22,9 @@
     "Chronic Disease Review": {
       "name": "مراجعة مرض مزمن"
     },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
     "Results Review": {
       "name": "مراجعة النتائج"
     }
@@ -35,6 +38,17 @@
     },
     "Electrocardiogram with Interpretation": {
       "name": "تخطيط كهربية القلب مع التفسير"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "fields": {
+        "functional_status": {
+          "options": {
+            "Not at all": "لا، على الإطلاق"
+          }
+        }
+      }
     }
   }
 }

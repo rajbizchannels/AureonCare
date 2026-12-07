@@ -13,8 +13,16 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
     "Post-operative Review": {
       "name": "Revisión postoperatoria"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_theatre": {
+      "name": "Material fungible de quirófano"
     }
   },
   "formTemplates": {

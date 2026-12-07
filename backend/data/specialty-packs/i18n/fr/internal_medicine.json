@@ -22,6 +22,9 @@
     "Chronic Disease Review": {
       "name": "Bilan de maladie chronique"
     },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
     "Results Review": {
       "name": "Résultats d’examens"
     }
@@ -35,6 +38,17 @@
     },
     "Electrocardiogram with Interpretation": {
       "name": "Électrocardiogramme avec interprétation"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "fields": {
+        "functional_status": {
+          "options": {
+            "Not at all": "Pas du tout"
+          }
+        }
+      }
     }
   }
 }

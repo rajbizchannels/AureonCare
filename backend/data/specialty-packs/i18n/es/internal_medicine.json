@@ -22,6 +22,9 @@
     "Chronic Disease Review": {
       "name": "Revisión de enfermedad crónica"
     },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
     "Results Review": {
       "name": "Revisión de resultados"
     }
@@ -35,6 +38,17 @@
     },
     "Electrocardiogram with Interpretation": {
       "name": "Electrocardiograma con interpretación"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "fields": {
+        "functional_status": {
+          "options": {
+            "Not at all": "En absoluto"
+          }
+        }
+      }
     }
   }
 }

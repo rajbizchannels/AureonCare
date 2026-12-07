@@ -1,9 +1,24 @@
 {
   "code": "ent",
   "language": "ar",
+  "label": "الأنف والأذن والحنجرة",
+  "description": "إعداد أولي لعيادة الأنف والأذن والحنجرة: أنواع مواعيد للعيادة والتنظير والسمعيات.",
+  "terminology": {
+    "provider": "جراح أنف وأذن وحنجرة",
+    "providers": "جراحو الأنف والأذن والحنجرة"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Ear": {
+      "name": "الأذن"
+    },
+    "Nose and Sinus": {
+      "name": "الأنف والجيوب الأنفية"
+    },
+    "Throat": {
+      "name": "الحلق"
     }
   },
   "appointmentTypes": {
@@ -13,27 +28,85 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     },
+    "Nasal Endoscopy": {
+      "name": "تنظير الأنف"
+    },
+    "Microsuction": {
+      "name": "الشفط المجهري"
+    },
     "Hearing Assessment": {
       "name": "تقييم السمع"
+    },
+    "Day Surgery": {
+      "name": "جراحة اليوم الواحد"
     }
   },
   "offerings": {
+    "New Patient ENT Consultation": {
+      "name": "استشارة أنف وأذن وحنجرة لمريض جديد"
+    },
+    "Follow-up ENT Consultation": {
+      "name": "استشارة أنف وأذن وحنجرة للمتابعة"
+    },
+    "Cerumen Removal": {
+      "name": "إزالة شمع الأذن"
+    },
+    "Microsuction of Ear": {
+      "name": "الشفط المجهري للأذن"
+    },
     "Comprehensive Audiometry": {
       "name": "قياس السمع الشامل"
     },
     "Tympanometry": {
       "name": "قياس طبلة الأذن"
+    },
+    "Nasal Endoscopy": {
+      "name": "تنظير الأنف"
+    },
+    "Sinusitis Review": {
+      "name": "مراجعة التهاب الجيوب الأنفية"
+    },
+    "Epistaxis Management": {
+      "name": "علاج الرعاف"
+    },
+    "Tonsillitis Review": {
+      "name": "مراجعة التهاب اللوزتين"
+    },
+    "Hoarseness Assessment": {
+      "name": "تقييم بحة الصوت"
+    },
+    "Dizziness and Vertigo Assessment": {
+      "name": "تقييم الدوخة والدوار"
+    }
+  },
+  "inventoryCategories": {
+    "ent_endoscopy": {
+      "name": "مستهلكات التنظير"
+    },
+    "ent_microsuction": {
+      "name": "مستلزمات الشفط المجهري"
+    },
+    "ent_packs": {
+      "name": "حشوات الأنف والكي"
     }
   },
   "formTemplates": {
     "ent-intake": {
+      "name": "استمارة استقبال الأنف والأذن والحنجرة",
       "fields": {
         "main_problem": {
           "label": "ما الذي أتى بك؟",
           "options": {
             "Hearing loss": "ضعف السمع",
+            "Ear pain": "ألم الأذن",
             "Ringing in the ears": "رنين في الأذنين",
-            "Dizziness": "الدوخة"
+            "Dizziness": "الدوخة",
+            "Blocked nose": "انسداد الأنف",
+            "Nosebleeds": "نزيف الأنف",
+            "Sore throat": "التهاب الحلق",
+            "Hoarseness": "بحة الصوت",
+            "Lump in the neck": "كتلة في الرقبة",
+            "Snoring": "الشخير"
           }
         },
         "side": {
@@ -45,12 +118,25 @@
             "Not applicable": "لا ينطبق"
           }
         },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
+        "noise_exposure": {
+          "label": "أي تعرض سابق لضوضاء عالية في العمل أو غيره"
+        },
         "hearing_aids": {
+          "label": "هل ترتدي معينات سمعية؟",
           "options": {
             "No": "لا",
             "One": "واحدة",
             "Both ears": "في الأذنين كلتيهما"
           }
+        },
+        "allergies_nasal": {
+          "label": "هل لديك حمى القش أو حساسية أنفية؟"
+        },
+        "previous_ent_surgery": {
+          "label": "جراحات سابقة في الأذن أو الأنف أو الحنجرة"
         },
         "smoking": {
           "label": "التدخين",

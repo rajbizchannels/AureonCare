@@ -8,6 +8,9 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
     "Post-operative Review": {
       "name": "مراجعة ما بعد الجراحة"
     }
@@ -21,6 +24,9 @@
             "Left": "الأيسر",
             "Both": "كلاهما"
           }
+        },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
         },
         "wears_glasses": {
           "options": {

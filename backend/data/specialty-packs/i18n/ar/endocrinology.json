@@ -1,12 +1,24 @@
 {
   "code": "endocrinology",
   "language": "ar",
+  "label": "الغدد الصماء والسكري",
+  "description": "إعداد أولي لخدمة الغدد الصماء والسكري: أنواع مواعيد للمراجعة والتثقيف، مع قائمة خدمات لمراقبة الجلوكوز والغدة الدرقية.",
+  "terminology": {
+    "provider": "طبيب غدد صماء",
+    "providers": "أطباء الغدد الصماء"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
     },
     "Diabetes": {
       "name": "السكري"
+    },
+    "Thyroid": {
+      "name": "الغدة الدرقية"
+    },
+    "Education": {
+      "name": "التثقيف"
     }
   },
   "appointmentTypes": {
@@ -18,10 +30,75 @@
     },
     "Diabetes Review": {
       "name": "مراجعة السكري"
+    },
+    "Insulin Start": {
+      "name": "بدء الإنسولين"
+    },
+    "CGM Fitting and Review": {
+      "name": "تركيب جهاز المراقبة المستمرة للجلوكوز ومراجعته"
+    },
+    "Diabetic Foot Check": {
+      "name": "فحص القدم السكرية"
+    },
+    "Education Session": {
+      "name": "جلسة تثقيفية"
+    }
+  },
+  "offerings": {
+    "New Patient Endocrine Consultation": {
+      "name": "استشارة غدد صماء لمريض جديد"
+    },
+    "Follow-up Endocrine Consultation": {
+      "name": "استشارة غدد صماء للمتابعة"
+    },
+    "Diabetes Annual Review": {
+      "name": "المراجعة السنوية للسكري"
+    },
+    "Insulin Initiation and Titration": {
+      "name": "بدء الإنسولين ومعايرة جرعته"
+    },
+    "Continuous Glucose Monitor Fitting": {
+      "name": "تركيب جهاز المراقبة المستمرة للجلوكوز"
+    },
+    "Continuous Glucose Monitor Interpretation": {
+      "name": "تفسير بيانات المراقبة المستمرة للجلوكوز"
+    },
+    "Insulin Pump Review": {
+      "name": "مراجعة مضخة الإنسولين"
+    },
+    "Diabetic Foot Screening": {
+      "name": "فحص القدم السكرية"
+    },
+    "Thyroid Function Review": {
+      "name": "مراجعة وظائف الغدة الدرقية"
+    },
+    "Thyroid Nodule Assessment": {
+      "name": "تقييم عقدة الغدة الدرقية"
+    },
+    "Osteoporosis Review": {
+      "name": "مراجعة هشاشة العظام"
+    },
+    "Structured Diabetes Education": {
+      "name": "برنامج تثقيف منظم للسكري"
+    }
+  },
+  "inventoryCategories": {
+    "endo_glucose": {
+      "name": "مستلزمات مراقبة الجلوكوز"
+    },
+    "endo_insulin": {
+      "name": "الإنسولين وإبر القلم"
+    },
+    "endo_cgm": {
+      "name": "حساسات CGM"
+    },
+    "endo_foot": {
+      "name": "معدات فحص القدم"
     }
   },
   "formTemplates": {
     "diabetes-endocrine-intake": {
+      "name": "استمارة استقبال السكري والغدد الصماء",
       "fields": {
         "referral_reason": {
           "label": "سبب الإحالة"
@@ -30,13 +107,56 @@
           "label": "السكري",
           "options": {
             "None": "لا يوجد",
+            "Type 1": "النوع 1",
+            "Type 2": "النوع 2",
+            "Gestational": "سكري الحمل",
             "Other": "أخرى"
+          }
+        },
+        "year_diagnosed": {
+          "label": "سنة التشخيص"
+        },
+        "current_treatment": {
+          "label": "العلاج الحالي",
+          "options": {
+            "Diet only": "حمية غذائية فقط",
+            "Tablets": "أقراص",
+            "Injectables other than insulin": "حقن غير الإنسولين",
+            "Insulin": "الإنسولين",
+            "Insulin pump": "مضخة الإنسولين"
+          }
+        },
+        "monitoring": {
+          "label": "كيف تقيس مستوى الجلوكوز لديك؟",
+          "options": {
+            "Not at all": "لا، على الإطلاق",
+            "Finger prick": "وخز الإصبع",
+            "Flash sensor": "حساس فلاش",
+            "Continuous monitor": "جهاز مراقبة مستمرة"
+          }
+        },
+        "hypos": {
+          "label": "نوبات انخفاض السكر في الشهر الماضي، وهل شعرت بقدومها"
+        },
+        "complications": {
+          "label": "هل أُخبرت بأن لديك أيًا مما يلي؟",
+          "options": {
+            "Eye changes": "تغيرات في العين",
+            "Kidney changes": "تغيرات في الكلى",
+            "Nerve damage": "تلف الأعصاب",
+            "Foot ulcer": "قرحة القدم",
+            "Heart disease": "أمراض القلب"
           }
         },
         "thyroid_symptoms": {
           "label": "هل لديك أي مما يلي؟",
           "options": {
-            "Palpitations": "الخفقان"
+            "Weight change": "تغيّر الوزن",
+            "Feeling hot or cold": "الشعور بالحر أو البرد",
+            "Palpitations": "الخفقان",
+            "Tiredness": "التعب",
+            "Hair or skin change": "تغيّر في الشعر أو الجلد",
+            "Neck swelling": "تورم في الرقبة"
           }
         },
         "medications": {

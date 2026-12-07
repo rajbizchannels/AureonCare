@@ -22,7 +22,9 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Tiredness": "التعب",
             "Nausea": "الغثيان",
+            "Weight loss": "فقدان الوزن",
             "Breathlessness": "ضيق التنفس",
             "Low mood": "تدنّي المزاج"
           }

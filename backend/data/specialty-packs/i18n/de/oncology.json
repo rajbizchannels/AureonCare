@@ -22,7 +22,9 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Tiredness": "Müdigkeit",
             "Nausea": "Übelkeit",
+            "Weight loss": "Gewichtsverlust",
             "Breathlessness": "Atemnot",
             "Low mood": "Gedrückte Stimmung"
           }

@@ -1,9 +1,24 @@
 {
   "code": "gastroenterology",
   "language": "fr",
+  "label": "Gastro-entérologie",
+  "description": "Configuration de départ pour un cabinet de gastro-entérologie : types de rendez-vous d’endoscopie et de consultation, avec les actes et les consignes de préparation d’un programme d’examens.",
+  "terminology": {
+    "provider": "Gastro-entérologue",
+    "providers": "Gastro-entérologues"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Endoscopy": {
+      "name": "Endoscopie"
+    },
+    "Inflammatory Bowel Disease": {
+      "name": "Maladies inflammatoires chroniques de l’intestin"
+    },
+    "Liver": {
+      "name": "Foie"
     }
   },
   "appointmentTypes": {
@@ -12,21 +27,109 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Upper GI Endoscopy": {
+      "name": "Endoscopie digestive haute"
+    },
+    "Colonoscopy": {
+      "name": "Coloscopie"
+    },
+    "Pre-procedure Assessment": {
+      "name": "Consultation pré-interventionnelle"
+    },
+    "Infusion Review": {
+      "name": "Suivi de perfusion"
+    }
+  },
+  "offerings": {
+    "New Patient Gastroenterology Consultation": {
+      "name": "Consultation de gastro-entérologie, nouveau patient"
+    },
+    "Follow-up Gastroenterology Consultation": {
+      "name": "Consultation de gastro-entérologie, suivi"
+    },
+    "Upper GI Endoscopy, Diagnostic": {
+      "name": "Endoscopie digestive haute, diagnostique",
+      "preparationInstructions": "Ne rien manger pendant six heures et ne rien boire pendant deux heures avant l’examen. Prévoyez quelqu’un pour vous raccompagner si vous avez une sédation."
+    },
+    "Upper GI Endoscopy with Biopsy": {
+      "name": "Endoscopie digestive haute avec biopsie"
+    },
+    "Colonoscopy, Diagnostic": {
+      "name": "Coloscopie, diagnostique",
+      "preparationInstructions": "Suivez exactement les consignes de préparation colique, en commençant la veille. Uniquement des liquides clairs à partir du matin de la veille. Prévoyez quelqu’un pour vous raccompagner."
+    },
+    "Colonoscopy with Biopsy": {
+      "name": "Coloscopie avec biopsie"
+    },
+    "Colonoscopy with Polypectomy": {
+      "name": "Coloscopie avec polypectomie"
+    },
+    "Inflammatory Bowel Disease Review": {
+      "name": "Suivi de maladie inflammatoire chronique de l’intestin"
+    },
+    "Biologic Infusion": {
+      "name": "Perfusion de biothérapie"
+    },
+    "Liver Clinic Review": {
+      "name": "Consultation d’hépatologie"
+    },
+    "Coeliac Disease Review": {
+      "name": "Suivi de la maladie cœliaque"
+    },
+    "Helicobacter Breath Test": {
+      "name": "Test respiratoire à l’Helicobacter",
+      "preparationInstructions": "Pas d’antibiotiques pendant quatre semaines ni d’antisécrétoires gastriques pendant deux semaines avant. Ne rien manger pendant six heures."
+    }
+  },
+  "inventoryCategories": {
+    "gi_endoscopy": {
+      "name": "Accessoires d’endoscopie"
+    },
+    "gi_bowel_prep": {
+      "name": "Préparation colique"
+    },
+    "gi_biologics": {
+      "name": "Biothérapies"
+    },
+    "gi_sedation": {
+      "name": "Médicaments de sédation"
     }
   },
   "formTemplates": {
     "gastroenterology-intake": {
+      "name": "Questionnaire d’accueil en gastro-entérologie",
       "fields": {
         "symptoms": {
           "label": "Qu’est-ce qui vous amène ?",
           "options": {
+            "Abdominal pain": "Douleurs abdominales",
+            "Heartburn": "Brûlures d’estomac",
             "Difficulty swallowing": "Difficultés à avaler",
+            "Nausea or vomiting": "Nausées ou vomissements",
             "Diarrhoea": "Diarrhée",
-            "Constipation": "Constipation"
+            "Constipation": "Constipation",
+            "Blood in stool": "Sang dans les selles",
+            "Weight loss": "Perte de poids"
           }
         },
         "duration": {
           "label": "Depuis combien de temps cela dure-t-il ?"
+        },
+        "bowel_pattern": {
+          "label": "Transit habituel, et comment il a changé"
+        },
+        "weight_change": {
+          "label": "Variation de poids involontaire, et sur quelle période"
+        },
+        "previous_endoscopy": {
+          "label": "Endoscopie ou coloscopie antérieure, et quand"
+        },
+        "family_bowel_cancer": {
+          "label": "Cancer colorectal chez un proche parent"
+        },
+        "medications": {
+          "label": "Médicaments actuels, en particulier anticoagulants et anti-inflammatoires"
         },
         "anticoagulants": {
           "label": "Prenez-vous un anticoagulant ?",

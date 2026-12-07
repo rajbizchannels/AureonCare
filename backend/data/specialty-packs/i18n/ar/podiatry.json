@@ -6,6 +6,16 @@
       "name": "التقييم"
     }
   },
+  "appointmentTypes": {
+    "Diabetic Foot Check": {
+      "name": "فحص القدم السكرية"
+    }
+  },
+  "offerings": {
+    "Diabetic Foot Screening": {
+      "name": "فحص القدم السكرية"
+    }
+  },
   "formTemplates": {
     "podiatry-intake": {
       "fields": {
@@ -18,10 +28,13 @@
         },
         "diabetes": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Type 1": "النوع 1",
+            "Type 2": "النوع 2"
           }
         },
         "circulation": {
+          "label": "هل أُخبرت بأن لديك أيًا مما يلي؟",
           "options": {
             "None of these": "لا شيء مما سبق"
           }

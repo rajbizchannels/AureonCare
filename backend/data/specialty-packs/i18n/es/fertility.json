@@ -1,41 +1,156 @@
 {
   "code": "fertility",
   "language": "es",
+  "label": "Medicina reproductiva y fertilidad",
+  "description": "Configuración inicial para un servicio de fertilidad: tipos de cita de consulta, monitorización y tratamiento organizados en torno a un ciclo de estimulación.",
   "terminology": {
+    "provider": "Especialista en fertilidad",
+    "providers": "Especialistas en fertilidad",
     "appointment": "Visita",
     "appointments": "Visitas"
   },
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
+    },
+    "Monitoring": {
+      "name": "Monitorización"
+    },
+    "Treatment": {
+      "name": "Tratamiento"
+    },
+    "Counselling": {
+      "name": "Asesoramiento"
     }
   },
   "appointmentTypes": {
+    "Initial Fertility Consultation": {
+      "name": "Primera consulta de fertilidad"
+    },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Monitoring Scan": {
+      "name": "Ecografía de control"
+    },
+    "Egg Collection": {
+      "name": "Punción ovárica"
+    },
+    "Embryo Transfer": {
+      "name": "Transferencia embrionaria"
+    },
+    "Counselling Session": {
+      "name": "Sesión de asesoramiento"
+    },
+    "Treatment Planning": {
+      "name": "Planificación del tratamiento"
+    }
+  },
+  "offerings": {
+    "Initial Fertility Assessment": {
+      "name": "Valoración inicial de fertilidad"
+    },
+    "Follow-up Fertility Consultation": {
+      "name": "Consulta de fertilidad, seguimiento"
+    },
+    "Ovarian Reserve Assessment": {
+      "name": "Valoración de la reserva ovárica"
+    },
+    "Semen Analysis Review": {
+      "name": "Revisión del seminograma"
+    },
+    "Follicle Tracking Scan": {
+      "name": "Ecografía de seguimiento folicular"
+    },
+    "Baseline Scan": {
+      "name": "Ecografía basal"
+    },
+    "Ovulation Induction Review": {
+      "name": "Revisión de inducción de la ovulación"
+    },
+    "Intrauterine Insemination": {
+      "name": "Inseminación intrauterina"
+    },
+    "Egg Collection": {
+      "name": "Punción ovárica",
+      "preparationInstructions": "No coma nada durante las seis horas previas ni beba nada durante las dos horas previas. Organice que alguien le lleve a casa; no debe conducir durante 24 horas."
+    },
+    "Embryo Transfer": {
+      "name": "Transferencia embrionaria",
+      "preparationInstructions": "Acuda con la vejiga moderadamente llena, lo que facilita guiar la transferencia."
+    },
+    "Fertility Counselling": {
+      "name": "Asesoramiento en fertilidad"
+    },
+    "Pregnancy Test Review": {
+      "name": "Revisión de la prueba de embarazo"
+    }
+  },
+  "inventoryCategories": {
+    "fert_media": {
+      "name": "Medios de cultivo y material de laboratorio"
+    },
+    "fert_drugs": {
+      "name": "Fármacos de estimulación"
+    },
+    "fert_procedure": {
+      "name": "Kits de procedimiento"
+    },
+    "fert_cryo": {
+      "name": "Material de criopreservación"
     }
   },
   "formTemplates": {
     "fertility-intake": {
+      "name": "Admisión de fertilidad",
       "fields": {
+        "trying_duration": {
+          "label": "¿Cuánto tiempo llevan intentando concebir?"
+        },
+        "previous_pregnancies": {
+          "label": "Embarazos previos y su resultado"
+        },
         "cycle_regular": {
+          "label": "¿Sus reglas son regulares?",
           "options": {
             "Yes": "Sí",
             "No": "No",
             "Not applicable": "No procede"
           }
         },
+        "cycle_length": {
+          "label": "Duración habitual del ciclo"
+        },
+        "previous_treatment": {
+          "label": "Tratamientos de fertilidad ya realizados y su resultado"
+        },
         "conditions": {
+          "label": "¿Le han dicho que tiene alguno de estos problemas?",
           "options": {
+            "Polycystic ovaries": "Ovarios poliquísticos",
+            "Endometriosis": "Endometriosis",
+            "Fibroids": "Miomas",
+            "Blocked tubes": "Trompas obstruidas",
+            "Thyroid problem": "Problema de tiroides",
             "None of these": "Ninguno de estos"
           }
         },
         "partner_assessment": {
+          "label": "¿Se ha hecho su pareja un seminograma?",
           "options": {
             "Yes": "Sí",
             "No": "No",
             "Not applicable": "No procede"
           }
+        },
+        "smoking_alcohol": {
+          "label": "Tabaco y alcohol, de ambos miembros de la pareja cuando proceda"
+        },
+        "medications": {
+          "label": "Medicación y suplementos actuales"
+        },
+        "support_needs": {
+          "label": "Cualquier cosa que nos ayude a acompañarle durante el tratamiento"
         }
       }
     }

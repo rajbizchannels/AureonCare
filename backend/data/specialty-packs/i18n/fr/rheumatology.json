@@ -14,6 +14,16 @@
       "name": "Consultation de suivi"
     }
   },
+  "offerings": {
+    "Biologic Infusion": {
+      "name": "Perfusion de biothérapie"
+    }
+  },
+  "inventoryCategories": {
+    "rheum_biologics": {
+      "name": "Biothérapies"
+    }
+  },
   "formTemplates": {
     "rheumatology-intake": {
       "fields": {

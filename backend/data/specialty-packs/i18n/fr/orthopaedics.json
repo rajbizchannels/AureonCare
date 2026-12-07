@@ -13,8 +13,16 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
     "Post-operative Review": {
       "name": "Contrôle post-opératoire"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_theatre": {
+      "name": "Consommables de bloc opératoire"
     }
   },
   "formTemplates": {

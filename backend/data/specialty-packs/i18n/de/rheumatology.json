@@ -14,6 +14,16 @@
       "name": "Folgekonsultation"
     }
   },
+  "offerings": {
+    "Biologic Infusion": {
+      "name": "Biologika-Infusion"
+    }
+  },
+  "inventoryCategories": {
+    "rheum_biologics": {
+      "name": "Biologika"
+    }
+  },
   "formTemplates": {
     "rheumatology-intake": {
       "fields": {
