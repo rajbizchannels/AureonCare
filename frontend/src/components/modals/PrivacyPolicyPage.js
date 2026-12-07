@@ -4,7 +4,7 @@ import { ArrowLeft, Shield, ChevronDown, ChevronRight, Lock, Eye, FileText, User
 const EFFECTIVE_DATE = 'February 28, 2026';
 const LAST_UPDATED = 'February 28, 2026';
 const CONTACT_EMAIL = 'privacy@aureoncare.tech';
-const CONTACT_ADDRESS = 'AureonCare, Inc., Privacy Office, 97816 Lohr am Main, BY, Germany';
+const CONTACT_ADDRESS = 'RAJ Technologies, Privacy Office, 97816 Lohr am Main, BY, Germany';
 const DPO_EMAIL = 'dpo@aureoncare.tech';
 const HIPAA_PRIVACY_OFFICER = 'privacy@aureoncare.tech';
 
@@ -83,7 +83,7 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
           {/* ── 1. Who We Are ── */}
           <Section title="1. Who We Are (Data Controller)" icon={Users} theme={theme} defaultOpen>
             <p>
-              <strong>AureonCare, Inc.</strong> ("AureonCare," "we," "us," or "our") is the data controller and a HIPAA-covered business associate for the personal and health information processed through this platform.
+              <strong>RAJ Technologies</strong>, the company that provides AureonCare ("RAJ Technologies," "AureonCare," "we," "us," or "our") is the data controller and a HIPAA-covered business associate for the personal and health information processed through this platform.
             </p>
             <p><strong>Privacy / HIPAA Privacy Officer:</strong> <a href={`mailto:${HIPAA_PRIVACY_OFFICER}`} className="text-purple-500 hover:underline">{HIPAA_PRIVACY_OFFICER}</a></p>
             <p><strong>EU/UK Data Protection Officer (DPO):</strong> <a href={`mailto:${DPO_EMAIL}`} className="text-purple-500 hover:underline">{DPO_EMAIL}</a></p>
@@ -362,7 +362,7 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
       <div className={`flex-shrink-0 border-t ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            AureonCare, Inc. &copy; {new Date().getFullYear()} &mdash; HIPAA &amp; GDPR Compliant
+            RAJ Technologies &copy; {new Date().getFullYear()} &mdash; AureonCare is a product of RAJ Technologies &mdash; HIPAA &amp; GDPR Compliant
           </p>
           <button
             onClick={onClose}

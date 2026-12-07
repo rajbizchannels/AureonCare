@@ -65,7 +65,7 @@ ${body}
       <a data-i18n="footDpa" href="/dpa.html">Data Processing Agreement</a>
       <a data-i18n="footSubprocessors" href="/subprocessors.html">Subprocessors</a>
       <a data-i18n="footSignIn" href="/">Sign in</a>
-      <div style="margin-top:14px">AureonCare, Inc. &copy; 2026</div>
+      <div style="margin-top:14px">RAJ Technologies &copy; 2026 &mdash; AureonCare is a product of RAJ Technologies</div>
       <div id="ac-lang-switch" style="margin-top:14px"></div>
     </div>
   </footer>
@@ -82,7 +82,7 @@ const subprocessors = page('Subprocessors', 'The companies AureonCare uses to pr
     <h1>Subprocessors</h1>
     <p id="ac-lang-notice" hidden role="note" style="margin:0 0 20px;padding:10px 14px;border-radius:8px;background:#fef9c3;border:1px solid #fde047;color:#713f12;font-size:14px"></p>
     <p class="dates">Version ${esc(L.version)} &nbsp;&bull;&nbsp; Last updated: ${fmt(L.version)}</p>
-    <div class="banner">AureonCare processes personal data for practices under the <a href="/dpa.html">Data Processing Agreement</a>.
+    <div class="banner">RAJ Technologies, the company that provides AureonCare, processes personal data for practices under the <a href="/dpa.html">Data Processing Agreement</a>.
       These are the companies we use to do that. Practice data is stored in the European Union (Stockholm, Sweden), and the application runs in Frankfurt, Germany.
       We give practices at least 30 days' notice by email before adding or replacing a subprocessor, so they can object (DPA section 7).</div>
 
@@ -123,7 +123,7 @@ const dpa = page('Data Processing Agreement', 'The AureonCare Data Processing Ag
       the address for notices; that record is kept with the date, the version and the person who accepted. To keep a copy, print this page or save it as a PDF from your browser.</div>
 
     <h2>1. Parties and scope</h2>
-    <p>This Data Processing Agreement ("DPA") is between the customer that uses AureonCare (the "Practice", acting as <strong>controller</strong>) and AureonCare, Inc., Legal Department, 97816 Lohr am Main, Bavaria, Germany ("AureonCare", acting as <strong>processor</strong>).
+    <p>This Data Processing Agreement ("DPA") is between the customer that uses AureonCare (the "Practice", acting as <strong>controller</strong>) and <strong>RAJ Technologies</strong>, Legal Department, 97816 Lohr am Main, Bavaria, Germany, the company that provides AureonCare ("RAJ Technologies" or "AureonCare", acting as <strong>processor</strong>).
       It applies whenever AureonCare processes personal data on the Practice's behalf in providing the AureonCare service (the "Service"), and meets the requirements of Article 28 of the EU General Data Protection Regulation ("GDPR") and of the UK GDPR.
       Where AureonCare decides why and how data is processed for its own purposes (the Practice's account and billing, platform security), AureonCare is a controller and its <a href="/privacy.html">Privacy Policy</a> applies instead.</p>
     <p>If this DPA conflicts with the Terms of Service on the processing of personal data, this DPA prevails. Annex 1 describes the processing, Annex 2 the security measures, and the <a href="/subprocessors.html">subprocessor list</a> forms Annex 3.</p>
@@ -198,7 +198,7 @@ const dpa = page('Data Processing Agreement', 'The AureonCare Data Processing Ag
     <ul>
       <li>TLS for all traffic between browsers, apps and the Service.</li>
       <li>Encryption at rest of the database storage by the hosting provider.</li>
-      <li>Additional AES-256-GCM encryption by AureonCare of messages and attachments, psychotherapy notes, clinical photos and medical images, food-diary photos, AI-provider API keys, WhatsApp access tokens, and backups.</li>
+      <li>Additional AES-256-GCM encryption by AureonCare of messages and attachments, psychotherapy notes, clinical photos and medical images, food-diary photos, backups, and the credentials of connected services (OAuth access and refresh tokens, client secrets, API keys and passwords for video, calendar, cloud-storage, sign-in, AI, WhatsApp and vendor connections).</li>
     </ul>
     <h3>Access control</h3>
     <ul>

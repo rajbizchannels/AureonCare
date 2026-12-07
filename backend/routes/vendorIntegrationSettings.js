@@ -1,6 +1,9 @@
 const express = require('express');
 const { authenticate, authorize } = require('../middleware/auth');
 const { redactRow, redactRows } = require('../utils/redactSecrets');
+// API keys, secrets and passwords are sealed at rest (utils/secretBox); opened only on the server.
+const { seal, sealSettings, openRow } = require('../utils/secretBox');
+const V = 'vendor_integration_settings';
 
 // SEC-36: the reads returned SELECT * — vendor API secrets, client secrets and passwords —
 // to any signed-in user, and delete/toggle were open to any role. Reads are redacted,
@@ -35,7 +38,7 @@ router.get('/', async (req, res) => {
       ORDER BY vendor_type
     `);
 
-    res.json(redactRows(result.rows));
+    res.json(redactRows(result.rows.map((r) => openRow(V, r))));
   } catch (error) {
     console.error('Error fetching vendor integration settings:', error);
     // Check if the error is due to missing table
@@ -64,7 +67,7 @@ router.get('/:vendorType', async (req, res) => {
       return res.status(404).json({ error: 'Vendor settings not found' });
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(V, result.rows[0])));
   } catch (error) {
     console.error('Error fetching vendor settings:', error);
     res.status(500).json({ error: 'Failed to fetch vendor settings' });
@@ -129,8 +132,8 @@ router.post('/:vendorType', adminOnly, async (req, res) => {
           updated_at = CURRENT_TIMESTAMP
         WHERE vendor_type = $11
         RETURNING *
-      `, [is_enabled, api_key, api_secret, client_id, client_secret, username, password,
-          base_url, sandbox_mode, JSON.stringify(settings), vendorType]);
+      `, [is_enabled, seal(api_key), seal(api_secret), client_id, seal(client_secret), username, seal(password),
+          base_url, sandbox_mode, settings === undefined ? null : JSON.stringify(sealSettings(settings)), vendorType]);
     } else {
       // Insert new
       result = await pool.query(`
@@ -149,13 +152,13 @@ router.post('/:vendorType', adminOnly, async (req, res) => {
         )
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
         RETURNING *
-      `, [vendorType, is_enabled || false, api_key, api_secret,
-          client_id, client_secret, username, password, base_url,
+      `, [vendorType, is_enabled || false, seal(api_key), seal(api_secret),
+          client_id, seal(client_secret), username, seal(password), base_url,
           sandbox_mode !== undefined ? sandbox_mode : true,
-          JSON.stringify(settings || {})]);
+          JSON.stringify(sealSettings(settings || {}))]);
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(V, result.rows[0])));
   } catch (error) {
     console.error('Error saving vendor settings:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -219,7 +222,7 @@ router.patch('/:vendorType/toggle', adminOnly, async (req, res) => {
       `, [vendorType, is_enabled]);
     }
 
-    res.json(redactRow(result.rows[0]));
+    res.json(redactRow(openRow(V, result.rows[0])));
   } catch (error) {
     console.error('Error toggling vendor status:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.

@@ -1557,3 +1557,25 @@ and Webex are now "Telehealth session" (no patient name), and patient calendar e
 reason.
 
 Tests: `npm run test:dpa` (16 checks).
+
+## Migration 122 — integration secrets encrypted at rest; no fallback video links; company name
+
+1. Paste `backend/migrations/122_sealed_integration_secrets.sql`. It widens the secret columns of
+   `backup_provider_settings` and `vendor_integration_settings` to `text`. Safe to re-run.
+2. Deploy. From then on, the credentials of connected services are written sealed with AES-256-GCM under `AC_MSG_KEY`
+   (`backend/utils/secretBox.js`). This covers OAuth access and refresh tokens, client secrets, API keys, passwords
+   and webhook secrets, for video providers, cloud storage, sign-in and calendar, and vendor connectors.
+3. Values stored before this change are still read correctly. The daily reminders cron seals them on its next run
+   (`sealedSecrets` in its output), so there is no manual step. On 7 December 2026 production had 10 rows to seal.
+   To do it at once: `npm run secrets:encrypt` (`-- --dry` to count first), with the production `AC_DB_*` and
+   `AC_MSG_KEY`.
+   **`AC_MSG_KEY` must stay the same**: changing it makes sealed secrets, like messages, unreadable.
+
+Also in this change:
+- There is no fallback video room. A telehealth booking without a connected provider (Zoom, Meet, Teams, Webex) is
+  saved without a link, and the practice adds its own. Links on `meet.aureoncare.tech` are no longer created. None
+  existed in production.
+- The legal party is **RAJ Technologies**; AureonCare is the product name. This covers the Terms, Privacy Policy, DPA,
+  subprocessor list, the in-app terms and privacy pages, public footers and email footers.
+
+Tests: `npm run test:sealed-secrets` (20 checks); `test:settings-authz` and the email branding test were updated.

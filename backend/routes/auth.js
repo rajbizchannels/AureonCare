@@ -1,3 +1,5 @@
+// Sign-in provider tokens are sealed at rest (utils/secretBox).
+const { seal } = require('../utils/secretBox');
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
@@ -1206,7 +1208,7 @@ const socialLoginHandler = async (req, res) => {
         UPDATE social_auth
         SET access_token = $1, refresh_token = $2, profile_data = $3, updated_at = CURRENT_TIMESTAMP
         WHERE id = $4
-      `, [accessToken, refreshToken, JSON.stringify(profileData), socialRows[0].id]);
+      `, [seal(accessToken), seal(refreshToken), JSON.stringify(profileData), socialRows[0].id]);
 
     } else {
       // No existing social auth — check if user exists by email
@@ -1278,7 +1280,7 @@ const socialLoginHandler = async (req, res) => {
         await pool.query(`
           INSERT INTO social_auth (user_id, patient_id, provider, provider_user_id, access_token, refresh_token, profile_data)
           VALUES ($1, $1, $2, $3, $4, $5, $6)
-        `, [user.id, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+        `, [user.id, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
       } else {
         // A NEW account is created only when something says which practice it belongs to:
@@ -1351,7 +1353,7 @@ const socialLoginHandler = async (req, res) => {
           await sl_client.query(`
             INSERT INTO social_auth (user_id, patient_id, provider, provider_user_id, access_token, refresh_token, profile_data)
             VALUES ($1, $1, $2, $3, $4, $5, $6)
-          `, [user.id, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+          `, [user.id, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
           await sl_client.query('COMMIT');
         } catch (txErr) {
@@ -1615,7 +1617,7 @@ router.post('/link-social-account', authenticate, legacySocialGuard, async (req,
         refresh_token = $5,
         profile_data = $6,
         updated_at = CURRENT_TIMESTAMP
-    `, [userId, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+    `, [userId, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
     res.json({ message: 'Social account linked successfully' });
 

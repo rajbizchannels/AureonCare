@@ -266,7 +266,7 @@ function buildEmailHtml(title, headerColor, greeting, intro, rows, extra, opts =
     <tr><td class="ac-pad" align="center" style="padding:24px 32px 8px;font-family:${FONT};font-size:12px;line-height:1.6;color:${BRAND.muted}">
       ${sentBy ? `<p class="ac-muted" style="margin:0 0 6px;color:${BRAND.muted}">${sentBy}</p>` : ''}
       <p class="ac-muted" style="margin:0 0 6px;color:${BRAND.muted}">${footerNote}</p>
-      <p class="ac-muted" style="margin:0 0 6px;color:${BRAND.muted}">&copy; ${new Date().getFullYear()} ${escapeHtml(product)}. All rights reserved.</p>
+      <p class="ac-muted" style="margin:0 0 6px;color:${BRAND.muted}">&copy; ${new Date().getFullYear()} RAJ Technologies. ${escapeHtml(product)} is a product of RAJ Technologies.</p>
       <p class="ac-tagline" style="margin:8px 0 0;font-weight:bold;color:${BRAND.tagline};letter-spacing:0.4px">${TAGLINE}</p>
     </td></tr>
   </table>

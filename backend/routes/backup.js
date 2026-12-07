@@ -1,3 +1,5 @@
+// OneDrive tokens are sealed at rest (utils/secretBox).
+const { seal } = require('../utils/secretBox');
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
@@ -458,7 +460,7 @@ router.post('/config/onedrive', async (req, res) => {
               is_enabled = true,
               updated_at = CURRENT_TIMESTAMP
         WHERE provider_type = 'onedrive'`,
-      [accessToken, refreshToken || null]
+      [seal(accessToken), seal(refreshToken || null)]
     );
 
     if (rowCount === 0) {
@@ -467,7 +469,7 @@ router.post('/config/onedrive', async (req, res) => {
          VALUES ('onedrive', true,
                  jsonb_strip_nulls(jsonb_build_object(
                    'access_token', $1::text, 'refresh_token', $2::text)))`,
-        [accessToken, refreshToken || null]
+        [seal(accessToken), seal(refreshToken || null)]
       );
     }
 

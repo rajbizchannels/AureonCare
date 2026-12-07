@@ -171,11 +171,14 @@ const leaks = (text, values) => values.filter((v) => v && text.includes(v));
   // ── 4. a blank secret on save keeps the stored one ─────────────────────────────
   await call('POST', '/api/vendor-integration-settings/labcorp', admin, { api_key: 'key2-' + RUN, api_secret: '', password: '' });
   const { rows: [vrow] } = await pool.query(`SELECT api_key, api_secret, password FROM ${schema}.vendor_integration_settings WHERE vendor_type='labcorp'`);
-  check('re-saving a form whose secret fields are blank keeps the stored secrets',
-    vrow.api_secret === V1 && vrow.password === PW && vrow.api_key === 'key2-' + RUN);
+  // Secrets are sealed at rest (utils/secretBox); open them to compare.
+  const SB = require(path.join(BACKEND, 'utils/secretBox.js'));
+  check('re-saving a form whose secret fields are blank keeps the stored secrets (sealed at rest)',
+    SB.open(vrow.api_secret) === V1 && SB.open(vrow.password) === PW && SB.open(vrow.api_key) === 'key2-' + RUN
+    && SB.isSealed(vrow.api_secret) && SB.isSealed(vrow.password));
   await call('POST', '/api/telehealth-settings/zoom', admin, { api_key: 'k2', api_secret: '', client_secret: '' });
   const { rows: [trow] } = await pool.query(`SELECT api_secret, client_secret FROM ${schema}.telehealth_provider_settings WHERE provider_type='zoom'`);
-  check('...for telehealth too', trow.api_secret === T1 && trow.client_secret === T1);
+  check('...for telehealth too', SB.open(trow.api_secret) === T1 && SB.open(trow.client_secret) === T1 && SB.isSealed(trow.client_secret));
 
   // ── 5. the platform's Stripe webhook cannot be forged via the settings row ──────
   const sign = (secret, body, ts = Math.floor(Date.now() / 1000)) =>

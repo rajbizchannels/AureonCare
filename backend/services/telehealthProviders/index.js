@@ -1,3 +1,5 @@
+// Stored tokens and secrets are sealed at rest (utils/secretBox); provider classes get them opened.
+const { openRow } = require('../../utils/secretBox');
 const ZoomService = require('./zoomService');
 const GoogleMeetService = require('./googleMeetService');
 const WebexService = require('./webexService');
@@ -50,7 +52,7 @@ class TelehealthProviderManager {
         return null;
       }
 
-      return result.rows[0];
+      return openRow('telehealth_provider_settings', result.rows[0]);
     } catch (error) {
       console.error(`Error getting ${providerType} config:`, error);
       return null;
@@ -65,7 +67,7 @@ class TelehealthProviderManager {
       const result = await this.pool.query(
         'SELECT * FROM telehealth_provider_settings WHERE is_enabled = true ORDER BY id'
       );
-      return result.rows;
+      return result.rows.map((r) => openRow('telehealth_provider_settings', r));
     } catch (error) {
       console.error('Error getting enabled providers:', error);
       return [];
@@ -82,13 +84,13 @@ class TelehealthProviderManager {
       );
 
       if (result.rows.length === 0) {
-        return { provider_type: 'aureoncare', is_enabled: false };
+        return { provider_type: 'none', is_enabled: false };
       }
 
-      return result.rows[0];
+      return openRow('telehealth_provider_settings', result.rows[0]);
     } catch (error) {
       console.error('Error getting active provider:', error);
-      return { provider_type: 'aureoncare', is_enabled: false };
+      return { provider_type: 'none', is_enabled: false };
     }
   }
 
@@ -260,34 +262,12 @@ class TelehealthProviderManager {
   }
 
   /**
-   * Create a default AureonCare meeting (fallback)
-   */
-  createDefaultMeeting(sessionData) {
-    const crypto = require('crypto');
-    const roomId = `room-${crypto.randomBytes(16).toString('hex')}`;
-
-    return {
-      success: true,
-      meetingId: roomId,
-      meetingUrl: `https://meet.aureoncare.tech/${roomId}`,
-      roomId: roomId,
-      provider: 'aureoncare'
-    };
-  }
-
-  /**
    * Get meeting details
    */
   async getMeeting(meetingId, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          meeting: {
-            id: meetingId,
-            provider: 'aureoncare'
-          }
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);
@@ -303,11 +283,8 @@ class TelehealthProviderManager {
    */
   async updateMeeting(meetingId, updates, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          message: 'Default meeting updated'
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);
@@ -323,11 +300,8 @@ class TelehealthProviderManager {
    */
   async deleteMeeting(meetingId, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          message: 'Default meeting deleted'
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);

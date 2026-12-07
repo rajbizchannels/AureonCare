@@ -1,3 +1,5 @@
+// Stored OAuth tokens and client secrets are sealed at rest (utils/secretBox).
+const { open, openSettings, sealSettings } = require('../utils/secretBox');
 const { google } = require('googleapis');
 const { Client } = require('@microsoft/microsoft-graph-client');
 const axios = require('axios');
@@ -50,7 +52,7 @@ function parseSettings(row) {
   if (!row) return {};
   const s = row.settings;
   if (!s) return {};
-  return typeof s === 'string' ? JSON.parse(s) : s;
+  return openSettings(typeof s === 'string' ? JSON.parse(s) : s);
 }
 
 /**
@@ -123,7 +125,7 @@ async function getAccessToken(pool, provider) {
     (Array.isArray(names) ? names : [names]).map((n) => process.env[n]).find(Boolean) || undefined;
 
   const clientId = row?.client_id || fromEnv(cfg.envClientId);
-  const clientSecret = row?.client_secret || fromEnv(cfg.envClientSecret);
+  const clientSecret = open(row?.client_secret) || fromEnv(cfg.envClientSecret);
   if (!clientId || !clientSecret) {
     throw new Error(
       `${label} session expired and client credentials are missing. Please reconnect it in Admin Settings.`
@@ -154,12 +156,12 @@ async function getAccessToken(pool, provider) {
         SET settings = $1, updated_at = CURRENT_TIMESTAMP
       WHERE provider_type = $2`,
     [
-      JSON.stringify({
+      JSON.stringify(sealSettings({
         ...settings,
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token || refreshToken,
         expires_at: newExpiresAt,
-      }),
+      })),
       provider,
     ]
   );
@@ -421,6 +423,7 @@ module.exports = {
   isSupported,
   providerLabel,
   getConfiguredProviders,
+  getAccessToken,
   uploadBackup,
   listBackups,
   downloadBackup,

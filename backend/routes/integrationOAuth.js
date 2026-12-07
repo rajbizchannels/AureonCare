@@ -1,3 +1,5 @@
+// OAuth tokens and client secrets are sealed at rest (utils/secretBox) and opened only on the server.
+const { seal, open, sealSettings, openRow } = require('../utils/secretBox');
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { authenticate, authorize } = require('../middleware/auth');
@@ -270,7 +272,7 @@ function resolveClientCredentials(providerType, dbRow) {
   const envSecret = spec ? firstEnv(spec.secret) : { value: null, from: null };
 
   const client_id = envId.value || dbRow?.client_id || null;
-  const client_secret = envSecret.value || dbRow?.client_secret || null;
+  const client_secret = envSecret.value || open(dbRow?.client_secret) || null;
 
   // SEC-05: the DB columns are DEPRECATED — the OAuth client id/secret are global and
   // belong in the environment, not duplicated into every tenant's settings row. The
@@ -588,8 +590,8 @@ router.get('/:providerType/callback', async (req, res) => {
       }
 
       const settingsJson = JSON.stringify({
-        access_token: tokens.access_token,
-        refresh_token: tokens.refresh_token || null,
+        access_token: seal(tokens.access_token),
+        refresh_token: seal(tokens.refresh_token || null),
         expires_at: expiresAt,
         scope: tokens.scope || config.scope,
         token_type: tokens.token_type || 'Bearer',
@@ -621,9 +623,9 @@ router.get('/:providerType/callback', async (req, res) => {
         [
           providerType,
           client_id,
-          client_secret,
-          tokens.access_token,
-          tokens.refresh_token || null,
+          seal(client_secret),
+          seal(tokens.access_token),
+          seal(tokens.refresh_token || null),
           tokens.token_type || 'Bearer',
           tokens.scope || config.scope,
           expiresAt,
@@ -650,7 +652,7 @@ router.get('/:providerType/callback', async (req, res) => {
            SET settings = $2::jsonb,
                is_enabled = true,
                updated_at = CURRENT_TIMESTAMP`,
-        [providerType, JSON.stringify(settingsData)]
+        [providerType, JSON.stringify(sealSettings(settingsData))]
       );
     }
 
@@ -772,7 +774,7 @@ router.get('/:providerType/credentials', adminOnly, async (req, res) => {
     res.json({
       client_id: result.rows[0].client_id,
       // Masked like the platform fallback above: the browser never needs the secret back.
-      client_secret: result.rows[0].client_secret ? '••••' + String(result.rows[0].client_secret).slice(-4) : '',
+      client_secret: result.rows[0].client_secret ? '••••' + String(open(result.rows[0].client_secret) || '').slice(-4) : '',
       source: 'database',
     });
   } catch (error) {
@@ -818,13 +820,13 @@ router.post('/:providerType/credentials', adminOnly, async (req, res) => {
         `UPDATE ${info.table}
          SET client_id = $1, client_secret = COALESCE($2, client_secret), updated_at = CURRENT_TIMESTAMP
          WHERE ${info.field} = $3`,
-        [client_id, keep ? null : client_secret, providerType]
+        [client_id, keep ? null : seal(client_secret), providerType]
       );
     } else {
       await pool.query(
         `INSERT INTO ${info.table} (${info.field}, client_id, client_secret, is_enabled)
          VALUES ($1, $2, $3, false)`,
-        [providerType, client_id, client_secret]
+        [providerType, client_id, seal(client_secret)]
       );
     }
 
@@ -856,7 +858,7 @@ router.post('/:providerType/refresh', adminOnly, async (req, res) => {
       return res.status(404).json({ error: 'Provider not configured' });
     }
 
-    const row = result.rows[0];
+    const row = openRow(info.table, result.rows[0]);
     const { client_id, client_secret } = resolveClientCredentials(providerType, row);
 
     // Use dedicated column first, fall back to JSONB
@@ -901,8 +903,8 @@ router.post('/:providerType/refresh', adminOnly, async (req, res) => {
              updated_at = CURRENT_TIMESTAMP
          WHERE provider_type = $6`,
         [
-          tokens.access_token,
-          tokens.refresh_token || null,
+          seal(tokens.access_token),
+          seal(tokens.refresh_token || null),
           expiresAt,
           tokens.scope || null,
           Date.now(),
@@ -921,7 +923,7 @@ router.post('/:providerType/refresh', adminOnly, async (req, res) => {
         `UPDATE ${info.table}
          SET settings = $1, updated_at = CURRENT_TIMESTAMP
          WHERE ${info.field} = $2`,
-        [JSON.stringify(newSettings), providerType]
+        [JSON.stringify(sealSettings(newSettings)), providerType]
       );
     }
 
