@@ -6,10 +6,29 @@
 // required nor kept. Answers to fields the template does not have are dropped.
 
 const SUPPORTED = ['text', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number',
-  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph'];
+  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph', 'medication_list', 'payer'];
 const DISPLAY_ONLY = new Set(['heading', 'paragraph']);
 const MAX_TEXT = 5000;
 const MAX_SIGNATURE = 400 * 1024;
+const MAX_MEDICATIONS = 100;
+const MAX_MEDICATION = 300;
+const MAX_PAYER = 200;
+
+// A medication list is an array of medicine names ("Metformin 500 mg"), picked from the
+// medication catalogue or typed. An answer saved while the field was still a textarea is a
+// string: read it as one medicine per line (or per ";"), so old answers keep their content.
+function medicationList(v) {
+  const items = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(/\r?\n|;/) : [v]);
+  const out = [];
+  const seen = new Set();
+  for (const it of items) {
+    const name = String(it && typeof it === 'object' ? (it.name || it.drug_name || it.drugName || '') : (it ?? '')).trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push(name);
+  }
+  return out;
+}
 
 const optValue = (o) => (o && typeof o === 'object' ? String(o.value) : String(o));
 const empty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
@@ -57,6 +76,7 @@ function validateFormData(fields, data, role = 'patient') {
       cleaned[f.id] = v;
       continue;
     }
+    if (f.type === 'medication_list' && !empty(v)) v = medicationList(v);
     if (empty(v)) {
       if (f.required) errors[f.id] = `${label} is required.`;
       continue;
@@ -105,6 +125,16 @@ function validateFormData(fields, data, role = 'patient') {
         if (!/^data:image\/(png|jpeg|svg\+xml);base64,[A-Za-z0-9+/=]+$/.test(v)) errors[f.id] = `${label} is not a valid signature.`;
         else if (v.length > MAX_SIGNATURE) errors[f.id] = `${label} is too large.`;
         break;
+      case 'medication_list':
+        if (v.length > MAX_MEDICATIONS) errors[f.id] = `${label} lists too many medicines.`;
+        else if (v.some((x) => x.length > MAX_MEDICATION)) errors[f.id] = `${label} has a medicine name that is too long.`;
+        break;
+      case 'payer':
+        // A payer from the practice's list or one typed by hand — the name is what is kept.
+        v = String(v).trim();
+        if (!v) { if (f.required) errors[f.id] = `${label} is required.`; else continue; }
+        else if (v.length > MAX_PAYER) errors[f.id] = `${label} is too long.`;
+        break;
       default: break;
     }
     if (!errors[f.id]) cleaned[f.id] = v;
@@ -112,4 +142,4 @@ function validateFormData(fields, data, role = 'patient') {
   return { ok: Object.keys(errors).length === 0, errors, cleaned };
 }
 
-module.exports = { validateFormData, isVisible, SUPPORTED_FIELD_TYPES: SUPPORTED };
+module.exports = { validateFormData, isVisible, medicationList, SUPPORTED_FIELD_TYPES: SUPPORTED };

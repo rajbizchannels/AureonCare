@@ -9,6 +9,7 @@ import { useAudit } from '../hooks/useAudit';
 import { useShellTab } from '../hooks/useShellTab';
 import { FORM_TEMPLATES } from '../data/formTemplates';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { catalogueStatus, statusSuffix } from '../utils/catalogueStatus';
 import { Package, FolderTree, DollarSign, Users, Star, Tag, TrendingUp, Plus, Edit2, Trash2, Eye, EyeOff, Search, Filter, X, Check, Clock, Calendar, Award, BarChart3, ShoppingCart, ClipboardList, ToggleLeft, ToggleRight } from 'lucide-react';
 
 const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
@@ -650,7 +651,7 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
                 color: offering.category_color
               }}
             >
-              {offering.category_name}
+              {offering.category_name}{statusSuffix(catalogueStatus({ deletedAt: offering.category_deleted_at, isActive: offering.category_is_active }))}
             </span>
           )}
           {offering.is_featured && (
@@ -728,7 +729,7 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
                 color: pkg.category_color
               }}
             >
-              {pkg.category_name}
+              {pkg.category_name}{statusSuffix(catalogueStatus({ deletedAt: pkg.category_deleted_at, isActive: pkg.category_is_active }))}
             </span>
           )}
           {pkg.is_featured && (
@@ -1079,7 +1080,7 @@ const OfferingForm = ({ formData, setFormData, categories, theme }) => (
   <>
     <InputField label="Service Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
     <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
+    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.filter(c => c.is_active !== false || c.id === formData.category_id).map(c => ({value: c.id, label: c.name + statusSuffix(c.is_active === false ? 'inactive' : null)}))} theme={theme} />
     <InputField label="Duration (minutes)" type="number" value={formData.duration_minutes} onChange={(v) => setFormData({...formData, duration_minutes: parseInt(v)})} theme={theme} />
     <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
     <CheckboxField label="Featured" checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
@@ -1092,7 +1093,7 @@ const PackageForm = ({ formData, setFormData, categories, offerings, theme }) =>
   <>
     <InputField label="Package Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
     <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
+    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.filter(c => c.is_active !== false || c.id === formData.category_id).map(c => ({value: c.id, label: c.name + statusSuffix(c.is_active === false ? 'inactive' : null)}))} theme={theme} />
     <InputField label="Base Price" type="number" step="0.01" value={formData.base_price} onChange={(v) => setFormData({...formData, base_price: parseFloat(v)})} theme={theme} required />
     <InputField label="Discount %" type="number" value={formData.discount_percentage} onChange={(v) => setFormData({...formData, discount_percentage: parseFloat(v)})} theme={theme} />
     <InputField label="Validity (days)" type="number" value={formData.validity_days} onChange={(v) => setFormData({...formData, validity_days: parseInt(v)})} theme={theme} />

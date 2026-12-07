@@ -24,7 +24,7 @@ const fail = (res, e, what) => {
 const COLS = 'id, name, duration_minutes, is_active, deposit_amount, deposit_scope, no_show_fee, late_cancel_fee, late_cancel_hours';
 
 router.get('/types', requireModuleAccess('appointments', 'appointment_types'), async (req, res) => {
-  try { res.json((await req.db.query(`SELECT ${COLS} FROM appointment_types ORDER BY display_order, name`)).rows); } catch (e) { fail(res, e, 'load fee settings'); }
+  try { res.json((await req.db.query(`SELECT ${COLS} FROM appointment_types WHERE deleted_at IS NULL ORDER BY display_order, name`)).rows); } catch (e) { fail(res, e, 'load fee settings'); }
 });
 
 router.put('/types/:id', requireModuleAccess('appointments', 'appointment_types'), async (req, res) => {

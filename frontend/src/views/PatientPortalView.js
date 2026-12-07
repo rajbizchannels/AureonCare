@@ -1129,6 +1129,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         value={editAppointmentData.type}
                         onChange={(e) => setEditAppointmentData({...editAppointmentData, type: e.target.value})}
                       >
+                        {/* Only types the practice still offers are listed. One this booking
+                            already has that is no longer offered stays, marked, so it is kept. */}
+                        {editingAppointment?.appointment_type && appointmentTypes.length > 0
+                          && !appointmentTypes.some(type => type.name === editingAppointment.appointment_type) && (
+                          <option value={editingAppointment.appointment_type}>
+                            {`${editingAppointment.appointment_type} (${t.noLongerOffered || 'no longer offered'})`}
+                          </option>
+                        )}
                         {appointmentTypes.map(type => (
                           <option key={type.id} value={type.name}>{type.name}</option>
                         ))}
@@ -3203,6 +3211,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     theme={theme}
                     language="en"
                     userRole="patient"
+                    searchMedications={(q) => api.portalSearchMedications(user.id, q)}
+                    loadPayers={() => api.portalGetInsurancePayers(user.id)}
                   />
                 ) : (
                   <div className={`p-6 rounded-lg text-center ${theme === 'dark' ? 'bg-slate-800 text-slate-400' : 'bg-gray-50 text-gray-500'}`}>

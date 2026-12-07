@@ -48,6 +48,8 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
   const [modules, setModules] = useState([]);
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState(null);
+  // The server answers 503 ARCHIVE_NOT_CONFIGURED when no archive database is set up (archiveDb.js).
+  const [notConfigured, setNotConfigured] = useState(false);
 
   // Create archive state
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -102,6 +104,10 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
       // Don't filter by status - get ALL archives
       const response = await apiFetch(`/archive/list?status=`);
 
+      if (response.status === 503) {
+        const body = await response.json().catch(() => ({}));
+        if (body.code === 'ARCHIVE_NOT_CONFIGURED') { setNotConfigured(true); setArchives([]); return; }
+      }
       if (!response.ok) {
         throw new Error('Failed to load archives');
       }
@@ -614,6 +620,12 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
 
   return (
     <div className={`space-y-6 ${theme === 'dark' ? 'text-gray-100' : 'text-gray-900'}`}>
+      {notConfigured && (
+        <div role="status" data-testid="archive-not-configured" className={`p-4 rounded-lg border text-sm ${theme === 'dark' ? 'bg-amber-900/30 border-amber-700 text-amber-100' : 'bg-amber-50 border-amber-300 text-amber-900'}`}>
+          Archive storage is not set up on this server, so records cannot be archived yet. Your data stays in the main database.
+          An administrator can enable it by setting <code>AC_ARCH_URI</code> to an archive database connection (use the Supabase pooler host).
+        </div>
+      )}
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>

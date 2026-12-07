@@ -9,6 +9,7 @@ import ConfirmationModal from './ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import { isProvider, isPatient } from '../../utils/rolePermissions';
 import ThemedSelect from '../../components/forms/ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 import {
   withFallback, bookableProviders, participantName,
 } from '../../utils/appointmentParticipants';
@@ -752,7 +753,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.type || 'Type'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.type}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {editData.type}
+                      {editData.type === editingItem?.data?.appointment_type && statusSuffix(editData.appointment_type_status, t)}
+                    </p>
                   ) : (
                     <ThemedSelect
                       theme={theme}
@@ -761,6 +765,16 @@ const ViewEditModal = ({
                       onChange={(e) => setEditData({...editData, type: e.target.value})}
                     >
                       <option value="">{t.selectType || 'Select Type'}</option>
+                      {/* The list holds active types only. An appointment booked with a type
+                          that has since been turned off or deleted keeps it, marked, so saving
+                          the appointment never changes its type behind the user's back. */}
+                      {editingItem?.data?.appointment_type
+                        && (editingItem.data.appointment_type_status || appointmentTypes.length > 0)
+                        && !appointmentTypes.some(type => type.name === editingItem.data.appointment_type) && (
+                        <option value={editingItem.data.appointment_type}>
+                          {editingItem.data.appointment_type}{statusSuffix(editingItem.data.appointment_type_status || 'inactive', t)}
+                        </option>
+                      )}
                       {appointmentTypes.map(type => (
                         <option key={type.id} value={type.name}>
                           {type.name}
@@ -779,6 +793,8 @@ const ViewEditModal = ({
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {offerings.find(o => String(o.id) === String(editData.offering_id))?.name
+                        || (editData.offering_id && editData.offering_id === editingItem?.data?.offering_id && editData.offering_name
+                          ? `${editData.offering_name}${statusSuffix(editData.offering_status || 'inactive', t)}` : null)
                         || t.notApplicable || 'N/A'}
                     </p>
                   ) : (
@@ -795,6 +811,14 @@ const ViewEditModal = ({
                       })}
                     >
                       <option value="">{t.selectService || 'Select a service (optional)'}</option>
+                      {/* Same as the type: a service turned off or deleted since stays, marked. */}
+                      {editingItem?.data?.offering_id
+                        && (editingItem.data.offering_status || offerings.length > 0)
+                        && !offerings.some(o => String(o.id) === String(editingItem.data.offering_id)) && (
+                        <option value={editingItem.data.offering_id}>
+                          {editingItem.data.offering_name || t.service || 'Service'}{statusSuffix(editingItem.data.offering_status || 'inactive', t)}
+                        </option>
+                      )}
                       {offerings.map(o => (
                         <option key={o.id} value={o.id}>
                           {o.name}{o.duration_minutes ? ` (${o.duration_minutes} min)` : ''}

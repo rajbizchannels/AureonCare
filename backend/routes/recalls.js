@@ -53,7 +53,7 @@ router.put('/rules/:id', adminOnly, async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  try { res.json(await R.list(req.db, { status: req.query.status || 'due', window: req.query.window || 'all' })); } catch (e) { fail(res, e, 'load recalls'); }
+  try { res.json(await R.list(req.db, { status: req.query.status || 'due', window: req.query.window || 'all', sort: req.query.sort === 'priority' ? 'priority' : 'due' })); } catch (e) { fail(res, e, 'load recalls'); }
 });
 router.post('/', async (req, res) => {
   try { res.status(201).json(await R.add(req.db, req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'add the recall'); }
@@ -63,6 +63,13 @@ router.post('/remind-due', async (req, res) => {
 });
 router.patch('/:id', async (req, res) => {
   try { res.json(await R.update(req.db, req.params.id, req.body || {})); } catch (e) { fail(res, e, 'update the recall'); }
+});
+// Contact log: a call, WhatsApp message or letter about a recall, and how it went.
+router.get('/:id/contacts', async (req, res) => {
+  try { res.json(await R.contacts(req.db, req.params.id)); } catch (e) { fail(res, e, 'load the contact history'); }
+});
+router.post('/:id/contacts', async (req, res) => {
+  try { res.status(201).json(await R.logContact(req.db, req.params.id, req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'record the contact'); }
 });
 router.post('/:id/remind', async (req, res) => {
   try { res.json(await R.remind(req.app.locals.pool, req.db, req.tenant && req.tenant.practiceId, req.params.id)); } catch (e) { fail(res, e, 'send the reminder'); }

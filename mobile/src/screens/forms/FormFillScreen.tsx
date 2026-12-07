@@ -116,6 +116,8 @@ export const FormFillScreen: React.FC = () => {
             errors={errors}
             readOnly={!form.data.editable}
             onDrawing={setDrawing}
+            searchMedications={(q) => api.searchMedications(q, isPatient ? account?.id : undefined)}
+            loadPayers={() => api.listInsurancePayers(isPatient ? account?.id : undefined)}
           />
         )}
         {error ? <ErrorNote message={error} /> : null}

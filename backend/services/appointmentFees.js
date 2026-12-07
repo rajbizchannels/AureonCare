@@ -25,7 +25,7 @@ async function typeFor(db, appt) {
   const { rows: [t] } = await db.query(
     `SELECT * FROM appointment_types
       WHERE lower(name) = lower($2) OR ($2 = '' AND $1::text IS NOT NULL AND id::text = $1::text)
-      ORDER BY (lower(name) = lower($2)) DESC LIMIT 1`,
+      ORDER BY (lower(name) = lower($2)) DESC, (deleted_at IS NULL) DESC LIMIT 1`,
     [appt.appointment_type_id != null ? String(appt.appointment_type_id) : null, String(appt.appointment_type || '')]);
   return t || null;
 }

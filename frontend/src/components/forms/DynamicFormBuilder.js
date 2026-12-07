@@ -1,7 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import ThemedSelect from './ThemedSelect';
 import {
-  Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Copy, Eye, Type, AlignLeft, List, CheckSquare, Calendar, Hash, Mail, Phone, PenLine, Heading, FileText
+  Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Copy, Eye, Type, AlignLeft, List, CheckSquare, Calendar, Hash, Mail, Phone, PenLine, Heading, FileText, Pill, Shield
 } from 'lucide-react';
 
 const FIELD_TYPES = [
@@ -19,6 +19,8 @@ const FIELD_TYPES = [
   { type: 'signature', label: 'Signature', icon: PenLine },
   { type: 'heading', label: 'Section Heading', icon: Heading },
   { type: 'paragraph', label: 'Paragraph Text', icon: FileText },
+  { type: 'medication_list', label: 'Medication List', icon: Pill },
+  { type: 'payer', label: 'Insurance Payer', icon: Shield },
 ];
 
 const ROLES = ['admin', 'provider', 'staff', 'patient'];

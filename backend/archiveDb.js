@@ -14,42 +14,79 @@ const { Pool } = require('pg');
  * - Same structure as main database
  */
 
-const archivePool = new Pool({
-  host: process.env.AC_ARCH_H || process.env.AC_DB_H || 'localhost',
-  port: process.env.AC_ARCH_P || process.env.AC_DB_P || 5432,
-  database: process.env.AC_ARCH_N || (process.env.AC_DB_N || 'aureoncare') + '_archive',
-  user: process.env.AC_ARCH_U || process.env.AC_DB_U || 'postgres',
-  password: process.env.AC_ARCH_W || process.env.AC_DB_W || 'AureonCare2024!',
-  max: 10, // Smaller pool size for archive database
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-  options: '-c search_path=public',
-});
+/**
+ * The archive is OPT-IN. It used to fall back to the main database's host settings (AC_DB_H) with an
+ * "_archive" database name. In production the main connection is the Supabase pooler (AC_PG_URI), while
+ * AC_DB_H holds the direct host db.<ref>.supabase.co — which is IPv6-only and unreachable from Vercel —
+ * and Supabase has no "<name>_archive" database, so every cold start logged
+ * "Archive database connection failed: getaddrinfo ENOTFOUND db.<ref>.supabase.co".
+ *
+ * Configure it with either:
+ *   AC_ARCH_URI                       a full connection string (use the Supabase *pooler* host), or
+ *   AC_ARCH_H / AC_ARCH_P / AC_ARCH_N / AC_ARCH_U / AC_ARCH_W (+ AC_ARCH_S=true for SSL).
+ * Without either, archiving is switched off quietly: the archive screens say it is not set up and the
+ * scheduler does nothing.
+ */
+const ARCHIVE_URI = process.env.AC_ARCH_URI || '';
+const ARCHIVE_HOST = process.env.AC_ARCH_H || '';
+const archiveConfigured = Boolean(ARCHIVE_URI || ARCHIVE_HOST);
+const DIRECT_SUPABASE = /(^|@|\/\/)db\.[a-z0-9]+\.supabase\.co/i;
 
-// Handle pool errors
-archivePool.on('error', (err) => {
-  console.error('Unexpected error on idle archive database client', err);
-  // Don't exit process for archive DB errors - main DB should continue working
-});
+class ArchiveNotConfiguredError extends Error {
+  constructor() {
+    super('Archive storage is not set up on this server (set AC_ARCH_URI to a database connection string).');
+    this.code = 'ARCHIVE_NOT_CONFIGURED';
+    this.statusCode = 503;
+  }
+}
 
-// Test connection, ensure extensions, and log status
-archivePool.query('SELECT NOW()', async (err, res) => {
-  if (err) {
-    console.error('⚠️  Archive database connection failed:', err.message);
-    console.error('   Archive functionality will be limited.');
-  } else {
-    console.log('✓ Archive database connected:', archivePool.options.database);
+// A stand-in with the Pool interface, so callers fail with one clear error instead of a DNS error.
+const disabledPool = {
+  options: { database: null, host: null },
+  query: (...args) => {
+    const cb = typeof args[args.length - 1] === 'function' ? args[args.length - 1] : null;
+    const e = new ArchiveNotConfiguredError();
+    if (cb) { cb(e); return undefined; }
+    return Promise.reject(e);
+  },
+  connect: () => Promise.reject(new ArchiveNotConfiguredError()),
+  on: () => {},
+  end: () => Promise.resolve(),
+};
 
-    // Ensure required extensions are installed
+const archivePool = !archiveConfigured ? disabledPool : new Pool(ARCHIVE_URI
+  ? { connectionString: ARCHIVE_URI, ssl: { rejectUnauthorized: false }, max: 5, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000 }
+  : {
+      host: ARCHIVE_HOST,
+      port: parseInt(process.env.AC_ARCH_P, 10) || 5432,
+      database: process.env.AC_ARCH_N || 'postgres',
+      user: process.env.AC_ARCH_U,
+      password: process.env.AC_ARCH_W,
+      ssl: process.env.AC_ARCH_S === 'true' ? { rejectUnauthorized: false } : false,
+      max: 5,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+      options: '-c search_path=public',
+    });
+
+if (archiveConfigured) {
+  archivePool.on('error', (err) => {
+    console.error('Unexpected error on idle archive database client', err.message);
+  });
+  if (DIRECT_SUPABASE.test(ARCHIVE_URI || ARCHIVE_HOST)) {
+    console.warn('⚠️  The archive database points at a direct Supabase host (db.<ref>.supabase.co), which is IPv6-only and '
+      + 'not reachable from most serverless hosts. Use the Supabase connection pooler host in AC_ARCH_URI instead.');
+  }
+  // Checked on first use rather than on every cold start; extensions are best-effort.
+  archivePool.query('SELECT 1').then(async () => {
     try {
       await archivePool.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp";');
       await archivePool.query('CREATE EXTENSION IF NOT EXISTS "pgcrypto";');
-      console.log('✓ Archive database extensions enabled');
-    } catch (extErr) {
-      console.error('⚠️  Could not enable extensions:', extErr.message);
-    }
-  }
-});
+    } catch (extErr) { /* not every role may create extensions; the archive works without */ }
+  }).catch((err) => {
+    console.error('⚠️  Archive database connection failed:', err.message);
+  });
+}
 
 /**
  * Ensure required PostgreSQL extensions are enabled in archive database
@@ -327,6 +364,8 @@ async function getPrimaryKeyColumns(tableName) {
 
 module.exports = {
   archivePool,
+  archiveConfigured,
+  ArchiveNotConfiguredError,
   ensureTableStructure,
   ensureExtensions,
   getArchiveTables,

@@ -7,11 +7,11 @@
 
 export type FieldType =
   | 'text' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'checkboxes' | 'date' | 'number'
-  | 'email' | 'phone' | 'scale' | 'signature' | 'heading' | 'paragraph';
+  | 'email' | 'phone' | 'scale' | 'signature' | 'heading' | 'paragraph' | 'medication_list' | 'payer';
 
 export const SUPPORTED_FIELD_TYPES: FieldType[] = [
   'text', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number',
-  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph',
+  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph', 'medication_list', 'payer',
 ];
 
 export interface FormField {
@@ -81,6 +81,30 @@ export function sections(fields: FormField[]): { name: string | null; fields: Fo
   return order.map((s) => ({ name: s === '_default' ? null : s, fields: by[s] ?? [] }));
 }
 
+/**
+ * A medication_list answer as a clean list of medicine names. An answer saved while the question
+ * was a text box is a string: one medicine per line (or per ";").
+ */
+export function medicationList(v: unknown): string[] {
+  const items: unknown[] = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/\r?\n|;/) : v == null ? [] : [v];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const it of items) {
+    const o = it && typeof it === 'object' ? (it as Record<string, unknown>) : null;
+    const name = String(o ? (o.name ?? o.drugName ?? o.drug_name ?? '') : (it ?? '')).trim();
+    if (!name || seen.has(name.toLowerCase())) continue;
+    seen.add(name.toLowerCase());
+    out.push(name);
+  }
+  return out;
+}
+
+/** A catalogue row from the medication search as the name on its chip. */
+export function medicationLabel(m: { genericName?: string | null; brandName?: string | null; drugName?: string | null; strength?: string | null }): string {
+  const name = m.genericName || m.brandName || m.drugName || '';
+  return `${name}${m.strength && !name.includes(m.strength) ? ` ${m.strength}` : ''}`.trim();
+}
+
 const isEmpty = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
 /** Per-field problems ({} when the form can be sent) — the server's rules. */
@@ -88,7 +112,7 @@ export function validate(fields: FormField[], data: FormData, role: string): Rec
   const errors: Record<string, string> = {};
   for (const f of fields) {
     if (!f?.id || isDisplayOnly(f) || !isSupported(f) || !isVisible(f, data, role)) continue;
-    const v = data[f.id];
+    const v = f.type === 'medication_list' ? medicationList(data[f.id]) : data[f.id];
     const label = f.label || f.id;
     if (f.type === 'checkbox') {
       if (f.required && v !== true) errors[f.id] = `${label} must be ticked.`;
@@ -131,6 +155,16 @@ export function validate(fields: FormField[], data: FormData, role: string): Rec
         break;
       case 'text': case 'textarea':
         if (String(v).length > 5000) errors[f.id] = `${label} is too long.`;
+        break;
+      case 'medication_list': {
+        const list = v as string[];
+        if (list.length > 100) errors[f.id] = `${label} lists too many medicines.`;
+        else if (list.some((x) => x.length > 300)) errors[f.id] = `${label} has a medicine name that is too long.`;
+        break;
+      }
+      case 'payer':
+        if (!String(v).trim()) { if (f.required) errors[f.id] = `${label} is required.`; }
+        else if (String(v).trim().length > 200) errors[f.id] = `${label} is too long.`;
         break;
       default: break;
     }

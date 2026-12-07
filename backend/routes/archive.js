@@ -7,6 +7,12 @@ const { sendDbError } = require('../utils/dbErrors');
 
 // Middleware to ensure only admins can access archive endpoints
 router.use(requireAdmin);
+// Archiving is opt-in (archiveDb.js). Without an archive database, say so plainly instead of failing
+// with a connection error; the list of archivable modules still answers.
+router.use((req, res, next) => {
+  if (require('../archiveDb').archiveConfigured || req.path === '/modules') return next();
+  return res.status(503).json({ error: 'Archive storage is not set up on this server.', code: 'ARCHIVE_NOT_CONFIGURED' });
+});
 
 /**
  * Module definitions - logical groupings of tables for archiving
