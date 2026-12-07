@@ -1,0 +1,142 @@
+{
+  "code": "vascular_surgery",
+  "language": "es",
+  "label": "Cirugía vascular",
+  "description": "Configuración inicial para un servicio vascular: tipos de cita de consulta y de eco-Doppler, con un catálogo arterial, venoso y de vigilancia de aneurismas.",
+  "terminology": {
+    "provider": "Cirujano/a vascular",
+    "providers": "Cirujanos vasculares"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Arterial Disease": {
+      "name": "Enfermedad arterial"
+    },
+    "Venous Disease": {
+      "name": "Enfermedad venosa"
+    },
+    "Surveillance": {
+      "name": "Vigilancia"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Duplex Ultrasound": {
+      "name": "Eco-Doppler"
+    },
+    "Aneurysm Surveillance": {
+      "name": "Vigilancia de aneurisma"
+    },
+    "Varicose Vein Procedure": {
+      "name": "Procedimiento de varices"
+    },
+    "Wound and Ulcer Clinic": {
+      "name": "Consulta de heridas y úlceras"
+    }
+  },
+  "offerings": {
+    "New Patient Vascular Consultation": {
+      "name": "Consulta vascular, paciente nuevo"
+    },
+    "Follow-up Vascular Consultation": {
+      "name": "Consulta vascular, seguimiento"
+    },
+    "Carotid Duplex Ultrasound": {
+      "name": "Eco-Doppler carotídeo"
+    },
+    "Venous Duplex Ultrasound": {
+      "name": "Eco-Doppler venoso"
+    },
+    "Ankle Brachial Pressure Index": {
+      "name": "Índice tobillo-brazo"
+    },
+    "Claudication Assessment": {
+      "name": "Valoración de claudicación"
+    },
+    "Abdominal Aortic Aneurysm Surveillance": {
+      "name": "Vigilancia de aneurisma de aorta abdominal"
+    },
+    "Varicose Vein Assessment": {
+      "name": "Valoración de varices"
+    },
+    "Endovenous Ablation": {
+      "name": "Ablación endovenosa",
+      "preparationInstructions": "Lleve pantalón holgado o falda. Le daremos medias de compresión para llevar después, normalmente durante una o dos semanas."
+    },
+    "Leg Ulcer Assessment": {
+      "name": "Valoración de úlcera en la pierna"
+    },
+    "Compression Bandaging": {
+      "name": "Vendaje compresivo"
+    },
+    "Diabetic Foot Vascular Review": {
+      "name": "Revisión vascular del pie diabético"
+    }
+  },
+  "inventoryCategories": {
+    "vasc_compression": {
+      "name": "Vendajes y medias de compresión"
+    },
+    "vasc_ablation": {
+      "name": "Consumibles de ablación"
+    },
+    "vasc_dressings": {
+      "name": "Apósitos para úlceras"
+    }
+  },
+  "formTemplates": {
+    "vascular-intake": {
+      "name": "Admisión de cirugía vascular",
+      "fields": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Leg pain on walking": "Dolor en las piernas al caminar",
+            "Leg pain at rest": "Dolor en las piernas en reposo",
+            "Varicose veins": "Varices",
+            "Leg ulcer": "Úlcera en la pierna",
+            "Swelling": "Hinchazón",
+            "Aneurysm follow-up": "Seguimiento de aneurisma",
+            "Cold or discoloured foot": "Pie frío o con cambio de color"
+          }
+        },
+        "walking_distance": {
+          "label": "¿Cuánto puede caminar antes de que el dolor le obligue a parar?"
+        },
+        "rest_pain": {
+          "label": "¿El dolor le despierta por la noche?"
+        },
+        "ulcer_duration": {
+          "label": "Si tiene una úlcera, ¿desde cuándo la tiene?"
+        },
+        "risk_factors": {
+          "label": "¿Le ocurre alguna de estas cosas?",
+          "options": {
+            "Smoker": "Fumador",
+            "Ex-smoker": "Exfumador",
+            "Diabetes": "Diabetes",
+            "High blood pressure": "Hipertensión arterial",
+            "High cholesterol": "Colesterol alto",
+            "Previous heart attack or stroke": "Infarto o ictus previo"
+          }
+        },
+        "dvt_history": {
+          "label": "¿Ha tenido alguna vez un coágulo en la pierna o en el pulmón?"
+        },
+        "previous_vascular": {
+          "label": "Cirugía vascular o stents previos"
+        },
+        "medications": {
+          "label": "Medicación actual, incluidos anticoagulantes"
+        }
+      }
+    }
+  }
+}

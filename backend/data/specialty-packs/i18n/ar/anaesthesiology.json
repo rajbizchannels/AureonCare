@@ -1,0 +1,148 @@
+{
+  "code": "anaesthesiology",
+  "language": "ar",
+  "label": "التخدير وطب الألم",
+  "description": "إعداد أولي لخدمة تخدير وعلاج الألم: أنواع مواعيد للتقييم المسبق وعيادة الألم. يُحتسب التخدير نفسه حسب الوقت والحالة البدنية، لذا تُترك هذه الرموز لتهيئتها من قبل العيادة.",
+  "terminology": {
+    "provider": "طبيب تخدير",
+    "providers": "أطباء التخدير"
+  },
+  "serviceCategories": {
+    "Pre-assessment": {
+      "name": "التقييم المسبق"
+    },
+    "Chronic Pain": {
+      "name": "الألم المزمن"
+    },
+    "Interventional Procedures": {
+      "name": "الإجراءات التداخلية"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-anaesthetic Assessment": {
+      "name": "تقييم ما قبل التخدير"
+    },
+    "Pain Clinic, New Patient": {
+      "name": "عيادة الألم، مريض جديد"
+    },
+    "Pain Clinic, Follow-up": {
+      "name": "عيادة الألم، متابعة"
+    },
+    "Interventional Procedure": {
+      "name": "إجراء تداخلي"
+    },
+    "Post-anaesthetic Review": {
+      "name": "مراجعة ما بعد التخدير"
+    }
+  },
+  "offerings": {
+    "Pre-anaesthetic Assessment": {
+      "name": "تقييم ما قبل التخدير"
+    },
+    "High-risk Anaesthetic Review": {
+      "name": "مراجعة تخدير عالي الخطورة"
+    },
+    "Post-anaesthetic Review": {
+      "name": "مراجعة ما بعد التخدير"
+    },
+    "Chronic Pain Assessment": {
+      "name": "تقييم الألم المزمن"
+    },
+    "Chronic Pain Follow-up": {
+      "name": "متابعة الألم المزمن"
+    },
+    "Opioid Stewardship Review": {
+      "name": "مراجعة الاستخدام الرشيد للمواد الأفيونية"
+    },
+    "Epidural Steroid Injection": {
+      "name": "حقن الستيرويد فوق الجافية"
+    },
+    "Facet Joint Injection": {
+      "name": "حقن المفاصل الوجيهية"
+    },
+    "Nerve Block": {
+      "name": "إحصار عصبي"
+    },
+    "Trigger Point Injection": {
+      "name": "حقن نقاط الزناد"
+    },
+    "Radiofrequency Denervation": {
+      "name": "إزالة التعصيب بالترددات الراديوية"
+    }
+  },
+  "inventoryCategories": {
+    "anae_airway": {
+      "name": "معدات مجرى الهواء"
+    },
+    "anae_drugs": {
+      "name": "أدوية التخدير"
+    },
+    "anae_regional": {
+      "name": "مستلزمات الإحصار الموضعي"
+    },
+    "anae_monitoring": {
+      "name": "مستهلكات المراقبة"
+    }
+  },
+  "formTemplates": {
+    "pre-anaesthetic-assessment": {
+      "name": "تقييم ما قبل التخدير",
+      "fields": {
+        "planned_procedure": {
+          "label": "الإجراء المخطط له"
+        },
+        "previous_anaesthetic": {
+          "label": "هل خضعت للتخدير من قبل؟",
+          "options": {
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "anaesthetic_problems": {
+          "label": "أي مشكلات مع التخدير — غثيان، بطء في الاستيقاظ، وعي أثناء التخدير"
+        },
+        "family_anaesthetic": {
+          "label": "هل تعرض أي فرد من عائلتك لتفاعل خطير مع التخدير؟"
+        },
+        "airway_history": {
+          "label": "هل ينطبق عليك أي مما يلي؟",
+          "options": {
+            "Difficult intubation in the past": "صعوبة في التنبيب سابقًا",
+            "Limited neck movement": "محدودية حركة الرقبة",
+            "Limited mouth opening": "محدودية فتح الفم",
+            "Loose teeth, caps or crowns": "أسنان متحركة أو أغطية أو تيجان",
+            "Sleep apnoea": "انقطاع النفس النومي",
+            "None of these": "لا شيء مما سبق"
+          }
+        },
+        "reflux": {
+          "label": "هل تعاني من حرقة المعدة أو الارتجاع؟"
+        },
+        "exercise_tolerance": {
+          "label": "هل يمكنك صعود طابقين من الدرج دون توقف؟",
+          "options": {
+            "Yes": "نعم",
+            "With difficulty": "بصعوبة",
+            "No": "لا"
+          }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
+        "anticoagulants": {
+          "label": "هل تتناول مميعًا للدم؟",
+          "options": {
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "allergies": {
+          "label": "الحساسية، بما في ذلك اللاتكس"
+        },
+        "fasting_understood": {
+          "label": "أفهم تعليمات الصيام التي أُعطيت لي"
+        }
+      }
+    }
+  }
+}

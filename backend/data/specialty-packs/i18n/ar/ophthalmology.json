@@ -1,0 +1,209 @@
+{
+  "code": "ophthalmology",
+  "language": "ar",
+  "label": "عيادة العيون",
+  "description": "إعداد أولي لعيادة طب العيون: أنواع مواعيد لقياس الانكسار والفحوصات، وقائمة خدمات للساد (الماء الأبيض) والشبكية، والموافقة على الجراحة.",
+  "terminology": {
+    "provider": "طبيب عيون",
+    "providers": "أطباء العيون"
+  },
+  "serviceCategories": {
+    "Diagnostics": {
+      "name": "التشخيص"
+    },
+    "Medical Retina": {
+      "name": "أمراض الشبكية الطبية"
+    },
+    "Cataract and Lens": {
+      "name": "الساد والعدسة"
+    },
+    "Glaucoma": {
+      "name": "الزَّرَق (الجلوكوما)"
+    },
+    "Optical": {
+      "name": "البصريات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Refraction": {
+      "name": "قياس الانكسار"
+    },
+    "Dilated Fundus Examination": {
+      "name": "فحص قاع العين مع توسيع الحدقة"
+    },
+    "Intravitreal Injection": {
+      "name": "حقن داخل الجسم الزجاجي"
+    },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
+    }
+  },
+  "offerings": {
+    "Comprehensive Eye Examination": {
+      "name": "فحص شامل للعين"
+    },
+    "Established Patient Eye Examination": {
+      "name": "فحص عين لمريض مسجّل"
+    },
+    "Optical Coherence Tomography": {
+      "name": "التصوير المقطعي للتماسك البصري"
+    },
+    "Visual Field Testing": {
+      "name": "فحص المجال البصري"
+    },
+    "Fundus Photography": {
+      "name": "تصوير قاع العين"
+    },
+    "Fluorescein Angiography": {
+      "name": "تصوير الأوعية بالفلوريسين",
+      "preparationInstructions": "أحضر شخصًا يمكنه إيصالك إلى المنزل بالسيارة. ستكون رؤيتك ضبابية لعدة ساعات بعد الصبغة والقطرات."
+    },
+    "Intravitreal Anti-VEGF Injection": {
+      "name": "حقن مضاد VEGF داخل الجسم الزجاجي"
+    },
+    "Laser Photocoagulation, Retina": {
+      "name": "التخثير الضوئي بالليزر للشبكية"
+    },
+    "Cataract Surgery with Intraocular Lens": {
+      "name": "جراحة الساد مع زرع عدسة داخل العين",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات قبل العملية. استمر في استخدام قطرات العين المعتادة ما لم يُطلب منك غير ذلك. رتّب لمن يوصلك إلى المنزل."
+    },
+    "YAG Capsulotomy": {
+      "name": "بضع المحفظة بليزر YAG"
+    },
+    "Tonometry and Glaucoma Review": {
+      "name": "قياس ضغط العين ومراجعة الزَّرَق"
+    },
+    "Selective Laser Trabeculoplasty": {
+      "name": "رأب التربيق الانتقائي بالليزر"
+    },
+    "Spectacle Prescription": {
+      "name": "وصفة النظارات"
+    },
+    "Contact Lens Fitting": {
+      "name": "تركيب العدسات اللاصقة"
+    }
+  },
+  "inventoryCategories": {
+    "intraocular_lenses": {
+      "name": "العدسات داخل العين"
+    },
+    "ophthalmic_drops": {
+      "name": "قطرات العين والأصباغ"
+    },
+    "intravitreal": {
+      "name": "العوامل داخل الجسم الزجاجي"
+    },
+    "viscoelastics": {
+      "name": "المواد اللزجة المرنة"
+    },
+    "surgical_disposables": {
+      "name": "المستهلكات الجراحية ذات الاستخدام الواحد"
+    }
+  },
+  "formTemplates": {
+    "ophthalmology-intake": {
+      "name": "استمارة استقبال عيادة العيون",
+      "fields": {
+        "presenting_complaint": {
+          "label": "ما المشكلة في عينيك؟"
+        },
+        "affected_eye": {
+          "label": "أي عين؟",
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر",
+            "Both": "كلاهما"
+          }
+        },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
+        "wears_glasses": {
+          "label": "هل ترتدي نظارات أو عدسات لاصقة؟",
+          "options": {
+            "Neither": "لا هذا ولا ذاك",
+            "Glasses": "نظارات",
+            "Contact lenses": "عدسات لاصقة",
+            "Both": "كلاهما"
+          }
+        },
+        "eye_surgery_history": {
+          "label": "هل أجريت جراحة سابقة في العين أو تعرضت لإصابة فيها؟"
+        },
+        "family_glaucoma": {
+          "label": "هل يعاني أحد أفراد عائلتك من الزَّرَق؟"
+        },
+        "diabetes": {
+          "label": "هل لديك السكري؟"
+        },
+        "current_eye_drops": {
+          "label": "قطرات العين التي تستخدمها حاليًا"
+        }
+      }
+    },
+    "ophthalmology-surgical-consent": {
+      "name": "الموافقة على جراحة العين",
+      "fields": {
+        "procedure": {
+          "label": "الإجراء"
+        },
+        "operative_eye": {
+          "label": "العين المراد إجراء العملية لها",
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر"
+          }
+        },
+        "eye_confirmed_with_patient": {
+          "label": "تم تأكيد العين مع المريض ووضع علامة عليها"
+        },
+        "risks_explained": {
+          "label": "تم شرح المخاطر، بما في ذلك العدوى والنزيف وارتفاع الضغط وانفصال الشبكية وفقدان البصر"
+        },
+        "lens_choice_discussed": {
+          "label": "تمت مناقشة خيارات العدسة ونتيجة الانكسار المتوقعة"
+        },
+        "questions_answered": {
+          "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
+        }
+      }
+    },
+    "ophthalmology-injection-record": {
+      "name": "سجل الحقن داخل الجسم الزجاجي",
+      "fields": {
+        "drug": {
+          "label": "المادة المحقونة"
+        },
+        "eye": {
+          "label": "العين",
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر"
+          }
+        },
+        "batch_number": {
+          "label": "رقم التشغيلة"
+        },
+        "injection_number": {
+          "label": "رقم الحقنة في هذه السلسلة"
+        },
+        "complications": {
+          "label": "المضاعفات"
+        },
+        "next_due": {
+          "label": "موعد الحقنة التالية"
+        }
+      }
+    }
+  }
+}

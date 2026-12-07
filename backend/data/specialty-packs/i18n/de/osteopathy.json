@@ -1,0 +1,257 @@
+{
+  "code": "osteopathy",
+  "language": "de",
+  "label": "Osteopathie",
+  "description": "Startkonfiguration für eine osteopathische Praxis: Anamnese und Untersuchung, osteopathische Behandlung (parietal, kraniosakral, viszeral), Behandlung in der Schwangerschaft und bei Kindern, ein Anamnesebogen, die Einwilligung zur Behandlung und eine Behandlungsnotiz. Ergänzt die Dokumentation nach Körperregionen sowie die Outcome-Messungen Schmerzskala und PSFS.",
+  "terminology": {
+    "provider": "Osteopath/Osteopathin",
+    "providers": "Osteopathen",
+    "appointment": "Termin",
+    "appointments": "Termine"
+  },
+  "serviceCategories": {
+    "Consultation": {
+      "name": "Konsultation"
+    },
+    "Osteopathic Treatment": {
+      "name": "Osteopathische Behandlung"
+    },
+    "Specialist Care": {
+      "name": "Spezialisierte Behandlung"
+    },
+    "Rehabilitation and Courses": {
+      "name": "Rehabilitation und Behandlungsserien"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Consultation and Treatment": {
+      "name": "Erstkonsultation mit Behandlung"
+    },
+    "Follow-up Treatment": {
+      "name": "Folgebehandlung"
+    },
+    "Extended Treatment": {
+      "name": "Erweiterte Behandlung"
+    },
+    "Pregnancy Osteopathy": {
+      "name": "Osteopathie in der Schwangerschaft"
+    },
+    "Children and Babies": {
+      "name": "Kinder und Säuglinge"
+    },
+    "Sports Injury Assessment": {
+      "name": "Untersuchung bei Sportverletzungen"
+    }
+  },
+  "offerings": {
+    "Initial Consultation and Treatment": {
+      "name": "Erstkonsultation mit Behandlung"
+    },
+    "Follow-up Treatment": {
+      "name": "Folgebehandlung"
+    },
+    "Extended Treatment": {
+      "name": "Erweiterte Behandlung"
+    },
+    "Osteopathic Manipulative Treatment, 1-2 regions": {
+      "name": "Osteopathische manipulative Behandlung, 1–2 Regionen"
+    },
+    "Osteopathic Manipulative Treatment, 3-4 regions": {
+      "name": "Osteopathische manipulative Behandlung, 3–4 Regionen"
+    },
+    "Osteopathic Manipulative Treatment, 5-6 regions": {
+      "name": "Osteopathische manipulative Behandlung, 5–6 Regionen"
+    },
+    "Cranial Osteopathy": {
+      "name": "Kraniosakrale Osteopathie"
+    },
+    "Visceral Osteopathy": {
+      "name": "Viszerale Osteopathie"
+    },
+    "Pregnancy Osteopathy": {
+      "name": "Osteopathie in der Schwangerschaft"
+    },
+    "Paediatric Osteopathy": {
+      "name": "Kinderosteopathie"
+    },
+    "Sports Injury Assessment and Treatment": {
+      "name": "Untersuchung und Behandlung bei Sportverletzungen"
+    },
+    "Rehabilitation Exercise Session": {
+      "name": "Rehabilitationsübungen"
+    },
+    "Course of 6 Treatments": {
+      "name": "Serie von 6 Behandlungen"
+    }
+  },
+  "formTemplates": {
+    "osteopathic-case-history": {
+      "name": "Osteopathische Anamnese",
+      "description": "Anamnese vor dem ersten Termin: Beschwerden, Verlauf, allgemeiner Gesundheitszustand, Medikamente und Abfrage von Warnzeichen (Red Flags).",
+      "fields": {
+        "main_complaint": {
+          "label": "Was ist das Hauptproblem, bei dem Sie Hilfe möchten?"
+        },
+        "areas": {
+          "label": "Wo spüren Sie es?",
+          "options": {
+            "Head or jaw": "Kopf oder Kiefer",
+            "Neck": "Nacken",
+            "Shoulder": "Schulter",
+            "Upper back": "Oberer Rücken",
+            "Lower back": "Unterer Rücken",
+            "Pelvis or hip": "Becken oder Hüfte",
+            "Arm or hand": "Arm oder Hand",
+            "Knee": "Knie",
+            "Leg or foot": "Bein oder Fuß",
+            "Abdomen": "Bauch",
+            "Other": "Sonstiges"
+          }
+        },
+        "onset": {
+          "label": "Wie hat es begonnen?",
+          "options": {
+            "Gradually": "Allmählich",
+            "Suddenly": "Plötzlich",
+            "After an injury or fall": "Nach einer Verletzung oder einem Sturz",
+            "After sport or exercise": "Nach Sport oder körperlicher Belastung",
+            "During or after pregnancy": "Während oder nach der Schwangerschaft",
+            "Not sure": "Nicht sicher"
+          }
+        },
+        "duration": {
+          "label": "Seit wann haben Sie die Beschwerden?"
+        },
+        "pain_now": {
+          "label": "Schmerzen im Moment, von 10"
+        },
+        "better_worse": {
+          "label": "Was bessert die Beschwerden, was verschlimmert sie?"
+        },
+        "heading_health": {
+          "label": "Ihr allgemeiner Gesundheitszustand"
+        },
+        "conditions": {
+          "label": "Haben oder hatten Sie eines der folgenden?",
+          "options": {
+            "Osteoporosis": "Osteoporose",
+            "Cancer": "Krebs",
+            "Heart or blood pressure problems": "Herz- oder Blutdruckprobleme",
+            "Stroke": "Schlaganfall",
+            "Diabetes": "Diabetes",
+            "Inflammatory arthritis": "Entzündliche Gelenkerkrankung (Arthritis)",
+            "Blood-thinning medicine": "Blutverdünnende Medikamente",
+            "Recent surgery": "Kürzliche Operation",
+            "Pregnancy (now)": "Schwangerschaft (derzeit)",
+            "None of these": "Nichts davon"
+          }
+        },
+        "medicines": {
+          "label": "Medikamente und Nahrungsergänzungsmittel, die Sie einnehmen"
+        },
+        "red_flags": {
+          "label": "Ist seit Beginn der Beschwerden eines der folgenden aufgetreten?",
+          "options": {
+            "Numbness around the groin or buttocks": "Taubheitsgefühl im Leisten- oder Gesäßbereich",
+            "New problems passing urine or controlling your bladder or bowels": "Neue Probleme beim Wasserlassen oder bei der Blasen- oder Darmkontrolle",
+            "Weakness in your legs": "Schwäche in den Beinen",
+            "Unexplained weight loss": "Unerklärlicher Gewichtsverlust",
+            "Fever or night sweats": "Fieber oder Nachtschweiß",
+            "Pain that is worse at night and not eased by rest": "Schmerzen, die nachts stärker sind und sich in Ruhe nicht bessern",
+            "None of these": "Nichts davon"
+          }
+        },
+        "red_flag_note": {
+          "label": "Wenn bei Ihnen neu ein Taubheitsgefühl im Leistenbereich oder neue Blasen- oder Darmprobleme auftreten, suchen Sie noch heute dringend ärztliche Hilfe auf, statt auf diesen Termin zu warten."
+        },
+        "gp": {
+          "label": "Ihr Hausarzt (Name und Praxis)"
+        },
+        "goals": {
+          "label": "Was möchten Sie wieder tun können?"
+        }
+      }
+    },
+    "osteopathy-treatment-consent": {
+      "name": "Einwilligung zur osteopathischen Behandlung",
+      "fields": {
+        "intro": {
+          "label": "Die osteopathische Behandlung kann Weichteiltechniken, Gelenkmobilisation und -manipulation, Muskelenergietechniken, kraniosakrale und viszerale Techniken sowie Übungsempfehlungen umfassen. Ihr Osteopath erläutert vor der Behandlung die Befunde, die vorgeschlagene Behandlung, die Alternativen und die Risiken."
+        },
+        "risks": {
+          "label": "Häufige Folgen sind kurzzeitiger Muskelkater, Steifigkeit oder Müdigkeit für ein bis zwei Tage. Schwerwiegende Komplikationen sind selten. Sie können Fragen stellen, eine Begleitperson hinzuziehen und jeden Teil der Behandlung jederzeit ablehnen oder abbrechen."
+        },
+        "chaperone": {
+          "label": "Möchten Sie eine Begleitperson (Chaperone) dabeihaben?",
+          "options": {
+            "No": "Nein",
+            "Yes": "Ja"
+          }
+        },
+        "understood": {
+          "label": "Ich habe dies gelesen und verstanden, und meine Fragen wurden beantwortet."
+        },
+        "signature": {
+          "label": "Unterschrift"
+        },
+        "signed_on": {
+          "label": "Datum"
+        }
+      }
+    },
+    "osteopathic-treatment-note": {
+      "name": "Osteopathische Behandlungsnotiz",
+      "description": "Untersuchungsbefunde, Arbeitsdiagnose, durchgeführte Behandlung und Empfehlungen für jeden Termin.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "visit_date": {
+          "label": "Datum"
+        },
+        "subjective": {
+          "label": "Beschwerdebild und Veränderung seit dem letzten Termin"
+        },
+        "observation": {
+          "label": "Befunde aus Inspektion, Palpation und Bewegungsprüfung"
+        },
+        "tests": {
+          "label": "Orthopädische und neurologische Tests"
+        },
+        "working_diagnosis": {
+          "label": "Arbeitsdiagnose"
+        },
+        "techniques": {
+          "label": "Angewandte Techniken",
+          "options": {
+            "Soft tissue": "Weichteiltechniken",
+            "Articulation": "Artikulation",
+            "High-velocity low-amplitude": "HVLA (High Velocity, Low Amplitude)",
+            "Muscle energy": "Muskelenergietechnik",
+            "Myofascial release": "Myofasziale Release-Technik",
+            "Counterstrain": "Strain-Counterstrain",
+            "Cranial": "Kraniosakral",
+            "Visceral": "Viszeral",
+            "Dry needling": "Dry Needling",
+            "Exercise prescription": "Übungsverordnung"
+          }
+        },
+        "regions": {
+          "label": "Behandelte Regionen"
+        },
+        "consent_confirmed": {
+          "label": "Einwilligung für die heutige Behandlung bestätigt"
+        },
+        "advice": {
+          "label": "Gegebene Empfehlungen und Übungen"
+        },
+        "plan": {
+          "label": "Plan und nächster Termin"
+        },
+        "osteopath_signature": {
+          "label": "Unterschrift des Osteopathen"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "code": "geriatrics",
+  "language": "fr",
+  "label": "Gériatrie",
+  "description": "Configuration de départ pour un cabinet de gériatrie : types de rendez-vous plus longs et un catalogue axé sur l’évaluation, les chutes, la cognition et les directives anticipées.",
+  "terminology": {
+    "provider": "Gériatre",
+    "providers": "Gériatres"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Cognition": {
+      "name": "Fonctions cognitives"
+    },
+    "Falls and Mobility": {
+      "name": "Chutes et mobilité"
+    },
+    "Care Planning": {
+      "name": "Projet de soins"
+    }
+  },
+  "appointmentTypes": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Évaluation gériatrique standardisée"
+    },
+    "Follow-up Review": {
+      "name": "Consultation de suivi"
+    },
+    "Memory Clinic Assessment": {
+      "name": "Consultation mémoire"
+    },
+    "Falls Assessment": {
+      "name": "Évaluation des chutes"
+    },
+    "Medication Review": {
+      "name": "Révision du traitement"
+    },
+    "Home Visit": {
+      "name": "Visite à domicile"
+    },
+    "Family Meeting": {
+      "name": "Entretien familial"
+    }
+  },
+  "offerings": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Évaluation gériatrique standardisée"
+    },
+    "Established Patient Review": {
+      "name": "Suivi patient connu"
+    },
+    "Cognitive Assessment and Care Plan": {
+      "name": "Évaluation cognitive et projet de soins"
+    },
+    "Dementia Follow-up": {
+      "name": "Suivi de la démence"
+    },
+    "Falls Risk Assessment": {
+      "name": "Évaluation du risque de chute"
+    },
+    "Gait and Balance Assessment": {
+      "name": "Évaluation de la marche et de l’équilibre"
+    },
+    "Polypharmacy and Deprescribing Review": {
+      "name": "Revue de la polymédication et déprescription"
+    },
+    "Advance Care Planning": {
+      "name": "Directives anticipées et projet de soins"
+    },
+    "Continence Assessment": {
+      "name": "Évaluation de la continence"
+    },
+    "Frailty Review": {
+      "name": "Suivi de la fragilité"
+    }
+  },
+  "inventoryCategories": {
+    "ger_assessment": {
+      "name": "Outils d’évaluation"
+    },
+    "ger_mobility": {
+      "name": "Aides à la mobilité"
+    },
+    "ger_continence": {
+      "name": "Fournitures pour l’incontinence"
+    }
+  },
+  "formTemplates": {
+    "geriatric-assessment-intake": {
+      "name": "Questionnaire d’évaluation gériatrique",
+      "fields": {
+        "completed_by": {
+          "label": "Qui remplit ce formulaire ?",
+          "options": {
+            "The patient": "Le patient",
+            "A relative": "Un proche",
+            "A carer": "Un aidant"
+          }
+        },
+        "living_situation": {
+          "label": "Lieu de vie",
+          "options": {
+            "Alone": "Seul(e)",
+            "With a partner": "Avec un(e) conjoint(e)",
+            "With family": "En famille",
+            "Residential care": "Résidence avec services",
+            "Nursing home": "EHPAD"
+          }
+        },
+        "mobility": {
+          "label": "Mobilité",
+          "options": {
+            "Independent": "Autonome",
+            "Walking stick": "Canne",
+            "Walking frame": "Déambulateur",
+            "Wheelchair": "Fauteuil roulant",
+            "Bed-bound": "Alité(e)"
+          }
+        },
+        "falls_12m": {
+          "label": "Chutes au cours des 12 derniers mois"
+        },
+        "memory_concerns": {
+          "label": "Y a-t-il des inquiétudes concernant la mémoire ?"
+        },
+        "adls": {
+          "label": "Pour lesquelles de ces activités une aide est-elle nécessaire ?",
+          "options": {
+            "Washing": "Toilette",
+            "Dressing": "Habillage",
+            "Toileting": "Aller aux toilettes",
+            "Eating": "Alimentation",
+            "Moving about": "Déplacements",
+            "Managing medicines": "Gestion des médicaments",
+            "Shopping": "Courses",
+            "Cooking": "Préparation des repas"
+          }
+        },
+        "continence": {
+          "label": "Continence",
+          "options": {
+            "Continent": "Continent(e)",
+            "Occasional accidents": "Fuites occasionnelles",
+            "Incontinent of urine": "Incontinence urinaire",
+            "Incontinent of both": "Incontinence urinaire et fécale"
+          }
+        },
+        "carer_name": {
+          "label": "Aidant principal et son numéro de téléphone"
+        },
+        "advance_directive": {
+          "label": "Existe-t-il des directives anticipées ?",
+          "options": {
+            "Yes": "Oui",
+            "No": "Non",
+            "Not sure": "Je ne sais pas"
+          }
+        }
+      }
+    }
+  }
+}

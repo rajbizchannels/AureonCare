@@ -1,0 +1,154 @@
+{
+  "code": "physiotherapy",
+  "language": "fr",
+  "label": "Kinésithérapie et rééducation",
+  "description": "Configuration de départ pour un cabinet de kinésithérapie : types de rendez-vous de bilan et de traitement, avec un catalogue musculosquelettique et de rééducation.",
+  "terminology": {
+    "provider": "Kinésithérapeute",
+    "providers": "Kinésithérapeutes",
+    "appointment": "Séance",
+    "appointments": "Séances"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Musculoskeletal": {
+      "name": "Musculosquelettique"
+    },
+    "Rehabilitation": {
+      "name": "Rééducation"
+    },
+    "Group Programmes": {
+      "name": "Programmes de groupe"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "Évaluation initiale"
+    },
+    "Follow-up Treatment": {
+      "name": "Séance de suivi"
+    },
+    "Extended Treatment": {
+      "name": "Séance prolongée"
+    },
+    "Group Exercise Class": {
+      "name": "Cours d’exercices en groupe"
+    },
+    "Post-operative Rehabilitation": {
+      "name": "Rééducation post-opératoire"
+    },
+    "Home Exercise Review": {
+      "name": "Revue du programme d’exercices à domicile"
+    }
+  },
+  "offerings": {
+    "Physiotherapy Evaluation, Low Complexity": {
+      "name": "Bilan kinésithérapique, complexité faible"
+    },
+    "Physiotherapy Evaluation, Moderate Complexity": {
+      "name": "Bilan kinésithérapique, complexité modérée"
+    },
+    "Physiotherapy Evaluation, High Complexity": {
+      "name": "Bilan kinésithérapique, complexité élevée"
+    },
+    "Therapeutic Exercise": {
+      "name": "Exercices thérapeutiques"
+    },
+    "Manual Therapy": {
+      "name": "Thérapie manuelle"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Rééducation neuromusculaire"
+    },
+    "Therapeutic Activities": {
+      "name": "Activités thérapeutiques"
+    },
+    "Gait Training": {
+      "name": "Rééducation à la marche"
+    },
+    "Post-operative Knee Rehabilitation": {
+      "name": "Rééducation post-opératoire du genou"
+    },
+    "Back Pain Programme": {
+      "name": "Programme pour le mal de dos"
+    },
+    "Vestibular Rehabilitation": {
+      "name": "Rééducation vestibulaire"
+    },
+    "Group Exercise Class": {
+      "name": "Cours d’exercices en groupe"
+    }
+  },
+  "inventoryCategories": {
+    "physio_consumables": {
+      "name": "Consommables de traitement"
+    },
+    "physio_tape": {
+      "name": "Taping et contention"
+    },
+    "physio_equipment": {
+      "name": "Matériel d’exercice"
+    }
+  },
+  "formTemplates": {
+    "physiotherapy-assessment": {
+      "name": "Bilan kinésithérapique",
+      "fields": {
+        "problem_area": {
+          "label": "Principale zone de difficulté",
+          "options": {
+            "Neck": "Cou",
+            "Shoulder": "Épaule",
+            "Elbow": "Coude",
+            "Wrist or hand": "Poignet ou main",
+            "Back": "Dos",
+            "Hip": "Hanche",
+            "Knee": "Genou",
+            "Ankle or foot": "Cheville ou pied",
+            "Balance": "Équilibre",
+            "General weakness": "Faiblesse générale"
+          }
+        },
+        "how_started": {
+          "label": "Comment cela a-t-il commencé ?"
+        },
+        "duration": {
+          "label": "Depuis combien de temps l’avez-vous ?"
+        },
+        "pain_now": {
+          "label": "Douleur actuelle, sur 10"
+        },
+        "pain_worst": {
+          "label": "Douleur au maximum, sur 10"
+        },
+        "aggravating": {
+          "label": "Qu’est-ce qui aggrave la douleur ?"
+        },
+        "easing": {
+          "label": "Qu’est-ce qui soulage la douleur ?"
+        },
+        "function_limits": {
+          "label": "Qu’est-ce que cela vous empêche de faire ?",
+          "options": {
+            "Work": "Travail",
+            "Sleep": "Sommeil",
+            "Driving": "Conduite",
+            "Sport": "Sport",
+            "Housework": "Tâches ménagères",
+            "Walking": "Marche",
+            "Lifting": "Port de charges",
+            "Nothing in particular": "Rien de particulier"
+          }
+        },
+        "previous_physio": {
+          "label": "Kinésithérapie antérieure pour ce problème, et si elle a aidé"
+        },
+        "goals": {
+          "label": "Qu’aimeriez-vous pouvoir refaire ?"
+        }
+      }
+    }
+  }
+}

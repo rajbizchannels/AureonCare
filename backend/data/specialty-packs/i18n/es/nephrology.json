@@ -1,0 +1,149 @@
+{
+  "code": "nephrology",
+  "language": "es",
+  "label": "Nefrología",
+  "description": "Configuración inicial para un servicio de nefrología: tipos de cita de consulta y diálisis, con un catálogo de ERC, diálisis y trasplante.",
+  "terminology": {
+    "provider": "Nefrólogo/a",
+    "providers": "Nefrólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Chronic Kidney Disease": {
+      "name": "Enfermedad renal crónica"
+    },
+    "Dialysis": {
+      "name": "Diálisis"
+    },
+    "Transplant": {
+      "name": "Trasplante"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "CKD Review": {
+      "name": "Revisión de ERC"
+    },
+    "Dialysis Session": {
+      "name": "Sesión de diálisis"
+    },
+    "Access Review": {
+      "name": "Revisión del acceso vascular"
+    },
+    "Transplant Follow-up": {
+      "name": "Seguimiento del trasplante"
+    }
+  },
+  "offerings": {
+    "New Patient Nephrology Consultation": {
+      "name": "Consulta de nefrología, paciente nuevo"
+    },
+    "Follow-up Nephrology Consultation": {
+      "name": "Consulta de nefrología, seguimiento"
+    },
+    "Chronic Kidney Disease Review": {
+      "name": "Revisión de enfermedad renal crónica"
+    },
+    "Proteinuria Assessment": {
+      "name": "Valoración de proteinuria"
+    },
+    "Renal Anaemia Management": {
+      "name": "Manejo de la anemia renal"
+    },
+    "Haemodialysis Session": {
+      "name": "Sesión de hemodiálisis"
+    },
+    "Peritoneal Dialysis Training": {
+      "name": "Entrenamiento en diálisis peritoneal"
+    },
+    "Dialysis Access Assessment": {
+      "name": "Valoración del acceso para diálisis"
+    },
+    "Pre-dialysis Education": {
+      "name": "Educación prediálisis"
+    },
+    "Transplant Work-up": {
+      "name": "Estudio pretrasplante"
+    },
+    "Post-transplant Review": {
+      "name": "Revisión postrasplante"
+    },
+    "Hypertension and Renal Review": {
+      "name": "Revisión de hipertensión y función renal"
+    }
+  },
+  "inventoryCategories": {
+    "neph_dialysis": {
+      "name": "Material fungible de diálisis"
+    },
+    "neph_access": {
+      "name": "Material de acceso vascular"
+    },
+    "neph_drugs": {
+      "name": "Fármacos renales y AEE"
+    }
+  },
+  "formTemplates": {
+    "nephrology-intake": {
+      "name": "Admisión de nefrología",
+      "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
+        "known_kidney_disease": {
+          "label": "¿Le han dicho que tiene una enfermedad renal?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí",
+            "Not sure": "No estoy seguro/a"
+          }
+        },
+        "urine_changes": {
+          "label": "¿Alguno de estos?",
+          "options": {
+            "Frothy urine": "Orina espumosa",
+            "Blood in urine": "Sangre en la orina",
+            "Passing less urine": "Orina menos",
+            "Passing more at night": "Orina más por la noche",
+            "Swollen ankles or face": "Tobillos o cara hinchados"
+          }
+        },
+        "bp_history": {
+          "label": "¿Desde cuándo tiene la tensión alta, si la tiene?"
+        },
+        "diabetes": {
+          "label": "¿Tiene diabetes?",
+          "options": {
+            "No": "No",
+            "Type 1": "Tipo 1",
+            "Type 2": "Tipo 2"
+          }
+        },
+        "nsaids": {
+          "label": "¿Toma analgésicos antiinflamatorios?",
+          "options": {
+            "No": "No",
+            "Occasionally": "Ocasionalmente",
+            "Regularly": "Habitualmente"
+          }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        },
+        "family_kidney": {
+          "label": "Enfermedad renal en la familia"
+        },
+        "dialysis_history": {
+          "label": "Diálisis o trasplante previos"
+        }
+      }
+    }
+  }
+}

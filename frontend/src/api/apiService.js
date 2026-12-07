@@ -2070,15 +2070,17 @@ const api = {
     if (data && data.specialtyCodes) announceClinicalFeaturesChanged();
     return out;
   },
-  getSpecialties: async () => api._setupRead('/practice-setup/specialties'),
+  getSpecialties: async (lang) => api._setupRead(`/practice-setup/specialties${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
   getSpecialtyPacks: async () => api._setupRead('/practice-setup/packs'),
   getPackFootprint: async (code) => api._setupRead(`/practice-setup/footprint?code=${encodeURIComponent(code)}`),
-  previewSpecialtyPack: async (specialtyCodes) =>
-    api._setupWrite('POST', '/practice-setup/preview', { specialtyCodes }, 'preview the pack'),
+  // strategy: 'add' | 'replace' when the practice already applied a pack; language: the
+  // language the pack's services, forms and categories are written in (de, fr, es, ar, en).
+  previewSpecialtyPack: async (specialtyCodes, { strategy, language } = {}) =>
+    api._setupWrite('POST', '/practice-setup/preview', { specialtyCodes, strategy, language }, 'preview the pack'),
   // Applying a pack sets the practice's specialties, which switch specialty features on (charts, menus).
-  applySpecialtyPack: async (specialtyCodes, { mode = 'seed', acknowledgeUnreviewed = false } = {}) => {
+  applySpecialtyPack: async (specialtyCodes, { mode = 'seed', acknowledgeUnreviewed = false, strategy, language } = {}) => {
     const out = await api._setupWrite('POST', '/practice-setup/apply',
-      { specialtyCodes, mode, acknowledgeUnreviewed }, 'apply the pack');
+      { specialtyCodes, mode, acknowledgeUnreviewed, strategy, language }, 'apply the pack');
     announceClinicalFeaturesChanged();
     return out;
   },

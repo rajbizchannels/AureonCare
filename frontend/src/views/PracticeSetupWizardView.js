@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import {
   Sparkles, Check, ChevronLeft, ChevronRight, AlertTriangle, ShieldAlert,
   Plus, Pencil, SkipForward, Eye, Building2, Stethoscope, ClipboardList, Clock, Users,
+  Languages, Layers, Replace,
 } from 'lucide-react';
 
 
@@ -26,7 +27,14 @@ const STEPS = [
   { id: 'review',    icon: Eye },
 ];
 
-const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, onClose, onApplied }) => {
+/** Languages a pack's content can be written in (the app's UI languages), in their own names. */
+const CONTENT_LANGUAGES = [
+  ['en', 'English'], ['de', 'Deutsch'], ['fr', 'Français'], ['es', 'Español'], ['ar', 'العربية'],
+];
+
+const sameSet = (a = [], b = []) => a.length === b.length && a.every((x) => b.includes(x));
+
+const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, onClose, onApplied, language: uiLanguage = 'en' }) => {
   const dark = theme === 'dark';
   const sub = dark ? 'text-gray-400' : 'text-gray-600';
   const card = dark ? 'bg-gray-800' : 'bg-white';
@@ -41,6 +49,13 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
   const [applying, setApplying] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [loading, setLoading] = useState(true);
+  // The language the pack's services, categories, forms and appointment types are written in.
+  const [contentLang, setContentLang] = useState(null);
+  // A practice that already applied a pack and picks something else chooses: add to what it
+  // has, or replace what the earlier specialty added. Both previews are fetched so the
+  // administrator sees the counts for each before deciding.
+  const [strategy, setStrategy] = useState('add');
+  const [previews, setPreviews] = useState(null);
 
   const isAdmin = user && user.role === 'admin';
   const notify = useCallback((m, type) => addNotification && addNotification(m, type), [addNotification]);
@@ -49,8 +64,11 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [st, sp] = await Promise.all([api.getPracticeSetupState(), api.getSpecialties()]);
+      const st = await api.getPracticeSetupState();
+      const lang = (st && st.language) || (CONTENT_LANGUAGES.some(([c]) => c === uiLanguage) ? uiLanguage : 'en');
+      const sp = await api.getSpecialties(lang);
       setState(st);
+      setContentLang(lang);
       setSpecialties(sp || []);
       if (st && Array.isArray(st.specialtyCodes) && st.specialtyCodes.length) {
         setChosen(st.specialtyCodes);
@@ -62,9 +80,30 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
     } catch (err) {
       notify(err.message || 'Failed to load practice setup', 'error');
     } finally { setLoading(false); }
-  }, [api, notify]);
+  }, [api, notify, uiLanguage]);
 
   useEffect(() => { load(); }, [load]);
+
+  const changeContentLang = async (lang) => {
+    setContentLang(lang);
+    setPreview(null);
+    setPreviews(null);
+    try { setSpecialties((await api.getSpecialties(lang)) || []); } catch { /* names stay as they were */ }
+    if (isAdmin) { try { await api.savePracticeSetupState({ language: lang }); } catch { /* applied with the request anyway */ } }
+  };
+
+  // What the practice already has from an earlier pack, and whether this choice differs.
+  const previousCodes = (state && state.specialtyCodes) || [];
+  const hasEarlier = Boolean(state && (state.appliedPacks || []).length > 0 && previousCodes.length > 0);
+  const needsChoice = hasEarlier && chosen.length > 0 && !sameSet(chosen, previousCodes);
+  // Replace applies only the newly picked specialties (or all picked, if none is new).
+  const newlyPicked = chosen.filter((c) => !previousCodes.includes(c));
+  const replaceCodes = newlyPicked.length ? newlyPicked : chosen;
+  const codesFor = (s) => (s === 'replace' ? replaceCodes : chosen);
+  const nameOf = (code) => {
+    const sp = specialties.find((x) => x.code === code);
+    return (sp && (sp.displayName || sp.name)) || code;
+  };
 
   const saveStep = async (id, extra = {}) => {
     if (!isAdmin) return;
@@ -79,6 +118,7 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
 
   const toggleSpecialty = (code) => {
     setPreview(null);
+    setPreviews(null);
     setChosen((cur) => (cur.includes(code) ? cur.filter((c) => c !== code) : [...cur, code]));
   };
 
@@ -86,11 +126,21 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
     if (!chosen.length) { notify(t.setupPickSpecialty || 'Choose at least one specialty.', 'error'); return; }
     setPreviewing(true);
     try {
-      const diff = await api.previewSpecialtyPack(chosen);
-      setPreview(diff);
+      if (needsChoice) {
+        const [add, rep] = await Promise.all([
+          api.previewSpecialtyPack(codesFor('add'), { strategy: 'add', language: contentLang }),
+          api.previewSpecialtyPack(codesFor('replace'), { strategy: 'replace', language: contentLang }),
+        ]);
+        setPreviews({ add, replace: rep });
+        setPreview(strategy === 'replace' ? rep : add);
+      } else {
+        setPreviews(null);
+        setPreview(await api.previewSpecialtyPack(chosen, { language: contentLang }));
+      }
       setAcknowledged(false);
     } catch (err) {
       setPreview(null);
+      setPreviews(null);
       notify(err.message || 'Failed to preview', 'error');
     } finally { setPreviewing(false); }
   };
@@ -98,17 +148,21 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
   const apply = async () => {
     setApplying(true);
     try {
-      const out = await api.applySpecialtyPack(chosen, {
-        mode: 'seed', acknowledgeUnreviewed: acknowledged,
+      const out = await api.applySpecialtyPack(needsChoice ? codesFor(strategy) : chosen, {
+        mode: 'seed', acknowledgeUnreviewed: acknowledged, language: contentLang,
+        strategy: needsChoice ? strategy : undefined,
       });
       notify(
         (t.setupApplied || 'Configuration applied: {created} created, {skipped} already present, {conflicts} left alone.')
           .replace('{created}', out.summary.created)
           .replace('{skipped}', out.summary.skipped)
-          .replace('{conflicts}', out.summary.conflicts),
+          .replace('{conflicts}', out.summary.conflicts)
+          + (out.summary.deactivated
+            ? ' ' + (t.setupDeactivatedNote || '{n} item(s) from the earlier specialty were deactivated (not deleted).').replace('{n}', out.summary.deactivated)
+            : ''),
         'success'
       );
-      await api.savePracticeSetupState({ completed: true, specialtyCodes: chosen });
+      await api.savePracticeSetupState({ completed: true, specialtyCodes: out.specialtyCodes || chosen });
       if (onApplied) onApplied(out);
       if (onClose) onClose();
     } catch (err) {
@@ -214,6 +268,17 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
               <p className={`text-sm mt-1 ${sub}`}>
                 {t.setupSpecialtyHint || 'Pick one, or several for a multi-specialty hospital. The first one you pick leads: it decides terminology and defaults where packs disagree.'}
               </p>
+              <label className="mt-3 flex items-center gap-2 text-sm flex-wrap">
+                <Languages className="w-4 h-4" />
+                <span>{t.setupContentLanguage || 'Language for services, forms and categories'}</span>
+                <select value={contentLang || 'en'} onChange={(e) => changeContentLang(e.target.value)}
+                  className={`px-2 py-1 rounded border text-sm ${dark ? 'bg-gray-900 border-gray-700' : 'bg-white border-gray-300'}`}>
+                  {CONTENT_LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                </select>
+              </label>
+              <p className={`text-xs mt-1 ${sub}`}>
+                {t.setupContentLanguageHint || 'Anything not yet translated is created in English. Codes (CPT, ICD) are never translated.'}
+              </p>
             </div>
             <div className="max-h-96 overflow-y-auto">
               {specialties.filter((s) => !s.parentCode).map((s) => {
@@ -224,7 +289,7 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input type="checkbox" checked={on} onChange={() => toggleSpecialty(s.code)} />
                       <span className="text-sm flex-1">
-                        {s.name}
+                        {s.displayName || s.name}
                         {on && order === 0 && (
                           <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">
                             {t.setupPrimary || 'primary'}
@@ -240,6 +305,9 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
                               )}
                             </span>
                           : <span className={`ml-2 text-xs ${sub}`}>{t.setupNoPack || 'no starter content yet'}</span>}
+                        {s.packDescription && !s.packFromParent && (
+                          <span className={`block text-xs mt-0.5 ${sub}`}>{s.packDescription}</span>
+                        )}
                       </span>
                     </label>
                   </Row>
@@ -312,6 +380,52 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
                 </button>
               )}
 
+              {needsChoice && previews && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">
+                    {(t.setupStrategyQuestion || 'This practice already has content from {previous}. What should happen to it?')
+                      .replace('{previous}', previousCodes.map(nameOf).join(', '))}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {[
+                      ['add', Layers, t.setupStrategyAdd || 'Add to what I have',
+                        (t.setupStrategyAddHint || 'Keep everything the earlier specialty added, and add what {new} brings.')
+                          .replace('{new}', codesFor('add').map(nameOf).join(', '))],
+                      ['replace', Replace, t.setupStrategyReplace || 'Replace what the earlier specialty added',
+                        (t.setupStrategyReplaceHint || 'Use {new} instead. Offerings, categories, appointment types and forms the earlier specialty added and {new} does not include are deactivated, never deleted. Anything you created or edited yourself is kept.')
+                          .split('{new}').join(codesFor('replace').map(nameOf).join(', '))],
+                    ].map(([id, Icon, title, hint]) => {
+                      const p = previews[id];
+                      const on = strategy === id;
+                      return (
+                        <label key={id} className={`p-3 rounded-lg border cursor-pointer block ${on ? 'border-blue-600 ring-2 ring-blue-500' : border}`}>
+                          <span className="flex items-center gap-2 text-sm font-medium">
+                            <input type="radio" name="pack-strategy" checked={on}
+                              onChange={() => { setStrategy(id); setPreview(previews[id]); setAcknowledged(false); }} />
+                            <Icon className="w-4 h-4" />{title}
+                          </span>
+                          <span className={`block text-xs mt-1 ${sub}`}>{hint}</span>
+                          {p && p.summary && (
+                            <span className="block text-xs mt-2 tabular-nums">
+                              {(t.setupStrategyCounts || '{created} to create · {handedOver} taken over · {deactivated} to deactivate · {kept} kept (in use or edited)')
+                                .replace('{created}', p.summary.created)
+                                .replace('{handedOver}', p.summary.handedOver || 0)
+                                .replace('{deactivated}', p.summary.deactivated || 0)
+                                .replace('{kept}', (p.summary.keptInUse || 0) + (p.summary.conflicts || 0))}
+                            </span>
+                          )}
+                          {p && p.specialtyCodesAfter && (
+                            <span className={`block text-xs mt-1 ${sub}`}>
+                              {(t.setupStrategySpecialties || 'Specialties afterwards: {list}').replace('{list}', p.specialtyCodesAfter.map(nameOf).join(', '))}
+                            </span>
+                          )}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
               {preview && (
                 <>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -352,6 +466,25 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
                         {preview.conflicts.map((c) => <li key={`${c.section}-${c.key}`}>{c.message}</li>)}
                       </ul>
                     </div>
+                  )}
+
+                  {(preview.deactivates || []).length > 0 && (
+                    <div className="p-3 rounded-lg bg-red-50 text-red-900 text-sm">
+                      <p className="font-medium">
+                        {t.setupDeactivateTitle || 'These will be deactivated (kept with their history, not deleted):'}
+                      </p>
+                      <ul className="mt-1 text-xs list-disc pl-5 max-h-40 overflow-y-auto">
+                        {preview.deactivates.map((c) => <li key={`${c.section}-${c.key}`}>{c.label}</li>)}
+                      </ul>
+                    </div>
+                  )}
+
+                  {preview.translation && preview.translation.language !== 'en' && preview.translation.total > 0 && (
+                    <p className={`text-xs ${sub}`}>
+                      {(t.setupTranslationCoverage || '{translated} of {total} texts translated; the rest will be in English.')
+                        .replace('{translated}', preview.translation.translated)
+                        .replace('{total}', preview.translation.total)}
+                    </p>
                   )}
 
                   {(preview.settings?.hiddenModules || []).length > 0 && (
@@ -493,6 +626,7 @@ PracticeSetupWizardView.propTypes = {
   addNotification: PropTypes.func,
   onClose: PropTypes.func,
   onApplied: PropTypes.func,
+  language: PropTypes.string,
 };
 
 export default PracticeSetupWizardView;

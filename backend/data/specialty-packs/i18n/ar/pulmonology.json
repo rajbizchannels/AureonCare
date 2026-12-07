@@ -1,0 +1,151 @@
+{
+  "code": "pulmonology",
+  "language": "ar",
+  "label": "أمراض الجهاز التنفسي",
+  "description": "إعداد أولي لعيادة أمراض الجهاز التنفسي: أنواع مواعيد لوظائف الرئة وطب النوم، مع قائمة خدمات للربو وCOPD وانقطاع النفس أثناء النوم.",
+  "terminology": {
+    "provider": "طبيب أمراض صدرية",
+    "providers": "أطباء الأمراض الصدرية"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Lung Function": {
+      "name": "وظائف الرئة"
+    },
+    "Sleep Medicine": {
+      "name": "طب النوم"
+    },
+    "Treatment": {
+      "name": "العلاج"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Lung Function Testing": {
+      "name": "اختبار وظائف الرئة"
+    },
+    "Sleep Study Review": {
+      "name": "مراجعة دراسة النوم"
+    },
+    "CPAP Review": {
+      "name": "مراجعة جهاز CPAP"
+    },
+    "Nebuliser Treatment": {
+      "name": "العلاج بجهاز الإرذاذ"
+    }
+  },
+  "offerings": {
+    "New Patient Respiratory Consultation": {
+      "name": "استشارة صدرية لمريض جديد"
+    },
+    "Follow-up Respiratory Consultation": {
+      "name": "استشارة صدرية للمتابعة"
+    },
+    "Spirometry": {
+      "name": "قياس التنفس",
+      "preparationInstructions": "تجنّب استخدام بخاخ الإسعاف قبل الفحص بأربع ساعات وبخاخ الوقاية قبله باثنتي عشرة ساعة، ما لم يُطلب منك غير ذلك. لا تدخّن يوم الفحص."
+    },
+    "Spirometry with Bronchodilator": {
+      "name": "قياس التنفس مع موسّع القصبات"
+    },
+    "Nebulisation": {
+      "name": "العلاج بالتبخير (الإرذاذ)"
+    },
+    "Asthma Review": {
+      "name": "مراجعة الربو"
+    },
+    "COPD Review": {
+      "name": "مراجعة الانسداد الرئوي المزمن (COPD)"
+    },
+    "Sleep Apnoea Assessment": {
+      "name": "تقييم انقطاع النفس أثناء النوم"
+    },
+    "CPAP Titration and Review": {
+      "name": "معايرة جهاز CPAP ومراجعته"
+    },
+    "Smoking Cessation Counselling": {
+      "name": "استشارة الإقلاع عن التدخين"
+    },
+    "Inhaler Technique Review": {
+      "name": "مراجعة طريقة استخدام البخاخ"
+    },
+    "Pulmonary Rehabilitation Session": {
+      "name": "جلسة تأهيل رئوي"
+    }
+  },
+  "inventoryCategories": {
+    "resp_spirometry": {
+      "name": "مستهلكات قياس التنفس"
+    },
+    "resp_nebuliser": {
+      "name": "مستلزمات جهاز الإرذاذ"
+    },
+    "resp_cpap": {
+      "name": "أقنعة وأنابيب CPAP"
+    },
+    "resp_oxygen": {
+      "name": "إعطاء الأكسجين"
+    }
+  },
+  "formTemplates": {
+    "respiratory-intake": {
+      "name": "استمارة استقبال الأمراض الصدرية",
+      "fields": {
+        "main_symptom": {
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Breathlessness": "ضيق التنفس",
+            "Cough": "سعال",
+            "Wheeze": "أزيز (صفير في الصدر)",
+            "Chest tightness": "ضيق في الصدر",
+            "Coughing blood": "سعال مصحوب بدم",
+            "Snoring or daytime sleepiness": "شخير أو نعاس أثناء النهار"
+          }
+        },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
+        "breathless_when": {
+          "label": "متى تشعر بضيق التنفس؟",
+          "options": {
+            "Not breathless": "لا أشعر بضيق التنفس",
+            "Hurrying or uphill": "عند الإسراع أو صعود المرتفعات",
+            "Walking on the flat": "المشي على أرض مستوية",
+            "After 100 metres": "بعد 100 متر",
+            "Dressing or at rest": "عند ارتداء الملابس أو أثناء الراحة"
+          }
+        },
+        "smoking": {
+          "label": "التدخين",
+          "options": {
+            "Never smoked": "لم أدخّن قط",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
+          }
+        },
+        "pack_years": {
+          "label": "إذا كنت قد دخّنت، فما الكمية تقريباً وما المدة؟"
+        },
+        "occupational_exposure": {
+          "label": "أي تعرّض للغبار أو الأبخرة أو الأسبستوس في العمل"
+        },
+        "inhalers": {
+          "label": "البخاخات التي تستخدمها وعدد مرات استخدامها"
+        },
+        "admissions": {
+          "label": "حالات الدخول إلى المستشفى بسبب مشاكل التنفس خلال العام الماضي"
+        },
+        "epworth": {
+          "label": "ما مدى احتمال أن تغفو خلال النهار، من 10؟"
+        }
+      }
+    }
+  }
+}

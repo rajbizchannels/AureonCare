@@ -1,0 +1,144 @@
+{
+  "code": "pathology",
+  "language": "ar",
+  "label": "علم الأمراض والطب المخبري",
+  "description": "إعداد أولي لخدمة مختبر: أنواع مواعيد لسحب الدم وتسليم العينات، مع قائمة خدمات للفحوصات الروتينية والأنسجة. معظم العمل المخبري يُطلب ولا يُحجز، لذا تغطي أنواع المواعيد جمع العينات.",
+  "terminology": {
+    "provider": "أخصائي علم الأمراض",
+    "providers": "أخصائيو علم الأمراض"
+  },
+  "serviceCategories": {
+    "Specimen Collection": {
+      "name": "جمع العينات"
+    },
+    "Haematology and Chemistry": {
+      "name": "أمراض الدم والكيمياء الحيوية"
+    },
+    "Histopathology": {
+      "name": "علم الأمراض النسيجي"
+    },
+    "Microbiology": {
+      "name": "علم الأحياء الدقيقة"
+    }
+  },
+  "appointmentTypes": {
+    "Phlebotomy": {
+      "name": "سحب الدم"
+    },
+    "Fasting Blood Test": {
+      "name": "تحليل دم صائم"
+    },
+    "Specimen Delivery": {
+      "name": "تسليم العينات"
+    },
+    "Glucose Tolerance Test": {
+      "name": "اختبار تحمل الجلوكوز"
+    },
+    "Results Consultation": {
+      "name": "استشارة النتائج"
+    }
+  },
+  "offerings": {
+    "Venepuncture": {
+      "name": "سحب الدم الوريدي"
+    },
+    "Full Blood Count with Differential": {
+      "name": "تعداد الدم الكامل مع التفريقي"
+    },
+    "Comprehensive Metabolic Panel": {
+      "name": "لوحة الأيض الشاملة",
+      "preparationInstructions": "صم لمدة 8 إلى 12 ساعة قبل الفحص ما لم يُطلب منك غير ذلك. يُسمح بالماء."
+    },
+    "Basic Metabolic Panel": {
+      "name": "لوحة الأيض الأساسية"
+    },
+    "Lipid Panel": {
+      "name": "لوحة الدهون",
+      "preparationInstructions": "صم لمدة 9 إلى 12 ساعة قبل الفحص. يُسمح بالماء."
+    },
+    "Haemoglobin A1c": {
+      "name": "الهيموغلوبين السكري A1c"
+    },
+    "Thyroid Function Panel": {
+      "name": "لوحة وظائف الغدة الدرقية"
+    },
+    "Coagulation Screen": {
+      "name": "فحص التخثر"
+    },
+    "Glucose Tolerance Test": {
+      "name": "اختبار تحمل الجلوكوز",
+      "preparationInstructions": "صم لمدة 8 إلى 12 ساعة قبل الفحص. خصص نحو ساعتين في القسم، وأحضر شيئًا للقراءة."
+    },
+    "Surgical Pathology Examination": {
+      "name": "الفحص النسيجي المرضي للعينة الجراحية"
+    },
+    "Cytology Specimen Processing": {
+      "name": "معالجة عينة الخلايا"
+    },
+    "Culture and Sensitivity": {
+      "name": "الزرع وتحديد الحساسية"
+    }
+  },
+  "inventoryCategories": {
+    "path_tubes": {
+      "name": "أنابيب الجمع"
+    },
+    "path_reagents": {
+      "name": "الكواشف"
+    },
+    "path_phlebotomy": {
+      "name": "مستهلكات سحب الدم"
+    },
+    "path_histology": {
+      "name": "مستهلكات علم الأنسجة"
+    }
+  },
+  "formTemplates": {
+    "laboratory-request": {
+      "name": "طلب الفحص المخبري والموافقة",
+      "fields": {
+        "tests_requested": {
+          "label": "الفحوصات المطلوبة"
+        },
+        "clinical_details": {
+          "label": "التفاصيل السريرية وسبب الفحص"
+        },
+        "fasting": {
+          "label": "هل المريض صائم؟",
+          "options": {
+            "Yes": "نعم",
+            "No": "لا",
+            "Not required": "غير مطلوب"
+          }
+        },
+        "last_meal": {
+          "label": "وقت آخر طعام أو شراب غير الماء"
+        },
+        "anticoagulants": {
+          "label": "هل يتناول المريض مميعًا للدم؟",
+          "options": {
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "difficult_veins": {
+          "label": "صعوبة معروفة في الوصول إلى الوريد"
+        },
+        "needle_anxiety": {
+          "label": "تاريخ من الإغماء أو الخوف من الإبر"
+        },
+        "specimen_site": {
+          "label": "لعينة الأنسجة: الموضع والجانب"
+        },
+        "urgent": {
+          "label": "درجة الاستعجال",
+          "options": {
+            "Routine": "روتيني",
+            "Urgent": "عاجل",
+            "Same day": "في اليوم نفسه"
+          }
+        }
+      }
+    }
+  }
+}

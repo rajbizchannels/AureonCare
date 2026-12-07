@@ -1,0 +1,130 @@
+{
+  "code": "internal_medicine",
+  "language": "fr",
+  "label": "Médecine interne",
+  "description": "Configuration de départ pour un cabinet de médecine interne : types de rendez-vous de consultation et de suivi des maladies chroniques, et un catalogue orienté vers la médecine adulte complexe.",
+  "terminology": {
+    "provider": "Interniste",
+    "providers": "Internistes"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Chronic Disease Management": {
+      "name": "Suivi des maladies chroniques"
+    },
+    "Preventive Care": {
+      "name": "Prévention"
+    },
+    "Diagnostics": {
+      "name": "Diagnostic"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Annual Review": {
+      "name": "Bilan annuel"
+    },
+    "Chronic Disease Review": {
+      "name": "Bilan de maladie chronique"
+    },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
+    "Results Review": {
+      "name": "Résultats d’examens"
+    }
+  },
+  "offerings": {
+    "New Patient Consultation, Comprehensive": {
+      "name": "Consultation nouveau patient, approfondie"
+    },
+    "Established Patient Visit, Standard": {
+      "name": "Consultation patient connu, standard"
+    },
+    "Established Patient Visit, Complex": {
+      "name": "Consultation patient connu, complexe"
+    },
+    "Annual Wellness Visit": {
+      "name": "Bilan de santé annuel"
+    },
+    "Advance Care Planning": {
+      "name": "Directives anticipées et projet de soins"
+    },
+    "Diabetes Management": {
+      "name": "Prise en charge du diabète"
+    },
+    "Hypertension Management": {
+      "name": "Prise en charge de l’hypertension"
+    },
+    "Heart Failure Review": {
+      "name": "Suivi de l’insuffisance cardiaque"
+    },
+    "Anticoagulation Review": {
+      "name": "Suivi du traitement anticoagulant"
+    },
+    "Polypharmacy Review": {
+      "name": "Revue de la polymédication"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Électrocardiogramme avec interprétation"
+    },
+    "Pre-operative Medical Clearance": {
+      "name": "Bilan médical préopératoire"
+    }
+  },
+  "inventoryCategories": {
+    "im_consumables": {
+      "name": "Consommables du cabinet"
+    },
+    "im_diagnostics": {
+      "name": "Matériel de diagnostic"
+    },
+    "im_injectables": {
+      "name": "Médicaments injectables"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "name": "Questionnaire d’accueil en médecine interne",
+      "fields": {
+        "referral_reason": {
+          "label": "Motif de l’orientation ou de la consultation"
+        },
+        "referring_doctor": {
+          "label": "Médecin adresseur"
+        },
+        "conditions": {
+          "label": "Toutes vos maladies actuelles"
+        },
+        "medications": {
+          "label": "Tous les médicaments que vous prenez, avec les doses"
+        },
+        "allergies": {
+          "label": "Allergies médicamenteuses et réaction"
+        },
+        "hospital_admissions": {
+          "label": "Hospitalisations au cours des deux dernières années"
+        },
+        "specialists": {
+          "label": "Autres spécialistes impliqués dans votre prise en charge"
+        },
+        "functional_status": {
+          "label": "Dans quelle mesure vos symptômes limitent-ils vos activités quotidiennes ?",
+          "options": {
+            "Not at all": "Pas du tout",
+            "A little": "Un peu",
+            "Moderately": "Modérément",
+            "Severely": "Sévèrement"
+          }
+        }
+      }
+    }
+  }
+}

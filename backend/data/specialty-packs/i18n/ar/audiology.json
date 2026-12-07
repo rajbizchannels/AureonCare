@@ -1,0 +1,165 @@
+{
+  "code": "audiology",
+  "language": "ar",
+  "label": "السمعيات وعلاج النطق",
+  "description": "إعداد أولي لخدمة السمعيات والنطق: أنواع مواعيد لتقييم السمع والمعينات السمعية والعلاج.",
+  "terminology": {
+    "provider": "أخصائي سمعيات",
+    "providers": "أخصائيو السمعيات"
+  },
+  "serviceCategories": {
+    "Hearing Assessment": {
+      "name": "تقييم السمع"
+    },
+    "Hearing Aids": {
+      "name": "المعينات السمعية"
+    },
+    "Tinnitus and Balance": {
+      "name": "طنين الأذن والتوازن"
+    },
+    "Speech and Language": {
+      "name": "النطق واللغة"
+    }
+  },
+  "appointmentTypes": {
+    "Hearing Assessment": {
+      "name": "تقييم السمع"
+    },
+    "Hearing Aid Fitting": {
+      "name": "تركيب المعينة السمعية"
+    },
+    "Hearing Aid Review": {
+      "name": "مراجعة المعينة السمعية"
+    },
+    "Tinnitus Consultation": {
+      "name": "استشارة طنين الأذن"
+    },
+    "Speech and Language Assessment": {
+      "name": "تقييم النطق واللغة"
+    },
+    "Speech Therapy Session": {
+      "name": "جلسة علاج النطق"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "قياس السمع الشامل"
+    },
+    "Tympanometry": {
+      "name": "قياس طبلة الأذن"
+    },
+    "Otoacoustic Emissions Testing": {
+      "name": "اختبار الانبعاثات الصوتية للأذن"
+    },
+    "Paediatric Hearing Assessment": {
+      "name": "تقييم السمع للأطفال"
+    },
+    "Hearing Aid Assessment": {
+      "name": "تقييم الحاجة إلى معينة سمعية"
+    },
+    "Hearing Aid Fitting": {
+      "name": "تركيب المعينة السمعية"
+    },
+    "Hearing Aid Adjustment": {
+      "name": "ضبط المعينة السمعية"
+    },
+    "Earmould Impression": {
+      "name": "أخذ طبعة قالب الأذن"
+    },
+    "Tinnitus Assessment and Counselling": {
+      "name": "تقييم طنين الأذن والإرشاد"
+    },
+    "Balance Assessment": {
+      "name": "تقييم التوازن"
+    },
+    "Speech and Language Assessment": {
+      "name": "تقييم النطق واللغة"
+    },
+    "Speech Therapy Session": {
+      "name": "جلسة علاج النطق"
+    }
+  },
+  "inventoryCategories": {
+    "aud_aids": {
+      "name": "المعينات السمعية وملحقاتها"
+    },
+    "aud_earmoulds": {
+      "name": "مواد قوالب الأذن"
+    },
+    "aud_batteries": {
+      "name": "البطاريات والمستهلكات"
+    }
+  },
+  "formTemplates": {
+    "audiology-intake": {
+      "name": "استمارة استقبال السمعيات",
+      "fields": {
+        "main_concern": {
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Hearing loss": "ضعف السمع",
+            "Ringing in the ears": "رنين في الأذنين",
+            "Dizziness": "الدوخة",
+            "Ear discharge": "إفرازات من الأذن",
+            "Speech difficulty": "صعوبة في النطق",
+            "Hearing aid problem": "مشكلة في المعينة السمعية"
+          }
+        },
+        "side": {
+          "label": "أي جانب؟",
+          "options": {
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما"
+          }
+        },
+        "onset": {
+          "label": "كيف بدأ؟",
+          "options": {
+            "Gradually": "تدريجيًا",
+            "Suddenly": "فجأة",
+            "Since birth": "منذ الولادة",
+            "After an illness or injury": "بعد مرض أو إصابة"
+          }
+        },
+        "noise_exposure": {
+          "label": "التعرض للضوضاء",
+          "options": {
+            "Loud workplace": "مكان عمل صاخب",
+            "Firearms": "الأسلحة النارية",
+            "Music": "الموسيقى",
+            "Machinery": "الآلات",
+            "None": "لا يوجد"
+          }
+        },
+        "difficulty_situations": {
+          "label": "أين يكون السمع أصعب؟",
+          "options": {
+            "In groups": "في المجموعات",
+            "On the phone": "على الهاتف",
+            "Watching television": "أثناء مشاهدة التلفاز",
+            "In quiet one to one": "في مكان هادئ وجهًا لوجه",
+            "Background noise": "مع ضوضاء الخلفية"
+          }
+        },
+        "current_aids": {
+          "label": "هل ترتدي معينات سمعية حاليًا؟",
+          "options": {
+            "No": "لا",
+            "One": "واحدة",
+            "Both ears": "في الأذنين كلتيهما"
+          }
+        },
+        "tinnitus_impact": {
+          "label": "إذا كان لديك طنين، فإلى أي حد يزعجك، من 10"
+        },
+        "ear_surgery": {
+          "label": "عمليات أو التهابات سابقة في الأذن"
+        },
+        "family_hearing": {
+          "label": "ضعف السمع في العائلة"
+        }
+      }
+    }
+  }
+}

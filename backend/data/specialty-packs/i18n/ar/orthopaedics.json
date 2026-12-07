@@ -1,0 +1,165 @@
+{
+  "code": "orthopaedics",
+  "language": "ar",
+  "label": "جراحة العظام",
+  "description": "إعداد أولي لعيادة جراحة العظام: أنواع مواعيد للعيادة والحقن والعمليات، مع قائمة خدمات للمفاصل والعمود الفقري والإصابات الرياضية.",
+  "terminology": {
+    "provider": "جراح عظام",
+    "providers": "جراحو العظام"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Joint Replacement": {
+      "name": "استبدال المفاصل"
+    },
+    "Sports Injury": {
+      "name": "الإصابات الرياضية"
+    },
+    "Spine": {
+      "name": "العمود الفقري"
+    },
+    "Trauma": {
+      "name": "الإصابات والكسور"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Joint Injection": {
+      "name": "حقن المفصل"
+    },
+    "Fracture Clinic": {
+      "name": "عيادة الكسور"
+    },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
+    },
+    "Cast or Splint Application": {
+      "name": "تركيب جبيرة أو جبس"
+    }
+  },
+  "offerings": {
+    "New Patient Orthopaedic Consultation": {
+      "name": "استشارة عظام لمريض جديد"
+    },
+    "Follow-up Orthopaedic Consultation": {
+      "name": "استشارة عظام للمتابعة"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "حقن أو سحب سائل من مفصل كبير"
+    },
+    "Total Knee Replacement": {
+      "name": "استبدال مفصل الركبة الكامل",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات قبل العملية. أحضر العكازات أو المشاية إن كانت لديك، ورتّب المساعدة في المنزل خلال أول أسبوعين."
+    },
+    "Total Hip Replacement": {
+      "name": "استبدال مفصل الورك الكامل"
+    },
+    "Knee Arthroscopy": {
+      "name": "تنظير مفصل الركبة"
+    },
+    "Shoulder Assessment": {
+      "name": "تقييم الكتف"
+    },
+    "ACL Reconstruction": {
+      "name": "إعادة بناء الرباط الصليبي الأمامي"
+    },
+    "Carpal Tunnel Release": {
+      "name": "تحرير النفق الرسغي"
+    },
+    "Back and Spine Assessment": {
+      "name": "تقييم الظهر والعمود الفقري"
+    },
+    "Fracture Review": {
+      "name": "مراجعة الكسر"
+    },
+    "Cast Application or Removal": {
+      "name": "تركيب الجبس أو إزالته"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_implants": {
+      "name": "الغرسات والأطراف الاصطناعية"
+    },
+    "ortho_casting": {
+      "name": "مواد الجبس والجبائر"
+    },
+    "ortho_injectables": {
+      "name": "الأدوية القابلة للحقن"
+    },
+    "ortho_theatre": {
+      "name": "مستهلكات غرفة العمليات"
+    }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "name": "استمارة استقبال جراحة العظام",
+      "fields": {
+        "affected_area": {
+          "label": "أي منطقة؟",
+          "options": {
+            "Neck": "الرقبة",
+            "Shoulder": "الكتف",
+            "Elbow": "المرفق",
+            "Wrist or hand": "الرسغ أو اليد",
+            "Back": "الظهر",
+            "Hip": "الورك",
+            "Knee": "الركبة",
+            "Ankle or foot": "الكاحل أو القدم"
+          }
+        },
+        "side": {
+          "label": "الجانب",
+          "options": {
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما",
+            "Not applicable": "لا ينطبق"
+          }
+        },
+        "how_started": {
+          "label": "كيف بدأ؟ اذكر أي إصابة"
+        },
+        "pain_score": {
+          "label": "الألم في أشد حالاته، من 10"
+        },
+        "worse_with": {
+          "label": "ما الذي يزيد الحالة سوءًا؟",
+          "options": {
+            "Walking": "المشي",
+            "Stairs": "الدرج",
+            "Standing": "الوقوف",
+            "Sitting": "الجلوس",
+            "Lifting": "رفع الأشياء",
+            "At night": "في الليل",
+            "Nothing in particular": "لا شيء محدد"
+          }
+        },
+        "walking_distance": {
+          "label": "ما المسافة التي يمكنك مشيها قبل أن تضطر للتوقف؟"
+        },
+        "previous_surgery": {
+          "label": "جراحة أو حقن سابقة في هذه المنطقة"
+        },
+        "imaging": {
+          "label": "أي صور أشعة أو فحوصات أُجريت بالفعل، وأين"
+        },
+        "physio": {
+          "label": "هل خضعت للعلاج الطبيعي لهذه المشكلة؟"
+        },
+        "medications": {
+          "label": "المسكنات والأدوية الأخرى التي تتناولها"
+        }
+      }
+    }
+  }
+}

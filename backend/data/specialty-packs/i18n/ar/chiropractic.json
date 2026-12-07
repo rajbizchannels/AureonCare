@@ -1,0 +1,181 @@
+{
+  "code": "chiropractic",
+  "language": "ar",
+  "label": "العلاج بتقويم العمود الفقري (الكايروبراكتيك)",
+  "description": "إعداد أولي لعيادة كايروبراكتيك: فحص المريض الجديد، والتعديلات والرعاية الوقائية المستمرة، ورموز معالجة العمود الفقري اليدوية، واستمارة استقبال المريض الجديد والموافقة على العلاج. يتكامل مع التوثيق حسب مناطق الجسم للخلع الجزئي ومحدودية الحركة.",
+  "terminology": {
+    "provider": "معالج كايروبراكتيك",
+    "providers": "معالجو الكايروبراكتيك",
+    "appointment": "زيارة",
+    "appointments": "زيارات"
+  },
+  "serviceCategories": {
+    "Examination": {
+      "name": "الفحص"
+    },
+    "Manipulation": {
+      "name": "المعالجة اليدوية"
+    },
+    "Soft Tissue and Rehabilitation": {
+      "name": "الأنسجة الرخوة وإعادة التأهيل"
+    },
+    "Treatment Plans": {
+      "name": "خطط العلاج"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "فحص مريض جديد"
+    },
+    "Report of Findings": {
+      "name": "تقرير النتائج"
+    },
+    "Adjustment": {
+      "name": "تعديل"
+    },
+    "Extended Treatment": {
+      "name": "علاج ممتد"
+    },
+    "Re-examination": {
+      "name": "إعادة الفحص"
+    },
+    "Maintenance Care": {
+      "name": "الرعاية الوقائية المستمرة"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "فحص مريض جديد"
+    },
+    "Re-examination": {
+      "name": "إعادة الفحص"
+    },
+    "Spinal Manipulation, 1-2 Regions": {
+      "name": "معالجة يدوية للعمود الفقري، 1-2 منطقة"
+    },
+    "Spinal Manipulation, 3-4 Regions": {
+      "name": "معالجة يدوية للعمود الفقري، 3-4 مناطق"
+    },
+    "Spinal Manipulation, 5 Regions": {
+      "name": "معالجة يدوية للعمود الفقري، 5 مناطق"
+    },
+    "Extraspinal Manipulation": {
+      "name": "معالجة يدوية خارج العمود الفقري"
+    },
+    "Manual Therapy / Soft Tissue": {
+      "name": "العلاج اليدوي / الأنسجة الرخوة"
+    },
+    "Therapeutic Exercise": {
+      "name": "التمارين العلاجية"
+    },
+    "Neuromuscular Re-education": {
+      "name": "إعادة التأهيل العصبي العضلي"
+    },
+    "Mechanical Traction": {
+      "name": "الشد الميكانيكي"
+    },
+    "Electrical Stimulation": {
+      "name": "التحفيز الكهربائي"
+    },
+    "Corrective Care Plan (12 visits)": {
+      "name": "خطة رعاية تصحيحية (12 زيارة)"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "name": "استمارة استقبال مريض كايروبراكتيك جديد",
+      "fields": {
+        "main_complaint": {
+          "label": "ما سبب زيارتك اليوم؟"
+        },
+        "areas": {
+          "label": "أين تشعر به؟",
+          "options": {
+            "Neck": "الرقبة",
+            "Upper back": "أعلى الظهر",
+            "Lower back": "أسفل الظهر",
+            "Shoulder": "الكتف",
+            "Arm or hand": "الذراع أو اليد",
+            "Hip": "الورك",
+            "Leg or foot": "الساق أو القدم",
+            "Headache": "الصداع",
+            "Jaw": "الفك"
+          }
+        },
+        "onset": {
+          "label": "كيف بدأ؟",
+          "options": {
+            "Gradually": "تدريجيًا",
+            "Suddenly": "فجأة",
+            "After an accident or fall": "بعد حادث أو سقوط",
+            "After lifting or exercise": "بعد رفع شيء أو ممارسة الرياضة",
+            "Not sure": "لست متأكدًا"
+          }
+        },
+        "duration": {
+          "label": "منذ متى تعاني منه؟"
+        },
+        "pain_now": {
+          "label": "الألم الآن، من 10"
+        },
+        "pain_worst": {
+          "label": "الألم في أشد حالاته، من 10"
+        },
+        "radiating": {
+          "label": "هل يمتد الألم إلى الذراع أو الساق؟",
+          "options": {
+            "No": "لا",
+            "Yes, arm": "نعم، إلى الذراع",
+            "Yes, leg": "نعم، إلى الساق"
+          }
+        },
+        "red_flags": {
+          "label": "هل عانيت من أي مما يلي؟ (أخبرنا قبل العلاج)",
+          "options": {
+            "Loss of bladder or bowel control": "فقدان التحكم في المثانة أو الأمعاء",
+            "Numbness around the groin": "خدر حول منطقة العانة",
+            "Unexplained weight loss": "فقدان وزن غير مبرر",
+            "Fever with back pain": "حمى مع ألم الظهر",
+            "History of cancer": "تاريخ إصابة بالسرطان",
+            "Recent significant trauma": "إصابة كبيرة حديثة",
+            "Osteoporosis": "هشاشة العظام",
+            "Blood-thinning medication": "أدوية مميعة للدم",
+            "None of these": "لا شيء مما سبق"
+          }
+        },
+        "previous_care": {
+          "label": "علاج سابق لهذه المشكلة بالكايروبراكتيك أو العلاج الطبيعي أو غيره"
+        },
+        "work_activity": {
+          "label": "عملك وأنشطتك اليومية"
+        },
+        "goals": {
+          "label": "ما الذي تود أن تتمكن من القيام به مجددًا؟"
+        }
+      }
+    },
+    "chiropractic-treatment-consent": {
+      "name": "الموافقة على علاج الكايروبراكتيك",
+      "fields": {
+        "intro": {
+          "label": "قد تشمل رعاية الكايروبراكتيك المعالجة اليدوية للعمود الفقري والمفاصل (التعديلات)، وعلاج الأنسجة الرخوة، والتمارين، وعلاجات أخرى. سيشرح لك المعالج النتائج والرعاية المقترحة والبدائل والمخاطر قبل العلاج."
+        },
+        "risks": {
+          "label": "من الآثار الشائعة ألم أو تيبّس مؤقت. ومن المخاطر النادرة لكن الخطيرة كسور في العظام الضعيفة، وإصابة القرص الفقري، ونادرًا جدًا السكتة الدماغية بعد معالجة الرقبة. يمكنك طرح الأسئلة ورفض أي جزء من العلاج أو إيقافه في أي وقت."
+        },
+        "understood": {
+          "label": "لقد قرأت هذا وفهمته، وتمت الإجابة عن أسئلتي."
+        },
+        "consent": {
+          "label": "أوافق على الفحص وعلاج الكايروبراكتيك."
+        },
+        "signature": {
+          "label": "التوقيع"
+        },
+        "date": {
+          "label": "التاريخ"
+        }
+      }
+    }
+  }
+}

@@ -20,6 +20,12 @@
 //
 // A pack a clinician has already approved is left completely alone — both stages carry the
 // same guard — because its approval is attached to that exact content.
+//
+// TRANSLATIONS ARE NOT IN HERE, deliberately. The German, French, Spanish and Arabic overlays
+// (data/specialty-packs/i18n/<lang>/<code>.json) ship with the backend code and are applied
+// at preview/apply time (utils/packTranslations.js), the way routes/legal.js reads
+// data/legal. So production gets them by deploying, with nothing extra to paste, and the
+// English content an approval is attached to is exactly what this script publishes.
 
 const fs = require('fs');
 const path = require('path');
@@ -53,6 +59,9 @@ out.push(`-- Publish the specialty packs into public.specialty_packs.
 --
 -- Safe to re-run: the INSERT replaces the definition and the appends rebuild it, so the
 -- end state is the same however many times it runs.
+--
+-- Translations (de, fr, es, ar) are not published here: they ship with the backend
+-- (backend/data/specialty-packs/i18n) and are applied when a pack is previewed or applied.
 --
 -- A pack a clinician has marked approved is skipped entirely — approval is attached to
 -- that exact content, so publishing over it would make the sign-off a lie. Bump the

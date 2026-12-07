@@ -1,0 +1,149 @@
+{
+  "code": "neurology",
+  "language": "fr",
+  "label": "Neurologie",
+  "description": "Configuration de départ pour un cabinet de neurologie : types de rendez-vous de consultation et d’explorations neurophysiologiques, avec un catalogue céphalées, épilepsie et mouvements anormaux.",
+  "terminology": {
+    "provider": "Neurologue",
+    "providers": "Neurologues"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Neurophysiology": {
+      "name": "Neurophysiologie"
+    },
+    "Headache": {
+      "name": "Maux de tête"
+    },
+    "Movement Disorders": {
+      "name": "Mouvements anormaux"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Electroencephalogram": {
+      "name": "Électroencéphalogramme"
+    },
+    "Nerve Conduction Study": {
+      "name": "Étude de la conduction nerveuse"
+    },
+    "Botulinum Toxin Clinic": {
+      "name": "Consultation de toxine botulique"
+    },
+    "Infusion": {
+      "name": "Perfusion"
+    }
+  },
+  "offerings": {
+    "New Patient Neurology Consultation": {
+      "name": "Consultation de neurologie, nouveau patient"
+    },
+    "Follow-up Neurology Consultation": {
+      "name": "Consultation de neurologie, suivi"
+    },
+    "Routine Electroencephalogram": {
+      "name": "Électroencéphalogramme standard",
+      "preparationInstructions": "Lavez-vous les cheveux la veille au soir sans après-shampooing, gel ni laque. Évitez la caféine le jour de l’examen. Dormez moins que d’habitude si on vous l’a demandé."
+    },
+    "Electromyography": {
+      "name": "Électromyographie"
+    },
+    "Headache and Migraine Review": {
+      "name": "Suivi des céphalées et de la migraine"
+    },
+    "Botulinum Toxin for Chronic Migraine": {
+      "name": "Toxine botulique pour migraine chronique"
+    },
+    "Epilepsy Review": {
+      "name": "Suivi de l’épilepsie"
+    },
+    "Parkinson Disease Review": {
+      "name": "Suivi de la maladie de Parkinson"
+    },
+    "Tremor Assessment": {
+      "name": "Évaluation d’un tremblement"
+    },
+    "Multiple Sclerosis Review": {
+      "name": "Suivi de la sclérose en plaques"
+    },
+    "Memory and Cognition Assessment": {
+      "name": "Évaluation de la mémoire et de la cognition"
+    },
+    "Neuropathy Assessment": {
+      "name": "Évaluation d’une neuropathie"
+    }
+  },
+  "inventoryCategories": {
+    "neuro_eeg": {
+      "name": "Électrodes et gel pour EEG"
+    },
+    "neuro_emg": {
+      "name": "Aiguilles d’EMG"
+    },
+    "neuro_botulinum": {
+      "name": "Toxine botulique"
+    },
+    "neuro_infusion": {
+      "name": "Fournitures de perfusion"
+    }
+  },
+  "formTemplates": {
+    "neurology-intake": {
+      "name": "Questionnaire d’accueil en neurologie",
+      "fields": {
+        "main_problem": {
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Headaches": "Maux de tête",
+            "Blackouts or seizures": "Pertes de connaissance ou crises convulsives",
+            "Dizziness": "Vertiges",
+            "Weakness": "Faiblesse",
+            "Numbness or tingling": "Engourdissements ou fourmillements",
+            "Tremor": "Tremblement",
+            "Memory problems": "Troubles de la mémoire",
+            "Walking difficulty": "Difficultés à marcher",
+            "Vision problems": "Troubles de la vue"
+          }
+        },
+        "description": {
+          "label": "Décrivez ce qui se passe, avec vos propres mots"
+        },
+        "onset": {
+          "label": "Quand cela a-t-il commencé, et le début a-t-il été brutal ou progressif ?"
+        },
+        "frequency": {
+          "label": "À quelle fréquence cela se produit-il ?"
+        },
+        "witness_account": {
+          "label": "Si quelqu’un a vu un épisode, qu’a-t-il décrit ?"
+        },
+        "triggers": {
+          "label": "Ce qui le déclenche ou l’aggrave"
+        },
+        "head_injury": {
+          "label": "Traumatisme crânien important par le passé"
+        },
+        "family_neuro": {
+          "label": "Maladies neurologiques dans la famille"
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
+        },
+        "driving": {
+          "label": "Conduisez-vous ?",
+          "options": {
+            "No": "Non",
+            "Yes": "Oui"
+          }
+        }
+      }
+    }
+  }
+}

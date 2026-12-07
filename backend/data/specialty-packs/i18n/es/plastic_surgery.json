@@ -1,0 +1,148 @@
+{
+  "code": "plastic_surgery",
+  "language": "es",
+  "label": "Cirugía plástica y reparadora",
+  "description": "Configuración inicial para una consulta de cirugía plástica: tipos de cita de consulta, procedimientos menores y quirófano, con un catálogo reconstructivo y de cicatrices.",
+  "terminology": {
+    "provider": "Cirujano/a plástico/a",
+    "providers": "Cirujanos plásticos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Skin Lesions": {
+      "name": "Lesiones cutáneas"
+    },
+    "Hand Surgery": {
+      "name": "Cirugía de la mano"
+    },
+    "Reconstruction": {
+      "name": "Reconstrucción"
+    },
+    "Scar and Wound": {
+      "name": "Cicatrices y heridas"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Minor Procedure": {
+      "name": "Procedimiento menor"
+    },
+    "Day Surgery": {
+      "name": "Cirugía ambulatoria"
+    },
+    "Dressing Clinic": {
+      "name": "Consulta de curas"
+    },
+    "Scar Review": {
+      "name": "Revisión de cicatriz"
+    }
+  },
+  "offerings": {
+    "New Patient Plastic Surgery Consultation": {
+      "name": "Consulta de cirugía plástica, paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Excision of Skin Lesion with Closure": {
+      "name": "Extirpación de lesión cutánea con cierre"
+    },
+    "Skin Graft": {
+      "name": "Injerto de piel"
+    },
+    "Local Flap Reconstruction": {
+      "name": "Reconstrucción con colgajo local"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Liberación del túnel carpiano"
+    },
+    "Trigger Finger Release": {
+      "name": "Liberación de dedo en resorte"
+    },
+    "Dupuytren Assessment": {
+      "name": "Valoración de enfermedad de Dupuytren"
+    },
+    "Scar Revision": {
+      "name": "Revisión quirúrgica de cicatriz"
+    },
+    "Keloid Injection": {
+      "name": "Infiltración de queloide"
+    },
+    "Complex Wound Review": {
+      "name": "Revisión de herida compleja"
+    },
+    "Burns Review": {
+      "name": "Revisión de quemaduras"
+    }
+  },
+  "inventoryCategories": {
+    "plast_sutures": {
+      "name": "Suturas finas"
+    },
+    "plast_dressings": {
+      "name": "Apósitos especiales"
+    },
+    "plast_theatre": {
+      "name": "Material fungible de quirófano"
+    },
+    "plast_injectables": {
+      "name": "Inyectables"
+    }
+  },
+  "formTemplates": {
+    "plastic-surgery-consultation": {
+      "name": "Consulta de cirugía plástica",
+      "fields": {
+        "concern": {
+          "label": "¿Qué le gustaría consultar?"
+        },
+        "area": {
+          "label": "¿Qué parte del cuerpo?"
+        },
+        "duration": {
+          "label": "¿Desde cuándo es un problema?"
+        },
+        "functional_impact": {
+          "label": "¿Cómo afecta a lo que puede hacer en el día a día?"
+        },
+        "previous_surgery_area": {
+          "label": "Cirugías o lesiones previas en esta zona"
+        },
+        "healing_problems": {
+          "label": "¿Ha tenido alguna vez alguno de estos?",
+          "options": {
+            "Thick or raised scars": "Cicatrices gruesas o elevadas",
+            "Keloid scars": "Cicatrices queloides",
+            "Wound infection": "Infección de la herida",
+            "Slow healing": "Cicatrización lenta",
+            "None of these": "Ninguno de estos"
+          }
+        },
+        "smoking": {
+          "label": "Tabaquismo",
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        },
+        "diabetes": {
+          "label": "¿Tiene diabetes?"
+        },
+        "medications": {
+          "label": "Medicación actual, incluidos anticoagulantes"
+        },
+        "expectations": {
+          "label": "¿Qué espera del tratamiento?"
+        }
+      }
+    }
+  }
+}

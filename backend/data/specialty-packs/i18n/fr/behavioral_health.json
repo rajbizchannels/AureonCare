@@ -1,0 +1,599 @@
+{
+  "code": "behavioral_health",
+  "language": "fr",
+  "label": "Cabinet de santé mentale",
+  "description": "Configuration de départ pour un cabinet de santé mentale ou de counseling : types de rendez-vous selon la durée de séance, ainsi que les outils de dépistage et le questionnaire d’accueil nécessaires au premier rendez-vous.",
+  "terminology": {
+    "provider": "Clinicien",
+    "providers": "Cliniciens",
+    "appointment": "Séance",
+    "appointments": "Séances"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Psychotherapy": {
+      "name": "Psychothérapie"
+    },
+    "Group Work": {
+      "name": "Travail de groupe"
+    },
+    "Medication Management": {
+      "name": "Suivi du traitement médicamenteux"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "Évaluation initiale"
+    },
+    "Individual Therapy, 50 minutes": {
+      "name": "Thérapie individuelle, 50 minutes"
+    },
+    "Individual Therapy, 30 minutes": {
+      "name": "Thérapie individuelle, 30 minutes"
+    },
+    "Couples or Family Session": {
+      "name": "Séance de couple ou de famille"
+    },
+    "Group Session": {
+      "name": "Séance de groupe"
+    },
+    "Medication Review": {
+      "name": "Révision du traitement"
+    },
+    "Crisis Appointment": {
+      "name": "Rendez-vous de crise"
+    }
+  },
+  "offerings": {
+    "Psychiatric Diagnostic Evaluation": {
+      "name": "Évaluation diagnostique psychiatrique"
+    },
+    "Psychiatric Diagnostic Evaluation with Medical Services": {
+      "name": "Évaluation diagnostique psychiatrique avec actes médicaux"
+    },
+    "Psychotherapy, 30 minutes": {
+      "name": "Psychothérapie, 30 minutes"
+    },
+    "Psychotherapy, 45 minutes": {
+      "name": "Psychothérapie, 45 minutes"
+    },
+    "Psychotherapy, 60 minutes": {
+      "name": "Psychothérapie, 60 minutes"
+    },
+    "Psychotherapy for Crisis, first 60 minutes": {
+      "name": "Psychothérapie de crise, 60 premières minutes"
+    },
+    "Family Psychotherapy without Patient": {
+      "name": "Psychothérapie familiale sans le patient"
+    },
+    "Family Psychotherapy with Patient": {
+      "name": "Psychothérapie familiale en présence du patient"
+    },
+    "Group Psychotherapy": {
+      "name": "Psychothérapie de groupe"
+    },
+    "Medication Management": {
+      "name": "Suivi du traitement médicamenteux"
+    },
+    "Brief Emotional or Behavioural Assessment": {
+      "name": "Brève évaluation émotionnelle ou comportementale"
+    }
+  },
+  "formTemplates": {
+    "phq9-depression-screening": {
+      "name": "Dépistage de la dépression PHQ-9",
+      "description": "Questionnaire standardisé sur la santé du patient (PHQ-9) pour le dépistage de la dépression et l’évaluation de sa sévérité.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "visit_date": {
+          "label": "Date"
+        },
+        "paragraph_intro": {
+          "label": "Au cours des 2 dernières semaines, selon quelle fréquence avez-vous été gêné(e) par les problèmes suivants ? (0 = Jamais, 1 = Plusieurs jours, 2 = Plus de la moitié du temps, 3 = Presque tous les jours)"
+        },
+        "phq1": {
+          "label": "1. Peu d’intérêt ou de plaisir à faire les choses",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq2": {
+          "label": "2. Être triste, déprimé(e) ou désespéré(e)",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq3": {
+          "label": "3. Difficultés à s’endormir ou à rester endormi(e), ou dormir trop",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq4": {
+          "label": "4. Se sentir fatigué(e) ou manquer d’énergie",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq5": {
+          "label": "5. Avoir peu d’appétit ou manger trop",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq6": {
+          "label": "6. Avoir une mauvaise opinion de soi-même – ou avoir le sentiment d’être nul(le)",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq7": {
+          "label": "7. Avoir du mal à se concentrer",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq8": {
+          "label": "8. Bouger ou parler si lentement que les autres auraient pu le remarquer",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq9": {
+          "label": "9. Penser qu’il vaudrait mieux mourir ou envisager de vous faire du mal",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "phq_difficulty": {
+          "label": "Dans quelle mesure ces problèmes ont-ils rendu votre travail, vos tâches à la maison ou votre capacité à vous entendre avec les autres difficiles ?",
+          "options": {
+            "Not difficult at all": "Pas du tout difficile",
+            "Somewhat difficult": "Assez difficile",
+            "Very difficult": "Très difficile",
+            "Extremely difficult": "Extrêmement difficile"
+          }
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "name": "Dépistage de l’anxiété GAD-7",
+      "description": "Échelle d’anxiété généralisée en 7 items (GAD-7) pour le dépistage de l’anxiété et la mesure de sa sévérité.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "visit_date": {
+          "label": "Date"
+        },
+        "paragraph_intro": {
+          "label": "Au cours des 2 dernières semaines, selon quelle fréquence avez-vous été gêné(e) par les problèmes suivants ?"
+        },
+        "gad1": {
+          "label": "1. Un sentiment de nervosité, d’anxiété ou de tension",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad2": {
+          "label": "2. Être incapable d’arrêter de s’inquiéter ou de contrôler ses inquiétudes",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad3": {
+          "label": "3. S’inquiéter trop à propos de différentes choses",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad4": {
+          "label": "4. Avoir du mal à se détendre",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad5": {
+          "label": "5. Être si agité(e) qu’il est difficile de tenir en place",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad6": {
+          "label": "6. Devenir facilement contrarié(e) ou irritable",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad7": {
+          "label": "7. Avoir peur que quelque chose d’épouvantable puisse arriver",
+          "options": {
+            "0 – Not at all": "0 – Jamais",
+            "1 – Several days": "1 – Plusieurs jours",
+            "2 – More than half the days": "2 – Plus de la moitié du temps",
+            "3 – Nearly every day": "3 – Presque tous les jours"
+          }
+        },
+        "gad_difficulty": {
+          "label": "Dans quelle mesure ces problèmes ont-ils rendu votre travail, vos tâches à la maison ou votre capacité à vous entendre avec les autres difficiles ?",
+          "options": {
+            "Not difficult at all": "Pas du tout difficile",
+            "Somewhat difficult": "Assez difficile",
+            "Very difficult": "Très difficile",
+            "Extremely difficult": "Extrêmement difficile"
+          }
+        }
+      }
+    },
+    "behavioral-health-intake": {
+      "name": "Questionnaire d’accueil en santé mentale",
+      "description": "Évaluation complète en santé mentale comprenant les antécédents psychiatriques, la consommation de substances et le dépistage des risques.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "dob": {
+          "label": "Date de naissance"
+        },
+        "heading_presenting": {
+          "label": "Motifs de consultation"
+        },
+        "presenting_problem": {
+          "label": "Qu’est-ce qui vous amène aujourd’hui ? Décrivez vos principales préoccupations."
+        },
+        "symptom_duration": {
+          "label": "Depuis combien de temps ces difficultés sont-elles présentes ?"
+        },
+        "heading_mh_history": {
+          "label": "Antécédents en santé mentale"
+        },
+        "prior_mh_treatment": {
+          "label": "Traitement antérieur en santé mentale ?",
+          "options": {
+            "No": "Non",
+            "Yes – outpatient therapy": "Oui – thérapie en ambulatoire",
+            "Yes – psychiatric medication": "Oui – médicaments psychotropes",
+            "Yes – inpatient/residential": "Oui – hospitalisation/établissement résidentiel",
+            "Yes – multiple types": "Oui – plusieurs types"
+          }
+        },
+        "diagnoses_history": {
+          "label": "Diagnostics psychiatriques antérieurs (si connus)"
+        },
+        "current_meds": {
+          "label": "Médicaments psychotropes actuels"
+        },
+        "heading_substance": {
+          "label": "Consommation de substances"
+        },
+        "alcohol_use": {
+          "label": "Consommation d’alcool",
+          "options": {
+            "None": "Aucun",
+            "Rarely": "Rarement",
+            "1-2 drinks/week": "1-2 verres/semaine",
+            "3-7 drinks/week": "3-7 verres/semaine",
+            "Daily": "Tous les jours",
+            "In recovery": "En rétablissement"
+          }
+        },
+        "drug_use": {
+          "label": "Consommation d’autres substances (cochez tout ce qui s’applique)",
+          "options": {
+            "Cannabis": "Cannabis",
+            "Tobacco": "Tabac",
+            "Stimulants": "Stimulants",
+            "Opioids": "Opioïdes",
+            "Benzodiazepines": "Benzodiazépines",
+            "Other": "Autre",
+            "None": "Aucun"
+          }
+        },
+        "heading_safety": {
+          "label": "Dépistage des risques"
+        },
+        "suicidal_ideation": {
+          "label": "Pensées actuelles de suicide ou d’automutilation ?",
+          "options": {
+            "No": "Non",
+            "Passive thoughts only": "Pensées passives uniquement",
+            "With plan": "Avec un plan",
+            "With intent": "Avec intention"
+          }
+        },
+        "homicidal_ideation": {
+          "label": "Pensées actuelles de faire du mal à autrui ?",
+          "options": {
+            "No": "Non",
+            "Passive thoughts only": "Pensées passives uniquement",
+            "With plan": "Avec un plan",
+            "With intent": "Avec intention"
+          }
+        },
+        "trauma_history": {
+          "label": "Antécédents de traumatisme ou de maltraitance ?",
+          "options": {
+            "No": "Non",
+            "Yes – prefer not to detail": "Oui – je préfère ne pas donner de détails",
+            "Yes – willing to discuss": "Oui – je suis prêt(e) à en parler"
+          }
+        },
+        "signature": {
+          "label": "Signature du patient"
+        }
+      }
+    },
+    "dap-progress-note": {
+      "name": "Note d’évolution DAP",
+      "description": "Note d’évolution Données, Analyse, Plan (DAP) pour une séance de thérapie.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "session_date": {
+          "label": "Date de la séance"
+        },
+        "session_type": {
+          "label": "Type de séance",
+          "options": {
+            "Individual": "Individuelle",
+            "Couples": "Couple",
+            "Family": "Famille",
+            "Group": "Groupe",
+            "Video": "Vidéo",
+            "Telephone": "Téléphone"
+          }
+        },
+        "duration_minutes": {
+          "label": "Durée (minutes)"
+        },
+        "note_scope": {
+          "label": "Cette note d’évolution est versée au dossier clinique et visible par l’équipe soignante. Conservez vos notes de processus personnelles dans les Notes de psychothérapie."
+        },
+        "heading_data": {
+          "label": "Données"
+        },
+        "data": {
+          "label": "Ce que le client a rapporté et ce que vous avez observé (thèmes, humeur, comportement, mesures)."
+        },
+        "heading_assessment": {
+          "label": "Évaluation"
+        },
+        "assessment": {
+          "label": "Votre interprétation clinique : progrès vers les objectifs, formulation, réponse aux interventions."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Prochaines étapes : interventions, exercices, orientations, fréquence des séances."
+        },
+        "risk_level": {
+          "label": "Risque pour soi ou pour autrui aujourd’hui",
+          "options": {
+            "None identified": "Aucun risque identifié",
+            "Low": "Faible",
+            "Moderate — safety plan reviewed": "Modéré – plan de sécurité revu",
+            "High — escalated per protocol": "Élevé – signalé selon le protocole"
+          }
+        },
+        "risk_notes": {
+          "label": "Notes sur le risque et mesures prises"
+        },
+        "next_session": {
+          "label": "Prochaine séance"
+        },
+        "clinician_signature": {
+          "label": "Signature du clinicien"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "name": "Note d’évolution BIRP",
+      "description": "Note d’évolution Comportement, Intervention, Réponse, Plan (BIRP) pour une séance de thérapie.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "session_date": {
+          "label": "Date de la séance"
+        },
+        "session_type": {
+          "label": "Type de séance",
+          "options": {
+            "Individual": "Individuelle",
+            "Couples": "Couple",
+            "Family": "Famille",
+            "Group": "Groupe",
+            "Video": "Vidéo",
+            "Telephone": "Téléphone"
+          }
+        },
+        "duration_minutes": {
+          "label": "Durée (minutes)"
+        },
+        "note_scope": {
+          "label": "Cette note d’évolution est versée au dossier clinique et visible par l’équipe soignante. Conservez vos notes de processus personnelles dans les Notes de psychothérapie."
+        },
+        "heading_behaviour": {
+          "label": "Comportement"
+        },
+        "behaviour": {
+          "label": "Présentation et comportement observés, et propos du client."
+        },
+        "heading_intervention": {
+          "label": "Intervention"
+        },
+        "intervention": {
+          "label": "Interventions utilisées lors de cette séance (p. ex. restructuration cognitive, exposition, entretien motivationnel)."
+        },
+        "heading_response": {
+          "label": "Réponse"
+        },
+        "response": {
+          "label": "Comment le client a réagi aux interventions."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Plan pour la prochaine séance et entre les séances."
+        },
+        "risk_level": {
+          "label": "Risque pour soi ou pour autrui aujourd’hui",
+          "options": {
+            "None identified": "Aucun risque identifié",
+            "Low": "Faible",
+            "Moderate — safety plan reviewed": "Modéré – plan de sécurité revu",
+            "High — escalated per protocol": "Élevé – signalé selon le protocole"
+          }
+        },
+        "risk_notes": {
+          "label": "Notes sur le risque et mesures prises"
+        },
+        "next_session": {
+          "label": "Prochaine séance"
+        },
+        "clinician_signature": {
+          "label": "Signature du clinicien"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "name": "Note SOAP de thérapie",
+      "description": "Note Subjectif, Objectif, Analyse, Plan (SOAP) pour une séance de thérapie, avec une brève observation de l’état mental.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "session_date": {
+          "label": "Date de la séance"
+        },
+        "session_type": {
+          "label": "Type de séance",
+          "options": {
+            "Individual": "Individuelle",
+            "Couples": "Couple",
+            "Family": "Famille",
+            "Group": "Groupe",
+            "Video": "Vidéo",
+            "Telephone": "Téléphone"
+          }
+        },
+        "duration_minutes": {
+          "label": "Durée (minutes)"
+        },
+        "note_scope": {
+          "label": "Cette note d’évolution est versée au dossier clinique et visible par l’équipe soignante. Conservez vos notes de processus personnelles dans les Notes de psychothérapie."
+        },
+        "heading_subjective": {
+          "label": "Subjectif"
+        },
+        "subjective": {
+          "label": "Récit du client : préoccupations, humeur, événements depuis la dernière séance."
+        },
+        "heading_objective": {
+          "label": "Objectif"
+        },
+        "objective": {
+          "label": "Observations, échelles remplies (p. ex. PHQ-9, GAD-7) et autres constatations objectives."
+        },
+        "mse_observed": {
+          "label": "État mental – observations notables",
+          "options": {
+            "Appearance": "Présentation",
+            "Behaviour": "Comportement",
+            "Speech": "Discours",
+            "Mood": "Humeur",
+            "Affect": "Affect",
+            "Thought form": "Cours de la pensée",
+            "Thought content": "Contenu de la pensée",
+            "Perception": "Perception",
+            "Cognition": "Fonctions cognitives",
+            "Insight": "Insight (conscience des troubles)",
+            "Judgement": "Jugement"
+          }
+        },
+        "heading_assessment": {
+          "label": "Évaluation"
+        },
+        "assessment": {
+          "label": "Évaluation clinique et progrès vers les objectifs thérapeutiques."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Interventions, exercices, orientations et prochaines étapes."
+        },
+        "risk_level": {
+          "label": "Risque pour soi ou pour autrui aujourd’hui",
+          "options": {
+            "None identified": "Aucun risque identifié",
+            "Low": "Faible",
+            "Moderate — safety plan reviewed": "Modéré – plan de sécurité revu",
+            "High — escalated per protocol": "Élevé – signalé selon le protocole"
+          }
+        },
+        "risk_notes": {
+          "label": "Notes sur le risque et mesures prises"
+        },
+        "next_session": {
+          "label": "Prochaine séance"
+        },
+        "clinician_signature": {
+          "label": "Signature du clinicien"
+        }
+      }
+    }
+  }
+}

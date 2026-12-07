@@ -1,0 +1,181 @@
+{
+  "code": "chiropractic",
+  "language": "de",
+  "label": "Chiropraktik",
+  "description": "Startkonfiguration für eine chiropraktische Praxis: Erstuntersuchung, Justierungen und Erhaltungsbehandlung, Codes für Wirbelsäulenmanipulation, ein Aufnahmebogen für Neupatienten und die Einwilligung zur Behandlung. Ergänzt die Dokumentation nach Körperregionen für Subluxationen und Bewegungseinschränkungen.",
+  "terminology": {
+    "provider": "Chiropraktiker/Chiropraktikerin",
+    "providers": "Chiropraktiker",
+    "appointment": "Behandlung",
+    "appointments": "Behandlungen"
+  },
+  "serviceCategories": {
+    "Examination": {
+      "name": "Untersuchung"
+    },
+    "Manipulation": {
+      "name": "Manipulation"
+    },
+    "Soft Tissue and Rehabilitation": {
+      "name": "Weichteilbehandlung und Rehabilitation"
+    },
+    "Treatment Plans": {
+      "name": "Behandlungspläne"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Erstuntersuchung Neupatient"
+    },
+    "Report of Findings": {
+      "name": "Befundbesprechung"
+    },
+    "Adjustment": {
+      "name": "Justierung"
+    },
+    "Extended Treatment": {
+      "name": "Erweiterte Behandlung"
+    },
+    "Re-examination": {
+      "name": "Nachuntersuchung"
+    },
+    "Maintenance Care": {
+      "name": "Erhaltungsbehandlung"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "Erstuntersuchung Neupatient"
+    },
+    "Re-examination": {
+      "name": "Nachuntersuchung"
+    },
+    "Spinal Manipulation, 1-2 Regions": {
+      "name": "Wirbelsäulenmanipulation, 1–2 Regionen"
+    },
+    "Spinal Manipulation, 3-4 Regions": {
+      "name": "Wirbelsäulenmanipulation, 3–4 Regionen"
+    },
+    "Spinal Manipulation, 5 Regions": {
+      "name": "Wirbelsäulenmanipulation, 5 Regionen"
+    },
+    "Extraspinal Manipulation": {
+      "name": "Extraspinale Manipulation"
+    },
+    "Manual Therapy / Soft Tissue": {
+      "name": "Manuelle Therapie / Weichteilbehandlung"
+    },
+    "Therapeutic Exercise": {
+      "name": "Therapeutische Übungen"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Neuromuskuläre Reedukation"
+    },
+    "Mechanical Traction": {
+      "name": "Mechanische Traktion"
+    },
+    "Electrical Stimulation": {
+      "name": "Elektrostimulation"
+    },
+    "Corrective Care Plan (12 visits)": {
+      "name": "Korrektiver Behandlungsplan (12 Behandlungen)"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "name": "Chiropraktische Aufnahme Neupatient",
+      "fields": {
+        "main_complaint": {
+          "label": "Was führt Sie heute zu uns?"
+        },
+        "areas": {
+          "label": "Wo spüren Sie es?",
+          "options": {
+            "Neck": "Nacken",
+            "Upper back": "Oberer Rücken",
+            "Lower back": "Unterer Rücken",
+            "Shoulder": "Schulter",
+            "Arm or hand": "Arm oder Hand",
+            "Hip": "Hüfte",
+            "Leg or foot": "Bein oder Fuß",
+            "Headache": "Kopfschmerzen",
+            "Jaw": "Kiefer"
+          }
+        },
+        "onset": {
+          "label": "Wie hat es begonnen?",
+          "options": {
+            "Gradually": "Allmählich",
+            "Suddenly": "Plötzlich",
+            "After an accident or fall": "Nach einem Unfall oder Sturz",
+            "After lifting or exercise": "Nach dem Heben oder nach dem Sport",
+            "Not sure": "Nicht sicher"
+          }
+        },
+        "duration": {
+          "label": "Seit wann haben Sie die Beschwerden?"
+        },
+        "pain_now": {
+          "label": "Schmerzen im Moment, von 10"
+        },
+        "pain_worst": {
+          "label": "Stärkste Schmerzen, von 10"
+        },
+        "radiating": {
+          "label": "Strahlen die Schmerzen in einen Arm oder ein Bein aus?",
+          "options": {
+            "No": "Nein",
+            "Yes, arm": "Ja, in den Arm",
+            "Yes, leg": "Ja, in das Bein"
+          }
+        },
+        "red_flags": {
+          "label": "Hatten Sie eines der folgenden? (Bitte vor der Behandlung mitteilen)",
+          "options": {
+            "Loss of bladder or bowel control": "Verlust der Blasen- oder Darmkontrolle",
+            "Numbness around the groin": "Taubheitsgefühl im Leisten-/Genitalbereich",
+            "Unexplained weight loss": "Unerklärlicher Gewichtsverlust",
+            "Fever with back pain": "Fieber mit Rückenschmerzen",
+            "History of cancer": "Krebserkrankung in der Vorgeschichte",
+            "Recent significant trauma": "Kürzliches schweres Trauma",
+            "Osteoporosis": "Osteoporose",
+            "Blood-thinning medication": "Blutverdünnende Medikamente",
+            "None of these": "Nichts davon"
+          }
+        },
+        "previous_care": {
+          "label": "Frühere chiropraktische, physiotherapeutische oder sonstige Behandlung dieser Beschwerden"
+        },
+        "work_activity": {
+          "label": "Ihre Arbeit und Ihre täglichen Aktivitäten"
+        },
+        "goals": {
+          "label": "Was möchten Sie wieder tun können?"
+        }
+      }
+    },
+    "chiropractic-treatment-consent": {
+      "name": "Einwilligung zur chiropraktischen Behandlung",
+      "fields": {
+        "intro": {
+          "label": "Die chiropraktische Behandlung kann Manipulationen der Wirbelsäule und der Gelenke (Justierungen), Weichteilbehandlung, Übungen und andere Therapien umfassen. Ihr Chiropraktiker erläutert vor der Behandlung die Befunde, die vorgeschlagene Behandlung, die Alternativen und die Risiken."
+        },
+        "risks": {
+          "label": "Häufige Folgen sind vorübergehender Muskelkater oder Steifigkeit. Seltene, aber schwerwiegende Risiken sind Frakturen bei geschwächtem Knochen, Bandscheibenverletzungen und sehr selten ein Schlaganfall nach einer Manipulation der Halswirbelsäule. Sie können Fragen stellen und jeden Teil der Behandlung jederzeit ablehnen oder abbrechen."
+        },
+        "understood": {
+          "label": "Ich habe dies gelesen und verstanden, und meine Fragen wurden beantwortet."
+        },
+        "consent": {
+          "label": "Ich willige in die Untersuchung und die chiropraktische Behandlung ein."
+        },
+        "signature": {
+          "label": "Unterschrift"
+        },
+        "date": {
+          "label": "Datum"
+        }
+      }
+    }
+  }
+}

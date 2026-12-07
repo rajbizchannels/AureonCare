@@ -1,0 +1,153 @@
+{
+  "code": "podiatry",
+  "language": "fr",
+  "label": "Podologie",
+  "description": "Configuration de départ pour un cabinet de podologie : types de rendez-vous de soins courants, de chirurgie unguéale et de biomécanique, avec un catalogue pied diabétique.",
+  "terminology": {
+    "provider": "Podologue",
+    "providers": "Podologues"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Routine Care": {
+      "name": "Soins courants"
+    },
+    "Diabetic Foot": {
+      "name": "Pied diabétique"
+    },
+    "Biomechanics": {
+      "name": "Biomécanique"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Assessment": {
+      "name": "Bilan nouveau patient"
+    },
+    "Routine Foot Care": {
+      "name": "Soins de pédicurie courants"
+    },
+    "Diabetic Foot Check": {
+      "name": "Examen du pied diabétique"
+    },
+    "Nail Surgery": {
+      "name": "Chirurgie unguéale"
+    },
+    "Biomechanical Assessment": {
+      "name": "Bilan biomécanique"
+    },
+    "Orthotic Fitting": {
+      "name": "Ajustement d’orthèses plantaires"
+    }
+  },
+  "offerings": {
+    "New Patient Podiatry Assessment": {
+      "name": "Bilan podologique nouveau patient"
+    },
+    "Nail Debridement": {
+      "name": "Débridement unguéal"
+    },
+    "Paring of Corn or Callus, Single Lesion": {
+      "name": "Exérèse d’un cor ou d’un durillon, lésion unique"
+    },
+    "Paring of Corns or Calluses, Multiple": {
+      "name": "Exérèse de cors ou de durillons, lésions multiples"
+    },
+    "Ingrown Toenail Surgery": {
+      "name": "Chirurgie d’ongle incarné",
+      "preparationInstructions": "Portez des chaussures ouvertes ou amples au rendez-vous, et venez accompagné(e) si vous préférez ne pas rentrer seul(e)."
+    },
+    "Diabetic Foot Screening": {
+      "name": "Dépistage du pied diabétique"
+    },
+    "Diabetic Foot Ulcer Care": {
+      "name": "Soins d’ulcère du pied diabétique"
+    },
+    "Offloading and Footwear Advice": {
+      "name": "Conseils de décharge et de chaussage"
+    },
+    "Biomechanical Assessment": {
+      "name": "Bilan biomécanique"
+    },
+    "Gait Analysis": {
+      "name": "Analyse de la marche"
+    },
+    "Custom Orthotic Casting": {
+      "name": "Moulage d’orthèses plantaires sur mesure"
+    },
+    "Verruca Treatment": {
+      "name": "Traitement des verrues plantaires"
+    }
+  },
+  "inventoryCategories": {
+    "pod_instruments": {
+      "name": "Instruments de podologie"
+    },
+    "pod_orthotics": {
+      "name": "Matériaux pour orthèses"
+    },
+    "pod_dressings": {
+      "name": "Pansements du pied"
+    },
+    "pod_nailsurgery": {
+      "name": "Kits de chirurgie unguéale"
+    }
+  },
+  "formTemplates": {
+    "podiatry-intake": {
+      "name": "Questionnaire d’accueil en podologie",
+      "fields": {
+        "main_concern": {
+          "label": "Que souhaitez-vous nous faire examiner ?"
+        },
+        "which_foot": {
+          "label": "Quel pied ?",
+          "options": {
+            "Left": "Gauche",
+            "Right": "Droit",
+            "Both": "Les deux"
+          }
+        },
+        "pain_walking": {
+          "label": "Avez-vous mal en marchant ?"
+        },
+        "diabetes": {
+          "label": "Êtes-vous diabétique ?",
+          "options": {
+            "No": "Non",
+            "Type 1": "Type 1",
+            "Type 2": "Type 2"
+          }
+        },
+        "circulation": {
+          "label": "Vous a-t-on dit que vous aviez l’un des problèmes suivants ?",
+          "options": {
+            "Poor circulation": "Mauvaise circulation",
+            "Nerve damage in the feet": "Atteinte nerveuse des pieds",
+            "Previous foot ulcer": "Ulcère du pied antérieur",
+            "Previous amputation": "Amputation antérieure",
+            "None of these": "Aucun de ces signes"
+          }
+        },
+        "footwear": {
+          "label": "Quelles chaussures portez-vous habituellement ?"
+        },
+        "activity": {
+          "label": "Travail et activité – combien de temps passez-vous debout ?"
+        },
+        "self_care": {
+          "label": "Pouvez-vous atteindre et voir vos pieds vous-même ?",
+          "options": {
+            "Yes": "Oui",
+            "With difficulty": "Avec difficulté",
+            "No": "Non"
+          }
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris les anticoagulants"
+        }
+      }
+    }
+  }
+}

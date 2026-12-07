@@ -75,6 +75,15 @@ async function listPacks(pool) {
   return rows;
 }
 
+/** Sections whose natural key is a display name, and so changes with the language. */
+const NAME_KEYED = new Set(['serviceCategories', 'appointmentTypes', 'offerings']);
+
+/** Strategies for a practice that already applied a pack and now picks another specialty. */
+const STRATEGIES = ['add', 'replace'];
+
+/** The pack's own key for an item: its English natural key, whatever language it is shown in. */
+const sourceKeyOf = (item, key) => (item.sourceKey !== undefined && item.sourceKey !== null ? item.sourceKey : item[key]);
+
 /** Row values the pack wants, per section. Returns null for sections handled elsewhere. */
 function rowFor(section, item, ctx) {
   switch (section) {
@@ -100,7 +109,7 @@ function rowFor(section, item, ctx) {
       return {
         name: item.name,
         description: item.description ?? null,
-        category_id: item.categoryName ? (ctx.categoryIds[item.categoryName] ?? null) : null,
+        category_id: ctx.categoryFor(item),
         duration_minutes: item.durationMinutes ?? null,
         cpt_codes: item.cptCodes ?? null,
         icd_codes: item.icdCodes ?? null,
@@ -165,20 +174,44 @@ function changedFields(existing, wanted) {
   return diffs;
 }
 
+/** Whether this tenant has the source_key column yet (tenant migration 030 / global 125). */
+async function hasSourceKey(db) {
+  const { rows } = await db.query(
+    `SELECT 1 FROM information_schema.columns
+      WHERE table_schema = current_schema() AND table_name = 'healthcare_offerings' AND column_name = 'source_key'`
+  );
+  return rows.length > 0;
+}
+
 /**
  * Apply (or preview) a pack against the caller's tenant.
  *
  * @param {object} db        req.db — tenant-scoped. Caller supplies an open transaction
  *                           for 'seed' and 'upgrade'.
- * @param {object} pack      the pack ROW from public.specialty_packs
- * @param {object} opts      { mode, practiceId, actorId, acknowledgeUnreviewed }
+ * @param {object} pack      the pack ROW from public.specialty_packs — its definition may
+ *                           already be localised (utils/packTranslations.localizeDefinition),
+ *                           in which case every item carries its English `sourceKey`
+ * @param {object} opts      { mode, practiceId, actorId, acknowledgeUnreviewed, strategy }
+ *
+ * strategy (for a practice that already applied a pack):
+ *   'add'      keep everything earlier packs created; add what this one brings
+ *   'replace'  this pack takes over what earlier packs created and it also includes, and
+ *              DEACTIVATES (never deletes) what they created that it does not — except rows
+ *              the practice has edited, and categories something active still uses
+ *   undefined  the original behaviour (as 'add'; terminology and settings merge)
  * @returns {Promise<object>} the diff, plus what was written
  */
 async function applyPack(db, pack, opts = {}) {
-  const { mode = 'preview', practiceId = null, actorId = null, acknowledgeUnreviewed = false } = opts;
+  const {
+    mode = 'preview', practiceId = null, actorId = null, acknowledgeUnreviewed = false, strategy = null,
+  } = opts;
   if (!MODES.includes(mode)) {
     throw packError(400, 'UnknownMode', `mode must be one of: ${MODES.join(', ')}`);
   }
+  if (strategy !== null && strategy !== undefined && !STRATEGIES.includes(strategy)) {
+    throw packError(400, 'UnknownStrategy', `strategy must be one of: ${STRATEGIES.join(', ')}`);
+  }
+  const replace = strategy === 'replace';
 
   const def = pack.definition || {};
   const write = mode !== 'preview';
@@ -194,49 +227,86 @@ async function applyPack(db, pack, opts = {}) {
   }
 
   const result = {
-    pack: { code: pack.code, version: pack.version, label: pack.label },
+    pack: { code: pack.code, version: pack.version, label: def.label || pack.label },
     mode,
+    strategy: strategy || null,
+    language: pack.language || 'en',
     reviewStatus: pack.clinical_review_status,
     creates: [],
     updates: [],
     skips: [],
     conflicts: [],
+    handovers: [],
+    reactivates: [],
+    deactivates: [],
+    keptInUse: [],
     settings: null,
     applied: write,
   };
 
-  // Categories first: offerings reference them by name, so their ids have to exist (or be
-  // known) before the offerings pass runs.
-  const ctx = { pack, categoryIds: {} };
+  const withKey = await hasSourceKey(db);
+
+  // Categories first: offerings reference them by (English) name, so their ids have to
+  // exist (or be known) before the offerings pass runs. A category is found by the pack's
+  // key first, then by the name it is shown under.
+  const byKey = {};
+  const byName = {};
   {
-    const { rows } = await db.query('SELECT id, name FROM service_categories');
-    rows.forEach((r) => { ctx.categoryIds[r.name] = r.id; });
+    const { rows } = await db.query(
+      `SELECT id, name${withKey ? ', source_key' : ''} FROM service_categories ORDER BY is_active ASC NULLS FIRST`
+    );
+    rows.forEach((r) => { byName[r.name] = r.id; if (r.source_key) byKey[r.source_key] = r.id; });
   }
+  const ctx = {
+    pack,
+    categoryFor: (item) => {
+      if (!item.categoryName) return null;
+      return byKey[item.categoryName] ?? byName[item.categoryLabel || item.categoryName] ?? byName[item.categoryName] ?? null;
+    },
+  };
+
+  // What this pack includes, per section — by its own key and by displayed name — so that
+  // 'replace' can tell what earlier packs created that this one does not.
+  const included = {};
 
   for (const { section, table, key } of TABLE_SECTIONS) {
     const items = Array.isArray(def[section]) ? def[section] : [];
+    const nameKeyed = NAME_KEYED.has(section);
+    const inc = (included[section] = { keys: new Set(), names: new Set() });
     for (const item of items) {
       const wanted = rowFor(section, item, ctx);
       if (!wanted) continue;
       const keyValue = wanted[key];
+      const english = nameKeyed ? String(sourceKeyOf(item, key)) : keyValue;
+      inc.keys.add(english);
+      inc.keys.add(keyValue);
+      if (wanted.name) inc.names.add(wanted.name);
       const label = `${section}: ${item.name || keyValue}`;
 
-      const { rows: found } = await db.query(
-        `SELECT * FROM ${table} WHERE ${key} = $1 LIMIT 1`, [keyValue]
-      );
+      let found = [];
+      if (nameKeyed && withKey) {
+        ({ rows: found } = await db.query(
+          `SELECT * FROM ${table} WHERE source_key = $1 AND source_pack IS NOT NULL
+            ORDER BY (source_pack = $2) DESC, is_active DESC LIMIT 1`, [english, pack.code]
+        ));
+      }
+      if (!found.length) {
+        ({ rows: found } = await db.query(`SELECT * FROM ${table} WHERE ${key} = $1 LIMIT 1`, [keyValue]));
+      }
 
       // ── absent: create ──
       if (!found.length) {
         if (write) {
           const cols = [...Object.keys(wanted), 'source_pack', 'source_pack_version'];
           const vals = [...Object.values(wanted), pack.code, pack.version];
+          if (nameKeyed && withKey) { cols.push('source_key'); vals.push(english); }
           const ph = vals.map((_, i) => `$${i + 1}`).join(', ');
           const { rows: made } = await db.query(
-            `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) RETURNING ${key}`, vals
+            `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${ph}) RETURNING id, ${key}`, vals
           );
           if (section === 'serviceCategories') {
-            const { rows: back } = await db.query('SELECT id, name FROM service_categories WHERE name = $1', [keyValue]);
-            if (back.length) ctx.categoryIds[keyValue] = back[0].id;
+            byName[keyValue] = made[0].id;
+            byKey[english] = made[0].id;
           }
           result.creates.push({ section, table, key: made[0][key], label });
         } else {
@@ -264,7 +334,11 @@ async function applyPack(db, pack, opts = {}) {
         });
         continue;
       }
-      if (existing.source_pack !== pack.code) {
+      // Another pack's row. On 'replace' the new specialty takes over the rows the earlier
+      // one created and it also includes (still unedited, so still pack content); otherwise
+      // it is left to its own pack.
+      const handover = existing.source_pack !== pack.code;
+      if (handover && !replace) {
         result.conflicts.push({
           section, table, key: keyValue, label, reason: 'other_pack',
           message: `"${label}" belongs to the "${existing.source_pack}" pack, so the "${pack.code}" pack left it alone.`,
@@ -273,25 +347,103 @@ async function applyPack(db, pack, opts = {}) {
         continue;
       }
 
-      // ── ours, untouched ──
-      const diffs = changedFields(existing, wanted);
-      if (mode === 'seed' || diffs.length === 0) {
+      // ── ours (or being handed to us), untouched ──
+      const reactivate = existing.is_active === false;
+      let diffs = mode === 'upgrade' ? changedFields(existing, wanted) : [];
+      if (diffs.includes('name') && existing.name !== wanted.name) {
+        // A rename (a new language, a reworded pack) must not collide with another row.
+        const { rows: clash } = await db.query(
+          `SELECT 1 FROM ${table} WHERE name = $1 AND id <> $2 LIMIT 1`, [wanted.name, existing.id]
+        );
+        if (clash.length) diffs = diffs.filter((c) => c !== 'name');
+      }
+      const set = {};
+      diffs.forEach((c) => { set[c] = wanted[c]; });
+      if (reactivate) set.is_active = true;
+      if (handover) set.source_pack = pack.code;
+      if (handover || diffs.length) set.source_pack_version = pack.version;
+      if (nameKeyed && withKey && existing.source_key !== english) set.source_key = english;
+
+      const visible = diffs.length || reactivate || handover;
+      if (write && Object.keys(set).length) {
+        const cols = Object.keys(set);
+        const vals = Object.values(set);
+        vals.push(existing.id);
+        await db.query(
+          `UPDATE ${table} SET ${cols.map((c, i) => `${c} = $${i + 1}`).join(', ')} WHERE id = $${vals.length}`, vals
+        );
+      }
+      if (!visible) {
         result.skips.push({ section, table, key: keyValue, label });
         continue;
       }
+      if (handover) result.handovers.push({ section, table, key: keyValue, label, fromPack: existing.source_pack });
+      if (reactivate) result.reactivates.push({ section, table, key: keyValue, label });
+      if (diffs.length) result.updates.push({ section, table, key: keyValue, label, fields: diffs });
+    }
+  }
 
-      if (write) {
-        const cols = Object.keys(wanted);
-        const sets = cols.map((c, i) => `${c} = $${i + 1}`);
-        const vals = Object.values(wanted);
-        vals.push(pack.version);
-        sets.push(`source_pack_version = $${vals.length}`);
-        vals.push(keyValue);
-        await db.query(
-          `UPDATE ${table} SET ${sets.join(', ')} WHERE ${key} = $${vals.length}`, vals
-        );
+  // ── replace: retire what earlier packs created and this one does not include ──
+  //
+  // Deactivated, never deleted: appointments, invoices, submitted forms and stock still
+  // point at these rows. Rows the practice created or edited are never candidates, and a
+  // category stays active while an offering (or stock item) that stays active still uses it.
+  if (replace) {
+    const plan = {};
+    for (const { section, table, key } of TABLE_SECTIONS) {
+      const nameKeyed = NAME_KEYED.has(section);
+      const extra = [
+        nameKeyed && withKey ? 'source_key' : null,
+        section === 'offerings' ? 'category_id' : null,
+        key !== 'name' ? 'name' : null,
+      ].filter(Boolean);
+      const { rows } = await db.query(
+        `SELECT id, ${key}${extra.length ? ', ' + extra.join(', ') : ''}, source_pack FROM ${table}
+          WHERE source_pack IS NOT NULL AND is_customised = false AND is_active = true
+          ORDER BY ${key}`
+      );
+      const inc = included[section] || { keys: new Set(), names: new Set() };
+      plan[section] = rows.filter((r) => {
+        const own = nameKeyed ? (r.source_key || r.name) : r[key];
+        return !inc.keys.has(own) && !inc.keys.has(r[key]) && !inc.names.has(r.name);
+      }).map((r) => ({ ...r, table, key: r[key] }));
+    }
+
+    const retiringOfferings = (plan.offerings || []).map((r) => String(r.id));
+    const keepCategory = async (row) => {
+      const { rows } = await db.query(
+        `SELECT 1 FROM healthcare_offerings
+          WHERE category_id = $1 AND is_active = true AND NOT (id::text = ANY($2::text[])) LIMIT 1`,
+        [row.id, retiringOfferings]
+      );
+      return rows.length > 0;
+    };
+    const keepInventoryCategory = async (row) => {
+      const { rows } = await db.query(
+        'SELECT 1 FROM inventory_items WHERE category_id::text = $1::text LIMIT 1', [String(row.id)]
+      ).catch(() => ({ rows: [] }));
+      return rows.length > 0;
+    };
+
+    for (const { section, table } of TABLE_SECTIONS) {
+      for (const row of plan[section] || []) {
+        const label = `${section}: ${row.name || row.key}`;
+        const inUse = section === 'serviceCategories' ? await keepCategory(row)
+          : section === 'inventoryCategories' ? await keepInventoryCategory(row) : false;
+        if (inUse) {
+          result.keptInUse.push({
+            section, table, key: row.key, label, fromPack: row.source_pack,
+            message: `"${label}" is still used by something that stays active, so it was kept.`,
+          });
+          continue;
+        }
+        if (write) {
+          await db.query(
+            `UPDATE ${table} SET is_active = false, updated_at = CURRENT_TIMESTAMP WHERE id = $1`, [row.id]
+          );
+        }
+        result.deactivates.push({ section, table, key: row.key, label, fromPack: row.source_pack });
       }
-      result.updates.push({ section, table, key: keyValue, label, fields: diffs });
     }
   }
 
@@ -311,19 +463,36 @@ async function applyPack(db, pack, opts = {}) {
   result.settings = setup;
 
   if (write && practiceId) {
-    // jsonb_strip_nulls + || merge: later packs add to earlier ones for the additive maps,
-    // and appliedPacks is an audit trail of what has been applied, in order.
+    // Terminology per UI language (the UI language is per user; the catalogue's rows are in
+    // the practice's language). 'replace' starts from nothing; otherwise the new pack's
+    // words win over earlier ones, as `terminology` always has.
+    const { rows: [cur] } = await db.query('SELECT setup FROM public.practices WHERE id = $1', [practiceId]);
+    const curSetup = (cur && cur.setup) || {};
+    let terminologyByLanguage = null;
+    if (pack.terminologyByLanguage) {
+      terminologyByLanguage = {};
+      const before = replace ? {} : (curSetup.terminologyByLanguage || {});
+      for (const [lang, map] of Object.entries(pack.terminologyByLanguage)) {
+        const base = replace ? {} : (before[lang] || curSetup.terminology || {});
+        terminologyByLanguage[lang] = { ...base, ...map };
+      }
+    }
+
+    // jsonb_strip_nulls + || merge: later packs add to earlier ones for the additive maps
+    // ('replace' swaps them), and appliedPacks is an audit trail of what has been applied.
     await db.query(
       `UPDATE public.practices
           SET setup = jsonb_strip_nulls(
                 COALESCE(setup, '{}'::jsonb)
                 || jsonb_build_object(
                      'hiddenModules', $2::jsonb,
-                     'terminology',   COALESCE(setup -> 'terminology', '{}'::jsonb) || $3::jsonb,
-                     'favouriteCodes', COALESCE(setup -> 'favouriteCodes', '{}'::jsonb) || $4::jsonb,
-                     'specialtySettings', COALESCE(setup -> 'specialtySettings', '{}'::jsonb) || $5::jsonb,
+                     'terminology',   CASE WHEN $8 THEN '{}'::jsonb ELSE COALESCE(setup -> 'terminology', '{}'::jsonb) END || $3::jsonb,
+                     'favouriteCodes', CASE WHEN $8 THEN '{}'::jsonb ELSE COALESCE(setup -> 'favouriteCodes', '{}'::jsonb) END || $4::jsonb,
+                     'specialtySettings', CASE WHEN $8 THEN '{}'::jsonb ELSE COALESCE(setup -> 'specialtySettings', '{}'::jsonb) END || $5::jsonb,
                      'visibleReports', $7::jsonb,
-                     'appliedPacks',  COALESCE(setup -> 'appliedPacks', '[]'::jsonb) || $6::jsonb
+                     'appliedPacks',  COALESCE(setup -> 'appliedPacks', '[]'::jsonb) || $6::jsonb,
+                     'terminologyByLanguage', COALESCE($9::jsonb, setup -> 'terminologyByLanguage'),
+                     'language', COALESCE($10::text, setup ->> 'language')
                    )
               ),
               updated_at = CURRENT_TIMESTAMP
@@ -336,11 +505,16 @@ async function applyPack(db, pack, opts = {}) {
         JSON.stringify(setup.settings),
         JSON.stringify([{
           code: pack.code, version: pack.version, mode,
+          strategy: strategy || undefined,
+          language: pack.language || undefined,
           reviewStatus: pack.clinical_review_status,
           appliedAt: new Date().toISOString(),
           appliedBy: actorId,
         }]),
         setup.reports === null ? null : JSON.stringify(setup.reports),
+        replace,
+        terminologyByLanguage ? JSON.stringify(terminologyByLanguage) : null,
+        pack.language || null,
       ]
     );
   }
@@ -350,6 +524,10 @@ async function applyPack(db, pack, opts = {}) {
     updated: result.updates.length,
     skipped: result.skips.length,
     conflicts: result.conflicts.length,
+    handedOver: result.handovers.length,
+    reactivated: result.reactivates.length,
+    deactivated: result.deactivates.length,
+    keptInUse: result.keptInUse.length,
   };
   return result;
 }
@@ -444,6 +622,8 @@ async function packFootprint(db, packCode) {
 
 module.exports = {
   MODES,
+  STRATEGIES,
+  NAME_KEYED,
   TABLE_SECTIONS,
   packError,
   loadPack,
