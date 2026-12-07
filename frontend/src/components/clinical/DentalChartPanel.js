@@ -1,6 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Loader2, Receipt, Trash2, Check } from 'lucide-react';
 import { cj } from './clinicalApi';
+import MedicalCodeMultiSelect from '../forms/MedicalCodeMultiSelect';
+
+// Planned and completed treatment can take several CDT codes on one tooth at once (e.g. a root
+// canal, core build-up and crown planned together); each code is still saved as its own chart
+// entry, so it keeps its own fee, can be marked done on its own and invoices as its own line.
+// A condition or existing work describes the tooth's state, which is one code at most.
+const MULTI_CODE_TYPES = ['planned', 'completed'];
+
+/** Payer frequency / limitation guidance for one CDT code, or null. */
+const Guidance = ({ code, muted }) => {
+  if (!code) return null;
+  const rule = (code.payer_rules || [])[0];
+  return (
+    <span className={`block mt-1 text-xs ${muted}`} data-testid="cdt-guidance">
+      {code.description}
+      {rule && (rule.frequency || rule.limitations) ? <><br /><strong>{rule.source}:</strong> {rule.frequency || ''}{rule.frequency && rule.limitations ? ' — ' : ''}{rule.limitations ? `${rule.limitations.slice(0, 260)}${rule.limitations.length > 260 ? '…' : ''}` : ''}</> : null}
+    </span>
+  );
+};
 
 // Colour of a tooth by what is charted on it.
 const STATE_STYLE = {
@@ -29,6 +48,14 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
   const [codes, setCodes] = useState([]);
   const [busy, setBusy] = useState(false);
   const [pick, setPick] = useState([]);
+  const [multiCodes, setMultiCodes] = useState([]);   // [{ code, description, type: 'CDT', payer_rules }]
+  const [codeFees, setCodeFees] = useState({});       // code -> fee, for multiCodes
+  const multi = MULTI_CODE_TYPES.includes(form.entry_type);
+  // MedicalCodeMultiSelect searches through `api.searchMedicalCodes`; the dental chart's own
+  // CDT list (with payer rules) answers it here.
+  const cdtApi = useMemo(() => ({
+    searchMedicalCodes: (q) => cj(`/dental-chart/codes?q=${encodeURIComponent(q)}`).then((rows) => (rows || []).map((r) => ({ ...r, type: 'CDT' }))),
+  }), []);
 
   const load = useCallback(() => cj(`/dental-chart/patients/${patientId}`).then(setChart).catch((e) => addNotification?.('alert', e.message)), [patientId, addNotification]);
   useEffect(() => { cj('/dental-chart/meta').then(setMeta).catch(() => {}); load(); }, [load]);
@@ -43,15 +70,29 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
 
   const save = async () => {
     setBusy(true);
+    const base = { tooth, surfaces: form.surfaces, entry_type: form.entry_type, condition: form.condition || null, notes: form.notes || null };
+    // One entry per code when several are picked; otherwise one entry as before.
+    const entries = multi && multiCodes.length
+      ? multiCodes.map((c) => ({ ...base, cdt_code: c.code, fee: codeFees[c.code] ?? '' }))
+      : [{ ...base, cdt_code: (multi ? '' : form.cdt_code.trim()) || null, fee: form.fee }];
+    let saved = 0;
     try {
-      await cj(`/dental-chart/patients/${patientId}`, { method: 'POST', body: {
-        tooth, surfaces: form.surfaces, entry_type: form.entry_type, condition: form.condition || null,
-        cdt_code: form.cdt_code.trim() || null, fee: form.fee, notes: form.notes || null,
-      } });
+      for (const body of entries) {
+        await cj(`/dental-chart/patients/${patientId}`, { method: 'POST', body });
+        saved += 1;
+      }
       setForm({ ...form, cdt_code: '', fee: '', notes: '', surfaces: [] });
-      await load();
-      addNotification?.('success', `Tooth ${tooth} charted.`);
-    } catch (e) { addNotification?.('alert', e.message); } finally { setBusy(false); }
+      setMultiCodes([]);
+      setCodeFees({});
+      addNotification?.('success', entries.length > 1 ? `Tooth ${tooth}: ${entries.length} procedures charted.` : `Tooth ${tooth} charted.`);
+    } catch (e) {
+      // Codes already saved are not re-sent: keep only the ones still to do.
+      if (saved) setMultiCodes((list) => list.slice(saved));
+      addNotification?.('alert', saved ? `${saved} of ${entries.length} charted; ${e.message}` : e.message);
+    } finally {
+      setBusy(false);
+      if (saved) load();
+    }
   };
   const complete = async (id) => { try { await cj(`/dental-chart/entries/${id}`, { method: 'PUT', body: { entry_type: 'completed' } }); load(); } catch (e) { addNotification?.('alert', e.message); } };
   const remove = async (id) => { if (!window.confirm('Remove this chart entry? It is kept in the record as removed.')) return; try { await cj(`/dental-chart/entries/${id}`, { method: 'DELETE' }); load(); } catch (e) { addNotification?.('alert', e.message); } };
@@ -128,22 +169,44 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
               </div>
               <span className={`text-xs ${muted}`}>Mesial, Occlusal, Distal, Buccal, Lingual, Incisal</span>
             </fieldset>
-            <label className="text-sm">CDT code
-              <input className={`${input} w-full mt-1`} list="cdt-codes" value={form.cdt_code} onChange={(e) => setForm({ ...form, cdt_code: e.target.value.toUpperCase().split(' ')[0] })} placeholder="e.g. D2391" />
-              <datalist id="cdt-codes">{codes.map((c) => <option key={c.code} value={c.code}>{c.description}</option>)}</datalist>
-              {(() => {
-                const c = codes.find((x) => x.code === form.cdt_code.trim());
-                if (!c) return null;
-                const rule = (c.payer_rules || [])[0];
-                return (
-                  <span className={`block mt-1 text-xs ${muted}`} data-testid="cdt-guidance">
-                    {c.description}
-                    {rule && (rule.frequency || rule.limitations) ? <><br /><strong>{rule.source}:</strong> {rule.frequency || ''}{rule.frequency && rule.limitations ? ' — ' : ''}{rule.limitations ? `${rule.limitations.slice(0, 260)}${rule.limitations.length > 260 ? '…' : ''}` : ''}</> : null}
-                  </span>
-                );
-              })()}
-            </label>
-            <label className="text-sm">Fee<input type="number" min="0" step="0.01" className={`${input} w-full mt-1`} value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} /></label>
+            {multi ? (
+              <div className="text-sm md:col-span-2" data-testid="cdt-multi">
+                <MedicalCodeMultiSelect
+                  theme={theme}
+                  api={cdtApi}
+                  value={multiCodes}
+                  onChange={(list) => setMultiCodes(list.map((c) => ({ ...c, type: 'CDT' })))}
+                  codeType="cdt"
+                  label="CDT codes"
+                  placeholder="Search CDT codes by code or description, e.g. D2391"
+                />
+                {multiCodes.length > 0 && (
+                  <ul className="mt-2 space-y-2">
+                    {multiCodes.map((c) => (
+                      <li key={c.code} className={`rounded-lg border p-2 ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium">{c.code}</span>
+                          <label className="ml-auto flex items-center gap-1 text-xs">Fee
+                            <input type="number" min="0" step="0.01" aria-label={`Fee for ${c.code}`} className={`${input} w-28`}
+                              value={codeFees[c.code] ?? ''} onChange={(e) => setCodeFees({ ...codeFees, [c.code]: e.target.value })} />
+                          </label>
+                        </div>
+                        <Guidance code={c} muted={muted} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ) : (
+              <label className="text-sm">CDT code
+                <input className={`${input} w-full mt-1`} list="cdt-codes" value={form.cdt_code} onChange={(e) => setForm({ ...form, cdt_code: e.target.value.toUpperCase().split(' ')[0] })} placeholder="e.g. D2391" />
+                <datalist id="cdt-codes">{codes.map((c) => <option key={c.code} value={c.code}>{c.description}</option>)}</datalist>
+                <Guidance code={codes.find((x) => x.code === form.cdt_code.trim())} muted={muted} />
+              </label>
+            )}
+            {!(multi && multiCodes.length) && (
+              <label className="text-sm">Fee<input type="number" min="0" step="0.01" className={`${input} w-full mt-1`} value={form.fee} onChange={(e) => setForm({ ...form, fee: e.target.value })} /></label>
+            )}
             <label className="text-sm">Notes<input className={`${input} w-full mt-1`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           </div>
           <div className="mt-3 flex gap-2">

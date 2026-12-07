@@ -922,6 +922,25 @@ export class ApiClient {
     return this.request(`/patient-portal/${patientId}/form-requests/${encodeURIComponent(submissionId)}`, { method: 'PUT', body: JSON.stringify({ form_data: formData }) });
   }
 
+  /** Medicines from the catalogue for a medication_list question (portal: names and strengths only). */
+  searchMedications(query: string, patientId?: string): Promise<{ drugName?: string | null; genericName?: string | null; brandName?: string | null; strength?: string | null; dosageForm?: string | null }[]> {
+    const q = encodeURIComponent(query);
+    if (this.credential?.kind === 'portal') {
+      if (!patientId) return Promise.resolve([]);
+      return this.request(`/patient-portal/${patientId}/medications/search?q=${q}`);
+    }
+    return this.request(`/medications/search?query=${q}&limit=20`);
+  }
+
+  /** The practice's insurance payers, for a payer question. */
+  listInsurancePayers(patientId?: string): Promise<{ id: string; name: string; payer_id?: string | null }[]> {
+    if (this.credential?.kind === 'portal') {
+      if (!patientId) return Promise.resolve([]);
+      return this.request(`/patient-portal/${patientId}/insurance-payers`);
+    }
+    return this.request('/insurance-payers?active_only=true');
+  }
+
   getFormSubmission(id: string): Promise<FormSubmission & { form_data?: Record<string, unknown>; template_fields?: FormField[]; template_name_ref?: string }> {
     return this.request(`/form-management/submissions/${encodeURIComponent(id)}`);
   }

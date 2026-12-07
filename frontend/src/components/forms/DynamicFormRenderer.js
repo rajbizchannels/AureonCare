@@ -2,6 +2,8 @@ import React, { useState, useCallback } from 'react';
 import { ChevronDown, Info, AlertCircle } from 'lucide-react';
 import SignatureCapture from './SignatureCapture';
 import ThemedSelect from './ThemedSelect';
+import MedicationMultiSelect from './MedicationMultiSelect';
+import PayerCombobox from './PayerCombobox';
 
 // ============================================================================
 // DYNAMIC FORM RENDERER
@@ -20,7 +22,7 @@ import ThemedSelect from './ThemedSelect';
 // backend/test/specialty/packs.test.js fails if they drift apart.
 const SUPPORTED_FIELD_TYPES = [
   'text', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number',
-  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph',
+  'email', 'phone', 'scale', 'signature', 'heading', 'paragraph', 'medication_list', 'payer',
 ];
 
 const DynamicFormRenderer = ({
@@ -34,7 +36,12 @@ const DynamicFormRenderer = ({
   errors = {},
   onSignatureSave,
   signerName = '',
-  showSections = true
+  showSections = true,
+  // medication_list: async (query) => catalogue rows (staff: api.searchMedications; portal: its own
+  // search). Without it the list still takes typed medicines.
+  searchMedications,
+  // payer: async () => [{ id, name, payer_id }] — the practice's payers. Without it, typed only.
+  loadPayers,
 }) => {
   const [openSections, setOpenSections] = useState({});
   const dark = theme === 'dark';
@@ -123,14 +130,16 @@ const DynamicFormRenderer = ({
       );
     }
 
-    const colSpan = field.fullWidth || ['textarea', 'signature', 'checkboxes', 'paragraph', 'heading'].includes(field.type)
+    const colSpan = field.fullWidth || ['textarea', 'signature', 'checkboxes', 'paragraph', 'heading', 'medication_list'].includes(field.type)
       ? 'col-span-2'
       : '';
 
     return (
       <div key={field.id} className={colSpan}>
         {field.type !== 'checkbox' && (
-          <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
+          <label
+            htmlFor={['medication_list', 'payer'].includes(field.type) ? `field-${field.id}` : undefined}
+            className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
             {label}
             {field.required && <span className="text-red-500 ml-1">*</span>}
             {field.helpText && (
@@ -290,6 +299,34 @@ const DynamicFormRenderer = ({
               );
             })}
           </div>
+        )}
+
+        {field.type === 'medication_list' && (
+          /* An array of medicine names; an answer saved as text shows one chip per line. */
+          <MedicationMultiSelect
+            id={`field-${field.id}`}
+            theme={theme}
+            value={value}
+            onChange={list => handleChange(field.id, list)}
+            search={searchMedications}
+            placeholder={field.placeholder || undefined}
+            disabled={readOnly}
+            error={Boolean(error)}
+          />
+        )}
+
+        {field.type === 'payer' && (
+          /* The payer's name — from the practice's list, or typed when it is not listed. */
+          <PayerCombobox
+            id={`field-${field.id}`}
+            theme={theme}
+            value={value}
+            onChange={name => handleChange(field.id, name)}
+            loadPayers={loadPayers}
+            placeholder={field.placeholder || undefined}
+            disabled={readOnly}
+            error={Boolean(error)}
+          />
         )}
 
         {field.type === 'signature' && !readOnly && (

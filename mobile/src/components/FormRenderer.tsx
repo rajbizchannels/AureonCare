@@ -1,17 +1,135 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
-import { AlertTriangle, Check, Circle, CircleDot, Square, SquareCheck } from 'lucide-react-native';
+import { AlertTriangle, Check, Circle, CircleDot, Pill, Plus, Shield, Square, SquareCheck, X } from 'lucide-react-native';
 import { SignaturePad } from '@/components/SignaturePad';
 import {
-  isSupported, isVisible, labelOf, optionLabel, optionValue, scaleRange, sections,
+  isSupported, isVisible, labelOf, medicationLabel, medicationList, optionLabel, optionValue, scaleRange, sections,
   type FormData, type FormField,
 } from '@/lib/forms';
+
+type MedicationRow = Parameters<typeof medicationLabel>[0];
+type Payer = { id: string; name: string; payer_id?: string | null };
+
+/** Current medications: chips, catalogue search and typed medicines (as on the web). */
+const MedicationListInput: React.FC<{
+  value: unknown; onChange: (list: string[]) => void; label: string; readOnly: boolean; invalid: boolean;
+  search?: (q: string) => Promise<MedicationRow[]>;
+}> = ({ value, onChange, label, readOnly, invalid, search }) => {
+  const list = medicationList(value);
+  const [text, setText] = useState('');
+  const [found, setFound] = useState<string[]>([]);
+  const searchRef = useRef(search);
+  searchRef.current = search;
+  const taken = list.map((x) => x.toLowerCase()).join('\n');
+  useEffect(() => {
+    const q = text.trim();
+    if (!searchRef.current || q.length < 2) { setFound([]); return undefined; }
+    let alive = true;
+    const h = setTimeout(() => {
+      searchRef.current?.(q).then((rows) => {
+        if (!alive) return;
+        const have = new Set(taken ? taken.split('\n') : []);
+        setFound([...new Set((rows ?? []).map(medicationLabel).filter((n) => n && !have.has(n.toLowerCase())))].slice(0, 8));
+      }).catch(() => { if (alive) setFound([]); });
+    }, 300);
+    return () => { alive = false; clearTimeout(h); };
+  }, [text, taken]);
+  const add = (name: string) => {
+    const n = name.trim();
+    if (n && !list.some((x) => x.toLowerCase() === n.toLowerCase())) onChange([...list, n]);
+    setText(''); setFound([]);
+  };
+  return (
+    <View style={styles.medWrap}>
+      <View style={styles.chips}>
+        {list.map((m) => (
+          <View key={m} style={styles.chip}>
+            <Pill size={12} color={palette.accent} />
+            <Text style={styles.chipText} numberOfLines={1}>{m}</Text>
+            {!readOnly ? (
+              <Pressable onPress={() => onChange(list.filter((x) => x !== m))} accessibilityRole="button" accessibilityLabel={`Remove ${m}`} hitSlop={8}>
+                <X size={14} color={palette.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+        ))}
+        {readOnly && !list.length ? <Text style={styles.help}>None listed</Text> : null}
+      </View>
+      {!readOnly ? (
+        <>
+          <View style={styles.addRow}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              onSubmitEditing={() => add(text)}
+              placeholder="Search or type a medicine"
+              placeholderTextColor={palette.textMuted}
+              accessibilityLabel={label}
+              returnKeyType="done"
+              style={[styles.input, styles.addInput, invalid && styles.inputError]}
+            />
+            <Pressable onPress={() => add(text)} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel="Add medicine" style={styles.addBtn}>
+              <Plus size={18} color={text.trim() ? palette.accent : palette.textMuted} />
+            </Pressable>
+          </View>
+          {found.map((n) => (
+            <Pressable key={n} onPress={() => add(n)} accessibilityRole="button" style={styles.option}>
+              <Pill size={16} color={palette.accent} />
+              <Text style={styles.optionText}>{n}</Text>
+            </Pressable>
+          ))}
+        </>
+      ) : null}
+    </View>
+  );
+};
+
+/** An insurance payer: the practice's list to pick from, or the name typed. */
+const PayerInput: React.FC<{
+  value: unknown; onChange: (name: string) => void; label: string; readOnly: boolean; invalid: boolean;
+  loadPayers?: () => Promise<Payer[]>;
+}> = ({ value, onChange, label, readOnly, invalid, loadPayers }) => {
+  const text = value == null ? '' : String(value);
+  const [payers, setPayers] = useState<Payer[]>([]);
+  const [open, setOpen] = useState(false);
+  const loadRef = useRef(loadPayers);
+  loadRef.current = loadPayers;
+  useEffect(() => {
+    let alive = true;
+    loadRef.current?.().then((rows) => { if (alive) setPayers((rows ?? []).filter((p) => p?.name)); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const q = text.trim().toLowerCase();
+  const shown = payers.filter((p) => !q || p.name.toLowerCase().includes(q)).slice(0, 8);
+  const exact = payers.some((p) => p.name.toLowerCase() === q);
+  return (
+    <View style={styles.medWrap}>
+      <TextInput
+        value={text}
+        onChangeText={(t) => { onChange(t); setOpen(true); }}
+        onFocus={() => setOpen(true)}
+        editable={!readOnly}
+        placeholder="Choose a payer or type one"
+        placeholderTextColor={palette.textMuted}
+        accessibilityLabel={label}
+        style={[styles.input, invalid && styles.inputError]}
+      />
+      {open && !readOnly && !exact ? shown.map((p) => (
+        <Pressable key={p.id} onPress={() => { onChange(p.name); setOpen(false); }} accessibilityRole="button" style={styles.option}>
+          <Shield size={16} color={palette.accent} />
+          <Text style={styles.optionText}>{p.name}</Text>
+        </Pressable>
+      )) : null}
+      {open && !readOnly && q && !exact ? <Text style={styles.help}>Not listed? Your typed name is kept.</Text> : null}
+    </View>
+  );
+};
 import { palette, radius, space, type } from '@/theme/tokens';
 
 /**
  * Draws a form template on a phone or tablet — every field type the web renderer supports
  * (text, textarea, email, phone, number, date, select, radio, checkbox, checkboxes, scale,
- * signature, heading, paragraph), with sections, show-when conditions, role-visible fields
+ * signature, heading, paragraph, medication_list, payer), with sections, show-when conditions, role-visible fields
  * and translations. A type it does not know is SHOWN as unanswerable, never silently dropped.
  */
 export const FormRenderer: React.FC<{
@@ -23,7 +141,11 @@ export const FormRenderer: React.FC<{
   language?: string;
   readOnly?: boolean;
   onDrawing?: (drawing: boolean) => void;
-}> = ({ fields, data, onChange, role, errors = {}, language = 'en', readOnly = false, onDrawing }) => {
+  /** medication_list: the catalogue search (portal or staff). Without it, typed medicines only. */
+  searchMedications?: (q: string) => Promise<MedicationRow[]>;
+  /** payer: the practice's payers. Without it, typed names only. */
+  loadPayers?: () => Promise<Payer[]>;
+}> = ({ fields, data, onChange, role, errors = {}, language = 'en', readOnly = false, onDrawing, searchMedications, loadPayers }) => {
   const set = (id: string, v: unknown) => { if (!readOnly) onChange({ ...data, [id]: v }); };
 
   const field = (f: FormField) => {
@@ -137,6 +259,14 @@ export const FormRenderer: React.FC<{
           </View>
         ) : null}
 
+        {f.type === 'medication_list' ? (
+          <MedicationListInput value={v} onChange={(list) => set(f.id, list)} label={label} readOnly={readOnly} invalid={Boolean(err)} search={searchMedications} />
+        ) : null}
+
+        {f.type === 'payer' ? (
+          <PayerInput value={v} onChange={(name) => set(f.id, name)} label={label} readOnly={readOnly} invalid={Boolean(err)} loadPayers={loadPayers} />
+        ) : null}
+
         {f.type === 'signature' ? (
           <SignaturePad value={typeof v === 'string' ? v : null} onChange={(d) => set(f.id, d ?? '')} onDrawing={onDrawing} invalid={Boolean(err)} />
         ) : null}
@@ -185,6 +315,13 @@ const styles = StyleSheet.create({
   scaleText: { ...type.sm, color: palette.textSecondary, fontWeight: '600' },
   scaleTextOn: { color: palette.text },
   error: { ...type.xs, color: palette.danger },
+  medWrap: { gap: space.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', paddingHorizontal: space.sm, minHeight: 32, borderRadius: radius.md, borderWidth: 1, borderColor: palette.accent, backgroundColor: palette.raised },
+  chipText: { ...type.xs, color: palette.text, flexShrink: 1 },
+  addRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  addInput: { flex: 1 },
+  addBtn: { minWidth: 44, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center' },
   unsupported: { flexDirection: 'row', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: palette.raised, alignItems: 'flex-start' },
   unsupportedText: { ...type.xs, color: palette.warningText, flex: 1 },
 });

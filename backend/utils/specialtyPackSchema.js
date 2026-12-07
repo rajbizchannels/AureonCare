@@ -49,6 +49,8 @@ const SLUG = /^[a-z0-9][a-z0-9_-]{0,59}$/;
 const FIELD_TYPES = [
   'text', 'textarea', 'select', 'radio', 'checkbox', 'checkboxes', 'date', 'number',
   'email', 'phone', 'scale', 'signature', 'heading', 'paragraph',
+  // A searchable list of medicines (catalogue + typed), and the practice's payers (+ typed).
+  'medication_list', 'payer',
 ];
 
 function isPlainObject(v) {

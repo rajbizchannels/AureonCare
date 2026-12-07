@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { FileText, X, Save } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import MedicationMultiSelect, { toMedicationList } from './MedicationMultiSelect';
+import PayerCombobox from './PayerCombobox';
 
 const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSuccess, addNotification }) => {
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
@@ -14,11 +16,13 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
     // Form fields stored as JSON
     chief_complaint: editingForm?.form_data?.chief_complaint || '',
     medical_history: editingForm?.form_data?.medical_history || '',
-    current_medications: editingForm?.form_data?.current_medications || '',
+    // A list of medicine names; forms saved as free text show as one chip per line.
+    current_medications: toMedicationList(editingForm?.form_data?.current_medications_list ?? editingForm?.form_data?.current_medications),
     allergies: editingForm?.form_data?.allergies || '',
     emergency_contact_name: editingForm?.form_data?.emergency_contact_name || '',
     emergency_contact_phone: editingForm?.form_data?.emergency_contact_phone || '',
     insurance_provider: editingForm?.form_data?.insurance_provider || '',
+    insurance_payer_id: editingForm?.form_data?.insurance_payer_id || null,
     insurance_policy_number: editingForm?.form_data?.insurance_policy_number || ''
   });
 
@@ -76,11 +80,14 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
     const form_data = {
       chief_complaint: formData.chief_complaint,
       medical_history: formData.medical_history,
-      current_medications: formData.current_medications,
+      // Text (one medicine per line) for anything that reads the old field, plus the list.
+      current_medications: formData.current_medications.join('\n'),
+      current_medications_list: formData.current_medications,
       allergies: formData.allergies,
       emergency_contact_name: formData.emergency_contact_name,
       emergency_contact_phone: formData.emergency_contact_phone,
       insurance_provider: formData.insurance_provider,
+      insurance_payer_id: formData.insurance_payer_id || null,
       insurance_policy_number: formData.insurance_policy_number
     };
 
@@ -272,16 +279,14 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Current Medications
-                  </label>
-                  <textarea
+                  <MedicationMultiSelect
+                    id="intake-current-medications"
+                    theme={theme}
+                    label="Current Medications"
                     disabled={processing}
                     value={formData.current_medications}
-                    onChange={(e) => setFormData({...formData, current_medications: e.target.value})}
-                    rows="3"
-                    placeholder="List all current medications"
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 resize-none ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
+                    onChange={(list) => setFormData((prev) => ({ ...prev, current_medications: list }))}
+                    search={(q) => api.searchMedications(q, null, null, 20)}
                   />
                 </div>
 
@@ -332,16 +337,15 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Insurance Provider
-                  </label>
-                  <input
-                    type="text"
+                  <PayerCombobox
+                    id="intake-insurance-provider"
+                    theme={theme}
+                    label="Insurance Provider"
                     disabled={processing}
                     value={formData.insurance_provider}
-                    onChange={(e) => setFormData({...formData, insurance_provider: e.target.value})}
-                    placeholder="e.g., Blue Cross Blue Shield"
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
+                    onChange={(name, payer) => setFormData((prev) => ({ ...prev, insurance_provider: name, insurance_payer_id: payer ? payer.id : null }))}
+                    loadPayers={() => api.getInsurancePayers(true)}
+                    placeholder="Choose a payer or type one (e.g., Blue Cross Blue Shield)"
                   />
                 </div>
 

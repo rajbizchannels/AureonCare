@@ -3211,6 +3211,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     theme={theme}
                     language="en"
                     userRole="patient"
+                    searchMedications={(q) => api.portalSearchMedications(user.id, q)}
+                    loadPayers={() => api.portalGetInsurancePayers(user.id)}
                   />
                 ) : (
                   <div className={`p-6 rounded-lg text-center ${theme === 'dark' ? 'bg-slate-800 text-slate-400' : 'bg-gray-50 text-gray-500'}`}>

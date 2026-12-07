@@ -1260,6 +1260,8 @@ const api = {
   portalGetProviders: (patientId) => api._portalCall(patientId, '/providers', { fail: 'Failed to load providers' }),
   portalGetAppointmentTypes: (patientId) => api._portalCall(patientId, '/appointment-types', { fail: 'Failed to load appointment types' }),
   portalGetInsurancePayers: (patientId) => api._portalCall(patientId, '/insurance-payers', { fail: 'Failed to load insurance payers' }),
+  // Medicine names from the shared catalogue, for "current medications" on a form.
+  portalSearchMedications: (patientId, query) => api._portalCall(patientId, `/medications/search?q=${encodeURIComponent(query)}`, { fail: 'Failed to search medications' }),
   portalGetOfferings: (patientId, { featured } = {}) =>
     api._portalCall(patientId, `/offerings${featured ? '?featured=true' : ''}`, { fail: 'Failed to load services' }),
   portalBookAppointment: (patientId, data) =>
