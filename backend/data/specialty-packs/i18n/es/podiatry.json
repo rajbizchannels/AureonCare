@@ -1,6 +1,11 @@
 {
   "code": "podiatry",
   "language": "es",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Evaluación"
+    }
+  },
   "formTemplates": {
     "podiatry-intake": {
       "fields": {

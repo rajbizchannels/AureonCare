@@ -1,0 +1,28 @@
+{
+  "code": "nutrition",
+  "language": "de",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    }
+  },
+  "appointmentTypes": {
+    "Follow-up Review": {
+      "name": "Verlaufskontrolle"
+    },
+    "Group Session": {
+      "name": "Gruppensitzung"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "fields": {
+        "restrictions": {
+          "options": {
+            "Other": "Sonstiges"
+          }
+        }
+      }
+    }
+  }
+}

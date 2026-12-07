@@ -1,0 +1,28 @@
+{
+  "code": "nutrition",
+  "language": "es",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Evaluación"
+    }
+  },
+  "appointmentTypes": {
+    "Follow-up Review": {
+      "name": "Revisión de seguimiento"
+    },
+    "Group Session": {
+      "name": "Sesión grupal"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "fields": {
+        "restrictions": {
+          "options": {
+            "Other": "Otro"
+          }
+        }
+      }
+    }
+  }
+}

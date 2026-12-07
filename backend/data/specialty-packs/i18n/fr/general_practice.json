@@ -11,6 +11,11 @@
       "name": "Consultation nouveau patient"
     }
   },
+  "offerings": {
+    "Medication Review": {
+      "name": "Révision du traitement"
+    }
+  },
   "formTemplates": {
     "gp-new-patient-intake": {
       "fields": {

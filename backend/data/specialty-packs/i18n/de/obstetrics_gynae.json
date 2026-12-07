@@ -11,7 +11,8 @@
         },
         "contraception": {
           "options": {
-            "None": "Keine"
+            "None": "Keine",
+            "Other": "Sonstiges"
           }
         },
         "medications": {

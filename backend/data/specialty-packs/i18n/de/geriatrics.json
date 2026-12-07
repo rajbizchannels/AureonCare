@@ -1,6 +1,25 @@
 {
   "code": "geriatrics",
   "language": "de",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Cognition": {
+      "name": "Kognition"
+    }
+  },
+  "appointmentTypes": {
+    "Follow-up Review": {
+      "name": "Verlaufskontrolle"
+    },
+    "Medication Review": {
+      "name": "Medikationsüberprüfung"
+    },
+    "Family Meeting": {
+      "name": "Familiengespräch"
+    }
+  },
   "formTemplates": {
     "geriatric-assessment-intake": {
       "fields": {

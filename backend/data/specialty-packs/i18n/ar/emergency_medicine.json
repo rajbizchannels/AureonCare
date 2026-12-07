@@ -1,6 +1,11 @@
 {
   "code": "emergency_medicine",
   "language": "ar",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    }
+  },
   "formTemplates": {
     "urgent-care-triage": {
       "fields": {

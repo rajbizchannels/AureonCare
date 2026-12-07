@@ -11,6 +11,11 @@
       "name": "Erstkonsultation Neupatient"
     }
   },
+  "offerings": {
+    "Medication Review": {
+      "name": "Medikationsüberprüfung"
+    }
+  },
   "formTemplates": {
     "gp-new-patient-intake": {
       "fields": {

@@ -23,7 +23,8 @@
         "diabetes_type": {
           "label": "Diabète",
           "options": {
-            "None": "Aucun"
+            "None": "Aucun",
+            "Other": "Autre"
           }
         }
       }

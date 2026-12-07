@@ -23,7 +23,8 @@
         "diabetes_type": {
           "label": "السكري",
           "options": {
-            "None": "لا يوجد"
+            "None": "لا يوجد",
+            "Other": "أخرى"
           }
         }
       }

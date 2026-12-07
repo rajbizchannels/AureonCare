@@ -4,6 +4,11 @@
   "formTemplates": {
     "paediatric-intake": {
       "fields": {
+        "relationship": {
+          "options": {
+            "Other": "أخرى"
+          }
+        },
         "immunisations_up_to_date": {
           "options": {
             "No": "لا"
@@ -20,9 +25,15 @@
     },
     "pediatric-wellness-intake": {
       "fields": {
+        "parent_relationship": {
+          "options": {
+            "Other": "أخرى"
+          }
+        },
         "birth_complications": {
           "options": {
-            "None": "لا يوجد"
+            "None": "لا يوجد",
+            "Other": "أخرى"
           }
         },
         "immunizations_uptodate": {

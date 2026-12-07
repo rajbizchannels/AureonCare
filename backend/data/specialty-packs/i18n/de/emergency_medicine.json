@@ -1,6 +1,11 @@
 {
   "code": "emergency_medicine",
   "language": "de",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    }
+  },
   "formTemplates": {
     "urgent-care-triage": {
       "fields": {

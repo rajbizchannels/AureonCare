@@ -1,0 +1,18 @@
+{
+  "code": "physiotherapy",
+  "language": "es",
+  "terminology": {
+    "appointment": "Sesión",
+    "appointments": "Sesiones"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Evaluación"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "Evaluación inicial"
+    }
+  }
+}

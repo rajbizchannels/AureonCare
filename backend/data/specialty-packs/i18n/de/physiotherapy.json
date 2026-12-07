@@ -1,0 +1,18 @@
+{
+  "code": "physiotherapy",
+  "language": "de",
+  "terminology": {
+    "appointment": "Sitzung",
+    "appointments": "Sitzungen"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "Erstgespräch"
+    }
+  }
+}

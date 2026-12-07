@@ -11,6 +11,11 @@
       "name": "استشارة مريض جديد"
     }
   },
+  "offerings": {
+    "Medication Review": {
+      "name": "مراجعة الأدوية"
+    }
+  },
   "formTemplates": {
     "gp-new-patient-intake": {
       "fields": {

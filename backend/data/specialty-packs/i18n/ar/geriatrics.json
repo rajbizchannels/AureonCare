@@ -1,6 +1,25 @@
 {
   "code": "geriatrics",
   "language": "ar",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    },
+    "Cognition": {
+      "name": "الوظائف المعرفية"
+    }
+  },
+  "appointmentTypes": {
+    "Follow-up Review": {
+      "name": "مراجعة متابعة"
+    },
+    "Medication Review": {
+      "name": "مراجعة الأدوية"
+    },
+    "Family Meeting": {
+      "name": "اجتماع عائلي"
+    }
+  },
   "formTemplates": {
     "geriatric-assessment-intake": {
       "fields": {

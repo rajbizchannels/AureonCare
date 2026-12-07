@@ -12,6 +12,20 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Family Meeting": {
+      "name": "Entretien familial"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "fields": {
+        "current_symptoms": {
+          "options": {
+            "Low mood": "Humeur dépressive"
+          }
+        }
+      }
     }
   }
 }

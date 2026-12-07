@@ -1,6 +1,11 @@
 {
   "code": "podiatry",
   "language": "ar",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    }
+  },
   "formTemplates": {
     "podiatry-intake": {
       "fields": {

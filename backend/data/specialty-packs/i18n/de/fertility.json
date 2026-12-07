@@ -1,6 +1,11 @@
 {
   "code": "fertility",
   "language": "de",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    }
+  },
   "appointmentTypes": {
     "Follow-up Consultation": {
       "name": "Folgekonsultation"

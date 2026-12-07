@@ -23,6 +23,13 @@
           }
         }
       }
+    },
+    "chiropractic-treatment-consent": {
+      "fields": {
+        "date": {
+          "label": "Datum"
+        }
+      }
     }
   }
 }

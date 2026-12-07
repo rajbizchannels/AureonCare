@@ -1,0 +1,18 @@
+{
+  "code": "physiotherapy",
+  "language": "ar",
+  "terminology": {
+    "appointment": "جلسة",
+    "appointments": "جلسات"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "التقييم الأولي"
+    }
+  }
+}

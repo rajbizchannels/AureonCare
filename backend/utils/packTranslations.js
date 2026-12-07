@@ -290,10 +290,13 @@ function checkTranslations({ packDir = PACK_DIR, i18nDir = I18N_DIR } = {}) {
       for (const [k, v] of strings) {
         if (!source.has(k)) { entry.unknown.push(k); continue; }
         if (!v.trim()) { entry.invalid.push(`${k} is empty`); continue; }
+        // Every code or placeholder in the English must survive (naming an instrument the
+        // English only implies, e.g. "PHQ-9" in a description, is fine).
         const want = protectedTokens(source.get(k));
         const got = protectedTokens(v);
-        if (want.join('|') !== got.join('|')) {
-          entry.invalid.push(`${k} must keep ${want.join(', ') || 'no codes'} (has ${got.join(', ') || 'none'})`);
+        const lost = want.filter((tok) => { const i = got.indexOf(tok); if (i < 0) return true; got.splice(i, 1); return false; });
+        if (lost.length) {
+          entry.invalid.push(`${k} must keep ${lost.join(', ')}`);
           continue;
         }
         entry.translated++;

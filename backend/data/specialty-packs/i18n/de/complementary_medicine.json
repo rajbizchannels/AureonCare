@@ -1,6 +1,10 @@
 {
   "code": "complementary_medicine",
   "language": "de",
+  "terminology": {
+    "appointment": "Sitzung",
+    "appointments": "Sitzungen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
@@ -32,6 +36,9 @@
           "options": {
             "No": "Nein"
           }
+        },
+        "date": {
+          "label": "Datum"
         }
       }
     },
@@ -39,6 +46,9 @@
       "fields": {
         "patient_name": {
           "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
         }
       }
     },
@@ -46,6 +56,9 @@
       "fields": {
         "patient_name": {
           "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
         },
         "change_since_last": {
           "options": {
@@ -58,6 +71,14 @@
       "fields": {
         "patient_name": {
           "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "potency": {
+          "options": {
+            "Other": "Sonstiges"
+          }
         }
       }
     },
@@ -66,9 +87,18 @@
         "patient_name": {
           "label": "Name des Patienten"
         },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
         "response": {
+          "label": "Reaktion",
           "options": {
             "No change": "Keine Veränderung"
+          }
+        },
+        "potency": {
+          "options": {
+            "Other": "Sonstiges"
           }
         }
       }

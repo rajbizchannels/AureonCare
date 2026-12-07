@@ -12,6 +12,20 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Family Meeting": {
+      "name": "Reunión familiar"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "fields": {
+        "current_symptoms": {
+          "options": {
+            "Low mood": "Estado de ánimo bajo"
+          }
+        }
+      }
     }
   }
 }

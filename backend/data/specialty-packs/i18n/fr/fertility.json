@@ -1,6 +1,11 @@
 {
   "code": "fertility",
   "language": "fr",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    }
+  },
   "appointmentTypes": {
     "Follow-up Consultation": {
       "name": "Consultation de suivi"

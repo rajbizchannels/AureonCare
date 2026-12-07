@@ -1,6 +1,11 @@
 {
   "code": "fertility",
   "language": "ar",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    }
+  },
   "appointmentTypes": {
     "Follow-up Consultation": {
       "name": "استشارة متابعة"

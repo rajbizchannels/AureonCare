@@ -1,6 +1,11 @@
 {
   "code": "emergency_medicine",
   "language": "fr",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    }
+  },
   "formTemplates": {
     "urgent-care-triage": {
       "fields": {

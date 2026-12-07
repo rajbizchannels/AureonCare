@@ -12,6 +12,20 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Family Meeting": {
+      "name": "Familiengespräch"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "fields": {
+        "current_symptoms": {
+          "options": {
+            "Low mood": "Gedrückte Stimmung"
+          }
+        }
+      }
     }
   }
 }

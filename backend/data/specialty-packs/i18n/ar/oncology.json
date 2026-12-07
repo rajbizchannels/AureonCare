@@ -12,6 +12,20 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Family Meeting": {
+      "name": "اجتماع عائلي"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "fields": {
+        "current_symptoms": {
+          "options": {
+            "Low mood": "تدنّي المزاج"
+          }
+        }
+      }
     }
   }
 }

@@ -1,6 +1,11 @@
 {
   "code": "podiatry",
   "language": "de",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    }
+  },
   "formTemplates": {
     "podiatry-intake": {
       "fields": {

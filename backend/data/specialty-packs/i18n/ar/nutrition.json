@@ -1,0 +1,28 @@
+{
+  "code": "nutrition",
+  "language": "ar",
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    }
+  },
+  "appointmentTypes": {
+    "Follow-up Review": {
+      "name": "مراجعة متابعة"
+    },
+    "Group Session": {
+      "name": "جلسة جماعية"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "fields": {
+        "restrictions": {
+          "options": {
+            "Other": "أخرى"
+          }
+        }
+      }
+    }
+  }
+}

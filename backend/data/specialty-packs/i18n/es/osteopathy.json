@@ -4,6 +4,11 @@
   "formTemplates": {
     "osteopathic-case-history": {
       "fields": {
+        "areas": {
+          "options": {
+            "Other": "Otro"
+          }
+        },
         "conditions": {
           "options": {
             "Diabetes": "Diabetes"
@@ -17,6 +22,9 @@
           "options": {
             "No": "No"
           }
+        },
+        "signed_on": {
+          "label": "Fecha"
         }
       }
     },
@@ -24,6 +32,9 @@
       "fields": {
         "patient_name": {
           "label": "Nombre del paciente"
+        },
+        "visit_date": {
+          "label": "Fecha"
         }
       }
     }
