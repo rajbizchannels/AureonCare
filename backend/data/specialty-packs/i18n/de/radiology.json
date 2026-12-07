@@ -1,15 +1,118 @@
 {
   "code": "radiology",
   "language": "de",
+  "label": "Radiologie und Bildgebung",
+  "description": "Startkonfiguration für eine bildgebende Einrichtung: Terminarten nach Modalität, mit einem Katalog für konventionelles Röntgen, Ultraschall, CT und MRT sowie der jeweils nötigen Vorbereitung.",
+  "terminology": {
+    "provider": "Radiologe/Radiologin",
+    "providers": "Radiologen",
+    "appointment": "Untersuchung",
+    "appointments": "Untersuchungen"
+  },
+  "serviceCategories": {
+    "Plain Radiography": {
+      "name": "Konventionelles Röntgen"
+    },
+    "Ultrasound": {
+      "name": "Ultraschall"
+    },
+    "Cross-sectional Imaging": {
+      "name": "Schnittbildgebung"
+    },
+    "Breast Imaging": {
+      "name": "Mammadiagnostik"
+    }
+  },
   "appointmentTypes": {
+    "Plain Radiograph": {
+      "name": "Röntgenaufnahme"
+    },
+    "Ultrasound": {
+      "name": "Ultraschall"
+    },
+    "CT Scan": {
+      "name": "CT-Untersuchung"
+    },
+    "MRI Scan": {
+      "name": "MRT-Untersuchung"
+    },
+    "Mammography": {
+      "name": "Mammographie"
+    },
+    "Image-guided Procedure": {
+      "name": "Bildgesteuerter Eingriff"
+    },
     "Results Consultation": {
       "name": "Befundbesprechung"
     }
   },
+  "offerings": {
+    "Chest Radiograph, Two Views": {
+      "name": "Röntgen Thorax in zwei Ebenen"
+    },
+    "Limb Radiograph": {
+      "name": "Röntgen einer Extremität"
+    },
+    "Spine Radiograph": {
+      "name": "Röntgen der Wirbelsäule"
+    },
+    "Abdominal Ultrasound, Complete": {
+      "name": "Ultraschall Abdomen, komplett",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen. Wasser trinken ist erlaubt. So bleibt die Gallenblase gut beurteilbar."
+    },
+    "Pelvic Ultrasound": {
+      "name": "Ultraschall des Beckens",
+      "preparationInstructions": "Kommen Sie mit voller Blase. Trinken Sie etwa einen halben Liter Wasser eine Stunde vorher und gehen Sie danach nicht zur Toilette."
+    },
+    "Soft Tissue Ultrasound": {
+      "name": "Weichteilsonographie"
+    },
+    "CT Head without Contrast": {
+      "name": "CT Schädel ohne Kontrastmittel"
+    },
+    "CT Abdomen and Pelvis": {
+      "name": "CT Abdomen und Becken",
+      "preparationInstructions": "Vier Stunden vorher nichts essen. Teilen Sie uns mit, ob Sie schon einmal auf Kontrastmittel reagiert haben oder Nierenprobleme haben."
+    },
+    "MRI Lumbar Spine without Contrast": {
+      "name": "MRT Lendenwirbelsäule ohne Kontrastmittel",
+      "preparationInstructions": "Lassen Sie alle Metallgegenstände zu Hause oder im Schließfach. Informieren Sie uns vorab über Herzschrittmacher, Implantate, chirurgische Clips oder Metallsplitter im Auge."
+    },
+    "MRI Brain": {
+      "name": "MRT Schädel",
+      "preparationInstructions": "Lassen Sie alle Metallgegenstände zu Hause oder im Schließfach. Informieren Sie uns vorab über Herzschrittmacher, Implantate oder chirurgische Clips."
+    },
+    "Screening Mammography, Bilateral": {
+      "name": "Screening-Mammographie, beidseits",
+      "preparationInstructions": "Verwenden Sie am Untersuchungstag kein Deodorant, keinen Puder und keine Körperlotion. Tragen Sie zweiteilige Kleidung, damit Sie nur den Oberkörper frei machen müssen."
+    },
+    "Ultrasound-guided Biopsy": {
+      "name": "Ultraschallgesteuerte Biopsie"
+    }
+  },
+  "inventoryCategories": {
+    "rad_contrast": {
+      "name": "Kontrastmittel"
+    },
+    "rad_consumables": {
+      "name": "Verbrauchsmaterial Bildgebung"
+    },
+    "rad_biopsy": {
+      "name": "Biopsienadeln und -sets"
+    }
+  },
   "formTemplates": {
     "imaging-safety-questionnaire": {
+      "name": "Sicherheitsfragebogen Bildgebung",
       "fields": {
+        "examination": {
+          "label": "Angeforderte Untersuchung"
+        },
+        "clinical_question": {
+          "label": "Welche Fragestellung soll die Untersuchung klären?"
+        },
         "pregnant": {
+          "label": "Besteht die Möglichkeit einer Schwangerschaft?",
           "options": {
             "No": "Nein",
             "Yes": "Ja",
@@ -17,16 +120,39 @@
           }
         },
         "metal_implants": {
+          "label": "Trifft eines der folgenden zu?",
           "options": {
+            "Pacemaker or defibrillator": "Herzschrittmacher oder Defibrillator",
+            "Cochlear implant": "Cochlea-Implantat",
+            "Aneurysm clip": "Aneurysma-Clip",
+            "Joint replacement": "Gelenkersatz",
+            "Metal fragment in the eye": "Metallsplitter im Auge",
+            "Surgical staples or clips": "Chirurgische Klammern oder Clips",
             "None of these": "Nichts davon"
           }
         },
+        "metal_work_history": {
+          "label": "Haben Sie jemals mit Metall gearbeitet oder eine Augenverletzung durch Metall gehabt?"
+        },
         "contrast_reaction": {
+          "label": "Haben Sie schon einmal auf Kontrastmittel reagiert?",
           "options": {
             "No": "Nein",
             "Yes": "Ja",
             "Not sure": "Nicht sicher"
           }
+        },
+        "kidney_problems": {
+          "label": "Haben Sie Nierenprobleme?"
+        },
+        "claustrophobia": {
+          "label": "Leiden Sie unter Platzangst?"
+        },
+        "weight": {
+          "label": "Körpergewicht (benötigt für Gerätegrenzen und Kontrastmitteldosierung)"
+        },
+        "confirmed": {
+          "label": "Ich bestätige, dass die obigen Angaben nach bestem Wissen korrekt sind"
         }
       }
     }

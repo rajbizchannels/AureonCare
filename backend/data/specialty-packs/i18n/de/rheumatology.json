@@ -1,9 +1,24 @@
 {
   "code": "rheumatology",
   "language": "de",
+  "label": "Rheumatologie",
+  "description": "Startkonfiguration für eine rheumatologische Praxis: Terminarten für Kontrollen und Injektionen, mit einem Katalog für Gelenkinjektionen und Biologika-Monitoring.",
+  "terminology": {
+    "provider": "Rheumatologe/Rheumatologin",
+    "providers": "Rheumatologen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Injections": {
+      "name": "Injektionen"
+    },
+    "Inflammatory Arthritis": {
+      "name": "Entzündliche Gelenkerkrankungen"
+    },
+    "Infusions": {
+      "name": "Infusionen"
     }
   },
   "appointmentTypes": {
@@ -18,34 +33,113 @@
     },
     "Infusion": {
       "name": "Infusion"
+    },
+    "Disease Activity Review": {
+      "name": "Kontrolle der Krankheitsaktivität"
+    },
+    "Monitoring Blood Review": {
+      "name": "Besprechung der Kontroll-Blutwerte"
     }
   },
   "offerings": {
+    "New Patient Rheumatology Consultation": {
+      "name": "Rheumatologische Erstkonsultation"
+    },
+    "Follow-up Rheumatology Consultation": {
+      "name": "Rheumatologische Folgekonsultation"
+    },
     "Major Joint Injection or Aspiration": {
       "name": "Injektion oder Punktion eines großen Gelenks"
     },
+    "Intermediate Joint Injection": {
+      "name": "Injektion eines mittelgroßen Gelenks"
+    },
+    "Small Joint Injection": {
+      "name": "Injektion eines kleinen Gelenks"
+    },
+    "Soft Tissue Injection": {
+      "name": "Weichteilinjektion"
+    },
+    "Therapeutic Injection, Intramuscular": {
+      "name": "Therapeutische Injektion, intramuskulär"
+    },
+    "Rheumatoid Arthritis Review": {
+      "name": "Kontrolle rheumatoide Arthritis"
+    },
+    "Psoriatic Arthritis Review": {
+      "name": "Kontrolle Psoriasis-Arthritis"
+    },
+    "Axial Spondyloarthritis Review": {
+      "name": "Kontrolle axiale Spondyloarthritis"
+    },
     "Biologic Infusion": {
       "name": "Biologika-Infusion"
+    },
+    "DMARD Monitoring Review": {
+      "name": "DMARD-Monitoring"
     }
   },
   "inventoryCategories": {
+    "rheum_injectables": {
+      "name": "Injizierbare Kortikosteroide und Lokalanästhetika"
+    },
     "rheum_biologics": {
       "name": "Biologika"
+    },
+    "rheum_procedure": {
+      "name": "Sets für Gelenkinjektionen"
     }
   },
   "formTemplates": {
     "rheumatology-intake": {
+      "name": "Rheumatologische Aufnahme",
       "fields": {
         "affected_joints": {
+          "label": "Welche Gelenke sind betroffen?",
           "options": {
+            "Hands": "Hände",
+            "Wrists": "Handgelenke",
+            "Elbows": "Ellenbogen",
+            "Shoulders": "Schultern",
             "Neck": "Nacken",
-            "Back": "Rücken"
+            "Back": "Rücken",
+            "Hips": "Hüften",
+            "Knees": "Knie",
+            "Ankles": "Sprunggelenke",
+            "Feet": "Füße"
           }
         },
         "morning_stiffness": {
+          "label": "Morgensteifigkeit",
           "options": {
-            "None": "Keine"
+            "None": "Keine",
+            "Under 30 minutes": "Unter 30 Minuten",
+            "30 to 60 minutes": "30 bis 60 Minuten",
+            "Over an hour": "Über eine Stunde"
           }
+        },
+        "pattern": {
+          "label": "Sind die Schmerzen in Ruhe oder bei Belastung stärker?",
+          "options": {
+            "Worse with rest, better with movement": "Stärker in Ruhe, besser bei Bewegung",
+            "Worse with use": "Stärker bei Belastung",
+            "No clear pattern": "Kein klares Muster"
+          }
+        },
+        "swelling": {
+          "label": "Schwellen die Gelenke an?"
+        },
+        "skin_psoriasis": {
+          "label": "Haben Sie oder jemand in Ihrer Familie Schuppenflechte (Psoriasis)?"
+        },
+        "eye_symptoms": {
+          "label": "Gerötete oder schmerzhafte Augen?"
+        },
+        "previous_dmards": {
+          "label": "Frühere krankheitsmodifizierende Medikamente (Basistherapie) und warum sie abgesetzt wurden"
+        },
+        "infections": {
+          "label": "Kürzliche oder wiederkehrende Infektionen oder Tuberkulose-Kontakt"
         },
         "medications": {
           "label": "Aktuelle Medikamente mit Dosierung"
