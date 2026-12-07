@@ -301,7 +301,8 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to create preapproval');
+    // Show the server's reason (a missing patient, a bad date…) rather than a generic failure.
+    if (!response.ok) { const d = await response.json().catch(() => ({})); throw new Error(d.error || d.message || 'Failed to create preapproval'); }
     return response.json();
   },
   updatePreapproval: async (id, data) => {
@@ -310,7 +311,7 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to update preapproval');
+    if (!response.ok) { const d = await response.json().catch(() => ({})); throw new Error(d.error || d.message || 'Failed to update preapproval'); }
     return response.json();
   },
   deletePreapproval: async (id) => {

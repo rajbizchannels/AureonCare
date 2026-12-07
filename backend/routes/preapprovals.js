@@ -87,7 +87,7 @@ router.get('/check-clearinghouse/status', async (req, res) => {
 
 // Create new preapproval request
 router.post('/', async (req, res) => {
-  const {
+  let {
     preapproval_number,
     patient_id,
     insurance_payer_id,
@@ -100,6 +100,27 @@ router.post('/', async (req, res) => {
     clinical_notes,
     submitToClearinghouse
   } = req.body;
+
+  // Optional fields left empty in the form arrive as '' — store them as "not given" (an empty
+  // string is not a date or a number to Postgres, which answered 400 and nothing was saved).
+  const blank = (v) => (v === '' || v === undefined ? null : v);
+  service_start_date = blank(service_start_date);
+  service_end_date = blank(service_end_date);
+  insurance_payer_id = blank(insurance_payer_id);
+  clinical_notes = blank(clinical_notes);
+  estimated_cost = blank(estimated_cost) === null || Number.isNaN(Number(estimated_cost)) ? null : Number(estimated_cost);
+  const DATE = /^\d{4}-\d{2}-\d{2}$/;
+  const UUID = /^[0-9a-f-]{36}$/i;
+  if (!patient_id || !UUID.test(String(patient_id))) return res.status(400).json({ error: 'Choose the patient.' });
+  if (insurance_payer_id && !UUID.test(String(insurance_payer_id))) return res.status(400).json({ error: 'Choose the insurer from the list.' });
+  if (!String(requested_service || '').trim()) return res.status(400).json({ error: 'Describe the service that needs authorisation.' });
+  for (const [label, d] of [['start', service_start_date], ['end', service_end_date]]) {
+    if (d && !DATE.test(String(d).slice(0, 10))) return res.status(400).json({ error: `The service ${label} date must be a date.` });
+  }
+  if (service_start_date && service_end_date && String(service_end_date) < String(service_start_date)) {
+    return res.status(400).json({ error: 'The service end date is before the start date.' });
+  }
+  if (estimated_cost !== null && estimated_cost < 0) return res.status(400).json({ error: 'The estimated cost cannot be negative.' });
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request

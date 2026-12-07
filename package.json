@@ -92,6 +92,7 @@
     "test:imaging-diary-monitoring": "node backend/test/clinical/imaging-diary-monitoring.test.js",
     "test:dpa": "node backend/test/legal/dpa.test.js",
     "test:sealed-secrets": "node backend/test/security/sealed-secrets.test.js",
+    "test:signup-preapproval": "node backend/test/regressions/signup-preapproval.test.js",
     "secrets:encrypt": "node backend/scripts/encrypt-integration-secrets.js",
     "legal:build": "node backend/scripts/build-legal-pages.js",
     "test:clinical": "node backend/test/clinical/clinical-features.test.js",

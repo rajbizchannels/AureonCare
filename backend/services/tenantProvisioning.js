@@ -68,14 +68,31 @@ async function provisionTenant(pool, opts) {
     await client.query('SELECT control.provision_schema($1)', [schema]);
 
     // provision_schema clones table structure only — not triggers. Secure messages keep their
-    // thread's last-message time and count with a trigger (migration 111), so add it here.
-    await client.query(`DO $t$ BEGIN
-      IF to_regclass('${schema}.messages') IS NOT NULL AND to_regprocedure('public.touch_message_thread()') IS NOT NULL THEN
-        DROP TRIGGER IF EXISTS trg_touch_message_thread ON ${schema}.messages;
-        CREATE TRIGGER trg_touch_message_thread AFTER INSERT ON ${schema}.messages
-          FOR EACH ROW EXECUTE FUNCTION public.touch_message_thread();
-      END IF;
-    END $t$`);
+    // thread's last-message time and count with a trigger (migration 111). The new tables belong to
+    // the owner (provision_schema is SECURITY DEFINER), and only an owner may add a trigger, so the
+    // owner-run control.attach_tenant_triggers (migration 123) does it. Without that function (a
+    // database before 123) the app tries itself, and if it is not allowed the practice is still
+    // created: messaging works, and migration 123 adds the missing trigger later.
+    await client.query('SAVEPOINT tenant_triggers');
+    try {
+      const { rows: [fn] } = await client.query("SELECT to_regprocedure('control.attach_tenant_triggers(text)') IS NOT NULL AS ok");
+      if (fn && fn.ok) {
+        await client.query('SELECT control.attach_tenant_triggers($1)', [schema]);
+      } else {
+        await client.query(`DO $t$ BEGIN
+          IF to_regclass('${schema}.messages') IS NOT NULL AND to_regprocedure('public.touch_message_thread()') IS NOT NULL THEN
+            DROP TRIGGER IF EXISTS trg_touch_message_thread ON ${schema}.messages;
+            CREATE TRIGGER trg_touch_message_thread AFTER INSERT ON ${schema}.messages
+              FOR EACH ROW EXECUTE FUNCTION public.touch_message_thread();
+          END IF;
+        END $t$`);
+      }
+      await client.query('RELEASE SAVEPOINT tenant_triggers');
+    } catch (e) {
+      await client.query('ROLLBACK TO SAVEPOINT tenant_triggers');
+      if (e.code !== '42501') throw e;
+      console.warn(`[provisioning] ${schema}: messaging trigger not added (${e.message}); paste migration 123 to add it.`);
+    }
 
     // Seed the tenant's primary site. provision_schema clones structure only, and
     // tenant/004 will never run for this schema (it inherits template's

@@ -298,7 +298,12 @@ router.get('/trial/verify', verifyLimiter, async (req, res) => {
       }
       return back(listing ? 'listing=ready' : 'trial=ready');
     } catch (err) {
-      await pool.query(`UPDATE control.signup_intents SET status = 'failed', failure_reason = $2 WHERE id = $1`, [intent.id, String(err.message).slice(0, 500)]).catch(() => {});
+      // Provisioning runs in one transaction, so nothing of the workspace is left behind. Put the sign-up
+      // back to pending with its link, so the same email link works again once the problem is fixed,
+      // and keep the reason for support.
+      await pool.query(
+        `UPDATE control.signup_intents SET status = 'pending', verify_token_hash = $3, failure_reason = $2 WHERE id = $1`,
+        [intent.id, String(err.message).slice(0, 500), sha(req.query.t || '')]).catch(() => {});
       console.error('[signup] trial provisioning failed:', err);
       return back('trial=failed');
     }
