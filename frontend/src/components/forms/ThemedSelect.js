@@ -30,7 +30,7 @@ const PALETTE = {
     option: 'text-slate-200',
     activeBg: 'bg-slate-700',
     selected: 'text-cyan-400',
-    placeholder: 'text-slate-500',
+    placeholder: 'text-slate-400',
   },
   light: {
     box: 'bg-white border-gray-300 text-gray-900',
@@ -39,7 +39,7 @@ const PALETTE = {
     option: 'text-gray-700',
     activeBg: 'bg-gray-100',
     selected: 'text-blue-600',
-    placeholder: 'text-gray-400',
+    placeholder: 'text-gray-500',
   },
   auto: {
     box: 'bg-white dark:bg-slate-800 border-gray-300 dark:border-slate-600 text-gray-900 dark:text-white',
@@ -48,7 +48,7 @@ const PALETTE = {
     option: 'text-gray-700 dark:text-slate-200',
     activeBg: 'bg-gray-100 dark:bg-slate-700',
     selected: 'text-blue-600 dark:text-cyan-400',
-    placeholder: 'text-gray-400 dark:text-slate-500',
+    placeholder: 'text-gray-500 dark:text-slate-400',
   },
 };
 

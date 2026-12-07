@@ -144,7 +144,7 @@ const DynamicFormBuilder = ({
       {/* Field list */}
       <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
         {fields.length === 0 && (
-          <div className={`flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed ${dark ? 'border-slate-700 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
+          <div className={`flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed ${dark ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500'}`}>
             <Plus className="w-8 h-8 mb-2" />
             <p className="text-sm">Click a field type to add it</p>
           </div>
@@ -175,7 +175,7 @@ const DynamicFormBuilder = ({
                   {field.label}
                   {field.required && <span className="text-red-400 ml-1 text-xs">*</span>}
                 </span>
-                <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
                   {field.type}
                 </span>
                 <div className="flex items-center gap-1 ml-1" onClick={e => e.stopPropagation()}>

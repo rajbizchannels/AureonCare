@@ -150,8 +150,8 @@ const PlatformSetupGuide = ({ theme }) => {
         onClick={() => setExpanded(!expanded)}
         className={`w-full px-6 py-3 flex items-center justify-between text-sm font-medium transition-colors ${
           theme === 'dark'
-            ? 'text-slate-500 hover:text-slate-300 hover:bg-slate-700/30'
-            : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
+            ? 'text-slate-400 hover:text-slate-300 hover:bg-slate-700/30'
+            : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
         }`}
       >
         <span className="flex items-center gap-2">
@@ -1908,7 +1908,7 @@ const AdminPanelView = ({
           {!clinicSettings.timezone && (() => {
             const guess = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
             return guess ? (
-              <button type="button" onClick={() => updateClinicSetting('timezone', guess)} className="mt-1 text-xs text-cyan-600 hover:underline">
+              <button type="button" onClick={() => updateClinicSetting('timezone', guess)} className={`mt-1 text-xs hover:underline ${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700'}`}>
                 {(t.useThisTimezone || 'Use this computer\'s time zone ({tz})').replace('{tz}', guess)}
               </button>
             ) : null;
@@ -2296,7 +2296,7 @@ const AdminPanelView = ({
                   {t.whatsappNotifications || 'WhatsApp Notifications'}
                 </span>
                 {!isPhoneValid(prefWhatsappNumber) && (
-                  <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     {prefWhatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                   </p>
                 )}
@@ -2491,7 +2491,7 @@ const AdminPanelView = ({
                       WhatsApp Notifications
                     </p>
                     {!isPhoneValid(userFormData.whatsappNumber) && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {userFormData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                       </p>
                     )}
@@ -2587,7 +2587,7 @@ const AdminPanelView = ({
                   />
                   {userFormData.npi && !isValidNpi(userFormData.npi)
                     ? <p className="text-red-500 text-xs mt-1">{t.invalidNpi || 'Not a valid NPI (10 digits with a check digit).'}</p>
-                    : <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{t.npiHelp || 'Needed for e-prescribing and on claims.'}</p>}
+                    : <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.npiHelp || 'Needed for e-prescribing and on claims.'}</p>}
                 </div>
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
@@ -2605,7 +2605,7 @@ const AdminPanelView = ({
                   />
                   {userFormData.dea_number && !isValidDea(userFormData.dea_number)
                     ? <p className="text-red-500 text-xs mt-1">{t.invalidDea || 'Not a valid DEA number (2 letters, 7 digits).'}</p>
-                    : <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{t.deaHelp || 'Only for prescribing controlled substances.'}</p>}
+                    : <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.deaHelp || 'Only for prescribing controlled substances.'}</p>}
                 </div>
               </div>
             )}
@@ -3230,7 +3230,7 @@ const AdminPanelView = ({
           <p className={`font-medium ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'}`}>
             Database Migration Required
           </p>
-          <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-yellow-400/80' : 'text-yellow-600'}`}>
+          <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-yellow-400/80' : 'text-yellow-700'}`}>
             Please run the migrations: npm run migrate, then npm run migrate:tenants
           </p>
         </div>
@@ -3342,7 +3342,7 @@ const AdminPanelView = ({
                 placeholder="e.g. Ward Clerk"
               />
               {customRoleName.trim() && (
-                <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   Stored as <code>{customRoleName.trim().toLowerCase().replace(/\s+/g, '_')}</code>
                 </p>
               )}
@@ -3393,7 +3393,7 @@ const AdminPanelView = ({
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs ${
                       theme === 'dark' ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-700'}`}>
                 <span className="capitalize">{role.replace(/_/g, ' ')}</span>
-                <span className={theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}>built-in</span>
+                <span className={theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}>built-in</span>
               </span>
             ))}
           {customRoles.map((role) => (
@@ -3542,7 +3542,7 @@ const AdminPanelView = ({
               theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'
             }`}
           />
-          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Range: 5-480 minutes (5 min to 8 hours)
           </p>
         </div>
@@ -3561,7 +3561,7 @@ const AdminPanelView = ({
               theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'
             }`}
           />
-          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Range: 5-120 minutes (5 min to 2 hours)
           </p>
         </div>
@@ -3580,7 +3580,7 @@ const AdminPanelView = ({
               theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'
             }`}
           />
-          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Range: 1-365 days (1 day to 1 year)
           </p>
         </div>
@@ -3599,7 +3599,7 @@ const AdminPanelView = ({
               theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'
             }`}
           />
-          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Range: 0-168 hours (0 to 7 days)
           </p>
         </div>
@@ -3645,7 +3645,7 @@ const AdminPanelView = ({
               Download a backup file to your computer
             </p>
             {lastBackup.local && (
-              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 Last backup: {new Date(lastBackup.local).toLocaleString()}
               </p>
             )}
@@ -3695,7 +3695,7 @@ const AdminPanelView = ({
               Backup to Google Drive
             </p>
             {lastBackup.googleDrive && (
-              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 Last backup: {new Date(lastBackup.googleDrive).toLocaleString()}
               </p>
             )}
@@ -3745,7 +3745,7 @@ const AdminPanelView = ({
               Backup to Microsoft OneDrive
             </p>
             {lastBackup.oneDrive && (
-              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 Last backup: {new Date(lastBackup.oneDrive).toLocaleString()}
               </p>
             )}
@@ -3780,7 +3780,7 @@ const AdminPanelView = ({
             <p className={`font-medium ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'}`}>
               Warning
             </p>
-            <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-yellow-400/80' : 'text-yellow-600'}`}>
+            <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-yellow-400/80' : 'text-yellow-700'}`}>
               Restoring from backup will replace all current data. This action cannot be undone.
             </p>
           </div>
@@ -3799,7 +3799,7 @@ const AdminPanelView = ({
               >
                 Restore from {cloudProviders.length === 1 ? cloudProviders[0].label : 'cloud backup'}
               </button>
-              <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 Or upload a backup file from this computer:
               </p>
             </div>
@@ -3885,7 +3885,7 @@ const AdminPanelView = ({
             >
               <Download className={`w-5 h-5 mb-1 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-500'}`} />
               <span className="font-medium text-sm">{b.label}</span>
-              <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{b.desc}</span>
+              <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{b.desc}</span>
             </button>
           ))}
         </div>
@@ -3976,7 +3976,7 @@ const AdminPanelView = ({
             >
               <Download className={`w-5 h-5 mb-1 ${theme === 'dark' ? 'text-orange-400' : 'text-orange-500'}`} />
               <span className="font-medium text-sm">{b.label}</span>
-              <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{b.desc}</span>
+              <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{b.desc}</span>
             </button>
           ))}
         </div>

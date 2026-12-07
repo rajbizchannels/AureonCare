@@ -414,7 +414,7 @@ const AIAssistButton = ({
             </div>
 
             {error && (
-              <div role="alert" className="p-3 rounded-lg bg-red-500/10 text-red-400 text-sm flex items-start gap-2">
+              <div role="alert" className="p-3 rounded-lg bg-red-500/10 text-red-700 dark:text-red-400 text-sm flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /><span>{error}</span>
               </div>
             )}
@@ -450,7 +450,7 @@ const AIAssistButton = ({
             {/* Step 2: the draft, with its actions. */}
             {draft && !rejected && (
               <>
-                <div className="flex items-start gap-2 p-2 rounded bg-indigo-500/10 text-indigo-400 text-xs">
+                <div className="flex items-start gap-2 p-2 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs">
                   <Bot className="w-4 h-4 shrink-0" />{tr('aiDraftBanner', 'AI-generated draft. Check every fact before you accept it.')}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-2">

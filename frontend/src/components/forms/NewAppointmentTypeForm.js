@@ -173,7 +173,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.appointmentTypeName || 'Appointment Type Name'} <span className="text-red-400">*</span>
+                  {t.appointmentTypeName || 'Appointment Type Name'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -201,7 +201,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-400">*</span>
+                    {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="number"

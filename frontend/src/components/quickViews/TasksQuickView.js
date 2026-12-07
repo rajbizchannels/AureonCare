@@ -43,9 +43,9 @@ const TasksQuickView = ({ theme, t, tasks, onClose, onCompleteTask, setEditingIt
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{task.title}</h3>
                         <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                          task.priority === 'High' || task.priority === 'high' ? 'bg-red-500/20 text-red-400' :
-                          task.priority === 'Medium' || task.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-blue-500/20 text-blue-400'
+                          task.priority === 'High' || task.priority === 'high' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                          task.priority === 'Medium' || task.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                          'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                         }`}>
                           {task.priority}
                         </span>

@@ -242,7 +242,7 @@ const WaitlistManagementView = ({
                     <div className="flex items-center gap-3 flex-wrap">
                       {getStatusBadge(entry.status)}
                       {entry.priority && getPriorityBadge(entry.priority)}
-                      <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         Added: {formatDate(entry.createdAt)}
                       </span>
                     </div>

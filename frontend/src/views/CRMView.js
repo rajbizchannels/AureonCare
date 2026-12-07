@@ -62,7 +62,7 @@ const CRMView = ({ theme, setShowForm, setCurrentModule, currentModule, crmRefre
           <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.emailCampaign || 'Email Campaign'}</h3>
           <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.sendBulkEmailsToPatients || 'Send bulk emails to patients'}</p>
           {!loading && (
-            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {campaignCount} {campaignCount === 1 ? 'campaign' : 'campaigns'}
             </p>
           )}
@@ -100,7 +100,7 @@ const CRMView = ({ theme, setShowForm, setCurrentModule, currentModule, crmRefre
           <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.healthcareOfferings || 'Healthcare Offerings'}</h3>
           <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.manageServices || 'Manage healthcare services and offerings'}</p>
           {!loading && (
-            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {offeringCount} {offeringCount === 1 ? 'offering' : 'offerings'}
             </p>
           )}
@@ -114,7 +114,7 @@ const CRMView = ({ theme, setShowForm, setCurrentModule, currentModule, crmRefre
           <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.appointmentTypes || 'Appointment Types'}</h3>
           <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.manageAppointmentTypes || 'Manage appointment types and durations'}</p>
           {!loading && (
-            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {appointmentTypeCount} {appointmentTypeCount === 1 ? 'type' : 'types'}
             </p>
           )}
@@ -128,7 +128,7 @@ const CRMView = ({ theme, setShowForm, setCurrentModule, currentModule, crmRefre
           <h3 className={`text-lg font-semibold mb-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.intakeForms || 'Intake Forms'}</h3>
           <p className={`text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.manageIntakeForms || 'Manage patient intake forms and consents'}</p>
           {!loading && (
-            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {intakeFormCount} {intakeFormCount === 1 ? 'form' : 'forms'}
             </p>
           )}

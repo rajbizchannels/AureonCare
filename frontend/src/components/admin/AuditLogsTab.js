@@ -685,7 +685,7 @@ const AuditLogsTab = ({ theme, api, addNotification }) => {
                     <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-900'}`}>
                       <div>
                         <div className="font-medium">{log.user_name || t.unknown || 'Unknown'}</div>
-                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
+                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                           {log.user_email || t.notApplicable || 'N/A'}
                         </div>
                       </div>
@@ -699,7 +699,7 @@ const AuditLogsTab = ({ theme, api, addNotification }) => {
                     <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-gray-300' : 'text-gray-900'}`}>
                       <div>
                         <div className="font-medium">{log.resource_name}</div>
-                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'} capitalize`}>
+                        <div className={`text-xs ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'} capitalize`}>
                           {RESOURCE_TYPE_LABELS[log.resource_type] || log.resource_type}
                         </div>
                       </div>
@@ -716,7 +716,7 @@ const AuditLogsTab = ({ theme, api, addNotification }) => {
                           setSelectedLog(log);
                           setShowDetailModal(true);
                         }}
-                        className={`text-blue-500 hover:text-blue-600 font-medium`}
+                        className={`font-medium ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
                       >
                         {t.viewDetails || 'View Details'}
                       </button>

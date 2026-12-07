@@ -174,7 +174,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient <span className="text-red-400">*</span>
+                Patient <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -192,7 +192,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Form Type <span className="text-red-400">*</span>
+                Form Type <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -211,7 +211,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Form Name <span className="text-red-400">*</span>
+                Form Name <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -226,7 +226,7 @@ const NewIntakeFormForm = ({ theme, api, patients, editingForm, onClose, onSucce
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status <span className="text-red-400">*</span>
+                Status <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}

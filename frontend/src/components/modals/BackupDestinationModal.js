@@ -187,7 +187,7 @@ const BackupDestinationModal = ({
                   }`} />
                   <span className="min-w-0">
                     <span className="block text-sm font-medium truncate">{f.fileName}</span>
-                    <span className={`block text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <span className={`block text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                       {[formatWhen(f.createdAt), formatSize(f.sizeBytes)].filter(Boolean).join(' · ')}
                     </span>
                   </span>

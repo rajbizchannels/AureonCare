@@ -119,7 +119,7 @@ const Modal = ({ title, onClose, children, wide }) => (
 const FormField = ({ label, required, error, children }) => (
   <div>
     <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
-      {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      {label}{required && <span className="text-red-600 dark:text-red-400 ml-0.5">*</span>}
     </label>
     {children}
     {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
@@ -169,7 +169,7 @@ const Table = ({ headers, children, empty, theme }) => (
         {children}
       </tbody>
     </table>
-    {empty && <div className={`text-center py-12 text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{empty}</div>}
+    {empty && <div className={`text-center py-12 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{empty}</div>}
   </div>
 );
 
@@ -400,7 +400,7 @@ const JournalEntryForm = ({ accounts, onSave, onClose, currency = 'USD' }) => {
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-gray-600 dark:text-slate-400">{t.acctJournalLines || 'Journal Lines'}</p>
-          <button type="button" onClick={addLine} className="text-xs text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
+          <button type="button" onClick={addLine} className="text-xs text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 dark:hover:text-emerald-300 flex items-center gap-1">
             <Plus size={12} /> {t.acctAddLine || 'Add Line'}
           </button>
         </div>
@@ -434,11 +434,11 @@ const JournalEntryForm = ({ accounts, onSave, onClose, currency = 'USD' }) => {
           </div>
         ))}
         <div className={`flex gap-6 text-sm px-2 py-1.5 rounded-lg ${isBalanced ? 'bg-green-50 dark:bg-green-900/20' : 'bg-red-50 dark:bg-red-900/20'}`}>
-          <span>{t.debit || 'Debit'}: <strong className="text-green-700">{formatCurrency(totalDebit, currency)}</strong></span>
-          <span>{t.credit || 'Credit'}: <strong className="text-red-600">{formatCurrency(totalCredit, currency)}</strong></span>
+          <span>{t.debit || 'Debit'}: <strong className="text-green-700 dark:text-green-400">{formatCurrency(totalDebit, currency)}</strong></span>
+          <span>{t.credit || 'Credit'}: <strong className="text-red-700 dark:text-red-400">{formatCurrency(totalCredit, currency)}</strong></span>
           {isBalanced
-            ? <span className="text-green-600 flex items-center gap-1"><CheckCircle size={13} />{t.acctBalanced || 'Balanced'}</span>
-            : <span className="text-red-600">{(t.acctNotBalancedDiff || 'Not balanced (diff: {amount})').replace('{amount}', formatCurrency(Math.abs(totalDebit - totalCredit), currency))}</span>}
+            ? <span className="text-green-700 dark:text-green-400 flex items-center gap-1"><CheckCircle size={13} />{t.acctBalanced || 'Balanced'}</span>
+            : <span className="text-red-700 dark:text-red-400">{(t.acctNotBalancedDiff || 'Not balanced (diff: {amount})').replace('{amount}', formatCurrency(Math.abs(totalDebit - totalCredit), currency))}</span>}
         </div>
       </div>
 
@@ -668,7 +668,7 @@ const StatementForm = ({ onSave, onClose, currency = 'USD' }) => {
       </div>
       <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-lg p-3 text-sm">
         <span className="font-medium">{t.acctCurrentBalance || 'Current Balance'}: </span>
-        <span className={currentBalance > 0 ? 'text-red-600 font-bold' : 'text-green-600 font-bold'}>{formatCurrency(currentBalance, currency)}</span>
+        <span className={currentBalance > 0 ? 'text-red-700 dark:text-red-400 font-bold' : 'text-green-700 dark:text-green-400 font-bold'}>{formatCurrency(currentBalance, currency)}</span>
       </div>
       <FormField label={t.notes || 'Notes'}><Textarea value={form.notes} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></FormField>
       <div className="flex gap-2 pt-2 justify-end">
@@ -1026,7 +1026,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
               return (
                 <div key={type} className={`flex items-center justify-between py-1.5 border-b last:border-0 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'}`}>
                   <span className={`text-sm capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{pluralLabels[type] || `${type}s`} ({typeAccts.length})</span>
-                  <span className={`text-sm font-semibold ${type === 'expense' || type === 'liability' ? 'text-red-600' : 'text-green-600'}`}>{formatCurrency(total, currency)}</span>
+                  <span className={`text-sm font-semibold ${type === 'expense' || type === 'liability' ? 'text-red-700 dark:text-red-400' : 'text-green-700 dark:text-green-400'}`}>{formatCurrency(total, currency)}</span>
                 </div>
               );
             })}
@@ -1080,7 +1080,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
               {acct.parentName && <div className="text-xs text-gray-400">↳ {acct.parentName}</div>}
             </td>
             <td className={`px-4 py-3 text-xs capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{ACCOUNT_TYPE_LABELS[acct.accountType] || acct.accountType?.replace(/_/g,' ')}</td>
-            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{acct.accountSubtype?.replace(/_/g,' ') || '—'}</td>
+            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{acct.accountSubtype?.replace(/_/g,' ') || '—'}</td>
             <td className="px-4 py-3 text-sm font-medium">
               <span className={parseFloat(acct.currentBalance) < 0 ? 'text-red-600' : theme === 'dark' ? 'text-white' : 'text-gray-900'}>
                 {formatCurrency(acct.currentBalance || 0, currency)}
@@ -1135,7 +1135,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
             <td className={`px-4 py-3 text-sm max-w-48 truncate ${theme === 'dark' ? 'text-slate-300' : ''}`}>{je.description}</td>
             <td className="px-4 py-3 text-sm font-medium text-green-600">{formatCurrency(je.totalDebit, currency)}</td>
             <td className="px-4 py-3 text-sm font-medium text-red-500">{formatCurrency(je.totalCredit, currency)}</td>
-            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{je.referenceNumber || '—'}</td>
+            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{je.referenceNumber || '—'}</td>
             <td className="px-4 py-3"><Badge status={je.status} /></td>
             <td className="px-4 py-3">
               <div className="flex gap-1">
@@ -1197,7 +1197,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
             <td className="px-4 py-3 text-sm text-green-500">{formatCurrency(ar.paidAmount || 0, currency)}</td>
             <td className="px-4 py-3 text-sm font-medium text-red-500">{formatCurrency(ar.balanceDue || 0, currency)}</td>
             <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-300' : ''}`}>{formatDate(ar.dueDate)}</td>
-            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{AGING_LABELS[ar.agingBucket || 'current'] || ar.agingBucket?.replace(/_/g,' ')}</td>
+            <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{AGING_LABELS[ar.agingBucket || 'current'] || ar.agingBucket?.replace(/_/g,' ')}</td>
             <td className="px-4 py-3"><Badge status={ar.status} /></td>
             <td className="px-4 py-3">
               {can('accounts_receivable','edit') && (
@@ -1379,7 +1379,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
         {loading ? (
-          <div className={`flex items-center justify-center h-48 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+          <div className={`flex items-center justify-center h-48 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             <RefreshCw size={24} className="animate-spin mr-2" /> {t.loading || 'Loading'}…
           </div>
         ) : tabContent[activeTab]?.()}

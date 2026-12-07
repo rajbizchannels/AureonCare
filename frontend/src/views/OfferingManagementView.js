@@ -584,7 +584,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredOfferings.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No offerings found. Click "Add New" to create one.
                 </div>
               )}
@@ -606,7 +606,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredPackages.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No packages found. Click "Add New" to create one.
                 </div>
               )}
@@ -627,7 +627,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredCategories.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No categories found.
                 </div>
               )}
@@ -647,7 +647,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredPromotions.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
+                <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No promotions found. Click "Add New" to create one.
                 </div>
               )}
@@ -1051,7 +1051,7 @@ const StatCard = ({ title, value, icon: Icon, color, theme }) => {
     }`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-gray-500 mb-1">{title}</p>
+          <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{title}</p>
           <p className="text-2xl font-bold">{value}</p>
         </div>
         <div className={`w-12 h-12 rounded-lg ${colors[color]} flex items-center justify-center`}>

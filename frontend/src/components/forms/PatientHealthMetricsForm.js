@@ -604,7 +604,7 @@ const PatientHealthMetricsForm = ({
                 rows={3}
                 className={inputClass}
               />
-              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 Include relevant lifestyle factors such as tobacco/alcohol use, occupation, exercise habits, and living arrangements.
               </p>
             </div>
@@ -743,7 +743,7 @@ const PatientHealthMetricsForm = ({
                 </div>
               )}
 
-              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs mr-2 ${theme === 'dark' ? 'bg-green-900/40 text-green-400' : 'bg-green-100 text-green-700'}`}>
                   Rx
                 </span>
@@ -896,7 +896,7 @@ const PatientHealthMetricsForm = ({
                   </div>
                 )}
 
-                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   Type to search and click to add medications. Click × on chips to remove.
                 </p>
               </div>
@@ -929,7 +929,7 @@ const PatientHealthMetricsForm = ({
                         </option>
                       ))}
                     </ThemedSelect>
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       When multiple telehealth platforms are enabled, the patient's preferred platform will be used for session links.
                     </p>
                   </>

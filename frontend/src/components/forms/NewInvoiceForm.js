@@ -341,7 +341,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>
-                {t?.patient || 'Patient'} <span className="text-red-400">*</span>
+                {t?.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -361,7 +361,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
 
             <div>
               <label className={labelClass}>
-                {t?.dueDate || 'Due Date'} <span className="text-red-400">*</span>
+                {t?.dueDate || 'Due Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -432,7 +432,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
                   {/* Description */}
                   <div className="mb-3">
                     <label className={labelClass}>
-                      {t?.description || 'Description'} <span className="text-red-400">*</span>
+                      {t?.description || 'Description'} <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"

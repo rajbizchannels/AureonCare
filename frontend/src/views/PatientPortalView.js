@@ -1256,7 +1256,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 // View mode
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.provider || 'Provider'}
                     </p>
                     <h3 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1267,7 +1267,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         : apt.doctor || t.providerTBD}
                     </h3>
                     {apt.provider_specialization && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {apt.provider_specialization}
                       </p>
                     )}
@@ -1285,10 +1285,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      apt.status === 'scheduled' ? 'bg-blue-500/20 text-blue-400' :
-                      apt.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                      apt.status === 'cancelled' ? 'bg-red-500/20 text-red-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      apt.status === 'scheduled' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      apt.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      apt.status === 'cancelled' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {apt.status === 'scheduled' ? t.scheduled :
                        apt.status === 'cancelled' ? 'Cancelled' :
@@ -1348,9 +1348,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        entry.status === 'active' ? 'bg-orange-500/20 text-orange-400' :
-                        entry.status === 'notified' ? 'bg-blue-500/20 text-blue-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        entry.status === 'active' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                        entry.status === 'notified' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {entry.status === 'active' ? 'Waiting' :
                          entry.status === 'notified' ? 'Notified' :
@@ -2327,7 +2327,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {pharmacy.pharmacyName || pharmacy.pharmacy_name}
                       {(pharmacy.isPreferred || pharmacy.is_preferred) && (
-                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary}</span>
+                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">{t.primary}</span>
                       )}
                     </p>
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -2716,7 +2716,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     {rx.medicationName || rx.medication_name}
                   </h3>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.prescribedBy || 'Prescribed by'}: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
@@ -2751,7 +2751,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    rx.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                    rx.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {rx.status}
                   </span>
@@ -2929,7 +2929,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   >
                     Join Waitlist - Get notified when a slot opens
                   </button>
-                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     You'll be notified via email if this slot becomes available
                   </p>
                 </div>
@@ -3539,7 +3539,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {selectedPrescription.medicationName || selectedPrescription.medication_name}
                 </h3>
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
-                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                 }`}>
                   {selectedPrescription.status}
                 </span>

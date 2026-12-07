@@ -447,7 +447,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Appeal Deadline <span className="text-xs text-gray-400">(Auto-calculated: 90 days)</span>
+              Appeal Deadline <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>(Auto-calculated: 90 days)</span>
             </label>
             <input
               type="date"

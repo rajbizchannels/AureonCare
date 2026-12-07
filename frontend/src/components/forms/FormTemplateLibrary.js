@@ -185,7 +185,7 @@ const FormTemplateLibrary = ({
             );
           })}
           {filtered.length === 0 && (
-            <p className={`text-center py-4 text-sm ${dark ? 'text-slate-500' : 'text-gray-400'}`}>No templates found</p>
+            <p className={`text-center py-4 text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>No templates found</p>
           )}
         </div>
       </div>
@@ -261,10 +261,10 @@ const FormTemplateLibrary = ({
       {showStats && (
         <div className={`grid grid-cols-4 gap-3`}>
           {[
-            { label: 'Total Templates', value: templates.length, color: 'text-blue-600' },
-            { label: 'Filtered', value: filtered.length, color: 'text-green-600' },
-            { label: 'Require Signature', value: templates.filter(t => t.require_signature).length, color: 'text-amber-600' },
-            { label: 'System Templates', value: templates.filter(t => t.is_system_template).length, color: 'text-purple-600' },
+            { label: 'Total Templates', value: templates.length, color: dark ? 'text-blue-400' : 'text-blue-600' },
+            { label: 'Filtered', value: filtered.length, color: dark ? 'text-green-400' : 'text-green-700' },
+            { label: 'Require Signature', value: templates.filter(t => t.require_signature).length, color: dark ? 'text-amber-400' : 'text-amber-700' },
+            { label: 'System Templates', value: templates.filter(t => t.is_system_template).length, color: dark ? 'text-purple-400' : 'text-purple-600' },
           ].map(s => (
             <div key={s.label} className={`rounded-xl border p-3 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
               <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
@@ -275,7 +275,7 @@ const FormTemplateLibrary = ({
       )}
 
       {/* Results */}
-      <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+      <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
         Showing {filtered.length} of {templates.length} templates
       </p>
 
@@ -292,7 +292,7 @@ const FormTemplateLibrary = ({
               <h3 className={`font-semibold text-sm ${dark ? 'text-slate-200' : 'text-gray-800'}`}>
                 {CATEGORY_LABELS[cat] || cat}
               </h3>
-              <span className={`text-xs px-1.5 py-0.5 rounded-full ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+              <span className={`text-xs px-1.5 py-0.5 rounded-full ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
                 {catTemplates.length}
               </span>
             </div>
@@ -362,7 +362,7 @@ const FormTemplateLibrary = ({
                           </span>
                         ))}
                         {template.version && (
-                          <span className={`text-xs px-1.5 py-0.5 rounded-full ml-auto ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                          <span className={`text-xs px-1.5 py-0.5 rounded-full ml-auto ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
                             v{template.version}
                           </span>
                         )}
@@ -407,7 +407,7 @@ const FormTemplateLibrary = ({
       })}
 
       {filtered.length === 0 && (
-        <div className={`flex flex-col items-center justify-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+        <div className={`flex flex-col items-center justify-center py-16 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
           <FileText className="w-12 h-12 mb-3" />
           <p className="text-base font-medium">No templates found</p>
           <p className="text-sm">Try adjusting your search or filters</p>

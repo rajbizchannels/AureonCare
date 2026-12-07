@@ -164,7 +164,7 @@ const MessageThreadPanel = ({
 
   if (!thread) {
     return (
-      <div className={`hidden md:flex flex-1 items-center justify-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+      <div className={`hidden md:flex flex-1 items-center justify-center ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
         <div className="text-center">
           <Lock className="w-10 h-10 mx-auto mb-3 opacity-40" />
           <p className="text-sm">Select a conversation to read it.</p>
@@ -238,7 +238,7 @@ const MessageThreadPanel = ({
         )}
 
         {!loading && messages.length === 0 && (
-          <p className={`text-center text-sm py-6 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-center text-sm py-6 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
             No messages in this conversation yet.
           </p>
         )}
@@ -246,7 +246,7 @@ const MessageThreadPanel = ({
         {messages.map((message) => {
           if (message.messageType === 'system') {
             return (
-              <p key={message.id} className={`text-center text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+              <p key={message.id} className={`text-center text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                 {message.body}
               </p>
             );
@@ -261,7 +261,7 @@ const MessageThreadPanel = ({
                   <span className={`text-xs font-medium ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
                     {mine ? 'You' : message.senderName}
                   </span>
-                  <span className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     {formatDateTime(message.sentAt)}
                   </span>
                 </div>
@@ -394,12 +394,12 @@ const MessageThreadPanel = ({
               ))}
 
               {canAdminister && !thread.patientId && (
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   This thread has no patient attached, so documents stay in the conversation.
                 </p>
               )}
               {!canAdminister && (
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   Documents you send are added to your records for your care team to review.
                 </p>
               )}

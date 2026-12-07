@@ -171,7 +171,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           <p className={`mt-2 text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
             {t.loginTagline || 'Practice management & telehealth for medical clinics'}
           </p>
-          <p className={`mt-1.5 text-xs leading-relaxed ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`mt-1.5 text-xs leading-relaxed ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             {t.loginDescription || 'Appointment scheduling, patient records, e-prescribing, billing, and secure video visits — in one platform.'}
           </p>
 
@@ -247,7 +247,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                 required
                 placeholder={t.loginAuthCodePlaceholder || '6-digit code, or a recovery code'}
               />
-              <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 {t.loginAuthCodeHelp || 'From your authenticator app. If you have lost your device, use one of the recovery codes you saved.'}
               </p>
             </div>
@@ -261,7 +261,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             <button
               type="button"
               onClick={() => setShowForgotPassword(true)}
-              className="text-sm text-cyan-500 hover:text-cyan-400 transition-colors"
+              className={`text-sm ${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} transition-colors`}
             >
               {t.loginForgotPassword || 'Forgot password?'}
             </button>
@@ -308,14 +308,14 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           </p>
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
             {t.loginLookingForDoctor || 'Looking for a doctor?'}{' '}
-            <a href="/find" className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors">{t.directoryTitle || 'Find a practice'}</a>
+            <a href="/find" className={`${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} font-medium transition-colors`}>{t.directoryTitle || 'Find a practice'}</a>
           </p>
           {onCreatePractice && (
             <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
               {t.loginRunningPractice || 'Running a practice?'}{' '}
               <button
                 onClick={onCreatePractice}
-                className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors"
+                className={`${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} font-medium transition-colors`}
               >
                 {t.loginStartSubscription || 'Start a subscription'}
               </button>
@@ -330,7 +330,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           </button>
           {/* Real anchor links, not JS-only modals, so reviewers and crawlers can
               reach these pages without signing in. */}
-          <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             <a href="/about.html" className="hover:text-cyan-500 transition-colors underline">
               {t.pubProfileAbout || 'About'}
             </a>
