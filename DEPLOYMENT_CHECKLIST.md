@@ -1579,3 +1579,27 @@ Also in this change:
   subprocessor list, the in-app terms and privacy pages, public footers and email footers.
 
 Tests: `npm run test:sealed-secrets` (20 checks); `test:settings-authz` and the email branding test were updated.
+
+## Migration 123 — sign-up failing with "permission denied for table messages" (urgent)
+
+Since migration 073 a new practice's tables are created by the database owner. The app's restricted role then tried
+to add the secure-messaging trigger itself, and only a table's owner may do that, so every self-serve sign-up
+failed. The failed sign-ups were rolled back cleanly; two had failed by 7 December 2026.
+
+1. Paste `backend/migrations/123_tenant_trigger_provisioning.sql`. It adds `control.attach_tenant_triggers(schema)`,
+   which runs as the owner like `control.provision_schema`, and adds the trigger to any practice missing it.
+2. Deploy. Sign-up calls that function. If the function is missing, the practice is still created and the trigger
+   is added once 123 is pasted.
+
+**Both steps are needed.** The code that is live now adds the trigger itself and keeps failing until it is
+replaced.
+
+A sign-up whose setup fails now goes back to "pending" with its link intact, so the same email link works once
+the problem is fixed. Before this, the link was cancelled. The two people who signed up on 2 December need to
+sign up again.
+
+Pre-authorisations: a request with the optional service dates left empty failed with "Failed to create
+preapproval" (400), because an empty string is not a date. Empty optional fields are now stored as empty, the
+required ones are checked with readable messages, and the form shows the server's reason.
+
+Tests: `npm run test:signup-preapproval` (7 checks; provisions a practice as the restricted `aureoncare_app` role).
