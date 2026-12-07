@@ -25,6 +25,11 @@
       "name": "Nébulisation"
     }
   },
+  "inventoryCategories": {
+    "resp_nebuliser": {
+      "name": "Fournitures pour nébuliseur"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {

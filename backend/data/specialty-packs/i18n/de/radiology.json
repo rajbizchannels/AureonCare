@@ -1,6 +1,11 @@
 {
   "code": "radiology",
   "language": "de",
+  "appointmentTypes": {
+    "Results Consultation": {
+      "name": "Befundbesprechung"
+    }
+  },
   "formTemplates": {
     "imaging-safety-questionnaire": {
       "fields": {

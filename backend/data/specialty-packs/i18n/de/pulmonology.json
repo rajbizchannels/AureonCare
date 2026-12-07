@@ -25,6 +25,11 @@
       "name": "Inhalation (Vernebler)"
     }
   },
+  "inventoryCategories": {
+    "resp_nebuliser": {
+      "name": "Vernebler-Zubehör"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {

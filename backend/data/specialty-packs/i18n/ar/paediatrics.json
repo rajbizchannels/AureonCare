@@ -1,22 +1,87 @@
 {
   "code": "paediatrics",
   "language": "ar",
+  "label": "عيادة طب الأطفال",
+  "description": "إعداد أولي لعيادة طب أطفال: أنواع زيارات للطفل السليم والتطعيم، وخدمات النمو والتطور، والموافقة التي يوقّعها ولي الأمر.",
+  "terminology": {
+    "patient": "طفل",
+    "patients": "أطفال",
+    "provider": "طبيب أطفال",
+    "providers": "أطباء الأطفال"
+  },
   "serviceCategories": {
     "Preventive Care": {
       "name": "الرعاية الوقائية"
     },
     "Immunisation": {
       "name": "التطعيم"
+    },
+    "Growth and Development": {
+      "name": "النمو والتطور"
+    },
+    "Acute Care": {
+      "name": "الرعاية الحادة"
     }
   },
   "appointmentTypes": {
+    "Newborn Visit": {
+      "name": "زيارة حديث الولادة"
+    },
+    "Well-child Visit": {
+      "name": "زيارة الطفل السليم"
+    },
     "Immunisation": {
       "name": "التطعيم"
+    },
+    "Sick Visit": {
+      "name": "زيارة مرضية"
+    },
+    "Development Review": {
+      "name": "مراجعة التطور"
+    },
+    "Follow-up": {
+      "name": "متابعة"
     }
   },
   "offerings": {
+    "Newborn Examination": {
+      "name": "فحص حديث الولادة"
+    },
+    "Well-child Visit, Infant": {
+      "name": "زيارة الطفل السليم، رضيع"
+    },
+    "Well-child Visit, Early Childhood": {
+      "name": "زيارة الطفل السليم، الطفولة المبكرة"
+    },
+    "Well-child Visit, Late Childhood": {
+      "name": "زيارة الطفل السليم، الطفولة المتأخرة"
+    },
+    "Well-child Visit, Adolescent": {
+      "name": "زيارة الطفل السليم، مراهق"
+    },
+    "Routine Immunisation Administration": {
+      "name": "إعطاء التطعيمات الروتينية"
+    },
+    "Influenza Vaccination": {
+      "name": "لقاح الإنفلونزا"
+    },
+    "Growth Monitoring": {
+      "name": "مراقبة النمو"
+    },
+    "Developmental Screening": {
+      "name": "فحص التطور"
+    },
+    "Autism Screening": {
+      "name": "فحص التوحد"
+    },
+    "Hearing Screening": {
+      "name": "فحص السمع"
+    },
     "Vision Screening": {
       "name": "فحص النظر"
+    },
+    "Acute Illness Review": {
+      "name": "مراجعة مرض حاد"
     },
     "Nebulisation": {
       "name": "العلاج بالتبخير (الإرذاذ)"
@@ -25,60 +90,215 @@
   "inventoryCategories": {
     "vaccines": {
       "name": "اللقاحات"
+    },
+    "paed_consumables": {
+      "name": "مستهلكات طب الأطفال"
+    },
+    "nebuliser": {
+      "name": "مستلزمات جهاز الإرذاذ"
+    },
+    "growth_charts": {
+      "name": "مخططات النمو وأدوات الفحص"
     }
   },
   "formTemplates": {
     "paediatric-intake": {
+      "name": "استمارة استقبال الأطفال",
       "fields": {
+        "guardian_name": {
+          "label": "الوالد أو ولي الأمر الذي يملأ هذا النموذج"
+        },
         "relationship": {
+          "label": "صلة القرابة بالطفل",
           "options": {
+            "Mother": "الأم",
+            "Father": "الأب",
+            "Grandparent": "الجد أو الجدة",
+            "Legal guardian": "الوصي القانوني",
             "Other": "أخرى"
           }
         },
+        "reason_for_visit": {
+          "label": "سبب زيارة اليوم"
+        },
+        "birth_weight": {
+          "label": "الوزن عند الولادة"
+        },
+        "gestation_weeks": {
+          "label": "عدد أسابيع الحمل عند الولادة"
+        },
+        "delivery_type": {
+          "label": "نوع الولادة",
+          "options": {
+            "Vaginal": "طبيعية",
+            "Caesarean": "قيصرية"
+          }
+        },
+        "feeding": {
+          "label": "التغذية",
+          "options": {
+            "Breast": "رضاعة طبيعية",
+            "Formula": "حليب صناعي",
+            "Mixed": "مختلطة",
+            "Solids": "أطعمة صلبة"
+          }
+        },
         "immunisations_up_to_date": {
+          "label": "هل التطعيمات محدّثة؟",
           "options": {
             "Yes": "نعم",
             "No": "لا",
             "Not sure": "لست متأكدًا"
           }
+        },
+        "allergies": {
+          "label": "الحساسية المعروفة"
+        },
+        "school_nursery": {
+          "label": "المدرسة أو الحضانة"
         }
       }
     },
     "paediatric-guardian-consent": {
+      "name": "موافقة ولي الأمر على العلاج",
       "fields": {
+        "child_name": {
+          "label": "الاسم الكامل للطفل"
+        },
+        "guardian_name": {
+          "label": "اسم الوالد أو ولي الأمر"
+        },
+        "relationship": {
+          "label": "صلة القرابة بالطفل"
+        },
+        "has_parental_responsibility": {
+          "label": "أؤكد أنني أتحمل المسؤولية الأبوية عن هذا الطفل"
+        },
+        "treatment_explained": {
+          "label": "تم شرح العلاج المقترح وبدائله لي"
+        },
         "questions_answered": {
           "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
         }
       }
     },
     "paediatric-immunisation-record": {
+      "name": "سجل التطعيم",
       "fields": {
+        "vaccine": {
+          "label": "اللقاح المعطى"
+        },
+        "dose_number": {
+          "label": "رقم الجرعة"
+        },
+        "site": {
+          "label": "موضع الحقن",
+          "options": {
+            "Left thigh": "الفخذ الأيسر",
+            "Right thigh": "الفخذ الأيمن",
+            "Left arm": "الذراع الأيسر",
+            "Right arm": "الذراع الأيمن",
+            "Oral": "عن طريق الفم"
+          }
+        },
         "batch_number": {
           "label": "رقم التشغيلة"
+        },
+        "expiry": {
+          "label": "تاريخ انتهاء الصلاحية"
+        },
+        "guardian_informed_of_reactions": {
+          "label": "تم إرشاد ولي الأمر إلى التفاعلات التي يجب مراقبتها"
+        },
+        "next_due": {
+          "label": "موعد الجرعة التالية"
         }
       }
     },
     "pediatric-wellness-intake": {
+      "name": "استمارة استقبال زيارة الطفل السليم",
+      "description": "استبيان زيارة الطفل السليم يشمل مراحل التطور والتغذية والنوم والمخاوف السلوكية.",
       "fields": {
+        "child_name": {
+          "label": "الاسم الكامل للطفل"
+        },
+        "child_dob": {
+          "label": "تاريخ ميلاد الطفل"
+        },
+        "parent_name": {
+          "label": "اسم الوالد / ولي الأمر"
+        },
         "parent_relationship": {
+          "label": "صلة القرابة بالطفل",
           "options": {
+            "Mother": "الأم",
+            "Father": "الأب",
+            "Legal Guardian": "الوصي القانوني",
             "Other": "أخرى"
           }
         },
+        "heading_development": {
+          "label": "تاريخ التطور"
+        },
         "birth_complications": {
+          "label": "مضاعفات عند الولادة؟",
           "options": {
             "None": "لا يوجد",
+            "Premature birth": "ولادة مبكرة",
+            "NICU stay": "الإقامة في العناية المركزة لحديثي الولادة",
+            "Delivery complications": "مضاعفات أثناء الولادة",
             "Other": "أخرى"
           }
+        },
+        "developmental_concerns": {
+          "label": "هل توجد مخاوف بشأن التطور؟ (الكلام، الحركة، التعلم)"
+        },
+        "heading_nutrition": {
+          "label": "التغذية والإطعام"
+        },
+        "feeding_type": {
+          "label": "طريقة التغذية",
+          "options": {
+            "Breastfed": "رضاعة طبيعية",
+            "Formula": "حليب صناعي",
+            "Table food": "طعام العائلة",
+            "Mix": "مزيج"
+          }
+        },
+        "diet_concerns": {
+          "label": "هل توجد مخاوف بشأن الإطعام أو النظام الغذائي؟"
         },
         "heading_sleep": {
           "label": "النوم"
         },
+        "sleep_hours": {
+          "label": "ساعات النوم في الليلة",
+          "options": {
+            "Less than 8": "أقل من 8",
+            "8-10": "8-10",
+            "10-12": "10-12",
+            "More than 12": "أكثر من 12"
+          }
+        },
+        "sleep_concerns": {
+          "label": "هل توجد مخاوف بشأن النوم؟"
+        },
+        "heading_immunizations": {
+          "label": "التطعيمات"
+        },
         "immunizations_uptodate": {
+          "label": "هل التطعيمات محدّثة؟",
           "options": {
             "Yes": "نعم",
-            "No": "لا"
+            "No": "لا",
+            "Unknown": "غير معروف"
           }
+        },
+        "immunization_concerns": {
+          "label": "هل توجد مخاوف أو رفض لأي تطعيم؟"
+        },
+        "signature": {
+          "label": "توقيع الوالد / ولي الأمر"
         }
       }
     }

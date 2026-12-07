@@ -25,6 +25,11 @@
       "name": "العلاج بالتبخير (الإرذاذ)"
     }
   },
+  "inventoryCategories": {
+    "resp_nebuliser": {
+      "name": "مستلزمات جهاز الإرذاذ"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {

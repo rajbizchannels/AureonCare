@@ -1,9 +1,27 @@
 {
   "code": "plastic_surgery",
   "language": "de",
+  "label": "Plastische und Rekonstruktive Chirurgie",
+  "description": "Startkonfiguration für eine plastisch-chirurgische Praxis: Terminarten für Konsultation, kleine Eingriffe und OP, mit einem Katalog für Rekonstruktion und Narben.",
+  "terminology": {
+    "provider": "Plastischer Chirurg/Plastische Chirurgin",
+    "providers": "Plastische Chirurgen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Skin Lesions": {
+      "name": "Hautläsionen"
+    },
+    "Hand Surgery": {
+      "name": "Handchirurgie"
+    },
+    "Reconstruction": {
+      "name": "Rekonstruktion"
+    },
+    "Scar and Wound": {
+      "name": "Narben und Wunden"
     }
   },
   "appointmentTypes": {
@@ -18,17 +36,59 @@
     },
     "Day Surgery": {
       "name": "Ambulante Operation"
+    },
+    "Dressing Clinic": {
+      "name": "Verbandsprechstunde"
+    },
+    "Scar Review": {
+      "name": "Narbenkontrolle"
     }
   },
   "offerings": {
+    "New Patient Plastic Surgery Consultation": {
+      "name": "Plastisch-chirurgische Erstkonsultation"
+    },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Excision of Skin Lesion with Closure": {
+      "name": "Exzision einer Hautläsion mit Wundverschluss"
+    },
+    "Skin Graft": {
+      "name": "Hauttransplantation"
+    },
+    "Local Flap Reconstruction": {
+      "name": "Rekonstruktion mit lokaler Lappenplastik"
+    },
     "Carpal Tunnel Release": {
       "name": "Karpaltunnelspaltung"
+    },
+    "Trigger Finger Release": {
+      "name": "Ringbandspaltung (schnellender Finger)"
+    },
+    "Dupuytren Assessment": {
+      "name": "Abklärung Morbus Dupuytren"
+    },
+    "Scar Revision": {
+      "name": "Narbenkorrektur"
+    },
+    "Keloid Injection": {
+      "name": "Keloid-Injektion"
+    },
+    "Complex Wound Review": {
+      "name": "Kontrolle komplexer Wunden"
+    },
+    "Burns Review": {
+      "name": "Verbrennungskontrolle"
     }
   },
   "inventoryCategories": {
+    "plast_sutures": {
+      "name": "Feines Nahtmaterial"
+    },
+    "plast_dressings": {
+      "name": "Spezialverbände"
+    },
     "plast_theatre": {
       "name": "OP-Verbrauchsmaterial"
     },
@@ -38,9 +98,30 @@
   },
   "formTemplates": {
     "plastic-surgery-consultation": {
+      "name": "Plastisch-chirurgische Konsultation",
       "fields": {
+        "concern": {
+          "label": "Was möchten Sie besprechen?"
+        },
+        "area": {
+          "label": "Welcher Körperteil?"
+        },
+        "duration": {
+          "label": "Seit wann ist es ein Problem?"
+        },
+        "functional_impact": {
+          "label": "Wie beeinträchtigt es Ihren Alltag?"
+        },
+        "previous_surgery_area": {
+          "label": "Frühere Operationen oder Verletzungen in diesem Bereich"
+        },
         "healing_problems": {
+          "label": "Hatten Sie jemals eines der folgenden?",
           "options": {
+            "Thick or raised scars": "Dicke oder erhabene Narben",
+            "Keloid scars": "Keloidnarben",
+            "Wound infection": "Wundinfektion",
+            "Slow healing": "Verzögerte Wundheilung",
             "None of these": "Nichts davon"
           }
         },
@@ -57,6 +138,9 @@
         },
         "medications": {
           "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
+        },
+        "expectations": {
+          "label": "Was erhoffen Sie sich von der Behandlung?"
         }
       }
     }

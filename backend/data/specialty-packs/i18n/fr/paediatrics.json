@@ -1,22 +1,87 @@
 {
   "code": "paediatrics",
   "language": "fr",
+  "label": "Cabinet de pédiatrie",
+  "description": "Configuration de départ pour un cabinet de pédiatrie : types de rendez-vous de suivi de l’enfant et de vaccination, prestations de croissance et de développement, et le consentement signé par le représentant légal.",
+  "terminology": {
+    "patient": "Enfant",
+    "patients": "Enfants",
+    "provider": "Pédiatre",
+    "providers": "Pédiatres"
+  },
   "serviceCategories": {
     "Preventive Care": {
       "name": "Prévention"
     },
     "Immunisation": {
       "name": "Vaccination"
+    },
+    "Growth and Development": {
+      "name": "Croissance et développement"
+    },
+    "Acute Care": {
+      "name": "Soins aigus"
     }
   },
   "appointmentTypes": {
+    "Newborn Visit": {
+      "name": "Visite du nouveau-né"
+    },
+    "Well-child Visit": {
+      "name": "Visite de suivi de l’enfant"
+    },
     "Immunisation": {
       "name": "Vaccination"
+    },
+    "Sick Visit": {
+      "name": "Consultation pour maladie"
+    },
+    "Development Review": {
+      "name": "Bilan du développement"
+    },
+    "Follow-up": {
+      "name": "Suivi"
     }
   },
   "offerings": {
+    "Newborn Examination": {
+      "name": "Examen du nouveau-né"
+    },
+    "Well-child Visit, Infant": {
+      "name": "Visite de suivi, nourrisson"
+    },
+    "Well-child Visit, Early Childhood": {
+      "name": "Visite de suivi, petite enfance"
+    },
+    "Well-child Visit, Late Childhood": {
+      "name": "Visite de suivi, grande enfance"
+    },
+    "Well-child Visit, Adolescent": {
+      "name": "Visite de suivi, adolescent"
+    },
+    "Routine Immunisation Administration": {
+      "name": "Administration des vaccins obligatoires et recommandés"
+    },
+    "Influenza Vaccination": {
+      "name": "Vaccination antigrippale"
+    },
+    "Growth Monitoring": {
+      "name": "Suivi de la croissance"
+    },
+    "Developmental Screening": {
+      "name": "Dépistage des troubles du développement"
+    },
+    "Autism Screening": {
+      "name": "Dépistage de l’autisme"
+    },
+    "Hearing Screening": {
+      "name": "Dépistage auditif"
+    },
     "Vision Screening": {
       "name": "Dépistage visuel"
+    },
+    "Acute Illness Review": {
+      "name": "Consultation pour maladie aiguë"
     },
     "Nebulisation": {
       "name": "Nébulisation"
@@ -25,60 +90,215 @@
   "inventoryCategories": {
     "vaccines": {
       "name": "Vaccins"
+    },
+    "paed_consumables": {
+      "name": "Consommables pédiatriques"
+    },
+    "nebuliser": {
+      "name": "Fournitures pour nébuliseur"
+    },
+    "growth_charts": {
+      "name": "Courbes de croissance et outils de dépistage"
     }
   },
   "formTemplates": {
     "paediatric-intake": {
+      "name": "Questionnaire d’accueil pédiatrique",
       "fields": {
+        "guardian_name": {
+          "label": "Parent ou représentant légal remplissant ce formulaire"
+        },
         "relationship": {
+          "label": "Lien avec l’enfant",
           "options": {
+            "Mother": "Mère",
+            "Father": "Père",
+            "Grandparent": "Grand-parent",
+            "Legal guardian": "Tuteur légal",
             "Other": "Autre"
           }
         },
+        "reason_for_visit": {
+          "label": "Motif de la consultation d’aujourd’hui"
+        },
+        "birth_weight": {
+          "label": "Poids de naissance"
+        },
+        "gestation_weeks": {
+          "label": "Âge gestationnel à la naissance (semaines)"
+        },
+        "delivery_type": {
+          "label": "Mode d’accouchement",
+          "options": {
+            "Vaginal": "Voie basse",
+            "Caesarean": "Césarienne"
+          }
+        },
+        "feeding": {
+          "label": "Alimentation",
+          "options": {
+            "Breast": "Allaitement maternel",
+            "Formula": "Lait infantile",
+            "Mixed": "Mixte",
+            "Solids": "Diversification"
+          }
+        },
         "immunisations_up_to_date": {
+          "label": "Les vaccinations sont-elles à jour ?",
           "options": {
             "Yes": "Oui",
             "No": "Non",
             "Not sure": "Je ne sais pas"
           }
+        },
+        "allergies": {
+          "label": "Allergies connues"
+        },
+        "school_nursery": {
+          "label": "École ou crèche"
         }
       }
     },
     "paediatric-guardian-consent": {
+      "name": "Consentement aux soins du représentant légal",
       "fields": {
+        "child_name": {
+          "label": "Nom complet de l’enfant"
+        },
+        "guardian_name": {
+          "label": "Nom du parent ou du représentant légal"
+        },
+        "relationship": {
+          "label": "Lien avec l’enfant"
+        },
+        "has_parental_responsibility": {
+          "label": "Je confirme exercer l’autorité parentale sur cet enfant"
+        },
+        "treatment_explained": {
+          "label": "Le traitement proposé et ses alternatives m’ont été expliqués"
+        },
         "questions_answered": {
           "label": "J’ai pu poser mes questions et j’ai obtenu des réponses"
         }
       }
     },
     "paediatric-immunisation-record": {
+      "name": "Fiche de vaccination",
       "fields": {
+        "vaccine": {
+          "label": "Vaccin administré"
+        },
+        "dose_number": {
+          "label": "Numéro de la dose"
+        },
+        "site": {
+          "label": "Site d’injection",
+          "options": {
+            "Left thigh": "Cuisse gauche",
+            "Right thigh": "Cuisse droite",
+            "Left arm": "Bras gauche",
+            "Right arm": "Bras droit",
+            "Oral": "Voie orale"
+          }
+        },
         "batch_number": {
           "label": "Numéro de lot"
+        },
+        "expiry": {
+          "label": "Date de péremption"
+        },
+        "guardian_informed_of_reactions": {
+          "label": "Représentant légal informé des réactions à surveiller"
+        },
+        "next_due": {
+          "label": "Prochaine dose prévue"
         }
       }
     },
     "pediatric-wellness-intake": {
+      "name": "Questionnaire de suivi pédiatrique",
+      "description": "Questionnaire de visite de suivi de l’enfant comprenant les étapes du développement, l’alimentation, le sommeil et le comportement.",
       "fields": {
+        "child_name": {
+          "label": "Nom complet de l’enfant"
+        },
+        "child_dob": {
+          "label": "Date de naissance de l’enfant"
+        },
+        "parent_name": {
+          "label": "Nom du parent / représentant légal"
+        },
         "parent_relationship": {
+          "label": "Lien avec l’enfant",
           "options": {
+            "Mother": "Mère",
+            "Father": "Père",
+            "Legal Guardian": "Tuteur légal",
             "Other": "Autre"
           }
         },
+        "heading_development": {
+          "label": "Antécédents de développement"
+        },
         "birth_complications": {
+          "label": "Complications à la naissance ?",
           "options": {
             "None": "Aucun",
+            "Premature birth": "Naissance prématurée",
+            "NICU stay": "Séjour en néonatologie (réanimation)",
+            "Delivery complications": "Complications de l’accouchement",
             "Other": "Autre"
           }
+        },
+        "developmental_concerns": {
+          "label": "Des inquiétudes sur le développement ? (langage, motricité, apprentissages)"
+        },
+        "heading_nutrition": {
+          "label": "Nutrition et alimentation"
+        },
+        "feeding_type": {
+          "label": "Mode d’alimentation",
+          "options": {
+            "Breastfed": "Allaité",
+            "Formula": "Lait infantile",
+            "Table food": "Repas familiaux",
+            "Mix": "Mixte"
+          }
+        },
+        "diet_concerns": {
+          "label": "Des inquiétudes concernant l’alimentation ?"
         },
         "heading_sleep": {
           "label": "Sommeil"
         },
+        "sleep_hours": {
+          "label": "Heures de sommeil par nuit",
+          "options": {
+            "Less than 8": "Moins de 8",
+            "8-10": "8-10",
+            "10-12": "10-12",
+            "More than 12": "Plus de 12"
+          }
+        },
+        "sleep_concerns": {
+          "label": "Des inquiétudes concernant le sommeil ?"
+        },
+        "heading_immunizations": {
+          "label": "Vaccinations"
+        },
         "immunizations_uptodate": {
+          "label": "Les vaccinations sont-elles à jour ?",
           "options": {
             "Yes": "Oui",
-            "No": "Non"
+            "No": "Non",
+            "Unknown": "Inconnu"
           }
+        },
+        "immunization_concerns": {
+          "label": "Des inquiétudes ou refus concernant les vaccinations ?"
+        },
+        "signature": {
+          "label": "Signature du parent / représentant légal"
         }
       }
     }

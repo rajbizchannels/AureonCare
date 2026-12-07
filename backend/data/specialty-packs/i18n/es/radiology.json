@@ -1,6 +1,11 @@
 {
   "code": "radiology",
   "language": "es",
+  "appointmentTypes": {
+    "Results Consultation": {
+      "name": "Consulta de resultados"
+    }
+  },
   "formTemplates": {
     "imaging-safety-questionnaire": {
       "fields": {

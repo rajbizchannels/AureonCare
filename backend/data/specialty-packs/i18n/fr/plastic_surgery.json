@@ -1,9 +1,27 @@
 {
   "code": "plastic_surgery",
   "language": "fr",
+  "label": "Chirurgie plastique et reconstructrice",
+  "description": "Configuration de départ pour un cabinet de chirurgie plastique : types de rendez-vous de consultation, de petits actes et de bloc, avec un catalogue de reconstruction et de cicatrices.",
+  "terminology": {
+    "provider": "Chirurgien plasticien",
+    "providers": "Chirurgiens plasticiens"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Skin Lesions": {
+      "name": "Lésions cutanées"
+    },
+    "Hand Surgery": {
+      "name": "Chirurgie de la main"
+    },
+    "Reconstruction": {
+      "name": "Reconstruction"
+    },
+    "Scar and Wound": {
+      "name": "Cicatrices et plaies"
     }
   },
   "appointmentTypes": {
@@ -18,17 +36,59 @@
     },
     "Day Surgery": {
       "name": "Chirurgie ambulatoire"
+    },
+    "Dressing Clinic": {
+      "name": "Consultation de pansements"
+    },
+    "Scar Review": {
+      "name": "Contrôle de cicatrice"
     }
   },
   "offerings": {
+    "New Patient Plastic Surgery Consultation": {
+      "name": "Consultation de chirurgie plastique, nouveau patient"
+    },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Excision of Skin Lesion with Closure": {
+      "name": "Exérèse de lésion cutanée avec suture"
+    },
+    "Skin Graft": {
+      "name": "Greffe de peau"
+    },
+    "Local Flap Reconstruction": {
+      "name": "Reconstruction par lambeau local"
+    },
     "Carpal Tunnel Release": {
       "name": "Libération du canal carpien"
+    },
+    "Trigger Finger Release": {
+      "name": "Libération de doigt à ressaut"
+    },
+    "Dupuytren Assessment": {
+      "name": "Évaluation de maladie de Dupuytren"
+    },
+    "Scar Revision": {
+      "name": "Reprise de cicatrice"
+    },
+    "Keloid Injection": {
+      "name": "Injection de chéloïde"
+    },
+    "Complex Wound Review": {
+      "name": "Contrôle de plaie complexe"
+    },
+    "Burns Review": {
+      "name": "Suivi des brûlures"
     }
   },
   "inventoryCategories": {
+    "plast_sutures": {
+      "name": "Fils de suture fins"
+    },
+    "plast_dressings": {
+      "name": "Pansements spécifiques"
+    },
     "plast_theatre": {
       "name": "Consommables de bloc opératoire"
     },
@@ -38,9 +98,30 @@
   },
   "formTemplates": {
     "plastic-surgery-consultation": {
+      "name": "Consultation de chirurgie plastique",
       "fields": {
+        "concern": {
+          "label": "De quoi souhaitez-vous parler ?"
+        },
+        "area": {
+          "label": "Quelle partie du corps ?"
+        },
+        "duration": {
+          "label": "Depuis combien de temps est-ce un problème ?"
+        },
+        "functional_impact": {
+          "label": "Comment cela affecte-t-il votre quotidien ?"
+        },
+        "previous_surgery_area": {
+          "label": "Chirurgie ou blessure antérieure dans cette zone"
+        },
         "healing_problems": {
+          "label": "Avez-vous déjà eu l’un des problèmes suivants ?",
           "options": {
+            "Thick or raised scars": "Cicatrices épaisses ou en relief",
+            "Keloid scars": "Cicatrices chéloïdes",
+            "Wound infection": "Infection de plaie",
+            "Slow healing": "Cicatrisation lente",
             "None of these": "Aucun de ces signes"
           }
         },
@@ -57,6 +138,9 @@
         },
         "medications": {
           "label": "Médicaments actuels, y compris les anticoagulants"
+        },
+        "expectations": {
+          "label": "Qu’attendez-vous du traitement ?"
         }
       }
     }

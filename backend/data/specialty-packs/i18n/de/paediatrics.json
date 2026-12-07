@@ -1,22 +1,87 @@
 {
   "code": "paediatrics",
   "language": "de",
+  "label": "Kinder- und Jugendarztpraxis",
+  "description": "Startkonfiguration für eine kinder- und jugendärztliche Praxis: Terminarten für Vorsorgeuntersuchungen und Impfungen, Leistungen zu Wachstum und Entwicklung sowie die Einwilligung der Sorgeberechtigten.",
+  "terminology": {
+    "patient": "Kind",
+    "patients": "Kinder",
+    "provider": "Kinderarzt/Kinderärztin",
+    "providers": "Kinderärzte"
+  },
   "serviceCategories": {
     "Preventive Care": {
       "name": "Vorsorge"
     },
     "Immunisation": {
       "name": "Impfung"
+    },
+    "Growth and Development": {
+      "name": "Wachstum und Entwicklung"
+    },
+    "Acute Care": {
+      "name": "Akutversorgung"
     }
   },
   "appointmentTypes": {
+    "Newborn Visit": {
+      "name": "Neugeborenen-Termin"
+    },
+    "Well-child Visit": {
+      "name": "Kindervorsorgeuntersuchung"
+    },
     "Immunisation": {
       "name": "Impfung"
+    },
+    "Sick Visit": {
+      "name": "Akuttermin bei Krankheit"
+    },
+    "Development Review": {
+      "name": "Entwicklungskontrolle"
+    },
+    "Follow-up": {
+      "name": "Folgetermin"
     }
   },
   "offerings": {
+    "Newborn Examination": {
+      "name": "Neugeborenenuntersuchung"
+    },
+    "Well-child Visit, Infant": {
+      "name": "Vorsorgeuntersuchung, Säugling"
+    },
+    "Well-child Visit, Early Childhood": {
+      "name": "Vorsorgeuntersuchung, frühe Kindheit"
+    },
+    "Well-child Visit, Late Childhood": {
+      "name": "Vorsorgeuntersuchung, späte Kindheit"
+    },
+    "Well-child Visit, Adolescent": {
+      "name": "Vorsorgeuntersuchung, Jugendliche"
+    },
+    "Routine Immunisation Administration": {
+      "name": "Verabreichung von Routineimpfungen"
+    },
+    "Influenza Vaccination": {
+      "name": "Grippeimpfung"
+    },
+    "Growth Monitoring": {
+      "name": "Wachstumskontrolle"
+    },
+    "Developmental Screening": {
+      "name": "Entwicklungsscreening"
+    },
+    "Autism Screening": {
+      "name": "Autismus-Screening"
+    },
+    "Hearing Screening": {
+      "name": "Hörscreening"
+    },
     "Vision Screening": {
       "name": "Sehtest"
+    },
+    "Acute Illness Review": {
+      "name": "Kontrolle bei akuter Erkrankung"
     },
     "Nebulisation": {
       "name": "Inhalation (Vernebler)"
@@ -25,60 +90,215 @@
   "inventoryCategories": {
     "vaccines": {
       "name": "Impfstoffe"
+    },
+    "paed_consumables": {
+      "name": "Pädiatrisches Verbrauchsmaterial"
+    },
+    "nebuliser": {
+      "name": "Vernebler-Zubehör"
+    },
+    "growth_charts": {
+      "name": "Wachstumskurven und Screening-Instrumente"
     }
   },
   "formTemplates": {
     "paediatric-intake": {
+      "name": "Pädiatrische Aufnahme",
       "fields": {
+        "guardian_name": {
+          "label": "Elternteil oder Sorgeberechtigte(r), der/die das Formular ausfüllt"
+        },
         "relationship": {
+          "label": "Beziehung zum Kind",
           "options": {
+            "Mother": "Mutter",
+            "Father": "Vater",
+            "Grandparent": "Großelternteil",
+            "Legal guardian": "Vormund",
             "Other": "Sonstiges"
           }
         },
+        "reason_for_visit": {
+          "label": "Grund des heutigen Besuchs"
+        },
+        "birth_weight": {
+          "label": "Geburtsgewicht"
+        },
+        "gestation_weeks": {
+          "label": "Schwangerschaftswochen bei Geburt"
+        },
+        "delivery_type": {
+          "label": "Art der Entbindung",
+          "options": {
+            "Vaginal": "Vaginal",
+            "Caesarean": "Kaiserschnitt"
+          }
+        },
+        "feeding": {
+          "label": "Ernährung",
+          "options": {
+            "Breast": "Gestillt",
+            "Formula": "Säuglingsnahrung",
+            "Mixed": "Gemischt",
+            "Solids": "Beikost"
+          }
+        },
         "immunisations_up_to_date": {
+          "label": "Sind die Impfungen auf dem aktuellen Stand?",
           "options": {
             "Yes": "Ja",
             "No": "Nein",
             "Not sure": "Nicht sicher"
           }
+        },
+        "allergies": {
+          "label": "Bekannte Allergien"
+        },
+        "school_nursery": {
+          "label": "Schule oder Kita"
         }
       }
     },
     "paediatric-guardian-consent": {
+      "name": "Einwilligung der Sorgeberechtigten zur Behandlung",
       "fields": {
+        "child_name": {
+          "label": "Vollständiger Name des Kindes"
+        },
+        "guardian_name": {
+          "label": "Name des Elternteils oder der/des Sorgeberechtigten"
+        },
+        "relationship": {
+          "label": "Beziehung zum Kind"
+        },
+        "has_parental_responsibility": {
+          "label": "Ich bestätige, dass ich das Sorgerecht für dieses Kind habe"
+        },
+        "treatment_explained": {
+          "label": "Die vorgeschlagene Behandlung und ihre Alternativen wurden mir erklärt"
+        },
         "questions_answered": {
           "label": "Ich hatte Gelegenheit, Fragen zu stellen, und sie wurden beantwortet"
         }
       }
     },
     "paediatric-immunisation-record": {
+      "name": "Impfdokumentation",
       "fields": {
+        "vaccine": {
+          "label": "Verabreichter Impfstoff"
+        },
+        "dose_number": {
+          "label": "Dosisnummer"
+        },
+        "site": {
+          "label": "Injektionsstelle",
+          "options": {
+            "Left thigh": "Linker Oberschenkel",
+            "Right thigh": "Rechter Oberschenkel",
+            "Left arm": "Linker Oberarm",
+            "Right arm": "Rechter Oberarm",
+            "Oral": "Oral"
+          }
+        },
         "batch_number": {
           "label": "Chargennummer"
+        },
+        "expiry": {
+          "label": "Verfallsdatum"
+        },
+        "guardian_informed_of_reactions": {
+          "label": "Sorgeberechtigte über mögliche Impfreaktionen aufgeklärt"
+        },
+        "next_due": {
+          "label": "Nächste Dosis fällig"
         }
       }
     },
     "pediatric-wellness-intake": {
+      "name": "Pädiatrische Vorsorge-Aufnahme",
+      "description": "Fragebogen zur Kindervorsorgeuntersuchung mit Entwicklungsmeilensteinen, Ernährung, Schlaf und Verhaltensauffälligkeiten.",
       "fields": {
+        "child_name": {
+          "label": "Vollständiger Name des Kindes"
+        },
+        "child_dob": {
+          "label": "Geburtsdatum des Kindes"
+        },
+        "parent_name": {
+          "label": "Name des Elternteils / der/des Sorgeberechtigten"
+        },
         "parent_relationship": {
+          "label": "Beziehung zum Kind",
           "options": {
+            "Mother": "Mutter",
+            "Father": "Vater",
+            "Legal Guardian": "Vormund",
             "Other": "Sonstiges"
           }
         },
+        "heading_development": {
+          "label": "Entwicklungsgeschichte"
+        },
         "birth_complications": {
+          "label": "Komplikationen bei der Geburt?",
           "options": {
             "None": "Keine",
+            "Premature birth": "Frühgeburt",
+            "NICU stay": "Aufenthalt auf der Neugeborenen-Intensivstation",
+            "Delivery complications": "Komplikationen bei der Entbindung",
             "Other": "Sonstiges"
           }
+        },
+        "developmental_concerns": {
+          "label": "Gibt es Sorgen bezüglich der Entwicklung? (Sprache, Motorik, Lernen)"
+        },
+        "heading_nutrition": {
+          "label": "Ernährung und Füttern"
+        },
+        "feeding_type": {
+          "label": "Ernährungsform",
+          "options": {
+            "Breastfed": "Gestillt",
+            "Formula": "Säuglingsnahrung",
+            "Table food": "Familienkost",
+            "Mix": "Gemischt"
+          }
+        },
+        "diet_concerns": {
+          "label": "Gibt es Sorgen bezüglich Füttern oder Ernährung?"
         },
         "heading_sleep": {
           "label": "Schlaf"
         },
+        "sleep_hours": {
+          "label": "Schlafstunden pro Nacht",
+          "options": {
+            "Less than 8": "Weniger als 8",
+            "8-10": "8–10",
+            "10-12": "10–12",
+            "More than 12": "Mehr als 12"
+          }
+        },
+        "sleep_concerns": {
+          "label": "Gibt es Sorgen bezüglich des Schlafs?"
+        },
+        "heading_immunizations": {
+          "label": "Impfungen"
+        },
         "immunizations_uptodate": {
+          "label": "Sind die Impfungen auf dem aktuellen Stand?",
           "options": {
             "Yes": "Ja",
-            "No": "Nein"
+            "No": "Nein",
+            "Unknown": "Unbekannt"
           }
+        },
+        "immunization_concerns": {
+          "label": "Bedenken bezüglich Impfungen oder abgelehnte Impfungen?"
+        },
+        "signature": {
+          "label": "Unterschrift Elternteil / Sorgeberechtigte(r)"
         }
       }
     }

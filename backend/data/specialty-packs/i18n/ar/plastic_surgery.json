@@ -1,9 +1,27 @@
 {
   "code": "plastic_surgery",
   "language": "ar",
+  "label": "الجراحة التجميلية والترميمية",
+  "description": "إعداد أولي لعيادة جراحة تجميلية: أنواع مواعيد للاستشارة والإجراءات البسيطة والعمليات، مع قائمة خدمات للترميم والندبات.",
+  "terminology": {
+    "provider": "جراح تجميل",
+    "providers": "جراحو التجميل"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Skin Lesions": {
+      "name": "الآفات الجلدية"
+    },
+    "Hand Surgery": {
+      "name": "جراحة اليد"
+    },
+    "Reconstruction": {
+      "name": "الترميم"
+    },
+    "Scar and Wound": {
+      "name": "الندبات والجروح"
     }
   },
   "appointmentTypes": {
@@ -18,17 +36,59 @@
     },
     "Day Surgery": {
       "name": "جراحة اليوم الواحد"
+    },
+    "Dressing Clinic": {
+      "name": "عيادة الضمادات"
+    },
+    "Scar Review": {
+      "name": "مراجعة الندبة"
     }
   },
   "offerings": {
+    "New Patient Plastic Surgery Consultation": {
+      "name": "استشارة جراحة تجميلية لمريض جديد"
+    },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     },
+    "Excision of Skin Lesion with Closure": {
+      "name": "استئصال آفة جلدية مع الإغلاق"
+    },
+    "Skin Graft": {
+      "name": "ترقيع الجلد"
+    },
+    "Local Flap Reconstruction": {
+      "name": "ترميم بسديلة موضعية"
+    },
     "Carpal Tunnel Release": {
       "name": "تحرير النفق الرسغي"
+    },
+    "Trigger Finger Release": {
+      "name": "تحرير الإصبع الزنادية"
+    },
+    "Dupuytren Assessment": {
+      "name": "تقييم انكماش دوبويتران"
+    },
+    "Scar Revision": {
+      "name": "تعديل الندبة"
+    },
+    "Keloid Injection": {
+      "name": "حقن الجدرة (الكيلويد)"
+    },
+    "Complex Wound Review": {
+      "name": "مراجعة جرح معقّد"
+    },
+    "Burns Review": {
+      "name": "مراجعة الحروق"
     }
   },
   "inventoryCategories": {
+    "plast_sutures": {
+      "name": "خيوط جراحية دقيقة"
+    },
+    "plast_dressings": {
+      "name": "ضمادات متخصصة"
+    },
     "plast_theatre": {
       "name": "مستهلكات غرفة العمليات"
     },
@@ -38,9 +98,30 @@
   },
   "formTemplates": {
     "plastic-surgery-consultation": {
+      "name": "استشارة الجراحة التجميلية",
       "fields": {
+        "concern": {
+          "label": "ما الذي تود مناقشته؟"
+        },
+        "area": {
+          "label": "أي جزء من الجسم؟"
+        },
+        "duration": {
+          "label": "منذ متى وهو يمثل مشكلة؟"
+        },
+        "functional_impact": {
+          "label": "كيف يؤثر في ما يمكنك القيام به يوميًا؟"
+        },
+        "previous_surgery_area": {
+          "label": "جراحة أو إصابة سابقة في هذه المنطقة"
+        },
         "healing_problems": {
+          "label": "هل عانيت يومًا من أي مما يلي؟",
           "options": {
+            "Thick or raised scars": "ندبات سميكة أو بارزة",
+            "Keloid scars": "ندبات الجدرة (الكيلويد)",
+            "Wound infection": "عدوى الجرح",
+            "Slow healing": "بطء التئام الجروح",
             "None of these": "لا شيء مما سبق"
           }
         },
@@ -57,6 +138,9 @@
         },
         "medications": {
           "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
+        },
+        "expectations": {
+          "label": "ما الذي تأمل أن يحققه العلاج؟"
         }
       }
     }

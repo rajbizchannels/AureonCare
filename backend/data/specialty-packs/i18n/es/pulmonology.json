@@ -25,6 +25,11 @@
       "name": "Nebulización"
     }
   },
+  "inventoryCategories": {
+    "resp_nebuliser": {
+      "name": "Material para nebulizador"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {

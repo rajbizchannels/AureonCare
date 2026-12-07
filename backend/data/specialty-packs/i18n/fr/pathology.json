@@ -1,24 +1,141 @@
 {
   "code": "pathology",
   "language": "fr",
+  "label": "Anatomopathologie et biologie médicale",
+  "description": "Configuration de départ pour un laboratoire : types de rendez-vous de prélèvement sanguin et de dépôt d’échantillons, avec un catalogue de bilans courants et d’histologie. La plupart des analyses sont prescrites plutôt que réservées : les types de rendez-vous couvrent donc le prélèvement.",
+  "terminology": {
+    "provider": "Pathologiste",
+    "providers": "Pathologistes"
+  },
+  "serviceCategories": {
+    "Specimen Collection": {
+      "name": "Prélèvements"
+    },
+    "Haematology and Chemistry": {
+      "name": "Hématologie et biochimie"
+    },
+    "Histopathology": {
+      "name": "Histopathologie"
+    },
+    "Microbiology": {
+      "name": "Microbiologie"
+    }
+  },
+  "appointmentTypes": {
+    "Phlebotomy": {
+      "name": "Prise de sang"
+    },
+    "Fasting Blood Test": {
+      "name": "Prise de sang à jeun"
+    },
+    "Specimen Delivery": {
+      "name": "Dépôt d’échantillon"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Hyperglycémie provoquée par voie orale"
+    },
+    "Results Consultation": {
+      "name": "Consultation de résultats"
+    }
+  },
   "offerings": {
     "Venepuncture": {
       "name": "Prise de sang"
+    },
+    "Full Blood Count with Differential": {
+      "name": "Numération formule sanguine avec formule leucocytaire"
+    },
+    "Comprehensive Metabolic Panel": {
+      "name": "Bilan métabolique complet",
+      "preparationInstructions": "Restez à jeun 8 à 12 heures avant, sauf indication contraire. L’eau est autorisée."
+    },
+    "Basic Metabolic Panel": {
+      "name": "Bilan métabolique de base"
+    },
+    "Lipid Panel": {
+      "name": "Bilan lipidique",
+      "preparationInstructions": "Restez à jeun 9 à 12 heures avant. L’eau est autorisée."
+    },
+    "Haemoglobin A1c": {
+      "name": "Hémoglobine glyquée (HbA1c)"
+    },
+    "Thyroid Function Panel": {
+      "name": "Bilan thyroïdien"
+    },
+    "Coagulation Screen": {
+      "name": "Bilan de coagulation"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Hyperglycémie provoquée par voie orale",
+      "preparationInstructions": "Restez à jeun 8 à 12 heures avant. Prévoyez environ deux heures dans le service et apportez de quoi lire."
+    },
+    "Surgical Pathology Examination": {
+      "name": "Examen anatomopathologique de pièce opératoire"
+    },
+    "Cytology Specimen Processing": {
+      "name": "Traitement d’échantillon cytologique"
+    },
+    "Culture and Sensitivity": {
+      "name": "Culture et antibiogramme"
+    }
+  },
+  "inventoryCategories": {
+    "path_tubes": {
+      "name": "Tubes de prélèvement"
+    },
+    "path_reagents": {
+      "name": "Réactifs"
+    },
+    "path_phlebotomy": {
+      "name": "Consommables de prélèvement sanguin"
+    },
+    "path_histology": {
+      "name": "Consommables d’histologie"
     }
   },
   "formTemplates": {
     "laboratory-request": {
+      "name": "Demande d’analyses et consentement",
       "fields": {
+        "tests_requested": {
+          "label": "Analyses demandées"
+        },
+        "clinical_details": {
+          "label": "Renseignements cliniques et motif de l’analyse"
+        },
         "fasting": {
+          "label": "Le patient est-il à jeun ?",
           "options": {
             "Yes": "Oui",
-            "No": "Non"
+            "No": "Non",
+            "Not required": "Non requis"
           }
         },
+        "last_meal": {
+          "label": "Heure du dernier aliment ou de la dernière boisson autre que l’eau"
+        },
         "anticoagulants": {
+          "label": "Le patient prend-il un anticoagulant ?",
           "options": {
             "No": "Non",
             "Yes": "Oui"
+          }
+        },
+        "difficult_veins": {
+          "label": "Abord veineux difficile connu"
+        },
+        "needle_anxiety": {
+          "label": "Antécédents de malaise ou de peur des aiguilles"
+        },
+        "specimen_site": {
+          "label": "Pour un prélèvement tissulaire, le site et le côté"
+        },
+        "urgent": {
+          "label": "Urgence",
+          "options": {
+            "Routine": "Normale",
+            "Urgent": "Urgente",
+            "Same day": "Dans la journée"
           }
         }
       }

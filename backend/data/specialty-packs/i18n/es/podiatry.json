@@ -1,30 +1,116 @@
 {
   "code": "podiatry",
   "language": "es",
+  "label": "Podología",
+  "description": "Configuración inicial para una consulta de podología: tipos de cita de cuidados habituales, cirugía ungueal y biomecánica, con un catálogo de pie diabético.",
+  "terminology": {
+    "provider": "Podólogo/a",
+    "providers": "Podólogos"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
+    },
+    "Routine Care": {
+      "name": "Cuidados habituales"
+    },
+    "Diabetic Foot": {
+      "name": "Pie diabético"
+    },
+    "Biomechanics": {
+      "name": "Biomecánica"
     }
   },
   "appointmentTypes": {
+    "New Patient Assessment": {
+      "name": "Valoración de paciente nuevo"
+    },
+    "Routine Foot Care": {
+      "name": "Quiropodia habitual"
+    },
     "Diabetic Foot Check": {
       "name": "Revisión del pie diabético"
+    },
+    "Nail Surgery": {
+      "name": "Cirugía ungueal"
+    },
+    "Biomechanical Assessment": {
+      "name": "Estudio biomecánico"
+    },
+    "Orthotic Fitting": {
+      "name": "Adaptación de ortesis"
     }
   },
   "offerings": {
+    "New Patient Podiatry Assessment": {
+      "name": "Valoración podológica de paciente nuevo"
+    },
+    "Nail Debridement": {
+      "name": "Desbridamiento ungueal"
+    },
+    "Paring of Corn or Callus, Single Lesion": {
+      "name": "Deslaminado de heloma o hiperqueratosis, lesión única"
+    },
+    "Paring of Corns or Calluses, Multiple": {
+      "name": "Deslaminado de helomas o hiperqueratosis, múltiples"
+    },
+    "Ingrown Toenail Surgery": {
+      "name": "Cirugía de uña encarnada",
+      "preparationInstructions": "Venga a la cita con calzado abierto o amplio, y acompañado/a si prefiere no volver solo/a a casa."
+    },
     "Diabetic Foot Screening": {
       "name": "Cribado del pie diabético"
+    },
+    "Diabetic Foot Ulcer Care": {
+      "name": "Cuidado de úlcera de pie diabético"
+    },
+    "Offloading and Footwear Advice": {
+      "name": "Descarga y consejos sobre calzado"
+    },
+    "Biomechanical Assessment": {
+      "name": "Estudio biomecánico"
+    },
+    "Gait Analysis": {
+      "name": "Análisis de la marcha"
+    },
+    "Custom Orthotic Casting": {
+      "name": "Toma de molde para plantillas a medida"
+    },
+    "Verruca Treatment": {
+      "name": "Tratamiento de verrugas plantares"
+    }
+  },
+  "inventoryCategories": {
+    "pod_instruments": {
+      "name": "Instrumental de podología"
+    },
+    "pod_orthotics": {
+      "name": "Materiales para ortesis"
+    },
+    "pod_dressings": {
+      "name": "Apósitos para el pie"
+    },
+    "pod_nailsurgery": {
+      "name": "Kits de cirugía ungueal"
     }
   },
   "formTemplates": {
     "podiatry-intake": {
+      "name": "Admisión de podología",
       "fields": {
+        "main_concern": {
+          "label": "¿Qué le gustaría que revisáramos?"
+        },
         "which_foot": {
+          "label": "¿Qué pie?",
           "options": {
             "Left": "Izquierdo",
             "Right": "Derecho",
             "Both": "Ambos"
           }
+        },
+        "pain_walking": {
+          "label": "¿Le duele al caminar?"
         },
         "diabetes": {
           "label": "¿Tiene diabetes?",
@@ -37,10 +123,21 @@
         "circulation": {
           "label": "¿Le han dicho que tiene alguno de estos problemas?",
           "options": {
+            "Poor circulation": "Mala circulación",
+            "Nerve damage in the feet": "Daño nervioso en los pies",
+            "Previous foot ulcer": "Úlcera previa en el pie",
+            "Previous amputation": "Amputación previa",
             "None of these": "Ninguno de estos"
           }
         },
+        "footwear": {
+          "label": "¿Qué calzado usa normalmente?"
+        },
+        "activity": {
+          "label": "Trabajo y actividad: ¿cuánto tiempo pasa de pie?"
+        },
         "self_care": {
+          "label": "¿Puede alcanzarse y verse los pies usted mismo/a?",
           "options": {
             "Yes": "Sí",
             "With difficulty": "Con dificultad",
