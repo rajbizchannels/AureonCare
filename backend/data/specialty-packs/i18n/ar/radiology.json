@@ -1,15 +1,118 @@
 {
   "code": "radiology",
   "language": "ar",
+  "label": "الأشعة والتصوير الطبي",
+  "description": "إعداد أولي لخدمة التصوير الطبي: أنواع مواعيد حسب نوع الجهاز، مع قائمة خدمات للأشعة السينية العادية والموجات فوق الصوتية والأشعة المقطعية (CT) والرنين المغناطيسي (MRI) والتحضير اللازم لكل منها.",
+  "terminology": {
+    "provider": "طبيب أشعة",
+    "providers": "أطباء الأشعة",
+    "appointment": "فحص",
+    "appointments": "فحوصات"
+  },
+  "serviceCategories": {
+    "Plain Radiography": {
+      "name": "الأشعة السينية العادية"
+    },
+    "Ultrasound": {
+      "name": "الموجات فوق الصوتية"
+    },
+    "Cross-sectional Imaging": {
+      "name": "التصوير المقطعي"
+    },
+    "Breast Imaging": {
+      "name": "تصوير الثدي"
+    }
+  },
   "appointmentTypes": {
+    "Plain Radiograph": {
+      "name": "صورة أشعة سينية"
+    },
+    "Ultrasound": {
+      "name": "الموجات فوق الصوتية"
+    },
+    "CT Scan": {
+      "name": "أشعة مقطعية (CT)"
+    },
+    "MRI Scan": {
+      "name": "رنين مغناطيسي (MRI)"
+    },
+    "Mammography": {
+      "name": "تصوير الثدي الشعاعي (الماموغرام)"
+    },
+    "Image-guided Procedure": {
+      "name": "إجراء موجّه بالتصوير"
+    },
     "Results Consultation": {
       "name": "استشارة النتائج"
     }
   },
+  "offerings": {
+    "Chest Radiograph, Two Views": {
+      "name": "أشعة سينية للصدر، وضعيتان"
+    },
+    "Limb Radiograph": {
+      "name": "أشعة سينية لطرف"
+    },
+    "Spine Radiograph": {
+      "name": "أشعة سينية للعمود الفقري"
+    },
+    "Abdominal Ultrasound, Complete": {
+      "name": "موجات فوق صوتية للبطن، كاملة",
+      "preparationInstructions": "لا تتناول أي طعام قبل الفحص بست ساعات. يمكنك شرب الماء. يساعد ذلك على إظهار المرارة بوضوح."
+    },
+    "Pelvic Ultrasound": {
+      "name": "موجات فوق صوتية للحوض",
+      "preparationInstructions": "احضر والمثانة ممتلئة. اشرب نحو نصف لتر من الماء قبل الموعد بساعة ولا تُفرغ مثانتك."
+    },
+    "Soft Tissue Ultrasound": {
+      "name": "موجات فوق صوتية للأنسجة الرخوة"
+    },
+    "CT Head without Contrast": {
+      "name": "أشعة مقطعية (CT) للرأس بدون صبغة"
+    },
+    "CT Abdomen and Pelvis": {
+      "name": "أشعة مقطعية (CT) للبطن والحوض",
+      "preparationInstructions": "لا تتناول أي طعام قبل الفحص بأربع ساعات. أخبرنا إذا سبق أن تعرّضت لتفاعل مع الصبغة (مادة التباين) أو إذا كانت لديك مشاكل في الكلى."
+    },
+    "MRI Lumbar Spine without Contrast": {
+      "name": "رنين مغناطيسي (MRI) للفقرات القطنية بدون صبغة",
+      "preparationInstructions": "اترك جميع الأغراض المعدنية في المنزل أو في الخزانة. أخبرنا مسبقاً بوجود أي جهاز منظّم لضربات القلب أو غرسة أو مشبك جراحي أو شظية معدنية في العين."
+    },
+    "MRI Brain": {
+      "name": "رنين مغناطيسي (MRI) للدماغ",
+      "preparationInstructions": "اترك جميع الأغراض المعدنية في المنزل أو في الخزانة. أخبرنا مسبقاً بوجود أي جهاز منظّم لضربات القلب أو غرسة أو مشبك جراحي."
+    },
+    "Screening Mammography, Bilateral": {
+      "name": "تصوير الثدي الشعاعي للكشف المبكر، الجانبين",
+      "preparationInstructions": "لا تستخدم مزيل العرق أو البودرة أو مستحضرات ترطيب الجسم يوم الفحص. ارتدِ ملابس من قطعتين حتى لا تحتاج إلا إلى خلع الجزء العلوي."
+    },
+    "Ultrasound-guided Biopsy": {
+      "name": "خزعة موجّهة بالموجات فوق الصوتية"
+    }
+  },
+  "inventoryCategories": {
+    "rad_contrast": {
+      "name": "مواد التباين (الصبغة)"
+    },
+    "rad_consumables": {
+      "name": "مستهلكات التصوير"
+    },
+    "rad_biopsy": {
+      "name": "إبر وأطقم الخزعة"
+    }
+  },
   "formTemplates": {
     "imaging-safety-questionnaire": {
+      "name": "استبيان السلامة قبل التصوير",
       "fields": {
+        "examination": {
+          "label": "الفحص المطلوب"
+        },
+        "clinical_question": {
+          "label": "ما الغرض من الفحص؟"
+        },
         "pregnant": {
+          "label": "هل هناك أي احتمال أن تكوني حاملاً؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
@@ -17,16 +120,39 @@
           }
         },
         "metal_implants": {
+          "label": "هل لديك أي مما يلي؟",
           "options": {
+            "Pacemaker or defibrillator": "جهاز منظّم لضربات القلب أو مزيل للرجفان",
+            "Cochlear implant": "غرسة قوقعة الأذن",
+            "Aneurysm clip": "مشبك تمدد الأوعية الدموية",
+            "Joint replacement": "مفصل صناعي",
+            "Metal fragment in the eye": "شظية معدنية في العين",
+            "Surgical staples or clips": "دبابيس أو مشابك جراحية",
             "None of these": "لا شيء مما سبق"
           }
         },
+        "metal_work_history": {
+          "label": "هل سبق أن عملت في مجال المعادن، أو أُصبت في عينك بجسم معدني؟"
+        },
         "contrast_reaction": {
+          "label": "هل سبق أن تعرّضت لتفاعل مع الصبغة (مادة التباين)؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
             "Not sure": "لست متأكدًا"
           }
+        },
+        "kidney_problems": {
+          "label": "هل لديك مشاكل في الكلى؟"
+        },
+        "claustrophobia": {
+          "label": "هل تعاني من رهاب الأماكن المغلقة؟"
+        },
+        "weight": {
+          "label": "الوزن، ونحتاجه لمعرفة حدود الجهاز وتحديد جرعة الصبغة"
+        },
+        "confirmed": {
+          "label": "أؤكد أن الإجابات أعلاه صحيحة على حد علمي"
         }
       }
     }

@@ -1,9 +1,21 @@
 {
   "code": "urology",
   "language": "ar",
+  "label": "المسالك البولية",
+  "description": "إعداد أولي لعيادة المسالك البولية: أنواع مواعيد للعيادة وتنظير المثانة وقياس تدفق البول، مع قائمة خدمات للبروستاتا والحصى والتحكم في البول.",
+  "terminology": {
+    "provider": "طبيب مسالك بولية",
+    "providers": "أطباء المسالك البولية"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Prostate": {
+      "name": "البروستاتا"
+    },
+    "Stones": {
+      "name": "الحصى"
     },
     "Continence": {
       "name": "التحكم في الإخراج"
@@ -15,32 +27,122 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Flexible Cystoscopy": {
+      "name": "تنظير المثانة المرن"
+    },
+    "Uroflowmetry": {
+      "name": "قياس تدفق البول"
+    },
+    "Prostate Biopsy": {
+      "name": "خزعة البروستاتا"
+    },
+    "Catheter Change": {
+      "name": "تغيير القسطرة"
+    }
+  },
+  "offerings": {
+    "New Patient Urology Consultation": {
+      "name": "استشارة مسالك بولية لمريض جديد"
+    },
+    "Follow-up Urology Consultation": {
+      "name": "استشارة مسالك بولية للمتابعة"
+    },
+    "Flexible Cystoscopy": {
+      "name": "تنظير المثانة المرن",
+      "preparationInstructions": "اشرب السوائل كالمعتاد قبل الموعد. قد يُطلب منك تقديم عينة بول عند وصولك؛ أخبرنا إذا كنت تظن أن لديك عدوى، فقد يلزم تأجيل الفحص."
+    },
+    "Uroflowmetry and Post-void Residual": {
+      "name": "قياس تدفق البول والبول المتبقي بعد التبول",
+      "preparationInstructions": "احضر والمثانة ممتلئة بشكل مريح. اشرب نحو نصف لتر من الماء قبل الموعد بساعة."
+    },
+    "Prostate Assessment": {
+      "name": "تقييم البروستاتا"
+    },
+    "Prostate Biopsy": {
+      "name": "خزعة البروستاتا"
+    },
+    "PSA Review": {
+      "name": "مراجعة نتيجة PSA"
+    },
+    "Kidney Stone Review": {
+      "name": "مراجعة حصى الكلى"
+    },
+    "Stone Prevention Counselling": {
+      "name": "استشارة الوقاية من الحصى"
+    },
+    "Urinary Incontinence Assessment": {
+      "name": "تقييم سلس البول"
+    },
+    "Catheter Change": {
+      "name": "تغيير القسطرة"
+    },
+    "Recurrent Urinary Infection Review": {
+      "name": "مراجعة التهابات المسالك البولية المتكررة"
+    }
+  },
+  "inventoryCategories": {
+    "uro_catheters": {
+      "name": "القساطر والتصريف"
+    },
+    "uro_cystoscopy": {
+      "name": "مستهلكات تنظير المثانة"
+    },
+    "uro_biopsy": {
+      "name": "مستلزمات الخزعة"
     }
   },
   "formTemplates": {
     "urology-intake": {
+      "name": "استمارة استقبال المسالك البولية",
       "fields": {
         "main_problem": {
           "label": "ما الذي أتى بك؟",
           "options": {
+            "Difficulty passing urine": "صعوبة في التبول",
+            "Going too often": "كثرة التبول",
+            "Getting up at night": "الاستيقاظ ليلاً للتبول",
+            "Leaking": "تسرّب البول",
             "Blood in urine": "دم في البول",
-            "Pain": "الألم"
+            "Pain": "الألم",
+            "Raised PSA": "ارتفاع PSA",
+            "Stones": "الحصى"
           }
         },
         "duration": {
           "label": "منذ متى وهذا مستمر؟"
         },
+        "nocturia": {
+          "label": "كم مرة تستيقظ ليلاً للتبول؟"
+        },
         "stream": {
+          "label": "تدفق البول",
           "options": {
             "Normal": "طبيعي",
-            "Slow": "بطيء"
+            "Slow": "بطيء",
+            "Very slow": "بطيء جداً",
+            "Stop-start": "متقطع",
+            "Needing to strain": "يحتاج إلى الدفع والإجهاد"
           }
         },
         "leakage": {
+          "label": "تسرّب البول",
           "options": {
             "None": "لا يوجد",
-            "Both": "كلاهما"
+            "On coughing or exercise": "عند السعال أو ممارسة الرياضة",
+            "With sudden urgency": "مع إلحاح مفاجئ",
+            "Both": "كلاهما",
+            "Continuous": "مستمر"
           }
+        },
+        "blood": {
+          "label": "هل سبق أن رأيت دماً في البول؟"
+        },
+        "stone_history": {
+          "label": "الحصى السابقة وطريقة علاجها"
+        },
+        "previous_surgery": {
+          "label": "جراحات المسالك البولية السابقة"
         },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"

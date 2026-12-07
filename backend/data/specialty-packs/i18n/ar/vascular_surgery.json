@@ -1,9 +1,24 @@
 {
   "code": "vascular_surgery",
   "language": "ar",
+  "label": "جراحة الأوعية الدموية",
+  "description": "إعداد أولي لخدمة جراحة الأوعية الدموية: أنواع مواعيد للعيادة والدوبلر، مع قائمة خدمات للأمراض الشريانية والوريدية ومراقبة تمدد الأوعية الدموية.",
+  "terminology": {
+    "provider": "جرّاح أوعية دموية",
+    "providers": "جرّاحو الأوعية الدموية"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Arterial Disease": {
+      "name": "الأمراض الشريانية"
+    },
+    "Venous Disease": {
+      "name": "الأمراض الوريدية"
+    },
+    "Surveillance": {
+      "name": "المراقبة الدورية"
     }
   },
   "appointmentTypes": {
@@ -12,13 +27,94 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Duplex Ultrasound": {
+      "name": "الموجات فوق الصوتية دوبلر"
+    },
+    "Aneurysm Surveillance": {
+      "name": "مراقبة تمدد الأوعية الدموية"
+    },
+    "Varicose Vein Procedure": {
+      "name": "إجراء لعلاج الدوالي"
+    },
+    "Wound and Ulcer Clinic": {
+      "name": "عيادة الجروح والقرح"
+    }
+  },
+  "offerings": {
+    "New Patient Vascular Consultation": {
+      "name": "استشارة أوعية دموية لمريض جديد"
+    },
+    "Follow-up Vascular Consultation": {
+      "name": "استشارة أوعية دموية للمتابعة"
+    },
+    "Carotid Duplex Ultrasound": {
+      "name": "دوبلر الشرايين السباتية"
+    },
+    "Venous Duplex Ultrasound": {
+      "name": "دوبلر الأوردة"
+    },
+    "Ankle Brachial Pressure Index": {
+      "name": "مؤشر ضغط الكاحل إلى العضد"
+    },
+    "Claudication Assessment": {
+      "name": "تقييم العرج المتقطع"
+    },
+    "Abdominal Aortic Aneurysm Surveillance": {
+      "name": "مراقبة تمدد الشريان الأبهر البطني"
+    },
+    "Varicose Vein Assessment": {
+      "name": "تقييم الدوالي"
+    },
+    "Endovenous Ablation": {
+      "name": "الاستئصال داخل الوريد",
+      "preparationInstructions": "ارتدِ بنطالاً واسعاً أو تنورة. ستُعطى جوارب ضاغطة لترتديها بعد الإجراء، عادةً لمدة أسبوع أو أسبوعين."
+    },
+    "Leg Ulcer Assessment": {
+      "name": "تقييم قرحة الساق"
+    },
+    "Compression Bandaging": {
+      "name": "التضميد الضاغط"
+    },
+    "Diabetic Foot Vascular Review": {
+      "name": "مراجعة وعائية للقدم السكرية"
+    }
+  },
+  "inventoryCategories": {
+    "vasc_compression": {
+      "name": "الضمادات والجوارب الضاغطة"
+    },
+    "vasc_ablation": {
+      "name": "مستهلكات الاستئصال"
+    },
+    "vasc_dressings": {
+      "name": "ضمادات القرح"
     }
   },
   "formTemplates": {
     "vascular-intake": {
+      "name": "استمارة استقبال جراحة الأوعية الدموية",
       "fields": {
         "main_problem": {
-          "label": "ما الذي أتى بك؟"
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Leg pain on walking": "ألم في الساق عند المشي",
+            "Leg pain at rest": "ألم في الساق أثناء الراحة",
+            "Varicose veins": "الدوالي",
+            "Leg ulcer": "قرحة في الساق",
+            "Swelling": "تورّم",
+            "Aneurysm follow-up": "متابعة تمدد الأوعية الدموية",
+            "Cold or discoloured foot": "قدم باردة أو متغيرة اللون"
+          }
+        },
+        "walking_distance": {
+          "label": "ما المسافة التي يمكنك مشيها قبل أن يجبرك الألم على التوقف؟"
+        },
+        "rest_pain": {
+          "label": "هل يوقظك الألم ليلاً؟"
+        },
+        "ulcer_duration": {
+          "label": "إذا كانت لديك قرحة، فمنذ متى وهي موجودة؟"
         },
         "risk_factors": {
           "label": "هل ينطبق عليك أي مما يلي؟",
@@ -27,8 +123,15 @@
             "Ex-smoker": "مدخن سابق",
             "Diabetes": "السكري",
             "High blood pressure": "ارتفاع ضغط الدم",
-            "High cholesterol": "ارتفاع الكوليسترول"
+            "High cholesterol": "ارتفاع الكوليسترول",
+            "Previous heart attack or stroke": "نوبة قلبية أو سكتة دماغية سابقة"
           }
+        },
+        "dvt_history": {
+          "label": "هل سبق أن أُصبت بجلطة في الساق أو الرئة؟"
+        },
+        "previous_vascular": {
+          "label": "جراحة أوعية دموية أو دعامات سابقة"
         },
         "medications": {
           "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
