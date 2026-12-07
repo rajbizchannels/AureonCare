@@ -99,7 +99,7 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const plan = await call('POST', `/api/meal-plans/patients/${A}`, doc.token, { title: 'Weight-loss week 1', days: 2, target_kcal: 1800, target_protein_g: 100, goal: 'Lose 0.5 kg a week' });
   check(`a plan is created (got ${plan.status})`, plan.status === 201 && plan.body.status === 'draft');
   const P = plan.body.id;
-  const chicken = (await call('GET', '/api/meal-plans/foods?q=chicken breast', doc.token)).body[0];
+  const chicken = (await call('GET', '/api/meal-plans/foods?q=chicken breast grilled', doc.token)).body.find((f) => f.name === 'Chicken breast, grilled, no skin');
   const banana = (await call('GET', '/api/meal-plans/foods?q=banana', doc.token)).body[0];
   const i1 = await call('POST', `/api/meal-plans/${P}/items`, doc.token, { meal: 'breakfast', day_number: 0, food_source: 'catalogue', food_id: oats.id, quantity_g: 40 });
   const i2 = await call('POST', `/api/meal-plans/${P}/items`, doc.token, { meal: 'lunch', day_number: 1, food_source: 'catalogue', food_id: chicken.id, quantity_g: 150 });
