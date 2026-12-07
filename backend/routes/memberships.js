@@ -5,9 +5,11 @@ const M = require('../services/memberships');
 
 /**
  * /api/memberships — recurring patient memberships.
- *   GET    /plans                         plans (?all=1 includes retired)
+ *   GET    /plans                         plans (?all=1 includes retired). Each plan is an offering of kind 'membership'
+ *                                        (Offerings): name and description come from the offering, and a plan can be
+ *                                        joined only while its offering is active.
  *   POST   /plans   PUT /plans/:id   DELETE /plans/:id (retire; members keep their plan)
- *          { name, description, price, billing_interval: month|quarter|year, included_sessions (empty = unlimited),
+ *          { name, description, price, billing_interval: month|quarter|year, included_sessions (empty = unlimited), offering_id,
  *            included_offering_ids[], discount_percent, signup_fee, min_term_periods, available_online }
  *   GET    /                              memberships (?status=)
  *   GET    /patients/:patientId           the patient's memberships
@@ -49,20 +51,33 @@ const plansAccess = requireModuleAccess('offerings', 'membership_plans');
 router.get('/plans', plansAccess, async (req, res) => {
   try {
     const { rows } = await req.db.query(
-      `SELECT p.*, (SELECT count(*)::int FROM patient_memberships m WHERE m.plan_id = p.id AND m.status IN ('active', 'past_due')) AS active_members
-         FROM membership_plans p WHERE ($1 OR p.is_active) ORDER BY p.is_active DESC, p.price`, [req.query.all === '1']);
+      `SELECT x.*, (SELECT count(*)::int FROM patient_memberships m WHERE m.plan_id = x.id AND m.status IN ('active', 'past_due')) AS active_members
+         FROM (${M.PLAN_SQL}) x WHERE ($1 OR x.available) AND ($2::text IS NULL OR x.offering_id::text = $2)
+        ORDER BY x.available DESC, x.price`, [req.query.all === '1', req.query.offering_id || null]);
     res.json(rows);
   } catch (e) { fail(res, e, 'load plans'); }
 });
 router.post('/plans', plansAccess, async (req, res) => {
   try {
-    const bad = M.validatePlan(req.body || {});
+    const b = { ...(req.body || {}) };
+    // From an existing offering in Offerings: the plan takes its name and description.
+    let offering = null;
+    if (b.offering_id) {
+      ({ rows: [offering] } = await req.db.query('SELECT * FROM healthcare_offerings WHERE id::text = $1 AND deleted_at IS NULL', [b.offering_id]));
+      if (!offering) return res.status(404).json({ error: 'Offering not found.' });
+      const { rows: [taken] } = await req.db.query('SELECT id FROM membership_plans WHERE offering_id = $1', [offering.id]);
+      if (taken) return res.status(409).json({ error: 'That offering already has membership terms. Edit them instead.' });
+      if (!b.name) b.name = offering.name;
+      if (b.description === undefined) b.description = offering.description;
+    }
+    const bad = M.validatePlan(b);
     if (bad) return res.status(400).json({ error: bad });
-    const v = planValues(req.body);
+    const v = planValues(b);
     const { rows: [p] } = await req.db.query(
-      `INSERT INTO membership_plans (${PLAN_FIELDS.join(', ')}, created_by) VALUES (${PLAN_FIELDS.map((_, i) => `$${i + 1}`).join(', ')}, $${PLAN_FIELDS.length + 1}) RETURNING *`,
-      [...PLAN_FIELDS.map((k) => v[k] ?? null), req.user.id]);
-    res.status(201).json(p);
+      `INSERT INTO membership_plans (${PLAN_FIELDS.join(', ')}, offering_id, created_by) VALUES (${PLAN_FIELDS.map((_, i) => `$${i + 1}`).join(', ')}, $${PLAN_FIELDS.length + 1}, $${PLAN_FIELDS.length + 2}) RETURNING *`,
+      [...PLAN_FIELDS.map((k) => v[k] ?? null), offering ? offering.id : null, req.user.id]);
+    const offeringId = await M.syncPlanOffering(req.db, p);
+    res.status(201).json({ ...p, offering_id: offeringId });
   } catch (e) { fail(res, e, 'create the plan'); }
 });
 router.put('/plans/:id', plansAccess, async (req, res) => {
@@ -76,13 +91,15 @@ router.put('/plans/:id', plansAccess, async (req, res) => {
     const { rows: [p] } = await req.db.query(
       `UPDATE membership_plans SET ${PLAN_FIELDS.map((k, i) => `${k} = $${i + 2}`).join(', ')}, is_active = COALESCE($${PLAN_FIELDS.length + 2}, is_active), updated_at = now() WHERE id = $1 RETURNING *`,
       [cur.id, ...PLAN_FIELDS.map((k) => v[k] ?? null), req.body.is_active == null ? null : Boolean(req.body.is_active)]);
-    res.json(p);
+    const offeringId = await M.syncPlanOffering(req.db, p);
+    res.json({ ...p, offering_id: offeringId });
   } catch (e) { fail(res, e, 'update the plan'); }
 });
 router.delete('/plans/:id', plansAccess, async (req, res) => {
   try {
-    const { rowCount } = await req.db.query('UPDATE membership_plans SET is_active = false, updated_at = now() WHERE id::text = $1', [req.params.id]);
-    if (!rowCount) return res.status(404).json({ error: 'Plan not found' });
+    const { rows: [p] } = await req.db.query('UPDATE membership_plans SET is_active = false, updated_at = now() WHERE id::text = $1 RETURNING *', [req.params.id]);
+    if (!p) return res.status(404).json({ error: 'Plan not found' });
+    if (p.offering_id) await req.db.query('UPDATE healthcare_offerings SET is_active = false, updated_at = now() WHERE id = $1', [p.offering_id]);
     res.json({ success: true });
   } catch (e) { fail(res, e, 'retire the plan'); }
 });
@@ -92,7 +109,7 @@ const memberAccess = requireModuleAccess('patients', 'memberships');
 router.get('/', memberAccess, async (req, res) => {
   try {
     const { rows } = await req.db.query(
-      `SELECT m.*, p.name AS plan_name, pt.first_name, pt.last_name, pt.mrn FROM patient_memberships m JOIN membership_plans p ON p.id = m.plan_id
+      `SELECT m.*, COALESCE(o.name, p.name) AS plan_name, pt.first_name, pt.last_name, pt.mrn FROM patient_memberships m JOIN membership_plans p ON p.id = m.plan_id LEFT JOIN healthcare_offerings o ON o.id = p.offering_id
          JOIN patients pt ON pt.id = m.patient_id WHERE ($1::text IS NULL OR m.status = $1) ORDER BY m.created_at DESC LIMIT 500`, [req.query.status || null]);
     res.json(rows);
   } catch (e) { fail(res, e, 'load memberships'); }
