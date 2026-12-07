@@ -1,21 +1,147 @@
 {
   "code": "obstetrics_gynae",
   "language": "es",
+  "label": "Obstetricia y ginecología",
+  "description": "Configuración inicial para una consulta de obstetricia y ginecología: tipos de cita de control prenatal y ginecología, con un catálogo de cribado, colposcopia y ecografía.",
+  "terminology": {
+    "provider": "Obstetra",
+    "providers": "Obstetras"
+  },
+  "serviceCategories": {
+    "Antenatal Care": {
+      "name": "Control prenatal"
+    },
+    "Gynaecology": {
+      "name": "Ginecología"
+    },
+    "Screening": {
+      "name": "Cribado"
+    },
+    "Contraception": {
+      "name": "Anticoncepción"
+    }
+  },
+  "appointmentTypes": {
+    "Booking Appointment": {
+      "name": "Primera visita de embarazo"
+    },
+    "Antenatal Review": {
+      "name": "Revisión prenatal"
+    },
+    "Obstetric Ultrasound": {
+      "name": "Ecografía obstétrica"
+    },
+    "Gynaecology, New Patient": {
+      "name": "Ginecología, paciente nueva"
+    },
+    "Gynaecology, Follow-up": {
+      "name": "Ginecología, seguimiento"
+    },
+    "Colposcopy": {
+      "name": "Colposcopia"
+    },
+    "Postnatal Review": {
+      "name": "Revisión posparto"
+    }
+  },
+  "offerings": {
+    "Antenatal Booking Appointment": {
+      "name": "Primera visita de control prenatal"
+    },
+    "Routine Antenatal Review": {
+      "name": "Revisión prenatal rutinaria"
+    },
+    "Obstetric Ultrasound, Second or Third Trimester": {
+      "name": "Ecografía obstétrica, segundo o tercer trimestre"
+    },
+    "Postnatal Review": {
+      "name": "Revisión posparto"
+    },
+    "New Patient Gynaecology Consultation": {
+      "name": "Consulta de ginecología, paciente nueva"
+    },
+    "Follow-up Gynaecology Consultation": {
+      "name": "Consulta de ginecología, seguimiento"
+    },
+    "Cervical Screening": {
+      "name": "Cribado de cáncer de cuello uterino"
+    },
+    "Colposcopy with Biopsy": {
+      "name": "Colposcopia con biopsia",
+      "preparationInstructions": "Si es posible, pida la cita para un momento en que no esté sangrando. Evite las relaciones sexuales, los tampones y las cremas vaginales durante las 24 horas previas."
+    },
+    "Endometrial Biopsy": {
+      "name": "Biopsia endometrial"
+    },
+    "Contraceptive Implant Fitting or Removal": {
+      "name": "Colocación o retirada de implante anticonceptivo"
+    },
+    "Intrauterine Device Fitting": {
+      "name": "Colocación de dispositivo intrauterino"
+    },
+    "Menopause Review": {
+      "name": "Revisión de la menopausia"
+    }
+  },
+  "inventoryCategories": {
+    "og_speculum": {
+      "name": "Espéculos y material de exploración"
+    },
+    "og_contraception": {
+      "name": "Dispositivos anticonceptivos"
+    },
+    "og_colposcopy": {
+      "name": "Material fungible de colposcopia"
+    },
+    "og_ultrasound": {
+      "name": "Material de ecografía"
+    }
+  },
   "formTemplates": {
     "obgyn-intake": {
+      "name": "Admisión de obstetricia y ginecología",
       "fields": {
+        "reason": {
+          "label": "Motivo de la visita de hoy"
+        },
         "pregnant_now": {
+          "label": "¿Está embarazada?",
           "options": {
             "No": "No",
             "Yes": "Sí",
             "Not sure": "No estoy seguro/a"
           }
         },
+        "lmp": {
+          "label": "Primer día de su última regla"
+        },
+        "cycle": {
+          "label": "Ciclo habitual: frecuencia, duración y cantidad"
+        },
+        "pregnancies": {
+          "label": "Número de embarazos y partos"
+        },
+        "delivery_history": {
+          "label": "Cómo fueron los partos anteriores, incluidas las complicaciones"
+        },
         "contraception": {
+          "label": "Anticoncepción actual",
           "options": {
             "None": "Ninguno",
+            "Pill": "Píldora",
+            "Implant": "Implante",
+            "Coil": "DIU",
+            "Injection": "Inyección",
+            "Barrier": "Método de barrera",
+            "Sterilised": "Esterilización",
             "Other": "Otro"
           }
+        },
+        "last_smear": {
+          "label": "Fecha y resultado de su última citología de cribado"
+        },
+        "gynae_surgery": {
+          "label": "Cirugía ginecológica previa"
         },
         "medications": {
           "label": "Medicamentos actuales"

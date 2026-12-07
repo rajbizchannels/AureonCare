@@ -1,9 +1,27 @@
 {
   "code": "ophthalmology",
   "language": "fr",
+  "label": "Ophtalmologie",
+  "description": "Configuration de départ pour un cabinet d’ophtalmologie : types de rendez-vous de réfraction et d’examens, catalogue cataracte et rétine, et consentement chirurgical.",
+  "terminology": {
+    "provider": "Ophtalmologiste",
+    "providers": "Ophtalmologistes"
+  },
   "serviceCategories": {
     "Diagnostics": {
       "name": "Diagnostic"
+    },
+    "Medical Retina": {
+      "name": "Rétine médicale"
+    },
+    "Cataract and Lens": {
+      "name": "Cataracte et cristallin"
+    },
+    "Glaucoma": {
+      "name": "Glaucome"
+    },
+    "Optical": {
+      "name": "Optique"
     }
   },
   "appointmentTypes": {
@@ -13,6 +31,15 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Refraction": {
+      "name": "Réfraction"
+    },
+    "Dilated Fundus Examination": {
+      "name": "Fond d’œil sous dilatation"
+    },
+    "Intravitreal Injection": {
+      "name": "Injection intravitréenne"
+    },
     "Pre-operative Assessment": {
       "name": "Évaluation préopératoire"
     },
@@ -20,10 +47,78 @@
       "name": "Contrôle post-opératoire"
     }
   },
+  "offerings": {
+    "Comprehensive Eye Examination": {
+      "name": "Examen ophtalmologique complet"
+    },
+    "Established Patient Eye Examination": {
+      "name": "Examen ophtalmologique, patient connu"
+    },
+    "Optical Coherence Tomography": {
+      "name": "Tomographie par cohérence optique"
+    },
+    "Visual Field Testing": {
+      "name": "Examen du champ visuel"
+    },
+    "Fundus Photography": {
+      "name": "Rétinographie"
+    },
+    "Fluorescein Angiography": {
+      "name": "Angiographie à la fluorescéine",
+      "preparationInstructions": "Venez accompagné(e) d’une personne pouvant vous reconduire. Votre vision sera floue pendant plusieurs heures après le colorant et les gouttes."
+    },
+    "Intravitreal Anti-VEGF Injection": {
+      "name": "Injection intravitréenne d’anti-VEGF"
+    },
+    "Laser Photocoagulation, Retina": {
+      "name": "Photocoagulation laser de la rétine"
+    },
+    "Cataract Surgery with Intraocular Lens": {
+      "name": "Chirurgie de la cataracte avec implant intraoculaire",
+      "preparationInstructions": "Ne rien manger pendant six heures avant. Continuez vos collyres habituels sauf indication contraire. Prévoyez quelqu’un pour vous raccompagner."
+    },
+    "YAG Capsulotomy": {
+      "name": "Capsulotomie au laser YAG"
+    },
+    "Tonometry and Glaucoma Review": {
+      "name": "Tonométrie et suivi du glaucome"
+    },
+    "Selective Laser Trabeculoplasty": {
+      "name": "Trabéculoplastie laser sélective"
+    },
+    "Spectacle Prescription": {
+      "name": "Prescription de lunettes"
+    },
+    "Contact Lens Fitting": {
+      "name": "Adaptation de lentilles de contact"
+    }
+  },
+  "inventoryCategories": {
+    "intraocular_lenses": {
+      "name": "Implants intraoculaires"
+    },
+    "ophthalmic_drops": {
+      "name": "Collyres et colorants ophtalmiques"
+    },
+    "intravitreal": {
+      "name": "Agents intravitréens"
+    },
+    "viscoelastics": {
+      "name": "Produits viscoélastiques"
+    },
+    "surgical_disposables": {
+      "name": "Matériel chirurgical à usage unique"
+    }
+  },
   "formTemplates": {
     "ophthalmology-intake": {
+      "name": "Questionnaire d’accueil en ophtalmologie",
       "fields": {
+        "presenting_complaint": {
+          "label": "Quel est le problème avec vos yeux ?"
+        },
         "affected_eye": {
+          "label": "Quel œil ?",
           "options": {
             "Right": "Droit",
             "Left": "Gauche",
@@ -34,23 +129,49 @@
           "label": "Depuis combien de temps cela dure-t-il ?"
         },
         "wears_glasses": {
+          "label": "Portez-vous des lunettes ou des lentilles de contact ?",
           "options": {
             "Neither": "Ni l’un ni l’autre",
+            "Glasses": "Lunettes",
+            "Contact lenses": "Lentilles de contact",
             "Both": "Les deux"
           }
         },
+        "eye_surgery_history": {
+          "label": "Chirurgie ou blessure oculaire antérieure ?"
+        },
+        "family_glaucoma": {
+          "label": "Un membre de votre famille a-t-il un glaucome ?"
+        },
         "diabetes": {
           "label": "Êtes-vous diabétique ?"
+        },
+        "current_eye_drops": {
+          "label": "Collyres que vous utilisez actuellement"
         }
       }
     },
     "ophthalmology-surgical-consent": {
+      "name": "Consentement à la chirurgie oculaire",
       "fields": {
+        "procedure": {
+          "label": "Intervention"
+        },
         "operative_eye": {
+          "label": "Œil à opérer",
           "options": {
             "Right": "Droit",
             "Left": "Gauche"
           }
+        },
+        "eye_confirmed_with_patient": {
+          "label": "L’œil a été confirmé avec le patient et marqué"
+        },
+        "risks_explained": {
+          "label": "Les risques ont été expliqués, notamment infection, saignement, hypertonie oculaire, décollement de rétine et perte de vision"
+        },
+        "lens_choice_discussed": {
+          "label": "Les options d’implant et le résultat réfractif attendu ont été discutés"
         },
         "questions_answered": {
           "label": "J’ai pu poser mes questions et j’ai obtenu des réponses"
@@ -58,12 +179,29 @@
       }
     },
     "ophthalmology-injection-record": {
+      "name": "Fiche d’injection intravitréenne",
       "fields": {
+        "drug": {
+          "label": "Produit injecté"
+        },
         "eye": {
+          "label": "Œil",
           "options": {
             "Right": "Droit",
             "Left": "Gauche"
           }
+        },
+        "batch_number": {
+          "label": "Numéro de lot"
+        },
+        "injection_number": {
+          "label": "Numéro de l’injection dans cette série"
+        },
+        "complications": {
+          "label": "Complications"
+        },
+        "next_due": {
+          "label": "Prochaine injection prévue"
         }
       }
     }

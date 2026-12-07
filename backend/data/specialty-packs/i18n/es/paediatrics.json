@@ -15,6 +15,9 @@
     }
   },
   "offerings": {
+    "Vision Screening": {
+      "name": "Cribado visual"
+    },
     "Nebulisation": {
       "name": "Nebulización"
     }
@@ -45,6 +48,13 @@
       "fields": {
         "questions_answered": {
           "label": "He tenido la oportunidad de hacer preguntas y se me han respondido"
+        }
+      }
+    },
+    "paediatric-immunisation-record": {
+      "fields": {
+        "batch_number": {
+          "label": "Número de lote"
         }
       }
     },

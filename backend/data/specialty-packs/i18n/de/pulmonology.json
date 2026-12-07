@@ -18,6 +18,9 @@
     }
   },
   "offerings": {
+    "Spirometry": {
+      "name": "Spirometrie"
+    },
     "Nebulisation": {
       "name": "Inhalation (Vernebler)"
     }

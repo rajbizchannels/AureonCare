@@ -15,6 +15,9 @@
     }
   },
   "offerings": {
+    "Vision Screening": {
+      "name": "Sehtest"
+    },
     "Nebulisation": {
       "name": "Inhalation (Vernebler)"
     }
@@ -45,6 +48,13 @@
       "fields": {
         "questions_answered": {
           "label": "Ich hatte Gelegenheit, Fragen zu stellen, und sie wurden beantwortet"
+        }
+      }
+    },
+    "paediatric-immunisation-record": {
+      "fields": {
+        "batch_number": {
+          "label": "Chargennummer"
         }
       }
     },

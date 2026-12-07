@@ -1,21 +1,135 @@
 {
   "code": "occupational_health",
   "language": "ar",
+  "label": "الصحة المهنية",
+  "description": "إعداد أولي لخدمة صحة مهنية: أنواع مواعيد لتقييم اللياقة للعمل والمراقبة الصحية، والفحوصات التي يتطلبها برنامج مكان العمل.",
+  "terminology": {
+    "patient": "موظف",
+    "patients": "الموظفون"
+  },
   "serviceCategories": {
+    "Assessments": {
+      "name": "التقييمات"
+    },
+    "Health Surveillance": {
+      "name": "المراقبة الصحية"
+    },
     "Immunisation": {
       "name": "التطعيم"
+    },
+    "Screening": {
+      "name": "الفحص المبكر"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-employment Assessment": {
+      "name": "تقييم ما قبل التوظيف"
+    },
+    "Fitness for Work Assessment": {
+      "name": "تقييم اللياقة للعمل"
+    },
+    "Health Surveillance": {
+      "name": "المراقبة الصحية"
+    },
+    "Return to Work Review": {
+      "name": "مراجعة العودة إلى العمل"
+    },
+    "Vaccination": {
+      "name": "التطعيم"
+    },
+    "Management Referral": {
+      "name": "إحالة من الإدارة"
+    }
+  },
+  "offerings": {
+    "Pre-employment Health Assessment": {
+      "name": "التقييم الصحي قبل التوظيف"
+    },
+    "Fitness for Work Assessment": {
+      "name": "تقييم اللياقة للعمل"
+    },
+    "Return to Work Assessment": {
+      "name": "تقييم العودة إلى العمل"
+    },
+    "Management Referral Assessment": {
+      "name": "تقييم الإحالة من الإدارة"
+    },
+    "Audiometry": {
+      "name": "قياس السمع"
+    },
+    "Spirometry": {
+      "name": "قياس التنفس"
+    },
+    "Vision Screening": {
+      "name": "فحص النظر"
+    },
+    "Skin Surveillance": {
+      "name": "مراقبة الجلد"
+    },
+    "Hand-arm Vibration Assessment": {
+      "name": "تقييم اهتزاز اليد والذراع"
+    },
+    "Occupational Vaccination": {
+      "name": "التطعيم المهني"
+    },
+    "Drug and Alcohol Screening": {
+      "name": "فحص المخدرات والكحول"
+    },
+    "Night Worker Health Assessment": {
+      "name": "التقييم الصحي للعاملين ليلًا"
+    }
+  },
+  "inventoryCategories": {
+    "oh_screening": {
+      "name": "مستهلكات الفحص"
+    },
+    "oh_vaccines": {
+      "name": "اللقاحات المهنية"
+    },
+    "oh_ppe": {
+      "name": "معدات الوقاية الشخصية واختبار الملاءمة"
     }
   },
   "formTemplates": {
     "occupational-health-questionnaire": {
+      "name": "استبيان الصحة المهنية",
       "fields": {
+        "employer": {
+          "label": "جهة العمل"
+        },
+        "job_title": {
+          "label": "المسمى الوظيفي"
+        },
+        "job_tasks": {
+          "label": "المهام الرئيسية للوظيفة"
+        },
         "exposures": {
+          "label": "هل تتضمن الوظيفة أيًا مما يلي؟",
           "options": {
-            "Driving": "القيادة"
+            "Noise": "الضوضاء",
+            "Vibration": "الاهتزاز",
+            "Dust or fumes": "الغبار أو الأبخرة",
+            "Chemicals": "المواد الكيميائية",
+            "Night work": "العمل الليلي",
+            "Driving": "القيادة",
+            "Working at height": "العمل على المرتفعات",
+            "Manual handling": "المناولة اليدوية"
           }
+        },
+        "conditions": {
+          "label": "الحالات الصحية التي قد تؤثر في هذا العمل"
         },
         "medications": {
           "label": "الأدوية الحالية"
+        },
+        "sickness_absence": {
+          "label": "أيام الغياب المرضي خلال الـ 12 شهرًا الماضية"
+        },
+        "adjustments": {
+          "label": "أي تعديلات في مكان العمل تعتقد أنها ستساعد"
+        },
+        "consent_to_report": {
+          "label": "أفهم أن تقرير اللياقة للعمل سيُشارك مع جهة عملي، وأنه لن يتضمن أي تفاصيل سريرية"
         }
       }
     }

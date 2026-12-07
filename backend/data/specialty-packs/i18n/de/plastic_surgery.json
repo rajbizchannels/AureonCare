@@ -23,6 +23,9 @@
   "offerings": {
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Karpaltunnelspaltung"
     }
   },
   "inventoryCategories": {

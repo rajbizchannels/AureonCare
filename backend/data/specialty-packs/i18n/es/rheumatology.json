@@ -13,11 +13,17 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     },
+    "Joint Injection": {
+      "name": "Infiltración articular"
+    },
     "Infusion": {
       "name": "Infusión"
     }
   },
   "offerings": {
+    "Major Joint Injection or Aspiration": {
+      "name": "Infiltración o artrocentesis de articulación mayor"
+    },
     "Biologic Infusion": {
       "name": "Infusión de fármaco biológico"
     }

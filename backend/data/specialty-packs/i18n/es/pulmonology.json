@@ -18,6 +18,9 @@
     }
   },
   "offerings": {
+    "Spirometry": {
+      "name": "Espirometría"
+    },
     "Nebulisation": {
       "name": "Nebulización"
     }

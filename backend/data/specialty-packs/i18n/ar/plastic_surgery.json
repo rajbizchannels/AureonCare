@@ -23,6 +23,9 @@
   "offerings": {
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Carpal Tunnel Release": {
+      "name": "تحرير النفق الرسغي"
     }
   },
   "inventoryCategories": {

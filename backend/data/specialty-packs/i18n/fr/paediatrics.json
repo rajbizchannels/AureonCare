@@ -15,6 +15,9 @@
     }
   },
   "offerings": {
+    "Vision Screening": {
+      "name": "Dépistage visuel"
+    },
     "Nebulisation": {
       "name": "Nébulisation"
     }
@@ -45,6 +48,13 @@
       "fields": {
         "questions_answered": {
           "label": "J’ai pu poser mes questions et j’ai obtenu des réponses"
+        }
+      }
+    },
+    "paediatric-immunisation-record": {
+      "fields": {
+        "batch_number": {
+          "label": "Numéro de lot"
         }
       }
     },

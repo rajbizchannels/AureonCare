@@ -13,11 +13,17 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Joint Injection": {
+      "name": "Gelenkinjektion"
+    },
     "Infusion": {
       "name": "Infusion"
     }
   },
   "offerings": {
+    "Major Joint Injection or Aspiration": {
+      "name": "Injektion oder Punktion eines großen Gelenks"
+    },
     "Biologic Infusion": {
       "name": "Biologika-Infusion"
     }

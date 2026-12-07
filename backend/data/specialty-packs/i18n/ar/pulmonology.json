@@ -18,6 +18,9 @@
     }
   },
   "offerings": {
+    "Spirometry": {
+      "name": "قياس التنفس"
+    },
     "Nebulisation": {
       "name": "العلاج بالتبخير (الإرذاذ)"
     }

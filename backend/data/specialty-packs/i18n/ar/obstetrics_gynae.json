@@ -1,21 +1,147 @@
 {
   "code": "obstetrics_gynae",
   "language": "ar",
+  "label": "أمراض النساء والتوليد",
+  "description": "إعداد أولي لعيادة أمراض النساء والتوليد: أنواع مواعيد لرعاية الحمل وأمراض النساء، مع قائمة خدمات للفحص المبكر وتنظير عنق الرحم والتصوير بالموجات فوق الصوتية.",
+  "terminology": {
+    "provider": "طبيب توليد",
+    "providers": "أطباء التوليد"
+  },
+  "serviceCategories": {
+    "Antenatal Care": {
+      "name": "رعاية ما قبل الولادة"
+    },
+    "Gynaecology": {
+      "name": "أمراض النساء"
+    },
+    "Screening": {
+      "name": "الفحص المبكر"
+    },
+    "Contraception": {
+      "name": "منع الحمل"
+    }
+  },
+  "appointmentTypes": {
+    "Booking Appointment": {
+      "name": "موعد التسجيل للحمل"
+    },
+    "Antenatal Review": {
+      "name": "مراجعة ما قبل الولادة"
+    },
+    "Obstetric Ultrasound": {
+      "name": "الموجات فوق الصوتية للتوليد"
+    },
+    "Gynaecology, New Patient": {
+      "name": "أمراض النساء، مريضة جديدة"
+    },
+    "Gynaecology, Follow-up": {
+      "name": "أمراض النساء، متابعة"
+    },
+    "Colposcopy": {
+      "name": "تنظير عنق الرحم"
+    },
+    "Postnatal Review": {
+      "name": "مراجعة ما بعد الولادة"
+    }
+  },
+  "offerings": {
+    "Antenatal Booking Appointment": {
+      "name": "موعد تسجيل رعاية الحمل"
+    },
+    "Routine Antenatal Review": {
+      "name": "مراجعة روتينية قبل الولادة"
+    },
+    "Obstetric Ultrasound, Second or Third Trimester": {
+      "name": "الموجات فوق الصوتية للتوليد، الثلث الثاني أو الثالث من الحمل"
+    },
+    "Postnatal Review": {
+      "name": "مراجعة ما بعد الولادة"
+    },
+    "New Patient Gynaecology Consultation": {
+      "name": "استشارة أمراض نساء لمريضة جديدة"
+    },
+    "Follow-up Gynaecology Consultation": {
+      "name": "استشارة أمراض نساء للمتابعة"
+    },
+    "Cervical Screening": {
+      "name": "فحص عنق الرحم المبكر"
+    },
+    "Colposcopy with Biopsy": {
+      "name": "تنظير عنق الرحم مع خزعة",
+      "preparationInstructions": "احجزي الموعد في وقت لا يكون فيه نزيف إن أمكن. تجنبي الجماع والسدادات القطنية والكريمات المهبلية لمدة 24 ساعة قبل الموعد."
+    },
+    "Endometrial Biopsy": {
+      "name": "خزعة بطانة الرحم"
+    },
+    "Contraceptive Implant Fitting or Removal": {
+      "name": "تركيب غرسة منع الحمل أو إزالتها"
+    },
+    "Intrauterine Device Fitting": {
+      "name": "تركيب اللولب الرحمي"
+    },
+    "Menopause Review": {
+      "name": "مراجعة سن اليأس"
+    }
+  },
+  "inventoryCategories": {
+    "og_speculum": {
+      "name": "المناظير المهبلية ومستلزمات الفحص"
+    },
+    "og_contraception": {
+      "name": "وسائل منع الحمل"
+    },
+    "og_colposcopy": {
+      "name": "مستهلكات تنظير عنق الرحم"
+    },
+    "og_ultrasound": {
+      "name": "مستلزمات الموجات فوق الصوتية"
+    }
+  },
   "formTemplates": {
     "obgyn-intake": {
+      "name": "استمارة استقبال أمراض النساء والتوليد",
       "fields": {
+        "reason": {
+          "label": "سبب زيارة اليوم"
+        },
         "pregnant_now": {
+          "label": "هل أنتِ حامل؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
             "Not sure": "لست متأكدًا"
           }
         },
+        "lmp": {
+          "label": "أول يوم من آخر دورة شهرية"
+        },
+        "cycle": {
+          "label": "الدورة المعتادة — كم مرة، وكم تدوم، وما شدتها"
+        },
+        "pregnancies": {
+          "label": "عدد مرات الحمل والولادة"
+        },
+        "delivery_history": {
+          "label": "كيف جرت الولادات السابقة، بما في ذلك أي مضاعفات"
+        },
         "contraception": {
+          "label": "وسيلة منع الحمل الحالية",
           "options": {
             "None": "لا يوجد",
+            "Pill": "الحبوب",
+            "Implant": "الغرسة",
+            "Coil": "اللولب",
+            "Injection": "الحقن",
+            "Barrier": "الوسائل العازلة",
+            "Sterilised": "التعقيم",
             "Other": "أخرى"
           }
+        },
+        "last_smear": {
+          "label": "تاريخ ونتيجة آخر فحص لعنق الرحم"
+        },
+        "gynae_surgery": {
+          "label": "جراحات نسائية سابقة"
         },
         "medications": {
           "label": "الأدوية الحالية"

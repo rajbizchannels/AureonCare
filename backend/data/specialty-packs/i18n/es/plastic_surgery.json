@@ -23,6 +23,9 @@
   "offerings": {
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Liberación del túnel carpiano"
     }
   },
   "inventoryCategories": {

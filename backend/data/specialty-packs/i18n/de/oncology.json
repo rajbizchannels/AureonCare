@@ -1,9 +1,24 @@
 {
   "code": "oncology",
   "language": "de",
+  "label": "Onkologie",
+  "description": "Startkonfiguration für einen onkologischen Dienst: Terminarten für Sprechstunde und Infusion, mit einem Katalog für Systemtherapie und Nachsorge.",
+  "terminology": {
+    "provider": "Onkologe/Onkologin",
+    "providers": "Onkologen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Systemic Therapy": {
+      "name": "Systemtherapie"
+    },
+    "Supportive Care": {
+      "name": "Supportivtherapie"
+    },
+    "Survivorship": {
+      "name": "Nachsorge"
     }
   },
   "appointmentTypes": {
@@ -13,22 +28,105 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Chemotherapy Infusion": {
+      "name": "Chemotherapie-Infusion"
+    },
+    "Treatment Review": {
+      "name": "Therapiekontrolle"
+    },
+    "Survivorship Review": {
+      "name": "Nachsorgetermin"
+    },
     "Family Meeting": {
       "name": "Familiengespräch"
     }
   },
+  "offerings": {
+    "New Patient Oncology Consultation": {
+      "name": "Onkologische Erstkonsultation"
+    },
+    "Follow-up Oncology Consultation": {
+      "name": "Onkologische Folgekonsultation"
+    },
+    "Chemotherapy Infusion, First Hour": {
+      "name": "Chemotherapie-Infusion, erste Stunde"
+    },
+    "Chemotherapy Infusion, Each Additional Hour": {
+      "name": "Chemotherapie-Infusion, jede weitere Stunde"
+    },
+    "Hydration Therapy": {
+      "name": "Hydratationstherapie"
+    },
+    "Treatment Planning Consultation": {
+      "name": "Konsultation zur Therapieplanung"
+    },
+    "Pre-chemotherapy Assessment": {
+      "name": "Untersuchung vor der Chemotherapie"
+    },
+    "Antiemetic and Symptom Review": {
+      "name": "Kontrolle von Antiemese und Symptomen"
+    },
+    "Line Care and Flush": {
+      "name": "Katheterpflege und Spülung"
+    },
+    "Survivorship Care Plan": {
+      "name": "Nachsorgeplan"
+    },
+    "Surveillance Review": {
+      "name": "Kontrolluntersuchung in der Nachsorge"
+    },
+    "Palliative and Supportive Care Review": {
+      "name": "Kontrolle palliative und supportive Versorgung"
+    }
+  },
+  "inventoryCategories": {
+    "onc_cytotoxics": {
+      "name": "Zytostatika"
+    },
+    "onc_supportive": {
+      "name": "Medikamente der Supportivtherapie"
+    },
+    "onc_infusion": {
+      "name": "Infusionsverbrauchsmaterial"
+    },
+    "onc_ppe": {
+      "name": "PSA für den Umgang mit Zytostatika"
+    }
+  },
   "formTemplates": {
     "oncology-intake": {
+      "name": "Onkologische Aufnahme",
       "fields": {
+        "diagnosis": {
+          "label": "Diagnose, falls Ihnen eine mitgeteilt wurde"
+        },
+        "date_diagnosed": {
+          "label": "Wann wurde die Diagnose gestellt?"
+        },
+        "treatment_so_far": {
+          "label": "Bisherige Behandlung, einschließlich Operation, Chemotherapie und Strahlentherapie"
+        },
         "current_symptoms": {
+          "label": "Wie fühlen Sie sich im Moment?",
           "options": {
             "Pain": "Schmerzen",
             "Tiredness": "Müdigkeit",
             "Nausea": "Übelkeit",
+            "Poor appetite": "Appetitlosigkeit",
             "Weight loss": "Gewichtsverlust",
             "Breathlessness": "Atemnot",
             "Low mood": "Gedrückte Stimmung",
             "Numbness or tingling": "Taubheit oder Kribbeln"
+          }
+        },
+        "performance_status": {
+          "label": "Wie kommen Sie im Alltag zurecht?",
+          "options": {
+            "Fully active": "Uneingeschränkt aktiv",
+            "Light activity only": "Nur leichte Tätigkeiten",
+            "Up and about more than half the day": "Mehr als den halben Tag auf den Beinen",
+            "In bed or a chair more than half the day": "Mehr als den halben Tag im Bett oder im Sessel",
+            "Completely dependent": "Vollständig auf Hilfe angewiesen"
           }
         },
         "medications": {
@@ -36,6 +134,12 @@
         },
         "allergies": {
           "label": "Allergien und Reaktionen"
+        },
+        "support": {
+          "label": "Wer unterstützt Sie zu Hause?"
+        },
+        "questions": {
+          "label": "Alles, was wir heute unbedingt besprechen sollen"
         }
       }
     }

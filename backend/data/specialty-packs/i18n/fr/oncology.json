@@ -1,9 +1,24 @@
 {
   "code": "oncology",
   "language": "fr",
+  "label": "Oncologie",
+  "description": "Configuration de départ pour un service d’oncologie : types de rendez-vous de consultation et de perfusion, avec un catalogue de traitements systémiques et d’après-cancer.",
+  "terminology": {
+    "provider": "Oncologue",
+    "providers": "Oncologues"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Systemic Therapy": {
+      "name": "Traitements systémiques"
+    },
+    "Supportive Care": {
+      "name": "Soins de support"
+    },
+    "Survivorship": {
+      "name": "Après-cancer"
     }
   },
   "appointmentTypes": {
@@ -13,22 +28,105 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Chemotherapy Infusion": {
+      "name": "Perfusion de chimiothérapie"
+    },
+    "Treatment Review": {
+      "name": "Consultation de suivi du traitement"
+    },
+    "Survivorship Review": {
+      "name": "Consultation d’après-cancer"
+    },
     "Family Meeting": {
       "name": "Entretien familial"
     }
   },
+  "offerings": {
+    "New Patient Oncology Consultation": {
+      "name": "Consultation d’oncologie, nouveau patient"
+    },
+    "Follow-up Oncology Consultation": {
+      "name": "Consultation d’oncologie, suivi"
+    },
+    "Chemotherapy Infusion, First Hour": {
+      "name": "Perfusion de chimiothérapie, première heure"
+    },
+    "Chemotherapy Infusion, Each Additional Hour": {
+      "name": "Perfusion de chimiothérapie, par heure supplémentaire"
+    },
+    "Hydration Therapy": {
+      "name": "Hydratation intraveineuse"
+    },
+    "Treatment Planning Consultation": {
+      "name": "Consultation de planification du traitement"
+    },
+    "Pre-chemotherapy Assessment": {
+      "name": "Évaluation avant chimiothérapie"
+    },
+    "Antiemetic and Symptom Review": {
+      "name": "Suivi des antiémétiques et des symptômes"
+    },
+    "Line Care and Flush": {
+      "name": "Entretien et rinçage de cathéter"
+    },
+    "Survivorship Care Plan": {
+      "name": "Programme personnalisé de l’après-cancer"
+    },
+    "Surveillance Review": {
+      "name": "Consultation de surveillance"
+    },
+    "Palliative and Supportive Care Review": {
+      "name": "Consultation de soins palliatifs et de support"
+    }
+  },
+  "inventoryCategories": {
+    "onc_cytotoxics": {
+      "name": "Agents cytotoxiques"
+    },
+    "onc_supportive": {
+      "name": "Médicaments de soins de support"
+    },
+    "onc_infusion": {
+      "name": "Consommables de perfusion"
+    },
+    "onc_ppe": {
+      "name": "EPI pour la manipulation des cytotoxiques"
+    }
+  },
   "formTemplates": {
     "oncology-intake": {
+      "name": "Questionnaire d’accueil en oncologie",
       "fields": {
+        "diagnosis": {
+          "label": "Diagnostic, si l’on vous en a donné un"
+        },
+        "date_diagnosed": {
+          "label": "Quand le diagnostic a-t-il été posé ?"
+        },
+        "treatment_so_far": {
+          "label": "Traitements reçus jusqu’à présent, y compris chirurgie, chimiothérapie et radiothérapie"
+        },
         "current_symptoms": {
+          "label": "Comment vous sentez-vous en ce moment ?",
           "options": {
             "Pain": "Douleur",
             "Tiredness": "Fatigue",
             "Nausea": "Nausées",
+            "Poor appetite": "Perte d’appétit",
             "Weight loss": "Perte de poids",
             "Breathlessness": "Essoufflement",
             "Low mood": "Humeur dépressive",
             "Numbness or tingling": "Engourdissements ou fourmillements"
+          }
+        },
+        "performance_status": {
+          "label": "Comment vous en sortez-vous au quotidien ?",
+          "options": {
+            "Fully active": "Pleinement actif(ve)",
+            "Light activity only": "Activité légère uniquement",
+            "Up and about more than half the day": "Debout plus de la moitié de la journée",
+            "In bed or a chair more than half the day": "Au lit ou au fauteuil plus de la moitié de la journée",
+            "Completely dependent": "Entièrement dépendant(e)"
           }
         },
         "medications": {
@@ -36,6 +134,12 @@
         },
         "allergies": {
           "label": "Allergies et réactions"
+        },
+        "support": {
+          "label": "Qui vous aide à la maison ?"
+        },
+        "questions": {
+          "label": "Tout ce que vous voulez être sûr(e) que nous abordions aujourd’hui"
         }
       }
     }

@@ -13,11 +13,17 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     },
+    "Joint Injection": {
+      "name": "حقن المفصل"
+    },
     "Infusion": {
       "name": "التسريب الوريدي"
     }
   },
   "offerings": {
+    "Major Joint Injection or Aspiration": {
+      "name": "حقن أو سحب سائل من مفصل كبير"
+    },
     "Biologic Infusion": {
       "name": "تسريب العلاج البيولوجي"
     }

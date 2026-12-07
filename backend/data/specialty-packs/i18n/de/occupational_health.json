@@ -1,21 +1,135 @@
 {
   "code": "occupational_health",
   "language": "de",
+  "label": "Arbeitsmedizin",
+  "description": "Startkonfiguration für einen arbeitsmedizinischen Dienst: Terminarten für Eignungsuntersuchungen und arbeitsmedizinische Vorsorge sowie die Untersuchungen eines betrieblichen Programms.",
+  "terminology": {
+    "patient": "Beschäftigte(r)",
+    "patients": "Beschäftigte"
+  },
   "serviceCategories": {
+    "Assessments": {
+      "name": "Untersuchungen"
+    },
+    "Health Surveillance": {
+      "name": "Arbeitsmedizinische Vorsorge"
+    },
     "Immunisation": {
       "name": "Impfung"
+    },
+    "Screening": {
+      "name": "Vorsorgeuntersuchungen"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-employment Assessment": {
+      "name": "Einstellungsuntersuchung"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Untersuchung der Arbeitsfähigkeit"
+    },
+    "Health Surveillance": {
+      "name": "Arbeitsmedizinische Vorsorge"
+    },
+    "Return to Work Review": {
+      "name": "Kontrolle zur Wiedereingliederung"
+    },
+    "Vaccination": {
+      "name": "Impfung"
+    },
+    "Management Referral": {
+      "name": "Vorstellung auf Veranlassung des Arbeitgebers"
+    }
+  },
+  "offerings": {
+    "Pre-employment Health Assessment": {
+      "name": "Gesundheitliche Einstellungsuntersuchung"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Untersuchung der Arbeitsfähigkeit"
+    },
+    "Return to Work Assessment": {
+      "name": "Untersuchung zur Wiedereingliederung"
+    },
+    "Management Referral Assessment": {
+      "name": "Untersuchung auf Veranlassung des Arbeitgebers"
+    },
+    "Audiometry": {
+      "name": "Audiometrie"
+    },
+    "Spirometry": {
+      "name": "Spirometrie"
+    },
+    "Vision Screening": {
+      "name": "Sehtest"
+    },
+    "Skin Surveillance": {
+      "name": "Haut-Vorsorge"
+    },
+    "Hand-arm Vibration Assessment": {
+      "name": "Untersuchung bei Hand-Arm-Vibration"
+    },
+    "Occupational Vaccination": {
+      "name": "Arbeitsmedizinische Impfung"
+    },
+    "Drug and Alcohol Screening": {
+      "name": "Drogen- und Alkoholscreening"
+    },
+    "Night Worker Health Assessment": {
+      "name": "Gesundheitsuntersuchung für Nachtarbeiter"
+    }
+  },
+  "inventoryCategories": {
+    "oh_screening": {
+      "name": "Screening-Verbrauchsmaterial"
+    },
+    "oh_vaccines": {
+      "name": "Impfstoffe für die Arbeitsmedizin"
+    },
+    "oh_ppe": {
+      "name": "PSA und Dichtsitzprüfung"
     }
   },
   "formTemplates": {
     "occupational-health-questionnaire": {
+      "name": "Arbeitsmedizinischer Fragebogen",
       "fields": {
+        "employer": {
+          "label": "Arbeitgeber"
+        },
+        "job_title": {
+          "label": "Berufsbezeichnung"
+        },
+        "job_tasks": {
+          "label": "Hauptaufgaben der Tätigkeit"
+        },
         "exposures": {
+          "label": "Umfasst die Tätigkeit eines der folgenden?",
           "options": {
-            "Driving": "Autofahren"
+            "Noise": "Lärm",
+            "Vibration": "Vibration",
+            "Dust or fumes": "Staub oder Dämpfe",
+            "Chemicals": "Chemikalien",
+            "Night work": "Nachtarbeit",
+            "Driving": "Autofahren",
+            "Working at height": "Arbeiten in der Höhe",
+            "Manual handling": "Manuelle Lastenhandhabung"
           }
+        },
+        "conditions": {
+          "label": "Gesundheitliche Probleme, die diese Arbeit beeinträchtigen könnten"
         },
         "medications": {
           "label": "Aktuelle Medikamente"
+        },
+        "sickness_absence": {
+          "label": "Krankheitstage in den letzten 12 Monaten"
+        },
+        "adjustments": {
+          "label": "Anpassungen am Arbeitsplatz, die Ihrer Meinung nach helfen würden"
+        },
+        "consent_to_report": {
+          "label": "Mir ist bekannt, dass eine Bescheinigung zur Arbeitsfähigkeit an meinen Arbeitgeber weitergegeben wird und dass sie keine medizinischen Details enthält"
         }
       }
     }

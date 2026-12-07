@@ -15,6 +15,9 @@
     }
   },
   "offerings": {
+    "Vision Screening": {
+      "name": "فحص النظر"
+    },
     "Nebulisation": {
       "name": "العلاج بالتبخير (الإرذاذ)"
     }
@@ -45,6 +48,13 @@
       "fields": {
         "questions_answered": {
           "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
+        }
+      }
+    },
+    "paediatric-immunisation-record": {
+      "fields": {
+        "batch_number": {
+          "label": "رقم التشغيلة"
         }
       }
     },

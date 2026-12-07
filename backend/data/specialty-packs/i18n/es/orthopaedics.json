@@ -1,12 +1,27 @@
 {
   "code": "orthopaedics",
   "language": "es",
+  "label": "Traumatología y ortopedia",
+  "description": "Configuración inicial para una consulta de traumatología y ortopedia: tipos de cita de consulta, infiltraciones y quirófano, con un catálogo de articulaciones, columna y lesiones deportivas.",
+  "terminology": {
+    "provider": "Traumatólogo/a",
+    "providers": "Traumatólogos"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
     },
+    "Joint Replacement": {
+      "name": "Prótesis articulares"
+    },
+    "Sports Injury": {
+      "name": "Lesiones deportivas"
+    },
     "Spine": {
       "name": "Columna"
+    },
+    "Trauma": {
+      "name": "Traumatología"
     }
   },
   "appointmentTypes": {
@@ -16,14 +31,68 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     },
+    "Joint Injection": {
+      "name": "Infiltración articular"
+    },
+    "Fracture Clinic": {
+      "name": "Consulta de fracturas"
+    },
     "Pre-operative Assessment": {
       "name": "Valoración preoperatoria"
     },
     "Post-operative Review": {
       "name": "Revisión postoperatoria"
+    },
+    "Cast or Splint Application": {
+      "name": "Colocación de yeso o férula"
+    }
+  },
+  "offerings": {
+    "New Patient Orthopaedic Consultation": {
+      "name": "Consulta de traumatología, paciente nuevo"
+    },
+    "Follow-up Orthopaedic Consultation": {
+      "name": "Consulta de traumatología, seguimiento"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "Infiltración o artrocentesis de articulación mayor"
+    },
+    "Total Knee Replacement": {
+      "name": "Prótesis total de rodilla",
+      "preparationInstructions": "No coma nada durante las seis horas previas. Traiga muletas o andador si los tiene y organice ayuda en casa para las dos primeras semanas."
+    },
+    "Total Hip Replacement": {
+      "name": "Prótesis total de cadera"
+    },
+    "Knee Arthroscopy": {
+      "name": "Artroscopia de rodilla"
+    },
+    "Shoulder Assessment": {
+      "name": "Valoración del hombro"
+    },
+    "ACL Reconstruction": {
+      "name": "Reconstrucción del ligamento cruzado anterior"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Liberación del túnel carpiano"
+    },
+    "Back and Spine Assessment": {
+      "name": "Valoración de espalda y columna"
+    },
+    "Fracture Review": {
+      "name": "Revisión de fractura"
+    },
+    "Cast Application or Removal": {
+      "name": "Colocación o retirada de yeso"
     }
   },
   "inventoryCategories": {
+    "ortho_implants": {
+      "name": "Implantes y prótesis"
+    },
+    "ortho_casting": {
+      "name": "Material de yesos y férulas"
+    },
     "ortho_injectables": {
       "name": "Inyectables"
     },
@@ -33,8 +102,10 @@
   },
   "formTemplates": {
     "orthopaedic-intake": {
+      "name": "Admisión de traumatología",
       "fields": {
         "affected_area": {
+          "label": "¿Qué zona?",
           "options": {
             "Neck": "Cuello",
             "Shoulder": "Hombro",
@@ -47,12 +118,16 @@
           }
         },
         "side": {
+          "label": "Lado",
           "options": {
             "Left": "Izquierdo",
             "Right": "Derecho",
             "Both": "Ambos",
             "Not applicable": "No procede"
           }
+        },
+        "how_started": {
+          "label": "¿Cómo empezó? Incluya cualquier lesión"
         },
         "pain_score": {
           "label": "Dolor en su peor momento, sobre 10"
@@ -61,9 +136,28 @@
           "label": "¿Qué lo empeora?",
           "options": {
             "Walking": "Caminar",
+            "Stairs": "Escaleras",
+            "Standing": "Estar de pie",
+            "Sitting": "Estar sentado",
             "Lifting": "Levantar peso",
+            "At night": "Por la noche",
             "Nothing in particular": "Nada en particular"
           }
+        },
+        "walking_distance": {
+          "label": "¿Cuánto puede caminar antes de tener que parar?"
+        },
+        "previous_surgery": {
+          "label": "Cirugías o infiltraciones previas en esta zona"
+        },
+        "imaging": {
+          "label": "Radiografías o pruebas de imagen ya realizadas, y dónde"
+        },
+        "physio": {
+          "label": "¿Ha hecho fisioterapia para esto?"
+        },
+        "medications": {
+          "label": "Analgésicos y otros medicamentos que toma"
         }
       }
     }

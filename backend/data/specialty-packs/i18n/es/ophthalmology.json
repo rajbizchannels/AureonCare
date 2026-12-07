@@ -1,9 +1,27 @@
 {
   "code": "ophthalmology",
   "language": "es",
+  "label": "Oftalmología",
+  "description": "Configuración inicial para una consulta de oftalmología: tipos de cita de refracción y pruebas, un catálogo de cataratas y retina, y el consentimiento quirúrgico.",
+  "terminology": {
+    "provider": "Oftalmólogo/a",
+    "providers": "Oftalmólogos"
+  },
   "serviceCategories": {
     "Diagnostics": {
       "name": "Diagnóstico"
+    },
+    "Medical Retina": {
+      "name": "Retina médica"
+    },
+    "Cataract and Lens": {
+      "name": "Cataratas y cristalino"
+    },
+    "Glaucoma": {
+      "name": "Glaucoma"
+    },
+    "Optical": {
+      "name": "Óptica"
     }
   },
   "appointmentTypes": {
@@ -13,6 +31,15 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     },
+    "Refraction": {
+      "name": "Refracción"
+    },
+    "Dilated Fundus Examination": {
+      "name": "Fondo de ojo con dilatación"
+    },
+    "Intravitreal Injection": {
+      "name": "Inyección intravítrea"
+    },
     "Pre-operative Assessment": {
       "name": "Valoración preoperatoria"
     },
@@ -20,10 +47,78 @@
       "name": "Revisión postoperatoria"
     }
   },
+  "offerings": {
+    "Comprehensive Eye Examination": {
+      "name": "Exploración oftalmológica completa"
+    },
+    "Established Patient Eye Examination": {
+      "name": "Exploración oftalmológica de paciente habitual"
+    },
+    "Optical Coherence Tomography": {
+      "name": "Tomografía de coherencia óptica"
+    },
+    "Visual Field Testing": {
+      "name": "Campimetría"
+    },
+    "Fundus Photography": {
+      "name": "Retinografía"
+    },
+    "Fluorescein Angiography": {
+      "name": "Angiografía con fluoresceína",
+      "preparationInstructions": "Venga con alguien que pueda llevarle a casa en coche. Tendrá la visión borrosa durante varias horas después del contraste y las gotas."
+    },
+    "Intravitreal Anti-VEGF Injection": {
+      "name": "Inyección intravítrea de anti-VEGF"
+    },
+    "Laser Photocoagulation, Retina": {
+      "name": "Fotocoagulación con láser de la retina"
+    },
+    "Cataract Surgery with Intraocular Lens": {
+      "name": "Cirugía de cataratas con lente intraocular",
+      "preparationInstructions": "No coma nada durante las seis horas previas. Siga usando sus colirios habituales salvo que se le indique lo contrario. Organice que alguien le lleve a casa."
+    },
+    "YAG Capsulotomy": {
+      "name": "Capsulotomía con láser YAG"
+    },
+    "Tonometry and Glaucoma Review": {
+      "name": "Tonometría y revisión de glaucoma"
+    },
+    "Selective Laser Trabeculoplasty": {
+      "name": "Trabeculoplastia láser selectiva"
+    },
+    "Spectacle Prescription": {
+      "name": "Graduación de gafas"
+    },
+    "Contact Lens Fitting": {
+      "name": "Adaptación de lentes de contacto"
+    }
+  },
+  "inventoryCategories": {
+    "intraocular_lenses": {
+      "name": "Lentes intraoculares"
+    },
+    "ophthalmic_drops": {
+      "name": "Colirios y colorantes oftálmicos"
+    },
+    "intravitreal": {
+      "name": "Fármacos intravítreos"
+    },
+    "viscoelastics": {
+      "name": "Viscoelásticos"
+    },
+    "surgical_disposables": {
+      "name": "Material quirúrgico desechable"
+    }
+  },
   "formTemplates": {
     "ophthalmology-intake": {
+      "name": "Admisión de oftalmología",
       "fields": {
+        "presenting_complaint": {
+          "label": "¿Qué problema tiene en los ojos?"
+        },
         "affected_eye": {
+          "label": "¿Qué ojo?",
           "options": {
             "Right": "Derecho",
             "Left": "Izquierdo",
@@ -34,23 +129,49 @@
           "label": "¿Desde cuándo le ocurre?"
         },
         "wears_glasses": {
+          "label": "¿Usa gafas o lentes de contacto?",
           "options": {
             "Neither": "Ninguno",
+            "Glasses": "Gafas",
+            "Contact lenses": "Lentes de contacto",
             "Both": "Ambos"
           }
         },
+        "eye_surgery_history": {
+          "label": "¿Alguna cirugía o lesión ocular previa?"
+        },
+        "family_glaucoma": {
+          "label": "¿Algún familiar tiene glaucoma?"
+        },
         "diabetes": {
           "label": "¿Tiene diabetes?"
+        },
+        "current_eye_drops": {
+          "label": "Colirios que usa actualmente"
         }
       }
     },
     "ophthalmology-surgical-consent": {
+      "name": "Consentimiento para cirugía ocular",
       "fields": {
+        "procedure": {
+          "label": "Procedimiento"
+        },
         "operative_eye": {
+          "label": "Ojo que se va a operar",
           "options": {
             "Right": "Derecho",
             "Left": "Izquierdo"
           }
+        },
+        "eye_confirmed_with_patient": {
+          "label": "Se ha confirmado el ojo con el paciente y se ha marcado"
+        },
+        "risks_explained": {
+          "label": "Se han explicado los riesgos, entre ellos infección, sangrado, aumento de la presión, desprendimiento de retina y pérdida de visión"
+        },
+        "lens_choice_discussed": {
+          "label": "Se han comentado las opciones de lente y el resultado refractivo esperado"
         },
         "questions_answered": {
           "label": "He tenido la oportunidad de hacer preguntas y se me han respondido"
@@ -58,12 +179,29 @@
       }
     },
     "ophthalmology-injection-record": {
+      "name": "Registro de inyección intravítrea",
       "fields": {
+        "drug": {
+          "label": "Fármaco inyectado"
+        },
         "eye": {
+          "label": "Ojo",
           "options": {
             "Right": "Derecho",
             "Left": "Izquierdo"
           }
+        },
+        "batch_number": {
+          "label": "Número de lote"
+        },
+        "injection_number": {
+          "label": "Número de inyección en esta serie"
+        },
+        "complications": {
+          "label": "Complicaciones"
+        },
+        "next_due": {
+          "label": "Próxima inyección prevista"
         }
       }
     }

@@ -1,21 +1,147 @@
 {
   "code": "obstetrics_gynae",
   "language": "de",
+  "label": "Gynäkologie und Geburtshilfe",
+  "description": "Startkonfiguration für eine gynäkologische und geburtshilfliche Praxis: Terminarten für Schwangerenvorsorge und Gynäkologie, mit einem Katalog für Vorsorge, Kolposkopie und Ultraschall.",
+  "terminology": {
+    "provider": "Frauenarzt/Frauenärztin",
+    "providers": "Frauenärzte"
+  },
+  "serviceCategories": {
+    "Antenatal Care": {
+      "name": "Schwangerenvorsorge"
+    },
+    "Gynaecology": {
+      "name": "Gynäkologie"
+    },
+    "Screening": {
+      "name": "Vorsorgeuntersuchungen"
+    },
+    "Contraception": {
+      "name": "Verhütung"
+    }
+  },
+  "appointmentTypes": {
+    "Booking Appointment": {
+      "name": "Erstuntersuchung in der Schwangerschaft"
+    },
+    "Antenatal Review": {
+      "name": "Schwangerenvorsorge-Kontrolle"
+    },
+    "Obstetric Ultrasound": {
+      "name": "Geburtshilflicher Ultraschall"
+    },
+    "Gynaecology, New Patient": {
+      "name": "Gynäkologie, Neupatientin"
+    },
+    "Gynaecology, Follow-up": {
+      "name": "Gynäkologie, Folgetermin"
+    },
+    "Colposcopy": {
+      "name": "Kolposkopie"
+    },
+    "Postnatal Review": {
+      "name": "Wochenbett-Kontrolle"
+    }
+  },
+  "offerings": {
+    "Antenatal Booking Appointment": {
+      "name": "Erstuntersuchung zur Schwangerenvorsorge"
+    },
+    "Routine Antenatal Review": {
+      "name": "Routinemäßige Schwangerenvorsorge"
+    },
+    "Obstetric Ultrasound, Second or Third Trimester": {
+      "name": "Geburtshilflicher Ultraschall, zweites oder drittes Trimenon"
+    },
+    "Postnatal Review": {
+      "name": "Wochenbett-Kontrolle"
+    },
+    "New Patient Gynaecology Consultation": {
+      "name": "Gynäkologische Erstkonsultation"
+    },
+    "Follow-up Gynaecology Consultation": {
+      "name": "Gynäkologische Folgekonsultation"
+    },
+    "Cervical Screening": {
+      "name": "Gebärmutterhalskrebs-Vorsorge"
+    },
+    "Colposcopy with Biopsy": {
+      "name": "Kolposkopie mit Biopsie",
+      "preparationInstructions": "Vereinbaren Sie den Termin möglichst außerhalb Ihrer Blutung. Verzichten Sie 24 Stunden vorher auf Geschlechtsverkehr, Tampons und Vaginalcremes."
+    },
+    "Endometrial Biopsy": {
+      "name": "Endometriumbiopsie"
+    },
+    "Contraceptive Implant Fitting or Removal": {
+      "name": "Einlage oder Entfernung eines Verhütungsimplantats"
+    },
+    "Intrauterine Device Fitting": {
+      "name": "Einlage einer Spirale (Intrauterinpessar)"
+    },
+    "Menopause Review": {
+      "name": "Wechseljahres-Sprechstunde"
+    }
+  },
+  "inventoryCategories": {
+    "og_speculum": {
+      "name": "Spekula und Untersuchungsmaterial"
+    },
+    "og_contraception": {
+      "name": "Verhütungsmittel"
+    },
+    "og_colposcopy": {
+      "name": "Kolposkopie-Verbrauchsmaterial"
+    },
+    "og_ultrasound": {
+      "name": "Ultraschall-Verbrauchsmaterial"
+    }
+  },
   "formTemplates": {
     "obgyn-intake": {
+      "name": "Gynäkologische und geburtshilfliche Aufnahme",
       "fields": {
+        "reason": {
+          "label": "Grund des heutigen Besuchs"
+        },
         "pregnant_now": {
+          "label": "Sind Sie schwanger?",
           "options": {
             "No": "Nein",
             "Yes": "Ja",
             "Not sure": "Nicht sicher"
           }
         },
+        "lmp": {
+          "label": "Erster Tag Ihrer letzten Periode"
+        },
+        "cycle": {
+          "label": "Üblicher Zyklus – wie oft, wie lange, wie stark"
+        },
+        "pregnancies": {
+          "label": "Anzahl der Schwangerschaften und Geburten"
+        },
+        "delivery_history": {
+          "label": "Verlauf früherer Geburten, einschließlich Komplikationen"
+        },
         "contraception": {
+          "label": "Aktuelle Verhütung",
           "options": {
             "None": "Keine",
+            "Pill": "Pille",
+            "Implant": "Implantat",
+            "Coil": "Spirale",
+            "Injection": "Dreimonatsspritze",
+            "Barrier": "Barrieremethode",
+            "Sterilised": "Sterilisiert",
             "Other": "Sonstiges"
           }
+        },
+        "last_smear": {
+          "label": "Datum und Ergebnis Ihrer letzten Krebsvorsorge (Abstrich)"
+        },
+        "gynae_surgery": {
+          "label": "Frühere gynäkologische Operationen"
         },
         "medications": {
           "label": "Aktuelle Medikamente"
