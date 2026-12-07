@@ -1,0 +1,153 @@
+{
+  "code": "podiatry",
+  "language": "ar",
+  "label": "علاج القدم (البودياتري)",
+  "description": "إعداد أولي لعيادة علاج القدم: أنواع مواعيد للرعاية الروتينية وجراحة الأظافر والميكانيكا الحيوية، مع قائمة خدمات للقدم السكرية.",
+  "terminology": {
+    "provider": "أخصائي علاج القدم",
+    "providers": "أخصائيو علاج القدم"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    },
+    "Routine Care": {
+      "name": "الرعاية الروتينية"
+    },
+    "Diabetic Foot": {
+      "name": "القدم السكرية"
+    },
+    "Biomechanics": {
+      "name": "الميكانيكا الحيوية"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Assessment": {
+      "name": "تقييم مريض جديد"
+    },
+    "Routine Foot Care": {
+      "name": "العناية الروتينية بالقدم"
+    },
+    "Diabetic Foot Check": {
+      "name": "فحص القدم السكرية"
+    },
+    "Nail Surgery": {
+      "name": "جراحة الأظافر"
+    },
+    "Biomechanical Assessment": {
+      "name": "تقييم الميكانيكا الحيوية"
+    },
+    "Orthotic Fitting": {
+      "name": "تركيب الأجهزة التقويمية"
+    }
+  },
+  "offerings": {
+    "New Patient Podiatry Assessment": {
+      "name": "تقييم علاج القدم لمريض جديد"
+    },
+    "Nail Debridement": {
+      "name": "تنضير الأظافر"
+    },
+    "Paring of Corn or Callus, Single Lesion": {
+      "name": "كشط مسمار القدم أو الجلد المتصلب، آفة واحدة"
+    },
+    "Paring of Corns or Calluses, Multiple": {
+      "name": "كشط مسامير القدم أو الجلد المتصلب، آفات متعددة"
+    },
+    "Ingrown Toenail Surgery": {
+      "name": "جراحة ظفر القدم الناشب",
+      "preparationInstructions": "ارتدِ حذاءً مفتوحًا أو واسعًا إلى الموعد، وأحضر مرافقًا إذا كنت تفضل عدم العودة إلى المنزل بمفردك."
+    },
+    "Diabetic Foot Screening": {
+      "name": "فحص القدم السكرية"
+    },
+    "Diabetic Foot Ulcer Care": {
+      "name": "العناية بقرحة القدم السكرية"
+    },
+    "Offloading and Footwear Advice": {
+      "name": "تخفيف الضغط ونصائح الأحذية"
+    },
+    "Biomechanical Assessment": {
+      "name": "تقييم الميكانيكا الحيوية"
+    },
+    "Gait Analysis": {
+      "name": "تحليل المشي"
+    },
+    "Custom Orthotic Casting": {
+      "name": "أخذ قالب لأجهزة تقويمية مخصصة"
+    },
+    "Verruca Treatment": {
+      "name": "علاج الثآليل الأخمصية"
+    }
+  },
+  "inventoryCategories": {
+    "pod_instruments": {
+      "name": "أدوات علاج القدم"
+    },
+    "pod_orthotics": {
+      "name": "مواد الأجهزة التقويمية"
+    },
+    "pod_dressings": {
+      "name": "ضمادات القدم"
+    },
+    "pod_nailsurgery": {
+      "name": "عبوات جراحة الأظافر"
+    }
+  },
+  "formTemplates": {
+    "podiatry-intake": {
+      "name": "استمارة استقبال علاج القدم",
+      "fields": {
+        "main_concern": {
+          "label": "ما الذي تريد منا فحصه؟"
+        },
+        "which_foot": {
+          "label": "أي قدم؟",
+          "options": {
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما"
+          }
+        },
+        "pain_walking": {
+          "label": "هل تشعر بألم عند المشي؟"
+        },
+        "diabetes": {
+          "label": "هل لديك السكري؟",
+          "options": {
+            "No": "لا",
+            "Type 1": "النوع 1",
+            "Type 2": "النوع 2"
+          }
+        },
+        "circulation": {
+          "label": "هل أُخبرت بأن لديك أيًا مما يلي؟",
+          "options": {
+            "Poor circulation": "ضعف الدورة الدموية",
+            "Nerve damage in the feet": "تلف الأعصاب في القدمين",
+            "Previous foot ulcer": "قرحة سابقة في القدم",
+            "Previous amputation": "بتر سابق",
+            "None of these": "لا شيء مما سبق"
+          }
+        },
+        "footwear": {
+          "label": "ما نوع الأحذية التي ترتديها عادةً؟"
+        },
+        "activity": {
+          "label": "العمل والنشاط — كم من الوقت تقضي واقفًا؟"
+        },
+        "self_care": {
+          "label": "هل يمكنك الوصول إلى قدميك ورؤيتهما بنفسك؟",
+          "options": {
+            "Yes": "نعم",
+            "With difficulty": "بصعوبة",
+            "No": "لا"
+          }
+        },
+        "medications": {
+          "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
+        }
+      }
+    }
+  }
+}

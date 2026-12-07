@@ -1,0 +1,165 @@
+{
+  "code": "cardiology",
+  "language": "de",
+  "label": "Kardiologie",
+  "description": "Startkonfiguration für eine kardiologische Praxis: Terminarten für Konsultationen und Untersuchungen, mit einem Katalog für EKG, Echokardiographie und Belastungstests.",
+  "terminology": {
+    "provider": "Kardiologe/Kardiologin",
+    "providers": "Kardiologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Non-invasive Diagnostics": {
+      "name": "Nichtinvasive Diagnostik"
+    },
+    "Rhythm Monitoring": {
+      "name": "Rhythmusüberwachung"
+    },
+    "Rehabilitation": {
+      "name": "Rehabilitation"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Echocardiogram": {
+      "name": "Echokardiographie"
+    },
+    "Exercise Stress Test": {
+      "name": "Belastungs-EKG"
+    },
+    "Holter Fitting": {
+      "name": "Anlage Langzeit-EKG"
+    },
+    "Device Check": {
+      "name": "Geräteabfrage"
+    },
+    "Results Review": {
+      "name": "Befundbesprechung"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiology Consultation": {
+      "name": "Kardiologische Erstkonsultation"
+    },
+    "Follow-up Cardiology Consultation": {
+      "name": "Kardiologische Folgekonsultation"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Elektrokardiogramm mit Befundung"
+    },
+    "Electrocardiogram, Interpretation Only": {
+      "name": "Elektrokardiogramm, nur Befundung"
+    },
+    "Transthoracic Echocardiogram, Complete": {
+      "name": "Transthorakale Echokardiographie, vollständig"
+    },
+    "Exercise Stress Test": {
+      "name": "Belastungs-EKG",
+      "preparationInstructions": "Tragen Sie bequeme Schuhe und lockere Kleidung. Verzichten Sie 12 Stunden vorher auf Koffein und fragen Sie nach, ob Sie Herzmedikamente pausieren sollen."
+    },
+    "Ambulatory ECG Monitoring, 24 Hour": {
+      "name": "Langzeit-EKG, 24 Stunden"
+    },
+    "Ambulatory Blood Pressure Monitoring": {
+      "name": "Langzeit-Blutdruckmessung"
+    },
+    "Pacemaker or ICD Check": {
+      "name": "Herzschrittmacher- oder ICD-Kontrolle"
+    },
+    "Heart Failure Review": {
+      "name": "Herzinsuffizienz-Kontrolle"
+    },
+    "Anticoagulation Review": {
+      "name": "Kontrolle der Antikoagulation"
+    },
+    "Cardiac Rehabilitation Session": {
+      "name": "Kardiologische Rehabilitationssitzung"
+    }
+  },
+  "inventoryCategories": {
+    "card_electrodes": {
+      "name": "EKG-Elektroden und -Kabel"
+    },
+    "card_monitors": {
+      "name": "Langzeitrekorder"
+    },
+    "card_echo": {
+      "name": "Echo-Verbrauchsmaterial"
+    },
+    "card_drugs": {
+      "name": "Herz-Kreislauf-Medikamente"
+    }
+  },
+  "formTemplates": {
+    "cardiology-intake": {
+      "name": "Kardiologische Aufnahme",
+      "fields": {
+        "presenting_symptom": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Chest pain": "Brustschmerzen",
+            "Breathlessness": "Atemnot",
+            "Palpitations": "Herzklopfen",
+            "Blackouts": "Bewusstlosigkeit (Synkopen)",
+            "Swollen ankles": "Geschwollene Knöchel",
+            "Abnormal ECG": "Auffälliges EKG",
+            "Referred for an opinion": "Zur Mitbeurteilung überwiesen"
+          }
+        },
+        "symptom_detail": {
+          "label": "Beschreiben Sie die Symptome mit Ihren eigenen Worten"
+        },
+        "exertion": {
+          "label": "Bei welcher Belastung treten sie auf?",
+          "options": {
+            "No limit": "Keine Einschränkung",
+            "Climbing stairs": "Treppensteigen",
+            "Walking on the flat": "Gehen in der Ebene",
+            "Minimal activity": "Geringe Belastung",
+            "At rest": "In Ruhe"
+          }
+        },
+        "cardiac_history": {
+          "label": "Hatten Sie eines der folgenden?",
+          "options": {
+            "Heart attack": "Herzinfarkt",
+            "Angina": "Angina pectoris",
+            "Stent or angioplasty": "Stent oder Angioplastie",
+            "Bypass surgery": "Bypassoperation",
+            "Atrial fibrillation": "Vorhofflimmern",
+            "Heart failure": "Herzinsuffizienz",
+            "Pacemaker or ICD": "Herzschrittmacher oder ICD",
+            "Valve problem": "Herzklappenerkrankung"
+          }
+        },
+        "risk_factors": {
+          "label": "Trifft eines der folgenden zu?",
+          "options": {
+            "High blood pressure": "Bluthochdruck",
+            "High cholesterol": "Erhöhtes Cholesterin",
+            "Diabetes": "Diabetes",
+            "Smoker": "Raucher",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Family history of heart disease": "Herzerkrankungen in der Familie"
+          }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        },
+        "allergies": {
+          "label": "Allergien"
+        },
+        "family_sudden_death": {
+          "label": "Ist in Ihrer Familie jemand vor dem 50. Lebensjahr plötzlich verstorben?"
+        }
+      }
+    }
+  }
+}

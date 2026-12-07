@@ -201,7 +201,11 @@ function App() {
   // Get translations and modules. Terminology overrides resolve as
   // packOverride ?? translations[locale][key], so a dental practice reads "Chair Visit"
   // where the product says "Appointment" without forking the locale files.
-  const t = applyTerminology(getTranslations(language), practiceSetup && practiceSetup.terminology);
+  // A pack's terminology exists per UI language (practiceSetup.terminologyByLanguage); an
+  // administrator's own wording (practiceSetup.terminology, set in Admin) replaces that map.
+  const t = applyTerminology(getTranslations(language), practiceSetup && (
+    (practiceSetup.terminologyByLanguage && practiceSetup.terminologyByLanguage[language])
+    || practiceSetup.terminology));
   const allModules = getModules(t);
   // Plan tier and role decide what this practice MAY see; the specialty pack only decides
   // what it sees by DEFAULT, and only ever subtracts. hasModuleAccess stays the
@@ -666,6 +670,7 @@ function App() {
             user={user}
             addNotification={addNotification}
             onApplied={reloadPracticeSetup}
+            language={language}
             onClose={() => setCurrentModule('dashboard')}
           />
         );

@@ -1,0 +1,145 @@
+{
+  "code": "dermatology",
+  "language": "ar",
+  "label": "الأمراض الجلدية",
+  "description": "إعداد أولي لعيادة أمراض جلدية: أنواع مواعيد للاستشارات والإجراءات، مع قائمة خدمات للآفات الجلدية والخزعات والعلاج الضوئي.",
+  "terminology": {
+    "provider": "طبيب أمراض جلدية",
+    "providers": "أطباء الأمراض الجلدية"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Lesion Management": {
+      "name": "علاج الآفات الجلدية"
+    },
+    "Inflammatory Skin Disease": {
+      "name": "الأمراض الجلدية الالتهابية"
+    },
+    "Allergy Testing": {
+      "name": "اختبارات الحساسية"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Mole and Skin Check": {
+      "name": "فحص الشامات والجلد"
+    },
+    "Minor Procedure": {
+      "name": "إجراء بسيط"
+    },
+    "Phototherapy": {
+      "name": "العلاج الضوئي"
+    },
+    "Patch Test Application": {
+      "name": "وضع اختبار الرقعة"
+    }
+  },
+  "offerings": {
+    "New Patient Dermatology Consultation": {
+      "name": "استشارة جلدية لمريض جديد"
+    },
+    "Follow-up Dermatology Consultation": {
+      "name": "استشارة جلدية للمتابعة"
+    },
+    "Full Skin Examination": {
+      "name": "فحص شامل للجلد"
+    },
+    "Skin Biopsy, Tangential": {
+      "name": "خزعة جلدية، مماسية (حلاقة)"
+    },
+    "Skin Biopsy, Punch": {
+      "name": "خزعة جلدية، بالثقب"
+    },
+    "Cryotherapy, First Lesion": {
+      "name": "العلاج بالتبريد، الآفة الأولى"
+    },
+    "Cryotherapy, Additional Lesions": {
+      "name": "العلاج بالتبريد، آفات إضافية"
+    },
+    "Excision of Benign Lesion": {
+      "name": "استئصال آفة حميدة"
+    },
+    "Acne Review": {
+      "name": "مراجعة حب الشباب"
+    },
+    "Eczema Review": {
+      "name": "مراجعة الإكزيما"
+    },
+    "Psoriasis Review": {
+      "name": "مراجعة الصدفية"
+    },
+    "Patch Testing": {
+      "name": "اختبار الرقعة",
+      "preparationInstructions": "حافظ على جفاف منطقة الاختبار وتجنب غسل ظهرك طوال 48 ساعة أثناء وجود الرقع. لا تضع كريمات الستيرويد على ظهرك خلال الأسبوع السابق للاختبار."
+    }
+  },
+  "inventoryCategories": {
+    "derm_biopsy": {
+      "name": "عبوات الخزعة والاستئصال"
+    },
+    "derm_cryo": {
+      "name": "مستلزمات العلاج بالتبريد"
+    },
+    "derm_patch": {
+      "name": "مسببات الحساسية لاختبار الرقعة"
+    },
+    "derm_topicals": {
+      "name": "العلاجات الموضعية"
+    }
+  },
+  "formTemplates": {
+    "dermatology-intake": {
+      "name": "استمارة استقبال الأمراض الجلدية",
+      "fields": {
+        "main_concern": {
+          "label": "ما الذي تريد منا فحصه؟"
+        },
+        "location": {
+          "label": "في أي مكان من الجسم؟"
+        },
+        "duration": {
+          "label": "منذ متى وهو موجود؟"
+        },
+        "changing": {
+          "label": "هل تغيّر؟",
+          "options": {
+            "Grown": "ازداد حجمه",
+            "Changed colour": "تغيّر لونه",
+            "Bled": "نزف",
+            "Itched": "سبّب حكة",
+            "Become painful": "أصبح مؤلمًا",
+            "No change": "لم يتغير"
+          }
+        },
+        "sun_exposure": {
+          "label": "التعرض للشمس على مدى حياتك",
+          "options": {
+            "Minimal": "قليل",
+            "Moderate": "متوسط",
+            "Heavy": "كثيف",
+            "Sunbed use": "استخدام أسرّة التسمير"
+          }
+        },
+        "skin_cancer_history": {
+          "label": "هل أُصبت بسرطان الجلد من قبل؟"
+        },
+        "family_melanoma": {
+          "label": "ورم ميلانيني لدى قريب من الدرجة الأولى"
+        },
+        "treatments_tried": {
+          "label": "الكريمات أو العلاجات التي جربتها بالفعل"
+        },
+        "medications": {
+          "label": "الأدوية الحالية"
+        }
+      }
+    }
+  }
+}

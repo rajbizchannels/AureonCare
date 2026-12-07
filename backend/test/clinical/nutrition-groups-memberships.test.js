@@ -99,7 +99,7 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const plan = await call('POST', `/api/meal-plans/patients/${A}`, doc.token, { title: 'Weight-loss week 1', days: 2, target_kcal: 1800, target_protein_g: 100, goal: 'Lose 0.5 kg a week' });
   check(`a plan is created (got ${plan.status})`, plan.status === 201 && plan.body.status === 'draft');
   const P = plan.body.id;
-  const chicken = (await call('GET', '/api/meal-plans/foods?q=chicken breast', doc.token)).body[0];
+  const chicken = (await call('GET', '/api/meal-plans/foods?q=chicken breast grilled', doc.token)).body.find((f) => f.name === 'Chicken breast, grilled, no skin');
   const banana = (await call('GET', '/api/meal-plans/foods?q=banana', doc.token)).body[0];
   const i1 = await call('POST', `/api/meal-plans/${P}/items`, doc.token, { meal: 'breakfast', day_number: 0, food_source: 'catalogue', food_id: oats.id, quantity_g: 40 });
   const i2 = await call('POST', `/api/meal-plans/${P}/items`, doc.token, { meal: 'lunch', day_number: 1, food_source: 'catalogue', food_id: chicken.id, quantity_g: 150 });
@@ -179,6 +179,30 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const mp = await call('POST', '/api/memberships/plans', admin.token, { name: 'Wellness Monthly', price: 60, billing_interval: 'month', included_sessions: 2, discount_percent: 10, signup_fee: 20, min_term_periods: 3, available_online: true });
   check(`a plan is created (got ${mp.status} ${JSON.stringify(mp.body).slice(0, 80)})`, mp.status === 201);
   const PLAN = mp.body.id;
+  // Plans live in Services & Offerings (migration 129): each plan is a 'membership' offering.
+  const planRow = (await pool.query(`SELECT offering_id FROM ${S}.membership_plans WHERE id = $1`, [PLAN])).rows[0];
+  const off = planRow.offering_id && (await pool.query(`SELECT o.name, o.offering_kind, o.available_online, (SELECT count(*)::int FROM ${S}.offering_pricing p WHERE p.offering_id = o.id AND p.pricing_type = 'membership' AND p.final_price = 60) AS priced FROM ${S}.healthcare_offerings o WHERE o.id = $1`, [planRow.offering_id])).rows[0];
+  check(`creating a plan creates its offering, priced as a membership (got ${JSON.stringify(off)})`, off && off.name === 'Wellness Monthly' && off.offering_kind === 'membership' && off.available_online === true && off.priced === 1);
+  const offList = (await call('GET', '/api/offerings', admin.token)).body;
+  const listed = (Array.isArray(offList) ? offList : offList.offerings || []).find((o) => o.id === planRow.offering_id);
+  check('the offerings list shows the membership with its terms', listed && listed.membership_plan && Number(listed.membership_plan.price) === 60 && listed.membership_plan.billing_interval === 'month');
+  check('a second plan on the same offering is refused', (await call('POST', '/api/memberships/plans', admin.token, { offering_id: planRow.offering_id, price: 10 })).status === 409);
+  const ren = await call('PUT', `/api/offerings/${planRow.offering_id}`, admin.token, { name: 'Wellness Monthly Plus' });
+  check(`renaming the offering renames the plan (got ${ren.status})`, ren.status === 200 && (await call('GET', '/api/memberships/plans', admin.token)).body.some((p) => p.id === PLAN && p.name === 'Wellness Monthly Plus'));
+  const pu = await call('PUT', `/api/memberships/plans/${PLAN}`, admin.token, { name: 'Wellness Monthly', price: 60, billing_interval: 'month', included_sessions: 2, discount_percent: 10, signup_fee: 20, min_term_periods: 3, available_online: true });
+  check(`editing the plan renames its offering back (got ${pu.status})`, pu.status === 200 && (await pool.query(`SELECT name FROM ${S}.healthcare_offerings WHERE id = $1`, [planRow.offering_id])).rows[0].name === 'Wellness Monthly');
+  // A plan built on an existing offering, then that offering switched off or deleted.
+  const { rows: [vip] } = await pool.query(`INSERT INTO ${S}.healthcare_offerings (name, description, offering_kind) VALUES ('VIP Care', 'All-inclusive', 'membership') RETURNING id`);
+  const vp = await call('POST', '/api/memberships/plans', admin.token, { offering_id: vip.id, price: 99, available_online: true });
+  check(`a plan can be made from an existing offering, taking its name (got ${vp.status} ${JSON.stringify(vp.body).slice(0, 80)})`, vp.status === 201 && vp.body.name === 'VIP Care');
+  await pool.query(`UPDATE ${S}.healthcare_offerings SET is_active = false WHERE id = $1`, [vip.id]);
+  const offEn = await call('POST', `/api/memberships/patients/${C}`, desk.token, { plan_id: vp.body.id, billing_method: 'invoice' });
+  check(`nobody can join while its offering is switched off (got ${offEn.status})`, offEn.status >= 400 && offEn.status < 500
+    && (await call('GET', '/api/memberships/plans?all=1', admin.token)).body.some((p) => p.id === vp.body.id && p.available === false)
+    && !(await call('GET', '/api/memberships/plans', admin.token)).body.some((p) => p.id === vp.body.id && p.available));
+  await pool.query(`UPDATE ${S}.healthcare_offerings SET is_active = true WHERE id = $1`, [vip.id]);
+  const del = await call('DELETE', `/api/offerings/${vip.id}`, admin.token);
+  check(`deleting the offering retires the plan (got ${del.status})`, del.status === 200 && (await pool.query(`SELECT is_active FROM ${S}.membership_plans WHERE id = $1`, [vp.body.id])).rows[0].is_active === false);
   const en = await call('POST', `/api/memberships/patients/${A}`, desk.token, { plan_id: PLAN, billing_method: 'invoice', start_date: '2026-01-31' });
   check(`reception enrols a patient billed by invoice (got ${en.status} ${JSON.stringify(en.body).slice(0, 120)})`, en.status === 201 && en.body.membership.status === 'active'
     && String(en.body.membership.current_period_end).slice(0, 10) === '2026-02-28' && Number(en.body.invoice.total_amount) === 80);

@@ -16,7 +16,10 @@ const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 const JoinPracticePage = ({ theme = 'light', api, onSignIn }) => {
   const t = useT();
   const dark = theme === 'dark';
-  const [email, setEmail] = useState('');
+  // Prefilled when arriving from the sign-up page ("Ask to join"): /join?email=...
+  const [email, setEmail] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get('email') || ''; } catch { return ''; }
+  });
   const [match, setMatch] = useState(null);
   const [form, setForm] = useState({ firstName: '', lastName: '', password: '', confirmPassword: '' });
   const [busy, setBusy] = useState(false);

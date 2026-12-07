@@ -1,0 +1,147 @@
+{
+  "code": "oncology",
+  "language": "ar",
+  "label": "الأورام",
+  "description": "إعداد أولي لخدمة علاج الأورام: أنواع مواعيد للعيادة والتسريب، مع قائمة خدمات للعلاج الجهازي ورعاية الناجين.",
+  "terminology": {
+    "provider": "طبيب أورام",
+    "providers": "أطباء الأورام"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Systemic Therapy": {
+      "name": "العلاج الجهازي"
+    },
+    "Supportive Care": {
+      "name": "الرعاية الداعمة"
+    },
+    "Survivorship": {
+      "name": "رعاية الناجين"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Chemotherapy Infusion": {
+      "name": "تسريب العلاج الكيميائي"
+    },
+    "Treatment Review": {
+      "name": "مراجعة العلاج"
+    },
+    "Survivorship Review": {
+      "name": "مراجعة رعاية الناجين"
+    },
+    "Family Meeting": {
+      "name": "اجتماع عائلي"
+    }
+  },
+  "offerings": {
+    "New Patient Oncology Consultation": {
+      "name": "استشارة أورام لمريض جديد"
+    },
+    "Follow-up Oncology Consultation": {
+      "name": "استشارة أورام للمتابعة"
+    },
+    "Chemotherapy Infusion, First Hour": {
+      "name": "تسريب العلاج الكيميائي، الساعة الأولى"
+    },
+    "Chemotherapy Infusion, Each Additional Hour": {
+      "name": "تسريب العلاج الكيميائي، كل ساعة إضافية"
+    },
+    "Hydration Therapy": {
+      "name": "العلاج بالترطيب الوريدي"
+    },
+    "Treatment Planning Consultation": {
+      "name": "استشارة التخطيط للعلاج"
+    },
+    "Pre-chemotherapy Assessment": {
+      "name": "التقييم قبل العلاج الكيميائي"
+    },
+    "Antiemetic and Symptom Review": {
+      "name": "مراجعة مضادات القيء والأعراض"
+    },
+    "Line Care and Flush": {
+      "name": "العناية بالقثطار وغسله"
+    },
+    "Survivorship Care Plan": {
+      "name": "خطة رعاية الناجين"
+    },
+    "Surveillance Review": {
+      "name": "مراجعة المراقبة"
+    },
+    "Palliative and Supportive Care Review": {
+      "name": "مراجعة الرعاية التلطيفية والداعمة"
+    }
+  },
+  "inventoryCategories": {
+    "onc_cytotoxics": {
+      "name": "العوامل السامة للخلايا"
+    },
+    "onc_supportive": {
+      "name": "أدوية الرعاية الداعمة"
+    },
+    "onc_infusion": {
+      "name": "مستهلكات التسريب"
+    },
+    "onc_ppe": {
+      "name": "معدات الوقاية الشخصية للتعامل مع الأدوية السامة للخلايا"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "name": "استمارة استقبال الأورام",
+      "fields": {
+        "diagnosis": {
+          "label": "التشخيص، إذا أُبلغت به"
+        },
+        "date_diagnosed": {
+          "label": "متى تم تشخيصك؟"
+        },
+        "treatment_so_far": {
+          "label": "العلاج حتى الآن، بما في ذلك الجراحة والعلاج الكيميائي والإشعاعي"
+        },
+        "current_symptoms": {
+          "label": "كيف تشعر في الوقت الحالي؟",
+          "options": {
+            "Pain": "الألم",
+            "Tiredness": "التعب",
+            "Nausea": "الغثيان",
+            "Poor appetite": "ضعف الشهية",
+            "Weight loss": "فقدان الوزن",
+            "Breathlessness": "ضيق التنفس",
+            "Low mood": "تدنّي المزاج",
+            "Numbness or tingling": "الخدر أو الوخز"
+          }
+        },
+        "performance_status": {
+          "label": "كيف تتدبر أمورك اليومية؟",
+          "options": {
+            "Fully active": "نشيط بالكامل",
+            "Light activity only": "نشاط خفيف فقط",
+            "Up and about more than half the day": "يتحرك أكثر من نصف اليوم",
+            "In bed or a chair more than half the day": "في السرير أو الكرسي أكثر من نصف اليوم",
+            "Completely dependent": "معتمد كليًا على الآخرين"
+          }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
+        "allergies": {
+          "label": "الحساسية وردود الفعل"
+        },
+        "support": {
+          "label": "من يدعمك في المنزل؟"
+        },
+        "questions": {
+          "label": "أي شيء تريد التأكد من أننا سنتناوله اليوم"
+        }
+      }
+    }
+  }
+}

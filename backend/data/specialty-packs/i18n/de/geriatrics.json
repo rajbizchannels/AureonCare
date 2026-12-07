@@ -1,0 +1,164 @@
+{
+  "code": "geriatrics",
+  "language": "de",
+  "label": "Geriatrie",
+  "description": "Startkonfiguration für eine geriatrische Praxis: längere Terminarten und ein Katalog rund um Assessment, Stürze, Kognition und vorausschauende Versorgungsplanung.",
+  "terminology": {
+    "provider": "Geriater/Geriaterin",
+    "providers": "Geriater"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Cognition": {
+      "name": "Kognition"
+    },
+    "Falls and Mobility": {
+      "name": "Stürze und Mobilität"
+    },
+    "Care Planning": {
+      "name": "Versorgungsplanung"
+    }
+  },
+  "appointmentTypes": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Umfassendes geriatrisches Assessment"
+    },
+    "Follow-up Review": {
+      "name": "Verlaufskontrolle"
+    },
+    "Memory Clinic Assessment": {
+      "name": "Untersuchung in der Gedächtnissprechstunde"
+    },
+    "Falls Assessment": {
+      "name": "Sturzabklärung"
+    },
+    "Medication Review": {
+      "name": "Medikationsüberprüfung"
+    },
+    "Home Visit": {
+      "name": "Hausbesuch"
+    },
+    "Family Meeting": {
+      "name": "Familiengespräch"
+    }
+  },
+  "offerings": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Umfassendes geriatrisches Assessment"
+    },
+    "Established Patient Review": {
+      "name": "Kontrolle Bestandspatient"
+    },
+    "Cognitive Assessment and Care Plan": {
+      "name": "Kognitive Testung und Versorgungsplan"
+    },
+    "Dementia Follow-up": {
+      "name": "Demenz-Verlaufskontrolle"
+    },
+    "Falls Risk Assessment": {
+      "name": "Sturzrisikobewertung"
+    },
+    "Gait and Balance Assessment": {
+      "name": "Gang- und Gleichgewichtsanalyse"
+    },
+    "Polypharmacy and Deprescribing Review": {
+      "name": "Überprüfung von Polypharmazie und Deprescribing"
+    },
+    "Advance Care Planning": {
+      "name": "Vorausschauende Versorgungsplanung"
+    },
+    "Continence Assessment": {
+      "name": "Kontinenz-Assessment"
+    },
+    "Frailty Review": {
+      "name": "Gebrechlichkeits-Kontrolle"
+    }
+  },
+  "inventoryCategories": {
+    "ger_assessment": {
+      "name": "Assessment-Instrumente"
+    },
+    "ger_mobility": {
+      "name": "Mobilitätshilfen"
+    },
+    "ger_continence": {
+      "name": "Kontinenzmaterial"
+    }
+  },
+  "formTemplates": {
+    "geriatric-assessment-intake": {
+      "name": "Aufnahme geriatrisches Assessment",
+      "fields": {
+        "completed_by": {
+          "label": "Wer füllt dieses Formular aus?",
+          "options": {
+            "The patient": "Der Patient / die Patientin",
+            "A relative": "Ein Angehöriger",
+            "A carer": "Eine Pflegeperson"
+          }
+        },
+        "living_situation": {
+          "label": "Wohnsituation",
+          "options": {
+            "Alone": "Allein",
+            "With a partner": "Mit Partner/Partnerin",
+            "With family": "Mit der Familie",
+            "Residential care": "Betreutes Wohnen",
+            "Nursing home": "Pflegeheim"
+          }
+        },
+        "mobility": {
+          "label": "Mobilität",
+          "options": {
+            "Independent": "Selbstständig",
+            "Walking stick": "Gehstock",
+            "Walking frame": "Rollator/Gehgestell",
+            "Wheelchair": "Rollstuhl",
+            "Bed-bound": "Bettlägerig"
+          }
+        },
+        "falls_12m": {
+          "label": "Stürze in den letzten 12 Monaten"
+        },
+        "memory_concerns": {
+          "label": "Gibt es Sorgen bezüglich des Gedächtnisses?"
+        },
+        "adls": {
+          "label": "Wobei wird Hilfe benötigt?",
+          "options": {
+            "Washing": "Waschen",
+            "Dressing": "Anziehen",
+            "Toileting": "Toilettengang",
+            "Eating": "Essen",
+            "Moving about": "Sich fortbewegen",
+            "Managing medicines": "Medikamentenmanagement",
+            "Shopping": "Einkaufen",
+            "Cooking": "Kochen"
+          }
+        },
+        "continence": {
+          "label": "Kontinenz",
+          "options": {
+            "Continent": "Kontinent",
+            "Occasional accidents": "Gelegentliche Missgeschicke",
+            "Incontinent of urine": "Harninkontinent",
+            "Incontinent of both": "Harn- und stuhlinkontinent"
+          }
+        },
+        "carer_name": {
+          "label": "Hauptpflegeperson und deren Telefonnummer"
+        },
+        "advance_directive": {
+          "label": "Gibt es eine Patientenverfügung?",
+          "options": {
+            "Yes": "Ja",
+            "No": "Nein",
+            "Not sure": "Nicht sicher"
+          }
+        }
+      }
+    }
+  }
+}

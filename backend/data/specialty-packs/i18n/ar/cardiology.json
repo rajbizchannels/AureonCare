@@ -1,0 +1,165 @@
+{
+  "code": "cardiology",
+  "language": "ar",
+  "label": "أمراض القلب",
+  "description": "إعداد أولي لعيادة أمراض القلب: أنواع مواعيد للاستشارات والفحوصات، مع قائمة خدمات لتخطيط القلب والإيكو واختبارات الجهد.",
+  "terminology": {
+    "provider": "طبيب قلب",
+    "providers": "أطباء القلب"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Non-invasive Diagnostics": {
+      "name": "التشخيص غير الجراحي"
+    },
+    "Rhythm Monitoring": {
+      "name": "مراقبة نظم القلب"
+    },
+    "Rehabilitation": {
+      "name": "إعادة التأهيل"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Echocardiogram": {
+      "name": "تخطيط صدى القلب (إيكو)"
+    },
+    "Exercise Stress Test": {
+      "name": "اختبار الجهد بالتمارين"
+    },
+    "Holter Fitting": {
+      "name": "تركيب جهاز هولتر"
+    },
+    "Device Check": {
+      "name": "فحص الجهاز القلبي"
+    },
+    "Results Review": {
+      "name": "مراجعة النتائج"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiology Consultation": {
+      "name": "استشارة قلبية لمريض جديد"
+    },
+    "Follow-up Cardiology Consultation": {
+      "name": "استشارة قلبية للمتابعة"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "تخطيط كهربية القلب مع التفسير"
+    },
+    "Electrocardiogram, Interpretation Only": {
+      "name": "تخطيط كهربية القلب، التفسير فقط"
+    },
+    "Transthoracic Echocardiogram, Complete": {
+      "name": "تخطيط صدى القلب عبر الصدر، كامل"
+    },
+    "Exercise Stress Test": {
+      "name": "اختبار الجهد بالتمارين",
+      "preparationInstructions": "ارتدِ حذاءً مريحًا وملابس فضفاضة. تجنب الكافيين لمدة 12 ساعة قبل الفحص، واسأل إن كان عليك إيقاف أي من أدوية القلب."
+    },
+    "Ambulatory ECG Monitoring, 24 Hour": {
+      "name": "مراقبة تخطيط القلب المتنقل، 24 ساعة"
+    },
+    "Ambulatory Blood Pressure Monitoring": {
+      "name": "مراقبة ضغط الدم المتنقلة"
+    },
+    "Pacemaker or ICD Check": {
+      "name": "فحص جهاز تنظيم ضربات القلب أو مزيل الرجفان المزروع"
+    },
+    "Heart Failure Review": {
+      "name": "مراجعة قصور القلب"
+    },
+    "Anticoagulation Review": {
+      "name": "مراجعة العلاج المضاد للتخثر"
+    },
+    "Cardiac Rehabilitation Session": {
+      "name": "جلسة إعادة تأهيل قلبي"
+    }
+  },
+  "inventoryCategories": {
+    "card_electrodes": {
+      "name": "أقطاب وأسلاك تخطيط القلب"
+    },
+    "card_monitors": {
+      "name": "أجهزة المراقبة المتنقلة"
+    },
+    "card_echo": {
+      "name": "مستهلكات الإيكو"
+    },
+    "card_drugs": {
+      "name": "أدوية القلب"
+    }
+  },
+  "formTemplates": {
+    "cardiology-intake": {
+      "name": "استمارة استقبال أمراض القلب",
+      "fields": {
+        "presenting_symptom": {
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Chest pain": "ألم الصدر",
+            "Breathlessness": "ضيق التنفس",
+            "Palpitations": "الخفقان",
+            "Blackouts": "نوبات فقدان الوعي",
+            "Swollen ankles": "تورم الكاحلين",
+            "Abnormal ECG": "تخطيط قلب غير طبيعي",
+            "Referred for an opinion": "محال لإبداء الرأي"
+          }
+        },
+        "symptom_detail": {
+          "label": "صف الأعراض بكلماتك الخاصة"
+        },
+        "exertion": {
+          "label": "ما مقدار النشاط الذي يسببها؟",
+          "options": {
+            "No limit": "بلا حدود",
+            "Climbing stairs": "صعود الدرج",
+            "Walking on the flat": "المشي على أرض مستوية",
+            "Minimal activity": "نشاط بسيط",
+            "At rest": "أثناء الراحة"
+          }
+        },
+        "cardiac_history": {
+          "label": "هل أصبت بأي مما يلي؟",
+          "options": {
+            "Heart attack": "نوبة قلبية",
+            "Angina": "الذبحة الصدرية",
+            "Stent or angioplasty": "دعامة أو رأب وعائي",
+            "Bypass surgery": "جراحة المجازة",
+            "Atrial fibrillation": "الرجفان الأذيني",
+            "Heart failure": "قصور القلب",
+            "Pacemaker or ICD": "جهاز تنظيم ضربات القلب أو مزيل الرجفان المزروع",
+            "Valve problem": "مشكلة في الصمام"
+          }
+        },
+        "risk_factors": {
+          "label": "هل ينطبق عليك أي مما يلي؟",
+          "options": {
+            "High blood pressure": "ارتفاع ضغط الدم",
+            "High cholesterol": "ارتفاع الكوليسترول",
+            "Diabetes": "السكري",
+            "Smoker": "مدخن",
+            "Ex-smoker": "مدخن سابق",
+            "Family history of heart disease": "تاريخ عائلي لأمراض القلب"
+          }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
+        "allergies": {
+          "label": "الحساسية"
+        },
+        "family_sudden_death": {
+          "label": "هل توفي أحد أفراد عائلتك فجأة قبل سن الخمسين؟"
+        }
+      }
+    }
+  }
+}

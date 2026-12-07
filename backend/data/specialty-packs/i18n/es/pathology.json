@@ -1,0 +1,144 @@
+{
+  "code": "pathology",
+  "language": "es",
+  "label": "Anatomía patológica y análisis clínicos",
+  "description": "Configuración inicial para un servicio de laboratorio: tipos de cita de extracción y entrega de muestras, con un catálogo de perfiles habituales e histología. La mayoría de las pruebas de laboratorio se solicitan en lugar de citarse, por lo que los tipos de cita cubren la toma de muestras.",
+  "terminology": {
+    "provider": "Patólogo/a",
+    "providers": "Patólogos"
+  },
+  "serviceCategories": {
+    "Specimen Collection": {
+      "name": "Toma de muestras"
+    },
+    "Haematology and Chemistry": {
+      "name": "Hematología y bioquímica"
+    },
+    "Histopathology": {
+      "name": "Histopatología"
+    },
+    "Microbiology": {
+      "name": "Microbiología"
+    }
+  },
+  "appointmentTypes": {
+    "Phlebotomy": {
+      "name": "Extracción de sangre"
+    },
+    "Fasting Blood Test": {
+      "name": "Análisis de sangre en ayunas"
+    },
+    "Specimen Delivery": {
+      "name": "Entrega de muestras"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Prueba de tolerancia oral a la glucosa"
+    },
+    "Results Consultation": {
+      "name": "Consulta de resultados"
+    }
+  },
+  "offerings": {
+    "Venepuncture": {
+      "name": "Extracción de sangre"
+    },
+    "Full Blood Count with Differential": {
+      "name": "Hemograma completo con fórmula leucocitaria"
+    },
+    "Comprehensive Metabolic Panel": {
+      "name": "Perfil metabólico completo",
+      "preparationInstructions": "Permanezca en ayunas de 8 a 12 horas antes, salvo que se le indique lo contrario. Puede beber agua."
+    },
+    "Basic Metabolic Panel": {
+      "name": "Perfil metabólico básico"
+    },
+    "Lipid Panel": {
+      "name": "Perfil lipídico",
+      "preparationInstructions": "Permanezca en ayunas de 9 a 12 horas antes. Puede beber agua."
+    },
+    "Haemoglobin A1c": {
+      "name": "Hemoglobina glucosilada A1c (HbA1c)"
+    },
+    "Thyroid Function Panel": {
+      "name": "Perfil tiroideo"
+    },
+    "Coagulation Screen": {
+      "name": "Estudio de coagulación"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Prueba de tolerancia oral a la glucosa",
+      "preparationInstructions": "Permanezca en ayunas de 8 a 12 horas antes. Cuente con unas dos horas en el servicio y traiga algo para leer."
+    },
+    "Surgical Pathology Examination": {
+      "name": "Estudio anatomopatológico de pieza quirúrgica"
+    },
+    "Cytology Specimen Processing": {
+      "name": "Procesamiento de muestras citológicas"
+    },
+    "Culture and Sensitivity": {
+      "name": "Cultivo y antibiograma"
+    }
+  },
+  "inventoryCategories": {
+    "path_tubes": {
+      "name": "Tubos de extracción"
+    },
+    "path_reagents": {
+      "name": "Reactivos"
+    },
+    "path_phlebotomy": {
+      "name": "Material fungible de extracción"
+    },
+    "path_histology": {
+      "name": "Material fungible de histología"
+    }
+  },
+  "formTemplates": {
+    "laboratory-request": {
+      "name": "Solicitud de laboratorio y consentimiento",
+      "fields": {
+        "tests_requested": {
+          "label": "Pruebas solicitadas"
+        },
+        "clinical_details": {
+          "label": "Datos clínicos y motivo de la prueba"
+        },
+        "fasting": {
+          "label": "¿Está el paciente en ayunas?",
+          "options": {
+            "Yes": "Sí",
+            "No": "No",
+            "Not required": "No es necesario"
+          }
+        },
+        "last_meal": {
+          "label": "Hora de la última comida o bebida distinta del agua"
+        },
+        "anticoagulants": {
+          "label": "¿Toma el paciente algún anticoagulante?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "difficult_veins": {
+          "label": "Acceso venoso difícil conocido"
+        },
+        "needle_anxiety": {
+          "label": "Antecedentes de desmayos o miedo a las agujas"
+        },
+        "specimen_site": {
+          "label": "En muestras de tejido, la localización y el lado"
+        },
+        "urgent": {
+          "label": "Prioridad",
+          "options": {
+            "Routine": "Ordinaria",
+            "Urgent": "Urgente",
+            "Same day": "En el día"
+          }
+        }
+      }
+    }
+  }
+}

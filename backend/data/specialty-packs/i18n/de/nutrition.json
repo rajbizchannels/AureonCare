@@ -1,0 +1,143 @@
+{
+  "code": "nutrition",
+  "language": "de",
+  "label": "Ernährungsberatung und Diätetik",
+  "description": "Startkonfiguration für einen diätetischen Dienst: Terminarten für Erstberatung und Verlaufskontrolle rund um die medizinische Ernährungstherapie.",
+  "terminology": {
+    "provider": "Ernährungsfachkraft (Diätassistent/in)",
+    "providers": "Ernährungsfachkräfte"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Medical Nutrition Therapy": {
+      "name": "Medizinische Ernährungstherapie"
+    },
+    "Group Programmes": {
+      "name": "Gruppenprogramme"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Dietetic Assessment": {
+      "name": "Diätetische Erstberatung"
+    },
+    "Follow-up Review": {
+      "name": "Verlaufskontrolle"
+    },
+    "Group Session": {
+      "name": "Gruppensitzung"
+    },
+    "Body Composition Assessment": {
+      "name": "Messung der Körperzusammensetzung"
+    },
+    "Telephone Review": {
+      "name": "Telefonische Verlaufskontrolle"
+    }
+  },
+  "offerings": {
+    "Medical Nutrition Therapy, Initial Assessment": {
+      "name": "Medizinische Ernährungstherapie, Erstberatung"
+    },
+    "Medical Nutrition Therapy, Follow-up": {
+      "name": "Medizinische Ernährungstherapie, Folgeberatung"
+    },
+    "Group Medical Nutrition Therapy": {
+      "name": "Medizinische Ernährungstherapie in der Gruppe"
+    },
+    "Diabetes Nutrition Counselling": {
+      "name": "Ernährungsberatung bei Diabetes"
+    },
+    "Weight Management Programme": {
+      "name": "Programm zum Gewichtsmanagement"
+    },
+    "Coeliac and Food Intolerance Counselling": {
+      "name": "Beratung bei Zöliakie und Nahrungsmittelunverträglichkeiten"
+    },
+    "Renal Diet Counselling": {
+      "name": "Ernährungsberatung bei Nierenerkrankungen"
+    },
+    "Enteral Feeding Review": {
+      "name": "Überprüfung der Sondenernährung"
+    },
+    "Paediatric Nutrition Assessment": {
+      "name": "Ernährungsassessment bei Kindern"
+    },
+    "Body Composition Analysis": {
+      "name": "Analyse der Körperzusammensetzung"
+    }
+  },
+  "inventoryCategories": {
+    "nut_supplements": {
+      "name": "Nahrungsergänzungsmittel"
+    },
+    "nut_enteral": {
+      "name": "Sondennahrung und Überleitsysteme"
+    },
+    "nut_measurement": {
+      "name": "Messgeräte"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "name": "Diätetisches Assessment",
+      "fields": {
+        "referral_reason": {
+          "label": "Grund der Überweisung"
+        },
+        "weight_history": {
+          "label": "Gewichtsverlauf und jüngste Veränderungen"
+        },
+        "typical_day": {
+          "label": "Was Sie an einem typischen Tag essen und trinken"
+        },
+        "restrictions": {
+          "label": "Ernährungseinschränkungen",
+          "options": {
+            "Vegetarian": "Vegetarisch",
+            "Vegan": "Vegan",
+            "Halal": "Halal",
+            "Kosher": "Koscher",
+            "Gluten free": "Glutenfrei",
+            "Dairy free": "Milchfrei",
+            "Nut free": "Nussfrei",
+            "Other": "Sonstiges"
+          }
+        },
+        "allergies": {
+          "label": "Nahrungsmittelallergien und -unverträglichkeiten"
+        },
+        "appetite": {
+          "label": "Appetit",
+          "options": {
+            "Good": "Gut",
+            "Reduced": "Vermindert",
+            "Poor": "Schlecht",
+            "Increased": "Gesteigert"
+          }
+        },
+        "gi_symptoms": {
+          "label": "Trifft etwas davon zu?",
+          "options": {
+            "Nausea": "Übelkeit",
+            "Vomiting": "Erbrechen",
+            "Constipation": "Verstopfung",
+            "Diarrhoea": "Durchfall",
+            "Reflux": "Sodbrennen (Reflux)",
+            "Bloating": "Blähungen",
+            "Difficulty swallowing": "Schluckbeschwerden"
+          }
+        },
+        "supplements": {
+          "label": "Nahrungsergänzungsmittel, die Sie einnehmen"
+        },
+        "activity": {
+          "label": "Körperliche Aktivität in einer typischen Woche"
+        },
+        "goals": {
+          "label": "Was Sie sich von der Beratung erhoffen"
+        }
+      }
+    }
+  }
+}

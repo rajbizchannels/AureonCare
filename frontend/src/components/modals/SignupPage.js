@@ -29,6 +29,9 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  // Set when the email's domain is verified by an existing practice: the sign-up is refused
+  // and the person is pointed at that practice instead ({ domain, practiceName, canRequestJoin }).
+  const [domainTaken, setDomainTaken] = useState(null);
 
   const [form, setForm] = useState({
     practiceName: '', firstName: '', lastName: '', email: '',
@@ -84,9 +87,18 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
     }
   };
 
+  const showDomainTaken = (err) => {
+    const d = err.details || {};
+    setDomainTaken({ domain: d.domain, practiceName: d.practiceName, canRequestJoin: Boolean(d.canRequestJoin) });
+    // An alert the person cannot miss, as well as the banner above the form.
+    try { window.alert(err.message); } catch { /* no window.alert (tests) */ }
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { /* jsdom */ }
+  };
+
   const submit = async (e, how) => {
     e.preventDefault();
     setError('');
+    setDomainTaken(null);
     if (form.password !== form.confirmPassword) return setError(t.signupPasswordsMismatch || 'Passwords do not match.');
     // Mirrors the server-side policy so the customer is told before a round trip; the
     // server enforces it regardless.
@@ -105,6 +117,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         });
         setTrialSent({ email: form.email, trialDays: out.trialDays, listing: out.listing });
       } catch (err) {
+        if (err.code === 'domain_verified_elsewhere') showDomainTaken(err);
         setError(err.message || t.signupTrialFailed || 'Could not start the trial. Please try again.');
       } finally { setSubmitting(false); }
       return;
@@ -124,6 +137,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
       // Leaves our origin entirely — card entry happens on Stripe.
       window.location.assign(checkoutUrl);
     } catch (err) {
+      if (err.code === 'domain_verified_elsewhere') showDomainTaken(err);
       setError(err.message || t.signupFailed || 'Signup failed. Please try again.');
       setSubmitting(false);
     }
@@ -170,8 +184,18 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         </p>
 
         {error && (
-          <div className="mt-6 flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800">
-            <AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{error}</span>
+          <div role="alert" className="mt-6 flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" />
+            <div>
+              <span>{error}</span>
+              {domainTaken && domainTaken.canRequestJoin && (
+                <div className="mt-2">
+                  <a href={`/join?email=${encodeURIComponent(form.email)}`} className="font-medium underline">
+                    {t.signupAskToJoin || 'Ask to join'}{domainTaken.practiceName ? ` ${domainTaken.practiceName}` : ''}
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

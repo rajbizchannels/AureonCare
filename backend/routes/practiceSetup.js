@@ -16,6 +16,7 @@ const router = express.Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const { enforceActiveBilling } = require('../middleware/planEnforcement');
 const packs = require('../services/specialtyPack');
+const i18n = require('../utils/packTranslations');
 
 router.use(authenticate);
 router.use(enforceActiveBilling);
@@ -88,6 +89,10 @@ router.get('/state', async (req, res) => {
       specialtySettings: setup.specialtySettings || {},
       visibleReports: setup.visibleReports || null,
       appliedPacks: setup.appliedPacks || [],
+      // The language the practice's catalogue (services, forms …) is written in, and the
+      // specialty terminology per UI language — the shell picks the user's own.
+      language: setup.language || null,
+      terminologyByLanguage: setup.terminologyByLanguage || null,
       // An admin can always re-show what a pack hid. The pack sets defaults, not limits.
       pinnedModules: setup.pinnedModules || [],
       steps: STEPS,
@@ -97,7 +102,10 @@ router.get('/state', async (req, res) => {
 
 // PUT /api/practice-setup/state — per-step save, so the wizard is resumable.
 router.put('/state', authorize('admin'), async (req, res) => {
-  const { currentStep, specialtyCodes, completed, skipped } = req.body || {};
+  const { currentStep, specialtyCodes, completed, skipped, language } = req.body || {};
+  if (language !== undefined && language !== null && !i18n.normaliseLanguage(language)) {
+    return res.status(400).json({ error: `language must be one of: ${i18n.SUPPORTED_LANGUAGES.join(', ')}` });
+  }
   if (currentStep && !STEPS.includes(currentStep)) {
     return res.status(400).json({ error: `currentStep must be one of: ${STEPS.join(', ')}` });
   }
@@ -126,12 +134,15 @@ router.put('/state', authorize('admin'), async (req, res) => {
                              || $2::jsonb
                          )
                       || CASE WHEN $3::jsonb IS NULL THEN '{}'::jsonb
-                              ELSE jsonb_build_object('specialtyCodes', $3::jsonb) END,
+                              ELSE jsonb_build_object('specialtyCodes', $3::jsonb) END
+                      || CASE WHEN $4::text IS NULL THEN '{}'::jsonb
+                              ELSE jsonb_build_object('language', $4::text) END,
               updated_at = CURRENT_TIMESTAMP
         WHERE id = $1
         RETURNING setup`,
       [practiceId, JSON.stringify(onboarding),
-       specialtyCodes === undefined ? null : JSON.stringify(specialtyCodes)]
+       specialtyCodes === undefined ? null : JSON.stringify(specialtyCodes),
+       language ? i18n.normaliseLanguage(language) : null]
     );
     res.json(rows[0].setup);
   } catch (err) { fail(res, err, 'to save setup state'); }
@@ -142,14 +153,16 @@ router.put('/state', authorize('admin'), async (req, res) => {
 // GET /api/practice-setup/specialties — the taxonomy, with the pack (if any) per entry.
 router.get('/specialties', async (req, res) => {
   try {
+    const lang = await contentLanguage(db_(req), req, req.query.lang);
     const { rows } = await db_(req).query(
       `SELECT s.code, s.name, s.parent_code, s.sort_order,
               p.version AS pack_version, p.label AS pack_label,
+              p.definition ->> 'description' AS pack_description,
               p.clinical_review_status, p.code AS pack_code
          FROM public.specialties s
          LEFT JOIN LATERAL (
            -- Its own pack, else its parent specialty's (a sub-specialty starts from that).
-           SELECT code, version, label, clinical_review_status
+           SELECT code, version, label, clinical_review_status, definition
              FROM public.specialty_packs
             WHERE (code = s.code OR code = s.parent_code) AND is_active = true
             ORDER BY (code = s.code) DESC, version DESC LIMIT 1
@@ -157,11 +170,19 @@ router.get('/specialties', async (req, res) => {
         WHERE s.is_active = true
         ORDER BY s.sort_order, s.name`
     );
+    const overlayText = (r, field, english) => {
+      const o = r.pack_code ? i18n.loadOverlay(r.pack_code, lang) : null;
+      return (o && o.get(JSON.stringify([field]))) || english;
+    };
     res.json(rows.map((r) => ({
       code: r.code, name: r.name, parentCode: r.parent_code,
+      // The specialty in the practice's language, where its pack has a translation.
+      displayName: r.pack_code === r.code ? overlayText(r, 'label', r.name) : r.name,
       hasPack: r.pack_version !== null,
       packVersion: r.pack_version,
-      packLabel: r.pack_label,
+      packLabel: r.pack_version !== null ? overlayText(r, 'label', r.pack_label) : null,
+      packDescription: r.pack_version !== null ? overlayText(r, 'description', r.pack_description) : null,
+      language: lang,
       clinicalReviewStatus: r.clinical_review_status,
       packFromParent: r.pack_code !== null && r.pack_code !== r.code ? r.pack_code : null,
     })));
@@ -187,28 +208,82 @@ router.get('/footprint', authorize('admin'), async (req, res) => {
 
 // ─── preview and apply ───────────────────────────────────────────────────────────────
 
+/**
+ * The language a practice's pack content is written in: what the request asks for, else
+ * the practice's own (setup.language, set by the wizard), else the administrator's UI
+ * language, else English. Strings an overlay lacks fall back to English one by one.
+ */
+async function contentLanguage(db, req, asked) {
+  const direct = i18n.normaliseLanguage(asked);
+  if (direct) return direct;
+  const practiceId = practiceId_(req);
+  if (practiceId) {
+    const { rows } = await db.query(`SELECT setup ->> 'language' AS language FROM public.practices WHERE id = $1`, [practiceId]);
+    const fromPractice = rows[0] && i18n.normaliseLanguage(rows[0].language);
+    if (fromPractice) return fromPractice;
+  }
+  if (req.user && req.user.id) {
+    const { rows } = await db.query('SELECT language FROM public.users WHERE id = $1', [req.user.id]).catch(() => ({ rows: [] }));
+    const fromUser = rows[0] && i18n.normaliseLanguage(rows[0].language);
+    if (fromUser) return fromUser;
+  }
+  return 'en';
+}
+
 /** Resolve the requested pack(s) into one definition, merging for multi-specialty. */
-async function resolve(db, codes) {
+async function resolve(db, codes, language = 'en') {
   const list = [];
   for (const code of codes) {
     const p = await packs.loadPack(db, code);
     // Two sub-specialties of one parent (orthodontics + endodontics) share its pack: apply it once.
     if (!list.some((x) => x.id === p.id)) list.push(p);
   }
-  if (list.length === 1) return { pack: list[0], clashes: [] };
-  const { definition, clashes } = packs.mergePacks(list);
-  // The merged pseudo-pack carries the primary's identity: that is what rows get stamped
-  // with, and what an upgrade later matches on.
-  const worstReview = list.some((p) => p.clinical_review_status !== 'approved') ? 'pending' : 'approved';
-  return {
-    pack: {
+  let pack;
+  let clashes = [];
+  if (list.length === 1) {
+    pack = list[0];
+  } else {
+    const merged = packs.mergePacks(list);
+    clashes = merged.clashes;
+    // The merged pseudo-pack carries the primary's identity: that is what rows get stamped
+    // with, and what an upgrade later matches on.
+    const worstReview = list.some((p) => p.clinical_review_status !== 'approved') ? 'pending' : 'approved';
+    pack = {
       ...list[0],
-      definition,
+      definition: merged.definition,
       clinical_review_status: worstReview,
       label: list.map((p) => p.label || p.code).join(' + '),
+    };
+  }
+  // Translate after merging, so the merge still compares the packs' own (English) keys.
+  // Every item keeps its English key as sourceKey; that is what the rows are matched on.
+  const loc = i18n.localizeDefinition(pack.definition, list.map((p) => p.code), language);
+  return {
+    pack: {
+      ...pack,
+      definition: loc.definition,
+      label: list.length === 1 ? (loc.definition.label || pack.label) : pack.label,
+      language: loc.language,
+      terminologyByLanguage: loc.terminologyByLanguage,
     },
     clashes,
+    translation: { language: loc.language, translated: loc.translated, total: loc.total },
   };
+}
+
+function readStrategy(req) {
+  const s = req.body && req.body.strategy;
+  if (s === undefined || s === null || s === '') return null;
+  if (!packs.STRATEGIES.includes(s)) {
+    throw packs.packError(400, 'UnknownStrategy', `strategy must be one of: ${packs.STRATEGIES.join(', ')}`);
+  }
+  return s;
+}
+
+/** specialtyCodes after applying: 'add' keeps the earlier ones (they stay primary). */
+function codesAfter(previous, codes, strategy) {
+  if (strategy !== 'add') return codes;
+  return [...new Set([...(previous || []), ...codes])];
 }
 
 function readCodes(req) {
@@ -230,11 +305,17 @@ router.post('/preview', authorize('admin'), async (req, res) => {
   try {
     const db = db_(req);
     const codes = readCodes(req);
-    const { pack, clashes } = await resolve(db, codes);
+    const strategy = readStrategy(req);
+    const language = await contentLanguage(db, req, req.body && req.body.language);
+    const { pack, clashes, translation } = await resolve(db, codes, language);
     const diff = await packs.applyPack(db, pack, {
-      mode: 'preview', practiceId: practiceId_(req),
+      mode: 'preview', practiceId: practiceId_(req), strategy,
     });
-    res.json({ ...diff, specialtyCodes: codes, mergeClashes: clashes });
+    const previous = practiceId_(req) ? ((await getPractice(db, practiceId_(req))).setup || {}).specialtyCodes : [];
+    res.json({
+      ...diff, specialtyCodes: codes, mergeClashes: clashes, translation,
+      specialtyCodesAfter: codesAfter(previous, codes, strategy),
+    });
   } catch (err) { fail(res, err, 'to preview the specialty pack'); }
 });
 
@@ -249,11 +330,15 @@ router.post('/apply', authorize('admin'), async (req, res) => {
     const db = db_(req);
     const practiceId = practiceId_(req);
     const codes = readCodes(req);
+    const strategy = readStrategy(req);
+    const language = await contentLanguage(db, req, req.body && req.body.language);
 
     const out = await withTx(db, async () => {
-      const { pack, clashes } = await resolve(db, codes);
+      const previous = (((await getPractice(db, practiceId)).setup) || {}).specialtyCodes || [];
+      const finalCodes = codesAfter(previous, codes, strategy);
+      const { pack, clashes, translation } = await resolve(db, codes, language);
       const diff = await packs.applyPack(db, pack, {
-        mode, practiceId, actorId: req.user.id,
+        mode, practiceId, actorId: req.user.id, strategy,
         acknowledgeUnreviewed: Boolean(req.body && req.body.acknowledgeUnreviewed),
       });
 
@@ -263,7 +348,7 @@ router.post('/apply', authorize('admin'), async (req, res) => {
                         || jsonb_build_object('specialtyCodes', $2::jsonb),
                 updated_at = CURRENT_TIMESTAMP
           WHERE id = $1`,
-        [practiceId, JSON.stringify(codes)]
+        [practiceId, JSON.stringify(finalCodes)]
       );
 
       // Attributable: creating a practice's whole service catalogue is exactly the kind of
@@ -278,9 +363,10 @@ router.post('/apply', authorize('admin'), async (req, res) => {
              resource_id, action_description, module, status, metadata
            ) VALUES ($1,$2,$3,'update','practice','practice',$4,$5,'Practice Setup','success',$6)`,
           [req.user.id, req.user.email || null, req.user.role || null, String(practiceId),
-           `Applied specialty pack(s) ${codes.join(', ')} in ${mode} mode`,
+           `Applied specialty pack(s) ${codes.join(', ')} in ${mode} mode${strategy ? ` (${strategy})` : ''}`,
            JSON.stringify({
-             specialtyCodes: codes, mode, summary: diff.summary,
+             specialtyCodes: codes, specialtyCodesAfter: finalCodes, previousSpecialtyCodes: previous,
+             strategy, language: pack.language, mode, summary: diff.summary,
              reviewStatus: diff.reviewStatus,
            })]
         );
@@ -290,7 +376,9 @@ router.post('/apply', authorize('admin'), async (req, res) => {
         console.error('[practiceSetup] FAILED to audit pack application:', e.message);
       }
 
-      return { ...diff, specialtyCodes: codes, mergeClashes: clashes };
+      return {
+        ...diff, specialtyCodes: finalCodes, appliedCodes: codes, mergeClashes: clashes, translation,
+      };
     });
     res.json(out);
   } catch (err) { fail(res, err, 'to apply the specialty pack'); }
@@ -343,7 +431,8 @@ router.put('/terminology', authorize('admin'), async (req, res) => {
     await getPractice(db, practiceId);
     const { rows } = await db.query(
       `UPDATE public.practices
-          SET setup = COALESCE(setup, '{}'::jsonb) || jsonb_build_object('terminology', $2::jsonb),
+          SET setup = (COALESCE(setup, '{}'::jsonb) - 'terminologyByLanguage')
+                      || jsonb_build_object('terminology', $2::jsonb),
               updated_at = CURRENT_TIMESTAMP
         WHERE id = $1 RETURNING setup`,
       [practiceId, JSON.stringify(terminology)]

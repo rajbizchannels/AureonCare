@@ -1,0 +1,152 @@
+{
+  "code": "obstetrics_gynae",
+  "language": "fr",
+  "label": "Gynécologie-obstétrique",
+  "description": "Configuration de départ pour un cabinet de gynécologie-obstétrique : types de rendez-vous de suivi de grossesse et de gynécologie, avec un catalogue dépistage, colposcopie et échographie.",
+  "terminology": {
+    "provider": "Gynécologue-obstétricien(ne)",
+    "providers": "Gynécologues-obstétriciens"
+  },
+  "serviceCategories": {
+    "Antenatal Care": {
+      "name": "Suivi de grossesse"
+    },
+    "Gynaecology": {
+      "name": "Gynécologie"
+    },
+    "Screening": {
+      "name": "Dépistage"
+    },
+    "Contraception": {
+      "name": "Contraception"
+    }
+  },
+  "appointmentTypes": {
+    "Booking Appointment": {
+      "name": "Consultation de début de grossesse"
+    },
+    "Antenatal Review": {
+      "name": "Consultation prénatale"
+    },
+    "Obstetric Ultrasound": {
+      "name": "Échographie obstétricale"
+    },
+    "Gynaecology, New Patient": {
+      "name": "Gynécologie, nouvelle patiente"
+    },
+    "Gynaecology, Follow-up": {
+      "name": "Gynécologie, suivi"
+    },
+    "Colposcopy": {
+      "name": "Colposcopie"
+    },
+    "Postnatal Review": {
+      "name": "Consultation postnatale"
+    }
+  },
+  "offerings": {
+    "Antenatal Booking Appointment": {
+      "name": "Première consultation prénatale"
+    },
+    "Routine Antenatal Review": {
+      "name": "Consultation prénatale de routine"
+    },
+    "Obstetric Ultrasound, Second or Third Trimester": {
+      "name": "Échographie obstétricale, deuxième ou troisième trimestre"
+    },
+    "Postnatal Review": {
+      "name": "Consultation postnatale"
+    },
+    "New Patient Gynaecology Consultation": {
+      "name": "Consultation de gynécologie, nouvelle patiente"
+    },
+    "Follow-up Gynaecology Consultation": {
+      "name": "Consultation de gynécologie, suivi"
+    },
+    "Cervical Screening": {
+      "name": "Dépistage du cancer du col de l’utérus"
+    },
+    "Colposcopy with Biopsy": {
+      "name": "Colposcopie avec biopsie",
+      "preparationInstructions": "Si possible, prenez rendez-vous en dehors de vos règles. Évitez les rapports sexuels, les tampons et les crèmes vaginales pendant les 24 heures précédentes."
+    },
+    "Endometrial Biopsy": {
+      "name": "Biopsie de l’endomètre"
+    },
+    "Contraceptive Implant Fitting or Removal": {
+      "name": "Pose ou retrait d’implant contraceptif"
+    },
+    "Intrauterine Device Fitting": {
+      "name": "Pose de dispositif intra-utérin"
+    },
+    "Menopause Review": {
+      "name": "Consultation de ménopause"
+    }
+  },
+  "inventoryCategories": {
+    "og_speculum": {
+      "name": "Spéculums et matériel d’examen"
+    },
+    "og_contraception": {
+      "name": "Dispositifs contraceptifs"
+    },
+    "og_colposcopy": {
+      "name": "Consommables de colposcopie"
+    },
+    "og_ultrasound": {
+      "name": "Consommables d’échographie"
+    }
+  },
+  "formTemplates": {
+    "obgyn-intake": {
+      "name": "Questionnaire d’accueil en gynécologie-obstétrique",
+      "fields": {
+        "reason": {
+          "label": "Motif de la consultation d’aujourd’hui"
+        },
+        "pregnant_now": {
+          "label": "Êtes-vous enceinte ?",
+          "options": {
+            "No": "Non",
+            "Yes": "Oui",
+            "Not sure": "Je ne sais pas"
+          }
+        },
+        "lmp": {
+          "label": "Premier jour de vos dernières règles"
+        },
+        "cycle": {
+          "label": "Cycle habituel – fréquence, durée, abondance"
+        },
+        "pregnancies": {
+          "label": "Nombre de grossesses et d’accouchements"
+        },
+        "delivery_history": {
+          "label": "Déroulement des accouchements précédents, y compris les complications"
+        },
+        "contraception": {
+          "label": "Contraception actuelle",
+          "options": {
+            "None": "Aucun",
+            "Pill": "Pilule",
+            "Implant": "Implant",
+            "Coil": "Stérilet",
+            "Injection": "Injection",
+            "Barrier": "Méthode barrière",
+            "Sterilised": "Stérilisation",
+            "Other": "Autre"
+          }
+        },
+        "last_smear": {
+          "label": "Date et résultat de votre dernier dépistage du col de l’utérus"
+        },
+        "gynae_surgery": {
+          "label": "Chirurgie gynécologique antérieure"
+        },
+        "medications": {
+          "label": "Médicaments actuels"
+        }
+      }
+    }
+  }
+}

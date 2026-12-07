@@ -1,0 +1,148 @@
+{
+  "code": "anaesthesiology",
+  "language": "es",
+  "label": "Anestesiología y medicina del dolor",
+  "description": "Configuración inicial para un servicio de anestesia y dolor: tipos de cita de valoración preanestésica y de unidad del dolor. La anestesia en sí se factura por tiempo y estado físico, por lo que esos códigos se dejan para que los configure la consulta.",
+  "terminology": {
+    "provider": "Anestesiólogo/a",
+    "providers": "Anestesiólogos"
+  },
+  "serviceCategories": {
+    "Pre-assessment": {
+      "name": "Valoración preoperatoria"
+    },
+    "Chronic Pain": {
+      "name": "Dolor crónico"
+    },
+    "Interventional Procedures": {
+      "name": "Procedimientos intervencionistas"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Valoración preanestésica"
+    },
+    "Pain Clinic, New Patient": {
+      "name": "Unidad del dolor, paciente nuevo"
+    },
+    "Pain Clinic, Follow-up": {
+      "name": "Unidad del dolor, seguimiento"
+    },
+    "Interventional Procedure": {
+      "name": "Procedimiento intervencionista"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Revisión postanestésica"
+    }
+  },
+  "offerings": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Valoración preanestésica"
+    },
+    "High-risk Anaesthetic Review": {
+      "name": "Valoración anestésica de alto riesgo"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Revisión postanestésica"
+    },
+    "Chronic Pain Assessment": {
+      "name": "Valoración del dolor crónico"
+    },
+    "Chronic Pain Follow-up": {
+      "name": "Seguimiento del dolor crónico"
+    },
+    "Opioid Stewardship Review": {
+      "name": "Revisión del tratamiento con opioides"
+    },
+    "Epidural Steroid Injection": {
+      "name": "Infiltración epidural de corticoides"
+    },
+    "Facet Joint Injection": {
+      "name": "Infiltración de articulaciones facetarias"
+    },
+    "Nerve Block": {
+      "name": "Bloqueo nervioso"
+    },
+    "Trigger Point Injection": {
+      "name": "Infiltración de puntos gatillo"
+    },
+    "Radiofrequency Denervation": {
+      "name": "Desnervación por radiofrecuencia"
+    }
+  },
+  "inventoryCategories": {
+    "anae_airway": {
+      "name": "Material de vía aérea"
+    },
+    "anae_drugs": {
+      "name": "Fármacos anestésicos"
+    },
+    "anae_regional": {
+      "name": "Material para bloqueos regionales"
+    },
+    "anae_monitoring": {
+      "name": "Material fungible de monitorización"
+    }
+  },
+  "formTemplates": {
+    "pre-anaesthetic-assessment": {
+      "name": "Valoración preanestésica",
+      "fields": {
+        "planned_procedure": {
+          "label": "Procedimiento previsto"
+        },
+        "previous_anaesthetic": {
+          "label": "¿Ha recibido anestesia anteriormente?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "anaesthetic_problems": {
+          "label": "Algún problema con una anestesia: náuseas, despertar lento, despertar intraoperatorio"
+        },
+        "family_anaesthetic": {
+          "label": "¿Algún familiar ha tenido una reacción grave a la anestesia?"
+        },
+        "airway_history": {
+          "label": "¿Le ocurre alguna de estas cosas?",
+          "options": {
+            "Difficult intubation in the past": "Intubación difícil en el pasado",
+            "Limited neck movement": "Movilidad del cuello limitada",
+            "Limited mouth opening": "Apertura bucal limitada",
+            "Loose teeth, caps or crowns": "Dientes flojos, fundas o coronas",
+            "Sleep apnoea": "Apnea del sueño",
+            "None of these": "Ninguno de estos"
+          }
+        },
+        "reflux": {
+          "label": "¿Tiene ardor de estómago o reflujo?"
+        },
+        "exercise_tolerance": {
+          "label": "¿Puede subir dos tramos de escaleras sin detenerse?",
+          "options": {
+            "Yes": "Sí",
+            "With difficulty": "Con dificultad",
+            "No": "No"
+          }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        },
+        "anticoagulants": {
+          "label": "¿Toma algún anticoagulante?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "allergies": {
+          "label": "Alergias, incluido el látex"
+        },
+        "fasting_understood": {
+          "label": "Comprendo las instrucciones de ayuno que se me han dado"
+        }
+      }
+    }
+  }
+}

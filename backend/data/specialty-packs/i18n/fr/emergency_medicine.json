@@ -1,0 +1,140 @@
+{
+  "code": "emergency_medicine",
+  "language": "fr",
+  "label": "Soins urgents et médecine d’urgence",
+  "description": "Configuration de départ pour un centre de soins non programmés ou un service d’urgences : types de rendez-vous fondés sur le tri et un catalogue des motifs de recours et des actes les plus fréquents.",
+  "terminology": {
+    "appointment": "Passage",
+    "appointments": "Passages"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Minor Injuries": {
+      "name": "Traumatismes mineurs"
+    },
+    "Minor Illness": {
+      "name": "Pathologies bénignes"
+    },
+    "Procedures": {
+      "name": "Actes"
+    }
+  },
+  "appointmentTypes": {
+    "Triage": {
+      "name": "Tri"
+    },
+    "Minor Injury": {
+      "name": "Traumatisme mineur"
+    },
+    "Minor Illness": {
+      "name": "Pathologies bénignes"
+    },
+    "Urgent Assessment": {
+      "name": "Évaluation urgente"
+    },
+    "Wound Care": {
+      "name": "Soins de plaie"
+    },
+    "Observation Review": {
+      "name": "Réévaluation après surveillance"
+    }
+  },
+  "offerings": {
+    "Emergency Department Visit, Low Complexity": {
+      "name": "Passage aux urgences, complexité faible"
+    },
+    "Emergency Department Visit, Moderate Complexity": {
+      "name": "Passage aux urgences, complexité modérée"
+    },
+    "Emergency Department Visit, High Complexity": {
+      "name": "Passage aux urgences, complexité élevée"
+    },
+    "Wound Closure, Simple": {
+      "name": "Suture de plaie simple"
+    },
+    "Wound Dressing": {
+      "name": "Pansement de plaie"
+    },
+    "Splint Application": {
+      "name": "Pose d’attelle"
+    },
+    "Sprain and Strain Assessment": {
+      "name": "Évaluation d’entorse et d’élongation"
+    },
+    "Foreign Body Removal": {
+      "name": "Retrait de corps étranger"
+    },
+    "Minor Illness Assessment": {
+      "name": "Évaluation de pathologie bénigne"
+    },
+    "Nebulisation": {
+      "name": "Nébulisation"
+    }
+  },
+  "inventoryCategories": {
+    "ec_wound": {
+      "name": "Matériel de suture et pansements"
+    },
+    "ec_splints": {
+      "name": "Attelles et immobilisation"
+    },
+    "ec_resus": {
+      "name": "Consommables de réanimation"
+    },
+    "ec_drugs": {
+      "name": "Médicaments d’urgence"
+    }
+  },
+  "formTemplates": {
+    "urgent-care-triage": {
+      "name": "Tri en soins non programmés",
+      "fields": {
+        "presenting_complaint": {
+          "label": "Motif de recours"
+        },
+        "onset": {
+          "label": "Quand cela a-t-il commencé ?"
+        },
+        "pain_score": {
+          "label": "Score de douleur sur 10"
+        },
+        "injury_mechanism": {
+          "label": "S’il s’agit d’une blessure, comment est-elle survenue ?"
+        },
+        "allergies": {
+          "label": "Allergies"
+        },
+        "medications": {
+          "label": "Médicaments actuels"
+        },
+        "tetanus": {
+          "label": "Vaccination antitétanique à jour ?",
+          "options": {
+            "Yes": "Oui",
+            "No": "Non",
+            "Not sure": "Je ne sais pas"
+          }
+        },
+        "pregnant": {
+          "label": "Une grossesse est-elle possible ?",
+          "options": {
+            "No": "Non",
+            "Yes": "Oui",
+            "Not applicable": "Non applicable"
+          }
+        },
+        "arrived_by": {
+          "label": "Arrivée",
+          "options": {
+            "Walk-in": "Par ses propres moyens",
+            "Ambulance": "En ambulance",
+            "Referred by GP": "Adressé(e) par le médecin traitant",
+            "Transfer": "Transfert"
+          }
+        }
+      }
+    }
+  }
+}

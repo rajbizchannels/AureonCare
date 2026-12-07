@@ -1,0 +1,151 @@
+{
+  "code": "pulmonology",
+  "language": "fr",
+  "label": "Pneumologie",
+  "description": "Configuration de départ pour un cabinet de pneumologie : types de rendez-vous d’exploration fonctionnelle respiratoire et de sommeil, avec un catalogue asthme, BPCO et apnée du sommeil.",
+  "terminology": {
+    "provider": "Pneumologue",
+    "providers": "Pneumologues"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Lung Function": {
+      "name": "Exploration fonctionnelle respiratoire"
+    },
+    "Sleep Medicine": {
+      "name": "Médecine du sommeil"
+    },
+    "Treatment": {
+      "name": "Traitement"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Lung Function Testing": {
+      "name": "Épreuves fonctionnelles respiratoires"
+    },
+    "Sleep Study Review": {
+      "name": "Revue de l’examen du sommeil"
+    },
+    "CPAP Review": {
+      "name": "Contrôle PPC (CPAP)"
+    },
+    "Nebuliser Treatment": {
+      "name": "Traitement par nébulisation"
+    }
+  },
+  "offerings": {
+    "New Patient Respiratory Consultation": {
+      "name": "Consultation de pneumologie, nouveau patient"
+    },
+    "Follow-up Respiratory Consultation": {
+      "name": "Consultation de pneumologie, suivi"
+    },
+    "Spirometry": {
+      "name": "Spirométrie",
+      "preparationInstructions": "Évitez votre inhalateur de secours pendant quatre heures et votre traitement de fond pendant douze heures, sauf indication contraire. Ne fumez pas le jour de l’examen."
+    },
+    "Spirometry with Bronchodilator": {
+      "name": "Spirométrie avec test de réversibilité"
+    },
+    "Nebulisation": {
+      "name": "Nébulisation"
+    },
+    "Asthma Review": {
+      "name": "Bilan de l’asthme"
+    },
+    "COPD Review": {
+      "name": "Bilan de la BPCO"
+    },
+    "Sleep Apnoea Assessment": {
+      "name": "Évaluation de l’apnée du sommeil"
+    },
+    "CPAP Titration and Review": {
+      "name": "Titration et contrôle PPC (CPAP)"
+    },
+    "Smoking Cessation Counselling": {
+      "name": "Accompagnement au sevrage tabagique"
+    },
+    "Inhaler Technique Review": {
+      "name": "Contrôle de la technique d’inhalation"
+    },
+    "Pulmonary Rehabilitation Session": {
+      "name": "Séance de réhabilitation respiratoire"
+    }
+  },
+  "inventoryCategories": {
+    "resp_spirometry": {
+      "name": "Consommables de spirométrie"
+    },
+    "resp_nebuliser": {
+      "name": "Fournitures pour nébuliseur"
+    },
+    "resp_cpap": {
+      "name": "Masques et tuyaux PPC (CPAP)"
+    },
+    "resp_oxygen": {
+      "name": "Administration d’oxygène"
+    }
+  },
+  "formTemplates": {
+    "respiratory-intake": {
+      "name": "Questionnaire d’accueil en pneumologie",
+      "fields": {
+        "main_symptom": {
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Breathlessness": "Essoufflement",
+            "Cough": "Toux",
+            "Wheeze": "Respiration sifflante",
+            "Chest tightness": "Oppression thoracique",
+            "Coughing blood": "Crachats de sang",
+            "Snoring or daytime sleepiness": "Ronflement ou somnolence diurne"
+          }
+        },
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
+        },
+        "breathless_when": {
+          "label": "Quand êtes-vous essoufflé(e) ?",
+          "options": {
+            "Not breathless": "Pas d’essoufflement",
+            "Hurrying or uphill": "En me pressant ou en montée",
+            "Walking on the flat": "Marcher à plat",
+            "After 100 metres": "Après 100 mètres",
+            "Dressing or at rest": "En m’habillant ou au repos"
+          }
+        },
+        "smoking": {
+          "label": "Tabagisme",
+          "options": {
+            "Never smoked": "N’a jamais fumé",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
+          }
+        },
+        "pack_years": {
+          "label": "Si vous avez fumé, environ combien et pendant combien de temps ?"
+        },
+        "occupational_exposure": {
+          "label": "Exposition professionnelle à des poussières, fumées ou à l’amiante"
+        },
+        "inhalers": {
+          "label": "Inhalateurs utilisés, et à quelle fréquence"
+        },
+        "admissions": {
+          "label": "Hospitalisations pour problèmes respiratoires au cours de l’année écoulée"
+        },
+        "epworth": {
+          "label": "Quelle est la probabilité que vous vous assoupissiez dans la journée, sur 10 ?"
+        }
+      }
+    }
+  }
+}

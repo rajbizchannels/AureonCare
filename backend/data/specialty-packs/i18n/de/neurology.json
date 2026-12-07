@@ -1,0 +1,149 @@
+{
+  "code": "neurology",
+  "language": "de",
+  "label": "Neurologie",
+  "description": "Startkonfiguration für eine neurologische Praxis: Terminarten für Sprechstunde und Neurophysiologie, mit einem Katalog für Kopfschmerz, Epilepsie und Bewegungsstörungen.",
+  "terminology": {
+    "provider": "Neurologe/Neurologin",
+    "providers": "Neurologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Neurophysiology": {
+      "name": "Neurophysiologie"
+    },
+    "Headache": {
+      "name": "Kopfschmerzen"
+    },
+    "Movement Disorders": {
+      "name": "Bewegungsstörungen"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Electroencephalogram": {
+      "name": "Elektroenzephalogramm"
+    },
+    "Nerve Conduction Study": {
+      "name": "Nervenleitgeschwindigkeitsmessung"
+    },
+    "Botulinum Toxin Clinic": {
+      "name": "Botulinumtoxin-Sprechstunde"
+    },
+    "Infusion": {
+      "name": "Infusion"
+    }
+  },
+  "offerings": {
+    "New Patient Neurology Consultation": {
+      "name": "Neurologische Erstkonsultation"
+    },
+    "Follow-up Neurology Consultation": {
+      "name": "Neurologische Folgekonsultation"
+    },
+    "Routine Electroencephalogram": {
+      "name": "Routine-Elektroenzephalogramm",
+      "preparationInstructions": "Waschen Sie am Vorabend die Haare und verwenden Sie keine Spülung, kein Gel und kein Haarspray. Verzichten Sie am Untersuchungstag auf Koffein. Schlafen Sie weniger als sonst, wenn Sie darum gebeten wurden."
+    },
+    "Electromyography": {
+      "name": "Elektromyographie"
+    },
+    "Headache and Migraine Review": {
+      "name": "Kontrolle Kopfschmerz und Migräne"
+    },
+    "Botulinum Toxin for Chronic Migraine": {
+      "name": "Botulinumtoxin bei chronischer Migräne"
+    },
+    "Epilepsy Review": {
+      "name": "Epilepsie-Kontrolle"
+    },
+    "Parkinson Disease Review": {
+      "name": "Parkinson-Kontrolle"
+    },
+    "Tremor Assessment": {
+      "name": "Tremor-Abklärung"
+    },
+    "Multiple Sclerosis Review": {
+      "name": "Multiple-Sklerose-Kontrolle"
+    },
+    "Memory and Cognition Assessment": {
+      "name": "Untersuchung von Gedächtnis und Kognition"
+    },
+    "Neuropathy Assessment": {
+      "name": "Neuropathie-Abklärung"
+    }
+  },
+  "inventoryCategories": {
+    "neuro_eeg": {
+      "name": "EEG-Elektroden und -Gel"
+    },
+    "neuro_emg": {
+      "name": "EMG-Nadeln"
+    },
+    "neuro_botulinum": {
+      "name": "Botulinumtoxin"
+    },
+    "neuro_infusion": {
+      "name": "Infusionsmaterial"
+    }
+  },
+  "formTemplates": {
+    "neurology-intake": {
+      "name": "Neurologische Aufnahme",
+      "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Headaches": "Kopfschmerzen",
+            "Blackouts or seizures": "Bewusstlosigkeit oder Krampfanfälle",
+            "Dizziness": "Schwindel",
+            "Weakness": "Schwäche",
+            "Numbness or tingling": "Taubheit oder Kribbeln",
+            "Tremor": "Zittern",
+            "Memory problems": "Gedächtnisprobleme",
+            "Walking difficulty": "Gehschwierigkeiten",
+            "Vision problems": "Sehstörungen"
+          }
+        },
+        "description": {
+          "label": "Beschreiben Sie mit Ihren eigenen Worten, was passiert"
+        },
+        "onset": {
+          "label": "Wann hat es begonnen, und kam es plötzlich oder allmählich?"
+        },
+        "frequency": {
+          "label": "Wie oft tritt es auf?"
+        },
+        "witness_account": {
+          "label": "Falls jemand eine Episode beobachtet hat: Was hat er beschrieben?"
+        },
+        "triggers": {
+          "label": "Was löst es aus oder verschlimmert es?"
+        },
+        "head_injury": {
+          "label": "Relevante Kopfverletzungen in der Vergangenheit"
+        },
+        "family_neuro": {
+          "label": "Neurologische Erkrankungen in der Familie"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        },
+        "driving": {
+          "label": "Fahren Sie Auto?",
+          "options": {
+            "No": "Nein",
+            "Yes": "Ja"
+          }
+        }
+      }
+    }
+  }
+}

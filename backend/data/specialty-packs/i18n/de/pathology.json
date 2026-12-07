@@ -1,0 +1,144 @@
+{
+  "code": "pathology",
+  "language": "de",
+  "label": "Pathologie und Labormedizin",
+  "description": "Startkonfiguration für ein Labor: Terminarten für Blutentnahme und Probenabgabe, mit einem Katalog für Routineprofile und Histologie. Die meisten Laborleistungen werden angefordert statt gebucht, daher decken die Terminarten die Probengewinnung ab.",
+  "terminology": {
+    "provider": "Pathologe/Pathologin",
+    "providers": "Pathologen"
+  },
+  "serviceCategories": {
+    "Specimen Collection": {
+      "name": "Probengewinnung"
+    },
+    "Haematology and Chemistry": {
+      "name": "Hämatologie und Klinische Chemie"
+    },
+    "Histopathology": {
+      "name": "Histopathologie"
+    },
+    "Microbiology": {
+      "name": "Mikrobiologie"
+    }
+  },
+  "appointmentTypes": {
+    "Phlebotomy": {
+      "name": "Blutentnahme"
+    },
+    "Fasting Blood Test": {
+      "name": "Nüchternblutentnahme"
+    },
+    "Specimen Delivery": {
+      "name": "Probenabgabe"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Glukosetoleranztest"
+    },
+    "Results Consultation": {
+      "name": "Befundbesprechung"
+    }
+  },
+  "offerings": {
+    "Venepuncture": {
+      "name": "Blutentnahme"
+    },
+    "Full Blood Count with Differential": {
+      "name": "Großes Blutbild mit Differenzialblutbild"
+    },
+    "Comprehensive Metabolic Panel": {
+      "name": "Umfassendes Stoffwechselprofil",
+      "preparationInstructions": "Bleiben Sie vorher 8 bis 12 Stunden nüchtern, sofern Ihnen nichts anderes gesagt wurde. Wasser ist erlaubt."
+    },
+    "Basic Metabolic Panel": {
+      "name": "Basis-Stoffwechselprofil"
+    },
+    "Lipid Panel": {
+      "name": "Lipidprofil",
+      "preparationInstructions": "Bleiben Sie vorher 9 bis 12 Stunden nüchtern. Wasser ist erlaubt."
+    },
+    "Haemoglobin A1c": {
+      "name": "Hämoglobin A1c (HbA1c)"
+    },
+    "Thyroid Function Panel": {
+      "name": "Schilddrüsenprofil"
+    },
+    "Coagulation Screen": {
+      "name": "Gerinnungsstatus"
+    },
+    "Glucose Tolerance Test": {
+      "name": "Glukosetoleranztest",
+      "preparationInstructions": "Bleiben Sie vorher 8 bis 12 Stunden nüchtern. Planen Sie etwa zwei Stunden in der Abteilung ein und bringen Sie etwas zum Lesen mit."
+    },
+    "Surgical Pathology Examination": {
+      "name": "Histopathologische Untersuchung eines OP-Präparats"
+    },
+    "Cytology Specimen Processing": {
+      "name": "Aufbereitung zytologischer Proben"
+    },
+    "Culture and Sensitivity": {
+      "name": "Kultur und Antibiogramm"
+    }
+  },
+  "inventoryCategories": {
+    "path_tubes": {
+      "name": "Probenröhrchen"
+    },
+    "path_reagents": {
+      "name": "Reagenzien"
+    },
+    "path_phlebotomy": {
+      "name": "Blutentnahme-Verbrauchsmaterial"
+    },
+    "path_histology": {
+      "name": "Histologie-Verbrauchsmaterial"
+    }
+  },
+  "formTemplates": {
+    "laboratory-request": {
+      "name": "Laboranforderung und Einwilligung",
+      "fields": {
+        "tests_requested": {
+          "label": "Angeforderte Untersuchungen"
+        },
+        "clinical_details": {
+          "label": "Klinische Angaben und Grund der Untersuchung"
+        },
+        "fasting": {
+          "label": "Ist der Patient nüchtern?",
+          "options": {
+            "Yes": "Ja",
+            "No": "Nein",
+            "Not required": "Nicht erforderlich"
+          }
+        },
+        "last_meal": {
+          "label": "Zeitpunkt der letzten Nahrung oder Flüssigkeit außer Wasser"
+        },
+        "anticoagulants": {
+          "label": "Nimmt der Patient einen Blutverdünner ein?",
+          "options": {
+            "No": "Nein",
+            "Yes": "Ja"
+          }
+        },
+        "difficult_veins": {
+          "label": "Bekannt schwierige Venenpunktion"
+        },
+        "needle_anxiety": {
+          "label": "Ohnmachtsneigung oder Angst vor Nadeln in der Vorgeschichte"
+        },
+        "specimen_site": {
+          "label": "Bei Gewebeproben: Entnahmestelle und Seite"
+        },
+        "urgent": {
+          "label": "Dringlichkeit",
+          "options": {
+            "Routine": "Routine",
+            "Urgent": "Dringend",
+            "Same day": "Am selben Tag"
+          }
+        }
+      }
+    }
+  }
+}

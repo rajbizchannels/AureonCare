@@ -1,0 +1,155 @@
+{
+  "code": "cardiac_surgery",
+  "language": "fr",
+  "label": "Chirurgie cardiothoracique",
+  "description": "Configuration de départ pour un service de chirurgie cardiothoracique : types de rendez-vous de consultation, de bilan et de bloc opératoire, avec un catalogue coronaire, valvulaire et thoracique.",
+  "terminology": {
+    "provider": "Chirurgien cardiothoracique",
+    "providers": "Chirurgiens cardiothoraciques"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Coronary Surgery": {
+      "name": "Chirurgie coronaire"
+    },
+    "Valve Surgery": {
+      "name": "Chirurgie valvulaire"
+    },
+    "Thoracic Surgery": {
+      "name": "Chirurgie thoracique"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Pre-operative Work-up": {
+      "name": "Bilan préopératoire"
+    },
+    "Post-operative Review": {
+      "name": "Contrôle post-opératoire"
+    },
+    "Wound Review": {
+      "name": "Contrôle de cicatrice"
+    },
+    "Multidisciplinary Review": {
+      "name": "Réunion de concertation pluridisciplinaire"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiothoracic Consultation": {
+      "name": "Consultation de chirurgie cardiothoracique, nouveau patient"
+    },
+    "Follow-up Cardiothoracic Consultation": {
+      "name": "Consultation de chirurgie cardiothoracique, suivi"
+    },
+    "Pre-operative Work-up": {
+      "name": "Bilan préopératoire"
+    },
+    "Coronary Artery Bypass Grafting": {
+      "name": "Pontage aorto-coronarien",
+      "preparationInstructions": "Vous serez hospitalisé(e) la veille. Arrêtez de fumer le plus tôt possible et apportez tous vos médicaments dans leur emballage d’origine."
+    },
+    "Aortic Valve Replacement": {
+      "name": "Remplacement valvulaire aortique"
+    },
+    "Mitral Valve Repair or Replacement": {
+      "name": "Réparation ou remplacement de la valve mitrale"
+    },
+    "Valve Clinic Review": {
+      "name": "Consultation de valvulopathie"
+    },
+    "Lung Resection": {
+      "name": "Résection pulmonaire"
+    },
+    "Pleural Procedure": {
+      "name": "Geste pleural"
+    },
+    "Thoracic Outpatient Review": {
+      "name": "Consultation de chirurgie thoracique"
+    },
+    "Sternal Wound Review": {
+      "name": "Contrôle de la cicatrice sternale"
+    },
+    "Post-operative Rehabilitation Review": {
+      "name": "Contrôle de la réadaptation post-opératoire"
+    }
+  },
+  "inventoryCategories": {
+    "cts_theatre": {
+      "name": "Consommables de bloc de chirurgie cardiothoracique"
+    },
+    "cts_prostheses": {
+      "name": "Valves et greffons"
+    },
+    "cts_drains": {
+      "name": "Drains thoraciques"
+    }
+  },
+  "formTemplates": {
+    "cardiothoracic-preoperative": {
+      "name": "Évaluation préopératoire en chirurgie cardiothoracique",
+      "fields": {
+        "planned_procedure": {
+          "label": "Intervention prévue"
+        },
+        "symptoms": {
+          "label": "Symptômes actuels",
+          "options": {
+            "Chest pain": "Douleur thoracique",
+            "Breathlessness": "Essoufflement",
+            "Palpitations": "Palpitations",
+            "Blackouts": "Pertes de connaissance",
+            "Swollen ankles": "Chevilles gonflées",
+            "None": "Aucun"
+          }
+        },
+        "exercise_tolerance": {
+          "label": "Quelle distance pouvez-vous parcourir à plat ?",
+          "options": {
+            "Unlimited": "Illimitée",
+            "Several hundred metres": "Plusieurs centaines de mètres",
+            "About 100 metres": "Environ 100 mètres",
+            "Only around the house": "Seulement dans la maison",
+            "Breathless at rest": "Essoufflé(e) au repos"
+          }
+        },
+        "previous_cardiac": {
+          "label": "Interventions cardiaques antérieures, avec les dates"
+        },
+        "dental_status": {
+          "label": "Avez-vous eu un contrôle dentaire récent ?",
+          "options": {
+            "Yes": "Oui",
+            "No": "Non"
+          }
+        },
+        "smoking": {
+          "label": "Tabagisme",
+          "options": {
+            "Never": "Jamais",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
+          }
+        },
+        "anticoagulants": {
+          "label": "Anticoagulants et antiagrégants plaquettaires, avec la dernière dose prise"
+        },
+        "medications": {
+          "label": "Tous les autres médicaments, avec les doses"
+        },
+        "allergies": {
+          "label": "Allergies et réactions"
+        },
+        "support_at_home": {
+          "label": "Qui sera à la maison avec vous après votre sortie ?"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "code": "fertility",
+  "language": "fr",
+  "label": "Médecine de la reproduction",
+  "description": "Configuration de départ pour un centre de fertilité : types de rendez-vous de consultation, de monitorage et de traitement organisés autour d’un cycle de stimulation.",
+  "terminology": {
+    "provider": "Spécialiste de la fertilité",
+    "providers": "Spécialistes de la fertilité",
+    "appointment": "Séance",
+    "appointments": "Séances"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Évaluation"
+    },
+    "Monitoring": {
+      "name": "Monitorage"
+    },
+    "Treatment": {
+      "name": "Traitement"
+    },
+    "Counselling": {
+      "name": "Accompagnement psychologique"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Fertility Consultation": {
+      "name": "Première consultation de fertilité"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Monitoring Scan": {
+      "name": "Échographie de monitorage"
+    },
+    "Egg Collection": {
+      "name": "Ponction ovocytaire"
+    },
+    "Embryo Transfer": {
+      "name": "Transfert d’embryon"
+    },
+    "Counselling Session": {
+      "name": "Séance d’accompagnement"
+    },
+    "Treatment Planning": {
+      "name": "Planification du traitement"
+    }
+  },
+  "offerings": {
+    "Initial Fertility Assessment": {
+      "name": "Bilan de fertilité initial"
+    },
+    "Follow-up Fertility Consultation": {
+      "name": "Consultation de fertilité, suivi"
+    },
+    "Ovarian Reserve Assessment": {
+      "name": "Évaluation de la réserve ovarienne"
+    },
+    "Semen Analysis Review": {
+      "name": "Analyse du spermogramme"
+    },
+    "Follicle Tracking Scan": {
+      "name": "Échographie de suivi folliculaire"
+    },
+    "Baseline Scan": {
+      "name": "Échographie de base"
+    },
+    "Ovulation Induction Review": {
+      "name": "Suivi d’induction de l’ovulation"
+    },
+    "Intrauterine Insemination": {
+      "name": "Insémination intra-utérine"
+    },
+    "Egg Collection": {
+      "name": "Ponction ovocytaire",
+      "preparationInstructions": "Ne rien manger pendant six heures et ne rien boire pendant deux heures avant. Prévoyez quelqu’un pour vous raccompagner ; vous ne devez pas conduire pendant 24 heures."
+    },
+    "Embryo Transfer": {
+      "name": "Transfert d’embryon",
+      "preparationInstructions": "Venez avec la vessie modérément pleine, ce qui facilite le guidage du transfert."
+    },
+    "Fertility Counselling": {
+      "name": "Accompagnement en fertilité"
+    },
+    "Pregnancy Test Review": {
+      "name": "Résultat du test de grossesse"
+    }
+  },
+  "inventoryCategories": {
+    "fert_media": {
+      "name": "Milieux de culture et consommables de laboratoire"
+    },
+    "fert_drugs": {
+      "name": "Médicaments de stimulation"
+    },
+    "fert_procedure": {
+      "name": "Kits d’intervention"
+    },
+    "fert_cryo": {
+      "name": "Fournitures de cryoconservation"
+    }
+  },
+  "formTemplates": {
+    "fertility-intake": {
+      "name": "Questionnaire d’accueil en fertilité",
+      "fields": {
+        "trying_duration": {
+          "label": "Depuis combien de temps essayez-vous de concevoir ?"
+        },
+        "previous_pregnancies": {
+          "label": "Grossesses antérieures et leur issue"
+        },
+        "cycle_regular": {
+          "label": "Vos règles sont-elles régulières ?",
+          "options": {
+            "Yes": "Oui",
+            "No": "Non",
+            "Not applicable": "Non applicable"
+          }
+        },
+        "cycle_length": {
+          "label": "Durée habituelle du cycle"
+        },
+        "previous_treatment": {
+          "label": "Traitements de fertilité déjà essayés, et leur résultat"
+        },
+        "conditions": {
+          "label": "Vous a-t-on dit que vous aviez l’un des problèmes suivants ?",
+          "options": {
+            "Polycystic ovaries": "Ovaires polykystiques",
+            "Endometriosis": "Endométriose",
+            "Fibroids": "Fibromes",
+            "Blocked tubes": "Trompes obstruées",
+            "Thyroid problem": "Problème de thyroïde",
+            "None of these": "Aucun de ces signes"
+          }
+        },
+        "partner_assessment": {
+          "label": "Votre partenaire a-t-il fait un spermogramme ?",
+          "options": {
+            "Yes": "Oui",
+            "No": "Non",
+            "Not applicable": "Non applicable"
+          }
+        },
+        "smoking_alcohol": {
+          "label": "Tabac et alcool, pour les deux partenaires le cas échéant"
+        },
+        "medications": {
+          "label": "Médicaments et compléments actuels"
+        },
+        "support_needs": {
+          "label": "Tout ce qui nous aiderait à vous accompagner pendant le traitement"
+        }
+      }
+    }
+  }
+}

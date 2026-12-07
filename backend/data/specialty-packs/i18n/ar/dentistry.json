@@ -1,0 +1,247 @@
+{
+  "code": "dentistry",
+  "language": "ar",
+  "label": "عيادة أسنان",
+  "description": "إعداد أولي لعيادة أسنان عامة: أنواع مواعيد على كرسي العلاج، وقائمة خدمات وقائية وترميمية، ونماذج الموافقة التي تتطلبها إجراءات طب الأسنان.",
+  "terminology": {
+    "appointment": "زيارة على الكرسي",
+    "appointments": "زيارات على الكرسي",
+    "provider": "طبيب أسنان",
+    "providers": "أطباء الأسنان"
+  },
+  "serviceCategories": {
+    "Preventive": {
+      "name": "الوقاية"
+    },
+    "Restorative": {
+      "name": "طب الأسنان الترميمي"
+    },
+    "Endodontics": {
+      "name": "علاج جذور الأسنان"
+    },
+    "Oral Surgery": {
+      "name": "جراحة الفم"
+    },
+    "Orthodontics": {
+      "name": "تقويم الأسنان"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "فحص مريض جديد"
+    },
+    "Routine Check-up": {
+      "name": "فحص دوري روتيني"
+    },
+    "Scale and Polish": {
+      "name": "تنظيف الجير والتلميع"
+    },
+    "Restorative Treatment": {
+      "name": "علاج ترميمي"
+    },
+    "Extraction": {
+      "name": "خلع سن"
+    },
+    "Root Canal Treatment": {
+      "name": "علاج قناة الجذر"
+    },
+    "Emergency Attendance": {
+      "name": "زيارة طارئة"
+    }
+  },
+  "offerings": {
+    "Periodic Oral Evaluation": {
+      "name": "تقييم فموي دوري"
+    },
+    "Comprehensive Oral Evaluation": {
+      "name": "تقييم فموي شامل"
+    },
+    "Adult Prophylaxis": {
+      "name": "تنظيف وقائي للبالغين"
+    },
+    "Child Prophylaxis": {
+      "name": "تنظيف وقائي للأطفال"
+    },
+    "Topical Fluoride Application": {
+      "name": "تطبيق الفلورايد الموضعي"
+    },
+    "Composite Filling, One Surface": {
+      "name": "حشوة كمبوزيت، سطح واحد"
+    },
+    "Composite Filling, Two Surfaces": {
+      "name": "حشوة كمبوزيت، سطحان"
+    },
+    "Porcelain Crown": {
+      "name": "تاج خزفي"
+    },
+    "Root Canal, Anterior": {
+      "name": "علاج قناة الجذر، سن أمامي"
+    },
+    "Root Canal, Molar": {
+      "name": "علاج قناة الجذر، ضرس"
+    },
+    "Simple Extraction": {
+      "name": "خلع بسيط"
+    },
+    "Surgical Extraction": {
+      "name": "خلع جراحي",
+      "preparationInstructions": "لا تتناول أي طعام خلال الساعات الست السابقة للموعد إذا كان التخدير الواعي مخططًا له. أحضر قائمة بأدويتك الحالية."
+    },
+    "Orthodontic Assessment": {
+      "name": "تقييم تقويمي"
+    }
+  },
+  "inventoryCategories": {
+    "restorative": {
+      "name": "مواد الترميم"
+    },
+    "endodontic": {
+      "name": "مستلزمات علاج الجذور"
+    },
+    "anaesthetic": {
+      "name": "مخدرات موضعية"
+    },
+    "burs": {
+      "name": "سنابل وأدوات دوّارة"
+    },
+    "impression": {
+      "name": "مواد أخذ الطبعات"
+    }
+  },
+  "formTemplates": {
+    "dental-intake": {
+      "name": "استمارة استقبال مريض الأسنان",
+      "fields": {
+        "reason_for_visit": {
+          "label": "ما سبب زيارتك اليوم؟"
+        },
+        "last_dental_visit": {
+          "label": "تاريخ آخر زيارة لطبيب الأسنان"
+        },
+        "pain_now": {
+          "label": "هل تشعر بألم في الوقت الحالي؟",
+          "options": {
+            "No": "لا",
+            "Mild": "خفيف",
+            "Moderate": "متوسط",
+            "Severe": "شديد"
+          }
+        },
+        "bleeding_gums": {
+          "label": "هل تنزف لثتك عند تنظيف الأسنان بالفرشاة؟"
+        },
+        "grinding": {
+          "label": "هل تصرّ على أسنانك أو تطبق عليها بقوة؟"
+        },
+        "anaesthetic_reaction": {
+          "label": "هل حدث لك أي تفاعل سابق مع مخدر موضعي؟"
+        },
+        "bisphosphonates": {
+          "label": "هل سبق لك تناول أدوية البيسفوسفونات؟"
+        }
+      }
+    },
+    "dental-extraction-consent": {
+      "name": "الموافقة على خلع الأسنان",
+      "fields": {
+        "tooth_reference": {
+          "label": "السن أو الأسنان المراد خلعها"
+        },
+        "risks_explained": {
+          "label": "تم شرح المخاطر لي، بما في ذلك النزيف والعدوى والتورم والكدمات واحتمال إصابة الأعصاب"
+        },
+        "alternatives_explained": {
+          "label": "تم شرح البدائل المتاحة للخلع لي"
+        },
+        "questions_answered": {
+          "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
+        }
+      }
+    },
+    "dental-post-op-instructions": {
+      "name": "تعليمات ما بعد العملية",
+      "fields": {
+        "procedure": {
+          "label": "الإجراء الذي تم تنفيذه"
+        },
+        "given_to_patient": {
+          "label": "تم تسليم المريض تعليمات مكتوبة"
+        },
+        "review_date": {
+          "label": "موعد المراجعة"
+        }
+      }
+    },
+    "dental-health-history": {
+      "name": "التاريخ الصحي للأسنان",
+      "description": "نموذج استقبال لمريض الأسنان يشمل تاريخ صحة الفم والمخاوف الحالية والأدوية والحالات الطبية المؤثرة في علاج الأسنان.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "dob": {
+          "label": "تاريخ الميلاد"
+        },
+        "heading_dental": {
+          "label": "تاريخ علاج الأسنان"
+        },
+        "last_visit": {
+          "label": "تاريخ آخر زيارة لطبيب الأسنان"
+        },
+        "dental_concerns": {
+          "label": "مشكلات الأسنان الحالية / سبب الزيارة"
+        },
+        "dental_anxiety": {
+          "label": "مستوى القلق من علاج الأسنان",
+          "options": {
+            "None": "لا يوجد",
+            "Mild": "خفيف",
+            "Moderate": "متوسط",
+            "Severe": "شديد"
+          }
+        },
+        "heading_oral_history": {
+          "label": "تاريخ صحة الفم"
+        },
+        "oral_conditions": {
+          "label": "اختر كل ما ينطبق",
+          "options": {
+            "Bleeding gums": "نزيف اللثة",
+            "Sensitive teeth": "حساسية الأسنان",
+            "Dry mouth": "جفاف الفم",
+            "Jaw pain (TMJ)": "ألم الفك (المفصل الصدغي الفكي)",
+            "Teeth grinding/clenching": "صرير الأسنان/الضغط عليها",
+            "Previous orthodontic treatment": "علاج تقويمي سابق",
+            "Dentures/partials": "طقم أسنان كامل/جزئي",
+            "Dental implants": "زراعة الأسنان"
+          }
+        },
+        "heading_medical": {
+          "label": "حالات طبية ذات صلة بعلاج الأسنان"
+        },
+        "medical_conditions": {
+          "label": "هل لديك أي مما يلي؟",
+          "options": {
+            "Heart conditions (requires antibiotic premedication?)": "أمراض القلب (هل يلزم إعطاء مضاد حيوي وقائي؟)",
+            "Diabetes": "السكري",
+            "Blood thinners": "مميعات الدم",
+            "Osteoporosis (bisphosphonates)": "هشاشة العظام (البيسفوسفونات)",
+            "HIV/AIDS": "فيروس نقص المناعة البشرية/الإيدز",
+            "Hepatitis": "التهاب الكبد",
+            "Pregnancy": "الحمل",
+            "None": "لا يوجد"
+          }
+        },
+        "current_medications": {
+          "label": "الأدوية الحالية"
+        },
+        "allergies": {
+          "label": "الحساسية (الأدوية، اللاتكس، المواد)"
+        },
+        "signature": {
+          "label": "توقيع المريض"
+        }
+      }
+    }
+  }
+}

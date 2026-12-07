@@ -38,6 +38,56 @@ function validatePlan(b) {
   return null;
 }
 
+// ── Plans come from Offerings (migration 129) ───────────────────────────────────────────────
+// A plan is an offering of kind 'membership': the offering holds the catalogue entry (name, description,
+// category, active, online); membership_plans holds the billing terms. A plan can be joined only while its
+// offering is active and not deleted. PLAN_SQL selects plans with the offering's name and description.
+const PLAN_SQL = `SELECT p.id, p.price, p.billing_interval, p.included_sessions, p.included_offering_ids, p.discount_percent, p.signup_fee,
+         p.min_term_periods, p.available_online, p.is_active, p.created_by, p.created_at, p.updated_at,
+         COALESCE(o.name, p.name) AS name, COALESCE(o.description, p.description) AS description,
+         p.offering_id, o.category_id AS offering_category_id,
+         (p.is_active AND (o.id IS NULL OR (o.is_active AND o.deleted_at IS NULL))) AS available,
+         o.deleted_at AS offering_deleted_at
+    FROM membership_plans p LEFT JOIN healthcare_offerings o ON o.id = p.offering_id`;
+
+/** Create or update the offering behind a plan, with its membership price line. Returns the offering id. */
+async function syncPlanOffering(db, plan) {
+  let offeringId = plan.offering_id;
+  if (!offeringId) {
+    let { rows: [cat] } = await db.query("SELECT id FROM service_categories WHERE lower(name) = 'memberships' AND deleted_at IS NULL LIMIT 1");
+    if (!cat) {
+      ({ rows: [cat] } = await db.query(
+        "INSERT INTO service_categories (name, description, is_active) VALUES ('Memberships', 'Membership plans billed every month, quarter or year', true) RETURNING id"));
+    }
+    const { rows: [o] } = await db.query(
+      `INSERT INTO healthcare_offerings (name, description, category_id, is_active, available_online, offering_kind)
+       VALUES ($1, $2, $3, $4, $5, 'membership') RETURNING id`,
+      [plan.name, plan.description || null, cat.id, plan.is_active !== false, Boolean(plan.available_online)]);
+    offeringId = o.id;
+    await db.query('UPDATE membership_plans SET offering_id = $2 WHERE id = $1', [plan.id, offeringId]);
+  } else {
+    await db.query(
+      `UPDATE healthcare_offerings SET name = $2, description = $3, is_active = $4, available_online = $5, offering_kind = 'membership', updated_at = now()
+        WHERE id = $1`, [offeringId, plan.name, plan.description || null, plan.is_active !== false, Boolean(plan.available_online)]);
+  }
+  const label = `Per ${plan.billing_interval || 'month'}`;
+  const { rowCount } = await db.query(
+    "UPDATE offering_pricing SET base_price = $2, final_price = $2, pricing_name = $3, updated_at = now() WHERE offering_id = $1 AND pricing_type = 'membership'",
+    [offeringId, Number(plan.price), label]);
+  if (!rowCount) {
+    await db.query("INSERT INTO offering_pricing (offering_id, pricing_type, pricing_name, base_price, final_price, is_active) VALUES ($1, 'membership', $2, $3, $3, true)",
+      [offeringId, label, Number(plan.price)]);
+  }
+  return offeringId;
+}
+
+/** After an offering is edited in Offerings: keep the plan's own copy of the name in step (used on invoices). */
+async function onOfferingChanged(db, offeringId) {
+  await db.query(
+    `UPDATE membership_plans p SET name = o.name, description = o.description, available_online = o.available_online, updated_at = now()
+       FROM healthcare_offerings o WHERE o.id = p.offering_id AND o.id = $1`, [offeringId]).catch((e) => { if (e.code !== '42P01' && e.code !== '42703') throw e; });
+}
+
 async function tx(pool, schema, fn) {
   const client = await pool.connect();
   try {
@@ -86,8 +136,8 @@ async function enroll(pool, schema, practiceId, { patientId, planId, billingMeth
     if (!st.ready) throw err(409, 'Card payments are not set up for this practice (Settings → Card payments).', { code: 'card_payments_not_ready' });
   }
   const created = await tx(pool, schema, async (db) => {
-    const { rows: [plan] } = await db.query('SELECT * FROM membership_plans WHERE id::text = $1 AND is_active', [planId]);
-    if (!plan) throw err(404, 'Membership plan not found or no longer offered.');
+    const { rows: [plan] } = await db.query(`${PLAN_SQL} WHERE p.id::text = $1`, [planId]);
+    if (!plan || !plan.available) throw err(404, 'Membership plan not found or no longer offered.');
     const { rows: [pt] } = await db.query('SELECT id, email FROM patients WHERE id::text = $1::text', [patientId]);
     if (!pt) throw err(404, 'Patient not found.');
     const { rows: [dup] } = await db.query("SELECT id FROM patient_memberships WHERE patient_id = $1 AND plan_id = $2 AND status IN ('pending_payment', 'active', 'past_due')", [pt.id, plan.id]);
@@ -254,8 +304,8 @@ async function recordUse(db, appointment, { membershipId, note } = {}) {
 
 async function forPatient(db, patientId) {
   const { rows } = await db.query(
-    `SELECT m.*, p.name AS plan_name, p.discount_percent, p.included_offering_ids, p.min_term_periods, p.description AS plan_description
-       FROM patient_memberships m JOIN membership_plans p ON p.id = m.plan_id WHERE m.patient_id::text = $1 ORDER BY (m.status IN ('active', 'past_due', 'pending_payment')) DESC, m.created_at DESC`, [patientId]);
+    `SELECT m.*, COALESCE(o.name, p.name) AS plan_name, p.discount_percent, p.included_offering_ids, p.min_term_periods, COALESCE(o.description, p.description) AS plan_description, p.offering_id
+       FROM patient_memberships m JOIN membership_plans p ON p.id = m.plan_id LEFT JOIN healthcare_offerings o ON o.id = p.offering_id WHERE m.patient_id::text = $1 ORDER BY (m.status IN ('active', 'past_due', 'pending_payment')) DESC, m.created_at DESC`, [patientId]);
   return rows.map((m) => ({
     ...m, sessions_left: m.included_sessions == null ? null : Math.max(0, m.included_sessions - m.sessions_used),
     benefits_active: m.status === 'active',
@@ -360,6 +410,7 @@ async function onSubscriptionChanged(pool, event) {
 }
 
 module.exports = {
+  PLAN_SQL, syncPlanOffering, onOfferingChanged,
   INTERVAL_MONTHS, addInterval, validatePlan, enroll, runBilling, cancel, recordUse, coveringMembership, forPatient, benefits, periodsServed,
   onCheckoutCompleted, onInvoicePaid, onInvoiceFailed, onSubscriptionChanged, invoiceForPeriod,
 };

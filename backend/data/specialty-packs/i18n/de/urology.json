@@ -1,0 +1,153 @@
+{
+  "code": "urology",
+  "language": "de",
+  "label": "Urologie",
+  "description": "Startkonfiguration für eine urologische Praxis: Terminarten für Sprechstunde, Zystoskopie und Harnstrahlmessung, mit einem Katalog für Prostata, Steinleiden und Kontinenz.",
+  "terminology": {
+    "provider": "Urologe/Urologin",
+    "providers": "Urologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Prostate": {
+      "name": "Prostata"
+    },
+    "Stones": {
+      "name": "Steine"
+    },
+    "Continence": {
+      "name": "Kontinenz"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Flexible Zystoskopie"
+    },
+    "Uroflowmetry": {
+      "name": "Uroflowmetrie"
+    },
+    "Prostate Biopsy": {
+      "name": "Prostatabiopsie"
+    },
+    "Catheter Change": {
+      "name": "Katheterwechsel"
+    }
+  },
+  "offerings": {
+    "New Patient Urology Consultation": {
+      "name": "Urologische Erstkonsultation"
+    },
+    "Follow-up Urology Consultation": {
+      "name": "Urologische Folgekonsultation"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Flexible Zystoskopie",
+      "preparationInstructions": "Trinken Sie vorher wie gewohnt. Bei Ankunft werden Sie eventuell um eine Urinprobe gebeten; teilen Sie uns mit, wenn Sie einen Infekt vermuten, da die Untersuchung dann ggf. verschoben werden muss."
+    },
+    "Uroflowmetry and Post-void Residual": {
+      "name": "Uroflowmetrie und Restharnbestimmung",
+      "preparationInstructions": "Kommen Sie mit angenehm gefüllter Blase. Trinken Sie etwa einen halben Liter Wasser eine Stunde vorher."
+    },
+    "Prostate Assessment": {
+      "name": "Prostatauntersuchung"
+    },
+    "Prostate Biopsy": {
+      "name": "Prostatabiopsie"
+    },
+    "PSA Review": {
+      "name": "PSA-Besprechung"
+    },
+    "Kidney Stone Review": {
+      "name": "Kontrolle Nierensteine"
+    },
+    "Stone Prevention Counselling": {
+      "name": "Beratung zur Steinprophylaxe"
+    },
+    "Urinary Incontinence Assessment": {
+      "name": "Abklärung Harninkontinenz"
+    },
+    "Catheter Change": {
+      "name": "Katheterwechsel"
+    },
+    "Recurrent Urinary Infection Review": {
+      "name": "Kontrolle wiederkehrende Harnwegsinfekte"
+    }
+  },
+  "inventoryCategories": {
+    "uro_catheters": {
+      "name": "Katheter und Ableitungssysteme"
+    },
+    "uro_cystoscopy": {
+      "name": "Zystoskopie-Verbrauchsmaterial"
+    },
+    "uro_biopsy": {
+      "name": "Biopsiematerial"
+    }
+  },
+  "formTemplates": {
+    "urology-intake": {
+      "name": "Urologische Aufnahme",
+      "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Difficulty passing urine": "Probleme beim Wasserlassen",
+            "Going too often": "Häufiger Harndrang",
+            "Getting up at night": "Nächtliches Wasserlassen",
+            "Leaking": "Urinverlust",
+            "Blood in urine": "Blut im Urin",
+            "Pain": "Schmerzen",
+            "Raised PSA": "Erhöhter PSA-Wert",
+            "Stones": "Steine"
+          }
+        },
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
+        "nocturia": {
+          "label": "Wie oft stehen Sie nachts zum Wasserlassen auf?"
+        },
+        "stream": {
+          "label": "Harnstrahl",
+          "options": {
+            "Normal": "Normal",
+            "Slow": "Langsam",
+            "Very slow": "Sehr schwach",
+            "Stop-start": "Unterbrochen",
+            "Needing to strain": "Pressen erforderlich"
+          }
+        },
+        "leakage": {
+          "label": "Urinverlust",
+          "options": {
+            "None": "Keine",
+            "On coughing or exercise": "Beim Husten oder bei Belastung",
+            "With sudden urgency": "Bei plötzlichem Harndrang",
+            "Both": "Beidseits",
+            "Continuous": "Ständig"
+          }
+        },
+        "blood": {
+          "label": "Haben Sie schon einmal Blut im Urin bemerkt?"
+        },
+        "stone_history": {
+          "label": "Frühere Steine und wie sie behandelt wurden"
+        },
+        "previous_surgery": {
+          "label": "Frühere urologische Operationen"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        }
+      }
+    }
+  }
+}

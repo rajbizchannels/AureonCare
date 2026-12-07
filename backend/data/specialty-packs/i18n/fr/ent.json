@@ -1,0 +1,155 @@
+{
+  "code": "ent",
+  "language": "fr",
+  "label": "ORL",
+  "description": "Configuration de départ pour un cabinet d’oto-rhino-laryngologie : types de rendez-vous de consultation, d’endoscopie et d’audiologie.",
+  "terminology": {
+    "provider": "Chirurgien ORL",
+    "providers": "Chirurgiens ORL"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Ear": {
+      "name": "Oreille"
+    },
+    "Nose and Sinus": {
+      "name": "Nez et sinus"
+    },
+    "Throat": {
+      "name": "Gorge"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Nasal Endoscopy": {
+      "name": "Endoscopie nasale"
+    },
+    "Microsuction": {
+      "name": "Micro-aspiration"
+    },
+    "Hearing Assessment": {
+      "name": "Bilan auditif"
+    },
+    "Day Surgery": {
+      "name": "Chirurgie ambulatoire"
+    }
+  },
+  "offerings": {
+    "New Patient ENT Consultation": {
+      "name": "Consultation ORL, nouveau patient"
+    },
+    "Follow-up ENT Consultation": {
+      "name": "Consultation ORL, suivi"
+    },
+    "Cerumen Removal": {
+      "name": "Retrait de bouchon de cérumen"
+    },
+    "Microsuction of Ear": {
+      "name": "Micro-aspiration de l’oreille"
+    },
+    "Comprehensive Audiometry": {
+      "name": "Audiométrie complète"
+    },
+    "Tympanometry": {
+      "name": "Tympanométrie"
+    },
+    "Nasal Endoscopy": {
+      "name": "Endoscopie nasale"
+    },
+    "Sinusitis Review": {
+      "name": "Suivi de sinusite"
+    },
+    "Epistaxis Management": {
+      "name": "Prise en charge d’une épistaxis"
+    },
+    "Tonsillitis Review": {
+      "name": "Suivi d’angine"
+    },
+    "Hoarseness Assessment": {
+      "name": "Bilan de dysphonie"
+    },
+    "Dizziness and Vertigo Assessment": {
+      "name": "Bilan de vertiges"
+    }
+  },
+  "inventoryCategories": {
+    "ent_endoscopy": {
+      "name": "Consommables d’endoscopie"
+    },
+    "ent_microsuction": {
+      "name": "Fournitures de micro-aspiration"
+    },
+    "ent_packs": {
+      "name": "Mèches nasales et cautérisation"
+    }
+  },
+  "formTemplates": {
+    "ent-intake": {
+      "name": "Questionnaire d’accueil ORL",
+      "fields": {
+        "main_problem": {
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Hearing loss": "Perte auditive",
+            "Ear pain": "Douleur d’oreille",
+            "Ringing in the ears": "Bourdonnements d’oreille",
+            "Dizziness": "Vertiges",
+            "Blocked nose": "Nez bouché",
+            "Nosebleeds": "Saignements de nez",
+            "Sore throat": "Mal de gorge",
+            "Hoarseness": "Enrouement",
+            "Lump in the neck": "Grosseur dans le cou",
+            "Snoring": "Ronflement"
+          }
+        },
+        "side": {
+          "label": "Quel côté ?",
+          "options": {
+            "Left": "Gauche",
+            "Right": "Droit",
+            "Both": "Les deux",
+            "Not applicable": "Non applicable"
+          }
+        },
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
+        },
+        "noise_exposure": {
+          "label": "Exposition à des bruits forts, au travail ou ailleurs"
+        },
+        "hearing_aids": {
+          "label": "Portez-vous des aides auditives ?",
+          "options": {
+            "No": "Non",
+            "One": "Une",
+            "Both ears": "Aux deux oreilles"
+          }
+        },
+        "allergies_nasal": {
+          "label": "Avez-vous un rhume des foins ou des allergies nasales ?"
+        },
+        "previous_ent_surgery": {
+          "label": "Chirurgie ORL antérieure"
+        },
+        "smoking": {
+          "label": "Tabagisme",
+          "options": {
+            "Never": "Jamais",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
+          }
+        },
+        "medications": {
+          "label": "Médicaments actuels"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "code": "physiotherapy",
+  "language": "es",
+  "label": "Fisioterapia y rehabilitación",
+  "description": "Configuración inicial para un servicio de fisioterapia: tipos de cita de valoración y tratamiento, con un catálogo musculoesquelético y de rehabilitación.",
+  "terminology": {
+    "provider": "Fisioterapeuta",
+    "providers": "Fisioterapeutas",
+    "appointment": "Sesión",
+    "appointments": "Sesiones"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Evaluación"
+    },
+    "Musculoskeletal": {
+      "name": "Musculoesquelético"
+    },
+    "Rehabilitation": {
+      "name": "Rehabilitación"
+    },
+    "Group Programmes": {
+      "name": "Programas grupales"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Assessment": {
+      "name": "Evaluación inicial"
+    },
+    "Follow-up Treatment": {
+      "name": "Tratamiento de seguimiento"
+    },
+    "Extended Treatment": {
+      "name": "Tratamiento ampliado"
+    },
+    "Group Exercise Class": {
+      "name": "Clase de ejercicio en grupo"
+    },
+    "Post-operative Rehabilitation": {
+      "name": "Rehabilitación postoperatoria"
+    },
+    "Home Exercise Review": {
+      "name": "Revisión de ejercicios en casa"
+    }
+  },
+  "offerings": {
+    "Physiotherapy Evaluation, Low Complexity": {
+      "name": "Valoración de fisioterapia, complejidad baja"
+    },
+    "Physiotherapy Evaluation, Moderate Complexity": {
+      "name": "Valoración de fisioterapia, complejidad moderada"
+    },
+    "Physiotherapy Evaluation, High Complexity": {
+      "name": "Valoración de fisioterapia, complejidad alta"
+    },
+    "Therapeutic Exercise": {
+      "name": "Ejercicio terapéutico"
+    },
+    "Manual Therapy": {
+      "name": "Terapia manual"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Reeducación neuromuscular"
+    },
+    "Therapeutic Activities": {
+      "name": "Actividades terapéuticas"
+    },
+    "Gait Training": {
+      "name": "Reeducación de la marcha"
+    },
+    "Post-operative Knee Rehabilitation": {
+      "name": "Rehabilitación postoperatoria de rodilla"
+    },
+    "Back Pain Programme": {
+      "name": "Programa de dolor de espalda"
+    },
+    "Vestibular Rehabilitation": {
+      "name": "Rehabilitación vestibular"
+    },
+    "Group Exercise Class": {
+      "name": "Clase de ejercicio en grupo"
+    }
+  },
+  "inventoryCategories": {
+    "physio_consumables": {
+      "name": "Material fungible de tratamiento"
+    },
+    "physio_tape": {
+      "name": "Vendaje neuromuscular y funcional"
+    },
+    "physio_equipment": {
+      "name": "Material de ejercicio"
+    }
+  },
+  "formTemplates": {
+    "physiotherapy-assessment": {
+      "name": "Valoración de fisioterapia",
+      "fields": {
+        "problem_area": {
+          "label": "Zona principal del problema",
+          "options": {
+            "Neck": "Cuello",
+            "Shoulder": "Hombro",
+            "Elbow": "Codo",
+            "Wrist or hand": "Muñeca o mano",
+            "Back": "Espalda",
+            "Hip": "Cadera",
+            "Knee": "Rodilla",
+            "Ankle or foot": "Tobillo o pie",
+            "Balance": "Equilibrio",
+            "General weakness": "Debilidad general"
+          }
+        },
+        "how_started": {
+          "label": "¿Cómo empezó?"
+        },
+        "duration": {
+          "label": "¿Desde cuándo lo tiene?"
+        },
+        "pain_now": {
+          "label": "Dolor ahora mismo, sobre 10"
+        },
+        "pain_worst": {
+          "label": "Dolor en su peor momento, sobre 10"
+        },
+        "aggravating": {
+          "label": "¿Qué lo empeora?"
+        },
+        "easing": {
+          "label": "¿Qué lo mejora?"
+        },
+        "function_limits": {
+          "label": "¿Qué le impide hacer?",
+          "options": {
+            "Work": "Trabajar",
+            "Sleep": "Sueño",
+            "Driving": "Conducir",
+            "Sport": "Hacer deporte",
+            "Housework": "Tareas domésticas",
+            "Walking": "Caminar",
+            "Lifting": "Levantar peso",
+            "Nothing in particular": "Nada en particular"
+          }
+        },
+        "previous_physio": {
+          "label": "Fisioterapia previa para este problema y si le ayudó"
+        },
+        "goals": {
+          "label": "¿Qué le gustaría volver a poder hacer?"
+        }
+      }
+    }
+  }
+}

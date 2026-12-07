@@ -1,0 +1,181 @@
+{
+  "code": "chiropractic",
+  "language": "fr",
+  "label": "Chiropraxie",
+  "description": "Configuration de départ pour un cabinet de chiropraxie : examen nouveau patient, ajustements et soins d’entretien, codes de manipulation vertébrale, questionnaire d’accueil et consentement aux soins. Complète la cartographie par région corporelle des subluxations et restrictions de mobilité.",
+  "terminology": {
+    "provider": "Chiropracteur",
+    "providers": "Chiropracteurs",
+    "appointment": "Séance",
+    "appointments": "Séances"
+  },
+  "serviceCategories": {
+    "Examination": {
+      "name": "Examen"
+    },
+    "Manipulation": {
+      "name": "Manipulation"
+    },
+    "Soft Tissue and Rehabilitation": {
+      "name": "Tissus mous et rééducation"
+    },
+    "Treatment Plans": {
+      "name": "Plans de traitement"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Examen nouveau patient"
+    },
+    "Report of Findings": {
+      "name": "Compte rendu des résultats"
+    },
+    "Adjustment": {
+      "name": "Ajustement"
+    },
+    "Extended Treatment": {
+      "name": "Séance prolongée"
+    },
+    "Re-examination": {
+      "name": "Réexamen"
+    },
+    "Maintenance Care": {
+      "name": "Soins d’entretien"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "Examen nouveau patient"
+    },
+    "Re-examination": {
+      "name": "Réexamen"
+    },
+    "Spinal Manipulation, 1-2 Regions": {
+      "name": "Manipulation vertébrale, 1-2 régions"
+    },
+    "Spinal Manipulation, 3-4 Regions": {
+      "name": "Manipulation vertébrale, 3-4 régions"
+    },
+    "Spinal Manipulation, 5 Regions": {
+      "name": "Manipulation vertébrale, 5 régions"
+    },
+    "Extraspinal Manipulation": {
+      "name": "Manipulation extra-vertébrale"
+    },
+    "Manual Therapy / Soft Tissue": {
+      "name": "Thérapie manuelle / tissus mous"
+    },
+    "Therapeutic Exercise": {
+      "name": "Exercices thérapeutiques"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Rééducation neuromusculaire"
+    },
+    "Mechanical Traction": {
+      "name": "Traction mécanique"
+    },
+    "Electrical Stimulation": {
+      "name": "Électrostimulation"
+    },
+    "Corrective Care Plan (12 visits)": {
+      "name": "Plan de soins correctifs (12 séances)"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "name": "Questionnaire d’accueil chiropratique",
+      "fields": {
+        "main_complaint": {
+          "label": "Quel est le motif de votre visite aujourd’hui ?"
+        },
+        "areas": {
+          "label": "Où le ressentez-vous ?",
+          "options": {
+            "Neck": "Cou",
+            "Upper back": "Haut du dos",
+            "Lower back": "Bas du dos",
+            "Shoulder": "Épaule",
+            "Arm or hand": "Bras ou main",
+            "Hip": "Hanche",
+            "Leg or foot": "Jambe ou pied",
+            "Headache": "Maux de tête",
+            "Jaw": "Mâchoire"
+          }
+        },
+        "onset": {
+          "label": "Comment cela a-t-il commencé ?",
+          "options": {
+            "Gradually": "Progressivement",
+            "Suddenly": "Brutalement",
+            "After an accident or fall": "Après un accident ou une chute",
+            "After lifting or exercise": "Après un effort de soulèvement ou du sport",
+            "Not sure": "Je ne sais pas"
+          }
+        },
+        "duration": {
+          "label": "Depuis combien de temps l’avez-vous ?"
+        },
+        "pain_now": {
+          "label": "Douleur actuelle, sur 10"
+        },
+        "pain_worst": {
+          "label": "Douleur au maximum, sur 10"
+        },
+        "radiating": {
+          "label": "La douleur irradie-t-elle dans un bras ou une jambe ?",
+          "options": {
+            "No": "Non",
+            "Yes, arm": "Oui, dans le bras",
+            "Yes, leg": "Oui, dans la jambe"
+          }
+        },
+        "red_flags": {
+          "label": "Avez-vous présenté l’un des signes suivants ? (à signaler avant le traitement)",
+          "options": {
+            "Loss of bladder or bowel control": "Perte du contrôle de la vessie ou des intestins",
+            "Numbness around the groin": "Engourdissement de la région du périnée",
+            "Unexplained weight loss": "Perte de poids inexpliquée",
+            "Fever with back pain": "Fièvre avec mal de dos",
+            "History of cancer": "Antécédents de cancer",
+            "Recent significant trauma": "Traumatisme important récent",
+            "Osteoporosis": "Ostéoporose",
+            "Blood-thinning medication": "Médicaments anticoagulants",
+            "None of these": "Aucun de ces signes"
+          }
+        },
+        "previous_care": {
+          "label": "Traitement antérieur pour ce problème (chiropraxie, kinésithérapie ou autre)"
+        },
+        "work_activity": {
+          "label": "Votre travail et vos activités quotidiennes"
+        },
+        "goals": {
+          "label": "Qu’aimeriez-vous pouvoir refaire ?"
+        }
+      }
+    },
+    "chiropractic-treatment-consent": {
+      "name": "Consentement aux soins chiropratiques",
+      "fields": {
+        "intro": {
+          "label": "Les soins chiropratiques peuvent comprendre des manipulations vertébrales et articulaires (ajustements), un travail des tissus mous, des exercices et d’autres thérapies. Votre chiropracteur vous expliquera les résultats de l’examen, les soins proposés, les alternatives et les risques avant le traitement."
+        },
+        "risks": {
+          "label": "Les effets fréquents sont une douleur ou une raideur passagère. Les risques rares mais graves comprennent des fractures sur un os fragilisé, une lésion discale et, très rarement, un accident vasculaire cérébral après une manipulation cervicale. Vous pouvez poser des questions et refuser ou interrompre toute partie du traitement à tout moment."
+        },
+        "understood": {
+          "label": "J’ai lu et compris ce qui précède, et on a répondu à mes questions."
+        },
+        "consent": {
+          "label": "Je consens à l’examen et aux soins chiropratiques."
+        },
+        "signature": {
+          "label": "Signature"
+        },
+        "date": {
+          "label": "Date"
+        }
+      }
+    }
+  }
+}

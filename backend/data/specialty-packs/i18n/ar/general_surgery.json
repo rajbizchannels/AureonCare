@@ -1,0 +1,156 @@
+{
+  "code": "general_surgery",
+  "language": "ar",
+  "label": "الجراحة العامة",
+  "description": "إعداد أولي لعيادة جراحة عامة: أنواع مواعيد للعيادة وما قبل الجراحة وغرفة العمليات، مع قائمة خدمات للفتق والمرارة والأنسجة الرخوة.",
+  "terminology": {
+    "provider": "جراح",
+    "providers": "الجراحون"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Hernia": {
+      "name": "الفتق"
+    },
+    "Upper GI and Gallbladder": {
+      "name": "الجهاز الهضمي العلوي والمرارة"
+    },
+    "Soft Tissue": {
+      "name": "الأنسجة الرخوة"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
+    "Day Surgery": {
+      "name": "جراحة اليوم الواحد"
+    },
+    "Minor Procedure": {
+      "name": "إجراء بسيط"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
+    },
+    "Wound Review": {
+      "name": "مراجعة الجرح"
+    }
+  },
+  "offerings": {
+    "New Patient Surgical Consultation": {
+      "name": "استشارة جراحية لمريض جديد"
+    },
+    "Follow-up Surgical Consultation": {
+      "name": "استشارة جراحية للمتابعة"
+    },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
+    "Inguinal Hernia Repair": {
+      "name": "إصلاح الفتق الإربي",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات ولا تشرب شيئًا لمدة ساعتين قبل العملية. رتّب لمن يوصلك إلى المنزل ويبقى معك طوال الليل."
+    },
+    "Umbilical Hernia Repair": {
+      "name": "إصلاح الفتق السري"
+    },
+    "Incisional Hernia Repair": {
+      "name": "إصلاح الفتق الجراحي"
+    },
+    "Laparoscopic Cholecystectomy": {
+      "name": "استئصال المرارة بالمنظار",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات ولا تشرب شيئًا لمدة ساعتين قبل العملية. رتّب لمن يوصلك إلى المنزل."
+    },
+    "Appendicectomy": {
+      "name": "استئصال الزائدة الدودية"
+    },
+    "Excision of Skin or Soft Tissue Lesion": {
+      "name": "استئصال آفة جلدية أو في الأنسجة الرخوة"
+    },
+    "Incision and Drainage of Abscess": {
+      "name": "شق الخراج وتصريفه"
+    },
+    "Ingrown Toenail Procedure": {
+      "name": "علاج ظفر القدم الناشب"
+    },
+    "Post-operative Wound Review": {
+      "name": "مراجعة الجرح بعد الجراحة"
+    }
+  },
+  "inventoryCategories": {
+    "surg_theatre": {
+      "name": "مستهلكات غرفة العمليات"
+    },
+    "surg_sutures": {
+      "name": "الخيوط الجراحية والدبّاسات"
+    },
+    "surg_mesh": {
+      "name": "شبكات الفتق"
+    },
+    "surg_dressings": {
+      "name": "ضمادات ما بعد الجراحة"
+    }
+  },
+  "formTemplates": {
+    "surgical-pre-operative-assessment": {
+      "name": "تقييم ما قبل الجراحة",
+      "fields": {
+        "planned_procedure": {
+          "label": "الإجراء المخطط له"
+        },
+        "side": {
+          "label": "الجانب، عند الاقتضاء",
+          "options": {
+            "Not applicable": "لا ينطبق",
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما"
+          }
+        },
+        "conditions": {
+          "label": "الحالات المرضية"
+        },
+        "previous_anaesthetic": {
+          "label": "التخدير السابق وأي مشكلات حدثت معه"
+        },
+        "anaesthetic_family": {
+          "label": "هل تعرض أي فرد من عائلتك لتفاعل خطير مع التخدير؟"
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
+        "anticoagulants": {
+          "label": "هل تتناول مميعًا للدم؟",
+          "options": {
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "allergies": {
+          "label": "الحساسية، بما في ذلك اللاتكس واللصقات"
+        },
+        "smoking": {
+          "label": "التدخين",
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
+          }
+        },
+        "loose_teeth": {
+          "label": "أي أسنان متحركة أو أغطية أو تيجان"
+        },
+        "escort": {
+          "label": "رتّبت لمن يوصلني إلى المنزل ويبقى معي"
+        }
+      }
+    }
+  }
+}

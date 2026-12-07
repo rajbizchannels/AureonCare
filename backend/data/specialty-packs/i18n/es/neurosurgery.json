@@ -1,0 +1,156 @@
+{
+  "code": "neurosurgery",
+  "language": "es",
+  "label": "Neurocirugía",
+  "description": "Configuración inicial para una consulta de neurocirugía: tipos de cita de consulta, revisión de imágenes y quirófano, con un catálogo de columna y craneal.",
+  "terminology": {
+    "provider": "Neurocirujano/a",
+    "providers": "Neurocirujanos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Spine": {
+      "name": "Columna"
+    },
+    "Cranial": {
+      "name": "Craneal"
+    },
+    "Pain Procedures": {
+      "name": "Procedimientos para el dolor"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Imaging Review": {
+      "name": "Revisión de imágenes"
+    },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
+    "Post-operative Review": {
+      "name": "Revisión postoperatoria"
+    },
+    "Spinal Injection": {
+      "name": "Infiltración espinal"
+    }
+  },
+  "offerings": {
+    "New Patient Neurosurgical Consultation": {
+      "name": "Consulta de neurocirugía, paciente nuevo"
+    },
+    "Follow-up Neurosurgical Consultation": {
+      "name": "Consulta de neurocirugía, seguimiento"
+    },
+    "Imaging Review Consultation": {
+      "name": "Consulta de revisión de imágenes"
+    },
+    "Lumbar Disc Surgery": {
+      "name": "Cirugía de hernia discal lumbar",
+      "preparationInstructions": "No coma nada durante las seis horas previas. Organice ayuda en casa; se le aconsejará no levantar peso ni conducir durante varias semanas."
+    },
+    "Cervical Spine Surgery": {
+      "name": "Cirugía de columna cervical"
+    },
+    "Lumbar Decompression": {
+      "name": "Descompresión lumbar"
+    },
+    "Spinal Fusion Assessment": {
+      "name": "Valoración de artrodesis vertebral"
+    },
+    "Craniotomy": {
+      "name": "Craneotomía"
+    },
+    "Hydrocephalus and Shunt Review": {
+      "name": "Revisión de hidrocefalia y válvula"
+    },
+    "Brain Tumour Review": {
+      "name": "Revisión de tumor cerebral"
+    },
+    "Epidural Steroid Injection": {
+      "name": "Infiltración epidural de corticoides"
+    },
+    "Nerve Root Block": {
+      "name": "Bloqueo de raíz nerviosa"
+    }
+  },
+  "inventoryCategories": {
+    "nsurg_implants": {
+      "name": "Implantes de columna"
+    },
+    "nsurg_theatre": {
+      "name": "Material fungible de quirófano de neurocirugía"
+    },
+    "nsurg_injectables": {
+      "name": "Inyectables para procedimientos del dolor"
+    }
+  },
+  "formTemplates": {
+    "neurosurgical-intake": {
+      "name": "Admisión de neurocirugía",
+      "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
+        "symptom_area": {
+          "label": "¿Dónde están los síntomas?",
+          "options": {
+            "Head": "Cabeza",
+            "Neck": "Cuello",
+            "Arm": "Brazo",
+            "Back": "Espalda",
+            "Leg": "Pierna"
+          }
+        },
+        "pain_vs_weakness": {
+          "label": "¿Qué nota?",
+          "options": {
+            "Pain": "Dolor",
+            "Numbness": "Entumecimiento",
+            "Pins and needles": "Hormigueo",
+            "Weakness": "Debilidad",
+            "Loss of balance": "Pérdida de equilibrio",
+            "Bladder or bowel changes": "Cambios en la vejiga o el intestino"
+          }
+        },
+        "red_flags": {
+          "label": "¿Alguno de estos?",
+          "options": {
+            "Loss of bladder control": "Pérdida del control de la vejiga",
+            "Loss of bowel control": "Pérdida del control intestinal",
+            "Numbness between the legs": "Entumecimiento entre las piernas",
+            "Rapidly worsening weakness": "Debilidad que empeora rápidamente",
+            "None of these": "Ninguno de estos"
+          }
+        },
+        "onset": {
+          "label": "¿Cuándo empezó?"
+        },
+        "imaging": {
+          "label": "Pruebas de imagen ya realizadas, dónde y cuándo"
+        },
+        "previous_spine_surgery": {
+          "label": "Cirugía previa de columna o cerebro"
+        },
+        "medications": {
+          "label": "Medicación actual, incluidos anticoagulantes"
+        },
+        "walking_aid": {
+          "label": "¿Usa alguna ayuda para caminar?",
+          "options": {
+            "No": "No",
+            "Stick": "Bastón",
+            "Frame": "Andador",
+            "Wheelchair": "Silla de ruedas"
+          }
+        }
+      }
+    }
+  }
+}

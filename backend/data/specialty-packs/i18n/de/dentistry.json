@@ -1,0 +1,247 @@
+{
+  "code": "dentistry",
+  "language": "de",
+  "label": "Zahnarztpraxis",
+  "description": "Startkonfiguration für eine allgemeine Zahnarztpraxis: Terminarten am Behandlungsstuhl, ein Leistungskatalog für Prophylaxe und konservierende Behandlung sowie die Einwilligungsformulare, die zahnärztliche Eingriffe erfordern.",
+  "terminology": {
+    "appointment": "Behandlungstermin",
+    "appointments": "Behandlungstermine",
+    "provider": "Zahnarzt/Zahnärztin",
+    "providers": "Zahnärzte"
+  },
+  "serviceCategories": {
+    "Preventive": {
+      "name": "Prophylaxe"
+    },
+    "Restorative": {
+      "name": "Konservierende Zahnheilkunde"
+    },
+    "Endodontics": {
+      "name": "Endodontie"
+    },
+    "Oral Surgery": {
+      "name": "Oralchirurgie"
+    },
+    "Orthodontics": {
+      "name": "Kieferorthopädie"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Erstuntersuchung Neupatient"
+    },
+    "Routine Check-up": {
+      "name": "Routinekontrolle"
+    },
+    "Scale and Polish": {
+      "name": "Zahnsteinentfernung und Politur"
+    },
+    "Restorative Treatment": {
+      "name": "Konservierende Behandlung"
+    },
+    "Extraction": {
+      "name": "Zahnextraktion"
+    },
+    "Root Canal Treatment": {
+      "name": "Wurzelkanalbehandlung"
+    },
+    "Emergency Attendance": {
+      "name": "Notfallbehandlung"
+    }
+  },
+  "offerings": {
+    "Periodic Oral Evaluation": {
+      "name": "Regelmäßige Kontrolluntersuchung"
+    },
+    "Comprehensive Oral Evaluation": {
+      "name": "Umfassende zahnärztliche Untersuchung"
+    },
+    "Adult Prophylaxis": {
+      "name": "Professionelle Zahnreinigung, Erwachsene"
+    },
+    "Child Prophylaxis": {
+      "name": "Professionelle Zahnreinigung, Kinder"
+    },
+    "Topical Fluoride Application": {
+      "name": "Lokale Fluoridierung"
+    },
+    "Composite Filling, One Surface": {
+      "name": "Kompositfüllung, einflächig"
+    },
+    "Composite Filling, Two Surfaces": {
+      "name": "Kompositfüllung, zweiflächig"
+    },
+    "Porcelain Crown": {
+      "name": "Keramikkrone"
+    },
+    "Root Canal, Anterior": {
+      "name": "Wurzelkanalbehandlung, Frontzahn"
+    },
+    "Root Canal, Molar": {
+      "name": "Wurzelkanalbehandlung, Molar"
+    },
+    "Simple Extraction": {
+      "name": "Einfache Extraktion"
+    },
+    "Surgical Extraction": {
+      "name": "Operative Extraktion",
+      "preparationInstructions": "Wenn eine Sedierung geplant ist, sechs Stunden vor dem Termin nichts essen. Bitte eine Liste Ihrer aktuellen Medikamente mitbringen."
+    },
+    "Orthodontic Assessment": {
+      "name": "Kieferorthopädische Untersuchung"
+    }
+  },
+  "inventoryCategories": {
+    "restorative": {
+      "name": "Füllungsmaterialien"
+    },
+    "endodontic": {
+      "name": "Endodontisches Zubehör"
+    },
+    "anaesthetic": {
+      "name": "Lokalanästhetika"
+    },
+    "burs": {
+      "name": "Bohrer und rotierende Instrumente"
+    },
+    "impression": {
+      "name": "Abformmaterialien"
+    }
+  },
+  "formTemplates": {
+    "dental-intake": {
+      "name": "Zahnärztliche Aufnahme",
+      "fields": {
+        "reason_for_visit": {
+          "label": "Was führt Sie heute zu uns?"
+        },
+        "last_dental_visit": {
+          "label": "Datum des letzten Zahnarztbesuchs"
+        },
+        "pain_now": {
+          "label": "Haben Sie im Moment Schmerzen?",
+          "options": {
+            "No": "Nein",
+            "Mild": "Leicht",
+            "Moderate": "Mäßig",
+            "Severe": "Stark"
+          }
+        },
+        "bleeding_gums": {
+          "label": "Blutet Ihr Zahnfleisch beim Zähneputzen?"
+        },
+        "grinding": {
+          "label": "Knirschen oder pressen Sie mit den Zähnen?"
+        },
+        "anaesthetic_reaction": {
+          "label": "Hatten Sie schon einmal eine Reaktion auf ein örtliches Betäubungsmittel?"
+        },
+        "bisphosphonates": {
+          "label": "Haben Sie jemals Bisphosphonate eingenommen?"
+        }
+      }
+    },
+    "dental-extraction-consent": {
+      "name": "Einwilligung zur Zahnextraktion",
+      "fields": {
+        "tooth_reference": {
+          "label": "Zu entfernende(r) Zahn/Zähne"
+        },
+        "risks_explained": {
+          "label": "Die Risiken wurden mir erklärt, darunter Blutung, Infektion, Schwellung, Blutergüsse und mögliche Nervenverletzung"
+        },
+        "alternatives_explained": {
+          "label": "Die Alternativen zur Extraktion wurden mir erklärt"
+        },
+        "questions_answered": {
+          "label": "Ich hatte Gelegenheit, Fragen zu stellen, und sie wurden beantwortet"
+        }
+      }
+    },
+    "dental-post-op-instructions": {
+      "name": "Verhaltenshinweise nach dem Eingriff",
+      "fields": {
+        "procedure": {
+          "label": "Durchgeführter Eingriff"
+        },
+        "given_to_patient": {
+          "label": "Schriftliche Hinweise an den Patienten ausgehändigt"
+        },
+        "review_date": {
+          "label": "Kontrolltermin"
+        }
+      }
+    },
+    "dental-health-history": {
+      "name": "Zahnärztliche Anamnese",
+      "description": "Aufnahmeformular für zahnärztliche Patienten zu Mundgesundheit, Beschwerden, Medikamenten und Erkrankungen, die für die zahnärztliche Behandlung relevant sind.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "dob": {
+          "label": "Geburtsdatum"
+        },
+        "heading_dental": {
+          "label": "Zahnärztliche Vorgeschichte"
+        },
+        "last_visit": {
+          "label": "Datum des letzten Zahnarztbesuchs"
+        },
+        "dental_concerns": {
+          "label": "Aktuelle Zahnbeschwerden / Grund des Besuchs"
+        },
+        "dental_anxiety": {
+          "label": "Ausmaß der Zahnarztangst",
+          "options": {
+            "None": "Keine",
+            "Mild": "Leicht",
+            "Moderate": "Mäßig",
+            "Severe": "Stark"
+          }
+        },
+        "heading_oral_history": {
+          "label": "Vorgeschichte der Mundgesundheit"
+        },
+        "oral_conditions": {
+          "label": "Zutreffendes ankreuzen",
+          "options": {
+            "Bleeding gums": "Zahnfleischbluten",
+            "Sensitive teeth": "Empfindliche Zähne",
+            "Dry mouth": "Mundtrockenheit",
+            "Jaw pain (TMJ)": "Kieferschmerzen (Kiefergelenk)",
+            "Teeth grinding/clenching": "Zähneknirschen/-pressen",
+            "Previous orthodontic treatment": "Frühere kieferorthopädische Behandlung",
+            "Dentures/partials": "Zahnprothese/Teilprothese",
+            "Dental implants": "Zahnimplantate"
+          }
+        },
+        "heading_medical": {
+          "label": "Für die Zahnbehandlung relevante Erkrankungen"
+        },
+        "medical_conditions": {
+          "label": "Trifft eines der folgenden auf Sie zu?",
+          "options": {
+            "Heart conditions (requires antibiotic premedication?)": "Herzerkrankungen (antibiotische Prophylaxe erforderlich?)",
+            "Diabetes": "Diabetes",
+            "Blood thinners": "Blutverdünner",
+            "Osteoporosis (bisphosphonates)": "Osteoporose (Bisphosphonate)",
+            "HIV/AIDS": "HIV/AIDS",
+            "Hepatitis": "Hepatitis",
+            "Pregnancy": "Schwangerschaft",
+            "None": "Keine"
+          }
+        },
+        "current_medications": {
+          "label": "Aktuelle Medikamente"
+        },
+        "allergies": {
+          "label": "Allergien (Medikamente, Latex, Materialien)"
+        },
+        "signature": {
+          "label": "Unterschrift des Patienten"
+        }
+      }
+    }
+  }
+}

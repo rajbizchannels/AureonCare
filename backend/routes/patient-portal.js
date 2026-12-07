@@ -16,6 +16,7 @@ const { resolveTenantForUser } = require('../services/tenantCatalog');
 const { makeTenantDb } = require('../db/requestTenantDb');
 const { withTenant } = require('../db/tenantClient');
 const { sendDbError } = require('../utils/dbErrors');
+const identity = require('../services/identitySync');
 const { checkNewPassword, BCRYPT_COST } = require('../utils/passwordPolicy');
 // A real bcrypt hash of a random value, compared against when no account matches so a
 // miss costs the same time as a hit (no account enumeration by timing). It was referenced
@@ -638,6 +639,12 @@ router.put('/:patientId/profile', async (req, res) => {
     }
 
     const updatedPatient = result.rows[0];
+
+    // The patient's phone and address (the identity fields they may change here) go to their
+    // account and to their charts at any other practice (services/identitySync.js).
+    await identity.propagateIdentity(req.app.locals.pool, patientId,
+      { phone: phone !== undefined ? updatedPatient.phone : undefined, address: address !== undefined ? updatedPatient.address : undefined },
+      { originSchema: req.tenant && req.tenant.schemaName });
 
     // Update the users table since patient.id = user.id (no separate user_id)
     const updateFields = [];
@@ -1577,7 +1584,7 @@ router.get('/:patientId/memberships', async (req, res) => {
     let cardPayments = false;
     try { cardPayments = (await require('../services/stripeConnect').status(req.app.locals.pool, req.tenant.practiceId)).ready; } catch (_) { /* none */ }
     const { rows: plans } = cardPayments
-      ? await db.query('SELECT id, name, description, price, billing_interval, included_sessions, discount_percent, signup_fee, min_term_periods FROM membership_plans WHERE is_active AND available_online ORDER BY price')
+      ? await db.query(`SELECT id, name, description, price, billing_interval, included_sessions, discount_percent, signup_fee, min_term_periods FROM (${require('../services/memberships').PLAN_SQL}) x WHERE x.available AND x.available_online ORDER BY price`)
       : { rows: [] };
     const currency = await require('../services/planCatalog').practiceCurrency(req.app.locals.pool, req.tenant.practiceId);
     res.json({
@@ -1591,7 +1598,7 @@ router.get('/:patientId/memberships', async (req, res) => {
 router.post('/:patientId/memberships/join', async (req, res) => {
   try {
     const db = portalDb(req);
-    const { rows: [plan] } = await db.query('SELECT id FROM membership_plans WHERE id::text = $1 AND is_active AND available_online', [req.body && req.body.plan_id]);
+    const { rows: [plan] } = await db.query(`SELECT id FROM (${require('../services/memberships').PLAN_SQL}) x WHERE x.id::text = $1 AND x.available AND x.available_online`, [req.body && req.body.plan_id]);
     if (!plan) return res.status(404).json({ error: 'Membership plan not found' });
     const appUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/$/, '');
     const out = await require('../services/memberships').enroll(req.app.locals.pool, req.tenant.schemaName, req.tenant.practiceId, {
