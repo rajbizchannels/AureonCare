@@ -1,0 +1,32 @@
+{
+  "code": "endocrinology",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Diabetes": {
+      "name": "السكري"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "diabetes-endocrine-intake": {
+      "fields": {
+        "diabetes_type": {
+          "label": "السكري",
+          "options": {
+            "None": "لا يوجد"
+          }
+        }
+      }
+    }
+  }
+}

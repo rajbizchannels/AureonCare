@@ -1,0 +1,28 @@
+{
+  "code": "urology",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "urology-intake": {
+      "fields": {
+        "leakage": {
+          "options": {
+            "None": "Aucun"
+          }
+        }
+      }
+    }
+  }
+}

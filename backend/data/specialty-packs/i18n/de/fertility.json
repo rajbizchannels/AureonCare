@@ -1,0 +1,25 @@
+{
+  "code": "fertility",
+  "language": "de",
+  "appointmentTypes": {
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  },
+  "formTemplates": {
+    "fertility-intake": {
+      "fields": {
+        "cycle_regular": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "partner_assessment": {
+          "options": {
+            "No": "Nein"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "code": "gastroenterology",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "gastroenterology-intake": {
+      "fields": {
+        "anticoagulants": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

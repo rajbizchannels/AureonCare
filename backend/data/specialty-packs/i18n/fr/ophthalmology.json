@@ -1,0 +1,21 @@
+{
+  "code": "ophthalmology",
+  "language": "fr",
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "ophthalmology-surgical-consent": {
+      "fields": {
+        "questions_answered": {
+          "label": "J’ai pu poser mes questions et j’ai obtenu des réponses"
+        }
+      }
+    }
+  }
+}

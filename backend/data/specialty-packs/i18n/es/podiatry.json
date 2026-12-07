@@ -1,0 +1,20 @@
+{
+  "code": "podiatry",
+  "language": "es",
+  "formTemplates": {
+    "podiatry-intake": {
+      "fields": {
+        "diabetes": {
+          "options": {
+            "No": "No"
+          }
+        },
+        "self_care": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    }
+  }
+}

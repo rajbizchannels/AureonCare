@@ -1,0 +1,28 @@
+{
+  "code": "gastroenterology",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "gastroenterology-intake": {
+      "fields": {
+        "anticoagulants": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

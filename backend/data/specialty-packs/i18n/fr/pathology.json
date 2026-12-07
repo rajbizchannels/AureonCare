@@ -1,0 +1,20 @@
+{
+  "code": "pathology",
+  "language": "fr",
+  "formTemplates": {
+    "laboratory-request": {
+      "fields": {
+        "fasting": {
+          "options": {
+            "No": "Non"
+          }
+        },
+        "anticoagulants": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

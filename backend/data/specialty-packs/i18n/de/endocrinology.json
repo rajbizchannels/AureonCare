@@ -1,0 +1,32 @@
+{
+  "code": "endocrinology",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Diabetes": {
+      "name": "Diabetes"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  },
+  "formTemplates": {
+    "diabetes-endocrine-intake": {
+      "fields": {
+        "diabetes_type": {
+          "label": "Diabetes",
+          "options": {
+            "None": "Keine"
+          }
+        }
+      }
+    }
+  }
+}

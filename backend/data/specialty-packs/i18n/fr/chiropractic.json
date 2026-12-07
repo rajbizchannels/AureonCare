@@ -1,0 +1,28 @@
+{
+  "code": "chiropractic",
+  "language": "fr",
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Examen nouveau patient"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "Examen nouveau patient"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "fields": {
+        "main_complaint": {
+          "label": "Quel est le motif de votre visite aujourd’hui ?"
+        },
+        "radiating": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

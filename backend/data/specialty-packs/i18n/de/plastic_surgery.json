@@ -1,0 +1,25 @@
+{
+  "code": "plastic_surgery",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Minor Procedure": {
+      "name": "Kleiner Eingriff"
+    }
+  },
+  "offerings": {
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "code": "psychiatry",
+  "language": "es",
+  "formTemplates": {
+    "psychiatric-intake": {
+      "fields": {
+        "self_harm": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    },
+    "phq9-depression-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    },
+    "dap-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    }
+  }
+}

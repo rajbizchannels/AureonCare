@@ -1,0 +1,28 @@
+{
+  "code": "chiropractic",
+  "language": "ar",
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "فحص مريض جديد"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "فحص مريض جديد"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "fields": {
+        "main_complaint": {
+          "label": "ما سبب زيارتك اليوم؟"
+        },
+        "radiating": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "code": "oncology",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "code": "behavioral_health",
+  "language": "de",
+  "formTemplates": {
+    "phq9-depression-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "behavioral-health-intake": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "dob": {
+          "label": "Geburtsdatum"
+        },
+        "prior_mh_treatment": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "alcohol_use": {
+          "options": {
+            "None": "Keine"
+          }
+        },
+        "drug_use": {
+          "options": {
+            "None": "Keine"
+          }
+        },
+        "suicidal_ideation": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "homicidal_ideation": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "trauma_history": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "signature": {
+          "label": "Unterschrift des Patienten"
+        }
+      }
+    },
+    "dap-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    }
+  }
+}

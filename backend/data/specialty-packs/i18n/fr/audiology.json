@@ -1,0 +1,20 @@
+{
+  "code": "audiology",
+  "language": "fr",
+  "formTemplates": {
+    "audiology-intake": {
+      "fields": {
+        "noise_exposure": {
+          "options": {
+            "None": "Aucun"
+          }
+        },
+        "current_aids": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

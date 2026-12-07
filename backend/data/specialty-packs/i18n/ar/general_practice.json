@@ -1,0 +1,23 @@
+{
+  "code": "general_practice",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    }
+  },
+  "formTemplates": {
+    "gp-new-patient-intake": {
+      "fields": {
+        "reason": {
+          "label": "ما سبب زيارتك اليوم؟"
+        }
+      }
+    }
+  }
+}

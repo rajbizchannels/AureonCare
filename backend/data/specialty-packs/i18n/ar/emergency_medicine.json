@@ -1,0 +1,23 @@
+{
+  "code": "emergency_medicine",
+  "language": "ar",
+  "formTemplates": {
+    "urgent-care-triage": {
+      "fields": {
+        "medications": {
+          "label": "الأدوية الحالية"
+        },
+        "tetanus": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "pregnant": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

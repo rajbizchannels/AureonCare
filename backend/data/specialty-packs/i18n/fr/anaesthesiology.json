@@ -1,0 +1,25 @@
+{
+  "code": "anaesthesiology",
+  "language": "fr",
+  "formTemplates": {
+    "pre-anaesthetic-assessment": {
+      "fields": {
+        "previous_anaesthetic": {
+          "options": {
+            "No": "Non"
+          }
+        },
+        "exercise_tolerance": {
+          "options": {
+            "No": "Non"
+          }
+        },
+        "anticoagulants": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "code": "complementary_medicine",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    }
+  },
+  "offerings": {
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  },
+  "formTemplates": {
+    "integrative-intake": {
+      "fields": {
+        "pregnant": {
+          "options": {
+            "No": "Nein"
+          }
+        }
+      }
+    },
+    "acupuncture-consent": {
+      "fields": {
+        "bleeding": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "pacemaker": {
+          "options": {
+            "No": "Nein"
+          }
+        }
+      }
+    },
+    "tcm-intake": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "tcm-follow-up": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "change_since_last": {
+          "options": {
+            "No change": "Keine Veränderung"
+          }
+        }
+      }
+    },
+    "homeopathic-case-taking": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        }
+      }
+    },
+    "homeopathic-follow-up": {
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "response": {
+          "options": {
+            "No change": "Keine Veränderung"
+          }
+        }
+      }
+    }
+  }
+}

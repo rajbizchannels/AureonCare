@@ -1,0 +1,25 @@
+{
+  "code": "fertility",
+  "language": "ar",
+  "appointmentTypes": {
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "fertility-intake": {
+      "fields": {
+        "cycle_regular": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "partner_assessment": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

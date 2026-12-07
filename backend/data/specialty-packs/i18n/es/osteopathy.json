@@ -1,0 +1,31 @@
+{
+  "code": "osteopathy",
+  "language": "es",
+  "formTemplates": {
+    "osteopathic-case-history": {
+      "fields": {
+        "conditions": {
+          "options": {
+            "Diabetes": "Diabetes"
+          }
+        }
+      }
+    },
+    "osteopathy-treatment-consent": {
+      "fields": {
+        "chaperone": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    },
+    "osteopathic-treatment-note": {
+      "fields": {
+        "patient_name": {
+          "label": "Nombre del paciente"
+        }
+      }
+    }
+  }
+}

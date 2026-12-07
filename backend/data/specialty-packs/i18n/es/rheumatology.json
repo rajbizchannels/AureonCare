@@ -1,0 +1,28 @@
+{
+  "code": "rheumatology",
+  "language": "es",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    }
+  },
+  "formTemplates": {
+    "rheumatology-intake": {
+      "fields": {
+        "morning_stiffness": {
+          "options": {
+            "None": "Ninguno"
+          }
+        }
+      }
+    }
+  }
+}

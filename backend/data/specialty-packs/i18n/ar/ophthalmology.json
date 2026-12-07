@@ -1,0 +1,21 @@
+{
+  "code": "ophthalmology",
+  "language": "ar",
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "ophthalmology-surgical-consent": {
+      "fields": {
+        "questions_answered": {
+          "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
+        }
+      }
+    }
+  }
+}

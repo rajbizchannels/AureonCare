@@ -1,0 +1,15 @@
+{
+  "code": "geriatrics",
+  "language": "es",
+  "formTemplates": {
+    "geriatric-assessment-intake": {
+      "fields": {
+        "advance_directive": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    }
+  }
+}

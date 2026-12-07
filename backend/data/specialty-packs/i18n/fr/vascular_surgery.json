@@ -1,0 +1,28 @@
+{
+  "code": "vascular_surgery",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "vascular-intake": {
+      "fields": {
+        "risk_factors": {
+          "options": {
+            "Diabetes": "Diabète"
+          }
+        }
+      }
+    }
+  }
+}

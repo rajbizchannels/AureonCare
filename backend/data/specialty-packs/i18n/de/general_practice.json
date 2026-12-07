@@ -1,0 +1,23 @@
+{
+  "code": "general_practice",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    }
+  },
+  "formTemplates": {
+    "gp-new-patient-intake": {
+      "fields": {
+        "reason": {
+          "label": "Was führt Sie heute zu uns?"
+        }
+      }
+    }
+  }
+}

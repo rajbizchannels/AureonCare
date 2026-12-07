@@ -1,0 +1,20 @@
+{
+  "code": "radiology",
+  "language": "es",
+  "formTemplates": {
+    "imaging-safety-questionnaire": {
+      "fields": {
+        "pregnant": {
+          "options": {
+            "No": "No"
+          }
+        },
+        "contrast_reaction": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    }
+  }
+}

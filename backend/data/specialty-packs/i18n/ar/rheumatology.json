@@ -1,0 +1,28 @@
+{
+  "code": "rheumatology",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "rheumatology-intake": {
+      "fields": {
+        "morning_stiffness": {
+          "options": {
+            "None": "لا يوجد"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "code": "dermatology",
+  "language": "es",
+  "label": "Dermatología",
+  "description": "Configuración inicial para una consulta de dermatología: tipos de cita de consulta y de procedimiento, con un catálogo de lesiones, biopsias y fototerapia.",
+  "terminology": {
+    "provider": "Dermatólogo/a",
+    "providers": "Dermatólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Lesion Management": {
+      "name": "Tratamiento de lesiones"
+    },
+    "Inflammatory Skin Disease": {
+      "name": "Enfermedades inflamatorias de la piel"
+    },
+    "Allergy Testing": {
+      "name": "Pruebas de alergia"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Mole and Skin Check": {
+      "name": "Revisión de lunares y piel"
+    },
+    "Minor Procedure": {
+      "name": "Procedimiento menor"
+    },
+    "Phototherapy": {
+      "name": "Fototerapia"
+    },
+    "Patch Test Application": {
+      "name": "Colocación de pruebas epicutáneas"
+    }
+  },
+  "offerings": {
+    "New Patient Dermatology Consultation": {
+      "name": "Consulta dermatológica de paciente nuevo"
+    },
+    "Follow-up Dermatology Consultation": {
+      "name": "Consulta dermatológica de seguimiento"
+    },
+    "Full Skin Examination": {
+      "name": "Exploración cutánea completa"
+    },
+    "Skin Biopsy, Tangential": {
+      "name": "Biopsia cutánea, tangencial (afeitado)"
+    },
+    "Skin Biopsy, Punch": {
+      "name": "Biopsia cutánea, con sacabocados (punch)"
+    },
+    "Cryotherapy, First Lesion": {
+      "name": "Crioterapia, primera lesión"
+    },
+    "Cryotherapy, Additional Lesions": {
+      "name": "Crioterapia, lesiones adicionales"
+    },
+    "Excision of Benign Lesion": {
+      "name": "Extirpación de lesión benigna"
+    },
+    "Acne Review": {
+      "name": "Control del acné"
+    },
+    "Eczema Review": {
+      "name": "Control del eccema"
+    },
+    "Psoriasis Review": {
+      "name": "Control de la psoriasis"
+    },
+    "Patch Testing": {
+      "name": "Pruebas epicutáneas",
+      "preparationInstructions": "Mantenga seca la zona de la prueba y evite lavarse la espalda durante las 48 horas que llevará los parches. No se aplique cremas con corticoides en la espalda durante la semana anterior."
+    }
+  },
+  "inventoryCategories": {
+    "derm_biopsy": {
+      "name": "Kits de biopsia y extirpación"
+    },
+    "derm_cryo": {
+      "name": "Material de crioterapia"
+    },
+    "derm_patch": {
+      "name": "Alérgenos para pruebas epicutáneas"
+    },
+    "derm_topicals": {
+      "name": "Tratamientos tópicos"
+    }
+  },
+  "formTemplates": {
+    "dermatology-intake": {
+      "name": "Admisión dermatológica",
+      "fields": {
+        "main_concern": {
+          "label": "¿Qué le gustaría que revisáramos?"
+        },
+        "location": {
+          "label": "¿En qué parte del cuerpo?"
+        },
+        "duration": {
+          "label": "¿Desde cuándo lo tiene?"
+        },
+        "changing": {
+          "label": "¿Ha cambiado?",
+          "options": {
+            "Grown": "Ha crecido",
+            "Changed colour": "Ha cambiado de color",
+            "Bled": "Ha sangrado",
+            "Itched": "Ha picado",
+            "Become painful": "Se ha vuelto doloroso",
+            "No change": "Sin cambios"
+          }
+        },
+        "sun_exposure": {
+          "label": "Exposición solar a lo largo de su vida",
+          "options": {
+            "Minimal": "Mínima",
+            "Moderate": "Moderado",
+            "Heavy": "Intensa",
+            "Sunbed use": "Uso de cabinas de bronceado"
+          }
+        },
+        "skin_cancer_history": {
+          "label": "¿Ha tenido cáncer de piel anteriormente?"
+        },
+        "family_melanoma": {
+          "label": "Melanoma en un familiar cercano"
+        },
+        "treatments_tried": {
+          "label": "Cremas o tratamientos ya probados"
+        },
+        "medications": {
+          "label": "Medicamentos actuales"
+        }
+      }
+    }
+  }
+}

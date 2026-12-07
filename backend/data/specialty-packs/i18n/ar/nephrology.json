@@ -1,0 +1,38 @@
+{
+  "code": "nephrology",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "nephrology-intake": {
+      "fields": {
+        "known_kidney_disease": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "diabetes": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "nsaids": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

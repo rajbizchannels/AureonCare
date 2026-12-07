@@ -1,0 +1,33 @@
+{
+  "code": "cardiac_surgery",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "cardiothoracic-preoperative": {
+      "fields": {
+        "symptoms": {
+          "options": {
+            "None": "لا يوجد"
+          }
+        },
+        "dental_status": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "code": "plastic_surgery",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Minor Procedure": {
+      "name": "إجراء بسيط"
+    }
+  },
+  "offerings": {
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "code": "cardiac_surgery",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "cardiothoracic-preoperative": {
+      "fields": {
+        "symptoms": {
+          "options": {
+            "None": "Aucun"
+          }
+        },
+        "dental_status": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

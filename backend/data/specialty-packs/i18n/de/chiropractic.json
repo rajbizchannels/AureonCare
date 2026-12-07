@@ -1,0 +1,28 @@
+{
+  "code": "chiropractic",
+  "language": "de",
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Erstuntersuchung Neupatient"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "Erstuntersuchung Neupatient"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "fields": {
+        "main_complaint": {
+          "label": "Was führt Sie heute zu uns?"
+        },
+        "radiating": {
+          "options": {
+            "No": "Nein"
+          }
+        }
+      }
+    }
+  }
+}

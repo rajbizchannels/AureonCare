@@ -1,0 +1,17 @@
+{
+  "code": "pulmonology",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  }
+}

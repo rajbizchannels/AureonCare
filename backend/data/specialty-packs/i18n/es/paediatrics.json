@@ -1,0 +1,36 @@
+{
+  "code": "paediatrics",
+  "language": "es",
+  "formTemplates": {
+    "paediatric-intake": {
+      "fields": {
+        "immunisations_up_to_date": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    },
+    "paediatric-guardian-consent": {
+      "fields": {
+        "questions_answered": {
+          "label": "He tenido la oportunidad de hacer preguntas y se me han respondido"
+        }
+      }
+    },
+    "pediatric-wellness-intake": {
+      "fields": {
+        "birth_complications": {
+          "options": {
+            "None": "Ninguno"
+          }
+        },
+        "immunizations_uptodate": {
+          "options": {
+            "No": "No"
+          }
+        }
+      }
+    }
+  }
+}

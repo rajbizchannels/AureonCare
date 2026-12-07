@@ -1,0 +1,13 @@
+{
+  "code": "occupational_health",
+  "language": "es",
+  "formTemplates": {
+    "occupational-health-questionnaire": {
+      "fields": {
+        "medications": {
+          "label": "Medicamentos actuales"
+        }
+      }
+    }
+  }
+}

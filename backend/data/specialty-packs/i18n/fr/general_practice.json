@@ -1,0 +1,23 @@
+{
+  "code": "general_practice",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    }
+  },
+  "formTemplates": {
+    "gp-new-patient-intake": {
+      "fields": {
+        "reason": {
+          "label": "Quel est le motif de votre visite aujourd’hui ?"
+        }
+      }
+    }
+  }
+}

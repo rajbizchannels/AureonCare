@@ -1,0 +1,23 @@
+{
+  "code": "obstetrics_gynae",
+  "language": "de",
+  "formTemplates": {
+    "obgyn-intake": {
+      "fields": {
+        "pregnant_now": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "contraception": {
+          "options": {
+            "None": "Keine"
+          }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente"
+        }
+      }
+    }
+  }
+}

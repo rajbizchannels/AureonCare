@@ -1,0 +1,38 @@
+{
+  "code": "nephrology",
+  "language": "de",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    }
+  },
+  "formTemplates": {
+    "nephrology-intake": {
+      "fields": {
+        "known_kidney_disease": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "diabetes": {
+          "options": {
+            "No": "Nein"
+          }
+        },
+        "nsaids": {
+          "options": {
+            "No": "Nein"
+          }
+        }
+      }
+    }
+  }
+}

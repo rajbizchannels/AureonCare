@@ -1,0 +1,28 @@
+{
+  "code": "neurosurgery",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "neurosurgical-intake": {
+      "fields": {
+        "walking_aid": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

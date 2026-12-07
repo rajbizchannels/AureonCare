@@ -1,0 +1,25 @@
+{
+  "code": "fertility",
+  "language": "fr",
+  "appointmentTypes": {
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    }
+  },
+  "formTemplates": {
+    "fertility-intake": {
+      "fields": {
+        "cycle_regular": {
+          "options": {
+            "No": "Non"
+          }
+        },
+        "partner_assessment": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

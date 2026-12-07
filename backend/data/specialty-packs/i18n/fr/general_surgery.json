@@ -1,0 +1,31 @@
+{
+  "code": "general_surgery",
+  "language": "fr",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Minor Procedure": {
+      "name": "Petit acte"
+    }
+  },
+  "formTemplates": {
+    "surgical-pre-operative-assessment": {
+      "fields": {
+        "anticoagulants": {
+          "options": {
+            "No": "Non"
+          }
+        }
+      }
+    }
+  }
+}

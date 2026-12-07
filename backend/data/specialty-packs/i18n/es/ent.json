@@ -1,0 +1,31 @@
+{
+  "code": "ent",
+  "language": "es",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    }
+  },
+  "formTemplates": {
+    "ent-intake": {
+      "fields": {
+        "hearing_aids": {
+          "options": {
+            "No": "No"
+          }
+        },
+        "medications": {
+          "label": "Medicamentos actuales"
+        }
+      }
+    }
+  }
+}

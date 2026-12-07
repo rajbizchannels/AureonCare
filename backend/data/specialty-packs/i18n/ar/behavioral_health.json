@@ -1,0 +1,84 @@
+{
+  "code": "behavioral_health",
+  "language": "ar",
+  "formTemplates": {
+    "phq9-depression-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        }
+      }
+    },
+    "behavioral-health-intake": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "dob": {
+          "label": "تاريخ الميلاد"
+        },
+        "prior_mh_treatment": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "alcohol_use": {
+          "options": {
+            "None": "لا يوجد"
+          }
+        },
+        "drug_use": {
+          "options": {
+            "None": "لا يوجد"
+          }
+        },
+        "suicidal_ideation": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "homicidal_ideation": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "trauma_history": {
+          "options": {
+            "No": "لا"
+          }
+        },
+        "signature": {
+          "label": "توقيع المريض"
+        }
+      }
+    },
+    "dap-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        }
+      }
+    }
+  }
+}

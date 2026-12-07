@@ -1,0 +1,31 @@
+{
+  "code": "general_surgery",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Minor Procedure": {
+      "name": "إجراء بسيط"
+    }
+  },
+  "formTemplates": {
+    "surgical-pre-operative-assessment": {
+      "fields": {
+        "anticoagulants": {
+          "options": {
+            "No": "لا"
+          }
+        }
+      }
+    }
+  }
+}

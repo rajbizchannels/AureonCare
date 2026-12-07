@@ -40,7 +40,8 @@ const DynamicFormRenderer = ({
   const dark = theme === 'dark';
 
   const getLabel = useCallback((field) => {
-    if (language !== 'en' && field.translations && field.translations[language]) {
+    // A specialty pack applied in another language carries the English label here too.
+    if (field.translations && field.translations[language]) {
       return field.translations[language];
     }
     return field.label;

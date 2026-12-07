@@ -1,0 +1,28 @@
+{
+  "code": "urology",
+  "language": "ar",
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    }
+  },
+  "formTemplates": {
+    "urology-intake": {
+      "fields": {
+        "leakage": {
+          "options": {
+            "None": "لا يوجد"
+          }
+        }
+      }
+    }
+  }
+}
