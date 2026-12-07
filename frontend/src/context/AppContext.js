@@ -101,6 +101,11 @@ const AppProvider = ({ children }) => {
     setLanguage(lang);
   }, []);
   const [theme, setTheme] = useState('dark');
+  // Tailwind's `dark:` variants follow this class (darkMode: 'class'), so they track the
+  // app's own theme toggle rather than the operating system's colour scheme.
+  useEffect(() => {
+    try { document.documentElement.classList.toggle('dark', theme === 'dark'); } catch (_) { /* no DOM */ }
+  }, [theme]);
   const [planTier, setPlanTier] = useState('professional');
   // True once the practice's real plan is known (read at the start of fetchAllData). Screens that
   // differ by plan — the Listing home, the messages badge — wait for it.
