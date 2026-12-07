@@ -61,7 +61,7 @@ const CampPlanningPanel = ({ theme, t = {}, api, camp, addNotification, onChange
   // Reference data. Each is optional — a camp can be planned with a free-text service and
   // no stock — so one failing lookup must not blank the whole panel.
   useEffect(() => {
-    api.getOfferings().then((o) => setOfferings(Array.isArray(o) ? o : (o.offerings || []))).catch(() => {});
+    api.getOfferings({ is_active: true }).then((o) => setOfferings(Array.isArray(o) ? o : (o.offerings || []))).catch(() => {});
     api.getUsers().then((u) => setUsers(Array.isArray(u) ? u : (u.users || []))).catch(() => {});
     api.getInventoryItems().then((i) => setItems(Array.isArray(i) ? i : (i.items || []))).catch(() => {});
   }, [api]);

@@ -337,9 +337,9 @@ router.get('/', async (req, res) => {
             'offering' as result_type,
             'clinicalServices' as module
           FROM healthcare_offerings o
-          WHERE
+          WHERE o.deleted_at IS NULL AND (
             LOWER(COALESCE(o.name, '')) LIKE LOWER($1)
-            OR LOWER(COALESCE(o.description, '')) LIKE LOWER($1)
+            OR LOWER(COALESCE(o.description, '')) LIKE LOWER($1))
           ORDER BY o.name
           LIMIT $2
         `, [`%${searchQuery}%`, searchLimit]),

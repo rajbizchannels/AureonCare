@@ -14,6 +14,17 @@ const TelehealthProviderManager = require('../services/telehealthProviders/index
 const notificationService = require('../services/notificationService');
 const { sendDbError } = require('../utils/dbErrors');
 
+// Whether the type and service this appointment was booked with have since been turned off or
+// deleted ('inactive' / 'deleted', null while live or when the type is free text), so screens can
+// mark them. The appointment itself keeps its type name and service either way.
+const CATALOGUE_STATUS = `
+             (SELECT CASE WHEN t.deleted_at IS NOT NULL THEN 'deleted' WHEN t.is_active = false THEN 'inactive' END
+                FROM appointment_types t WHERE lower(t.name) = lower(a.appointment_type)
+               ORDER BY (t.deleted_at IS NULL) DESC, t.is_active DESC LIMIT 1) AS appointment_type_status,
+             (SELECT ho.name FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_name,
+             (SELECT CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END
+                FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_status`;
+
 // Get all appointments
 router.get('/', async (req, res) => {
   try {
@@ -26,7 +37,7 @@ router.get('/', async (req, res) => {
              CONCAT(pr.first_name, ' ', pr.last_name) as doctor,
              pr.first_name as provider_first_name,
              pr.last_name as provider_last_name,
-             pr.specialization as provider_specialization
+             pr.specialization as provider_specialization,${CATALOGUE_STATUS}
       FROM appointments a
       LEFT JOIN patients p ON a.patient_id::text = p.id::text
       LEFT JOIN providers pr ON a.provider_id::text = pr.id::text
@@ -53,7 +64,7 @@ router.get('/:id', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(
-      'SELECT * FROM appointments WHERE id::text = $1::text',
+      `SELECT a.*,${CATALOGUE_STATUS} FROM appointments a WHERE a.id::text = $1::text`,
       [req.params.id]
     );
     if (result.rows.length === 0) {

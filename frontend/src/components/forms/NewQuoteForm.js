@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Tag, X } from 'lucide-react';
 import ThemedSelect from './ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 
 const emptyLineItem = () => ({
   id: Date.now() + Math.random(),
@@ -75,7 +76,8 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings();
+        // Only services still offered can be picked for a new line.
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);
@@ -412,6 +414,10 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
                             ? (t?.loading || 'Loading...')
                             : (t?.noneOffering || 'None')}
                         </option>
+                        {/* A line billed from a service that has since been turned off or deleted keeps it, marked. */}
+                        {item.offeringId && !offerings.some((o) => String(o.id) === String(item.offeringId)) && (
+                          <option value={item.offeringId}>{`${item.description || (t?.service || 'Service')}${statusSuffix('inactive', t || {})}`}</option>
+                        )}
                         {offerings.map((o) => (
                           <option key={o.id} value={o.id}>
                             {o.name}{o.price != null ? ` - $${parseFloat(o.price).toFixed(2)}` : ''}

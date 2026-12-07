@@ -41,7 +41,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings();
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);

@@ -22,6 +22,7 @@ router.get('/categories', async (req, res) => {
              COUNT(DISTINCT ho.id) as offering_count
       FROM service_categories sc
       LEFT JOIN healthcare_offerings ho ON sc.id = ho.category_id AND ho.is_active = true
+      WHERE sc.deleted_at IS NULL
       GROUP BY sc.id
       ORDER BY sc.display_order, sc.name
     `);
@@ -112,25 +113,20 @@ router.put('/categories/:id', async (req, res) => {
 });
 
 // Delete service category
+//
+// A soft delete: the row stays, turned off and stamped deleted_at. It leaves the category
+// list and every picker, while the services filed under it keep their category and show it
+// marked as deleted. Marked customised so a specialty-pack upgrade never brings it back.
 router.delete('/categories/:id', async (req, res) => {
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const { id } = req.params;
 
   try {
-    // Check if category has offerings
-    const checkResult = await pool.query(
-      'SELECT COUNT(*) as count FROM healthcare_offerings WHERE category_id = $1',
-      [id]
-    );
-
-    if (parseInt(checkResult.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete category with associated offerings. Please reassign or delete offerings first.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM service_categories WHERE id = $1 RETURNING *',
+      `UPDATE service_categories
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 
@@ -167,6 +163,8 @@ router.get('/', async (req, res) => {
       SELECT ho.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              COALESCE(
                (SELECT json_agg(json_build_object(
                  'id', op.id,
@@ -190,7 +188,7 @@ router.get('/', async (req, res) => {
              ) as review_count
       FROM healthcare_offerings ho
       LEFT JOIN service_categories sc ON ho.category_id = sc.id
-      WHERE 1=1
+      WHERE ho.deleted_at IS NULL
     `;
 
     const params = [];
@@ -268,6 +266,8 @@ router.get('/:id', async (req, res) => {
       SELECT ho.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              u.first_name || ' ' || u.last_name as created_by_name,
              COALESCE(
                (SELECT AVG(rating) FROM offering_reviews WHERE offering_id = ho.id AND is_approved = true),
@@ -467,8 +467,11 @@ router.put('/:id', async (req, res) => {
 
   try {
     // Build dynamic update query
+    // Column names are written into the SQL, so only plain lower-case names pass; deleted_at
+    // and is_customised are set by the delete and the edit themselves, never by the body.
     const fields = Object.keys(updates).filter(key =>
-      !['id', 'created_at', 'updated_at', 'view_count', 'booking_count'].includes(key)
+      /^[a-z][a-z0-9_]*$/.test(key) &&
+      !['id', 'created_at', 'updated_at', 'view_count', 'booking_count', 'deleted_at', 'is_customised'].includes(key)
     );
 
     if (fields.length === 0) {
@@ -500,25 +503,21 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete healthcare offering
+//
+// A soft delete: the row stays, turned off and stamped deleted_at, so its pricing, form
+// links, reviews and enrolments (which cascade on a real delete) are kept, and the
+// appointments, invoice lines and packages that name it still do. It leaves the service list
+// and every picker. Marked customised so a specialty-pack upgrade never brings it back.
 router.delete('/:id', async (req, res) => {
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const { id } = req.params;
 
   try {
-    // Check for dependencies
-    const appointmentCheck = await pool.query(
-      'SELECT COUNT(*) as count FROM appointments WHERE offering_id = $1',
-      [id]
-    );
-
-    if (parseInt(appointmentCheck.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete offering with associated appointments. Consider deactivating instead.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM healthcare_offerings WHERE id = $1 RETURNING *',
+      `UPDATE healthcare_offerings
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 
@@ -690,6 +689,8 @@ router.get('/packages/all', async (req, res) => {
       SELECT op.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              COALESCE(
                (SELECT json_agg(json_build_object(
                  'offering_id', po.offering_id,

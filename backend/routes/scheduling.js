@@ -356,7 +356,7 @@ router.get('/appointment-types/:providerId', optionalAuth, publicBookingTenant, 
         const result = await pool.query(
             `SELECT * FROM appointment_type_config
              WHERE provider_id = $1
-             AND is_active = true
+             AND is_active = true AND deleted_at IS NULL
              ORDER BY name`,
             [providerId]
         );
@@ -378,7 +378,7 @@ router.get('/appointment-types', optionalAuth, publicBookingTenant, async (req, 
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const result = await pool.query(
             `SELECT * FROM appointment_type_config
-             WHERE is_active = true
+             WHERE is_active = true AND deleted_at IS NULL
              ORDER BY name`
         );
 
@@ -518,8 +518,13 @@ router.delete('/appointment-types/:id', authenticate, authorize('admin'), async 
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { id } = req.params;
 
+        // Soft delete: bookings made with this type keep pointing at it (appointment_type_id)
+        // and keep their type name. Turned off, it drops out of the booking lists above.
         const result = await pool.query(
-            'DELETE FROM appointment_type_config WHERE id = $1 RETURNING *',
+            `UPDATE appointment_type_config
+                SET is_active = false, deleted_at = now(), updated_at = CURRENT_TIMESTAMP
+              WHERE id = $1 AND deleted_at IS NULL
+              RETURNING *`,
             [id]
         );
 

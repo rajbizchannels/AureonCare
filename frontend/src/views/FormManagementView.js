@@ -13,6 +13,7 @@ import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { FORM_CATEGORIES } from '../data/formTemplates';
 import { useShellTab } from '../hooks/useShellTab';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { catalogueStatus, statusSuffix } from '../utils/catalogueStatus';
 
 // ─── PDF Export ────────────────────────────────────────────────────────────
 const exportToPDF = async (template, submission, signatures) => {
@@ -813,7 +814,7 @@ const FormManagementView = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <p className={`font-medium text-sm ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{sub.template_name}</p>
+                        <p className={`font-medium text-sm ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{sub.template_name}{statusSuffix(catalogueStatus({ deletedAt: sub.template_deleted_at, isActive: sub.template_is_active }))}</p>
                         <StatusBadge status={sub.status} />
                         {sub.is_signed && <StatusBadge status="signed" />}
                       </div>
@@ -825,7 +826,11 @@ const FormManagementView = ({
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={async () => {
-                          const template = templates.find(t => t.id === sub.template_id || t.slug === sub.template_id) || { name: sub.template_name, fields: [] };
+                          // A template turned off or deleted since is not in the list, but the
+                          // server still has it, so the form exports with its own questions.
+                          const template = templates.find(t => t.id === sub.template_id || t.slug === sub.template_id)
+                            || (sub.template_id && await api.getFormTemplate(sub.template_id).catch(() => null))
+                            || { name: sub.template_name, fields: [] };
                           await handleExportPDF(template, sub);
                         }}
                         className={`p-2 rounded-lg border transition-colors ${dark ? 'border-slate-600 hover:bg-slate-700 text-slate-400' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}`}

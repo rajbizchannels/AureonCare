@@ -106,7 +106,7 @@ router.get('/templates', async (req, res) => {
         fc.icon as category_icon
       FROM form_templates ft
       LEFT JOIN form_categories fc ON ft.category_id = fc.id
-      WHERE 1=1
+      WHERE ft.deleted_at IS NULL
     `;
     const params = [];
     let p = 1;
@@ -338,9 +338,20 @@ router.delete('/templates/:id', async (req, res) => {
     await ensureTables(pool);
     const prev = await pool.query('SELECT * FROM form_templates WHERE id = $1', [req.params.id]);
     if (prev.rows.length === 0) return res.status(404).json({ error: 'Template not found' });
+    if (prev.rows[0].deleted_at) return res.status(404).json({ error: 'Template not found' });
     if (prev.rows[0].is_system_template) return res.status(403).json({ error: 'System templates cannot be deleted' });
 
-    await pool.query('DELETE FROM form_templates WHERE id = $1', [req.params.id]);
+    // A soft delete: the template stays, turned off and stamped deleted_at, so the forms
+    // already filled in with it (and its version history, which a real delete cascaded away)
+    // keep opening with their original questions. It leaves the template list and every
+    // picker. The slug is freed so a new template may take it. Marked customised so a
+    // specialty-pack upgrade never brings it back.
+    await pool.query(
+      `UPDATE form_templates
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = now(),
+              slug = CASE WHEN slug IS NULL THEN NULL ELSE left(slug, 200) || '--deleted-' || substr(md5(random()::text), 1, 8) END
+        WHERE id = $1`,
+      [req.params.id]);
     await logAudit(pool, { resourceType: 'template', resourceId: req.params.id, action: 'deleted', actorId, actorRole, previousState: prev.rows[0] });
     res.json({ message: 'Template deleted successfully' });
   } catch (error) {
@@ -428,6 +439,8 @@ router.get('/submissions', async (req, res) => {
       SELECT
         fs.*,
         ft.name as template_name_ref,
+        ft.is_active as template_is_active,
+        ft.deleted_at as template_deleted_at,
         ft.template_type,
         ft.category_slug,
         p.first_name || ' ' || p.last_name as patient_name,
@@ -559,6 +572,7 @@ router.get('/submissions/:id', async (req, res) => {
       `SELECT
         fs.*,
         ft.name as template_name_ref, ft.fields as template_fields, ft.settings as template_settings,
+        ft.is_active as template_is_active, ft.deleted_at as template_deleted_at,
         ft.require_signature, ft.require_witness, ft.fhir_questionnaire,
         p.first_name || ' ' || p.last_name as patient_name, p.mrn,
         u.first_name || ' ' || u.last_name as submitted_by_name
