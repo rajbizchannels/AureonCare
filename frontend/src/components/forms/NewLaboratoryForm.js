@@ -172,7 +172,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Laboratory Name <span className="text-red-400">*</span>
+                      Laboratory Name <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"

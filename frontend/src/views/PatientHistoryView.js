@@ -602,7 +602,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         {med.dosage_form && <span>{med.dosage_form}</span>}
                       </p>
                       {med.generic_name && (
-                        <p className={`text-xs italic ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <p className={`text-xs italic ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           {med.generic_name}
                         </p>
                       )}
@@ -931,13 +931,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     {rx.medicationName || rx.medication_name}
                   </h4>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       Prescribed by: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
                   )}
                   {(rx.prescribedDate || rx.prescribed_date) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       Date: {new Date(rx.prescribedDate || rx.prescribed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                     </p>
                   )}
@@ -1276,7 +1276,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     </p>
 
                     {order.provider_name && (
-                      <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         Ordered by: Dr. {order.provider_name}
                       </p>
                     )}
@@ -1478,7 +1478,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         rel="noopener noreferrer"
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                           theme === 'dark'
-                            ? 'bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30'
+                            ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 hover:bg-cyan-500/30'
                             : 'bg-cyan-100 text-cyan-700 hover:bg-cyan-200'
                         }`}
                       >

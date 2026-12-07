@@ -114,7 +114,7 @@ const AppointmentTypesManagementView = ({
               setEditingAppointmentTypeLocal(null);
               setShowFormLocal(true);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white`}
           >
             <Plus className="w-4 h-4" />
             {t.createAppointmentType || 'Create Appointment Type'}
@@ -238,8 +238,8 @@ const AppointmentTypesManagementView = ({
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           apt.isActive || apt.is_active
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-gray-500/20 text-gray-400'
+                            ? 'bg-green-500/20 text-green-700 dark:text-green-400'
+                            : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                         }`}>
                           {apt.isActive || apt.is_active ? 'Active' : 'Inactive'}
                         </span>

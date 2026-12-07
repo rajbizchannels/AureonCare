@@ -217,7 +217,7 @@ const NewBillingPaymentForm = ({ theme, api, patients, onClose, onSuccess, addNo
           {/* Patient Selection */}
           <div>
             <label className={labelClassName}>
-              {t?.patient || 'Patient'} <span className="text-red-400">*</span>
+              {t?.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -240,7 +240,7 @@ const NewBillingPaymentForm = ({ theme, api, patients, onClose, onSuccess, addNo
             <label className={labelClassName}>
               <span className="flex items-center gap-1">
                 <DollarSign className="w-4 h-4" />
-                {t?.amount || 'Amount'} <span className="text-red-400">*</span>
+                {t?.amount || 'Amount'} <span className="text-red-600 dark:text-red-400">*</span>
               </span>
             </label>
             <input
@@ -260,7 +260,7 @@ const NewBillingPaymentForm = ({ theme, api, patients, onClose, onSuccess, addNo
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClassName}>
-                {t?.paymentMethod || 'Payment Method'} <span className="text-red-400">*</span>
+                {t?.paymentMethod || 'Payment Method'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -277,7 +277,7 @@ const NewBillingPaymentForm = ({ theme, api, patients, onClose, onSuccess, addNo
 
             <div>
               <label className={labelClassName}>
-                {t?.paymentDate || 'Payment Date'} <span className="text-red-400">*</span>
+                {t?.paymentDate || 'Payment Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -293,7 +293,7 @@ const NewBillingPaymentForm = ({ theme, api, patients, onClose, onSuccess, addNo
           {/* Status */}
           <div>
             <label className={labelClassName}>
-              {t?.status || 'Status'} <span className="text-red-400">*</span>
+              {t?.status || 'Status'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}

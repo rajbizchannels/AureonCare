@@ -156,7 +156,7 @@ const Modal = ({ title, onClose, children, wide }) => (
 const FormField = ({ label, required, error, children, className }) => (
   <div className={className}>
     <label className="block text-xs font-medium text-gray-600 dark:text-slate-400 mb-1">
-      {label}{required && <span className="text-red-500 ml-0.5">*</span>}
+      {label}{required && <span className="text-red-600 dark:text-red-400 ml-0.5">*</span>}
     </label>
     {children}
     {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
@@ -206,7 +206,7 @@ const Table = ({ headers, children, empty, theme }) => (
         {children}
       </tbody>
     </table>
-    {empty && <div className={`text-center py-12 text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{empty}</div>}
+    {empty && <div className={`text-center py-12 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{empty}</div>}
   </div>
 );
 
@@ -493,7 +493,7 @@ const PurchaseOrderForm = ({ suppliers, items, onSave, onClose, currency = 'USD'
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-medium text-gray-600 dark:text-slate-400">{t.lineItems || 'Line Items'}</p>
-          <button type="button" onClick={addLine} className="text-xs text-orange-600 hover:text-orange-700 flex items-center gap-1">
+          <button type="button" onClick={addLine} className="text-xs text-orange-700 hover:text-orange-800 dark:text-orange-400 dark:hover:text-orange-300 flex items-center gap-1">
             <Plus size={12} /> {t.addItem || 'Add Item'}
           </button>
         </div>
@@ -1082,7 +1082,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
             )}
           </h3>
           {lowStockItems.length === 0 ? (
-            <div className={`text-sm text-center py-6 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+            <div className={`text-sm text-center py-6 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               <CheckCircle size={24} className="mx-auto mb-2 text-green-400" />
               {t.invAllAdequatelyStocked || 'All items are adequately stocked'}
             </div>
@@ -1102,7 +1102,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
                 </div>
               ))}
               {lowStockItems.length > 10 && (
-                <p className={`text-xs text-center pt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                <p className={`text-xs text-center pt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   {(t.invMoreItems || '+{count} more items').replace('{count}', lowStockItems.length - 10)}
                 </p>
               )}
@@ -1117,7 +1117,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
             {t.invRecentMovements || 'Recent Movements'}
           </h3>
           {movements.length === 0 ? (
-            <div className={`text-sm text-center py-6 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+            <div className={`text-sm text-center py-6 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {t.invNoRecentMovements || 'No recent stock movements'}
             </div>
           ) : (
@@ -1150,7 +1150,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
           {t.invItemsByCategory || 'Items by Category'}
         </h3>
         {categories.length === 0 ? (
-          <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.invNoCategories || 'No categories defined'}</p>
+          <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.invNoCategories || 'No categories defined'}</p>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {categories.filter(c => c.is_active !== false).map(cat => {
@@ -1159,7 +1159,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
                 <div key={cat.id} className={`rounded-lg border p-3 text-center ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
                   <p className={`text-xs font-medium truncate ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{cat.name}</p>
                   <p className={`text-lg font-bold mt-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{count}</p>
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.items || 'Items'}</p>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.items || 'Items'}</p>
                 </div>
               );
             })}
@@ -1228,14 +1228,14 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
               <td className={`px-4 py-3 font-mono text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{item.item_number || '—'}</td>
               <td className="px-4 py-3">
                 <div className={`font-medium text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{item.name}</div>
-                {item.sku && <div className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.sku || 'SKU'}: {item.sku}</div>}
+                {item.sku && <div className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.sku || 'SKU'}: {item.sku}</div>}
               </td>
               <td className={`px-4 py-3 text-xs capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{itemTypeLabels[item.item_type] || item.item_type?.replace(/_/g, ' ')}</td>
               <td className={`px-4 py-3 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{catName}</td>
               <td className="px-4 py-3">
                 <div className={`flex items-center gap-1.5 text-sm font-medium ${isLow ? 'text-red-500' : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   {isLow && <AlertTriangle size={12} />}
-                  {item.quantity_on_hand ?? 0} <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{unitLabels[item.unit_of_measure] || item.unit_of_measure}</span>
+                  {item.quantity_on_hand ?? 0} <span className={`text-xs font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{unitLabels[item.unit_of_measure] || item.unit_of_measure}</span>
                 </div>
               </td>
               <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{item.reorder_level ?? '—'}</td>
@@ -1313,14 +1313,14 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
             <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-300' : ''}`}>{formatDate(mov.movement_date)}</td>
             <td className="px-4 py-3">
               <div className={`font-medium text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{mov.item_name}</div>
-              {mov.item_sku && <div className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{mov.item_sku}</div>}
+              {mov.item_sku && <div className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{mov.item_sku}</div>}
             </td>
             <td className="px-4 py-3"><Badge status={mov.movement_type} /></td>
             <td className="px-4 py-3">
               <span className={`text-sm font-bold ${['in','return'].includes(mov.movement_type) ? 'text-green-600' : 'text-red-500'}`}>
                 {['in','return'].includes(mov.movement_type) ? '+' : '-'}{mov.quantity}
               </span>
-              {mov.unit_of_measure && <span className={`text-xs ml-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{unitLabels[mov.unit_of_measure] || mov.unit_of_measure}</span>}
+              {mov.unit_of_measure && <span className={`text-xs ml-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{unitLabels[mov.unit_of_measure] || mov.unit_of_measure}</span>}
             </td>
             <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-300' : ''}`}>{mov.unit_cost ? formatCurrency(mov.unit_cost, currency) : '—'}</td>
             <td className={`px-4 py-3 text-xs font-mono ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{mov.lot_number || '—'}</td>
@@ -1510,7 +1510,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
             <td className={`px-4 py-3 font-mono text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{sup.supplier_number || sup.id?.slice(0, 8)}</td>
             <td className="px-4 py-3">
               <div className={`font-medium text-sm ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{sup.name}</div>
-              {sup.city && <div className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{sup.city}{sup.country ? `, ${sup.country}` : ''}</div>}
+              {sup.city && <div className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{sup.city}{sup.country ? `, ${sup.country}` : ''}</div>}
             </td>
             <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-300' : ''}`}>{sup.contact_name || '—'}</td>
             <td className={`px-4 py-3 text-sm ${theme === 'dark' ? 'text-slate-300' : ''}`}>
@@ -1656,7 +1656,7 @@ export default function InventoryView({ theme, api, user, addNotification, setCu
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">
         {loading ? (
-          <div className={`flex items-center justify-center h-48 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+          <div className={`flex items-center justify-center h-48 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             <RefreshCw size={24} className="animate-spin mr-2" /> {t.loading || 'Loading'}…
           </div>
         ) : tabContent[activeTab]?.()}

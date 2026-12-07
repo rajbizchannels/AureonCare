@@ -173,7 +173,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.payerId || 'Payer ID'} <span className="text-red-400">*</span>
+                    {t.payerId || 'Payer ID'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -187,7 +187,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.payerName || 'Payer Name'} <span className="text-red-400">*</span>
+                    {t.payerName || 'Payer Name'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -201,7 +201,7 @@ const NewInsurancePayerForm = ({ theme, api, onClose, onSuccess, addNotification
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.payerType || 'Payer Type'} <span className="text-red-400">*</span>
+                    {t.payerType || 'Payer Type'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <ThemedSelect
                     theme={theme}

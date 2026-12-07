@@ -719,7 +719,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                 </label>
                 <button
                   onClick={handleSelectAll}
-                  className="text-sm text-blue-600 hover:text-blue-700"
+                  className={`text-sm ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
                 >
                   {selectedModules.length === modules.length ? (t.archiveDeselectAll || 'Deselect All') : (t.archiveSelectAll || 'Select All')}
                 </button>
@@ -1416,7 +1416,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                         <div>
                           <button
                             onClick={() => setExpandedArchive(expandedArchive === archive.id ? null : archive.id)}
-                            className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"
+                            className={`text-sm flex items-center gap-1 ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
                           >
                             {expandedArchive === archive.id ? (
                               <>
@@ -1592,7 +1592,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                             setSelectedTable(null);
                             handleBrowseArchive(selectedArchive.id, selectedArchive.name);
                           }}
-                          className="text-sm text-blue-600 hover:text-blue-700"
+                          className={`text-sm ${theme === 'dark' ? 'text-blue-400 hover:text-blue-300' : 'text-blue-600 hover:text-blue-700'}`}
                         >
                           {t.archiveBackToTables || '← Back to Tables'}
                         </button>

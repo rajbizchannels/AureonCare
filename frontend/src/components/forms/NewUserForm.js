@@ -256,7 +256,7 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Password <span className="text-red-400">*</span>
+                  Password <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="password"
@@ -271,7 +271,7 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Confirm Password <span className="text-red-400">*</span>
+                  Confirm Password <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="password"

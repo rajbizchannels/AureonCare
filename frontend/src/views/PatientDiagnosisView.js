@@ -326,7 +326,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               ? 'No diagnoses found'
               : 'No diagnoses yet'}
           </h3>
-          <p className={`mb-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
+          <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {searchTerm || filterStatus !== 'all' || filterPatient !== 'all'
               ? 'Try adjusting your search or filters'
               : 'Get started by adding your first diagnosis'}
@@ -360,7 +360,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                       <User className="w-4 h-4" />
                       <span className="font-medium">{diagnosis.patientName || 'Unknown Patient'}</span>
                     </div>
-                    <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>•</span>
+                    <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}>•</span>
                     <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {diagnosis.diagnosisName || 'Unnamed Diagnosis'}
                     </span>

@@ -167,7 +167,7 @@ const SignatureCapture = ({
             style={{ height: '120px' }}
           />
           {!hasSignature && (
-            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none text-sm ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+            <div className={`absolute inset-0 flex items-center justify-center pointer-events-none text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
               Sign here
             </div>
           )}
@@ -186,7 +186,7 @@ const SignatureCapture = ({
         </div>
       )}
 
-      <p className={`text-xs mt-2 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+      <p className={`text-xs mt-2 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
         By signing, you agree that this electronic signature is legally binding.
       </p>
 

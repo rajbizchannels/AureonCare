@@ -878,7 +878,7 @@ const EPrescribeModal = ({
                     <Search className={`absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
                   )}
                 </div>
-                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   Results appear automatically as you type (minimum 2 characters)
                 </p>
               </div>
@@ -933,12 +933,12 @@ const EPrescribeModal = ({
                         </div>
                         <div className="text-right">
                           {med.isGeneric && (
-                            <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">
+                            <span className="px-2 py-1 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">
                               Generic
                             </span>
                           )}
                           {med.controlledSubstance && (
-                            <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs ml-2">
+                            <span className="px-2 py-1 bg-red-500/20 text-red-700 dark:text-red-400 rounded text-xs ml-2">
                               C-{med.deaSchedule}
                             </span>
                           )}
@@ -1172,12 +1172,12 @@ const EPrescribeModal = ({
                           <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                             {selectedPharmacy.pharmacyName}
                             {(selectedPharmacy.isPreferred || selectedPharmacy.is_preferred) && (
-                              <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">
+                              <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">
                                 Preferred
                               </span>
                             )}
                             {selectedPharmacy.acceptsErx && (
-                              <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">
+                              <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded text-xs">
                                 eRx Enabled
                               </span>
                             )}
@@ -1243,7 +1243,7 @@ const EPrescribeModal = ({
                     </div>
                   )}
                   {!selectedPharmacy && (
-                    <p className={`text-xs italic pt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs italic pt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       No pharmacy selected - prescriptions will be created but not sent electronically
                     </p>
                   )}

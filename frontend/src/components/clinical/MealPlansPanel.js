@@ -99,7 +99,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
             <select className={input} value={add.meal} onChange={(e) => setAdd({ ...add, meal: e.target.value })} aria-label="Meal">{MEALS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
             <input type="number" min="1" className={`${input} w-28`} value={add.grams} onChange={(e) => setAdd({ ...add, grams: e.target.value })} placeholder="grams" aria-label="Grams (empty = 1 serving)" />
             <label className="text-sm flex items-center gap-1"><input type="checkbox" checked={add.everyDay} onChange={(e) => setAdd({ ...add, everyDay: e.target.checked })} /> every day</label>
-            <button type="button" onClick={() => setNewFood({ name: '', brand: '', kcal: '', protein_g: '', carbs_g: '', fat_g: '', fibre_g: '', default_serving_g: '', serving_label: '', allergens: '' })} className="text-sm text-cyan-600 hover:underline">+ Your own food</button>
+            <button type="button" onClick={() => setNewFood({ name: '', brand: '', kcal: '', protein_g: '', carbs_g: '', fat_g: '', fibre_g: '', default_serving_g: '', serving_label: '', allergens: '' })} className={`text-sm ${dark ? 'text-cyan-400' : 'text-cyan-700'} hover:underline`}>+ Your own food</button>
           </div>
           {foods.length > 0 && (
             <ul className={`mb-3 max-h-56 overflow-auto rounded-lg border divide-y text-sm ${dark ? 'border-slate-700 divide-slate-700' : 'border-gray-200 divide-gray-200'}`}>
@@ -114,7 +114,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
           {q.trim().length >= 2 && (
             <div className="mb-3 text-sm">
               {!fdc ? (
-                <button type="button" onClick={searchFdc} disabled={fdcBusy} className="text-cyan-600 hover:underline disabled:opacity-50">
+                <button type="button" onClick={searchFdc} disabled={fdcBusy} className={`${dark ? 'text-cyan-400' : 'text-cyan-700'} hover:underline disabled:opacity-50`}>
                   {fdcBusy ? 'Searching…' : `Not here? Search USDA FoodData Central for “${q.trim()}”`}
                 </button>
               ) : (

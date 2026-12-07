@@ -306,10 +306,10 @@ const PracticeManagementView = ({
 
   // Helper function to get appointments for a specific date
   const getAppointmentsForDate = (date) => {
-    return filteredAppointments.filter(apt => {
-      const aptDate = getAppointmentDateTime(apt);
-      return aptDate.toDateString() === date.toDateString();
-    });
+    // A day reads top to bottom from the earliest visit, whatever order the list uses.
+    return filteredAppointments
+      .filter(apt => getAppointmentDateTime(apt).toDateString() === date.toDateString())
+      .sort((a, b) => getAppointmentDateTime(a) - getAppointmentDateTime(b));
   };
 
   // Get current week dates
@@ -708,7 +708,7 @@ const PracticeManagementView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{appointmentType}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                         }`}>
                           {apt.status}
                         </span>
@@ -867,7 +867,7 @@ const PracticeManagementView = ({
                           : theme === 'dark' ? 'bg-slate-800/50 border-slate-700 hover:bg-slate-800' : 'bg-white border-gray-300 hover:bg-gray-50'
                       }`}
                     >
-                      <div className={`text-sm font-semibold mb-2 ${isToday ? 'text-cyan-400' : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`text-sm font-semibold mb-2 ${isToday ? (theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700') : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {date.getDate()}
                       </div>
                       <div className="space-y-1">
@@ -963,7 +963,7 @@ const PracticeManagementView = ({
                         {/* Right: status badge + action buttons */}
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                           }`}>
                             {apt.status}
                           </span>
@@ -1144,7 +1144,7 @@ const PracticeManagementView = ({
                       <div className="flex items-center gap-3 flex-wrap">
                         {getStatusBadge(entry.status)}
                         {entry.priority && getPriorityBadge(entry.priority)}
-                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           Added: {formatDate(entry.createdAt)}
                         </span>
                       </div>

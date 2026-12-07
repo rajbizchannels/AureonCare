@@ -438,7 +438,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.patient || 'Patient'} <span className="text-red-400">*</span>
+                  {t.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -456,7 +456,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.insurancePayer || 'Insurance Payer'} <span className="text-red-400">*</span>
+                  {t.insurancePayer || 'Insurance Payer'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 {selectedPatientInsurer ? (
                   <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-gray-100 border-gray-300'}`}>
@@ -522,7 +522,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.serviceDate || 'Service Date'} <span className="text-red-400">*</span>
+                  {t.serviceDate || 'Service Date'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="date"
@@ -535,7 +535,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.claimAmount || 'Claim Amount ($)'} <span className="text-red-400">*</span>
+                  {t.claimAmount || 'Claim Amount ($)'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="number"
@@ -553,7 +553,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
             {/* Diagnosis Codes Search and Selection */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.diagnosisCodes || 'Diagnosis Codes (ICD-10)'} <span className="text-red-400">*</span>
+                {t.diagnosisCodes || 'Diagnosis Codes (ICD-10)'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
 
               {/* Existing Patient Diagnoses Dropdown */}
@@ -646,7 +646,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 ))}
               </div>
               {selectedDiagnoses.length === 0 && (
-                <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   {t.searchAndSelectDiagnoses || 'Search and select diagnosis codes above'}
                 </p>
               )}
@@ -655,7 +655,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
             {/* Procedure Codes Search and Selection */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.procedureCodes || 'Procedure Codes (CPT)'} <span className="text-red-400">*</span>
+                {t.procedureCodes || 'Procedure Codes (CPT)'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
 
               {/* Search Input */}
@@ -716,7 +716,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                 ))}
               </div>
               {selectedProcedures.length === 0 && (
-                <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   {t.searchAndSelectProcedures || 'Search and select procedure codes above'}
                 </p>
               )}
@@ -741,7 +741,7 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
               <div className="flex items-start gap-3">
                 <Bot className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-cyan-400 text-sm font-medium mb-1">{t.aiCodingAssistant || 'AI Coding Assistant'}</p>
+                  <p className={`${theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700'} text-sm font-medium mb-1`}>{t.aiCodingAssistant || 'AI Coding Assistant'}</p>
                   <p className={`text-xs ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     {t.aiCodingAssistantDescription || 'Search for diagnosis and procedure codes by description or code. Codes are automatically populated from the medical codes database.'}
                   </p>

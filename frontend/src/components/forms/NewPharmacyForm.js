@@ -183,7 +183,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Pharmacy Name <span className="text-red-400">*</span>
+                      Pharmacy Name <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"

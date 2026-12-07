@@ -77,7 +77,7 @@ const FoodDiaryPanel = ({ patientId, theme, addNotification }) => {
           <button type="button" onClick={() => setTo(addDays(to, -7))} aria-label="Previous week"><ChevronLeft className="w-4 h-4" /></button>
           <span>{fmtDay(from)} – {fmtDay(to)}</span>
           <button type="button" onClick={() => setTo(addDays(to, 7))} disabled={to >= iso(new Date())} aria-label="Next week" className="disabled:opacity-30"><ChevronRight className="w-4 h-4" /></button>
-          <button type="button" onClick={() => setAdding({ date: to, meal: 'breakfast', q: '', grams: '' })} className="ml-2 inline-flex items-center gap-1 text-cyan-600 hover:underline"><Plus className="w-4 h-4" /> Entry</button>
+          <button type="button" onClick={() => setAdding({ date: to, meal: 'breakfast', q: '', grams: '' })} className={`ml-2 inline-flex items-center gap-1 ${dark ? 'text-cyan-400' : 'text-cyan-700'} hover:underline`}><Plus className="w-4 h-4" /> Entry</button>
         </div>
       </div>
       <p className={`text-sm ${muted}`}>
@@ -123,7 +123,7 @@ const FoodDiaryPanel = ({ patientId, theme, addNotification }) => {
       )}
       {data.entries.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer text-cyan-600">What was eaten ({data.entries.length} entries)</summary>
+          <summary className={`cursor-pointer ${dark ? 'text-cyan-400' : 'text-cyan-700'}`}>What was eaten ({data.entries.length} entries)</summary>
           <ul className="mt-2 space-y-1">
             {data.entries.map((e) => (
               <li key={e.id} className={`rounded px-2 py-1 ${dark ? 'bg-slate-900/40' : 'bg-gray-50'}`}>

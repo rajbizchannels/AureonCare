@@ -722,7 +722,7 @@ const DiagnosisForm = ({
                   onApplyCodes={({ icd, cpt }) => setFormData((prev) => ({
                     ...prev, icdCodes: mergeCodes(prev.icdCodes, icd), cptCodes: mergeCodes(prev.cptCodes, cpt),
                   }))} />
-                <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   {t.aiSuggestCodesHint || 'Uses the diagnosis name and SOAP note above'}
                 </span>
               </div>
