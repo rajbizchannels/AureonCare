@@ -42,8 +42,10 @@ function validatePlan(b) {
 // A plan is an offering of kind 'membership': the offering holds the catalogue entry (name, description,
 // category, active, online); membership_plans holds the billing terms. A plan can be joined only while its
 // offering is active and not deleted. PLAN_SQL selects plans with the offering's name and description.
-const PLAN_SQL = `SELECT p.*, COALESCE(o.name, p.name) AS name, COALESCE(o.description, p.description) AS description,
-         o.id AS offering_id, o.category_id AS offering_category_id,
+const PLAN_SQL = `SELECT p.id, p.price, p.billing_interval, p.included_sessions, p.included_offering_ids, p.discount_percent, p.signup_fee,
+         p.min_term_periods, p.available_online, p.is_active, p.created_by, p.created_at, p.updated_at,
+         COALESCE(o.name, p.name) AS name, COALESCE(o.description, p.description) AS description,
+         p.offering_id, o.category_id AS offering_category_id,
          (p.is_active AND (o.id IS NULL OR (o.is_active AND o.deleted_at IS NULL))) AS available,
          o.deleted_at AS offering_deleted_at
     FROM membership_plans p LEFT JOIN healthcare_offerings o ON o.id = p.offering_id`;

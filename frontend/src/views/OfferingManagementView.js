@@ -10,6 +10,7 @@ import { useShellTab } from '../hooks/useShellTab';
 import { FORM_TEMPLATES } from '../data/formTemplates';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import { catalogueStatus, statusSuffix } from '../utils/catalogueStatus';
+import MembershipPlanForm, { EMPTY_PLAN } from '../components/billing/MembershipPlanForm';
 import { Package, FolderTree, DollarSign, Users, Star, Tag, TrendingUp, Plus, Edit2, Trash2, Eye, EyeOff, Search, Filter, X, Check, Clock, Calendar, Award, BarChart3, ShoppingCart, ClipboardList, ToggleLeft, ToggleRight } from 'lucide-react';
 
 const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
@@ -43,6 +44,13 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       module: 'Offerings',
     });
   }, [logViewAccess]);
+
+  // Membership plans are offerings (offering_kind 'membership') with billing terms in membership_plans.
+  const [membershipForm, setMembershipForm] = useState(null);
+  const editMembership = (offering) => {
+    const mp = offering.membership_plan;
+    setMembershipForm(mp ? { ...EMPTY_PLAN, ...mp, name: offering.name, description: offering.description || '', available_online: !!offering.available_online, included_sessions: mp.included_sessions ?? '' } : { ...EMPTY_PLAN });
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -477,7 +485,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             </button>
           </div>
 
-          <div className="ml-auto">
+          <div className="ml-auto flex">
             {activeTab === 'offerings' && (
               <button
                 onClick={() => openModal('offering')}
@@ -485,6 +493,16 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               >
                 <Plus className="w-4 h-4" />
                 Add New Service
+              </button>
+            )}
+            {activeTab === 'offerings' && (
+              <button
+                onClick={() => setMembershipForm({ ...EMPTY_PLAN })}
+                data-testid="new-membership"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition-colors"
+              >
+                <Award className="w-4 h-4" />
+                New Membership Plan
               </button>
             )}
             {activeTab === 'packages' && (
@@ -528,6 +546,18 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
           {/* Offerings Tab */}
           {activeTab === 'offerings' && (
             <>
+            {membershipForm && (
+              <div className="mb-6">
+                <MembershipPlanForm
+                  key={membershipForm.id || 'new'}
+                  plan={membershipForm}
+                  theme={theme}
+                  addNotification={(_t, m) => showToast('error', m)}
+                  onCancel={() => setMembershipForm(null)}
+                  onSaved={() => { setMembershipForm(null); showToast('success', 'Membership plan saved'); fetchData(); }}
+                />
+              </div>
+            )}
             {showFormsPanel && selectedOfferingForForms && (
               <OfferingFormsPanel
                 offering={selectedOfferingForForms}
@@ -545,7 +575,8 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   key={offering.id}
                   offering={offering}
                   theme={theme}
-                  onEdit={() => openModal('offering', offering)}
+                  onEdit={() => (offering.membership_plan ? editMembership(offering) : openModal('offering', offering))}
+                  currency={currency}
                   onDelete={() => handleDeleteClick(offering.id, 'offering')}
                   onToggleStatus={() => toggleStatus(offering.id, 'offering', offering.is_active)}
                   onManageForms={() => openFormsPanel(offering)}
@@ -635,7 +666,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
 };
 
 // Offering Card Component
-const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive }) => (
+const OfferingCard = ({ offering, theme, currency, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive }) => (
   <div className={`rounded-lg border p-6 ${
     theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
   } ${isFormsActive ? 'ring-2 ring-teal-500' : ''}`}>
@@ -656,6 +687,13 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
           )}
           {offering.is_featured && (
             <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+          )}
+          {offering.membership_plan && (
+            <span data-testid="membership-badge" className={`text-xs px-2 py-1 rounded-full ${theme === 'dark' ? 'bg-cyan-900/50 text-cyan-200' : 'bg-cyan-100 text-cyan-800'}`}>
+              Membership · {formatCurrency(offering.membership_plan.price, currency)}/{offering.membership_plan.billing_interval}
+              {offering.membership_plan.included_sessions != null ? ` · ${offering.membership_plan.included_sessions} sessions` : ''}
+              {Number(offering.membership_plan.discount_percent) > 0 ? ` · ${Number(offering.membership_plan.discount_percent)}% off` : ''}
+            </span>
           )}
         </div>
       </div>

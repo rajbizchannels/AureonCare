@@ -185,7 +185,10 @@ router.get('/', async (req, res) => {
              COALESCE(
                (SELECT COUNT(*) FROM offering_reviews WHERE offering_id = ho.id AND is_approved = true),
                0
-             ) as review_count
+             ) as review_count,
+             -- A membership offering carries its billing terms (membership_plans, migration 129).
+             (SELECT row_to_json(mp) FROM (SELECT id, price, billing_interval, included_sessions, included_offering_ids, discount_percent,
+                                                 signup_fee, min_term_periods, is_active FROM membership_plans WHERE offering_id = ho.id) mp) as membership_plan
       FROM healthcare_offerings ho
       LEFT JOIN service_categories sc ON ho.category_id = sc.id
       WHERE ho.deleted_at IS NULL
@@ -492,6 +495,8 @@ router.put('/:id', async (req, res) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Offering not found' });
     }
+    // A membership offering's name, description and online flag are the plan's too.
+    if (result.rows[0].offering_kind === 'membership') await require('../services/memberships').onOfferingChanged(pool, result.rows[0].id);
 
     res.json(result.rows[0]);
   } catch (error) {
@@ -523,6 +528,10 @@ router.delete('/:id', async (req, res) => {
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Offering not found' });
+    }
+    // Deleting a membership offering retires its plan: current members keep it, nobody new can join.
+    if (result.rows[0].offering_kind === 'membership') {
+      await pool.query('UPDATE membership_plans SET is_active = false, updated_at = now() WHERE offering_id = $1', [result.rows[0].id]).catch(() => {});
     }
 
     res.json({ message: 'Offering deleted successfully' });
