@@ -18,6 +18,9 @@
 -- Safe to re-run: the INSERT replaces the definition and the appends rebuild it, so the
 -- end state is the same however many times it runs.
 --
+-- Translations (de, fr, es, ar) are not published here: they ship with the backend
+-- (backend/data/specialty-packs/i18n) and are applied when a pack is previewed or applied.
+--
 -- A pack a clinician has marked approved is skipped entirely — approval is attached to
 -- that exact content, so publishing over it would make the sign-off a lie. Bump the
 -- version instead.
