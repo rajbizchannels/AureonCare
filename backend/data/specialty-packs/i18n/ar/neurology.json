@@ -1,12 +1,24 @@
 {
   "code": "neurology",
   "language": "ar",
+  "label": "طب الأعصاب",
+  "description": "إعداد أولي لعيادة طب أعصاب: أنواع مواعيد للعيادة والفيزيولوجيا العصبية، مع قائمة خدمات للصداع والصرع واضطرابات الحركة.",
+  "terminology": {
+    "provider": "طبيب أعصاب",
+    "providers": "أطباء الأعصاب"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
     },
+    "Neurophysiology": {
+      "name": "الفيزيولوجيا العصبية"
+    },
     "Headache": {
       "name": "الصداع"
+    },
+    "Movement Disorders": {
+      "name": "اضطرابات الحركة"
     }
   },
   "appointmentTypes": {
@@ -15,21 +27,117 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Electroencephalogram": {
+      "name": "تخطيط كهربية الدماغ"
+    },
+    "Nerve Conduction Study": {
+      "name": "دراسة التوصيل العصبي"
+    },
+    "Botulinum Toxin Clinic": {
+      "name": "عيادة توكسين البوتولينوم"
+    },
+    "Infusion": {
+      "name": "التسريب الوريدي"
+    }
+  },
+  "offerings": {
+    "New Patient Neurology Consultation": {
+      "name": "استشارة أعصاب لمريض جديد"
+    },
+    "Follow-up Neurology Consultation": {
+      "name": "استشارة أعصاب للمتابعة"
+    },
+    "Routine Electroencephalogram": {
+      "name": "تخطيط كهربية الدماغ الروتيني",
+      "preparationInstructions": "اغسل شعرك في الليلة السابقة ولا تستخدم البلسم أو الجل أو البخاخ. تجنب الكافيين يوم الفحص. نم أقل من المعتاد إذا طُلب منك ذلك."
+    },
+    "Electromyography": {
+      "name": "تخطيط كهربية العضل"
+    },
+    "Headache and Migraine Review": {
+      "name": "مراجعة الصداع والشقيقة"
+    },
+    "Botulinum Toxin for Chronic Migraine": {
+      "name": "توكسين البوتولينوم للشقيقة المزمنة"
+    },
+    "Epilepsy Review": {
+      "name": "مراجعة الصرع"
+    },
+    "Parkinson Disease Review": {
+      "name": "مراجعة مرض باركنسون"
+    },
+    "Tremor Assessment": {
+      "name": "تقييم الرعاش"
+    },
+    "Multiple Sclerosis Review": {
+      "name": "مراجعة التصلب المتعدد"
+    },
+    "Memory and Cognition Assessment": {
+      "name": "تقييم الذاكرة والإدراك"
+    },
+    "Neuropathy Assessment": {
+      "name": "تقييم اعتلال الأعصاب"
+    }
+  },
+  "inventoryCategories": {
+    "neuro_eeg": {
+      "name": "أقطاب وجل تخطيط الدماغ"
+    },
+    "neuro_emg": {
+      "name": "إبر تخطيط العضل"
+    },
+    "neuro_botulinum": {
+      "name": "توكسين البوتولينوم"
+    },
+    "neuro_infusion": {
+      "name": "مستلزمات التسريب"
     }
   },
   "formTemplates": {
     "neurology-intake": {
+      "name": "استمارة استقبال طب الأعصاب",
       "fields": {
         "main_problem": {
           "label": "ما الذي أتى بك؟",
           "options": {
-            "Dizziness": "الدوخة"
+            "Headaches": "الصداع",
+            "Blackouts or seizures": "نوبات فقدان الوعي أو التشنجات",
+            "Dizziness": "الدوخة",
+            "Weakness": "الضعف",
+            "Numbness or tingling": "الخدر أو الوخز",
+            "Tremor": "الرعاش",
+            "Memory problems": "مشكلات الذاكرة",
+            "Walking difficulty": "صعوبة المشي",
+            "Vision problems": "مشكلات الرؤية"
           }
+        },
+        "description": {
+          "label": "صف ما يحدث بكلماتك الخاصة"
+        },
+        "onset": {
+          "label": "متى بدأ، وهل ظهر فجأة أم تدريجيًا؟"
+        },
+        "frequency": {
+          "label": "كم مرة يحدث؟"
+        },
+        "witness_account": {
+          "label": "إذا شاهد أحد نوبة، فماذا وصف؟"
+        },
+        "triggers": {
+          "label": "أي شيء يحفّزه أو يزيده سوءًا"
+        },
+        "head_injury": {
+          "label": "أي إصابة كبيرة في الرأس سابقًا"
+        },
+        "family_neuro": {
+          "label": "الأمراض العصبية في العائلة"
         },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"
         },
         "driving": {
+          "label": "هل تقود السيارة؟",
           "options": {
             "No": "لا",
             "Yes": "نعم"

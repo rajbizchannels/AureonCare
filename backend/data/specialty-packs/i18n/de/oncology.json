@@ -22,11 +22,13 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Pain": "Schmerzen",
             "Tiredness": "Müdigkeit",
             "Nausea": "Übelkeit",
             "Weight loss": "Gewichtsverlust",
             "Breathlessness": "Atemnot",
-            "Low mood": "Gedrückte Stimmung"
+            "Low mood": "Gedrückte Stimmung",
+            "Numbness or tingling": "Taubheit oder Kribbeln"
           }
         },
         "medications": {

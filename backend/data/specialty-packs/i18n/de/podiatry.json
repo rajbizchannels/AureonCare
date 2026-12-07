@@ -27,6 +27,7 @@
           }
         },
         "diabetes": {
+          "label": "Haben Sie Diabetes?",
           "options": {
             "No": "Nein",
             "Type 1": "Typ 1",
@@ -45,6 +46,9 @@
             "With difficulty": "Mit Mühe",
             "No": "Nein"
           }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
         }
       }
     }

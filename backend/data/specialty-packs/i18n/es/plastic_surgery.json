@@ -28,6 +28,9 @@
   "inventoryCategories": {
     "plast_theatre": {
       "name": "Material fungible de quirófano"
+    },
+    "plast_injectables": {
+      "name": "Inyectables"
     }
   },
   "formTemplates": {
@@ -45,6 +48,12 @@
             "Ex-smoker": "Exfumador",
             "Current smoker": "Fumador actual"
           }
+        },
+        "diabetes": {
+          "label": "¿Tiene diabetes?"
+        },
+        "medications": {
+          "label": "Medicación actual, incluidos anticoagulantes"
         }
       }
     }

@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Continence": {
+      "name": "التحكم في الإخراج"
     }
   },
   "appointmentTypes": {
@@ -18,7 +21,11 @@
     "urology-intake": {
       "fields": {
         "main_problem": {
-          "label": "ما الذي أتى بك؟"
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Blood in urine": "دم في البول",
+            "Pain": "الألم"
+          }
         },
         "duration": {
           "label": "منذ متى وهذا مستمر؟"

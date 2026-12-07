@@ -1,9 +1,24 @@
 {
   "code": "nephrology",
   "language": "ar",
+  "label": "أمراض الكلى",
+  "description": "إعداد أولي لخدمة أمراض الكلى: أنواع مواعيد للعيادة والغسيل الكلوي، مع قائمة خدمات لمرض الكلى المزمن والغسيل والزراعة.",
+  "terminology": {
+    "provider": "طبيب كلى",
+    "providers": "أطباء الكلى"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Chronic Kidney Disease": {
+      "name": "مرض الكلى المزمن"
+    },
+    "Dialysis": {
+      "name": "الغسيل الكلوي"
+    },
+    "Transplant": {
+      "name": "زراعة الكلى"
     }
   },
   "appointmentTypes": {
@@ -12,15 +27,78 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "CKD Review": {
+      "name": "مراجعة مرض الكلى المزمن"
+    },
+    "Dialysis Session": {
+      "name": "جلسة غسيل كلوي"
+    },
+    "Access Review": {
+      "name": "مراجعة منفذ الغسيل"
+    },
+    "Transplant Follow-up": {
+      "name": "متابعة ما بعد الزراعة"
+    }
+  },
+  "offerings": {
+    "New Patient Nephrology Consultation": {
+      "name": "استشارة كلى لمريض جديد"
+    },
+    "Follow-up Nephrology Consultation": {
+      "name": "استشارة كلى للمتابعة"
+    },
+    "Chronic Kidney Disease Review": {
+      "name": "مراجعة مرض الكلى المزمن (شاملة)"
+    },
+    "Proteinuria Assessment": {
+      "name": "تقييم البيلة البروتينية"
+    },
+    "Renal Anaemia Management": {
+      "name": "علاج فقر الدم الكلوي"
+    },
+    "Haemodialysis Session": {
+      "name": "جلسة غسيل دموي"
+    },
+    "Peritoneal Dialysis Training": {
+      "name": "التدريب على الغسيل البريتوني"
+    },
+    "Dialysis Access Assessment": {
+      "name": "تقييم منفذ الغسيل الكلوي"
+    },
+    "Pre-dialysis Education": {
+      "name": "التثقيف قبل الغسيل الكلوي"
+    },
+    "Transplant Work-up": {
+      "name": "التحضير للزراعة"
+    },
+    "Post-transplant Review": {
+      "name": "مراجعة ما بعد الزراعة"
+    },
+    "Hypertension and Renal Review": {
+      "name": "مراجعة ارتفاع ضغط الدم ووظائف الكلى"
+    }
+  },
+  "inventoryCategories": {
+    "neph_dialysis": {
+      "name": "مستهلكات الغسيل الكلوي"
+    },
+    "neph_access": {
+      "name": "مستلزمات المنافذ الوعائية"
+    },
+    "neph_drugs": {
+      "name": "أدوية الكلى ومحفزات تكوين الكريات الحمر"
     }
   },
   "formTemplates": {
     "nephrology-intake": {
+      "name": "استمارة استقبال أمراض الكلى",
       "fields": {
         "referral_reason": {
           "label": "سبب الإحالة"
         },
         "known_kidney_disease": {
+          "label": "هل أُخبرت بأن لديك مرضًا في الكلى؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
@@ -28,9 +106,20 @@
           }
         },
         "urine_changes": {
-          "label": "هل لديك أي مما يلي؟"
+          "label": "هل لديك أي مما يلي؟",
+          "options": {
+            "Frothy urine": "بول رغوي",
+            "Blood in urine": "دم في البول",
+            "Passing less urine": "قلة كمية البول",
+            "Passing more at night": "كثرة التبول ليلًا",
+            "Swollen ankles or face": "تورم الكاحلين أو الوجه"
+          }
+        },
+        "bp_history": {
+          "label": "منذ متى تعاني من ارتفاع ضغط الدم، إن وُجد؟"
         },
         "diabetes": {
+          "label": "هل لديك السكري؟",
           "options": {
             "No": "لا",
             "Type 1": "النوع 1",
@@ -38,12 +127,21 @@
           }
         },
         "nsaids": {
+          "label": "هل تتناول مسكنات مضادة للالتهاب؟",
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Occasionally": "أحيانًا",
+            "Regularly": "بانتظام"
           }
         },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"
+        },
+        "family_kidney": {
+          "label": "أمراض الكلى في العائلة"
+        },
+        "dialysis_history": {
+          "label": "أي غسيل كلوي أو زراعة سابقة"
         }
       }
     }

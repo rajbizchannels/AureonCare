@@ -28,6 +28,9 @@
   "inventoryCategories": {
     "plast_theatre": {
       "name": "Consommables de bloc opératoire"
+    },
+    "plast_injectables": {
+      "name": "Médicaments injectables"
     }
   },
   "formTemplates": {
@@ -45,6 +48,12 @@
             "Ex-smoker": "Ancien fumeur",
             "Current smoker": "Fumeur actuel"
           }
+        },
+        "diabetes": {
+          "label": "Êtes-vous diabétique ?"
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris les anticoagulants"
         }
       }
     }

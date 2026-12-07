@@ -1,12 +1,24 @@
 {
   "code": "neurosurgery",
   "language": "ar",
+  "label": "جراحة الأعصاب",
+  "description": "إعداد أولي لعيادة جراحة أعصاب: أنواع مواعيد للاستشارة ومراجعة الصور الإشعاعية والعمليات، مع قائمة خدمات للعمود الفقري والجمجمة.",
+  "terminology": {
+    "provider": "جراح أعصاب",
+    "providers": "جراحو الأعصاب"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
     },
+    "Spine": {
+      "name": "العمود الفقري"
+    },
     "Cranial": {
       "name": "قحفي"
+    },
+    "Pain Procedures": {
+      "name": "إجراءات علاج الألم"
     }
   },
   "appointmentTypes": {
@@ -16,42 +28,126 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     },
+    "Imaging Review": {
+      "name": "مراجعة الصور الإشعاعية"
+    },
     "Pre-operative Assessment": {
       "name": "تقييم ما قبل الجراحة"
     },
     "Post-operative Review": {
       "name": "مراجعة ما بعد الجراحة"
+    },
+    "Spinal Injection": {
+      "name": "حقن في العمود الفقري"
     }
   },
   "offerings": {
+    "New Patient Neurosurgical Consultation": {
+      "name": "استشارة جراحة أعصاب لمريض جديد"
+    },
+    "Follow-up Neurosurgical Consultation": {
+      "name": "استشارة جراحة أعصاب للمتابعة"
+    },
+    "Imaging Review Consultation": {
+      "name": "استشارة لمراجعة الصور الإشعاعية"
+    },
+    "Lumbar Disc Surgery": {
+      "name": "جراحة القرص القطني",
+      "preparationInstructions": "لا تأكل شيئًا لمدة ست ساعات قبل العملية. رتّب المساعدة في المنزل؛ ستُنصح بعدم رفع الأشياء أو القيادة لعدة أسابيع."
+    },
+    "Cervical Spine Surgery": {
+      "name": "جراحة العمود الفقري العنقي"
+    },
+    "Lumbar Decompression": {
+      "name": "تخفيف الضغط القطني"
+    },
+    "Spinal Fusion Assessment": {
+      "name": "تقييم دمج الفقرات"
+    },
+    "Craniotomy": {
+      "name": "حج القحف"
+    },
+    "Hydrocephalus and Shunt Review": {
+      "name": "مراجعة استسقاء الرأس والتحويلة"
+    },
+    "Brain Tumour Review": {
+      "name": "مراجعة ورم الدماغ"
+    },
     "Epidural Steroid Injection": {
       "name": "حقن الستيرويد فوق الجافية"
+    },
+    "Nerve Root Block": {
+      "name": "إحصار جذر العصب"
+    }
+  },
+  "inventoryCategories": {
+    "nsurg_implants": {
+      "name": "غرسات العمود الفقري"
+    },
+    "nsurg_theatre": {
+      "name": "مستهلكات غرفة عمليات جراحة الأعصاب"
+    },
+    "nsurg_injectables": {
+      "name": "أدوية حقن لإجراءات الألم"
     }
   },
   "formTemplates": {
     "neurosurgical-intake": {
+      "name": "استمارة استقبال جراحة الأعصاب",
       "fields": {
         "referral_reason": {
           "label": "سبب الإحالة"
         },
         "symptom_area": {
+          "label": "أين توجد الأعراض؟",
           "options": {
+            "Head": "الرأس",
             "Neck": "الرقبة",
-            "Back": "الظهر"
+            "Arm": "الذراع",
+            "Back": "الظهر",
+            "Leg": "الساق"
+          }
+        },
+        "pain_vs_weakness": {
+          "label": "ما الذي تشعر به؟",
+          "options": {
+            "Pain": "الألم",
+            "Numbness": "الخدر",
+            "Pins and needles": "التنميل",
+            "Weakness": "الضعف",
+            "Loss of balance": "فقدان التوازن",
+            "Bladder or bowel changes": "تغيرات في المثانة أو الأمعاء"
           }
         },
         "red_flags": {
           "label": "هل لديك أي مما يلي؟",
           "options": {
+            "Loss of bladder control": "فقدان التحكم في المثانة",
+            "Loss of bowel control": "فقدان التحكم في الأمعاء",
+            "Numbness between the legs": "خدر بين الساقين",
+            "Rapidly worsening weakness": "ضعف يتفاقم بسرعة",
             "None of these": "لا شيء مما سبق"
           }
         },
         "onset": {
           "label": "متى بدأ؟"
         },
+        "imaging": {
+          "label": "الصور الإشعاعية التي أُجريت بالفعل، وأين ومتى"
+        },
+        "previous_spine_surgery": {
+          "label": "جراحة سابقة في العمود الفقري أو الدماغ"
+        },
+        "medications": {
+          "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
+        },
         "walking_aid": {
+          "label": "هل تستخدم وسيلة مساعدة على المشي؟",
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Stick": "عصا",
+            "Frame": "مشّاية",
+            "Wheelchair": "كرسي متحرك"
           }
         }
       }

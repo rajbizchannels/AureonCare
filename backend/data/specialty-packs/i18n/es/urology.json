@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Continence": {
+      "name": "Continencia"
     }
   },
   "appointmentTypes": {
@@ -18,7 +21,11 @@
     "urology-intake": {
       "fields": {
         "main_problem": {
-          "label": "¿Qué le trae por aquí?"
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Blood in urine": "Sangre en la orina",
+            "Pain": "Dolor"
+          }
         },
         "duration": {
           "label": "¿Desde cuándo le pasa?"

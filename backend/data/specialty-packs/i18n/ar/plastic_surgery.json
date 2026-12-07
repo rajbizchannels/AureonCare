@@ -28,6 +28,9 @@
   "inventoryCategories": {
     "plast_theatre": {
       "name": "مستهلكات غرفة العمليات"
+    },
+    "plast_injectables": {
+      "name": "الأدوية القابلة للحقن"
     }
   },
   "formTemplates": {
@@ -45,6 +48,12 @@
             "Ex-smoker": "مدخن سابق",
             "Current smoker": "مدخن حالي"
           }
+        },
+        "diabetes": {
+          "label": "هل لديك السكري؟"
+        },
+        "medications": {
+          "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
         }
       }
     }

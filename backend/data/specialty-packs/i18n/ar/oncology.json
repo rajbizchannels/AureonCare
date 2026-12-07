@@ -22,11 +22,13 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Pain": "الألم",
             "Tiredness": "التعب",
             "Nausea": "الغثيان",
             "Weight loss": "فقدان الوزن",
             "Breathlessness": "ضيق التنفس",
-            "Low mood": "تدنّي المزاج"
+            "Low mood": "تدنّي المزاج",
+            "Numbness or tingling": "الخدر أو الوخز"
           }
         },
         "medications": {

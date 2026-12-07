@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Continence": {
+      "name": "Kontinenz"
     }
   },
   "appointmentTypes": {
@@ -18,7 +21,11 @@
     "urology-intake": {
       "fields": {
         "main_problem": {
-          "label": "Was führt Sie zu uns?"
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Blood in urine": "Blut im Urin",
+            "Pain": "Schmerzen"
+          }
         },
         "duration": {
           "label": "Seit wann bestehen die Beschwerden?"

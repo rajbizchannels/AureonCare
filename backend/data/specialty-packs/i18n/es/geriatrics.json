@@ -1,29 +1,157 @@
 {
   "code": "geriatrics",
   "language": "es",
+  "label": "Geriatría",
+  "description": "Configuración inicial para una consulta de geriatría: tipos de cita más largos y un catálogo centrado en la valoración, las caídas, la cognición y la planificación anticipada de la atención.",
+  "terminology": {
+    "provider": "Geriatra",
+    "providers": "Geriatras"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
     },
     "Cognition": {
       "name": "Cognición"
+    },
+    "Falls and Mobility": {
+      "name": "Caídas y movilidad"
+    },
+    "Care Planning": {
+      "name": "Planificación de cuidados"
     }
   },
   "appointmentTypes": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Valoración geriátrica integral"
+    },
     "Follow-up Review": {
       "name": "Revisión de seguimiento"
     },
+    "Memory Clinic Assessment": {
+      "name": "Valoración en consulta de memoria"
+    },
+    "Falls Assessment": {
+      "name": "Valoración de caídas"
+    },
     "Medication Review": {
       "name": "Revisión de la medicación"
+    },
+    "Home Visit": {
+      "name": "Visita a domicilio"
     },
     "Family Meeting": {
       "name": "Reunión familiar"
     }
   },
+  "offerings": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "Valoración geriátrica integral"
+    },
+    "Established Patient Review": {
+      "name": "Revisión de paciente habitual"
+    },
+    "Cognitive Assessment and Care Plan": {
+      "name": "Valoración cognitiva y plan de cuidados"
+    },
+    "Dementia Follow-up": {
+      "name": "Seguimiento de demencia"
+    },
+    "Falls Risk Assessment": {
+      "name": "Valoración del riesgo de caídas"
+    },
+    "Gait and Balance Assessment": {
+      "name": "Valoración de la marcha y el equilibrio"
+    },
+    "Polypharmacy and Deprescribing Review": {
+      "name": "Revisión de polifarmacia y desprescripción"
+    },
+    "Advance Care Planning": {
+      "name": "Planificación anticipada de la atención"
+    },
+    "Continence Assessment": {
+      "name": "Valoración de la continencia"
+    },
+    "Frailty Review": {
+      "name": "Revisión de fragilidad"
+    }
+  },
+  "inventoryCategories": {
+    "ger_assessment": {
+      "name": "Herramientas de valoración"
+    },
+    "ger_mobility": {
+      "name": "Ayudas para la movilidad"
+    },
+    "ger_continence": {
+      "name": "Material para la incontinencia"
+    }
+  },
   "formTemplates": {
     "geriatric-assessment-intake": {
+      "name": "Admisión de valoración geriátrica",
       "fields": {
+        "completed_by": {
+          "label": "¿Quién rellena este formulario?",
+          "options": {
+            "The patient": "El paciente",
+            "A relative": "Un familiar",
+            "A carer": "Un cuidador"
+          }
+        },
+        "living_situation": {
+          "label": "Situación de convivencia",
+          "options": {
+            "Alone": "Solo/a",
+            "With a partner": "Con su pareja",
+            "With family": "Con la familia",
+            "Residential care": "Residencia asistida",
+            "Nursing home": "Residencia con atención de enfermería"
+          }
+        },
+        "mobility": {
+          "label": "Movilidad",
+          "options": {
+            "Independent": "Independiente",
+            "Walking stick": "Bastón",
+            "Walking frame": "Andador",
+            "Wheelchair": "Silla de ruedas",
+            "Bed-bound": "Encamado/a"
+          }
+        },
+        "falls_12m": {
+          "label": "Caídas en los últimos 12 meses"
+        },
+        "memory_concerns": {
+          "label": "¿Hay preocupación por la memoria?"
+        },
+        "adls": {
+          "label": "¿En cuáles de estas actividades necesita ayuda?",
+          "options": {
+            "Washing": "Asearse",
+            "Dressing": "Vestirse",
+            "Toileting": "Ir al baño",
+            "Eating": "Comer",
+            "Moving about": "Desplazarse",
+            "Managing medicines": "Manejar la medicación",
+            "Shopping": "Hacer la compra",
+            "Cooking": "Cocinar"
+          }
+        },
+        "continence": {
+          "label": "Continencia",
+          "options": {
+            "Continent": "Continente",
+            "Occasional accidents": "Escapes ocasionales",
+            "Incontinent of urine": "Incontinencia urinaria",
+            "Incontinent of both": "Incontinencia urinaria y fecal"
+          }
+        },
+        "carer_name": {
+          "label": "Cuidador principal y su número de teléfono"
+        },
         "advance_directive": {
+          "label": "¿Existe un documento de voluntades anticipadas o testamento vital?",
           "options": {
             "Yes": "Sí",
             "No": "No",

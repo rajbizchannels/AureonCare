@@ -27,6 +27,7 @@
           }
         },
         "diabetes": {
+          "label": "¿Tiene diabetes?",
           "options": {
             "No": "No",
             "Type 1": "Tipo 1",
@@ -45,6 +46,9 @@
             "With difficulty": "Con dificultad",
             "No": "No"
           }
+        },
+        "medications": {
+          "label": "Medicación actual, incluidos anticoagulantes"
         }
       }
     }

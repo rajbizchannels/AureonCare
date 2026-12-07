@@ -1,9 +1,24 @@
 {
   "code": "nephrology",
   "language": "de",
+  "label": "Nephrologie",
+  "description": "Startkonfiguration für einen nephrologischen Dienst: Terminarten für Sprechstunde und Dialyse, mit einem Katalog für CKD, Dialyse und Transplantation.",
+  "terminology": {
+    "provider": "Nephrologe/Nephrologin",
+    "providers": "Nephrologen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Chronic Kidney Disease": {
+      "name": "Chronische Nierenerkrankung"
+    },
+    "Dialysis": {
+      "name": "Dialyse"
+    },
+    "Transplant": {
+      "name": "Transplantation"
     }
   },
   "appointmentTypes": {
@@ -12,15 +27,78 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "CKD Review": {
+      "name": "CKD-Kontrolle"
+    },
+    "Dialysis Session": {
+      "name": "Dialysesitzung"
+    },
+    "Access Review": {
+      "name": "Shunt-/Zugangskontrolle"
+    },
+    "Transplant Follow-up": {
+      "name": "Nachsorge nach Transplantation"
+    }
+  },
+  "offerings": {
+    "New Patient Nephrology Consultation": {
+      "name": "Nephrologische Erstkonsultation"
+    },
+    "Follow-up Nephrology Consultation": {
+      "name": "Nephrologische Folgekonsultation"
+    },
+    "Chronic Kidney Disease Review": {
+      "name": "Kontrolle bei chronischer Nierenerkrankung"
+    },
+    "Proteinuria Assessment": {
+      "name": "Abklärung einer Proteinurie"
+    },
+    "Renal Anaemia Management": {
+      "name": "Behandlung der renalen Anämie"
+    },
+    "Haemodialysis Session": {
+      "name": "Hämodialysesitzung"
+    },
+    "Peritoneal Dialysis Training": {
+      "name": "Schulung Peritonealdialyse"
+    },
+    "Dialysis Access Assessment": {
+      "name": "Beurteilung des Dialysezugangs"
+    },
+    "Pre-dialysis Education": {
+      "name": "Schulung vor Dialysebeginn"
+    },
+    "Transplant Work-up": {
+      "name": "Transplantationsvorbereitung"
+    },
+    "Post-transplant Review": {
+      "name": "Kontrolle nach Transplantation"
+    },
+    "Hypertension and Renal Review": {
+      "name": "Kontrolle Bluthochdruck und Niere"
+    }
+  },
+  "inventoryCategories": {
+    "neph_dialysis": {
+      "name": "Dialyse-Verbrauchsmaterial"
+    },
+    "neph_access": {
+      "name": "Material für Gefäßzugänge"
+    },
+    "neph_drugs": {
+      "name": "Nephrologische Medikamente und ESA"
     }
   },
   "formTemplates": {
     "nephrology-intake": {
+      "name": "Nephrologische Aufnahme",
       "fields": {
         "referral_reason": {
           "label": "Grund der Überweisung"
         },
         "known_kidney_disease": {
+          "label": "Wurde Ihnen gesagt, dass Sie eine Nierenerkrankung haben?",
           "options": {
             "No": "Nein",
             "Yes": "Ja",
@@ -28,9 +106,20 @@
           }
         },
         "urine_changes": {
-          "label": "Trifft etwas davon zu?"
+          "label": "Trifft etwas davon zu?",
+          "options": {
+            "Frothy urine": "Schaumiger Urin",
+            "Blood in urine": "Blut im Urin",
+            "Passing less urine": "Weniger Urin",
+            "Passing more at night": "Vermehrtes nächtliches Wasserlassen",
+            "Swollen ankles or face": "Geschwollene Knöchel oder geschwollenes Gesicht"
+          }
+        },
+        "bp_history": {
+          "label": "Seit wann haben Sie Bluthochdruck, falls überhaupt?"
         },
         "diabetes": {
+          "label": "Haben Sie Diabetes?",
           "options": {
             "No": "Nein",
             "Type 1": "Typ 1",
@@ -38,12 +127,21 @@
           }
         },
         "nsaids": {
+          "label": "Nehmen Sie entzündungshemmende Schmerzmittel ein?",
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Occasionally": "Gelegentlich",
+            "Regularly": "Regelmäßig"
           }
         },
         "medications": {
           "label": "Aktuelle Medikamente mit Dosierung"
+        },
+        "family_kidney": {
+          "label": "Nierenerkrankungen in der Familie"
+        },
+        "dialysis_history": {
+          "label": "Frühere Dialyse oder Transplantation"
         }
       }
     }

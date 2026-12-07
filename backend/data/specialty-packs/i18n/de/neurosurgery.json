@@ -1,12 +1,24 @@
 {
   "code": "neurosurgery",
   "language": "de",
+  "label": "Neurochirurgie",
+  "description": "Startkonfiguration für eine neurochirurgische Praxis: Terminarten für Konsultation, Bildbefundbesprechung und OP, mit einem Katalog für Wirbelsäule und Schädel.",
+  "terminology": {
+    "provider": "Neurochirurg/Neurochirurgin",
+    "providers": "Neurochirurgen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
     },
+    "Spine": {
+      "name": "Wirbelsäule"
+    },
     "Cranial": {
       "name": "Kraniosakral"
+    },
+    "Pain Procedures": {
+      "name": "Schmerztherapeutische Eingriffe"
     }
   },
   "appointmentTypes": {
@@ -16,42 +28,126 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     },
+    "Imaging Review": {
+      "name": "Bildbefundbesprechung"
+    },
     "Pre-operative Assessment": {
       "name": "Präoperative Untersuchung"
     },
     "Post-operative Review": {
       "name": "Postoperative Kontrolle"
+    },
+    "Spinal Injection": {
+      "name": "Wirbelsäuleninjektion"
     }
   },
   "offerings": {
+    "New Patient Neurosurgical Consultation": {
+      "name": "Neurochirurgische Erstkonsultation"
+    },
+    "Follow-up Neurosurgical Consultation": {
+      "name": "Neurochirurgische Folgekonsultation"
+    },
+    "Imaging Review Consultation": {
+      "name": "Konsultation zur Bildbefundbesprechung"
+    },
+    "Lumbar Disc Surgery": {
+      "name": "Lumbale Bandscheibenoperation",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen. Organisieren Sie Hilfe zu Hause; Ihnen wird geraten, mehrere Wochen nicht zu heben und nicht Auto zu fahren."
+    },
+    "Cervical Spine Surgery": {
+      "name": "Operation an der Halswirbelsäule"
+    },
+    "Lumbar Decompression": {
+      "name": "Lumbale Dekompression"
+    },
+    "Spinal Fusion Assessment": {
+      "name": "Abklärung Wirbelsäulenfusion"
+    },
+    "Craniotomy": {
+      "name": "Kraniotomie"
+    },
+    "Hydrocephalus and Shunt Review": {
+      "name": "Kontrolle Hydrozephalus und Shunt"
+    },
+    "Brain Tumour Review": {
+      "name": "Hirntumor-Kontrolle"
+    },
     "Epidural Steroid Injection": {
       "name": "Epidurale Steroidinjektion"
+    },
+    "Nerve Root Block": {
+      "name": "Nervenwurzelblockade"
+    }
+  },
+  "inventoryCategories": {
+    "nsurg_implants": {
+      "name": "Wirbelsäulenimplantate"
+    },
+    "nsurg_theatre": {
+      "name": "OP-Verbrauchsmaterial Neurochirurgie"
+    },
+    "nsurg_injectables": {
+      "name": "Injektionspräparate für schmerztherapeutische Eingriffe"
     }
   },
   "formTemplates": {
     "neurosurgical-intake": {
+      "name": "Neurochirurgische Aufnahme",
       "fields": {
         "referral_reason": {
           "label": "Grund der Überweisung"
         },
         "symptom_area": {
+          "label": "Wo treten die Beschwerden auf?",
           "options": {
+            "Head": "Kopf",
             "Neck": "Nacken",
-            "Back": "Rücken"
+            "Arm": "Arm",
+            "Back": "Rücken",
+            "Leg": "Bein"
+          }
+        },
+        "pain_vs_weakness": {
+          "label": "Was spüren Sie?",
+          "options": {
+            "Pain": "Schmerzen",
+            "Numbness": "Taubheitsgefühl",
+            "Pins and needles": "Ameisenlaufen (Kribbeln)",
+            "Weakness": "Schwäche",
+            "Loss of balance": "Gleichgewichtsverlust",
+            "Bladder or bowel changes": "Veränderungen bei Blase oder Darm"
           }
         },
         "red_flags": {
           "label": "Trifft etwas davon zu?",
           "options": {
+            "Loss of bladder control": "Verlust der Blasenkontrolle",
+            "Loss of bowel control": "Verlust der Darmkontrolle",
+            "Numbness between the legs": "Taubheitsgefühl zwischen den Beinen",
+            "Rapidly worsening weakness": "Rasch zunehmende Schwäche",
             "None of these": "Nichts davon"
           }
         },
         "onset": {
           "label": "Wann hat es begonnen?"
         },
+        "imaging": {
+          "label": "Bereits durchgeführte Bildgebung, wo und wann"
+        },
+        "previous_spine_surgery": {
+          "label": "Frühere Operationen an Wirbelsäule oder Gehirn"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
+        },
         "walking_aid": {
+          "label": "Benutzen Sie eine Gehhilfe?",
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Stick": "Gehstock",
+            "Frame": "Rollator/Gehgestell",
+            "Wheelchair": "Rollstuhl"
           }
         }
       }

@@ -29,6 +29,9 @@
             "High blood pressure": "ارتفاع ضغط الدم",
             "High cholesterol": "ارتفاع الكوليسترول"
           }
+        },
+        "medications": {
+          "label": "الأدوية الحالية، بما في ذلك مميعات الدم"
         }
       }
     }

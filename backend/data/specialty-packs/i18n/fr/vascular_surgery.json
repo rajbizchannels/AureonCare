@@ -29,6 +29,9 @@
             "High blood pressure": "Hypertension artérielle",
             "High cholesterol": "Cholestérol élevé"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris les anticoagulants"
         }
       }
     }

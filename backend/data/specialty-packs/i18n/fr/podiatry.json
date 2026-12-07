@@ -27,6 +27,7 @@
           }
         },
         "diabetes": {
+          "label": "Êtes-vous diabétique ?",
           "options": {
             "No": "Non",
             "Type 1": "Type 1",
@@ -45,6 +46,9 @@
             "With difficulty": "Avec difficulté",
             "No": "Non"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris les anticoagulants"
         }
       }
     }

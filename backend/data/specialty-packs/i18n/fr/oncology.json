@@ -22,11 +22,13 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Pain": "Douleur",
             "Tiredness": "Fatigue",
             "Nausea": "Nausées",
             "Weight loss": "Perte de poids",
             "Breathlessness": "Essoufflement",
-            "Low mood": "Humeur dépressive"
+            "Low mood": "Humeur dépressive",
+            "Numbness or tingling": "Engourdissements ou fourmillements"
           }
         },
         "medications": {

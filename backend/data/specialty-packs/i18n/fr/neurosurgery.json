@@ -1,12 +1,24 @@
 {
   "code": "neurosurgery",
   "language": "fr",
+  "label": "Neurochirurgie",
+  "description": "Configuration de départ pour un cabinet de neurochirurgie : types de rendez-vous de consultation, de revue d’imagerie et de bloc, avec un catalogue rachidien et crânien.",
+  "terminology": {
+    "provider": "Neurochirurgien",
+    "providers": "Neurochirurgiens"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
     },
+    "Spine": {
+      "name": "Rachis"
+    },
     "Cranial": {
       "name": "Crânien"
+    },
+    "Pain Procedures": {
+      "name": "Actes antalgiques"
     }
   },
   "appointmentTypes": {
@@ -16,42 +28,126 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     },
+    "Imaging Review": {
+      "name": "Revue d’imagerie"
+    },
     "Pre-operative Assessment": {
       "name": "Évaluation préopératoire"
     },
     "Post-operative Review": {
       "name": "Contrôle post-opératoire"
+    },
+    "Spinal Injection": {
+      "name": "Infiltration rachidienne"
     }
   },
   "offerings": {
+    "New Patient Neurosurgical Consultation": {
+      "name": "Consultation de neurochirurgie, nouveau patient"
+    },
+    "Follow-up Neurosurgical Consultation": {
+      "name": "Consultation de neurochirurgie, suivi"
+    },
+    "Imaging Review Consultation": {
+      "name": "Consultation de revue d’imagerie"
+    },
+    "Lumbar Disc Surgery": {
+      "name": "Chirurgie de hernie discale lombaire",
+      "preparationInstructions": "Ne rien manger pendant six heures avant. Prévoyez de l’aide à domicile ; il vous sera conseillé de ne pas porter de charges ni conduire pendant plusieurs semaines."
+    },
+    "Cervical Spine Surgery": {
+      "name": "Chirurgie du rachis cervical"
+    },
+    "Lumbar Decompression": {
+      "name": "Décompression lombaire"
+    },
+    "Spinal Fusion Assessment": {
+      "name": "Évaluation pour arthrodèse vertébrale"
+    },
+    "Craniotomy": {
+      "name": "Craniotomie"
+    },
+    "Hydrocephalus and Shunt Review": {
+      "name": "Suivi d’hydrocéphalie et de valve"
+    },
+    "Brain Tumour Review": {
+      "name": "Suivi de tumeur cérébrale"
+    },
     "Epidural Steroid Injection": {
       "name": "Infiltration épidurale de corticoïdes"
+    },
+    "Nerve Root Block": {
+      "name": "Infiltration radiculaire"
+    }
+  },
+  "inventoryCategories": {
+    "nsurg_implants": {
+      "name": "Implants rachidiens"
+    },
+    "nsurg_theatre": {
+      "name": "Consommables de bloc de neurochirurgie"
+    },
+    "nsurg_injectables": {
+      "name": "Injectables pour actes antalgiques"
     }
   },
   "formTemplates": {
     "neurosurgical-intake": {
+      "name": "Questionnaire d’accueil en neurochirurgie",
       "fields": {
         "referral_reason": {
           "label": "Motif de l’orientation"
         },
         "symptom_area": {
+          "label": "Où se situent les symptômes ?",
           "options": {
+            "Head": "Tête",
             "Neck": "Cou",
-            "Back": "Dos"
+            "Arm": "Bras",
+            "Back": "Dos",
+            "Leg": "Jambe"
+          }
+        },
+        "pain_vs_weakness": {
+          "label": "Que ressentez-vous ?",
+          "options": {
+            "Pain": "Douleur",
+            "Numbness": "Engourdissement",
+            "Pins and needles": "Fourmillements",
+            "Weakness": "Faiblesse",
+            "Loss of balance": "Perte d’équilibre",
+            "Bladder or bowel changes": "Troubles vésicaux ou intestinaux"
           }
         },
         "red_flags": {
           "label": "L’un de ces symptômes ?",
           "options": {
+            "Loss of bladder control": "Perte du contrôle de la vessie",
+            "Loss of bowel control": "Perte du contrôle des intestins",
+            "Numbness between the legs": "Engourdissement entre les jambes",
+            "Rapidly worsening weakness": "Faiblesse qui s’aggrave rapidement",
             "None of these": "Aucun de ces signes"
           }
         },
         "onset": {
           "label": "Quand cela a-t-il commencé ?"
         },
+        "imaging": {
+          "label": "Examens d’imagerie déjà réalisés, où et quand"
+        },
+        "previous_spine_surgery": {
+          "label": "Chirurgie antérieure du rachis ou du cerveau"
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris les anticoagulants"
+        },
         "walking_aid": {
+          "label": "Utilisez-vous une aide à la marche ?",
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Stick": "Canne",
+            "Frame": "Déambulateur",
+            "Wheelchair": "Fauteuil roulant"
           }
         }
       }

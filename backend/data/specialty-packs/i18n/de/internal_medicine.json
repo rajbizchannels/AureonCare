@@ -1,6 +1,12 @@
 {
   "code": "internal_medicine",
   "language": "de",
+  "label": "Innere Medizin",
+  "description": "Startkonfiguration für eine internistische Praxis: Terminarten für Konsultationen und Chronikerbetreuung sowie ein Katalog mit Schwerpunkt auf komplexer Erwachsenenmedizin.",
+  "terminology": {
+    "provider": "Internist/Internistin",
+    "providers": "Internisten"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
@@ -10,6 +16,9 @@
     },
     "Preventive Care": {
       "name": "Vorsorge"
+    },
+    "Diagnostics": {
+      "name": "Diagnostik"
     }
   },
   "appointmentTypes": {
@@ -18,6 +27,9 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Annual Review": {
+      "name": "Jahreskontrolle"
     },
     "Chronic Disease Review": {
       "name": "Kontrolle chronischer Erkrankung"
@@ -30,22 +42,86 @@
     }
   },
   "offerings": {
+    "New Patient Consultation, Comprehensive": {
+      "name": "Erstkonsultation Neupatient, umfassend"
+    },
+    "Established Patient Visit, Standard": {
+      "name": "Praxisbesuch Bestandspatient, Standard"
+    },
+    "Established Patient Visit, Complex": {
+      "name": "Praxisbesuch Bestandspatient, komplex"
+    },
+    "Annual Wellness Visit": {
+      "name": "Jährlicher Gesundheitscheck"
+    },
+    "Advance Care Planning": {
+      "name": "Vorausschauende Versorgungsplanung"
+    },
+    "Diabetes Management": {
+      "name": "Diabetesbehandlung"
+    },
+    "Hypertension Management": {
+      "name": "Bluthochdruckbehandlung"
+    },
     "Heart Failure Review": {
       "name": "Herzinsuffizienz-Kontrolle"
     },
     "Anticoagulation Review": {
       "name": "Kontrolle der Antikoagulation"
     },
+    "Polypharmacy Review": {
+      "name": "Überprüfung der Polypharmazie"
+    },
     "Electrocardiogram with Interpretation": {
       "name": "Elektrokardiogramm mit Befundung"
+    },
+    "Pre-operative Medical Clearance": {
+      "name": "Präoperative internistische Freigabe"
+    }
+  },
+  "inventoryCategories": {
+    "im_consumables": {
+      "name": "Praxisverbrauchsmaterial"
+    },
+    "im_diagnostics": {
+      "name": "Diagnostikmaterial"
+    },
+    "im_injectables": {
+      "name": "Injektionspräparate"
     }
   },
   "formTemplates": {
     "internal-medicine-intake": {
+      "name": "Internistische Aufnahme",
       "fields": {
+        "referral_reason": {
+          "label": "Grund der Überweisung oder des Besuchs"
+        },
+        "referring_doctor": {
+          "label": "Überweisender Arzt"
+        },
+        "conditions": {
+          "label": "Alle aktuellen Erkrankungen"
+        },
+        "medications": {
+          "label": "Alle Medikamente, die Sie einnehmen, mit Dosierung"
+        },
+        "allergies": {
+          "label": "Arzneimittelallergien und Reaktion"
+        },
+        "hospital_admissions": {
+          "label": "Krankenhausaufenthalte in den letzten zwei Jahren"
+        },
+        "specialists": {
+          "label": "Andere an Ihrer Behandlung beteiligte Fachärzte"
+        },
         "functional_status": {
+          "label": "Wie stark schränken Ihre Beschwerden Ihre täglichen Aktivitäten ein?",
           "options": {
-            "Not at all": "Gar nicht"
+            "Not at all": "Gar nicht",
+            "A little": "Ein wenig",
+            "Moderately": "Mäßig",
+            "Severely": "Stark"
           }
         }
       }

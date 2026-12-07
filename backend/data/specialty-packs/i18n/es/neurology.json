@@ -1,12 +1,24 @@
 {
   "code": "neurology",
   "language": "es",
+  "label": "Neurología",
+  "description": "Configuración inicial para una consulta de neurología: tipos de cita de consulta y neurofisiología, con un catálogo de cefaleas, epilepsia y trastornos del movimiento.",
+  "terminology": {
+    "provider": "Neurólogo/a",
+    "providers": "Neurólogos"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
     },
+    "Neurophysiology": {
+      "name": "Neurofisiología"
+    },
     "Headache": {
       "name": "Dolor de cabeza"
+    },
+    "Movement Disorders": {
+      "name": "Trastornos del movimiento"
     }
   },
   "appointmentTypes": {
@@ -15,21 +27,117 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Electroencephalogram": {
+      "name": "Electroencefalograma"
+    },
+    "Nerve Conduction Study": {
+      "name": "Estudio de conducción nerviosa"
+    },
+    "Botulinum Toxin Clinic": {
+      "name": "Consulta de toxina botulínica"
+    },
+    "Infusion": {
+      "name": "Infusión"
+    }
+  },
+  "offerings": {
+    "New Patient Neurology Consultation": {
+      "name": "Consulta de neurología, paciente nuevo"
+    },
+    "Follow-up Neurology Consultation": {
+      "name": "Consulta de neurología, seguimiento"
+    },
+    "Routine Electroencephalogram": {
+      "name": "Electroencefalograma convencional",
+      "preparationInstructions": "Lávese el pelo la noche anterior y no use acondicionador, gomina ni laca. Evite la cafeína ese día. Duerma menos de lo habitual si se lo han indicado."
+    },
+    "Electromyography": {
+      "name": "Electromiografía"
+    },
+    "Headache and Migraine Review": {
+      "name": "Revisión de cefalea y migraña"
+    },
+    "Botulinum Toxin for Chronic Migraine": {
+      "name": "Toxina botulínica para la migraña crónica"
+    },
+    "Epilepsy Review": {
+      "name": "Revisión de epilepsia"
+    },
+    "Parkinson Disease Review": {
+      "name": "Revisión de enfermedad de Parkinson"
+    },
+    "Tremor Assessment": {
+      "name": "Valoración del temblor"
+    },
+    "Multiple Sclerosis Review": {
+      "name": "Revisión de esclerosis múltiple"
+    },
+    "Memory and Cognition Assessment": {
+      "name": "Valoración de memoria y cognición"
+    },
+    "Neuropathy Assessment": {
+      "name": "Valoración de neuropatía"
+    }
+  },
+  "inventoryCategories": {
+    "neuro_eeg": {
+      "name": "Electrodos y gel para EEG"
+    },
+    "neuro_emg": {
+      "name": "Agujas de EMG"
+    },
+    "neuro_botulinum": {
+      "name": "Toxina botulínica"
+    },
+    "neuro_infusion": {
+      "name": "Material de infusión"
     }
   },
   "formTemplates": {
     "neurology-intake": {
+      "name": "Admisión de neurología",
       "fields": {
         "main_problem": {
           "label": "¿Qué le trae por aquí?",
           "options": {
-            "Dizziness": "Mareo"
+            "Headaches": "Dolores de cabeza",
+            "Blackouts or seizures": "Pérdidas de conocimiento o crisis convulsivas",
+            "Dizziness": "Mareo",
+            "Weakness": "Debilidad",
+            "Numbness or tingling": "Entumecimiento u hormigueo",
+            "Tremor": "Temblor",
+            "Memory problems": "Problemas de memoria",
+            "Walking difficulty": "Dificultad para caminar",
+            "Vision problems": "Problemas de visión"
           }
+        },
+        "description": {
+          "label": "Describa lo que ocurre, con sus propias palabras"
+        },
+        "onset": {
+          "label": "¿Cuándo empezó, y apareció de forma súbita o gradual?"
+        },
+        "frequency": {
+          "label": "¿Con qué frecuencia ocurre?"
+        },
+        "witness_account": {
+          "label": "Si alguien ha presenciado un episodio, ¿qué describió?"
+        },
+        "triggers": {
+          "label": "Lo que lo desencadena o lo empeora"
+        },
+        "head_injury": {
+          "label": "Traumatismos craneales importantes en el pasado"
+        },
+        "family_neuro": {
+          "label": "Enfermedades neurológicas en la familia"
         },
         "medications": {
           "label": "Medicación actual, con dosis"
         },
         "driving": {
+          "label": "¿Conduce?",
           "options": {
             "No": "No",
             "Yes": "Sí"

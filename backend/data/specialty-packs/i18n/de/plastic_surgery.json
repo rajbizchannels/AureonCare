@@ -28,6 +28,9 @@
   "inventoryCategories": {
     "plast_theatre": {
       "name": "OP-Verbrauchsmaterial"
+    },
+    "plast_injectables": {
+      "name": "Injektionspräparate"
     }
   },
   "formTemplates": {
@@ -45,6 +48,12 @@
             "Ex-smoker": "Ehemaliger Raucher",
             "Current smoker": "Aktueller Raucher"
           }
+        },
+        "diabetes": {
+          "label": "Haben Sie Diabetes?"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
         }
       }
     }

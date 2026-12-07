@@ -1,6 +1,11 @@
 {
   "code": "ophthalmology",
   "language": "ar",
+  "serviceCategories": {
+    "Diagnostics": {
+      "name": "التشخيص"
+    }
+  },
   "appointmentTypes": {
     "New Patient Consultation": {
       "name": "استشارة مريض جديد"
@@ -33,6 +38,9 @@
             "Neither": "لا هذا ولا ذاك",
             "Both": "كلاهما"
           }
+        },
+        "diabetes": {
+          "label": "هل لديك السكري؟"
         }
       }
     },

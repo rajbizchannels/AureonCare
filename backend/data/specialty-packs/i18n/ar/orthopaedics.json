@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Spine": {
+      "name": "العمود الفقري"
     }
   },
   "appointmentTypes": {
@@ -21,6 +24,9 @@
     }
   },
   "inventoryCategories": {
+    "ortho_injectables": {
+      "name": "الأدوية القابلة للحقن"
+    },
     "ortho_theatre": {
       "name": "مستهلكات غرفة العمليات"
     }

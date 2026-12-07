@@ -22,11 +22,13 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Pain": "Dolor",
             "Tiredness": "Cansancio",
             "Nausea": "Náuseas",
             "Weight loss": "Pérdida de peso",
             "Breathlessness": "Falta de aire",
-            "Low mood": "Estado de ánimo bajo"
+            "Low mood": "Estado de ánimo bajo",
+            "Numbness or tingling": "Entumecimiento u hormigueo"
           }
         },
         "medications": {

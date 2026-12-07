@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Spine": {
+      "name": "Rachis"
     }
   },
   "appointmentTypes": {
@@ -21,6 +24,9 @@
     }
   },
   "inventoryCategories": {
+    "ortho_injectables": {
+      "name": "Médicaments injectables"
+    },
     "ortho_theatre": {
       "name": "Consommables de bloc opératoire"
     }

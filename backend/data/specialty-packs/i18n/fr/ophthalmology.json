@@ -1,6 +1,11 @@
 {
   "code": "ophthalmology",
   "language": "fr",
+  "serviceCategories": {
+    "Diagnostics": {
+      "name": "Diagnostic"
+    }
+  },
   "appointmentTypes": {
     "New Patient Consultation": {
       "name": "Consultation nouveau patient"
@@ -33,6 +38,9 @@
             "Neither": "Ni l’un ni l’autre",
             "Both": "Les deux"
           }
+        },
+        "diabetes": {
+          "label": "Êtes-vous diabétique ?"
         }
       }
     },

@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Spine": {
+      "name": "Columna"
     }
   },
   "appointmentTypes": {
@@ -21,6 +24,9 @@
     }
   },
   "inventoryCategories": {
+    "ortho_injectables": {
+      "name": "Inyectables"
+    },
     "ortho_theatre": {
       "name": "Material fungible de quirófano"
     }

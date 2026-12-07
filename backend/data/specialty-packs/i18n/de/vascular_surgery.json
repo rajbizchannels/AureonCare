@@ -29,6 +29,9 @@
             "High blood pressure": "Bluthochdruck",
             "High cholesterol": "Erhöhtes Cholesterin"
           }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
         }
       }
     }

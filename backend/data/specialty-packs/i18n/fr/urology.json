@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Continence": {
+      "name": "Continence"
     }
   },
   "appointmentTypes": {
@@ -18,7 +21,11 @@
     "urology-intake": {
       "fields": {
         "main_problem": {
-          "label": "Qu’est-ce qui vous amène ?"
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Blood in urine": "Sang dans les urines",
+            "Pain": "Douleur"
+          }
         },
         "duration": {
           "label": "Depuis combien de temps cela dure-t-il ?"

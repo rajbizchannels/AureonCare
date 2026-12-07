@@ -12,6 +12,9 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Infusion": {
+      "name": "Perfusion"
     }
   },
   "offerings": {

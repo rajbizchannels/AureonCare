@@ -1,29 +1,157 @@
 {
   "code": "geriatrics",
   "language": "ar",
+  "label": "طب الشيخوخة",
+  "description": "إعداد أولي لعيادة طب الشيخوخة: أنواع مواعيد أطول، وقائمة خدمات مبنية حول التقييم والسقوط والإدراك والتخطيط المسبق للرعاية.",
+  "terminology": {
+    "provider": "طبيب شيخوخة",
+    "providers": "أطباء الشيخوخة"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
     },
     "Cognition": {
       "name": "الوظائف المعرفية"
+    },
+    "Falls and Mobility": {
+      "name": "السقوط والحركة"
+    },
+    "Care Planning": {
+      "name": "تخطيط الرعاية"
     }
   },
   "appointmentTypes": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "تقييم شامل لكبار السن"
+    },
     "Follow-up Review": {
       "name": "مراجعة متابعة"
     },
+    "Memory Clinic Assessment": {
+      "name": "تقييم في عيادة الذاكرة"
+    },
+    "Falls Assessment": {
+      "name": "تقييم السقوط"
+    },
     "Medication Review": {
       "name": "مراجعة الأدوية"
+    },
+    "Home Visit": {
+      "name": "زيارة منزلية"
     },
     "Family Meeting": {
       "name": "اجتماع عائلي"
     }
   },
+  "offerings": {
+    "Comprehensive Geriatric Assessment": {
+      "name": "تقييم شامل لكبار السن"
+    },
+    "Established Patient Review": {
+      "name": "مراجعة مريض مسجّل"
+    },
+    "Cognitive Assessment and Care Plan": {
+      "name": "التقييم المعرفي وخطة الرعاية"
+    },
+    "Dementia Follow-up": {
+      "name": "متابعة الخرف"
+    },
+    "Falls Risk Assessment": {
+      "name": "تقييم خطر السقوط"
+    },
+    "Gait and Balance Assessment": {
+      "name": "تقييم المشي والتوازن"
+    },
+    "Polypharmacy and Deprescribing Review": {
+      "name": "مراجعة تعدد الأدوية وتقليصها"
+    },
+    "Advance Care Planning": {
+      "name": "التخطيط المسبق للرعاية"
+    },
+    "Continence Assessment": {
+      "name": "تقييم التحكم في الإخراج"
+    },
+    "Frailty Review": {
+      "name": "مراجعة الوهن"
+    }
+  },
+  "inventoryCategories": {
+    "ger_assessment": {
+      "name": "أدوات التقييم"
+    },
+    "ger_mobility": {
+      "name": "وسائل المساعدة على الحركة"
+    },
+    "ger_continence": {
+      "name": "مستلزمات سلس البول"
+    }
+  },
   "formTemplates": {
     "geriatric-assessment-intake": {
+      "name": "استمارة استقبال تقييم كبار السن",
       "fields": {
+        "completed_by": {
+          "label": "من يملأ هذا النموذج؟",
+          "options": {
+            "The patient": "المريض",
+            "A relative": "أحد الأقارب",
+            "A carer": "مقدّم رعاية"
+          }
+        },
+        "living_situation": {
+          "label": "وضع المعيشة",
+          "options": {
+            "Alone": "بمفرده",
+            "With a partner": "مع الشريك",
+            "With family": "مع العائلة",
+            "Residential care": "سكن برعاية",
+            "Nursing home": "دار رعاية تمريضية"
+          }
+        },
+        "mobility": {
+          "label": "الحركة",
+          "options": {
+            "Independent": "مستقل",
+            "Walking stick": "عصا مشي",
+            "Walking frame": "مشّاية",
+            "Wheelchair": "كرسي متحرك",
+            "Bed-bound": "طريح الفراش"
+          }
+        },
+        "falls_12m": {
+          "label": "حالات السقوط خلال الـ 12 شهرًا الماضية"
+        },
+        "memory_concerns": {
+          "label": "هل توجد مخاوف بشأن الذاكرة؟"
+        },
+        "adls": {
+          "label": "أي مما يلي يحتاج إلى مساعدة؟",
+          "options": {
+            "Washing": "الاغتسال",
+            "Dressing": "ارتداء الملابس",
+            "Toileting": "استخدام المرحاض",
+            "Eating": "الأكل",
+            "Moving about": "التنقل",
+            "Managing medicines": "إدارة الأدوية",
+            "Shopping": "التسوق",
+            "Cooking": "الطبخ"
+          }
+        },
+        "continence": {
+          "label": "التحكم في الإخراج",
+          "options": {
+            "Continent": "متحكم",
+            "Occasional accidents": "حوادث عرضية",
+            "Incontinent of urine": "سلس البول",
+            "Incontinent of both": "سلس البول والبراز"
+          }
+        },
+        "carer_name": {
+          "label": "مقدّم الرعاية الرئيسي ورقم هاتفه"
+        },
         "advance_directive": {
+          "label": "هل توجد وصية مسبقة أو قرار مسبق بشأن العلاج؟",
           "options": {
             "Yes": "نعم",
             "No": "لا",

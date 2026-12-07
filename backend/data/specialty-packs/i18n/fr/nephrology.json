@@ -1,9 +1,24 @@
 {
   "code": "nephrology",
   "language": "fr",
+  "label": "Néphrologie",
+  "description": "Configuration de départ pour un service de néphrologie : types de rendez-vous de consultation et de dialyse, avec un catalogue MRC, dialyse et transplantation.",
+  "terminology": {
+    "provider": "Néphrologue",
+    "providers": "Néphrologues"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Chronic Kidney Disease": {
+      "name": "Maladie rénale chronique"
+    },
+    "Dialysis": {
+      "name": "Dialyse"
+    },
+    "Transplant": {
+      "name": "Transplantation"
     }
   },
   "appointmentTypes": {
@@ -12,15 +27,78 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "CKD Review": {
+      "name": "Suivi de MRC"
+    },
+    "Dialysis Session": {
+      "name": "Séance de dialyse"
+    },
+    "Access Review": {
+      "name": "Contrôle de l’abord vasculaire"
+    },
+    "Transplant Follow-up": {
+      "name": "Suivi post-greffe"
+    }
+  },
+  "offerings": {
+    "New Patient Nephrology Consultation": {
+      "name": "Consultation de néphrologie, nouveau patient"
+    },
+    "Follow-up Nephrology Consultation": {
+      "name": "Consultation de néphrologie, suivi"
+    },
+    "Chronic Kidney Disease Review": {
+      "name": "Suivi de la maladie rénale chronique"
+    },
+    "Proteinuria Assessment": {
+      "name": "Bilan de protéinurie"
+    },
+    "Renal Anaemia Management": {
+      "name": "Prise en charge de l’anémie rénale"
+    },
+    "Haemodialysis Session": {
+      "name": "Séance d’hémodialyse"
+    },
+    "Peritoneal Dialysis Training": {
+      "name": "Formation à la dialyse péritonéale"
+    },
+    "Dialysis Access Assessment": {
+      "name": "Évaluation de l’abord de dialyse"
+    },
+    "Pre-dialysis Education": {
+      "name": "Éducation pré-dialyse"
+    },
+    "Transplant Work-up": {
+      "name": "Bilan pré-greffe"
+    },
+    "Post-transplant Review": {
+      "name": "Consultation post-greffe"
+    },
+    "Hypertension and Renal Review": {
+      "name": "Suivi hypertension et fonction rénale"
+    }
+  },
+  "inventoryCategories": {
+    "neph_dialysis": {
+      "name": "Consommables de dialyse"
+    },
+    "neph_access": {
+      "name": "Fournitures pour abord vasculaire"
+    },
+    "neph_drugs": {
+      "name": "Médicaments néphrologiques et ASE"
     }
   },
   "formTemplates": {
     "nephrology-intake": {
+      "name": "Questionnaire d’accueil en néphrologie",
       "fields": {
         "referral_reason": {
           "label": "Motif de l’orientation"
         },
         "known_kidney_disease": {
+          "label": "Vous a-t-on dit que vous aviez une maladie rénale ?",
           "options": {
             "No": "Non",
             "Yes": "Oui",
@@ -28,9 +106,20 @@
           }
         },
         "urine_changes": {
-          "label": "L’un de ces symptômes ?"
+          "label": "L’un de ces symptômes ?",
+          "options": {
+            "Frothy urine": "Urines mousseuses",
+            "Blood in urine": "Sang dans les urines",
+            "Passing less urine": "Urines moins abondantes",
+            "Passing more at night": "Mictions nocturnes plus fréquentes",
+            "Swollen ankles or face": "Gonflement des chevilles ou du visage"
+          }
+        },
+        "bp_history": {
+          "label": "Depuis combien de temps avez-vous de l’hypertension, le cas échéant ?"
         },
         "diabetes": {
+          "label": "Êtes-vous diabétique ?",
           "options": {
             "No": "Non",
             "Type 1": "Type 1",
@@ -38,12 +127,21 @@
           }
         },
         "nsaids": {
+          "label": "Prenez-vous des anti-inflammatoires contre la douleur ?",
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Occasionally": "Occasionnellement",
+            "Regularly": "Régulièrement"
           }
         },
         "medications": {
           "label": "Médicaments actuels, avec les doses"
+        },
+        "family_kidney": {
+          "label": "Maladie rénale dans la famille"
+        },
+        "dialysis_history": {
+          "label": "Dialyse ou greffe antérieure"
         }
       }
     }
