@@ -306,10 +306,10 @@ const PracticeManagementView = ({
 
   // Helper function to get appointments for a specific date
   const getAppointmentsForDate = (date) => {
-    return filteredAppointments.filter(apt => {
-      const aptDate = getAppointmentDateTime(apt);
-      return aptDate.toDateString() === date.toDateString();
-    });
+    // A day reads top to bottom from the earliest visit, whatever order the list uses.
+    return filteredAppointments
+      .filter(apt => getAppointmentDateTime(apt).toDateString() === date.toDateString())
+      .sort((a, b) => getAppointmentDateTime(a) - getAppointmentDateTime(b));
   };
 
   // Get current week dates
