@@ -114,7 +114,7 @@ const AppointmentTypesManagementView = ({
               setEditingAppointmentTypeLocal(null);
               setShowFormLocal(true);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white`}
           >
             <Plus className="w-4 h-4" />
             {t.createAppointmentType || 'Create Appointment Type'}

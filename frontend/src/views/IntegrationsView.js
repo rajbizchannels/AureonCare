@@ -276,12 +276,12 @@ const IntegrationsView = ({ theme, setCurrentModule, t, user }) => {
             </div>
           </div>
           {!isExpanded && !isConfigured && (
-            <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               No credentials configured - Click to expand
             </p>
           )}
           {!isExpanded && isConfigured && (
-            <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+            <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
               {integration.api_key ? 'API Key: •••••••••••' : ''}
               {integration.client_id ? 'Client ID: •••••••••••' : ''}
               {integration.username ? 'Username: ' + integration.username : ''}

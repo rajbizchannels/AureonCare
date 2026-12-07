@@ -370,7 +370,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
                 <p className={`text-lg ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                   {conflictError}
                 </p>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   Please choose a different date or time to avoid the conflict.
                 </p>
               </div>
@@ -408,7 +408,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.patient || 'Patient'} <span className="text-red-400">*</span>
+                  {t.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 {/* Pre-selected when a patient is in context, never locked. Booking from a
                     patient's chart used to render this as read-only text, so correcting the
@@ -432,7 +432,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.appointmentType || 'Appointment Type'} <span className="text-red-400">*</span>
+                  {t.appointmentType || 'Appointment Type'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -452,7 +452,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.service || 'Service/Offering'} <span className="text-gray-400 text-xs">(Optional)</span>
+                  {t.service || 'Service/Offering'} <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>(Optional)</span>
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -479,7 +479,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.date || 'Date'} <span className="text-red-400">*</span>
+                  {t.date || 'Date'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="date"
@@ -492,7 +492,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.time || 'Time'} <span className="text-red-400">*</span>
+                  {t.time || 'Time'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="time"
@@ -505,7 +505,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-400">*</span>
+                  {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="number"
@@ -547,7 +547,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.reasonForVisit || 'Reason for Visit'} <span className="text-red-400">*</span>
+                {t.reasonForVisit || 'Reason for Visit'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -586,7 +586,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
                             className={`px-2.5 py-1 rounded-md text-xs border ${on ? 'bg-cyan-600 border-cyan-600 text-white' : theme === 'dark' ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>{d}</button>
                         );
                       })}
-                      <span className={`text-xs self-center ml-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>none chosen = the first session's day</span>
+                      <span className={`text-xs self-center ml-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>none chosen = the first session's day</span>
                     </div>
                   )}
                   <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -598,7 +598,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
                       ? (<><input type="number" min="1" max="104" value={formData.occurrences} onChange={(e) => setFormData({ ...formData, occurrences: e.target.value })} className={`w-20 ${INPUT}`} aria-label="Number of sessions" required /><span className={theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}>sessions</span></>)
                       : <input type="date" value={formData.untilDate} min={formData.date || undefined} onChange={(e) => setFormData({ ...formData, untilDate: e.target.value })} className={INPUT} aria-label="Last date" required />}
                   </div>
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>Sessions that clash with existing appointments are skipped and listed. Each session gets its own reminder.</p>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Sessions that clash with existing appointments are skipped and listed. Each session gets its own reminder.</p>
                 </div>
               )}
             </div>

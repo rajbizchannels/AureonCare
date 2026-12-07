@@ -268,7 +268,7 @@ const DoctorAvailabilityManager = ({ providerId, theme = 'dark', onClose }) => {
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                                        <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                             No availability set
                                         </p>
                                     )}

@@ -1363,16 +1363,16 @@ const ViewEditModal = ({
                               <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                                 {rx.dosage || t.notApplicable || 'N/A'} - {rx.frequency || t.notApplicable || 'N/A'}
                               </p>
-                              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                 {t.qty || 'Qty'}: {rx.quantity || t.notApplicable || 'N/A'} | {t.refills || 'Refills'}: {rx.refillsRemaining !== undefined ? rx.refillsRemaining : (t.notApplicable || 'N/A')}
                               </p>
                               {rx.pharmacyName && (
-                                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                   {t.pharmacy || 'Pharmacy'}: {rx.pharmacyName}
                                 </p>
                               )}
                             </div>
-                            <div className={`text-right text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                            <div className={`text-right text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                               <p>{t.prescribed || 'Prescribed'}: {rx.prescribedDate ? formatDate(rx.prescribedDate) : (t.notApplicable || 'N/A')}</p>
                               {rx.expiresDate && (
                                 <p className="mt-1">{t.expires || 'Expires'}: {formatDate(rx.expiresDate)}</p>
@@ -1563,7 +1563,7 @@ const ViewEditModal = ({
                     <div>
                       <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                       {!isPhoneValid(editData.whatsappNumber) && !isView && (
-                        <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                        <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                         </p>
                       )}
@@ -1761,7 +1761,7 @@ const ViewEditModal = ({
                   <div>
                     <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                     {!isPhoneValid(editData.whatsappNumber) && !isView && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                       </p>
                     )}

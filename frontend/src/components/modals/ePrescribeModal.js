@@ -878,7 +878,7 @@ const EPrescribeModal = ({
                     <Search className={`absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
                   )}
                 </div>
-                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                   Results appear automatically as you type (minimum 2 characters)
                 </p>
               </div>
@@ -1243,7 +1243,7 @@ const EPrescribeModal = ({
                     </div>
                   )}
                   {!selectedPharmacy && (
-                    <p className={`text-xs italic pt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs italic pt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       No pharmacy selected - prescriptions will be created but not sent electronically
                     </p>
                   )}

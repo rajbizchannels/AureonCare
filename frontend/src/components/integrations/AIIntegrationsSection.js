@@ -52,7 +52,7 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
   const panel = `bg-gradient-to-br rounded-xl p-4 sm:p-6 border ${dark ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`;
   const input = `w-full px-3 py-2 rounded text-sm border focus:outline-none focus:ring-2 focus:ring-indigo-500 ${dark ? 'bg-slate-900 text-white border-slate-700' : 'bg-white text-gray-900 border-gray-300'}`;
   const label = `block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`;
-  const muted = `text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`;
+  const muted = `text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`;
   const strong = dark ? 'text-white' : 'text-gray-900';
   const btn = 'px-3 py-2 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
   const btnPrimary = `${btn} bg-indigo-500 hover:bg-indigo-600 text-white`;

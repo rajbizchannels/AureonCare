@@ -177,7 +177,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             {/* Campaign Name */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.campaignName || 'Campaign Name'} <span className="text-red-400">*</span>
+                {t.campaignName || 'Campaign Name'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -192,7 +192,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             {/* Email Subject */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.emailSubject || 'Email Subject'} <span className="text-red-400">*</span>
+                {t.emailSubject || 'Email Subject'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"

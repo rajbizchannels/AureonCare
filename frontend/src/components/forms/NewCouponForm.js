@@ -228,7 +228,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClassName}>
-                {t.couponCode || 'Coupon Code'} <span className="text-red-400">*</span>
+                {t.couponCode || 'Coupon Code'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -245,7 +245,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.couponName || 'Name'} <span className="text-red-400">*</span>
+                {t.couponName || 'Name'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -277,7 +277,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
             <div>
               <label className={labelClassName}>
                 <Percent className="w-4 h-4 inline mr-1" />
-                {t.discountType || 'Discount Type'} <span className="text-red-400">*</span>
+                {t.discountType || 'Discount Type'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -291,7 +291,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.discountValue || 'Discount Value'} <span className="text-red-400">*</span>
+                {t.discountValue || 'Discount Value'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -373,7 +373,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClassName}>
-                {t.startDate || 'Start Date'} <span className="text-red-400">*</span>
+                {t.startDate || 'Start Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -386,7 +386,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.endDate || 'End Date'} <span className="text-red-400">*</span>
+                {t.endDate || 'End Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"

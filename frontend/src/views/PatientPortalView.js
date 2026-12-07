@@ -1256,7 +1256,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 // View mode
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.provider || 'Provider'}
                     </p>
                     <h3 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1267,7 +1267,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         : apt.doctor || t.providerTBD}
                     </h3>
                     {apt.provider_specialization && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {apt.provider_specialization}
                       </p>
                     )}
@@ -2716,7 +2716,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     {rx.medicationName || rx.medication_name}
                   </h3>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.prescribedBy || 'Prescribed by'}: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
@@ -2929,7 +2929,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   >
                     Join Waitlist - Get notified when a slot opens
                   </button>
-                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     You'll be notified via email if this slot becomes available
                   </p>
                 </div>

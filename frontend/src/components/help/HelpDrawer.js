@@ -307,7 +307,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     No results found
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Try different keywords or browse topics
                   </p>
                 </div>
@@ -317,7 +317,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     Search for help
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Type keywords to find relevant documentation
                   </p>
                 </div>
@@ -363,7 +363,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     No contextual help available
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Navigate to a specific feature to see relevant help
                   </p>
                 </div>
@@ -399,7 +399,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                         >
                           <p className="font-medium text-sm">{article.title}</p>
                           <div
-                            className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}
+                            className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}
                             dangerouslySetInnerHTML={{ __html: parseMarkdown(getSummary(article)) }}
                           />
                         </button>
@@ -428,7 +428,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             <MessageCircle className="w-5 h-5" />
             <span className="font-medium">Ask AI Assistant</span>
           </button>
-          <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Press ESC to close • AureonCare v1.1
           </p>
         </div>

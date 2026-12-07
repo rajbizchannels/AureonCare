@@ -117,7 +117,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           <span className={`block text-sm truncate ${dark ? 'text-slate-200' : 'text-gray-800'}`}>
             {candidate.displayName}
           </span>
-          <span className={`block text-xs truncate ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+          <span className={`block text-xs truncate ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
             {candidate.specialty || candidate.role || candidate.mrn || candidate.email}
           </span>
         </span>
@@ -198,14 +198,14 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               )}
 
               {!searching && directory.staff?.length === 0 && directory.patients?.length === 0 && (
-                <p className={`text-sm text-center py-4 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                <p className={`text-sm text-center py-4 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   No one to show.
                 </p>
               )}
 
               {directory.staff?.length > 0 && (
                 <>
-                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     {isStaff ? 'Staff' : 'Your care team'}
                   </p>
                   {directory.staff.map((c) => renderCandidate(c, Stethoscope))}
@@ -214,7 +214,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
 
               {directory.patients?.length > 0 && (
                 <>
-                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     Patients
                   </p>
                   {directory.patients.map((c) => renderCandidate(c, UserCircle))}

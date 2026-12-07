@@ -706,10 +706,10 @@ const FormManagementView = ({
         {/* Stats row */}
         <div className="grid grid-cols-4 gap-3 mb-4">
           {[
-            { label: 'Templates', value: templates.length, icon: FileText, color: 'text-blue-600' },
-            { label: 'Submissions', value: submissions.length, icon: ClipboardList, color: 'text-emerald-600' },
-            { label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: 'text-amber-600' },
-            { label: 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: 'text-purple-600' },
+            { label: 'Templates', value: templates.length, icon: FileText, color: dark ? 'text-blue-400' : 'text-blue-600' },
+            { label: 'Submissions', value: submissions.length, icon: ClipboardList, color: dark ? 'text-emerald-400' : 'text-emerald-700' },
+            { label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: dark ? 'text-amber-400' : 'text-amber-700' },
+            { label: 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: dark ? 'text-purple-400' : 'text-purple-600' },
           ].map(s => (
             <div key={s.label} className={`rounded-xl border p-3 flex items-center gap-3 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
               <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? 'bg-slate-700' : 'bg-gray-50'}`}>
@@ -803,7 +803,7 @@ const FormManagementView = ({
             {activeTab === 'submissions' && (
               <div className="space-y-3">
                 {filteredSubmissions.length === 0 && (
-                  <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <div className={`text-center py-16 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     <ClipboardList className="w-12 h-12 mx-auto mb-3" />
                     <p className="text-base font-medium">No submissions yet</p>
                     <p className="text-sm">Fill out a template from the Templates tab</p>
@@ -863,7 +863,7 @@ const FormManagementView = ({
               <div className="space-y-2">
                 <p className={`text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{auditLogs.length} audit entries</p>
                 {auditLogs.length === 0 && (
-                  <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <div className={`text-center py-16 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     <History className="w-12 h-12 mx-auto mb-3" />
                     <p className="text-base font-medium">No audit logs yet</p>
                   </div>
@@ -876,12 +876,12 @@ const FormManagementView = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-sm font-medium ${dark ? 'text-slate-200' : 'text-gray-800'}`}>{log.action}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>{log.resource_type}</span>
+                        <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>{log.resource_type}</span>
                         {log.actor_name && <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>by {log.actor_name}</span>}
                       </div>
-                      {log.notes && <p className={`text-xs mt-0.5 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{log.notes}</p>}
+                      {log.notes && <p className={`text-xs mt-0.5 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{log.notes}</p>}
                     </div>
-                    <span className={`text-xs flex-shrink-0 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                    <span className={`text-xs flex-shrink-0 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -920,7 +920,7 @@ const FormManagementView = ({
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Select Patient <span className="text-red-400">*</span></label>
+                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Select Patient <span className="text-red-600 dark:text-red-400">*</span></label>
                 <ThemedSelect
                   theme={theme}
                   focusClass="focus:ring-2 focus:ring-blue-500"
@@ -978,8 +978,8 @@ const FormManagementView = ({
                   {v.is_published && <span className="text-xs text-green-600">Published</span>}
                 </div>
                 {v.change_summary && <p className={`text-xs mb-1 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{v.change_summary}</p>}
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{new Date(v.created_at).toLocaleString()}</p>
-                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>by {v.changed_by_name}</p>}
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{new Date(v.created_at).toLocaleString()}</p>
+                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>by {v.changed_by_name}</p>}
                 <button
                   onClick={async () => {
                     if (!selectedTemplate || selectedTemplate._seed) return;
@@ -994,7 +994,7 @@ const FormManagementView = ({
                 </button>
               </div>
             ))}
-            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>No version history</p>}
+            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-400' : 'text-gray-500'}`}>No version history</p>}
           </div>
         </div>
       )}

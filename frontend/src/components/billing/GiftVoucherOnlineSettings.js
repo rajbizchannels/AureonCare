@@ -28,8 +28,8 @@ const GiftVoucherOnlineSettings = ({ theme, addNotification }) => {
     <div className={`rounded-xl border p-4 ${dark ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-gray-200'}`} data-testid="voucher-online">
       <h2 className={`font-semibold flex items-center gap-2 ${text}`}><Globe className="w-5 h-5 text-teal-500" /> Sell online</h2>
       <p className={`text-sm mt-1 ${muted}`}>Anyone can buy a voucher from your public practice page and pay by card into your Stripe account. The code is emailed to the buyer (and the recipient) as soon as they have paid.</p>
-      {!s.cardPaymentsReady && <p className="text-sm mt-2 text-amber-600">Card payments are not ready yet — finish Settings → Card payments first.</p>}
-      {s.profileOff && <p className="text-sm mt-2 text-amber-600">Your public practice page is switched off (Settings → Practice Profile), so there is nowhere to buy from yet.</p>}
+      {!s.cardPaymentsReady && <p className={`text-sm mt-2 ${dark ? 'text-amber-400' : 'text-amber-700'}`}>Card payments are not ready yet — finish Settings → Card payments first.</p>}
+      {s.profileOff && <p className={`text-sm mt-2 ${dark ? 'text-amber-400' : 'text-amber-700'}`}>Your public practice page is switched off (Settings → Practice Profile), so there is nowhere to buy from yet.</p>}
       <label className={`mt-3 flex items-center gap-2 text-sm ${text}`}><input type="checkbox" checked={!!s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} /> Sell gift vouchers on my public page</label>
       <div className="grid sm:grid-cols-4 gap-3 mt-3">
         <label className={`text-xs ${muted} sm:col-span-2`}>Amounts offered (comma-separated)<input className={`${input} w-full mt-1`} value={amounts} onChange={(e) => setAmounts(e.target.value)} /></label>
@@ -43,7 +43,7 @@ const GiftVoucherOnlineSettings = ({ theme, addNotification }) => {
       </div>
       <div className="flex flex-wrap items-center gap-3 mt-3">
         <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-600 text-white disabled:opacity-50">Save</button>
-        {s.publicUrl && s.enabled && <a href={`${origin}${s.publicUrl}`} target="_blank" rel="noopener noreferrer" className="text-sm text-cyan-600 inline-flex items-center gap-1">Open the voucher page <ExternalLink className="w-4 h-4" /></a>}
+        {s.publicUrl && s.enabled && <a href={`${origin}${s.publicUrl}`} target="_blank" rel="noopener noreferrer" className={`text-sm ${dark ? 'text-cyan-400' : 'text-cyan-700'} inline-flex items-center gap-1`}>Open the voucher page <ExternalLink className="w-4 h-4" /></a>}
       </div>
     </div>
   );

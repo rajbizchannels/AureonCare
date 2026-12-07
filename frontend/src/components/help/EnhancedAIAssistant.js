@@ -320,7 +320,7 @@ const EnhancedAIAssistant = ({
               <p className={`text-xs mt-2 ${
                 message.type === 'user'
                   ? 'text-blue-200'
-                  : theme === 'dark' ? 'text-slate-500' : 'text-gray-500'
+                  : theme === 'dark' ? 'text-slate-400' : 'text-gray-500'
               }`}>
                 {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
@@ -372,7 +372,7 @@ const EnhancedAIAssistant = ({
             <Send className="w-4 h-4" />
           </button>
         </div>
-        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
           💡 Try: "How to use Accounts?", "Inventory low stock", "Change currency"
         </p>
       </div>

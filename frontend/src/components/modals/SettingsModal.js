@@ -252,7 +252,7 @@ const SettingsModal = ({
                               : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
                           }`}
                         />
-                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           {t.whatsappPhoneHint || 'Include country code (e.g., +1 for US)'}
                         </p>
                       </div>

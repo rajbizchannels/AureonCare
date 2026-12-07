@@ -288,7 +288,7 @@ const EmptyChart = ({ height = 200, theme }) => {
   <div className="flex items-center justify-center" style={{ height }}>
     <div className="text-center">
       <BarChart2 className={`w-10 h-10 mx-auto mb-2 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-300'}`} />
-      <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewNoDataAvailable || 'No data available'}</p>
+      <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewNoDataAvailable || 'No data available'}</p>
     </div>
   </div>
   );
@@ -713,7 +713,7 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
                 : <EmptyChart theme={theme} height={200} />
               }
             </div>
-            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewShowingUpTo10DataPoints || 'Showing up to 10 data points from report data'}</p>
+            <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewShowingUpTo10DataPoints || 'Showing up to 10 data points from report data'}</p>
           </div>
         </div>
         <div className={`p-4 border-t flex justify-end gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
@@ -973,7 +973,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
             placeholder={t.reportsViewSearchRecords || 'Search records...'}
             className={`bg-transparent text-sm outline-none w-40 ${theme === 'dark' ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'}`} />
         </div>
-        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{(t.reportsViewCountRecords || '{count} records').replace('{count}', filtered.length)}</span>
+        <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{(t.reportsViewCountRecords || '{count} records').replace('{count}', filtered.length)}</span>
       </div>
       <div className="overflow-x-auto rounded-xl border" style={{ borderColor: theme === 'dark' ? '#334155' : '#e2e8f0' }}>
         <table className="w-full text-sm">
@@ -993,7 +993,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
           </thead>
           <tbody>
             {paged.length === 0
-              ? <tr><td colSpan={autoColumns.length + 1} className={`px-4 py-8 text-center text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{t.reportsViewNoData || 'No data'}</td></tr>
+              ? <tr><td colSpan={autoColumns.length + 1} className={`px-4 py-8 text-center text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewNoData || 'No data'}</td></tr>
               : paged.map((row, i) => (
                 <tr key={i}
                   onClick={() => onRowClick && onRowClick(row)}
@@ -1018,7 +1018,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
       </div>
       {pages > 1 && (
         <div className="flex items-center justify-between">
-          <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             {(t.auditPageOf || 'Page {page} of {pages}').replace('{page}', page).replace('{pages}', pages)}
           </p>
           <div className="flex gap-1">
@@ -1790,7 +1790,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                   <>
                     <input type="date" value={customStartDate} onChange={e => setCustomStartDate(e.target.value)}
                       className={`px-2 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
-                    <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}>{t.to || 'to'}</span>
+                    <span className={theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}>{t.to || 'to'}</span>
                     <input type="date" value={customEndDate} onChange={e => setCustomEndDate(e.target.value)}
                       className={`px-2 py-1.5 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
                   </>
@@ -1826,7 +1826,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                 <BarChart3 className={`w-6 h-6 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
                 <div>
                   <h3 className={`text-base font-semibold ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.reports || 'Reports & Analytics'}</h3>
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     {t.reportsViewSelectReportOrCreateCustom || 'Select a report from the sidebar, or create a custom report.'}
                   </p>
                 </div>
@@ -1845,7 +1845,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                       </span>
                       <div>
                         <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{cat.name}</p>
-                        <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>{(t.reportsViewCountReports || '{count} reports').replace('{count}', cat.reports.length)}</p>
+                        <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{(t.reportsViewCountReports || '{count} reports').replace('{count}', cat.reports.length)}</p>
                       </div>
                     </button>
                   );

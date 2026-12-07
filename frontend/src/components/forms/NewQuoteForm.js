@@ -314,7 +314,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
           {/* Patient Selection */}
           <div>
             <label className={labelClass}>
-              {t?.patient || 'Patient'} <span className="text-red-400">*</span>
+              {t?.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -336,7 +336,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
           <div>
             <div className="flex items-center justify-between mb-4">
               <label className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t?.lineItems || 'Line Items'} <span className="text-red-400">*</span>
+                {t?.lineItems || 'Line Items'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <button
                 type="button"
@@ -430,7 +430,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
                   {/* Description */}
                   <div className="mb-3">
                     <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                      {t?.description || 'Description'} <span className="text-red-400">*</span>
+                      {t?.description || 'Description'} <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"

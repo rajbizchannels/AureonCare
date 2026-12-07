@@ -867,7 +867,7 @@ const PracticeManagementView = ({
                           : theme === 'dark' ? 'bg-slate-800/50 border-slate-700 hover:bg-slate-800' : 'bg-white border-gray-300 hover:bg-gray-50'
                       }`}
                     >
-                      <div className={`text-sm font-semibold mb-2 ${isToday ? 'text-cyan-400' : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`text-sm font-semibold mb-2 ${isToday ? (theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700') : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {date.getDate()}
                       </div>
                       <div className="space-y-1">
@@ -1144,7 +1144,7 @@ const PracticeManagementView = ({
                       <div className="flex items-center gap-3 flex-wrap">
                         {getStatusBadge(entry.status)}
                         {entry.priority && getPriorityBadge(entry.priority)}
-                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           Added: {formatDate(entry.createdAt)}
                         </span>
                       </div>

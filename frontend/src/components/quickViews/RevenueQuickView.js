@@ -91,7 +91,7 @@ const RevenueQuickView = ({ theme, t, claims, patients, onClose, onViewAll, setE
                     </span>
                   </div>
                 </div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{claim.payer} • {formatDate(claim.service_date || claim.serviceDate || claim.date)}</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{claim.payer} • {formatDate(claim.service_date || claim.serviceDate || claim.date)}</p>
               </div>
             );
           })}

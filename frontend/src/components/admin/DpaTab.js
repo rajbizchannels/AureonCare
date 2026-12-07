@@ -53,8 +53,8 @@ const DpaTab = ({ theme, addNotification }) => {
           to your practice automatically. Accepting it here records your practice's legal details and the address where we send 30 days' notice of any new subprocessor.
         </p>
         <div className="flex flex-wrap gap-4 mt-3 text-sm">
-          <a href="/dpa.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-600 hover:underline">Read the agreement (version {state.dpaVersion}) <ExternalLink className="w-3.5 h-3.5" /></a>
-          <a href="/subprocessors.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-cyan-600 hover:underline">Subprocessor list ({state.subprocessorsVersion}) <ExternalLink className="w-3.5 h-3.5" /></a>
+          <a href="/dpa.html" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 hover:underline ${dark ? 'text-cyan-400' : 'text-cyan-700'}`}>Read the agreement (version {state.dpaVersion}) <ExternalLink className="w-3.5 h-3.5" /></a>
+          <a href="/subprocessors.html" target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 hover:underline ${dark ? 'text-cyan-400' : 'text-cyan-700'}`}>Subprocessor list ({state.subprocessorsVersion}) <ExternalLink className="w-3.5 h-3.5" /></a>
         </div>
         {state.current ? (
           <p className="mt-3 text-sm text-emerald-600 flex items-start gap-2" data-testid="dpa-accepted">

@@ -100,7 +100,7 @@ const ThreadList = ({ theme, threads, selectedId, onSelect, loading, emptyHint }
                 >
                   {thread.subject}
                 </span>
-                <span className={`shrink-0 text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                <span className={`shrink-0 text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   {formatStamp(thread.lastMessageAt)}
                 </span>
               </div>

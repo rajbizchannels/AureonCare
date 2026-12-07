@@ -210,7 +210,7 @@ const MedicationMultiSelect = ({
             </div>
           )}
           {disabled && selected.length === 0 && (
-            <span className={`text-sm ${dark ? 'text-slate-500' : 'text-gray-400'}`}>None listed</span>
+            <span className={`text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>None listed</span>
           )}
         </div>
 

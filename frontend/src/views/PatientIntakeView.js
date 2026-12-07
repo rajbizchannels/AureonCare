@@ -258,7 +258,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {form.form_type}</div>
                 <div>Created: {formatDate(form.created_at)}</div>
               </div>
@@ -408,7 +408,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {flow.flow_type}</div>
                 <div>Progress: Step {flow.current_step} of {flow.total_steps}</div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
@@ -574,7 +574,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {consent.consent_type}</div>
                 <div>Version: {consent.version}</div>
                 {consent.signed_at && <div>Signed: {formatDate(consent.signed_at)}</div>}

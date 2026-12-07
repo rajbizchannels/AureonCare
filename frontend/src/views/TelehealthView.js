@@ -398,7 +398,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                   {meetingError.message}
                 </p>
                 {meetingError.isCredentialError && (
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     The telehealth account must be connected by an administrator in Admin Panel &gt; Telehealth Integrations.
                   </p>
                 )}
@@ -589,7 +589,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500"></div>
                   </div>
                 ) : availableAppointments.length === 0 ? (
-                  <p className={`text-sm text-center py-4 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm text-center py-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     {t.noAppointmentsAvailable || 'No upcoming appointments available for telehealth sessions.'}
                   </p>
                 ) : (
@@ -678,7 +678,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                       {formatDate(session.start_time)} at {formatTime(session.start_time)}
                       {session.duration_minutes && ` · ${session.duration_minutes} ${t.min || 'min'}`}
                       {session.provider_type && (
-                        <span className={`ml-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                        <span className={`ml-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           via {providerLabel(session.provider_type)}
                         </span>
                       )}
