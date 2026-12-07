@@ -28,6 +28,8 @@
     "test:locations": "node backend/test/locations/sites.test.js",
     "test:camps": "node backend/test/camps/camps.test.js",
     "test:specialty": "node backend/test/specialty/packs.test.js",
+    "test:pack-replace": "node backend/test/specialty/pack-replace.test.js",
+    "check:pack-translations": "node backend/scripts/check-pack-translations.js",
     "test:forms": "node backend/test/forms/linkage.test.js",
     "test:subscription-changes": "node backend/test/billing/subscription-changes.test.js",
     "test:scheduling": "node backend/test/scheduling/appointment-participants.test.js",
