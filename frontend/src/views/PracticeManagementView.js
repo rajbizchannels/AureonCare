@@ -708,7 +708,7 @@ const PracticeManagementView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{appointmentType}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                         }`}>
                           {apt.status}
                         </span>
@@ -963,7 +963,7 @@ const PracticeManagementView = ({
                         {/* Right: status badge + action buttons */}
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                           }`}>
                             {apt.status}
                           </span>

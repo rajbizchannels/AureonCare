@@ -844,7 +844,7 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                      editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -1267,7 +1267,7 @@ const ViewEditModal = ({
                               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                                 {pharmacy.pharmacyName || pharmacy.pharmacy_name}
                                 {(pharmacy.isPreferred || pharmacy.is_preferred) && (
-                                  <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary || 'Primary'}</span>
+                                  <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">{t.primary || 'Primary'}</span>
                                 )}
                               </p>
                               <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1348,10 +1348,10 @@ const ViewEditModal = ({
                                 </h4>
                                 {rx.erxStatus && (
                                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                    rx.erxStatus === 'sent' ? 'bg-green-500/20 text-green-400' :
-                                    rx.erxStatus === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                                    rx.erxStatus === 'failed' ? 'bg-red-500/20 text-red-400' :
-                                    'bg-gray-500/20 text-gray-400'
+                                    rx.erxStatus === 'sent' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                                    rx.erxStatus === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                                    rx.erxStatus === 'failed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                                   }`}>
                                     {rx.erxStatus === 'sent' ? (t.ePrescribed || 'ePrescribed') :
                                      rx.erxStatus === 'pending' ? (t.pending || 'Pending') :
@@ -1792,9 +1792,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                      editData.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      editData.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      editData.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -1854,7 +1854,7 @@ const ViewEditModal = ({
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.diagnosisCodes?.map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -1874,7 +1874,7 @@ const ViewEditModal = ({
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.procedureCodes?.map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -1925,9 +1925,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.priority === 'High' || editData.priority === 'high' ? 'bg-red-500/20 text-red-400' :
-                      editData.priority === 'Medium' || editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                      'bg-blue-500/20 text-blue-400'
+                      editData.priority === 'High' || editData.priority === 'high' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      editData.priority === 'Medium' || editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                      'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                     }`}>
                       {editData.priority}
                     </span>
@@ -1947,9 +1947,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Completed' || editData.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                      editData.status === 'In Progress' || editData.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      editData.status === 'Completed' || editData.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      editData.status === 'In Progress' || editData.status === 'in_progress' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -2007,10 +2007,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.payment_status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                    editData.payment_status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                    editData.payment_status === 'failed' ? 'bg-red-500/20 text-red-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.payment_status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.payment_status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    editData.payment_status === 'failed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.payment_status || 'N/A'}
                   </span>
@@ -2075,10 +2075,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
-                    editData.status === 'open' ? 'bg-red-500/20 text-red-400' :
-                    editData.status === 'appealed' ? 'bg-blue-500/20 text-blue-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.status === 'resolved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.status === 'open' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    editData.status === 'appealed' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.status || 'N/A'}
                   </span>
@@ -2110,10 +2110,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
-                    editData.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                    editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                    'bg-blue-500/20 text-blue-400'
+                    editData.priority === 'urgent' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    editData.priority === 'high' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                    editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                   }`}>
                     {editData.priority || 'N/A'}
                   </span>
@@ -2127,10 +2127,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Appeal Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.appeal_status === 'appeal_approved' ? 'bg-green-500/20 text-green-400' :
-                    editData.appeal_status === 'appeal_pending' ? 'bg-blue-500/20 text-blue-400' :
-                    editData.appeal_status === 'not_appealed' ? 'bg-gray-500/20 text-gray-400' :
-                    'bg-red-500/20 text-red-400'
+                    editData.appeal_status === 'appeal_approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.appeal_status === 'appeal_pending' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                    editData.appeal_status === 'not_appealed' ? 'bg-gray-500/20 text-gray-700 dark:text-gray-400' :
+                    'bg-red-500/20 text-red-700 dark:text-red-400'
                   }`}>
                     {editData.appeal_status || 'N/A'}
                   </span>
@@ -2169,10 +2169,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.status === 'approved' ? 'bg-green-500/20 text-green-400' :
-                    editData.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                    editData.status === 'denied' ? 'bg-red-500/20 text-red-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.status === 'approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    editData.status === 'denied' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.status || 'N/A'}
                   </span>
@@ -2211,7 +2211,7 @@ const ViewEditModal = ({
                     {(Array.isArray(editData.diagnosis_codes) ? editData.diagnosis_codes :
                       typeof editData.diagnosis_codes === 'string' ? JSON.parse(editData.diagnosis_codes) : []
                     ).map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -2225,7 +2225,7 @@ const ViewEditModal = ({
                     {(Array.isArray(editData.procedure_codes) ? editData.procedure_codes :
                       typeof editData.procedure_codes === 'string' ? JSON.parse(editData.procedure_codes) : []
                     ).map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -2307,7 +2307,7 @@ const ViewEditModal = ({
                   {selectedPrescription.medicationName || selectedPrescription.medication || 'Unknown Medication'}
                 </h3>
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
-                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                 }`}>
                   {selectedPrescription.status}
                 </span>

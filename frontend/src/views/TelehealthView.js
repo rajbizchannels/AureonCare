@@ -497,7 +497,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
               </div>
               {enabledProviders.length > 1 && (
                 <span className={`text-xs px-2 py-1 rounded-full ${
-                  theme === 'dark' ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-700'
+                  theme === 'dark' ? 'bg-purple-500/20 text-purple-700 dark:text-purple-400' : 'bg-purple-100 text-purple-700'
                 }`}>
                   Patient preference enabled
                 </span>
@@ -688,8 +688,8 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 <div className="flex items-center gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     session.session_status === 'scheduled'
-                      ? 'bg-blue-500/20 text-blue-400'
-                      : 'bg-green-500/20 text-green-400'
+                      ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
+                      : 'bg-green-500/20 text-green-700 dark:text-green-400'
                   }`}>
                     {session.session_status}
                   </span>

@@ -314,7 +314,7 @@ const SettingsModal = ({
                       <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.twoFactorAuth}</p>
                       <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.enhancedSecurity}</p>
                     </div>
-                    <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-lg text-sm">{t.enabled}</span>
+                    <span className="px-3 py-1 bg-green-500/20 text-green-700 dark:text-green-400 rounded-lg text-sm">{t.enabled}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div>

@@ -238,8 +238,8 @@ const AppointmentTypesManagementView = ({
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           apt.isActive || apt.is_active
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-gray-500/20 text-gray-400'
+                            ? 'bg-green-500/20 text-green-700 dark:text-green-400'
+                            : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                         }`}>
                           {apt.isActive || apt.is_active ? 'Active' : 'Inactive'}
                         </span>

@@ -529,22 +529,22 @@ const StatusBadge = ({ status }) => {
   const t = useT();
   const labels = getStatusLabels(t);
   const map = {
-    Completed: 'bg-green-500/20 text-green-400',
-    Confirmed: 'bg-blue-500/20 text-blue-400',
-    Pending: 'bg-yellow-500/20 text-yellow-400',
-    Cancelled: 'bg-red-500/20 text-red-400',
-    'No-Show': 'bg-orange-500/20 text-orange-400',
-    Approved: 'bg-green-500/20 text-green-400',
-    Paid: 'bg-green-500/20 text-green-400',
-    Denied: 'bg-red-500/20 text-red-400',
-    Rejected: 'bg-red-500/20 text-red-400',
-    Submitted: 'bg-blue-500/20 text-blue-400',
-    Refunded: 'bg-purple-500/20 text-purple-400',
-    Active: 'bg-green-500/20 text-green-400',
-    'At Risk': 'bg-yellow-500/20 text-yellow-400',
-    Lapsed: 'bg-red-500/20 text-red-400',
+    Completed: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    Confirmed: 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+    Pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+    Cancelled: 'bg-red-500/20 text-red-700 dark:text-red-400',
+    'No-Show': 'bg-orange-500/20 text-orange-700 dark:text-orange-400',
+    Approved: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    Paid: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    Denied: 'bg-red-500/20 text-red-700 dark:text-red-400',
+    Rejected: 'bg-red-500/20 text-red-700 dark:text-red-400',
+    Submitted: 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+    Refunded: 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
+    Active: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    'At Risk': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+    Lapsed: 'bg-red-500/20 text-red-700 dark:text-red-400',
   };
-  const cls = map[status] || 'bg-gray-500/20 text-gray-400';
+  const cls = map[status] || 'bg-gray-500/20 text-gray-700 dark:text-gray-400';
   return <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${cls}`}>{labels[status] || status}</span>;
 };
 
@@ -652,7 +652,7 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
                     <button key={ct.id} onClick={() => setChartType(ct.id)}
                       className={`flex flex-col items-center gap-1 p-2 rounded-lg border text-xs transition-all ${
                         chartType === ct.id
-                          ? 'border-blue-500 bg-blue-500/10 text-blue-400'
+                          ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400'
                           : theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                       }`}>
                       <Icon className="w-4 h-4" />
@@ -813,7 +813,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
               {Object.keys(CUSTOM_FIELDS).map(src => (
                 <button key={src} onClick={() => { setDataSource(src); setSelectedFields(CUSTOM_FIELDS[src].slice(0, 4)); setSortBy(''); setGroupBy(''); }}
                   className={`py-2 px-3 rounded-lg border text-sm capitalize transition-all ${
-                    dataSource === src ? 'border-blue-500 bg-blue-500/10 text-blue-400' :
+                    dataSource === src ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-600 hover:border-gray-300'
                   }`}>{sourceLabels[src] || src}</button>
               ))}
@@ -829,7 +829,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
               {fields.map(f => (
                 <button key={f} onClick={() => toggleField(f)}
                   className={`px-3 py-1 rounded-full text-xs border transition-all ${
-                    selectedFields.includes(f) ? 'border-blue-500 bg-blue-500/20 text-blue-400' :
+                    selectedFields.includes(f) ? 'border-blue-500 bg-blue-500/20 text-blue-700 dark:text-blue-400' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-500 hover:border-gray-300'
                   }`}>{f.replace(/_/g, ' ')}</button>
               ))}
@@ -1355,7 +1355,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
                 <button key={ctype} onClick={() => onChartConfigChange({ ...chartConfig, type: ctype })}
                   title={CHART_TITLES[ctype]}
                   className={`px-2 py-1 rounded text-xs border transition-all ${
-                    activeChartType === ctype ? 'border-blue-500 bg-blue-500/10 text-blue-400' :
+                    activeChartType === ctype ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-400' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:border-slate-500' : 'border-gray-200 text-gray-500 hover:border-gray-300'
                   }`}>{CHART_LABELS[ctype]}</button>
               ))}
@@ -1680,14 +1680,14 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
 
   // Category color maps
   const catColor = { operational: 'blue', financial: 'green', insurance: 'purple', patient: 'teal', provider: 'orange', compliance: 'red', accounts: 'emerald', inventory: 'amber' };
-  const catBg = { blue: theme === 'dark' ? 'bg-blue-500/10 text-blue-400' : 'bg-blue-50 text-blue-600',
-                  green: theme === 'dark' ? 'bg-green-500/10 text-green-400' : 'bg-green-50 text-green-600',
-                  purple: theme === 'dark' ? 'bg-purple-500/10 text-purple-400' : 'bg-purple-50 text-purple-600',
-                  teal: theme === 'dark' ? 'bg-teal-500/10 text-teal-400' : 'bg-teal-50 text-teal-600',
-                  orange: theme === 'dark' ? 'bg-orange-500/10 text-orange-400' : 'bg-orange-50 text-orange-600',
-                  red: theme === 'dark' ? 'bg-red-500/10 text-red-400' : 'bg-red-50 text-red-600',
-                  emerald: theme === 'dark' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-emerald-50 text-emerald-600',
-                  amber: theme === 'dark' ? 'bg-amber-500/10 text-amber-400' : 'bg-amber-50 text-amber-600' };
+  const catBg = { blue: theme === 'dark' ? 'bg-blue-500/10 text-blue-700 dark:text-blue-400' : 'bg-blue-50 text-blue-600',
+                  green: theme === 'dark' ? 'bg-green-500/10 text-green-700 dark:text-green-400' : 'bg-green-50 text-green-600',
+                  purple: theme === 'dark' ? 'bg-purple-500/10 text-purple-700 dark:text-purple-400' : 'bg-purple-50 text-purple-600',
+                  teal: theme === 'dark' ? 'bg-teal-500/10 text-teal-700 dark:text-teal-400' : 'bg-teal-50 text-teal-600',
+                  orange: theme === 'dark' ? 'bg-orange-500/10 text-orange-700 dark:text-orange-400' : 'bg-orange-50 text-orange-600',
+                  red: theme === 'dark' ? 'bg-red-500/10 text-red-700 dark:text-red-400' : 'bg-red-50 text-red-600',
+                  emerald: theme === 'dark' ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400' : 'bg-emerald-50 text-emerald-600',
+                  amber: theme === 'dark' ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400' : 'bg-amber-50 text-amber-600' };
 
   return (
     <div className="flex h-full gap-0">

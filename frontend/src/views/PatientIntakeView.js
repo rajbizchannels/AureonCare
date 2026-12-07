@@ -129,21 +129,21 @@ const PatientIntakeView = ({
 
   const getStatusColor = (status) => {
     const statusColors = {
-      'draft': 'bg-gray-500/20 text-gray-400',
-      'submitted': 'bg-blue-500/20 text-blue-400',
-      'reviewed': 'bg-purple-500/20 text-purple-400',
-      'approved': 'bg-green-500/20 text-green-400',
-      'rejected': 'bg-red-500/20 text-red-400',
-      'in_progress': 'bg-yellow-500/20 text-yellow-400',
-      'completed': 'bg-green-500/20 text-green-400',
-      'abandoned': 'bg-gray-500/20 text-gray-400',
-      'expired': 'bg-red-500/20 text-red-400',
-      'pending': 'bg-yellow-500/20 text-yellow-400',
-      'signed': 'bg-green-500/20 text-green-400',
-      'declined': 'bg-red-500/20 text-red-400',
-      'revoked': 'bg-orange-500/20 text-orange-400'
+      'draft': 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      'submitted': 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+      'reviewed': 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
+      'approved': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'rejected': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'in_progress': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      'completed': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'abandoned': 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      'expired': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'pending': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      'signed': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'declined': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'revoked': 'bg-orange-500/20 text-orange-700 dark:text-orange-400'
     };
-    return statusColors[status] || 'bg-gray-500/20 text-gray-400';
+    return statusColors[status] || 'bg-gray-500/20 text-gray-700 dark:text-gray-400';
   };
 
   const renderIntakeForms = () => (

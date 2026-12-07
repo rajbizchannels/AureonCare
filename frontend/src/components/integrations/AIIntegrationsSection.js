@@ -145,8 +145,8 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
     const status = p.is_enabled ? 'active' : p.configured ? 'configured' : 'none';
     const statusText = status === 'active' ? tr('aiStatusActive', 'Active')
       : status === 'configured' ? tr('aiStatusConfigured', 'Configured') : tr('aiStatusNotConfigured', 'Not configured');
-    const statusCls = status === 'active' ? 'bg-green-500/20 text-green-400'
-      : status === 'configured' ? 'bg-yellow-500/20 text-yellow-500' : 'bg-red-500/20 text-red-400';
+    const statusCls = status === 'active' ? 'bg-green-500/20 text-green-700 dark:text-green-400'
+      : status === 'configured' ? 'bg-yellow-500/20 text-yellow-500' : 'bg-red-500/20 text-red-700 dark:text-red-400';
     const fields = meta.fields || [];
     const isOffline = p.provider === 'offline';
 
@@ -161,7 +161,7 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
             </button>
             <div className="flex items-center gap-2">
               {p.requires_baa && p.baa_confirmed && (
-                <span className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-400 flex items-center gap-1">
+                <span className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />{tr('aiBaaBadge', 'BAA/DPA')}
                 </span>
               )}
@@ -332,7 +332,7 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
           </thead>
           <tbody>
             {features.map((f) => {
-              const riskCls = f.risk === 'high' ? 'bg-red-500/20 text-red-400' : f.risk === 'medium' ? 'bg-amber-500/20 text-amber-500' : 'bg-green-500/20 text-green-400';
+              const riskCls = f.risk === 'high' ? 'bg-red-500/20 text-red-700 dark:text-red-400' : f.risk === 'medium' ? 'bg-amber-500/20 text-amber-500' : 'bg-green-500/20 text-green-700 dark:text-green-400';
               const usage = f.usage || {};
               return (
                 <tr key={f.key} className={`align-top border-t ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
@@ -415,11 +415,11 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
       </div>
 
       {error && (
-        <div role="alert" className="mb-3 p-3 rounded-lg bg-red-500/10 text-red-400 text-sm flex items-start gap-2">
+        <div role="alert" className="mb-3 p-3 rounded-lg bg-red-500/10 text-red-700 dark:text-red-400 text-sm flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /><span>{error}</span>
         </div>
       )}
-      {notice && <div role="status" className="mb-3 p-3 rounded-lg bg-green-500/10 text-green-400 text-sm">{notice}</div>}
+      {notice && <div role="status" className="mb-3 p-3 rounded-lg bg-green-500/10 text-green-700 dark:text-green-400 text-sm">{notice}</div>}
 
       <div className="flex flex-wrap gap-2 mb-4" role="tablist">
         {isAdmin && (
@@ -565,7 +565,7 @@ const AIReviewQueue = ({ theme, tr, featureName, features, styles }) => {
         </select>
       </div>
 
-      {err && <div role="alert" className="p-3 rounded-lg bg-red-500/10 text-red-400 text-sm">{err}</div>}
+      {err && <div role="alert" className="p-3 rounded-lg bg-red-500/10 text-red-700 dark:text-red-400 text-sm">{err}</div>}
       {loading && <p className={muted}>{tr('aiLoading', 'Loading...')}</p>}
       {!loading && items.length === 0 && <p className={muted}>{tr('aiNoDrafts', 'No AI drafts here.')}</p>}
 
@@ -588,7 +588,7 @@ const AIReviewQueue = ({ theme, tr, featureName, features, styles }) => {
                     : tr('aiNoPhiDetected', 'No patient identifiers detected')}
                 </div>
               </div>
-              <span className={`px-2 py-1 rounded text-xs ${pending ? 'bg-amber-500/20 text-amber-500' : item.status === 'rejected' || item.status === 'expired' ? 'bg-red-500/20 text-red-400' : 'bg-green-500/20 text-green-400'}`}>
+              <span className={`px-2 py-1 rounded text-xs ${pending ? 'bg-amber-500/20 text-amber-500' : item.status === 'rejected' || item.status === 'expired' ? 'bg-red-500/20 text-red-700 dark:text-red-400' : 'bg-green-500/20 text-green-700 dark:text-green-400'}`}>
                 {tr(`aiReviewStatus_${item.status}`, item.status)}
               </span>
             </div>

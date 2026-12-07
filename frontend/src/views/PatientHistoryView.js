@@ -1478,7 +1478,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         rel="noopener noreferrer"
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                           theme === 'dark'
-                            ? 'bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30'
+                            ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 hover:bg-cyan-500/30'
                             : 'bg-cyan-100 text-cyan-700 hover:bg-cyan-200'
                         }`}
                       >

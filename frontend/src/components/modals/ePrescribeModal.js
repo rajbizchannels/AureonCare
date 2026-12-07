@@ -933,12 +933,12 @@ const EPrescribeModal = ({
                         </div>
                         <div className="text-right">
                           {med.isGeneric && (
-                            <span className="px-2 py-1 bg-green-500/20 text-green-400 rounded text-xs">
+                            <span className="px-2 py-1 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">
                               Generic
                             </span>
                           )}
                           {med.controlledSubstance && (
-                            <span className="px-2 py-1 bg-red-500/20 text-red-400 rounded text-xs ml-2">
+                            <span className="px-2 py-1 bg-red-500/20 text-red-700 dark:text-red-400 rounded text-xs ml-2">
                               C-{med.deaSchedule}
                             </span>
                           )}
@@ -1172,12 +1172,12 @@ const EPrescribeModal = ({
                           <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                             {selectedPharmacy.pharmacyName}
                             {(selectedPharmacy.isPreferred || selectedPharmacy.is_preferred) && (
-                              <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">
+                              <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">
                                 Preferred
                               </span>
                             )}
                             {selectedPharmacy.acceptsErx && (
-                              <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-400 rounded text-xs">
+                              <span className="ml-2 px-2 py-0.5 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded text-xs">
                                 eRx Enabled
                               </span>
                             )}

@@ -398,9 +398,9 @@ const RCMView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(claim.service_date || claim.serviceDate || claim.date)}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          claim.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                          claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                          'bg-yellow-500/20 text-yellow-400'
+                          claim.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                          claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                          'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                         }`}>
                           {claim.status}
                         </span>
@@ -548,10 +548,10 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(pa.created_at)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        pa.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                        pa.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                        pa.status === 'Denied' ? 'bg-red-500/20 text-red-400' :
-                        'bg-yellow-500/20 text-yellow-400'
+                        pa.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        pa.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        pa.status === 'Denied' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                       }`}>
                         {pa.status}
                       </span>
@@ -669,9 +669,9 @@ const RCMView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(payment.payment_date)}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          payment.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                          payment.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-red-500/20 text-red-400'
+                          payment.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                          payment.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                          'bg-red-500/20 text-red-700 dark:text-red-400'
                         }`}>
                           {payment.status}
                         </span>
@@ -806,7 +806,7 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.phone || 'N/A'}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        payer.prior_authorization_required ? 'bg-blue-500/20 text-blue-400' : 'bg-gray-500/20 text-gray-400'
+                        payer.prior_authorization_required ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {payer.prior_authorization_required ? 'Required' : 'Not Required'}
                       </span>
@@ -954,10 +954,10 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(posting.posting_date)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        posting.status === 'posted' ? 'bg-green-500/20 text-green-400' :
-                        posting.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                        posting.status === 'reversed' ? 'bg-red-500/20 text-red-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        posting.status === 'posted' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        posting.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        posting.status === 'reversed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {posting.status}
                       </span>
@@ -1089,21 +1089,21 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(denial.appeal_deadline)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        denial.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
-                        denial.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                        denial.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        denial.priority === 'urgent' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        denial.priority === 'high' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                        denial.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {denial.priority}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        denial.status === 'open' ? 'bg-red-500/20 text-red-400' :
-                        denial.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-400' :
-                        denial.status === 'appealing' ? 'bg-blue-500/20 text-blue-400' :
-                        denial.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        denial.status === 'open' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        denial.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        denial.status === 'appealing' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        denial.status === 'resolved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {denial.status?.replace('_', ' ')}
                       </span>
@@ -1204,22 +1204,22 @@ const RCMView = ({
 
   const statusBadge = (status) => {
     const colors = {
-      draft: 'bg-gray-500/20 text-gray-400',
-      sent: 'bg-blue-500/20 text-blue-400',
-      accepted: 'bg-green-500/20 text-green-400',
-      declined: 'bg-red-500/20 text-red-400',
-      expired: 'bg-orange-500/20 text-orange-400',
-      converted: 'bg-purple-500/20 text-purple-400',
-      paid: 'bg-green-500/20 text-green-400',
-      partially_paid: 'bg-yellow-500/20 text-yellow-400',
-      overdue: 'bg-red-500/20 text-red-400',
-      cancelled: 'bg-gray-500/20 text-gray-400',
-      refunded: 'bg-orange-500/20 text-orange-400',
-      completed: 'bg-green-500/20 text-green-400',
-      pending: 'bg-yellow-500/20 text-yellow-400',
-      failed: 'bg-red-500/20 text-red-400',
+      draft: 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      sent: 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+      accepted: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      declined: 'bg-red-500/20 text-red-700 dark:text-red-400',
+      expired: 'bg-orange-500/20 text-orange-700 dark:text-orange-400',
+      converted: 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
+      paid: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      partially_paid: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      overdue: 'bg-red-500/20 text-red-700 dark:text-red-400',
+      cancelled: 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      refunded: 'bg-orange-500/20 text-orange-700 dark:text-orange-400',
+      completed: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      failed: 'bg-red-500/20 text-red-700 dark:text-red-400',
     };
-    return colors[status] || 'bg-gray-500/20 text-gray-400';
+    return colors[status] || 'bg-gray-500/20 text-gray-700 dark:text-gray-400';
   };
 
   const renderBillingQuotes = () => (
@@ -1484,7 +1484,7 @@ const RCMView = ({
                     {coupon.startDate ? formatDate(coupon.startDate) : 'Any'} - {coupon.endDate ? formatDate(coupon.endDate) : 'No end'}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${coupon.isActive ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${coupon.isActive ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'}`}>
                       {coupon.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
@@ -1635,17 +1635,17 @@ const RCMView = ({
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{task.title}</td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      task.priority === 'High' ? 'bg-red-500/20 text-red-400' :
-                      task.priority === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                      'bg-gray-500/20 text-gray-400'
+                      task.priority === 'High' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      task.priority === 'Medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                      'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                     }`}>{task.priority}</span>
                   </td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(task.dueDate)}</td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      task.status === 'Completed' ? 'bg-green-500/20 text-green-400' :
-                      task.status === 'In Progress' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      task.status === 'Completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      task.status === 'In Progress' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>{task.status}</span>
                   </td>
                   <td className="px-6 py-4">
@@ -1910,9 +1910,9 @@ const RCMView = ({
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  viewingClaim.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                  viewingClaim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                  'bg-yellow-500/20 text-yellow-400'
+                  viewingClaim.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                  viewingClaim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                  'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                 }`}>
                   {viewingClaim.status}
                 </span>
