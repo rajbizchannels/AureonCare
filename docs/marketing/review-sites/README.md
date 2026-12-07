@@ -71,9 +71,6 @@ official pages are silent. The portals enforce the real limits, so trust the for
   `docs/demo/` (`VIDEO_STORYBOARD.md`, `VOICEOVER_SCRIPT.md`) describe a two-minute overview.
 - **Review links.** Paste each site's review-collection link into `REVIEW_REQUESTS.md` once the profiles are
   live, then start asking (first emails 30 days after a practice goes live).
-- **Remove the "HIPAA Compliant" badge from the dashboard** (`frontend/src/views/DashboardView.js`) before
-  buyers or reviewers see it. Nothing in the repository backs that claim, and listing sites reject
-  unsupported compliance claims. That is why the dashboard is not among the screenshots.
 
 ## Refreshing the screenshots
 

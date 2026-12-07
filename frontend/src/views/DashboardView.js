@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bot, Shield, Users, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning, Download, X, Loader2 } from 'lucide-react';
+import { Bot, Users, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning, Download, X, Loader2 } from 'lucide-react';
 import StatCard from '../components/cards/StatCard';
 import ModuleCard from '../components/cards/ModuleCard';
 import { formatTime, formatDate, getCurrencySymbol, toLocalDateString } from '../utils/formatters';
@@ -187,10 +187,6 @@ const DashboardView = ({
           <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 rounded-lg whitespace-nowrap">
             <Bot className="w-4 h-4 text-cyan-500" />
             <span className="text-xs text-cyan-500 font-medium">AI Enabled</span>
-          </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg whitespace-nowrap">
-            <Shield className="w-4 h-4 text-green-500" />
-            <span className="text-xs text-green-500 font-medium">HIPAA Compliant</span>
           </div>
 
           {/* Quick Actions Dropdown */}
