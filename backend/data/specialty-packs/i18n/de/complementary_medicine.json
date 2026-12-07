@@ -18,9 +18,18 @@
   "formTemplates": {
     "integrative-intake": {
       "fields": {
+        "digestion": {
+          "options": {
+            "Bloating": "Blähungen",
+            "Reflux": "Sodbrennen (Reflux)",
+            "Constipation": "Verstopfung"
+          }
+        },
         "pregnant": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja",
+            "Not sure": "Nicht sicher"
           }
         }
       }
@@ -29,13 +38,18 @@
       "fields": {
         "bleeding": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja"
           }
         },
         "pacemaker": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja"
           }
+        },
+        "signature": {
+          "label": "Unterschrift"
         },
         "date": {
           "label": "Datum"

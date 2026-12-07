@@ -20,12 +20,18 @@
   "formTemplates": {
     "diabetes-endocrine-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "سبب الإحالة"
+        },
         "diabetes_type": {
           "label": "السكري",
           "options": {
             "None": "لا يوجد",
             "Other": "أخرى"
           }
+        },
+        "thyroid_symptoms": {
+          "label": "هل لديك أي مما يلي؟"
         }
       }
     }

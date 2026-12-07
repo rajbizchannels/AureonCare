@@ -14,8 +14,14 @@
             "No": "لا"
           }
         },
+        "circulation": {
+          "options": {
+            "None of these": "لا شيء مما سبق"
+          }
+        },
         "self_care": {
           "options": {
+            "Yes": "نعم",
             "No": "لا"
           }
         }

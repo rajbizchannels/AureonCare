@@ -4,6 +4,12 @@
   "formTemplates": {
     "audiology-intake": {
       "fields": {
+        "onset": {
+          "options": {
+            "Gradually": "Progressivement",
+            "Suddenly": "Brutalement"
+          }
+        },
         "noise_exposure": {
           "options": {
             "None": "Aucun"

@@ -8,11 +8,54 @@
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
+    },
+    "Group Programmes": {
+      "name": "Programas grupales"
     }
   },
   "appointmentTypes": {
     "Initial Assessment": {
       "name": "Evaluación inicial"
+    },
+    "Follow-up Treatment": {
+      "name": "Tratamiento de seguimiento"
+    },
+    "Extended Treatment": {
+      "name": "Tratamiento ampliado"
+    }
+  },
+  "offerings": {
+    "Therapeutic Exercise": {
+      "name": "Ejercicio terapéutico"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Reeducación neuromuscular"
+    }
+  },
+  "formTemplates": {
+    "physiotherapy-assessment": {
+      "fields": {
+        "problem_area": {
+          "options": {
+            "Neck": "Cuello",
+            "Shoulder": "Hombro",
+            "Hip": "Cadera",
+            "Knee": "Rodilla"
+          }
+        },
+        "how_started": {
+          "label": "¿Cómo empezó?"
+        },
+        "duration": {
+          "label": "¿Desde cuándo lo tiene?"
+        },
+        "pain_now": {
+          "label": "Dolor ahora mismo, sobre 10"
+        },
+        "pain_worst": {
+          "label": "Dolor en su peor momento, sobre 10"
+        }
+      }
     }
   }
 }

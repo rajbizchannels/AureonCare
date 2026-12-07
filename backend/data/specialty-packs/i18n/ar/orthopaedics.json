@@ -13,5 +13,22 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "fields": {
+        "affected_area": {
+          "options": {
+            "Neck": "الرقبة",
+            "Shoulder": "الكتف",
+            "Hip": "الورك",
+            "Knee": "الركبة"
+          }
+        },
+        "pain_score": {
+          "label": "الألم في أشد حالاته، من 10"
+        }
+      }
+    }
   }
 }

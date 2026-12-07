@@ -8,11 +8,54 @@
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
+    },
+    "Group Programmes": {
+      "name": "البرامج الجماعية"
     }
   },
   "appointmentTypes": {
     "Initial Assessment": {
       "name": "التقييم الأولي"
+    },
+    "Follow-up Treatment": {
+      "name": "علاج متابعة"
+    },
+    "Extended Treatment": {
+      "name": "علاج ممتد"
+    }
+  },
+  "offerings": {
+    "Therapeutic Exercise": {
+      "name": "التمارين العلاجية"
+    },
+    "Neuromuscular Re-education": {
+      "name": "إعادة التأهيل العصبي العضلي"
+    }
+  },
+  "formTemplates": {
+    "physiotherapy-assessment": {
+      "fields": {
+        "problem_area": {
+          "options": {
+            "Neck": "الرقبة",
+            "Shoulder": "الكتف",
+            "Hip": "الورك",
+            "Knee": "الركبة"
+          }
+        },
+        "how_started": {
+          "label": "كيف بدأ؟"
+        },
+        "duration": {
+          "label": "منذ متى تعاني منه؟"
+        },
+        "pain_now": {
+          "label": "الألم الآن، من 10"
+        },
+        "pain_worst": {
+          "label": "الألم في أشد حالاته، من 10"
+        }
+      }
     }
   }
 }

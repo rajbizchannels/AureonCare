@@ -6,7 +6,9 @@
       "fields": {
         "pregnant_now": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Yes": "Oui",
+            "Not sure": "Je ne sais pas"
           }
         },
         "contraception": {

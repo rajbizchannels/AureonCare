@@ -20,12 +20,18 @@
   "formTemplates": {
     "diabetes-endocrine-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
         "diabetes_type": {
           "label": "Diabetes",
           "options": {
             "None": "Ninguno",
             "Other": "Otro"
           }
+        },
+        "thyroid_symptoms": {
+          "label": "¿Alguno de estos?"
         }
       }
     }

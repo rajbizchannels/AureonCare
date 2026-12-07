@@ -13,5 +13,22 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "fields": {
+        "affected_area": {
+          "options": {
+            "Neck": "Cuello",
+            "Shoulder": "Hombro",
+            "Hip": "Cadera",
+            "Knee": "Rodilla"
+          }
+        },
+        "pain_score": {
+          "label": "Dolor en su peor momento, sobre 10"
+        }
+      }
+    }
   }
 }

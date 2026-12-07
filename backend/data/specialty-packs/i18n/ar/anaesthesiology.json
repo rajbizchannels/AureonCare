@@ -6,17 +6,25 @@
       "fields": {
         "previous_anaesthetic": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "airway_history": {
+          "options": {
+            "None of these": "لا شيء مما سبق"
           }
         },
         "exercise_tolerance": {
           "options": {
+            "Yes": "نعم",
             "No": "لا"
           }
         },
         "anticoagulants": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Yes": "نعم"
           }
         }
       }

@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Headache": {
+      "name": "الصداع"
     }
   },
   "appointmentTypes": {
@@ -19,7 +22,8 @@
       "fields": {
         "driving": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Yes": "نعم"
           }
         }
       }

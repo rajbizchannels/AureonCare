@@ -6,12 +6,14 @@
       "fields": {
         "fasting": {
           "options": {
+            "Yes": "Oui",
             "No": "Non"
           }
         },
         "anticoagulants": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Yes": "Oui"
           }
         }
       }

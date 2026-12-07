@@ -1,6 +1,10 @@
 {
   "code": "fertility",
   "language": "ar",
+  "terminology": {
+    "appointment": "زيارة",
+    "appointments": "زيارات"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
@@ -16,11 +20,18 @@
       "fields": {
         "cycle_regular": {
           "options": {
+            "Yes": "نعم",
             "No": "لا"
+          }
+        },
+        "conditions": {
+          "options": {
+            "None of these": "لا شيء مما سبق"
           }
         },
         "partner_assessment": {
           "options": {
+            "Yes": "نعم",
             "No": "لا"
           }
         }

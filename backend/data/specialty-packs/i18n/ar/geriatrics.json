@@ -25,7 +25,9 @@
       "fields": {
         "advance_directive": {
           "options": {
-            "No": "لا"
+            "Yes": "نعم",
+            "No": "لا",
+            "Not sure": "لست متأكدًا"
           }
         }
       }

@@ -13,5 +13,22 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "fields": {
+        "affected_area": {
+          "options": {
+            "Neck": "Cou",
+            "Shoulder": "Épaule",
+            "Hip": "Hanche",
+            "Knee": "Genou"
+          }
+        },
+        "pain_score": {
+          "label": "Douleur au maximum, sur 10"
+        }
+      }
+    }
   }
 }

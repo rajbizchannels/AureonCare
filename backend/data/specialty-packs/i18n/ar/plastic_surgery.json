@@ -21,5 +21,16 @@
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
     }
+  },
+  "formTemplates": {
+    "plastic-surgery-consultation": {
+      "fields": {
+        "healing_problems": {
+          "options": {
+            "None of these": "لا شيء مما سبق"
+          }
+        }
+      }
+    }
   }
 }

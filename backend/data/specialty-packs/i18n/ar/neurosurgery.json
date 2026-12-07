@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Cranial": {
+      "name": "قحفي"
     }
   },
   "appointmentTypes": {
@@ -17,6 +20,20 @@
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "سبب الإحالة"
+        },
+        "symptom_area": {
+          "options": {
+            "Neck": "الرقبة"
+          }
+        },
+        "red_flags": {
+          "label": "هل لديك أي مما يلي؟",
+          "options": {
+            "None of these": "لا شيء مما سبق"
+          }
+        },
         "walking_aid": {
           "options": {
             "No": "لا"

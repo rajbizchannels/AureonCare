@@ -14,8 +14,14 @@
             "No": "Non"
           }
         },
+        "circulation": {
+          "options": {
+            "None of these": "Aucun de ces signes"
+          }
+        },
         "self_care": {
           "options": {
+            "Yes": "Oui",
             "No": "Non"
           }
         }

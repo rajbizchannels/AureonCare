@@ -17,9 +17,17 @@
   "formTemplates": {
     "gastroenterology-intake": {
       "fields": {
+        "symptoms": {
+          "options": {
+            "Difficulty swallowing": "Schluckbeschwerden",
+            "Diarrhoea": "Durchfall",
+            "Constipation": "Verstopfung"
+          }
+        },
         "anticoagulants": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja"
           }
         }
       }

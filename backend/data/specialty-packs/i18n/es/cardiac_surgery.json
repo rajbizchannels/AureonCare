@@ -24,6 +24,7 @@
         },
         "dental_status": {
           "options": {
+            "Yes": "Sí",
             "No": "No"
           }
         }

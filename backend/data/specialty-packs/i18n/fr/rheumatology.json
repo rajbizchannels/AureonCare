@@ -17,6 +17,11 @@
   "formTemplates": {
     "rheumatology-intake": {
       "fields": {
+        "affected_joints": {
+          "options": {
+            "Neck": "Cou"
+          }
+        },
         "morning_stiffness": {
           "options": {
             "None": "Aucun"

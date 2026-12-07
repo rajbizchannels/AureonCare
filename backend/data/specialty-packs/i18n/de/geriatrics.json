@@ -25,7 +25,9 @@
       "fields": {
         "advance_directive": {
           "options": {
-            "No": "Nein"
+            "Yes": "Ja",
+            "No": "Nein",
+            "Not sure": "Nicht sicher"
           }
         }
       }

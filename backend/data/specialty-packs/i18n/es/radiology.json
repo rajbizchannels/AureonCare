@@ -6,12 +6,20 @@
       "fields": {
         "pregnant": {
           "options": {
-            "No": "No"
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "metal_implants": {
+          "options": {
+            "None of these": "Ninguno de estos"
           }
         },
         "contrast_reaction": {
           "options": {
-            "No": "No"
+            "No": "No",
+            "Yes": "Sí",
+            "Not sure": "No estoy seguro/a"
           }
         }
       }

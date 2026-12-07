@@ -17,6 +17,11 @@
   "formTemplates": {
     "rheumatology-intake": {
       "fields": {
+        "affected_joints": {
+          "options": {
+            "Neck": "الرقبة"
+          }
+        },
         "morning_stiffness": {
           "options": {
             "None": "لا يوجد"

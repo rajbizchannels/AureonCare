@@ -17,10 +17,18 @@
   "formTemplates": {
     "nephrology-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "سبب الإحالة"
+        },
         "known_kidney_disease": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Yes": "نعم",
+            "Not sure": "لست متأكدًا"
           }
+        },
+        "urine_changes": {
+          "label": "هل لديك أي مما يلي؟"
         },
         "diabetes": {
           "options": {

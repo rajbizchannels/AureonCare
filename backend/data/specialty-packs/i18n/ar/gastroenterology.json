@@ -17,9 +17,17 @@
   "formTemplates": {
     "gastroenterology-intake": {
       "fields": {
+        "symptoms": {
+          "options": {
+            "Difficulty swallowing": "صعوبة البلع",
+            "Diarrhoea": "الإسهال",
+            "Constipation": "الإمساك"
+          }
+        },
         "anticoagulants": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "Yes": "نعم"
           }
         }
       }

@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Headache": {
+      "name": "Maux de tête"
     }
   },
   "appointmentTypes": {
@@ -19,7 +22,8 @@
       "fields": {
         "driving": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Yes": "Oui"
           }
         }
       }

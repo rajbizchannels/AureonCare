@@ -22,6 +22,7 @@
       "fields": {
         "current_symptoms": {
           "options": {
+            "Nausea": "الغثيان",
             "Low mood": "تدنّي المزاج"
           }
         }

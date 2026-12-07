@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Headache": {
+      "name": "Dolor de cabeza"
     }
   },
   "appointmentTypes": {
@@ -19,7 +22,8 @@
       "fields": {
         "driving": {
           "options": {
-            "No": "No"
+            "No": "No",
+            "Yes": "Sí"
           }
         }
       }

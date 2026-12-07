@@ -1,6 +1,10 @@
 {
   "code": "fertility",
   "language": "fr",
+  "terminology": {
+    "appointment": "Séance",
+    "appointments": "Séances"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Évaluation"
@@ -16,11 +20,18 @@
       "fields": {
         "cycle_regular": {
           "options": {
+            "Yes": "Oui",
             "No": "Non"
+          }
+        },
+        "conditions": {
+          "options": {
+            "None of these": "Aucun de ces signes"
           }
         },
         "partner_assessment": {
           "options": {
+            "Yes": "Oui",
             "No": "Non"
           }
         }

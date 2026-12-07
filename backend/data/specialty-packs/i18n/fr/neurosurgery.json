@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Cranial": {
+      "name": "Crânien"
     }
   },
   "appointmentTypes": {
@@ -17,6 +20,20 @@
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "Motif de l’orientation"
+        },
+        "symptom_area": {
+          "options": {
+            "Neck": "Cou"
+          }
+        },
+        "red_flags": {
+          "label": "L’un de ces symptômes ?",
+          "options": {
+            "None of these": "Aucun de ces signes"
+          }
+        },
         "walking_aid": {
           "options": {
             "No": "Non"

@@ -14,12 +14,15 @@
         },
         "tetanus": {
           "options": {
-            "No": "Non"
+            "Yes": "Oui",
+            "No": "Non",
+            "Not sure": "Je ne sais pas"
           }
         },
         "pregnant": {
           "options": {
-            "No": "Non"
+            "No": "Non",
+            "Yes": "Oui"
           }
         }
       }

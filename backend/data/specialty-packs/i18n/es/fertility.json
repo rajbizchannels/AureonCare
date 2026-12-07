@@ -1,6 +1,10 @@
 {
   "code": "fertility",
   "language": "es",
+  "terminology": {
+    "appointment": "Visita",
+    "appointments": "Visitas"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
@@ -16,11 +20,18 @@
       "fields": {
         "cycle_regular": {
           "options": {
+            "Yes": "Sí",
             "No": "No"
+          }
+        },
+        "conditions": {
+          "options": {
+            "None of these": "Ninguno de estos"
           }
         },
         "partner_assessment": {
           "options": {
+            "Yes": "Sí",
             "No": "No"
           }
         }

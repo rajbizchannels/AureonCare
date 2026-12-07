@@ -17,10 +17,18 @@
   "formTemplates": {
     "nephrology-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
         "known_kidney_disease": {
           "options": {
-            "No": "No"
+            "No": "No",
+            "Yes": "Sí",
+            "Not sure": "No estoy seguro/a"
           }
+        },
+        "urine_changes": {
+          "label": "¿Alguno de estos?"
         },
         "diabetes": {
           "options": {

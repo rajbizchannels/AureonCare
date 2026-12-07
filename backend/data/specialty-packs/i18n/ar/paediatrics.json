@@ -11,7 +11,9 @@
         },
         "immunisations_up_to_date": {
           "options": {
-            "No": "لا"
+            "Yes": "نعم",
+            "No": "لا",
+            "Not sure": "لست متأكدًا"
           }
         }
       }
@@ -38,6 +40,7 @@
         },
         "immunizations_uptodate": {
           "options": {
+            "Yes": "نعم",
             "No": "لا"
           }
         }

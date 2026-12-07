@@ -21,5 +21,16 @@
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
     }
+  },
+  "formTemplates": {
+    "plastic-surgery-consultation": {
+      "fields": {
+        "healing_problems": {
+          "options": {
+            "None of these": "Aucun de ces signes"
+          }
+        }
+      }
+    }
   }
 }

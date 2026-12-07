@@ -1,26 +1,141 @@
 {
   "code": "nutrition",
   "language": "fr",
+  "label": "Nutrition et diététique",
+  "description": "Configuration de départ pour un service de diététique : types de rendez-vous de bilan et de suivi organisés autour de la thérapie nutritionnelle médicale.",
+  "terminology": {
+    "provider": "Diététicien(ne)",
+    "providers": "Diététiciens"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Évaluation"
+    },
+    "Medical Nutrition Therapy": {
+      "name": "Thérapie nutritionnelle médicale"
+    },
+    "Group Programmes": {
+      "name": "Programmes de groupe"
     }
   },
   "appointmentTypes": {
+    "Initial Dietetic Assessment": {
+      "name": "Bilan diététique initial"
+    },
     "Follow-up Review": {
       "name": "Consultation de suivi"
     },
     "Group Session": {
       "name": "Séance de groupe"
+    },
+    "Body Composition Assessment": {
+      "name": "Mesure de la composition corporelle"
+    },
+    "Telephone Review": {
+      "name": "Suivi téléphonique"
+    }
+  },
+  "offerings": {
+    "Medical Nutrition Therapy, Initial Assessment": {
+      "name": "Thérapie nutritionnelle médicale, bilan initial"
+    },
+    "Medical Nutrition Therapy, Follow-up": {
+      "name": "Thérapie nutritionnelle médicale, suivi"
+    },
+    "Group Medical Nutrition Therapy": {
+      "name": "Thérapie nutritionnelle médicale en groupe"
+    },
+    "Diabetes Nutrition Counselling": {
+      "name": "Conseil nutritionnel en cas de diabète"
+    },
+    "Weight Management Programme": {
+      "name": "Programme de gestion du poids"
+    },
+    "Coeliac and Food Intolerance Counselling": {
+      "name": "Conseil pour maladie cœliaque et intolérances alimentaires"
+    },
+    "Renal Diet Counselling": {
+      "name": "Conseil diététique en néphrologie"
+    },
+    "Enteral Feeding Review": {
+      "name": "Suivi de la nutrition entérale"
+    },
+    "Paediatric Nutrition Assessment": {
+      "name": "Bilan nutritionnel pédiatrique"
+    },
+    "Body Composition Analysis": {
+      "name": "Analyse de la composition corporelle"
+    }
+  },
+  "inventoryCategories": {
+    "nut_supplements": {
+      "name": "Compléments nutritionnels"
+    },
+    "nut_enteral": {
+      "name": "Produits de nutrition entérale et tubulures"
+    },
+    "nut_measurement": {
+      "name": "Matériel de mesure"
     }
   },
   "formTemplates": {
     "dietetic-assessment": {
+      "name": "Bilan diététique",
       "fields": {
+        "referral_reason": {
+          "label": "Motif de l’orientation"
+        },
+        "weight_history": {
+          "label": "Historique du poids et changements récents"
+        },
+        "typical_day": {
+          "label": "Ce que vous mangez et buvez lors d’une journée type"
+        },
         "restrictions": {
+          "label": "Restrictions alimentaires",
           "options": {
+            "Vegetarian": "Végétarien",
+            "Vegan": "Végan",
+            "Halal": "Halal",
+            "Kosher": "Casher",
+            "Gluten free": "Sans gluten",
+            "Dairy free": "Sans produits laitiers",
+            "Nut free": "Sans fruits à coque",
             "Other": "Autre"
           }
+        },
+        "allergies": {
+          "label": "Allergies et intolérances alimentaires"
+        },
+        "appetite": {
+          "label": "Appétit",
+          "options": {
+            "Good": "Bon",
+            "Reduced": "Diminué",
+            "Poor": "Faible",
+            "Increased": "Augmenté"
+          }
+        },
+        "gi_symptoms": {
+          "label": "L’un de ces symptômes ?",
+          "options": {
+            "Nausea": "Nausées",
+            "Vomiting": "Vomissements",
+            "Constipation": "Constipation",
+            "Diarrhoea": "Diarrhée",
+            "Reflux": "Reflux",
+            "Bloating": "Ballonnements",
+            "Difficulty swallowing": "Difficultés à avaler"
+          }
+        },
+        "supplements": {
+          "label": "Compléments que vous prenez"
+        },
+        "activity": {
+          "label": "Activité physique au cours d’une semaine type"
+        },
+        "goals": {
+          "label": "Ce que vous aimeriez en retirer"
         }
       }
     }

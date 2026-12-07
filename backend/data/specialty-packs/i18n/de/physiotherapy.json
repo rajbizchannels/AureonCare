@@ -8,11 +8,54 @@
   "serviceCategories": {
     "Assessment": {
       "name": "Diagnostik"
+    },
+    "Group Programmes": {
+      "name": "Gruppenprogramme"
     }
   },
   "appointmentTypes": {
     "Initial Assessment": {
       "name": "Erstgespräch"
+    },
+    "Follow-up Treatment": {
+      "name": "Folgebehandlung"
+    },
+    "Extended Treatment": {
+      "name": "Erweiterte Behandlung"
+    }
+  },
+  "offerings": {
+    "Therapeutic Exercise": {
+      "name": "Therapeutische Übungen"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Neuromuskuläre Reedukation"
+    }
+  },
+  "formTemplates": {
+    "physiotherapy-assessment": {
+      "fields": {
+        "problem_area": {
+          "options": {
+            "Neck": "Nacken",
+            "Shoulder": "Schulter",
+            "Hip": "Hüfte",
+            "Knee": "Knie"
+          }
+        },
+        "how_started": {
+          "label": "Wie hat es begonnen?"
+        },
+        "duration": {
+          "label": "Seit wann haben Sie die Beschwerden?"
+        },
+        "pain_now": {
+          "label": "Schmerzen im Moment, von 10"
+        },
+        "pain_worst": {
+          "label": "Stärkste Schmerzen, von 10"
+        }
+      }
     }
   }
 }

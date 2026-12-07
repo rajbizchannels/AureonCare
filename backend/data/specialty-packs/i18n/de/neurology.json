@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Headache": {
+      "name": "Kopfschmerzen"
     }
   },
   "appointmentTypes": {
@@ -19,7 +22,8 @@
       "fields": {
         "driving": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja"
           }
         }
       }

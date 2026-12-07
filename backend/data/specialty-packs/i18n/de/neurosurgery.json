@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Cranial": {
+      "name": "Kraniosakral"
     }
   },
   "appointmentTypes": {
@@ -17,6 +20,20 @@
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "Grund der Überweisung"
+        },
+        "symptom_area": {
+          "options": {
+            "Neck": "Nacken"
+          }
+        },
+        "red_flags": {
+          "label": "Trifft etwas davon zu?",
+          "options": {
+            "None of these": "Nichts davon"
+          }
+        },
         "walking_aid": {
           "options": {
             "No": "Nein"

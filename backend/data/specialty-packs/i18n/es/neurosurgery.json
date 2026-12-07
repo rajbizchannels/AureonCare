@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Cranial": {
+      "name": "Craneal"
     }
   },
   "appointmentTypes": {
@@ -17,6 +20,20 @@
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
+        "symptom_area": {
+          "options": {
+            "Neck": "Cuello"
+          }
+        },
+        "red_flags": {
+          "label": "¿Alguno de estos?",
+          "options": {
+            "None of these": "Ninguno de estos"
+          }
+        },
         "walking_aid": {
           "options": {
             "No": "No"

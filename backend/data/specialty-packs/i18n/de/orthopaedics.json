@@ -13,5 +13,22 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "fields": {
+        "affected_area": {
+          "options": {
+            "Neck": "Nacken",
+            "Shoulder": "Schulter",
+            "Hip": "Hüfte",
+            "Knee": "Knie"
+          }
+        },
+        "pain_score": {
+          "label": "Stärkste Schmerzen, von 10"
+        }
+      }
+    }
   }
 }

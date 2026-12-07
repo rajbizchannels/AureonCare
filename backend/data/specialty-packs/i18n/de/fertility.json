@@ -1,6 +1,10 @@
 {
   "code": "fertility",
   "language": "de",
+  "terminology": {
+    "appointment": "Behandlung",
+    "appointments": "Behandlungen"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Diagnostik"
@@ -16,11 +20,18 @@
       "fields": {
         "cycle_regular": {
           "options": {
+            "Yes": "Ja",
             "No": "Nein"
+          }
+        },
+        "conditions": {
+          "options": {
+            "None of these": "Nichts davon"
           }
         },
         "partner_assessment": {
           "options": {
+            "Yes": "Ja",
             "No": "Nein"
           }
         }

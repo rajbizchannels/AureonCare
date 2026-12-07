@@ -22,7 +22,8 @@
       "fields": {
         "anticoagulants": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "Yes": "Ja"
           }
         }
       }
