@@ -38,6 +38,9 @@
             "Other": "Otro"
           }
         },
+        "heading_sleep": {
+          "label": "Sueño"
+        },
         "immunizations_uptodate": {
           "options": {
             "Yes": "Sí",

@@ -25,6 +25,11 @@
             "Knee": "الركبة"
           }
         },
+        "side": {
+          "options": {
+            "Not applicable": "لا ينطبق"
+          }
+        },
         "pain_score": {
           "label": "الألم في أشد حالاته، من 10"
         }

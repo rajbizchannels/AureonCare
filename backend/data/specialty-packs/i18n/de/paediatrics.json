@@ -38,6 +38,9 @@
             "Other": "Sonstiges"
           }
         },
+        "heading_sleep": {
+          "label": "Schlaf"
+        },
         "immunizations_uptodate": {
           "options": {
             "Yes": "Ja",

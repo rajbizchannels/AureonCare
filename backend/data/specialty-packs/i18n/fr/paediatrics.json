@@ -38,6 +38,9 @@
             "Other": "Autre"
           }
         },
+        "heading_sleep": {
+          "label": "Sommeil"
+        },
         "immunizations_uptodate": {
           "options": {
             "Yes": "Oui",

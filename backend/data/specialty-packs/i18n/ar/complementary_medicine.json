@@ -1,52 +1,174 @@
 {
   "code": "complementary_medicine",
   "language": "ar",
+  "label": "الطب التكميلي والتكاملي",
+  "description": "إعداد أولي لممارسات الطب التكميلي والتكاملي: الوخز بالإبر، والعلاج الطبيعي بالأعشاب (الناتوروباثي)، والتغذية، والتدليك، وجلسات العقل والجسد، مع استمارة استقبال وموافقة على الوخز بالإبر وباقات جلسات. يتكامل مع التوثيق حسب مناطق الجسم للنقاط والمناطق المعالجة.",
   "terminology": {
+    "provider": "ممارس",
+    "providers": "الممارسون",
     "appointment": "جلسة",
     "appointments": "جلسات"
   },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Acupuncture": {
+      "name": "الوخز بالإبر"
+    },
+    "Nutrition and Lifestyle": {
+      "name": "التغذية ونمط الحياة"
+    },
+    "Bodywork": {
+      "name": "العلاج الجسدي"
+    },
+    "Programmes": {
+      "name": "البرامج"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Consultation": {
+      "name": "الاستشارة الأولية"
+    },
+    "Acupuncture": {
+      "name": "الوخز بالإبر"
+    },
+    "Naturopathic Follow-up": {
+      "name": "متابعة العلاج الطبيعي (الناتوروباثي)"
+    },
+    "Nutrition Programme Session": {
+      "name": "جلسة برنامج التغذية"
+    },
+    "Therapeutic Massage": {
+      "name": "التدليك العلاجي"
+    },
+    "Mind-Body Session": {
+      "name": "جلسة العقل والجسد"
     }
   },
   "offerings": {
+    "Integrative Initial Consultation": {
+      "name": "الاستشارة الأولية التكاملية"
+    },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Acupuncture, initial 15 minutes": {
+      "name": "الوخز بالإبر، أول 15 دقيقة"
+    },
+    "Acupuncture, each additional 15 minutes": {
+      "name": "الوخز بالإبر، كل 15 دقيقة إضافية"
+    },
+    "Electro-acupuncture, initial 15 minutes": {
+      "name": "الوخز الكهربائي بالإبر، أول 15 دقيقة"
+    },
+    "Electro-acupuncture, each additional 15 minutes": {
+      "name": "الوخز الكهربائي بالإبر، كل 15 دقيقة إضافية"
+    },
+    "Medical Nutrition Therapy, initial": {
+      "name": "العلاج الغذائي الطبي، أولي"
+    },
+    "Medical Nutrition Therapy, follow-up": {
+      "name": "العلاج الغذائي الطبي، متابعة"
+    },
+    "Therapeutic Massage (per 15 minutes)": {
+      "name": "التدليك العلاجي (لكل 15 دقيقة)"
+    },
+    "Cupping": {
+      "name": "الحجامة"
+    },
+    "8-Week Nutrition Programme": {
+      "name": "برنامج تغذية لمدة 8 أسابيع"
+    },
+    "6-Session Acupuncture Course": {
+      "name": "باقة وخز بالإبر من 6 جلسات"
     }
   },
   "formTemplates": {
     "integrative-intake": {
+      "name": "استمارة استقبال الطب التكميلي",
       "fields": {
-        "digestion": {
+        "reason": {
+          "label": "ما الذي تريد المساعدة فيه؟"
+        },
+        "goals": {
+          "label": "كيف تبدو النتيجة الجيدة بالنسبة لك؟"
+        },
+        "energy": {
+          "label": "مستوى الطاقة، من 10"
+        },
+        "sleep": {
+          "label": "كيف تنام؟",
           "options": {
-            "Bloating": "الانتفاخ",
-            "Reflux": "الارتجاع",
-            "Constipation": "الإمساك"
+            "Well": "جيدًا",
+            "Trouble falling asleep": "صعوبة في الخلود إلى النوم",
+            "Waking in the night": "الاستيقاظ أثناء الليل",
+            "Waking too early": "الاستيقاظ مبكرًا جدًا",
+            "Poorly overall": "سيئ بشكل عام"
           }
         },
+        "stress": {
+          "label": "مستوى التوتر، من 10"
+        },
+        "digestion": {
+          "label": "الهضم",
+          "options": {
+            "No problems": "لا توجد مشكلات",
+            "Bloating": "الانتفاخ",
+            "Reflux": "الارتجاع",
+            "Constipation": "الإمساك",
+            "Loose stools": "براز رخو",
+            "Food intolerances": "عدم تحمل بعض الأطعمة"
+          }
+        },
+        "diet": {
+          "label": "يوم عادي من الأكل والشرب"
+        },
+        "supplements": {
+          "label": "المكملات والأعشاب والعلاجات التي تتناولها"
+        },
+        "medications": {
+          "label": "الأدوية الموصوفة (بعض الأعشاب تتفاعل معها)"
+        },
         "pregnant": {
+          "label": "هل أنتِ حامل أو قد تكونين حاملًا؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
-            "Not sure": "لست متأكدًا"
+            "Not sure": "لست متأكدًا",
+            "Not applicable": "لا ينطبق"
           }
+        },
+        "other_care": {
+          "label": "ممارسون أو أطباء آخرون تراجعهم"
         }
       }
     },
     "acupuncture-consent": {
+      "name": "الموافقة على الوخز بالإبر",
       "fields": {
+        "intro": {
+          "label": "يستخدم الوخز بالإبر إبرًا رفيعة معقمة تُستعمل مرة واحدة في نقاط على الجسم. سيشرح لك الممارس العلاج المقترح والبدائل قبل البدء."
+        },
+        "effects": {
+          "label": "تشمل الآثار المحتملة نزيفًا بسيطًا أو كدمات، وألمًا مؤقتًا، ودوارًا خفيفًا، ونادرًا الإغماء. المضاعفات الخطيرة نادرة جدًا. أخبر الممارس إذا كان لديك اضطراب نزفي، أو تتناول مميعات الدم، أو لديك جهاز تنظيم ضربات القلب، أو كنتِ حاملًا، أو لديك خوف من الإبر."
+        },
         "bleeding": {
+          "label": "هل لديك اضطراب نزفي أو تتناول أدوية مميعة للدم؟",
           "options": {
             "No": "لا",
             "Yes": "نعم"
           }
         },
         "pacemaker": {
+          "label": "هل لديك جهاز تنظيم ضربات القلب أو أي جهاز كهربائي مزروع آخر؟",
           "options": {
             "No": "لا",
             "Yes": "نعم"
           }
+        },
+        "consent": {
+          "label": "أفهم ما سبق وأوافق على الوخز بالإبر. يمكنني إيقاف العلاج في أي وقت."
         },
         "signature": {
           "label": "التوقيع"
@@ -57,16 +179,166 @@
       }
     },
     "tcm-intake": {
+      "name": "استمارة استقبال الطب الصيني التقليدي",
+      "description": "الاستشارة الأولى في الطب الصيني التقليدي: الشكوى، والأسئلة العشرة، واللسان، والنبض، والنمط، والعلاج.",
       "fields": {
         "patient_name": {
           "label": "اسم المريض"
         },
         "session_date": {
           "label": "تاريخ الجلسة"
+        },
+        "chief_complaint": {
+          "label": "الشكوى الرئيسية وتاريخها"
+        },
+        "heading_ten_questions": {
+          "label": "الأسئلة العشرة"
+        },
+        "hot_cold": {
+          "label": "الحرارة / البرودة",
+          "options": {
+            "Feels cold easily": "يشعر بالبرد بسهولة",
+            "Feels hot easily": "يشعر بالحر بسهولة",
+            "Alternating": "متناوب",
+            "Neither": "لا هذا ولا ذاك"
+          }
+        },
+        "sweating": {
+          "label": "التعرق",
+          "options": {
+            "Normal": "طبيعي",
+            "Spontaneous daytime": "تلقائي أثناء النهار",
+            "Night sweats": "تعرّق ليلي",
+            "Little or none": "قليل أو معدوم"
+          }
+        },
+        "appetite_thirst": {
+          "label": "الشهية والعطش والتذوق"
+        },
+        "digestion_stools": {
+          "label": "الهضم والبراز والبول"
+        },
+        "sleep": {
+          "label": "النوم",
+          "options": {
+            "Sound": "عميق",
+            "Difficulty falling asleep": "صعوبة في الخلود إلى النوم",
+            "Waking in the night": "الاستيقاظ أثناء الليل",
+            "Dream-disturbed": "مضطرب بالأحلام",
+            "Waking early": "الاستيقاظ مبكرًا"
+          }
+        },
+        "pain": {
+          "label": "الألم: موضعه وطبيعته وما يحسّنه أو يزيده سوءًا"
+        },
+        "energy_emotions": {
+          "label": "الطاقة والمشاعر"
+        },
+        "gynae": {
+          "label": "الدورة الشهرية / التاريخ النسائي (إن وجد)"
+        },
+        "heading_tongue": {
+          "label": "اللسان"
+        },
+        "tongue_body_colour": {
+          "label": "لون جسم اللسان",
+          "options": {
+            "Pale": "شاحب",
+            "Pale red (normal)": "أحمر باهت (طبيعي)",
+            "Red": "أحمر",
+            "Deep red": "أحمر داكن",
+            "Purple": "أرجواني",
+            "Bluish": "مزرق"
+          }
+        },
+        "tongue_shape": {
+          "label": "الشكل",
+          "options": {
+            "Swollen": "منتفخ",
+            "Thin": "رفيع",
+            "Tooth-marked": "عليه آثار الأسنان",
+            "Cracked": "متشقق",
+            "Stiff": "متيبّس",
+            "Deviated": "منحرف",
+            "Trembling": "مرتعش"
+          }
+        },
+        "tongue_coating": {
+          "label": "الطبقة (الغشاء)",
+          "options": {
+            "Thin white (normal)": "رقيقة بيضاء (طبيعي)",
+            "Thick white": "سميكة بيضاء",
+            "Yellow": "صفراء",
+            "Grey / black": "رمادية / سوداء",
+            "Peeled / no coating": "مقشورة / بلا طبقة",
+            "Greasy": "دهنية"
+          }
+        },
+        "tongue_notes": {
+          "label": "ملاحظات اللسان (الرطوبة، المناطق، الأوردة تحت اللسان)"
+        },
+        "heading_pulse": {
+          "label": "النبض"
+        },
+        "pulse_rate": {
+          "label": "المعدل (نبضة في الدقيقة)"
+        },
+        "pulse_qualities": {
+          "label": "الصفات",
+          "options": {
+            "Floating": "طافٍ",
+            "Deep": "عميق",
+            "Slow": "بطيء",
+            "Rapid": "سريع",
+            "Empty": "فارغ",
+            "Full": "ممتلئ",
+            "Slippery": "زلق",
+            "Choppy": "متقطع (خشن)",
+            "Wiry": "وتري",
+            "Tight": "مشدود",
+            "Thready": "خيطي",
+            "Weak": "ضعيف"
+          }
+        },
+        "pulse_positions": {
+          "label": "حسب الموضع (يسار / يمين؛ تسون، قوان، تشي)"
+        },
+        "heading_pattern": {
+          "label": "النمط والعلاج"
+        },
+        "pattern_differentiation": {
+          "label": "تمييز الأنماط"
+        },
+        "treatment_principle": {
+          "label": "مبدأ العلاج"
+        },
+        "acupuncture_points": {
+          "label": "نقاط الوخز المستخدمة"
+        },
+        "adjunct_techniques": {
+          "label": "تقنيات أخرى",
+          "options": {
+            "Moxibustion": "الكي بالموكسا",
+            "Cupping": "الحجامة",
+            "Gua sha": "غوا شا",
+            "Electro-acupuncture": "الوخز الكهربائي بالإبر",
+            "Tui na": "تدليك توي نا"
+          }
+        },
+        "herbal_formula": {
+          "label": "الوصفة العشبية (الأعشاب، الكميات، التحضير)"
+        },
+        "advice": {
+          "label": "نصائح النظام الغذائي ونمط الحياة"
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
         }
       }
     },
     "tcm-follow-up": {
+      "name": "متابعة الطب الصيني التقليدي",
+      "description": "متابعة في الطب الصيني التقليدي: التغير منذ الزيارة الأخيرة، واللسان، والنبض، والعلاج.",
       "fields": {
         "patient_name": {
           "label": "اسم المريض"
@@ -75,13 +347,120 @@
           "label": "تاريخ الجلسة"
         },
         "change_since_last": {
+          "label": "منذ العلاج الأخير",
           "options": {
-            "No change": "لم يتغير"
+            "Much better": "أفضل بكثير",
+            "Better": "أفضل",
+            "No change": "لم يتغير",
+            "Worse": "أسوأ",
+            "New complaint": "شكوى جديدة"
           }
+        },
+        "progress_notes": {
+          "label": "التقدم والأعراض الجديدة"
+        },
+        "heading_tongue": {
+          "label": "اللسان"
+        },
+        "tongue_body_colour": {
+          "label": "لون جسم اللسان",
+          "options": {
+            "Pale": "شاحب",
+            "Pale red (normal)": "أحمر باهت (طبيعي)",
+            "Red": "أحمر",
+            "Deep red": "أحمر داكن",
+            "Purple": "أرجواني",
+            "Bluish": "مزرق"
+          }
+        },
+        "tongue_shape": {
+          "label": "الشكل",
+          "options": {
+            "Swollen": "منتفخ",
+            "Thin": "رفيع",
+            "Tooth-marked": "عليه آثار الأسنان",
+            "Cracked": "متشقق",
+            "Stiff": "متيبّس",
+            "Deviated": "منحرف",
+            "Trembling": "مرتعش"
+          }
+        },
+        "tongue_coating": {
+          "label": "الطبقة (الغشاء)",
+          "options": {
+            "Thin white (normal)": "رقيقة بيضاء (طبيعي)",
+            "Thick white": "سميكة بيضاء",
+            "Yellow": "صفراء",
+            "Grey / black": "رمادية / سوداء",
+            "Peeled / no coating": "مقشورة / بلا طبقة",
+            "Greasy": "دهنية"
+          }
+        },
+        "tongue_notes": {
+          "label": "ملاحظات اللسان (الرطوبة، المناطق، الأوردة تحت اللسان)"
+        },
+        "heading_pulse": {
+          "label": "النبض"
+        },
+        "pulse_rate": {
+          "label": "المعدل (نبضة في الدقيقة)"
+        },
+        "pulse_qualities": {
+          "label": "الصفات",
+          "options": {
+            "Floating": "طافٍ",
+            "Deep": "عميق",
+            "Slow": "بطيء",
+            "Rapid": "سريع",
+            "Empty": "فارغ",
+            "Full": "ممتلئ",
+            "Slippery": "زلق",
+            "Choppy": "متقطع (خشن)",
+            "Wiry": "وتري",
+            "Tight": "مشدود",
+            "Thready": "خيطي",
+            "Weak": "ضعيف"
+          }
+        },
+        "pulse_positions": {
+          "label": "حسب الموضع (يسار / يمين؛ تسون، قوان، تشي)"
+        },
+        "heading_pattern": {
+          "label": "النمط والعلاج"
+        },
+        "pattern_differentiation": {
+          "label": "تمييز الأنماط"
+        },
+        "treatment_principle": {
+          "label": "مبدأ العلاج"
+        },
+        "acupuncture_points": {
+          "label": "نقاط الوخز المستخدمة"
+        },
+        "adjunct_techniques": {
+          "label": "تقنيات أخرى",
+          "options": {
+            "Moxibustion": "الكي بالموكسا",
+            "Cupping": "الحجامة",
+            "Gua sha": "غوا شا",
+            "Electro-acupuncture": "الوخز الكهربائي بالإبر",
+            "Tui na": "تدليك توي نا"
+          }
+        },
+        "herbal_formula": {
+          "label": "الوصفة العشبية (الأعشاب، الكميات، التحضير)"
+        },
+        "advice": {
+          "label": "نصائح النظام الغذائي ونمط الحياة"
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
         }
       }
     },
     "homeopathic-case-taking": {
+      "name": "أخذ الحالة في المعالجة المثلية",
+      "description": "الاستشارة المثلية الأولى: الشكوى الحالية، والعوامل المعدِّلة، والأعراض العامة، والعقل والمشاعر، والعلاج المعطى.",
       "fields": {
         "patient_name": {
           "label": "اسم المريض"
@@ -89,14 +468,84 @@
         "session_date": {
           "label": "تاريخ الجلسة"
         },
-        "potency": {
+        "presenting_complaint": {
+          "label": "الشكوى الحالية بكلمات المراجع نفسه"
+        },
+        "onset": {
+          "label": "البداية وما سبقها"
+        },
+        "modalities_better": {
+          "label": "يتحسن مع (الوقت، الحرارة، الوضعية، الحركة، الطعام…)"
+        },
+        "modalities_worse": {
+          "label": "يسوء مع"
+        },
+        "heading_generals": {
+          "label": "الأعراض العامة"
+        },
+        "thermal": {
+          "label": "الحالة الحرارية",
           "options": {
+            "Chilly": "يشعر بالبرد",
+            "Warm-blooded": "يشعر بالحر",
+            "Variable": "متغيّر"
+          }
+        },
+        "food_desires": {
+          "label": "الرغبات والنفور من الأطعمة"
+        },
+        "thirst": {
+          "label": "العطش",
+          "options": {
+            "Thirsty, large amounts": "عطشان، كميات كبيرة",
+            "Thirsty, small sips": "عطشان، رشفات صغيرة",
+            "Thirstless": "لا يشعر بالعطش"
+          }
+        },
+        "sleep_dreams": {
+          "label": "النوم والوضعية والأحلام"
+        },
+        "mind_emotions": {
+          "label": "العقل والمشاعر"
+        },
+        "heading_prescription": {
+          "label": "العلاج المثلي"
+        },
+        "remedy": {
+          "label": "العلاج المثلي"
+        },
+        "potency": {
+          "label": "القوة (التخفيف)",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
             "Other": "أخرى"
           }
+        },
+        "dosing": {
+          "label": "الجرعات والتكرار"
+        },
+        "rationale": {
+          "label": "مبررات الوصفة"
+        },
+        "conventional_care": {
+          "label": "ذكّر المراجع بعدم إيقاف الأدوية الموصوفة وبمراجعة طبيبه عند ظهور أي عرض جديد أو شديد أو متفاقم."
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
         }
       }
     },
     "homeopathic-follow-up": {
+      "name": "متابعة المعالجة المثلية",
+      "description": "متابعة المعالجة المثلية: الاستجابة للعلاج والوصفة التالية.",
       "fields": {
         "patient_name": {
           "label": "اسم المريض"
@@ -104,16 +553,55 @@
         "session_date": {
           "label": "تاريخ الجلسة"
         },
+        "previous_remedy": {
+          "label": "آخر علاج وقوة أُعطيا"
+        },
         "response": {
           "label": "الاستجابة",
           "options": {
-            "No change": "لم يتغير"
+            "Improved": "تحسّن",
+            "Initial aggravation, then improved": "تفاقم أولي ثم تحسّن",
+            "No change": "لم يتغير",
+            "Worse": "أسوأ",
+            "New symptoms appeared": "ظهرت أعراض جديدة"
           }
         },
-        "potency": {
+        "response_notes": {
+          "label": "ما الذي تغيّر"
+        },
+        "decision": {
+          "label": "القرار",
           "options": {
+            "Wait and watch": "الانتظار والمراقبة",
+            "Repeat the remedy": "تكرار العلاج",
+            "Change potency": "تغيير القوة",
+            "Change remedy": "تغيير العلاج",
+            "Refer to doctor": "الإحالة إلى الطبيب"
+          }
+        },
+        "remedy": {
+          "label": "العلاج المعطى الآن"
+        },
+        "potency": {
+          "label": "القوة (التخفيف)",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
             "Other": "أخرى"
           }
+        },
+        "dosing": {
+          "label": "الجرعات والتكرار"
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
         }
       }
     }

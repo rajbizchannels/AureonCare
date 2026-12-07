@@ -54,6 +54,11 @@
         },
         "pain_worst": {
           "label": "Douleur au maximum, sur 10"
+        },
+        "function_limits": {
+          "options": {
+            "Sleep": "Sommeil"
+          }
         }
       }
     }

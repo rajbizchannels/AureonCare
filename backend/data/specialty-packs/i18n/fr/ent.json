@@ -17,6 +17,11 @@
   "formTemplates": {
     "ent-intake": {
       "fields": {
+        "side": {
+          "options": {
+            "Not applicable": "Non applicable"
+          }
+        },
         "hearing_aids": {
           "options": {
             "No": "Non"

@@ -22,7 +22,8 @@
         "pregnant": {
           "options": {
             "No": "Non",
-            "Yes": "Oui"
+            "Yes": "Oui",
+            "Not applicable": "Non applicable"
           }
         }
       }

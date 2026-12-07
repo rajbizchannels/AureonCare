@@ -54,6 +54,11 @@
         },
         "pain_worst": {
           "label": "Dolor en su peor momento, sobre 10"
+        },
+        "function_limits": {
+          "options": {
+            "Sleep": "Sueño"
+          }
         }
       }
     }

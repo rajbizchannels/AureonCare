@@ -25,6 +25,11 @@
             "Knee": "Genou"
           }
         },
+        "side": {
+          "options": {
+            "Not applicable": "Non applicable"
+          }
+        },
         "pain_score": {
           "label": "Douleur au maximum, sur 10"
         }

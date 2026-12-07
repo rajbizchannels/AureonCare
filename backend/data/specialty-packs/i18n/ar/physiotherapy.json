@@ -54,6 +54,11 @@
         },
         "pain_worst": {
           "label": "الألم في أشد حالاته، من 10"
+        },
+        "function_limits": {
+          "options": {
+            "Sleep": "النوم"
+          }
         }
       }
     }

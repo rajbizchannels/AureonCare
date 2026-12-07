@@ -17,6 +17,12 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "stream": {
+          "options": {
+            "Normal": "Normal",
+            "Slow": "Lent"
+          }
+        },
         "leakage": {
           "options": {
             "None": "Aucun"

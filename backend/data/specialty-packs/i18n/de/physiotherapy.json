@@ -54,6 +54,11 @@
         },
         "pain_worst": {
           "label": "Stärkste Schmerzen, von 10"
+        },
+        "function_limits": {
+          "options": {
+            "Sleep": "Schlaf"
+          }
         }
       }
     }

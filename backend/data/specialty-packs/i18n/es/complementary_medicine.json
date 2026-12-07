@@ -1,52 +1,174 @@
 {
   "code": "complementary_medicine",
   "language": "es",
+  "label": "Medicina complementaria e integrativa",
+  "description": "Configuración inicial para consultas de medicina complementaria e integrativa: acupuntura, naturopatía, nutrición, masaje y sesiones mente-cuerpo, con una admisión, un consentimiento de acupuntura y bonos de sesiones. Se complementa con el registro por regiones corporales de los puntos y zonas tratados.",
   "terminology": {
+    "provider": "Terapeuta",
+    "providers": "Terapeutas",
     "appointment": "Sesión",
     "appointments": "Sesiones"
   },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Acupuncture": {
+      "name": "Acupuntura"
+    },
+    "Nutrition and Lifestyle": {
+      "name": "Nutrición y estilo de vida"
+    },
+    "Bodywork": {
+      "name": "Terapias corporales"
+    },
+    "Programmes": {
+      "name": "Programas"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Consultation": {
+      "name": "Consulta inicial"
+    },
+    "Acupuncture": {
+      "name": "Acupuntura"
+    },
+    "Naturopathic Follow-up": {
+      "name": "Seguimiento naturopático"
+    },
+    "Nutrition Programme Session": {
+      "name": "Sesión del programa de nutrición"
+    },
+    "Therapeutic Massage": {
+      "name": "Masaje terapéutico"
+    },
+    "Mind-Body Session": {
+      "name": "Sesión mente-cuerpo"
     }
   },
   "offerings": {
+    "Integrative Initial Consultation": {
+      "name": "Consulta inicial integrativa"
+    },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Acupuncture, initial 15 minutes": {
+      "name": "Acupuntura, primeros 15 minutos"
+    },
+    "Acupuncture, each additional 15 minutes": {
+      "name": "Acupuntura, cada 15 minutos adicionales"
+    },
+    "Electro-acupuncture, initial 15 minutes": {
+      "name": "Electroacupuntura, primeros 15 minutos"
+    },
+    "Electro-acupuncture, each additional 15 minutes": {
+      "name": "Electroacupuntura, cada 15 minutos adicionales"
+    },
+    "Medical Nutrition Therapy, initial": {
+      "name": "Terapia nutricional médica, inicial"
+    },
+    "Medical Nutrition Therapy, follow-up": {
+      "name": "Terapia nutricional médica, seguimiento"
+    },
+    "Therapeutic Massage (per 15 minutes)": {
+      "name": "Masaje terapéutico (por 15 minutos)"
+    },
+    "Cupping": {
+      "name": "Ventosas"
+    },
+    "8-Week Nutrition Programme": {
+      "name": "Programa de nutrición de 8 semanas"
+    },
+    "6-Session Acupuncture Course": {
+      "name": "Bono de acupuntura de 6 sesiones"
     }
   },
   "formTemplates": {
     "integrative-intake": {
+      "name": "Admisión de medicina complementaria",
       "fields": {
-        "digestion": {
+        "reason": {
+          "label": "¿En qué le gustaría recibir ayuda?"
+        },
+        "goals": {
+          "label": "¿Cómo sería un buen resultado para usted?"
+        },
+        "energy": {
+          "label": "Nivel de energía, sobre 10"
+        },
+        "sleep": {
+          "label": "¿Cómo duerme?",
           "options": {
-            "Bloating": "Hinchazón abdominal",
-            "Reflux": "Reflujo",
-            "Constipation": "Estreñimiento"
+            "Well": "Bien",
+            "Trouble falling asleep": "Dificultad para conciliar el sueño",
+            "Waking in the night": "Despertares nocturnos",
+            "Waking too early": "Despertar demasiado temprano",
+            "Poorly overall": "Mal en general"
           }
         },
+        "stress": {
+          "label": "Nivel de estrés, sobre 10"
+        },
+        "digestion": {
+          "label": "Digestión",
+          "options": {
+            "No problems": "Sin problemas",
+            "Bloating": "Hinchazón abdominal",
+            "Reflux": "Reflujo",
+            "Constipation": "Estreñimiento",
+            "Loose stools": "Heces blandas",
+            "Food intolerances": "Intolerancias alimentarias"
+          }
+        },
+        "diet": {
+          "label": "Un día típico de comidas y bebidas"
+        },
+        "supplements": {
+          "label": "Suplementos, hierbas y remedios que toma"
+        },
+        "medications": {
+          "label": "Medicamentos recetados (algunas hierbas interactúan con ellos)"
+        },
         "pregnant": {
+          "label": "¿Está embarazada o podría estarlo?",
           "options": {
             "No": "No",
             "Yes": "Sí",
-            "Not sure": "No estoy seguro/a"
+            "Not sure": "No estoy seguro/a",
+            "Not applicable": "No procede"
           }
+        },
+        "other_care": {
+          "label": "Otros terapeutas o médicos a los que acude"
         }
       }
     },
     "acupuncture-consent": {
+      "name": "Consentimiento para acupuntura",
       "fields": {
+        "intro": {
+          "label": "La acupuntura utiliza agujas finas, estériles y de un solo uso en puntos del cuerpo. Su terapeuta le explicará el tratamiento propuesto y las alternativas antes de empezar."
+        },
+        "effects": {
+          "label": "Los posibles efectos incluyen sangrado leve o hematomas, molestias pasajeras, mareo y, en raras ocasiones, desmayo. Las complicaciones graves son muy raras. Informe a su terapeuta si tiene un trastorno de la coagulación, toma anticoagulantes, lleva un marcapasos, está embarazada o tiene miedo a las agujas."
+        },
         "bleeding": {
+          "label": "¿Tiene un trastorno de la coagulación o toma medicación anticoagulante?",
           "options": {
             "No": "No",
             "Yes": "Sí"
           }
         },
         "pacemaker": {
+          "label": "¿Lleva un marcapasos u otro dispositivo eléctrico implantado?",
           "options": {
             "No": "No",
             "Yes": "Sí"
           }
+        },
+        "consent": {
+          "label": "Comprendo lo anterior y doy mi consentimiento para la acupuntura. Puedo interrumpir el tratamiento en cualquier momento."
         },
         "signature": {
           "label": "Firma"
@@ -57,16 +179,166 @@
       }
     },
     "tcm-intake": {
+      "name": "Admisión de MTC",
+      "description": "Primera consulta de medicina tradicional china: motivo de consulta, las diez preguntas, lengua, pulso, síndrome y tratamiento.",
       "fields": {
         "patient_name": {
           "label": "Nombre del paciente"
         },
         "session_date": {
           "label": "Fecha de la sesión"
+        },
+        "chief_complaint": {
+          "label": "Motivo principal de consulta y su evolución"
+        },
+        "heading_ten_questions": {
+          "label": "Las diez preguntas"
+        },
+        "hot_cold": {
+          "label": "Calor / frío",
+          "options": {
+            "Feels cold easily": "Siente frío con facilidad",
+            "Feels hot easily": "Siente calor con facilidad",
+            "Alternating": "Alterna",
+            "Neither": "Ninguno"
+          }
+        },
+        "sweating": {
+          "label": "Sudoración",
+          "options": {
+            "Normal": "Normal",
+            "Spontaneous daytime": "Espontánea durante el día",
+            "Night sweats": "Sudores nocturnos",
+            "Little or none": "Escasa o nula"
+          }
+        },
+        "appetite_thirst": {
+          "label": "Apetito, sed y sabor"
+        },
+        "digestion_stools": {
+          "label": "Digestión, heces y orina"
+        },
+        "sleep": {
+          "label": "Sueño",
+          "options": {
+            "Sound": "Reparador",
+            "Difficulty falling asleep": "Dificultad para conciliar el sueño",
+            "Waking in the night": "Despertares nocturnos",
+            "Dream-disturbed": "Alterado por sueños",
+            "Waking early": "Despertar precoz"
+          }
+        },
+        "pain": {
+          "label": "Dolor: localización, características, qué lo mejora o empeora"
+        },
+        "energy_emotions": {
+          "label": "Energía y emociones"
+        },
+        "gynae": {
+          "label": "Menstruación / antecedentes ginecológicos (si procede)"
+        },
+        "heading_tongue": {
+          "label": "Lengua"
+        },
+        "tongue_body_colour": {
+          "label": "Color del cuerpo lingual",
+          "options": {
+            "Pale": "Pálida",
+            "Pale red (normal)": "Rojo pálido (normal)",
+            "Red": "Roja",
+            "Deep red": "Rojo oscuro",
+            "Purple": "Púrpura",
+            "Bluish": "Azulada"
+          }
+        },
+        "tongue_shape": {
+          "label": "Forma",
+          "options": {
+            "Swollen": "Hinchada",
+            "Thin": "Delgada",
+            "Tooth-marked": "Con marcas dentales",
+            "Cracked": "Agrietada",
+            "Stiff": "Rígida",
+            "Deviated": "Desviada",
+            "Trembling": "Temblorosa"
+          }
+        },
+        "tongue_coating": {
+          "label": "Saburra",
+          "options": {
+            "Thin white (normal)": "Fina y blanca (normal)",
+            "Thick white": "Gruesa y blanca",
+            "Yellow": "Amarilla",
+            "Grey / black": "Gris / negra",
+            "Peeled / no coating": "Pelada / sin saburra",
+            "Greasy": "Grasienta"
+          }
+        },
+        "tongue_notes": {
+          "label": "Notas sobre la lengua (humedad, zonas, venas sublinguales)"
+        },
+        "heading_pulse": {
+          "label": "Pulso"
+        },
+        "pulse_rate": {
+          "label": "Frecuencia (latidos por minuto)"
+        },
+        "pulse_qualities": {
+          "label": "Cualidades",
+          "options": {
+            "Floating": "Superficial (flotante)",
+            "Deep": "Profundo",
+            "Slow": "Lento",
+            "Rapid": "Rápido",
+            "Empty": "Vacío",
+            "Full": "Lleno",
+            "Slippery": "Resbaladizo",
+            "Choppy": "Rugoso",
+            "Wiry": "De cuerda",
+            "Tight": "Tenso",
+            "Thready": "Filiforme",
+            "Weak": "Débil"
+          }
+        },
+        "pulse_positions": {
+          "label": "Por posición (izquierda / derecha; cun, guan, chi)"
+        },
+        "heading_pattern": {
+          "label": "Síndrome y tratamiento"
+        },
+        "pattern_differentiation": {
+          "label": "Diferenciación de síndromes"
+        },
+        "treatment_principle": {
+          "label": "Principio de tratamiento"
+        },
+        "acupuncture_points": {
+          "label": "Puntos de acupuntura utilizados"
+        },
+        "adjunct_techniques": {
+          "label": "Otras técnicas",
+          "options": {
+            "Moxibustion": "Moxibustión",
+            "Cupping": "Ventosas",
+            "Gua sha": "Gua sha",
+            "Electro-acupuncture": "Electroacupuntura",
+            "Tui na": "Tui na"
+          }
+        },
+        "herbal_formula": {
+          "label": "Fórmula herbal (hierbas, cantidades, preparación)"
+        },
+        "advice": {
+          "label": "Consejos de dieta y estilo de vida"
+        },
+        "practitioner_signature": {
+          "label": "Firma del terapeuta"
         }
       }
     },
     "tcm-follow-up": {
+      "name": "Seguimiento de MTC",
+      "description": "Seguimiento de medicina tradicional china: cambios desde la última visita, lengua, pulso y tratamiento.",
       "fields": {
         "patient_name": {
           "label": "Nombre del paciente"
@@ -75,13 +347,120 @@
           "label": "Fecha de la sesión"
         },
         "change_since_last": {
+          "label": "Desde el último tratamiento",
           "options": {
-            "No change": "Sin cambios"
+            "Much better": "Mucho mejor",
+            "Better": "Mejor",
+            "No change": "Sin cambios",
+            "Worse": "Peor",
+            "New complaint": "Nueva molestia"
           }
+        },
+        "progress_notes": {
+          "label": "Evolución y nuevos síntomas"
+        },
+        "heading_tongue": {
+          "label": "Lengua"
+        },
+        "tongue_body_colour": {
+          "label": "Color del cuerpo lingual",
+          "options": {
+            "Pale": "Pálida",
+            "Pale red (normal)": "Rojo pálido (normal)",
+            "Red": "Roja",
+            "Deep red": "Rojo oscuro",
+            "Purple": "Púrpura",
+            "Bluish": "Azulada"
+          }
+        },
+        "tongue_shape": {
+          "label": "Forma",
+          "options": {
+            "Swollen": "Hinchada",
+            "Thin": "Delgada",
+            "Tooth-marked": "Con marcas dentales",
+            "Cracked": "Agrietada",
+            "Stiff": "Rígida",
+            "Deviated": "Desviada",
+            "Trembling": "Temblorosa"
+          }
+        },
+        "tongue_coating": {
+          "label": "Saburra",
+          "options": {
+            "Thin white (normal)": "Fina y blanca (normal)",
+            "Thick white": "Gruesa y blanca",
+            "Yellow": "Amarilla",
+            "Grey / black": "Gris / negra",
+            "Peeled / no coating": "Pelada / sin saburra",
+            "Greasy": "Grasienta"
+          }
+        },
+        "tongue_notes": {
+          "label": "Notas sobre la lengua (humedad, zonas, venas sublinguales)"
+        },
+        "heading_pulse": {
+          "label": "Pulso"
+        },
+        "pulse_rate": {
+          "label": "Frecuencia (latidos por minuto)"
+        },
+        "pulse_qualities": {
+          "label": "Cualidades",
+          "options": {
+            "Floating": "Superficial (flotante)",
+            "Deep": "Profundo",
+            "Slow": "Lento",
+            "Rapid": "Rápido",
+            "Empty": "Vacío",
+            "Full": "Lleno",
+            "Slippery": "Resbaladizo",
+            "Choppy": "Rugoso",
+            "Wiry": "De cuerda",
+            "Tight": "Tenso",
+            "Thready": "Filiforme",
+            "Weak": "Débil"
+          }
+        },
+        "pulse_positions": {
+          "label": "Por posición (izquierda / derecha; cun, guan, chi)"
+        },
+        "heading_pattern": {
+          "label": "Síndrome y tratamiento"
+        },
+        "pattern_differentiation": {
+          "label": "Diferenciación de síndromes"
+        },
+        "treatment_principle": {
+          "label": "Principio de tratamiento"
+        },
+        "acupuncture_points": {
+          "label": "Puntos de acupuntura utilizados"
+        },
+        "adjunct_techniques": {
+          "label": "Otras técnicas",
+          "options": {
+            "Moxibustion": "Moxibustión",
+            "Cupping": "Ventosas",
+            "Gua sha": "Gua sha",
+            "Electro-acupuncture": "Electroacupuntura",
+            "Tui na": "Tui na"
+          }
+        },
+        "herbal_formula": {
+          "label": "Fórmula herbal (hierbas, cantidades, preparación)"
+        },
+        "advice": {
+          "label": "Consejos de dieta y estilo de vida"
+        },
+        "practitioner_signature": {
+          "label": "Firma del terapeuta"
         }
       }
     },
     "homeopathic-case-taking": {
+      "name": "Toma del caso homeopática",
+      "description": "Primera consulta homeopática: motivo de consulta, modalidades, síntomas generales, mente y emociones, y el remedio prescrito.",
       "fields": {
         "patient_name": {
           "label": "Nombre del paciente"
@@ -89,14 +468,84 @@
         "session_date": {
           "label": "Fecha de la sesión"
         },
-        "potency": {
+        "presenting_complaint": {
+          "label": "Motivo de consulta, con las palabras del propio cliente"
+        },
+        "onset": {
+          "label": "Inicio y qué lo precedió"
+        },
+        "modalities_better": {
+          "label": "Mejora con (momento, temperatura, postura, movimiento, comida…)"
+        },
+        "modalities_worse": {
+          "label": "Empeora con"
+        },
+        "heading_generals": {
+          "label": "Síntomas generales"
+        },
+        "thermal": {
+          "label": "Estado térmico",
           "options": {
+            "Chilly": "Friolero",
+            "Warm-blooded": "Caluroso",
+            "Variable": "Variable"
+          }
+        },
+        "food_desires": {
+          "label": "Deseos y aversiones alimentarios"
+        },
+        "thirst": {
+          "label": "Sed",
+          "options": {
+            "Thirsty, large amounts": "Sediento, grandes cantidades",
+            "Thirsty, small sips": "Sediento, pequeños sorbos",
+            "Thirstless": "Sin sed"
+          }
+        },
+        "sleep_dreams": {
+          "label": "Sueño, postura y sueños"
+        },
+        "mind_emotions": {
+          "label": "Mente y emociones"
+        },
+        "heading_prescription": {
+          "label": "Remedio"
+        },
+        "remedy": {
+          "label": "Remedio"
+        },
+        "potency": {
+          "label": "Potencia",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
             "Other": "Otro"
           }
+        },
+        "dosing": {
+          "label": "Dosificación y repetición"
+        },
+        "rationale": {
+          "label": "Justificación de la prescripción"
+        },
+        "conventional_care": {
+          "label": "Recuerde al cliente que no suspenda los medicamentos recetados y que consulte a su médico ante cualquier síntoma nuevo, intenso o que empeore."
+        },
+        "practitioner_signature": {
+          "label": "Firma del terapeuta"
         }
       }
     },
     "homeopathic-follow-up": {
+      "name": "Seguimiento homeopático",
+      "description": "Seguimiento homeopático: respuesta al remedio y siguiente prescripción.",
       "fields": {
         "patient_name": {
           "label": "Nombre del paciente"
@@ -104,16 +553,55 @@
         "session_date": {
           "label": "Fecha de la sesión"
         },
+        "previous_remedy": {
+          "label": "Último remedio y potencia administrados"
+        },
         "response": {
           "label": "Respuesta",
           "options": {
-            "No change": "Sin cambios"
+            "Improved": "Ha mejorado",
+            "Initial aggravation, then improved": "Agravación inicial y después mejoría",
+            "No change": "Sin cambios",
+            "Worse": "Peor",
+            "New symptoms appeared": "Han aparecido síntomas nuevos"
           }
         },
-        "potency": {
+        "response_notes": {
+          "label": "Qué ha cambiado"
+        },
+        "decision": {
+          "label": "Decisión",
           "options": {
+            "Wait and watch": "Esperar y observar",
+            "Repeat the remedy": "Repetir el remedio",
+            "Change potency": "Cambiar la potencia",
+            "Change remedy": "Cambiar el remedio",
+            "Refer to doctor": "Derivar al médico"
+          }
+        },
+        "remedy": {
+          "label": "Remedio administrado ahora"
+        },
+        "potency": {
+          "label": "Potencia",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
             "Other": "Otro"
           }
+        },
+        "dosing": {
+          "label": "Dosificación y repetición"
+        },
+        "practitioner_signature": {
+          "label": "Firma del terapeuta"
         }
       }
     }

@@ -38,6 +38,9 @@
             "Other": "أخرى"
           }
         },
+        "heading_sleep": {
+          "label": "النوم"
+        },
         "immunizations_uptodate": {
           "options": {
             "Yes": "نعم",

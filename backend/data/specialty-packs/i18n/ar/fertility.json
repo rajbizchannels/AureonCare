@@ -21,7 +21,8 @@
         "cycle_regular": {
           "options": {
             "Yes": "نعم",
-            "No": "لا"
+            "No": "لا",
+            "Not applicable": "لا ينطبق"
           }
         },
         "conditions": {
@@ -32,7 +33,8 @@
         "partner_assessment": {
           "options": {
             "Yes": "نعم",
-            "No": "لا"
+            "No": "لا",
+            "Not applicable": "لا ينطبق"
           }
         }
       }

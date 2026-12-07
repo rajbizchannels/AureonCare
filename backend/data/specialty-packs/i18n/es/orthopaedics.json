@@ -25,6 +25,11 @@
             "Knee": "Rodilla"
           }
         },
+        "side": {
+          "options": {
+            "Not applicable": "No procede"
+          }
+        },
         "pain_score": {
           "label": "Dolor en su peor momento, sobre 10"
         }

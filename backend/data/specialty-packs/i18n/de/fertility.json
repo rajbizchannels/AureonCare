@@ -21,7 +21,8 @@
         "cycle_regular": {
           "options": {
             "Yes": "Ja",
-            "No": "Nein"
+            "No": "Nein",
+            "Not applicable": "Nicht zutreffend"
           }
         },
         "conditions": {
@@ -32,7 +33,8 @@
         "partner_assessment": {
           "options": {
             "Yes": "Ja",
-            "No": "Nein"
+            "No": "Nein",
+            "Not applicable": "Nicht zutreffend"
           }
         }
       }

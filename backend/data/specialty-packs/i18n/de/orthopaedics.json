@@ -25,6 +25,11 @@
             "Knee": "Knie"
           }
         },
+        "side": {
+          "options": {
+            "Not applicable": "Nicht zutreffend"
+          }
+        },
         "pain_score": {
           "label": "Stärkste Schmerzen, von 10"
         }

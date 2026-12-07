@@ -20,6 +20,11 @@
   "formTemplates": {
     "surgical-pre-operative-assessment": {
       "fields": {
+        "side": {
+          "options": {
+            "Not applicable": "Non applicable"
+          }
+        },
         "anticoagulants": {
           "options": {
             "No": "Non",

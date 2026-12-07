@@ -10,6 +10,15 @@
     }
   },
   "formTemplates": {
+    "ophthalmology-intake": {
+      "fields": {
+        "wears_glasses": {
+          "options": {
+            "Neither": "Ni l’un ni l’autre"
+          }
+        }
+      }
+    },
     "ophthalmology-surgical-consent": {
       "fields": {
         "questions_answered": {
