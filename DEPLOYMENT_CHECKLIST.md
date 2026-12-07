@@ -1603,3 +1603,37 @@ preapproval" (400), because an empty string is not a date. Empty optional fields
 required ones are checked with readable messages, and the form shows the server's reason.
 
 Tests: `npm run test:signup-preapproval` (7 checks; provisions a practice as the restricted `aureoncare_app` role).
+
+## Migrations 124–129 — catalogue history, translated packs, intake fields, verified domains and identity sync, recall outreach, memberships as offerings
+
+Paste these into the Supabase SQL editor **in order**. Each is safe to re-run and fans out to the template and
+every practice schema (the tenant runner's equivalents are `tenant/029`–`034`).
+
+| # | File | What it does |
+|---|------|--------------|
+| 124 | `124_catalogue_soft_delete.sql` | Appointment types, service categories, offerings and form templates get `deleted_at`. Deleting one turns it off and keeps the row, so existing appointments, forms, invoices and claims still show it (marked "deleted" or "inactive"). Appointment type names are unique only among types that are not deleted. |
+| 125 | `125_pack_source_key.sql` | Specialty-pack rows remember the pack's own key (`source_key`), so packs can be applied in German, French, Spanish or Arabic and still be upgraded or replaced later. |
+| 126 | `126_intake_medication_payer_fields.sql` | Form field types `medication_list` (search, chips, free text) and `payer` (payer list or typed name). The library intake and insurance forms switch to them unless the practice customised them. Data only. |
+| 127 | `127_verified_domains_identity_fields.sql` | One practice per **verified** email domain (unverified claims can be shared); `users` gains date of birth, gender and address so account and chart stay in step. |
+| 128 | `128_recall_contacts.sql` | `recall_contacts` (each call, email or message logged against a recall) and `patient_recalls.call_back_on`. |
+| 129 | `129_memberships_from_offerings.sql` | `healthcare_offerings.offering_kind` and `membership_plans.offering_id`. Every existing plan gets an offering in a "Memberships" category with a membership price line. |
+
+After pasting:
+
+1. Deploy.
+2. Regenerated manual pack SQL: if you apply packs by hand, use the new
+   `backend/scripts/manual/apply-specialty-packs.sql` (it now carries `source_key`).
+3. Identity reconciliation (one-off, after 127): run `npm run identities:reconcile` against production to see
+   accounts whose name, date of birth, gender, phone, email or address disagree with the patient chart or
+   provider record. Review the report, then run `npm run identities:reconcile -- --fix`. The most recently
+   updated side wins; an email another account already uses is reported, never copied. From now on edits on
+   either side are copied to the other (`services/identitySync.js`).
+4. Archive database (optional): archiving is now off unless `AC_ARCH_URI` (a full connection string — use the
+   Supabase **pooler** host, not `db.<ref>.supabase.co`, which has no IPv4 address and fails on Vercel with
+   `ENOTFOUND`) or `AC_ARCH_H`/`AC_ARCH_P`/`AC_ARCH_N`/`AC_ARCH_U`/`AC_ARCH_W` are set. Without them the
+   startup warning is gone and Admin ▸ Archive explains that archive storage is not set up.
+5. AI recall outreach: Settings ▸ AI ▸ enable "Recall outreach" (feature `recall_outreach`) if you want the AI
+   draft button on Recalls. The priority score and "Log contact" work without AI.
+
+Tests: `npm run test:catalogue-history`, `test:specialty`, `test:pack-replace`, `check:pack-translations`,
+`test:identity-sync`, `test:domain-signup`, `test:domains`, `test:recall-screening`, `test:wellness`.
