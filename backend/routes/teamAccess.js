@@ -16,8 +16,14 @@ const { sendEmail } = require('../services/notificationService');
 const { renderJoinRequestEmail, renderJoinDecisionEmail } = require('../services/emailTemplates');
 const { sendDbError } = require('../utils/dbErrors');
 const {
-  domainOf, isClaimable, newToken, checkDnsToken, resolveDomainClaim, TXT_PREFIX,
+  domainOf, isClaimable, newToken, checkDnsToken, resolveDomainClaim, verifiedDomainOwner, TXT_PREFIX,
 } = require('../services/domainJoin');
+
+// One practice per verified domain (migration 127's partial unique index). Deliberately
+// vague about which practice: whether a competitor uses this platform is not something an
+// unrelated practice should be able to probe.
+const VERIFIED_ELSEWHERE = 'That domain is already verified by another practice. '
+  + 'Only one practice can hold a verified domain; contact support if you believe it is yours.';
 
 const router = express.Router();
 
@@ -64,6 +70,11 @@ router.post('/domains', authenticate, authorize('admin'), requirePractice, async
     ? req.body.joinPolicy : 'auto_request';
 
   try {
+    // Registering a domain nobody has verified is allowed for several practices at once —
+    // whoever proves control first holds it. One already verified elsewhere is refused.
+    if (await verifiedDomainOwner(req.app.locals.pool, check.domain, { excludePracticeId: req.user.practiceId })) {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
     const { rows } = await req.app.locals.pool.query(
       `INSERT INTO public.practice_domains
          (practice_id, domain, verification_token, join_policy, default_role, created_by)
@@ -78,9 +89,8 @@ router.post('/domains', authenticate, authorize('admin'), requirePractice, async
     });
   } catch (err) {
     if (err.code === '23505') {
-      // Deliberately vague about who holds it: whether a competitor uses this platform is
-      // not something an unrelated practice should be able to probe.
-      return res.status(409).json({ error: 'That domain has already been claimed.' });
+      // (practice_id, domain) is unique: this practice already registered it.
+      return res.status(409).json({ error: 'Your practice has already registered that domain.' });
     }
     console.error('[teamAccess] claim domain error:', err);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -98,6 +108,9 @@ router.post('/domains/:id/verify', authenticate, authorize('admin'), requirePrac
       [req.params.id, req.user.practiceId]
     );
     if (!rows.length) return res.status(404).json({ error: 'Domain claim not found' });
+    if (await verifiedDomainOwner(pool, rows[0].domain, { excludePracticeId: req.user.practiceId })) {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
 
     const result = await checkDnsToken(rows[0].domain, rows[0].verification_token);
     if (!result.verified) {
@@ -116,6 +129,10 @@ router.post('/domains/:id/verify', authenticate, authorize('admin'), requirePrac
     );
     res.json({ ...updated[0], foundAt: result.foundAt });
   } catch (err) {
+    // Two practices verifying at the same moment: the partial unique index decides.
+    if (err.code === '23505') {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
     console.error('[teamAccess] verify domain error:', err);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, err, 'Failed to verify domain')) return;

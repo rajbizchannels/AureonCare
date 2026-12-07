@@ -35,6 +35,7 @@ import {
   Gift,
   BellRing,
   ShieldCheck,
+  FileSignature,
   BookOpen,
   ArrowLeftRight,
   TrendingDown,
@@ -813,6 +814,17 @@ export const getNavigation = (t = {}) => [
             icon: Bell,
             module: 'notificationSettings',
           },
+          {
+            // Email / SMS / WhatsApp alerts on the person's own account. Was a card on the
+            // User Management page, which now holds only user management.
+            id: 'settings.myPreferences',
+            label: t.myPreferences || 'My preferences',
+            description: t.myPreferencesNavDescription || 'Email, SMS and WhatsApp alerts on your account',
+            icon: SlidersHorizontal,
+            module: 'admin',
+            tab: ADMIN_TABS.MY_PREFERENCES,
+            access: 'adminPanel',
+          },
         ],
       },
       {
@@ -871,12 +883,15 @@ export const getNavigation = (t = {}) => [
         ],
       },
       {
+        // Who is in the practice and what they may do. User Management holds only the people
+        // (accounts, invitations, status); how people may join and sign in sits beside it.
         id: 'settings.access',
         label: t.accessControl || 'Access Control',
         items: [
           {
             id: 'settings.users',
             label: t.userManagement || 'User Management',
+            description: t.userManagementNavDescription || 'Users, invitations and account status',
             icon: UserCog,
             module: 'admin',
             tab: ADMIN_TABS.USERS,
@@ -890,6 +905,22 @@ export const getNavigation = (t = {}) => [
             tab: ADMIN_TABS.ROLES,
             access: 'adminPanel',
           },
+          {
+            id: 'settings.teamAccess',
+            label: t.teamAccessSecurity || 'Team access & security',
+            description: t.teamAccessNavDescription || 'Email domains, join requests, idle timeout and two-factor policy',
+            icon: ShieldCheck,
+            module: 'admin',
+            tab: ADMIN_TABS.TEAM_ACCESS,
+            access: 'adminPanel',
+          },
+        ],
+      },
+      {
+        // Billing, payments and agreements used to be listed under Access Control.
+        id: 'settings.billing',
+        label: t.billingAgreements || 'Billing & Agreements',
+        items: [
           {
             id: 'settings.plans',
             label: t.subscriptionPlans || 'Subscription Plans',
@@ -908,19 +939,10 @@ export const getNavigation = (t = {}) => [
             access: 'adminPanel',
           },
           {
-            id: 'settings.whatsapp',
-            label: 'WhatsApp',
-            description: 'Your own WhatsApp number for new-message alerts',
-            icon: MessageCircle,
-            module: 'admin',
-            tab: ADMIN_TABS.WHATSAPP,
-            access: 'adminPanel',
-          },
-          {
             id: 'settings.dpa',
             label: 'Data processing agreement',
             description: 'GDPR agreement and subprocessors',
-            icon: ShieldCheck,
+            icon: FileSignature,
             module: 'admin',
             tab: ADMIN_TABS.DPA,
             access: 'adminPanel',
@@ -940,6 +962,15 @@ export const getNavigation = (t = {}) => [
             // Vendors and AI used to be configured inside the admin panel's telehealth tab, which
             // every plan has. Gated like the other System items so moving them here
             // takes nothing away from any plan.
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.whatsapp',
+            label: 'WhatsApp',
+            description: 'Your own WhatsApp number for new-message alerts',
+            icon: MessageCircle,
+            module: 'admin',
+            tab: ADMIN_TABS.WHATSAPP,
             access: 'adminPanel',
           },
           {

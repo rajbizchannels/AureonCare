@@ -18,6 +18,7 @@ const { checkNewPassword } = require('../utils/passwordPolicy');
 const { hashPassword } = require('../services/tenantProvisioning');
 const billing = require('../services/platformBilling');
 const { sendDbError } = require('../utils/dbErrors');
+const { verifiedDomainOwner, domainTakenBody } = require('../services/domainJoin');
 
 const router = express.Router();
 
@@ -30,6 +31,8 @@ const signupLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Too many signup attempts. Please try again later.' },
   store: storeFor('signup'),
+  // Same double gate as the other limiters' test bypass (never in production).
+  skip: () => process.env.AC_RL_TEST_BYPASS === '1' && process.env.NODE_ENV !== 'production',
 });
 
 /**
@@ -136,6 +139,11 @@ router.post('/', signupLimiter, async (req, res) => {
         error: 'An account with that email already exists. Please sign in instead.',
       });
     }
+    // A domain another practice has VERIFIED belongs to that practice: the person should be
+    // invited there (or ask to join), not open a second practice under it. A domain that is
+    // only registered, unverified, blocks nobody — several sign-ups may share it.
+    const owner = await verifiedDomainOwner(pool, cleanEmail);
+    if (owner) return res.status(409).json(domainTakenBody(owner));
 
     const { rows: planRows } = await pool.query(
       `SELECT id, name, stripe_price_id, trial_days, free_months
@@ -232,6 +240,8 @@ router.post('/trial', signupLimiter, async (req, res) => {
   try {
     const existing = await pool.query('SELECT 1 FROM public.users WHERE LOWER(email) = $1', [cleanEmail]);
     if (existing.rows.length) return res.status(409).json({ error: 'An account with that email already exists. Please sign in instead.' });
+    const owner = await verifiedDomainOwner(pool, cleanEmail); // same rule as the paid path above
+    if (owner) return res.status(409).json(domainTakenBody(owner));
     const { rows: [plan] } = await pool.query(
       // The Listing plan only when asked for by id; otherwise the cheapest plan with a trial.
       `SELECT id, display_name, name, trial_days, (${LISTING_ELIGIBLE}) AS listing FROM public.subscription_plans
@@ -277,6 +287,11 @@ router.get('/trial/verify', verifyLimiter, async (req, res) => {
         WHERE verify_token_hash = $1 AND kind = 'trial' AND status = 'pending' AND expires_at > now()
         RETURNING *`, [sha(req.query.t || '')]);
     if (!intent) return back('trial=expired');
+    // The domain may have been verified by a practice between the request and the click.
+    if (await verifiedDomainOwner(pool, intent.email)) {
+      await pool.query(`UPDATE control.signup_intents SET status = 'failed', failure_reason = 'email domain verified by another practice' WHERE id = $1`, [intent.id]).catch(() => {});
+      return back('trial=domain');
+    }
     const { rows: [plan] } = await pool.query(`SELECT trial_days, (${LISTING_ELIGIBLE}) AS listing FROM public.subscription_plans WHERE id = $1`, [intent.plan_id]);
     const listing = Boolean(plan && plan.listing);
     const trialEnd = listing ? null : new Date(Date.now() + (Number(plan && plan.trial_days) || 14) * 86400000);

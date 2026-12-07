@@ -13,6 +13,8 @@ router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SE
 const { getTimezoneFromCountry } = require('../utils/timezoneUtils');
 const { enforcePatientQuota } = require('../middleware/planEnforcement');
 const { sendDbError } = require('../utils/dbErrors');
+const identity = require('../services/identitySync');
+const tenantSchema = (req) => (req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '') ? req.tenant.schemaName : null);
 
 // Get all patients
 router.get('/', auditPhiRead('patient'), async (req, res) => {
@@ -143,6 +145,14 @@ router.post('/', enforcePatientQuota, async (req, res) => {
     const newPatient = patientResult.rows[0];
 
     await client.query('COMMIT');
+    // The chart and its account are one person: the account takes the chart's identity
+    // (date of birth, gender, address… which the account row above was created without),
+    // and any other practice's chart for the same account follows.
+    if (userId) {
+      await identity.propagateIdentity(req.app.locals.pool, userId, { ...req.body, date_of_birth: birthDate, email: undefined },
+        { originSchema: tenantSchema(req) })
+        .catch((e) => console.error('[patients] identity sync after create failed:', e.message));
+    }
     res.status(201).json(newPatient);
   } catch (error) {
     await client.query('ROLLBACK');
@@ -169,6 +179,13 @@ router.put('/:id', async (req, res) => {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     // Use date_of_birth (database column name), fall back to dob for compatibility
     const birthDate = date_of_birth || dob;
+
+    // A linked chart's email is its account's sign-in address: refuse a change that would
+    // clash with another account or move someone else's sign-in (services/identitySync.js).
+    if (email) {
+      const refusal = await identity.checkEmailChange(req.app.locals.pool, req.params.id, email, req.user);
+      if (refusal) return identity.sendIdentityError(res, refusal);
+    }
 
     // Handle previous_medications - convert to JSON string if it's an array
     const previousMedsJson = previous_medications
@@ -215,7 +232,7 @@ router.put('/:id', async (req, res) => {
            updated_at = NOW()
        WHERE id::text = $29::text
        RETURNING *`,
-      [first_name, last_name, mrn, birthDate, gender, phone, email,
+      [first_name, last_name, mrn, birthDate, gender, phone, email ? String(email).trim().toLowerCase() : email,
        address, city, state, zip, insurance, insurance_id, insurance_payer_id,
        status, height, weight, blood_type, allergies,
        past_history, family_history, current_medications, social_history, previousMedsJson,
@@ -230,20 +247,17 @@ router.put('/:id', async (req, res) => {
 
     const updatedPatient = result.rows[0];
 
-    // Update the users table since patient.id = user.id (no separate user_id)
-    // Build dynamic update for users table
+    // patient.id = user.id: name, date of birth, gender, phone, email and address go to the
+    // account, its provider record and this person's charts in other practices.
+    await identity.propagateIdentity(req.app.locals.pool, req.params.id,
+      { first_name, last_name, date_of_birth: birthDate, gender, phone, email, address, city, state, zip },
+      { originSchema: tenantSchema(req) });
+
+    // Account-only preferences that are not part of the shared identity.
     const userUpdateFields = [];
     const userUpdateValues = [];
     let paramIndex = 1;
 
-    if (first_name) {
-      userUpdateFields.push(`first_name = $${paramIndex++}`);
-      userUpdateValues.push(first_name);
-    }
-    if (last_name) {
-      userUpdateFields.push(`last_name = $${paramIndex++}`);
-      userUpdateValues.push(last_name);
-    }
     if (language) {
       // Convert full language name to code if needed
       const languageMap = {
@@ -282,6 +296,7 @@ router.put('/:id', async (req, res) => {
 
     res.json(updatedPatient);
   } catch (error) {
+    if (identity.sendIdentityError(res, error.statusCode ? error : null)) return;
     console.error('Error updating patient:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to update patient')) return;
