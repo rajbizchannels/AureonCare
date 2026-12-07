@@ -1323,6 +1323,31 @@ router.get('/:patientId/insurance-payers', async (req, res) => {
     res.status(500).json({ error: 'Failed to load insurance payers' });
   }
 });
+// Medicine names for a patient filling in "current medications" on a form: the shared drug
+// catalogue (reference data, no patient rows), names and strengths only, a short list.
+router.get('/:patientId/medications/search', async (req, res) => {
+  const q = String(req.query.q || req.query.query || '').trim().slice(0, 100);
+  if (q.length < 2) return res.json([]);
+  try {
+    const esc = q.replace(/[\\%_]/g, (c) => `\\${c}`);
+    const { rows } = await portalDb(req).query(
+      `SELECT drug_name, generic_name, brand_name, strength, dosage_form FROM (
+         SELECT DISTINCT ON (LOWER(COALESCE(generic_name, drug_name, brand_name)), LOWER(COALESCE(strength, '')))
+                drug_name, generic_name, brand_name, strength, dosage_form
+           FROM public.medications
+          WHERE is_active = true
+            AND (drug_name ILIKE $1 OR generic_name ILIKE $1 OR brand_name ILIKE $1)
+          ORDER BY LOWER(COALESCE(generic_name, drug_name, brand_name)), LOWER(COALESCE(strength, ''))
+       ) m
+       ORDER BY (COALESCE(generic_name, drug_name) ILIKE $2 OR brand_name ILIKE $2) DESC,
+                LOWER(COALESCE(generic_name, drug_name, brand_name)), strength
+       LIMIT 20`, [`%${esc}%`, `${esc}%`]);
+    res.json(rows.map(portalCamel));
+  } catch (error) {
+    console.error('[portal] medication search:', error.message);
+    res.status(500).json({ error: 'Failed to search medications' });
+  }
+});
 router.get('/:patientId/offerings', async (req, res) => {
   try {
     const featuredOnly = String(req.query.featured || '') === 'true';

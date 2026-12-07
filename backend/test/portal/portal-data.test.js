@@ -135,9 +135,19 @@ const report = (err) => {
     ['pharmacies', '/pharmacies'], ['preferred pharmacies', '/pharmacies/preferred'], ['providers', '/providers'],
     ['appointment types', '/appointment-types'], ['insurance payers', '/insurance-payers'], ['featured services', '/offerings?featured=true'],
     ['waitlist', '/waitlist'], ['notification preferences', '/notification-preferences'], ['appointments', '/appointments'],
-    ['medical records', '/medical-records'], ['profile', '/profile']]) {
+    ['medical records', '/medical-records'], ['profile', '/profile'], ['medication search', '/medications/search?q=met']]) {
     const r = await get(u);
     check(`portal ${label} loads for the patient (got ${r.status})`, r.status === 200 && (Array.isArray(r.body) || typeof r.body === 'object'));
+  }
+  {
+    // Intake forms' "current medications" picker: catalogue names only, never more.
+    await pool.query(`INSERT INTO public.medications (drug_name, generic_name, strength, dosage_form, ndc_code, is_active)
+      VALUES ('Zz-portaltest-mab', 'zz-portaltest-mab', '10 mg', 'tablet', 'ZZ-PORTAL-1', true)`).catch((e) => console.log('seed medication:', e.message));
+    const meds = await get('/medications/search?q=zz-portaltest');
+    check(`portal medication search finds the catalogue entry (got ${meds.status})`, meds.status === 200 && meds.body.some((m) => m.genericName === 'zz-portaltest-mab' && m.strength === '10 mg'));
+    check('...with names and strengths only', meds.status === 200 && meds.body.every((m) => Object.keys(m).every((k) => ['drugName', 'genericName', 'brandName', 'strength', 'dosageForm'].includes(k))));
+    check('...and nothing for a one-letter query', Array.isArray((await get('/medications/search?q=z')).body) && (await get('/medications/search?q=z')).body.length === 0);
+    await pool.query(`DELETE FROM public.medications WHERE ndc_code = 'ZZ-PORTAL-1'`).catch(() => {});
   }
   const provs = (await get('/providers')).body;
   check("providers lists the practice's doctor, names only", provs.some((p) => p.id === doc.id)

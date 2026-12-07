@@ -494,6 +494,8 @@ const FormManagementView = ({
               errors={errors}
               signerName={user?.name || ''}
               onSignatureSave={(sigData) => setSignatures(prev => [...prev, { ...sigData, signer_role: user?.role }])}
+              searchMedications={(q) => api.searchMedications(q, null, null, 20)}
+              loadPayers={() => api.getInsurancePayers(true)}
             />
 
             {selectedTemplate.require_signature && signatures.length === 0 && (

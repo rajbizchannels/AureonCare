@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import {
   answersToSend, isVisible, scaleRange, sections, signatureDataUrl, validate, labelOf, optionLabel,
+  medicationList, medicationLabel,
 } from '../src/lib/forms.ts';
 
 // The server's own validator: the app must agree with it on every case below.
@@ -74,4 +75,30 @@ test('sections, scales, labels and the signature data URL', () => {
   assert.equal(optionLabel({ value: 'A', label: 'Type A' }), 'Type A');
   assert.match(SIG, /^data:image\/svg\+xml;base64,/);
   assert.match(Buffer.from(SIG.split(',')[1], 'base64').toString(), /<path d="M0 0 L10 10"/);
+});
+
+test('medication lists and payers: the phone and the server agree', () => {
+  const F = [
+    { id: 'meds', type: 'medication_list', label: 'Current medications', required: true },
+    { id: 'payer', type: 'payer', label: 'Insurance company' },
+  ];
+  const both = (data) => {
+    const app = validate(F, data, 'patient');
+    const srv = validateFormData(F, data, 'patient');
+    assert.deepEqual(Object.keys(app).sort(), Object.keys(srv.errors).sort(), `app ${JSON.stringify(app)} vs server ${JSON.stringify(srv.errors)}`);
+    return { app, srv };
+  };
+  assert.ok(both({}).app.meds, 'a required medication list needs at least one medicine');
+  assert.ok(both({ meds: [] }).app.meds);
+  const ok = both({ meds: ['Metformin 500 mg', 'metformin 500 MG', 'Home remedy tea'], payer: 'Aetna' });
+  assert.deepEqual(ok.app, {});
+  assert.deepEqual(ok.srv.cleaned.meds, ['Metformin 500 mg', 'Home remedy tea'], 'duplicates are dropped');
+  // An answer saved while the question was a text box still counts — one medicine per line.
+  const legacy = both({ meds: 'Metformin 500 mg\nLisinopril 10 mg' });
+  assert.deepEqual(legacy.app, {});
+  assert.deepEqual(legacy.srv.cleaned.meds, ['Metformin 500 mg', 'Lisinopril 10 mg']);
+  assert.deepEqual(medicationList('A; B\nA'), ['A', 'B']);
+  assert.equal(medicationLabel({ genericName: 'metformin', strength: '500 mg' }), 'metformin 500 mg');
+  assert.ok(both({ meds: ['x'], payer: 'p'.repeat(201) }).app.payer, 'a typed payer name has a length limit');
+  assert.equal(answersToSend(F, { meds: ['A'], payer: 'Typed Payer Co' }, 'patient').payer, 'Typed Payer Co');
 });
