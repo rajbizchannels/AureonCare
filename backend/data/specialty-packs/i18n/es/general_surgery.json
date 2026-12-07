@@ -15,6 +15,12 @@
     },
     "Minor Procedure": {
       "name": "Procedimiento menor"
+    },
+    "Post-operative Review": {
+      "name": "Revisión postoperatoria"
+    },
+    "Wound Review": {
+      "name": "Revisión de la herida"
     }
   },
   "formTemplates": {
@@ -25,7 +31,10 @@
         },
         "side": {
           "options": {
-            "Not applicable": "No procede"
+            "Not applicable": "No procede",
+            "Left": "Izquierdo",
+            "Right": "Derecho",
+            "Both": "Ambos"
           }
         },
         "anaesthetic_family": {
@@ -42,6 +51,7 @@
           }
         },
         "smoking": {
+          "label": "Tabaquismo",
           "options": {
             "Never": "Nunca",
             "Ex-smoker": "Exfumador",

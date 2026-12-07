@@ -15,6 +15,9 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Post-operative Review": {
+      "name": "Revisión postoperatoria"
     }
   },
   "offerings": {
@@ -39,6 +42,9 @@
           "options": {
             "None of these": "Ninguno de estos"
           }
+        },
+        "onset": {
+          "label": "¿Cuándo empezó?"
         },
         "walking_aid": {
           "options": {

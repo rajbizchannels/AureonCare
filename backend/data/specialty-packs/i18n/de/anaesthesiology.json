@@ -138,6 +138,9 @@
         },
         "allergies": {
           "label": "Allergien, einschließlich Latex"
+        },
+        "fasting_understood": {
+          "label": "Ich habe die mir gegebenen Anweisungen zur Nüchternheit verstanden"
         }
       }
     }

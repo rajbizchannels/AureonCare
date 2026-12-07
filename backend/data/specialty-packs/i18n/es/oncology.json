@@ -23,11 +23,15 @@
         "current_symptoms": {
           "options": {
             "Nausea": "Náuseas",
+            "Breathlessness": "Falta de aire",
             "Low mood": "Estado de ánimo bajo"
           }
         },
         "medications": {
           "label": "Medicación actual, con dosis"
+        },
+        "allergies": {
+          "label": "Alergias y reacciones"
         }
       }
     }

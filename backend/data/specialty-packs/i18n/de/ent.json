@@ -12,22 +12,48 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Hearing Assessment": {
+      "name": "Hörtest"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "Umfassende Audiometrie"
+    },
+    "Tympanometry": {
+      "name": "Tympanometrie"
     }
   },
   "formTemplates": {
     "ent-intake": {
       "fields": {
-        "side": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?",
           "options": {
+            "Hearing loss": "Hörverlust",
+            "Ringing in the ears": "Ohrgeräusche",
+            "Dizziness": "Schwindel"
+          }
+        },
+        "side": {
+          "label": "Welche Seite?",
+          "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits",
             "Not applicable": "Nicht zutreffend"
           }
         },
         "hearing_aids": {
           "options": {
-            "No": "Nein"
+            "No": "Nein",
+            "One": "Eines",
+            "Both ears": "An beiden Ohren"
           }
         },
         "smoking": {
+          "label": "Rauchen",
           "options": {
             "Never": "Nie",
             "Ex-smoker": "Ehemaliger Raucher",

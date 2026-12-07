@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?"
+        },
         "duration": {
           "label": "Seit wann bestehen die Beschwerden?"
         },
@@ -28,7 +31,8 @@
         },
         "leakage": {
           "options": {
-            "None": "Keine"
+            "None": "Keine",
+            "Both": "Beidseits"
           }
         },
         "medications": {

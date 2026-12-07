@@ -7,22 +7,49 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
     }
   },
   "formTemplates": {
     "ophthalmology-intake": {
       "fields": {
+        "affected_eye": {
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links",
+            "Both": "Beidseits"
+          }
+        },
         "wears_glasses": {
           "options": {
-            "Neither": "Weder noch"
+            "Neither": "Weder noch",
+            "Both": "Beidseits"
           }
         }
       }
     },
     "ophthalmology-surgical-consent": {
       "fields": {
+        "operative_eye": {
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links"
+          }
+        },
         "questions_answered": {
           "label": "Ich hatte Gelegenheit, Fragen zu stellen, und sie wurden beantwortet"
+        }
+      }
+    },
+    "ophthalmology-injection-record": {
+      "fields": {
+        "eye": {
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links"
+          }
         }
       }
     }

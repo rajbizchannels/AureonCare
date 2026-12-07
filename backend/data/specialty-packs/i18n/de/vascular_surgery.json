@@ -17,11 +17,17 @@
   "formTemplates": {
     "vascular-intake": {
       "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?"
+        },
         "risk_factors": {
           "label": "Trifft eines der folgenden zu?",
           "options": {
+            "Smoker": "Raucher",
             "Ex-smoker": "Ehemaliger Raucher",
-            "Diabetes": "Diabetes"
+            "Diabetes": "Diabetes",
+            "High blood pressure": "Bluthochdruck",
+            "High cholesterol": "Erhöhtes Cholesterin"
           }
         }
       }

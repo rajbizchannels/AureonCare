@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?"
+        },
         "duration": {
           "label": "¿Desde cuándo le pasa?"
         },
@@ -28,7 +31,8 @@
         },
         "leakage": {
           "options": {
-            "None": "Ninguno"
+            "None": "Ninguno",
+            "Both": "Ambos"
           }
         },
         "medications": {

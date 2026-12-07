@@ -138,6 +138,9 @@
         },
         "allergies": {
           "label": "Alergias, incluido el látex"
+        },
+        "fasting_understood": {
+          "label": "Comprendo las instrucciones de ayuno que se me han dado"
         }
       }
     }

@@ -14,13 +14,30 @@
       "name": "Folgekonsultation"
     }
   },
+  "offerings": {
+    "Nebulisation": {
+      "name": "Inhalation (Vernebler)"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {
+        "main_symptom": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Breathlessness": "Atemnot"
+          }
+        },
         "duration": {
           "label": "Seit wann bestehen die Beschwerden?"
         },
+        "breathless_when": {
+          "options": {
+            "Walking on the flat": "Gehen in der Ebene"
+          }
+        },
         "smoking": {
+          "label": "Rauchen",
           "options": {
             "Ex-smoker": "Ehemaliger Raucher",
             "Current smoker": "Aktueller Raucher"

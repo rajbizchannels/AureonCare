@@ -14,13 +14,30 @@
       "name": "استشارة متابعة"
     }
   },
+  "offerings": {
+    "Nebulisation": {
+      "name": "العلاج بالتبخير (الإرذاذ)"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {
+        "main_symptom": {
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Breathlessness": "ضيق التنفس"
+          }
+        },
         "duration": {
           "label": "منذ متى وهذا مستمر؟"
         },
+        "breathless_when": {
+          "options": {
+            "Walking on the flat": "المشي على أرض مستوية"
+          }
+        },
         "smoking": {
+          "label": "التدخين",
           "options": {
             "Ex-smoker": "مدخن سابق",
             "Current smoker": "مدخن حالي"

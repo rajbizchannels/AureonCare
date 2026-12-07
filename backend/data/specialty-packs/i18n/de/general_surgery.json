@@ -15,6 +15,12 @@
     },
     "Minor Procedure": {
       "name": "Kleiner Eingriff"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
+    },
+    "Wound Review": {
+      "name": "Wundkontrolle"
     }
   },
   "formTemplates": {
@@ -25,7 +31,10 @@
         },
         "side": {
           "options": {
-            "Not applicable": "Nicht zutreffend"
+            "Not applicable": "Nicht zutreffend",
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits"
           }
         },
         "anaesthetic_family": {
@@ -42,6 +51,7 @@
           }
         },
         "smoking": {
+          "label": "Rauchen",
           "options": {
             "Never": "Nie",
             "Ex-smoker": "Ehemaliger Raucher",

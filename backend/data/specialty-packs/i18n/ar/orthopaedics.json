@@ -12,6 +12,9 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
     }
   },
   "formTemplates": {
@@ -31,6 +34,9 @@
         },
         "side": {
           "options": {
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما",
             "Not applicable": "لا ينطبق"
           }
         },

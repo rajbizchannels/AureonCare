@@ -12,22 +12,48 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Hearing Assessment": {
+      "name": "Valoración auditiva"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "Audiometría completa"
+    },
+    "Tympanometry": {
+      "name": "Timpanometría"
     }
   },
   "formTemplates": {
     "ent-intake": {
       "fields": {
-        "side": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?",
           "options": {
+            "Hearing loss": "Pérdida de audición",
+            "Ringing in the ears": "Pitidos en los oídos",
+            "Dizziness": "Mareo"
+          }
+        },
+        "side": {
+          "label": "¿Qué lado?",
+          "options": {
+            "Left": "Izquierdo",
+            "Right": "Derecho",
+            "Both": "Ambos",
             "Not applicable": "No procede"
           }
         },
         "hearing_aids": {
           "options": {
-            "No": "No"
+            "No": "No",
+            "One": "Uno",
+            "Both ears": "En ambos oídos"
           }
         },
         "smoking": {
+          "label": "Tabaquismo",
           "options": {
             "Never": "Nunca",
             "Ex-smoker": "Exfumador",

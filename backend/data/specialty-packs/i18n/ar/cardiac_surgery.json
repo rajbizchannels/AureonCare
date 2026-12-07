@@ -1,9 +1,24 @@
 {
   "code": "cardiac_surgery",
   "language": "ar",
+  "label": "جراحة القلب والصدر",
+  "description": "إعداد أولي لخدمة جراحة القلب والصدر: أنواع مواعيد للاستشارة والتحضير والعمليات، مع قائمة خدمات لجراحة الشرايين التاجية والصمامات والصدر.",
+  "terminology": {
+    "provider": "جراح قلب وصدر",
+    "providers": "جراحو القلب والصدر"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Coronary Surgery": {
+      "name": "جراحة الشرايين التاجية"
+    },
+    "Valve Surgery": {
+      "name": "جراحة الصمامات"
+    },
+    "Thoracic Surgery": {
+      "name": "جراحة الصدر"
     }
   },
   "appointmentTypes": {
@@ -12,31 +27,127 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Pre-operative Work-up": {
+      "name": "التحضير قبل الجراحة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
+    },
+    "Wound Review": {
+      "name": "مراجعة الجرح"
+    },
+    "Multidisciplinary Review": {
+      "name": "مراجعة متعددة التخصصات"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiothoracic Consultation": {
+      "name": "استشارة جراحة القلب والصدر لمريض جديد"
+    },
+    "Follow-up Cardiothoracic Consultation": {
+      "name": "استشارة متابعة في جراحة القلب والصدر"
+    },
+    "Pre-operative Work-up": {
+      "name": "التحضير قبل الجراحة"
+    },
+    "Coronary Artery Bypass Grafting": {
+      "name": "جراحة تطعيم مجازة الشريان التاجي",
+      "preparationInstructions": "سيتم إدخالك إلى المستشفى في اليوم السابق. توقف عن التدخين في أبكر وقت ممكن، وأحضر جميع أدويتك في عبواتها الأصلية."
+    },
+    "Aortic Valve Replacement": {
+      "name": "استبدال الصمام الأبهري"
+    },
+    "Mitral Valve Repair or Replacement": {
+      "name": "إصلاح الصمام التاجي أو استبداله"
+    },
+    "Valve Clinic Review": {
+      "name": "مراجعة في عيادة الصمامات"
+    },
+    "Lung Resection": {
+      "name": "استئصال جزء من الرئة"
+    },
+    "Pleural Procedure": {
+      "name": "إجراء جنبي"
+    },
+    "Thoracic Outpatient Review": {
+      "name": "مراجعة خارجية لجراحة الصدر"
+    },
+    "Sternal Wound Review": {
+      "name": "مراجعة جرح عظم القص"
+    },
+    "Post-operative Rehabilitation Review": {
+      "name": "مراجعة إعادة التأهيل بعد الجراحة"
+    }
+  },
+  "inventoryCategories": {
+    "cts_theatre": {
+      "name": "مستهلكات غرفة عمليات القلب والصدر"
+    },
+    "cts_prostheses": {
+      "name": "الصمامات والطعوم"
+    },
+    "cts_drains": {
+      "name": "أنابيب تصريف الصدر"
     }
   },
   "formTemplates": {
     "cardiothoracic-preoperative": {
+      "name": "تقييم ما قبل جراحة القلب والصدر",
       "fields": {
         "planned_procedure": {
           "label": "الإجراء المخطط له"
         },
         "symptoms": {
+          "label": "الأعراض الحالية",
           "options": {
+            "Chest pain": "ألم الصدر",
+            "Breathlessness": "ضيق التنفس",
+            "Palpitations": "الخفقان",
+            "Blackouts": "نوبات فقدان الوعي",
+            "Swollen ankles": "تورم الكاحلين",
             "None": "لا يوجد"
           }
         },
+        "exercise_tolerance": {
+          "label": "ما المسافة التي يمكنك مشيها على أرض مستوية؟",
+          "options": {
+            "Unlimited": "غير محدودة",
+            "Several hundred metres": "عدة مئات من الأمتار",
+            "About 100 metres": "نحو 100 متر",
+            "Only around the house": "داخل المنزل فقط",
+            "Breathless at rest": "ضيق التنفس أثناء الراحة"
+          }
+        },
+        "previous_cardiac": {
+          "label": "إجراءات القلب السابقة مع تواريخها"
+        },
         "dental_status": {
+          "label": "هل أجريت فحصًا للأسنان مؤخرًا؟",
           "options": {
             "Yes": "نعم",
             "No": "لا"
           }
         },
         "smoking": {
+          "label": "التدخين",
           "options": {
             "Never": "أبدًا",
             "Ex-smoker": "مدخن سابق",
             "Current smoker": "مدخن حالي"
           }
+        },
+        "anticoagulants": {
+          "label": "مميعات الدم ومضادات الصفيحات، مع آخر جرعة تم تناولها"
+        },
+        "medications": {
+          "label": "جميع الأدوية الأخرى مع الجرعات"
+        },
+        "allergies": {
+          "label": "الحساسية وردود الفعل"
+        },
+        "support_at_home": {
+          "label": "من سيكون معك في المنزل بعد الخروج من المستشفى؟"
         }
       }
     }

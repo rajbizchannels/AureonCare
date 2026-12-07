@@ -21,6 +21,20 @@
     },
     "Chronic Disease Review": {
       "name": "مراجعة مرض مزمن"
+    },
+    "Results Review": {
+      "name": "مراجعة النتائج"
+    }
+  },
+  "offerings": {
+    "Heart Failure Review": {
+      "name": "مراجعة قصور القلب"
+    },
+    "Anticoagulation Review": {
+      "name": "مراجعة العلاج المضاد للتخثر"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "تخطيط كهربية القلب مع التفسير"
     }
   }
 }

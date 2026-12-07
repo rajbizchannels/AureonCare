@@ -1,18 +1,116 @@
 {
   "code": "emergency_medicine",
   "language": "ar",
+  "label": "الرعاية العاجلة والطوارئ",
+  "description": "إعداد أولي لمركز رعاية عاجلة أو قسم طوارئ: أنواع مواعيد قائمة على الفرز وقائمة بأكثر الحالات والإجراءات شيوعًا.",
+  "terminology": {
+    "appointment": "حضور",
+    "appointments": "حالات الحضور"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
+    },
+    "Minor Injuries": {
+      "name": "الإصابات البسيطة"
+    },
+    "Minor Illness": {
+      "name": "الأمراض البسيطة"
+    },
+    "Procedures": {
+      "name": "الإجراءات"
+    }
+  },
+  "appointmentTypes": {
+    "Triage": {
+      "name": "الفرز"
+    },
+    "Minor Injury": {
+      "name": "إصابة بسيطة"
+    },
+    "Minor Illness": {
+      "name": "الأمراض البسيطة"
+    },
+    "Urgent Assessment": {
+      "name": "تقييم عاجل"
+    },
+    "Wound Care": {
+      "name": "العناية بالجروح"
+    },
+    "Observation Review": {
+      "name": "مراجعة بعد الملاحظة"
+    }
+  },
+  "offerings": {
+    "Emergency Department Visit, Low Complexity": {
+      "name": "زيارة قسم الطوارئ، تعقيد منخفض"
+    },
+    "Emergency Department Visit, Moderate Complexity": {
+      "name": "زيارة قسم الطوارئ، تعقيد متوسط"
+    },
+    "Emergency Department Visit, High Complexity": {
+      "name": "زيارة قسم الطوارئ، تعقيد مرتفع"
+    },
+    "Wound Closure, Simple": {
+      "name": "إغلاق جرح بسيط"
+    },
+    "Wound Dressing": {
+      "name": "تضميد الجرح"
+    },
+    "Splint Application": {
+      "name": "تركيب جبيرة"
+    },
+    "Sprain and Strain Assessment": {
+      "name": "تقييم الالتواء والشد العضلي"
+    },
+    "Foreign Body Removal": {
+      "name": "إزالة جسم غريب"
+    },
+    "Minor Illness Assessment": {
+      "name": "تقييم مرض بسيط"
+    },
+    "Nebulisation": {
+      "name": "العلاج بالتبخير (الإرذاذ)"
+    }
+  },
+  "inventoryCategories": {
+    "ec_wound": {
+      "name": "مستلزمات إغلاق الجروح والضمادات"
+    },
+    "ec_splints": {
+      "name": "الجبائر والتثبيت"
+    },
+    "ec_resus": {
+      "name": "مستهلكات الإنعاش"
+    },
+    "ec_drugs": {
+      "name": "أدوية الطوارئ"
     }
   },
   "formTemplates": {
     "urgent-care-triage": {
+      "name": "فرز الرعاية العاجلة",
       "fields": {
+        "presenting_complaint": {
+          "label": "الشكوى الحالية"
+        },
+        "onset": {
+          "label": "متى بدأ؟"
+        },
+        "pain_score": {
+          "label": "درجة الألم من 10"
+        },
+        "injury_mechanism": {
+          "label": "إذا كانت إصابة، فكيف حدثت؟"
+        },
+        "allergies": {
+          "label": "الحساسية"
+        },
         "medications": {
           "label": "الأدوية الحالية"
         },
         "tetanus": {
+          "label": "هل تطعيم الكزاز محدّث؟",
           "options": {
             "Yes": "نعم",
             "No": "لا",
@@ -20,10 +118,20 @@
           }
         },
         "pregnant": {
+          "label": "هل هناك أي احتمال للحمل؟",
           "options": {
             "No": "لا",
             "Yes": "نعم",
             "Not applicable": "لا ينطبق"
+          }
+        },
+        "arrived_by": {
+          "label": "طريقة الوصول",
+          "options": {
+            "Walk-in": "حضور مباشر",
+            "Ambulance": "سيارة إسعاف",
+            "Referred by GP": "محال من الطبيب العام",
+            "Transfer": "نقل من مرفق آخر"
           }
         }
       }

@@ -17,11 +17,17 @@
   "formTemplates": {
     "vascular-intake": {
       "fields": {
+        "main_problem": {
+          "label": "ما الذي أتى بك؟"
+        },
         "risk_factors": {
           "label": "هل ينطبق عليك أي مما يلي؟",
           "options": {
+            "Smoker": "مدخن",
             "Ex-smoker": "مدخن سابق",
-            "Diabetes": "السكري"
+            "Diabetes": "السكري",
+            "High blood pressure": "ارتفاع ضغط الدم",
+            "High cholesterol": "ارتفاع الكوليسترول"
           }
         }
       }

@@ -7,22 +7,49 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
     }
   },
   "formTemplates": {
     "ophthalmology-intake": {
       "fields": {
+        "affected_eye": {
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر",
+            "Both": "كلاهما"
+          }
+        },
         "wears_glasses": {
           "options": {
-            "Neither": "لا هذا ولا ذاك"
+            "Neither": "لا هذا ولا ذاك",
+            "Both": "كلاهما"
           }
         }
       }
     },
     "ophthalmology-surgical-consent": {
       "fields": {
+        "operative_eye": {
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر"
+          }
+        },
         "questions_answered": {
           "label": "أتيحت لي الفرصة لطرح الأسئلة وتمت الإجابة عنها"
+        }
+      }
+    },
+    "ophthalmology-injection-record": {
+      "fields": {
+        "eye": {
+          "options": {
+            "Right": "الأيمن",
+            "Left": "الأيسر"
+          }
         }
       }
     }

@@ -9,6 +9,13 @@
   "formTemplates": {
     "podiatry-intake": {
       "fields": {
+        "which_foot": {
+          "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits"
+          }
+        },
         "diabetes": {
           "options": {
             "No": "Nein"

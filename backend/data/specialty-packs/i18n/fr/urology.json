@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "Qu’est-ce qui vous amène ?"
+        },
         "duration": {
           "label": "Depuis combien de temps cela dure-t-il ?"
         },
@@ -28,7 +31,8 @@
         },
         "leakage": {
           "options": {
-            "None": "Aucun"
+            "None": "Aucun",
+            "Both": "Les deux"
           }
         },
         "medications": {

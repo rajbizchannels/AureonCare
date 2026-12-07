@@ -20,6 +20,12 @@
   "formTemplates": {
     "neurology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "ما الذي أتى بك؟",
+          "options": {
+            "Dizziness": "الدوخة"
+          }
+        },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"
         },

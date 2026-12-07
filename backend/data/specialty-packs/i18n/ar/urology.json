@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "ما الذي أتى بك؟"
+        },
         "duration": {
           "label": "منذ متى وهذا مستمر؟"
         },
@@ -28,7 +31,8 @@
         },
         "leakage": {
           "options": {
-            "None": "لا يوجد"
+            "None": "لا يوجد",
+            "Both": "كلاهما"
           }
         },
         "medications": {

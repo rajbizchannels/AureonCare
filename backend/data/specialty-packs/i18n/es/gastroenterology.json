@@ -18,6 +18,7 @@
     "gastroenterology-intake": {
       "fields": {
         "symptoms": {
+          "label": "¿Qué le trae por aquí?",
           "options": {
             "Difficulty swallowing": "Dificultad para tragar",
             "Diarrhoea": "Diarrea",

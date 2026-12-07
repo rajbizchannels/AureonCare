@@ -34,7 +34,10 @@
           }
         },
         "thyroid_symptoms": {
-          "label": "¿Alguno de estos?"
+          "label": "¿Alguno de estos?",
+          "options": {
+            "Palpitations": "Palpitaciones"
+          }
         },
         "medications": {
           "label": "Medicación actual, con dosis"

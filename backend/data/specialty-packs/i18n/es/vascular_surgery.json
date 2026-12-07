@@ -17,11 +17,17 @@
   "formTemplates": {
     "vascular-intake": {
       "fields": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?"
+        },
         "risk_factors": {
           "label": "¿Le ocurre alguna de estas cosas?",
           "options": {
+            "Smoker": "Fumador",
             "Ex-smoker": "Exfumador",
-            "Diabetes": "Diabetes"
+            "Diabetes": "Diabetes",
+            "High blood pressure": "Hipertensión arterial",
+            "High cholesterol": "Colesterol alto"
           }
         }
       }

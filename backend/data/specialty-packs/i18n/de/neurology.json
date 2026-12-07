@@ -20,6 +20,12 @@
   "formTemplates": {
     "neurology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Dizziness": "Schwindel"
+          }
+        },
         "medications": {
           "label": "Aktuelle Medikamente mit Dosierung"
         },

@@ -21,6 +21,20 @@
     },
     "Chronic Disease Review": {
       "name": "Bilan de maladie chronique"
+    },
+    "Results Review": {
+      "name": "Résultats d’examens"
+    }
+  },
+  "offerings": {
+    "Heart Failure Review": {
+      "name": "Suivi de l’insuffisance cardiaque"
+    },
+    "Anticoagulation Review": {
+      "name": "Suivi du traitement anticoagulant"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Électrocardiogramme avec interprétation"
     }
   }
 }

@@ -12,6 +12,9 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
     }
   },
   "formTemplates": {
@@ -31,6 +34,9 @@
         },
         "side": {
           "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits",
             "Not applicable": "Nicht zutreffend"
           }
         },

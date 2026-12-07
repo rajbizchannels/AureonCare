@@ -15,6 +15,9 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Post-operative Review": {
+      "name": "Contrôle post-opératoire"
     }
   },
   "offerings": {
@@ -39,6 +42,9 @@
           "options": {
             "None of these": "Aucun de ces signes"
           }
+        },
+        "onset": {
+          "label": "Quand cela a-t-il commencé ?"
         },
         "walking_aid": {
           "options": {

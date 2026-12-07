@@ -1,18 +1,116 @@
 {
   "code": "emergency_medicine",
   "language": "es",
+  "label": "Atención urgente y de emergencias",
+  "description": "Configuración inicial para un centro de atención urgente o un servicio de urgencias: tipos de cita basados en el triaje y un catálogo de los motivos de consulta y procedimientos más frecuentes.",
+  "terminology": {
+    "appointment": "Atención",
+    "appointments": "Atenciones"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Evaluación"
+    },
+    "Minor Injuries": {
+      "name": "Lesiones leves"
+    },
+    "Minor Illness": {
+      "name": "Enfermedades leves"
+    },
+    "Procedures": {
+      "name": "Procedimientos"
+    }
+  },
+  "appointmentTypes": {
+    "Triage": {
+      "name": "Triaje"
+    },
+    "Minor Injury": {
+      "name": "Lesión leve"
+    },
+    "Minor Illness": {
+      "name": "Enfermedades leves"
+    },
+    "Urgent Assessment": {
+      "name": "Valoración urgente"
+    },
+    "Wound Care": {
+      "name": "Cura de heridas"
+    },
+    "Observation Review": {
+      "name": "Revisión tras observación"
+    }
+  },
+  "offerings": {
+    "Emergency Department Visit, Low Complexity": {
+      "name": "Atención en urgencias, complejidad baja"
+    },
+    "Emergency Department Visit, Moderate Complexity": {
+      "name": "Atención en urgencias, complejidad moderada"
+    },
+    "Emergency Department Visit, High Complexity": {
+      "name": "Atención en urgencias, complejidad alta"
+    },
+    "Wound Closure, Simple": {
+      "name": "Cierre de herida simple"
+    },
+    "Wound Dressing": {
+      "name": "Apósito de herida"
+    },
+    "Splint Application": {
+      "name": "Colocación de férula"
+    },
+    "Sprain and Strain Assessment": {
+      "name": "Valoración de esguinces y distensiones"
+    },
+    "Foreign Body Removal": {
+      "name": "Extracción de cuerpo extraño"
+    },
+    "Minor Illness Assessment": {
+      "name": "Valoración de enfermedad leve"
+    },
+    "Nebulisation": {
+      "name": "Nebulización"
+    }
+  },
+  "inventoryCategories": {
+    "ec_wound": {
+      "name": "Material de cierre de heridas y apósitos"
+    },
+    "ec_splints": {
+      "name": "Férulas e inmovilización"
+    },
+    "ec_resus": {
+      "name": "Material fungible de reanimación"
+    },
+    "ec_drugs": {
+      "name": "Fármacos de urgencia"
     }
   },
   "formTemplates": {
     "urgent-care-triage": {
+      "name": "Triaje de atención urgente",
       "fields": {
+        "presenting_complaint": {
+          "label": "Motivo de consulta"
+        },
+        "onset": {
+          "label": "¿Cuándo empezó?"
+        },
+        "pain_score": {
+          "label": "Intensidad del dolor sobre 10"
+        },
+        "injury_mechanism": {
+          "label": "Si es una lesión, ¿cómo ocurrió?"
+        },
+        "allergies": {
+          "label": "Alergias"
+        },
         "medications": {
           "label": "Medicamentos actuales"
         },
         "tetanus": {
+          "label": "¿Vacunación antitetánica al día?",
           "options": {
             "Yes": "Sí",
             "No": "No",
@@ -20,10 +118,20 @@
           }
         },
         "pregnant": {
+          "label": "¿Existe alguna posibilidad de embarazo?",
           "options": {
             "No": "No",
             "Yes": "Sí",
             "Not applicable": "No procede"
+          }
+        },
+        "arrived_by": {
+          "label": "Llegada",
+          "options": {
+            "Walk-in": "Por sus propios medios",
+            "Ambulance": "En ambulancia",
+            "Referred by GP": "Derivado/a por el médico de familia",
+            "Transfer": "Traslado"
           }
         }
       }

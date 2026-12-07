@@ -15,6 +15,9 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
     }
   },
   "offerings": {
@@ -39,6 +42,9 @@
           "options": {
             "None of these": "لا شيء مما سبق"
           }
+        },
+        "onset": {
+          "label": "متى بدأ؟"
         },
         "walking_aid": {
           "options": {

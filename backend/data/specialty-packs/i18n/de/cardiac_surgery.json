@@ -1,9 +1,24 @@
 {
   "code": "cardiac_surgery",
   "language": "de",
+  "label": "Herz- und Thoraxchirurgie",
+  "description": "Startkonfiguration für einen herz- und thoraxchirurgischen Dienst: Terminarten für Konsultation, präoperative Abklärung und OP, mit einem Katalog für Koronar-, Klappen- und Thoraxchirurgie.",
+  "terminology": {
+    "provider": "Herz- und Thoraxchirurg/in",
+    "providers": "Herz- und Thoraxchirurgen"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Konsultationen"
+    },
+    "Coronary Surgery": {
+      "name": "Koronarchirurgie"
+    },
+    "Valve Surgery": {
+      "name": "Herzklappenchirurgie"
+    },
+    "Thoracic Surgery": {
+      "name": "Thoraxchirurgie"
     }
   },
   "appointmentTypes": {
@@ -12,31 +27,127 @@
     },
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
+    },
+    "Pre-operative Work-up": {
+      "name": "Präoperative Abklärung"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
+    },
+    "Wound Review": {
+      "name": "Wundkontrolle"
+    },
+    "Multidisciplinary Review": {
+      "name": "Interdisziplinäre Fallbesprechung"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiothoracic Consultation": {
+      "name": "Herz-thoraxchirurgische Erstkonsultation"
+    },
+    "Follow-up Cardiothoracic Consultation": {
+      "name": "Herz-thoraxchirurgische Folgekonsultation"
+    },
+    "Pre-operative Work-up": {
+      "name": "Präoperative Abklärung"
+    },
+    "Coronary Artery Bypass Grafting": {
+      "name": "Koronararterielle Bypassoperation",
+      "preparationInstructions": "Sie werden am Tag vor der Operation aufgenommen. Hören Sie so früh wie möglich mit dem Rauchen auf und bringen Sie alle Medikamente, die Sie einnehmen, in der Originalverpackung mit."
+    },
+    "Aortic Valve Replacement": {
+      "name": "Aortenklappenersatz"
+    },
+    "Mitral Valve Repair or Replacement": {
+      "name": "Mitralklappenrekonstruktion oder -ersatz"
+    },
+    "Valve Clinic Review": {
+      "name": "Kontrolle in der Herzklappensprechstunde"
+    },
+    "Lung Resection": {
+      "name": "Lungenresektion"
+    },
+    "Pleural Procedure": {
+      "name": "Pleuraeingriff"
+    },
+    "Thoracic Outpatient Review": {
+      "name": "Thoraxchirurgische ambulante Kontrolle"
+    },
+    "Sternal Wound Review": {
+      "name": "Kontrolle der Sternumwunde"
+    },
+    "Post-operative Rehabilitation Review": {
+      "name": "Kontrolle der postoperativen Rehabilitation"
+    }
+  },
+  "inventoryCategories": {
+    "cts_theatre": {
+      "name": "OP-Verbrauchsmaterial Herz-Thorax-Chirurgie"
+    },
+    "cts_prostheses": {
+      "name": "Herzklappen und Gefäßprothesen"
+    },
+    "cts_drains": {
+      "name": "Thoraxdrainagen"
     }
   },
   "formTemplates": {
     "cardiothoracic-preoperative": {
+      "name": "Präoperative Untersuchung Herz-Thorax-Chirurgie",
       "fields": {
         "planned_procedure": {
           "label": "Geplanter Eingriff"
         },
         "symptoms": {
+          "label": "Aktuelle Symptome",
           "options": {
+            "Chest pain": "Brustschmerzen",
+            "Breathlessness": "Atemnot",
+            "Palpitations": "Herzklopfen",
+            "Blackouts": "Bewusstlosigkeit (Synkopen)",
+            "Swollen ankles": "Geschwollene Knöchel",
             "None": "Keine"
           }
         },
+        "exercise_tolerance": {
+          "label": "Wie weit können Sie in der Ebene gehen?",
+          "options": {
+            "Unlimited": "Unbegrenzt",
+            "Several hundred metres": "Mehrere hundert Meter",
+            "About 100 metres": "Etwa 100 Meter",
+            "Only around the house": "Nur in der Wohnung",
+            "Breathless at rest": "Atemnot in Ruhe"
+          }
+        },
+        "previous_cardiac": {
+          "label": "Frühere Herzeingriffe mit Datum"
+        },
         "dental_status": {
+          "label": "Hatten Sie kürzlich eine zahnärztliche Kontrolle?",
           "options": {
             "Yes": "Ja",
             "No": "Nein"
           }
         },
         "smoking": {
+          "label": "Rauchen",
           "options": {
             "Never": "Nie",
             "Ex-smoker": "Ehemaliger Raucher",
             "Current smoker": "Aktueller Raucher"
           }
+        },
+        "anticoagulants": {
+          "label": "Blutverdünner und Thrombozytenaggregationshemmer, mit der zuletzt eingenommenen Dosis"
+        },
+        "medications": {
+          "label": "Alle anderen Medikamente mit Dosierung"
+        },
+        "allergies": {
+          "label": "Allergien und Reaktionen"
+        },
+        "support_at_home": {
+          "label": "Wer wird nach der Entlassung bei Ihnen zu Hause sein?"
         }
       }
     }

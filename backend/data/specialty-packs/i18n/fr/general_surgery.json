@@ -15,6 +15,12 @@
     },
     "Minor Procedure": {
       "name": "Petit acte"
+    },
+    "Post-operative Review": {
+      "name": "Contrôle post-opératoire"
+    },
+    "Wound Review": {
+      "name": "Contrôle de cicatrice"
     }
   },
   "formTemplates": {
@@ -25,7 +31,10 @@
         },
         "side": {
           "options": {
-            "Not applicable": "Non applicable"
+            "Not applicable": "Non applicable",
+            "Left": "Gauche",
+            "Right": "Droit",
+            "Both": "Les deux"
           }
         },
         "anaesthetic_family": {
@@ -42,6 +51,7 @@
           }
         },
         "smoking": {
+          "label": "Tabagisme",
           "options": {
             "Never": "Jamais",
             "Ex-smoker": "Ancien fumeur",

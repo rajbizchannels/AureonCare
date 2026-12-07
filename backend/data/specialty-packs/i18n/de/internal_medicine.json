@@ -21,6 +21,20 @@
     },
     "Chronic Disease Review": {
       "name": "Kontrolle chronischer Erkrankung"
+    },
+    "Results Review": {
+      "name": "Befundbesprechung"
+    }
+  },
+  "offerings": {
+    "Heart Failure Review": {
+      "name": "Herzinsuffizienz-Kontrolle"
+    },
+    "Anticoagulation Review": {
+      "name": "Kontrolle der Antikoagulation"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Elektrokardiogramm mit Befundung"
     }
   }
 }

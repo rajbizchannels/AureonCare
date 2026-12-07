@@ -14,6 +14,11 @@
       "name": "Vacunación"
     }
   },
+  "offerings": {
+    "Nebulisation": {
+      "name": "Nebulización"
+    }
+  },
   "inventoryCategories": {
     "vaccines": {
       "name": "Vacunas"

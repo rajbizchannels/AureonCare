@@ -12,22 +12,48 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Hearing Assessment": {
+      "name": "تقييم السمع"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "قياس السمع الشامل"
+    },
+    "Tympanometry": {
+      "name": "قياس طبلة الأذن"
     }
   },
   "formTemplates": {
     "ent-intake": {
       "fields": {
-        "side": {
+        "main_problem": {
+          "label": "ما الذي أتى بك؟",
           "options": {
+            "Hearing loss": "ضعف السمع",
+            "Ringing in the ears": "رنين في الأذنين",
+            "Dizziness": "الدوخة"
+          }
+        },
+        "side": {
+          "label": "أي جانب؟",
+          "options": {
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما",
             "Not applicable": "لا ينطبق"
           }
         },
         "hearing_aids": {
           "options": {
-            "No": "لا"
+            "No": "لا",
+            "One": "واحدة",
+            "Both ears": "في الأذنين كلتيهما"
           }
         },
         "smoking": {
+          "label": "التدخين",
           "options": {
             "Never": "أبدًا",
             "Ex-smoker": "مدخن سابق",

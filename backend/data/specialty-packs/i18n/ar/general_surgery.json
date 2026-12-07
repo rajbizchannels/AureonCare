@@ -15,6 +15,12 @@
     },
     "Minor Procedure": {
       "name": "إجراء بسيط"
+    },
+    "Post-operative Review": {
+      "name": "مراجعة ما بعد الجراحة"
+    },
+    "Wound Review": {
+      "name": "مراجعة الجرح"
     }
   },
   "formTemplates": {
@@ -25,7 +31,10 @@
         },
         "side": {
           "options": {
-            "Not applicable": "لا ينطبق"
+            "Not applicable": "لا ينطبق",
+            "Left": "الأيسر",
+            "Right": "الأيمن",
+            "Both": "كلاهما"
           }
         },
         "anaesthetic_family": {
@@ -42,6 +51,7 @@
           }
         },
         "smoking": {
+          "label": "التدخين",
           "options": {
             "Never": "أبدًا",
             "Ex-smoker": "مدخن سابق",

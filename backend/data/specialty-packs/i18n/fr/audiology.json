@@ -1,24 +1,163 @@
 {
   "code": "audiology",
   "language": "fr",
+  "label": "Audiologie et orthophonie",
+  "description": "Configuration de départ pour un service d’audiologie et d’orthophonie : types de rendez-vous de bilan auditif, d’appareillage et de rééducation.",
+  "terminology": {
+    "provider": "Audiologiste",
+    "providers": "Audiologistes"
+  },
+  "serviceCategories": {
+    "Hearing Assessment": {
+      "name": "Bilan auditif"
+    },
+    "Hearing Aids": {
+      "name": "Aides auditives"
+    },
+    "Tinnitus and Balance": {
+      "name": "Acouphènes et équilibre"
+    },
+    "Speech and Language": {
+      "name": "Parole et langage"
+    }
+  },
+  "appointmentTypes": {
+    "Hearing Assessment": {
+      "name": "Bilan auditif"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Adaptation d’aide auditive"
+    },
+    "Hearing Aid Review": {
+      "name": "Contrôle d’aide auditive"
+    },
+    "Tinnitus Consultation": {
+      "name": "Consultation acouphènes"
+    },
+    "Speech and Language Assessment": {
+      "name": "Bilan orthophonique"
+    },
+    "Speech Therapy Session": {
+      "name": "Séance d’orthophonie"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "Audiométrie complète"
+    },
+    "Tympanometry": {
+      "name": "Tympanométrie"
+    },
+    "Otoacoustic Emissions Testing": {
+      "name": "Mesure des otoémissions acoustiques"
+    },
+    "Paediatric Hearing Assessment": {
+      "name": "Bilan auditif pédiatrique"
+    },
+    "Hearing Aid Assessment": {
+      "name": "Bilan préalable à l’appareillage"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Adaptation d’aide auditive"
+    },
+    "Hearing Aid Adjustment": {
+      "name": "Réglage d’aide auditive"
+    },
+    "Earmould Impression": {
+      "name": "Prise d’empreinte d’embout auriculaire"
+    },
+    "Tinnitus Assessment and Counselling": {
+      "name": "Bilan et accompagnement des acouphènes"
+    },
+    "Balance Assessment": {
+      "name": "Bilan de l’équilibre"
+    },
+    "Speech and Language Assessment": {
+      "name": "Bilan orthophonique"
+    },
+    "Speech Therapy Session": {
+      "name": "Séance d’orthophonie"
+    }
+  },
+  "inventoryCategories": {
+    "aud_aids": {
+      "name": "Aides auditives et accessoires"
+    },
+    "aud_earmoulds": {
+      "name": "Matériaux pour embouts auriculaires"
+    },
+    "aud_batteries": {
+      "name": "Piles et consommables"
+    }
+  },
   "formTemplates": {
     "audiology-intake": {
+      "name": "Questionnaire d’accueil en audiologie",
       "fields": {
+        "main_concern": {
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Hearing loss": "Perte auditive",
+            "Ringing in the ears": "Bourdonnements d’oreille",
+            "Dizziness": "Vertiges",
+            "Ear discharge": "Écoulement de l’oreille",
+            "Speech difficulty": "Difficultés de parole",
+            "Hearing aid problem": "Problème d’aide auditive"
+          }
+        },
+        "side": {
+          "label": "Quel côté ?",
+          "options": {
+            "Left": "Gauche",
+            "Right": "Droit",
+            "Both": "Les deux"
+          }
+        },
         "onset": {
+          "label": "Comment est-ce apparu ?",
           "options": {
             "Gradually": "Progressivement",
-            "Suddenly": "Brutalement"
+            "Suddenly": "Brutalement",
+            "Since birth": "Depuis la naissance",
+            "After an illness or injury": "Après une maladie ou une blessure"
           }
         },
         "noise_exposure": {
+          "label": "Exposition au bruit",
           "options": {
+            "Loud workplace": "Lieu de travail bruyant",
+            "Firearms": "Armes à feu",
+            "Music": "Musique",
+            "Machinery": "Machines",
             "None": "Aucun"
           }
         },
-        "current_aids": {
+        "difficulty_situations": {
+          "label": "Dans quelles situations entendez-vous le moins bien ?",
           "options": {
-            "No": "Non"
+            "In groups": "En groupe",
+            "On the phone": "Au téléphone",
+            "Watching television": "En regardant la télévision",
+            "In quiet one to one": "Au calme, en tête-à-tête",
+            "Background noise": "Avec un bruit de fond"
           }
+        },
+        "current_aids": {
+          "label": "Portez-vous actuellement des aides auditives ?",
+          "options": {
+            "No": "Non",
+            "One": "Une",
+            "Both ears": "Aux deux oreilles"
+          }
+        },
+        "tinnitus_impact": {
+          "label": "Si vous avez des acouphènes, à quel point vous gênent-ils, sur 10"
+        },
+        "ear_surgery": {
+          "label": "Chirurgie ou infections de l’oreille antérieures"
+        },
+        "family_hearing": {
+          "label": "Perte auditive dans la famille"
         }
       }
     }

@@ -20,6 +20,12 @@
   "formTemplates": {
     "neurology-intake": {
       "fields": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Dizziness": "Mareo"
+          }
+        },
         "medications": {
           "label": "Medicación actual, con dosis"
         },

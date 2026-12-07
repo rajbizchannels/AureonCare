@@ -23,11 +23,15 @@
         "current_symptoms": {
           "options": {
             "Nausea": "الغثيان",
+            "Breathlessness": "ضيق التنفس",
             "Low mood": "تدنّي المزاج"
           }
         },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"
+        },
+        "allergies": {
+          "label": "الحساسية وردود الفعل"
         }
       }
     }

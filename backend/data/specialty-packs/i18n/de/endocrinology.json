@@ -34,7 +34,10 @@
           }
         },
         "thyroid_symptoms": {
-          "label": "Trifft etwas davon zu?"
+          "label": "Trifft etwas davon zu?",
+          "options": {
+            "Palpitations": "Herzklopfen"
+          }
         },
         "medications": {
           "label": "Aktuelle Medikamente mit Dosierung"

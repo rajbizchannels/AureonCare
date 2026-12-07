@@ -23,11 +23,15 @@
         "current_symptoms": {
           "options": {
             "Nausea": "Übelkeit",
+            "Breathlessness": "Atemnot",
             "Low mood": "Gedrückte Stimmung"
           }
         },
         "medications": {
           "label": "Aktuelle Medikamente mit Dosierung"
+        },
+        "allergies": {
+          "label": "Allergien und Reaktionen"
         }
       }
     }

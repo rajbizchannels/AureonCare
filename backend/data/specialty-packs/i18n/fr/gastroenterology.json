@@ -18,6 +18,7 @@
     "gastroenterology-intake": {
       "fields": {
         "symptoms": {
+          "label": "Qu’est-ce qui vous amène ?",
           "options": {
             "Difficulty swallowing": "Difficultés à avaler",
             "Diarrhoea": "Diarrhée",

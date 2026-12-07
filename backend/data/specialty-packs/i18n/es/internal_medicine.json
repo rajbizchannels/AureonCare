@@ -21,6 +21,20 @@
     },
     "Chronic Disease Review": {
       "name": "Revisión de enfermedad crónica"
+    },
+    "Results Review": {
+      "name": "Revisión de resultados"
+    }
+  },
+  "offerings": {
+    "Heart Failure Review": {
+      "name": "Revisión de insuficiencia cardíaca"
+    },
+    "Anticoagulation Review": {
+      "name": "Control de la anticoagulación"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Electrocardiograma con interpretación"
     }
   }
 }

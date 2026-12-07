@@ -1,18 +1,116 @@
 {
   "code": "emergency_medicine",
   "language": "de",
+  "label": "Notfall- und Akutversorgung",
+  "description": "Startkonfiguration für eine Notfallpraxis oder Notaufnahme: triagebasierte Terminarten und ein Katalog der häufigsten Vorstellungsgründe und Eingriffe.",
+  "terminology": {
+    "appointment": "Vorstellung",
+    "appointments": "Vorstellungen"
+  },
   "serviceCategories": {
     "Assessment": {
       "name": "Diagnostik"
+    },
+    "Minor Injuries": {
+      "name": "Kleinere Verletzungen"
+    },
+    "Minor Illness": {
+      "name": "Leichte Erkrankungen"
+    },
+    "Procedures": {
+      "name": "Eingriffe"
+    }
+  },
+  "appointmentTypes": {
+    "Triage": {
+      "name": "Triage"
+    },
+    "Minor Injury": {
+      "name": "Kleinere Verletzung"
+    },
+    "Minor Illness": {
+      "name": "Leichte Erkrankungen"
+    },
+    "Urgent Assessment": {
+      "name": "Dringliche Untersuchung"
+    },
+    "Wound Care": {
+      "name": "Wundversorgung"
+    },
+    "Observation Review": {
+      "name": "Kontrolle nach Beobachtung"
+    }
+  },
+  "offerings": {
+    "Emergency Department Visit, Low Complexity": {
+      "name": "Notaufnahme-Behandlung, geringe Komplexität"
+    },
+    "Emergency Department Visit, Moderate Complexity": {
+      "name": "Notaufnahme-Behandlung, mittlere Komplexität"
+    },
+    "Emergency Department Visit, High Complexity": {
+      "name": "Notaufnahme-Behandlung, hohe Komplexität"
+    },
+    "Wound Closure, Simple": {
+      "name": "Wundverschluss, einfach"
+    },
+    "Wound Dressing": {
+      "name": "Wundverband"
+    },
+    "Splint Application": {
+      "name": "Anlage einer Schiene"
+    },
+    "Sprain and Strain Assessment": {
+      "name": "Untersuchung bei Verstauchung und Zerrung"
+    },
+    "Foreign Body Removal": {
+      "name": "Fremdkörperentfernung"
+    },
+    "Minor Illness Assessment": {
+      "name": "Untersuchung bei leichter Erkrankung"
+    },
+    "Nebulisation": {
+      "name": "Inhalation (Vernebler)"
+    }
+  },
+  "inventoryCategories": {
+    "ec_wound": {
+      "name": "Wundverschluss und Verbandmaterial"
+    },
+    "ec_splints": {
+      "name": "Schienen und Immobilisation"
+    },
+    "ec_resus": {
+      "name": "Verbrauchsmaterial für die Reanimation"
+    },
+    "ec_drugs": {
+      "name": "Notfallmedikamente"
     }
   },
   "formTemplates": {
     "urgent-care-triage": {
+      "name": "Triage Akutversorgung",
       "fields": {
+        "presenting_complaint": {
+          "label": "Vorstellungsgrund"
+        },
+        "onset": {
+          "label": "Wann hat es begonnen?"
+        },
+        "pain_score": {
+          "label": "Schmerzstärke von 10"
+        },
+        "injury_mechanism": {
+          "label": "Bei einer Verletzung: Wie ist es passiert?"
+        },
+        "allergies": {
+          "label": "Allergien"
+        },
         "medications": {
           "label": "Aktuelle Medikamente"
         },
         "tetanus": {
+          "label": "Tetanusschutz aktuell?",
           "options": {
             "Yes": "Ja",
             "No": "Nein",
@@ -20,10 +118,20 @@
           }
         },
         "pregnant": {
+          "label": "Besteht die Möglichkeit einer Schwangerschaft?",
           "options": {
             "No": "Nein",
             "Yes": "Ja",
             "Not applicable": "Nicht zutreffend"
+          }
+        },
+        "arrived_by": {
+          "label": "Ankunft per",
+          "options": {
+            "Walk-in": "Selbstvorstellung",
+            "Ambulance": "Rettungsdienst",
+            "Referred by GP": "Überweisung durch Hausarzt",
+            "Transfer": "Verlegung"
           }
         }
       }

@@ -14,13 +14,30 @@
       "name": "Consulta de seguimiento"
     }
   },
+  "offerings": {
+    "Nebulisation": {
+      "name": "Nebulización"
+    }
+  },
   "formTemplates": {
     "respiratory-intake": {
       "fields": {
+        "main_symptom": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Breathlessness": "Falta de aire"
+          }
+        },
         "duration": {
           "label": "¿Desde cuándo le pasa?"
         },
+        "breathless_when": {
+          "options": {
+            "Walking on the flat": "Al caminar en llano"
+          }
+        },
         "smoking": {
+          "label": "Tabaquismo",
           "options": {
             "Ex-smoker": "Exfumador",
             "Current smoker": "Fumador actual"

@@ -18,6 +18,7 @@
     "gastroenterology-intake": {
       "fields": {
         "symptoms": {
+          "label": "Was führt Sie zu uns?",
           "options": {
             "Difficulty swallowing": "Schluckbeschwerden",
             "Diarrhoea": "Durchfall",

@@ -138,6 +138,9 @@
         },
         "allergies": {
           "label": "Allergies, y compris au latex"
+        },
+        "fasting_understood": {
+          "label": "J’ai compris les consignes de jeûne qui m’ont été données"
         }
       }
     }

@@ -1,24 +1,163 @@
 {
   "code": "audiology",
   "language": "de",
+  "label": "Audiologie und Sprachtherapie",
+  "description": "Startkonfiguration für einen audiologischen und logopädischen Dienst: Terminarten für Hörtests, Hörgeräteversorgung und Therapie.",
+  "terminology": {
+    "provider": "Audiologe/Audiologin",
+    "providers": "Audiologen"
+  },
+  "serviceCategories": {
+    "Hearing Assessment": {
+      "name": "Hörtest"
+    },
+    "Hearing Aids": {
+      "name": "Hörgeräte"
+    },
+    "Tinnitus and Balance": {
+      "name": "Tinnitus und Gleichgewicht"
+    },
+    "Speech and Language": {
+      "name": "Sprache und Sprechen"
+    }
+  },
+  "appointmentTypes": {
+    "Hearing Assessment": {
+      "name": "Hörtest"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Hörgeräteanpassung"
+    },
+    "Hearing Aid Review": {
+      "name": "Hörgeräte-Kontrolle"
+    },
+    "Tinnitus Consultation": {
+      "name": "Tinnitus-Beratung"
+    },
+    "Speech and Language Assessment": {
+      "name": "Logopädische Diagnostik"
+    },
+    "Speech Therapy Session": {
+      "name": "Logopädische Therapiesitzung"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "Umfassende Audiometrie"
+    },
+    "Tympanometry": {
+      "name": "Tympanometrie"
+    },
+    "Otoacoustic Emissions Testing": {
+      "name": "Messung otoakustischer Emissionen"
+    },
+    "Paediatric Hearing Assessment": {
+      "name": "Hörtest bei Kindern"
+    },
+    "Hearing Aid Assessment": {
+      "name": "Hörgeräteberatung und -bedarfsprüfung"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Hörgeräteanpassung"
+    },
+    "Hearing Aid Adjustment": {
+      "name": "Hörgeräte-Feineinstellung"
+    },
+    "Earmould Impression": {
+      "name": "Ohrabformung"
+    },
+    "Tinnitus Assessment and Counselling": {
+      "name": "Tinnitus-Diagnostik und -Beratung"
+    },
+    "Balance Assessment": {
+      "name": "Gleichgewichtsdiagnostik"
+    },
+    "Speech and Language Assessment": {
+      "name": "Logopädische Diagnostik"
+    },
+    "Speech Therapy Session": {
+      "name": "Logopädische Therapiesitzung"
+    }
+  },
+  "inventoryCategories": {
+    "aud_aids": {
+      "name": "Hörgeräte und Zubehör"
+    },
+    "aud_earmoulds": {
+      "name": "Otoplastik-Materialien"
+    },
+    "aud_batteries": {
+      "name": "Batterien und Verbrauchsmaterial"
+    }
+  },
   "formTemplates": {
     "audiology-intake": {
+      "name": "Audiologische Aufnahme",
       "fields": {
+        "main_concern": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Hearing loss": "Hörverlust",
+            "Ringing in the ears": "Ohrgeräusche",
+            "Dizziness": "Schwindel",
+            "Ear discharge": "Ohrausfluss",
+            "Speech difficulty": "Sprachschwierigkeiten",
+            "Hearing aid problem": "Problem mit dem Hörgerät"
+          }
+        },
+        "side": {
+          "label": "Welche Seite?",
+          "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits"
+          }
+        },
         "onset": {
+          "label": "Wie ist es entstanden?",
           "options": {
             "Gradually": "Allmählich",
-            "Suddenly": "Plötzlich"
+            "Suddenly": "Plötzlich",
+            "Since birth": "Seit der Geburt",
+            "After an illness or injury": "Nach einer Krankheit oder Verletzung"
           }
         },
         "noise_exposure": {
+          "label": "Lärmbelastung",
           "options": {
+            "Loud workplace": "Lauter Arbeitsplatz",
+            "Firearms": "Schusswaffen",
+            "Music": "Musik",
+            "Machinery": "Maschinen",
             "None": "Keine"
           }
         },
-        "current_aids": {
+        "difficulty_situations": {
+          "label": "Wo fällt das Hören am schwersten?",
           "options": {
-            "No": "Nein"
+            "In groups": "In Gruppen",
+            "On the phone": "Am Telefon",
+            "Watching television": "Beim Fernsehen",
+            "In quiet one to one": "In ruhiger Umgebung im Zweiergespräch",
+            "Background noise": "Bei Hintergrundgeräuschen"
           }
+        },
+        "current_aids": {
+          "label": "Tragen Sie derzeit Hörgeräte?",
+          "options": {
+            "No": "Nein",
+            "One": "Eines",
+            "Both ears": "An beiden Ohren"
+          }
+        },
+        "tinnitus_impact": {
+          "label": "Wenn Sie Tinnitus haben: Wie sehr stört er Sie, von 10?"
+        },
+        "ear_surgery": {
+          "label": "Frühere Ohroperationen oder -entzündungen"
+        },
+        "family_hearing": {
+          "label": "Schwerhörigkeit in der Familie"
         }
       }
     }

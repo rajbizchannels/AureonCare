@@ -31,6 +31,7 @@
           }
         },
         "smoking": {
+          "label": "Tabagisme",
           "options": {
             "Never": "Jamais",
             "Ex-smoker": "Ancien fumeur",

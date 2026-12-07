@@ -34,7 +34,10 @@
           }
         },
         "thyroid_symptoms": {
-          "label": "هل لديك أي مما يلي؟"
+          "label": "هل لديك أي مما يلي؟",
+          "options": {
+            "Palpitations": "الخفقان"
+          }
         },
         "medications": {
           "label": "الأدوية الحالية مع الجرعات"

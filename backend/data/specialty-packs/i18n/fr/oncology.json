@@ -23,11 +23,15 @@
         "current_symptoms": {
           "options": {
             "Nausea": "Nausées",
+            "Breathlessness": "Essoufflement",
             "Low mood": "Humeur dépressive"
           }
         },
         "medications": {
           "label": "Médicaments actuels, avec les doses"
+        },
+        "allergies": {
+          "label": "Allergies et réactions"
         }
       }
     }

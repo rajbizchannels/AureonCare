@@ -18,6 +18,7 @@
     "gastroenterology-intake": {
       "fields": {
         "symptoms": {
+          "label": "ما الذي أتى بك؟",
           "options": {
             "Difficulty swallowing": "صعوبة البلع",
             "Diarrhoea": "الإسهال",
