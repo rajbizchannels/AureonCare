@@ -1,9 +1,21 @@
 {
   "code": "pulmonology",
   "language": "es",
+  "label": "Neumología",
+  "description": "Configuración inicial para una consulta de neumología: tipos de cita de función pulmonar y de sueño, con un catálogo de asma, EPOC y apnea del sueño.",
+  "terminology": {
+    "provider": "Neumólogo/a",
+    "providers": "Neumólogos"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Lung Function": {
+      "name": "Función pulmonar"
+    },
+    "Sleep Medicine": {
+      "name": "Medicina del sueño"
     },
     "Treatment": {
       "name": "Tratamiento"
@@ -15,44 +27,123 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Lung Function Testing": {
+      "name": "Pruebas de función pulmonar"
+    },
+    "Sleep Study Review": {
+      "name": "Revisión del estudio del sueño"
+    },
+    "CPAP Review": {
+      "name": "Revisión de CPAP"
+    },
+    "Nebuliser Treatment": {
+      "name": "Tratamiento con nebulizador"
     }
   },
   "offerings": {
+    "New Patient Respiratory Consultation": {
+      "name": "Consulta de neumología, paciente nuevo"
+    },
+    "Follow-up Respiratory Consultation": {
+      "name": "Consulta de neumología, seguimiento"
+    },
     "Spirometry": {
-      "name": "Espirometría"
+      "name": "Espirometría",
+      "preparationInstructions": "No use su inhalador de rescate durante las cuatro horas previas ni su inhalador de mantenimiento durante las doce previas, salvo que se le haya indicado lo contrario. No fume el día de la prueba."
+    },
+    "Spirometry with Bronchodilator": {
+      "name": "Espirometría con prueba broncodilatadora"
     },
     "Nebulisation": {
       "name": "Nebulización"
+    },
+    "Asthma Review": {
+      "name": "Revisión del asma"
+    },
+    "COPD Review": {
+      "name": "Revisión de la EPOC"
+    },
+    "Sleep Apnoea Assessment": {
+      "name": "Valoración de apnea del sueño"
+    },
+    "CPAP Titration and Review": {
+      "name": "Titulación y revisión de CPAP"
+    },
+    "Smoking Cessation Counselling": {
+      "name": "Asesoramiento para dejar de fumar"
+    },
+    "Inhaler Technique Review": {
+      "name": "Revisión de la técnica de inhalación"
+    },
+    "Pulmonary Rehabilitation Session": {
+      "name": "Sesión de rehabilitación respiratoria"
     }
   },
   "inventoryCategories": {
+    "resp_spirometry": {
+      "name": "Consumibles de espirometría"
+    },
     "resp_nebuliser": {
       "name": "Material para nebulizador"
+    },
+    "resp_cpap": {
+      "name": "Mascarillas y tubuladuras de CPAP"
+    },
+    "resp_oxygen": {
+      "name": "Administración de oxígeno"
     }
   },
   "formTemplates": {
     "respiratory-intake": {
+      "name": "Admisión de neumología",
       "fields": {
         "main_symptom": {
           "label": "¿Qué le trae por aquí?",
           "options": {
-            "Breathlessness": "Falta de aire"
+            "Breathlessness": "Falta de aire",
+            "Cough": "Tos",
+            "Wheeze": "Pitos o sibilancias",
+            "Chest tightness": "Opresión en el pecho",
+            "Coughing blood": "Tos con sangre",
+            "Snoring or daytime sleepiness": "Ronquidos o somnolencia diurna"
           }
         },
         "duration": {
           "label": "¿Desde cuándo le pasa?"
         },
         "breathless_when": {
+          "label": "¿Cuándo le falta el aire?",
           "options": {
-            "Walking on the flat": "Al caminar en llano"
+            "Not breathless": "No me falta el aire",
+            "Hurrying or uphill": "Al apresurarme o subir cuestas",
+            "Walking on the flat": "Al caminar en llano",
+            "After 100 metres": "Tras 100 metros",
+            "Dressing or at rest": "Al vestirme o en reposo"
           }
         },
         "smoking": {
           "label": "Tabaquismo",
           "options": {
+            "Never smoked": "Nunca he fumado",
             "Ex-smoker": "Exfumador",
             "Current smoker": "Fumador actual"
           }
+        },
+        "pack_years": {
+          "label": "Si ha fumado, ¿aproximadamente cuánto y durante cuánto tiempo?"
+        },
+        "occupational_exposure": {
+          "label": "Exposición laboral a polvo, humos o amianto"
+        },
+        "inhalers": {
+          "label": "Inhaladores que usa y con qué frecuencia"
+        },
+        "admissions": {
+          "label": "Ingresos hospitalarios por problemas respiratorios en el último año"
+        },
+        "epworth": {
+          "label": "¿Qué probabilidad hay de que se quede dormido/a durante el día, de 0 a 10?"
         }
       }
     }

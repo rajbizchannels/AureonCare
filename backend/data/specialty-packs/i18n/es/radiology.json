@@ -1,15 +1,118 @@
 {
   "code": "radiology",
   "language": "es",
+  "label": "Radiología y diagnóstico por imagen",
+  "description": "Configuración inicial para un servicio de diagnóstico por imagen: tipos de cita por modalidad, con un catálogo de radiología simple, ecografía, TC y RM y la preparación que requiere cada uno.",
+  "terminology": {
+    "provider": "Radiólogo/a",
+    "providers": "Radiólogos",
+    "appointment": "Estudio",
+    "appointments": "Estudios"
+  },
+  "serviceCategories": {
+    "Plain Radiography": {
+      "name": "Radiología simple"
+    },
+    "Ultrasound": {
+      "name": "Ecografía"
+    },
+    "Cross-sectional Imaging": {
+      "name": "Imagen seccional"
+    },
+    "Breast Imaging": {
+      "name": "Imagen de mama"
+    }
+  },
   "appointmentTypes": {
+    "Plain Radiograph": {
+      "name": "Radiografía simple"
+    },
+    "Ultrasound": {
+      "name": "Ecografía"
+    },
+    "CT Scan": {
+      "name": "TC (tomografía computarizada)"
+    },
+    "MRI Scan": {
+      "name": "RM (resonancia magnética)"
+    },
+    "Mammography": {
+      "name": "Mamografía"
+    },
+    "Image-guided Procedure": {
+      "name": "Procedimiento guiado por imagen"
+    },
     "Results Consultation": {
       "name": "Consulta de resultados"
     }
   },
+  "offerings": {
+    "Chest Radiograph, Two Views": {
+      "name": "Radiografía de tórax, dos proyecciones"
+    },
+    "Limb Radiograph": {
+      "name": "Radiografía de extremidad"
+    },
+    "Spine Radiograph": {
+      "name": "Radiografía de columna"
+    },
+    "Abdominal Ultrasound, Complete": {
+      "name": "Ecografía abdominal completa",
+      "preparationInstructions": "No coma nada en las seis horas previas. Puede beber agua. Así la vesícula biliar se ve bien."
+    },
+    "Pelvic Ultrasound": {
+      "name": "Ecografía pélvica",
+      "preparationInstructions": "Acuda con la vejiga llena. Beba aproximadamente medio litro de agua una hora antes y no orine."
+    },
+    "Soft Tissue Ultrasound": {
+      "name": "Ecografía de partes blandas"
+    },
+    "CT Head without Contrast": {
+      "name": "TC de cráneo sin contraste"
+    },
+    "CT Abdomen and Pelvis": {
+      "name": "TC de abdomen y pelvis",
+      "preparationInstructions": "No coma nada en las cuatro horas previas. Avísenos si alguna vez ha tenido una reacción al contraste o si tiene problemas de riñón."
+    },
+    "MRI Lumbar Spine without Contrast": {
+      "name": "RM de columna lumbar sin contraste",
+      "preparationInstructions": "Deje todos los objetos metálicos en casa o en la taquilla. Avísenos con antelación si tiene marcapasos, implantes, clips quirúrgicos o algún fragmento metálico en el ojo."
+    },
+    "MRI Brain": {
+      "name": "RM cerebral",
+      "preparationInstructions": "Deje todos los objetos metálicos en casa o en la taquilla. Avísenos con antelación si tiene marcapasos, implantes o clips quirúrgicos."
+    },
+    "Screening Mammography, Bilateral": {
+      "name": "Mamografía de cribado bilateral",
+      "preparationInstructions": "No use desodorante, talco ni crema corporal ese día. Lleve ropa de dos piezas para solo tener que desvestirse de cintura para arriba."
+    },
+    "Ultrasound-guided Biopsy": {
+      "name": "Biopsia guiada por ecografía"
+    }
+  },
+  "inventoryCategories": {
+    "rad_contrast": {
+      "name": "Medios de contraste"
+    },
+    "rad_consumables": {
+      "name": "Consumibles de imagen"
+    },
+    "rad_biopsy": {
+      "name": "Agujas y kits de biopsia"
+    }
+  },
   "formTemplates": {
     "imaging-safety-questionnaire": {
+      "name": "Cuestionario de seguridad para estudios de imagen",
       "fields": {
+        "examination": {
+          "label": "Estudio solicitado"
+        },
+        "clinical_question": {
+          "label": "¿Qué se busca con el estudio?"
+        },
         "pregnant": {
+          "label": "¿Existe alguna posibilidad de que esté embarazada?",
           "options": {
             "No": "No",
             "Yes": "Sí",
@@ -17,16 +120,39 @@
           }
         },
         "metal_implants": {
+          "label": "¿Tiene alguno de estos?",
           "options": {
+            "Pacemaker or defibrillator": "Marcapasos o desfibrilador",
+            "Cochlear implant": "Implante coclear",
+            "Aneurysm clip": "Clip de aneurisma",
+            "Joint replacement": "Prótesis articular",
+            "Metal fragment in the eye": "Fragmento metálico en el ojo",
+            "Surgical staples or clips": "Grapas o clips quirúrgicos",
             "None of these": "Ninguno de estos"
           }
         },
+        "metal_work_history": {
+          "label": "¿Ha trabajado alguna vez con metal o ha sufrido alguna lesión ocular por metal?"
+        },
         "contrast_reaction": {
+          "label": "¿Ha tenido alguna vez una reacción al contraste?",
           "options": {
             "No": "No",
             "Yes": "Sí",
             "Not sure": "No estoy seguro/a"
           }
+        },
+        "kidney_problems": {
+          "label": "¿Tiene problemas de riñón?"
+        },
+        "claustrophobia": {
+          "label": "¿Tiene claustrofobia?"
+        },
+        "weight": {
+          "label": "Peso (lo necesitamos por los límites del equipo y para dosificar el contraste)"
+        },
+        "confirmed": {
+          "label": "Confirmo que las respuestas anteriores son correctas a mi leal saber y entender"
         }
       }
     }
