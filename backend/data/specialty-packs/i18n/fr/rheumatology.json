@@ -1,9 +1,24 @@
 {
   "code": "rheumatology",
   "language": "fr",
+  "label": "Rhumatologie",
+  "description": "Configuration de départ pour un cabinet de rhumatologie : types de rendez-vous de suivi et d’infiltration, avec un catalogue d’infiltrations articulaires et de surveillance des biothérapies.",
+  "terminology": {
+    "provider": "Rhumatologue",
+    "providers": "Rhumatologues"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Injections": {
+      "name": "Infiltrations et injections"
+    },
+    "Inflammatory Arthritis": {
+      "name": "Rhumatismes inflammatoires"
+    },
+    "Infusions": {
+      "name": "Perfusions"
     }
   },
   "appointmentTypes": {
@@ -18,34 +33,113 @@
     },
     "Infusion": {
       "name": "Perfusion"
+    },
+    "Disease Activity Review": {
+      "name": "Évaluation de l’activité de la maladie"
+    },
+    "Monitoring Blood Review": {
+      "name": "Revue du bilan sanguin de surveillance"
     }
   },
   "offerings": {
+    "New Patient Rheumatology Consultation": {
+      "name": "Consultation de rhumatologie, nouveau patient"
+    },
+    "Follow-up Rheumatology Consultation": {
+      "name": "Consultation de rhumatologie, suivi"
+    },
     "Major Joint Injection or Aspiration": {
       "name": "Infiltration ou ponction d’une grosse articulation"
     },
+    "Intermediate Joint Injection": {
+      "name": "Infiltration d’une articulation moyenne"
+    },
+    "Small Joint Injection": {
+      "name": "Infiltration d’une petite articulation"
+    },
+    "Soft Tissue Injection": {
+      "name": "Infiltration des parties molles"
+    },
+    "Therapeutic Injection, Intramuscular": {
+      "name": "Injection thérapeutique intramusculaire"
+    },
+    "Rheumatoid Arthritis Review": {
+      "name": "Suivi de la polyarthrite rhumatoïde"
+    },
+    "Psoriatic Arthritis Review": {
+      "name": "Suivi du rhumatisme psoriasique"
+    },
+    "Axial Spondyloarthritis Review": {
+      "name": "Suivi de la spondyloarthrite axiale"
+    },
     "Biologic Infusion": {
       "name": "Perfusion de biothérapie"
+    },
+    "DMARD Monitoring Review": {
+      "name": "Surveillance du traitement de fond (DMARD)"
     }
   },
   "inventoryCategories": {
+    "rheum_injectables": {
+      "name": "Corticoïdes injectables et anesthésiques locaux"
+    },
     "rheum_biologics": {
       "name": "Biothérapies"
+    },
+    "rheum_procedure": {
+      "name": "Kits d’infiltration articulaire"
     }
   },
   "formTemplates": {
     "rheumatology-intake": {
+      "name": "Questionnaire d’accueil en rhumatologie",
       "fields": {
         "affected_joints": {
+          "label": "Quelles articulations sont touchées ?",
           "options": {
+            "Hands": "Mains",
+            "Wrists": "Poignets",
+            "Elbows": "Coudes",
+            "Shoulders": "Épaules",
             "Neck": "Cou",
-            "Back": "Dos"
+            "Back": "Dos",
+            "Hips": "Hanches",
+            "Knees": "Genoux",
+            "Ankles": "Chevilles",
+            "Feet": "Pieds"
           }
         },
         "morning_stiffness": {
+          "label": "Raideur matinale",
           "options": {
-            "None": "Aucun"
+            "None": "Aucun",
+            "Under 30 minutes": "Moins de 30 minutes",
+            "30 to 60 minutes": "30 à 60 minutes",
+            "Over an hour": "Plus d’une heure"
           }
+        },
+        "pattern": {
+          "label": "La douleur est-elle pire au repos ou à l’effort ?",
+          "options": {
+            "Worse with rest, better with movement": "Pire au repos, mieux en bougeant",
+            "Worse with use": "Pire à l’effort",
+            "No clear pattern": "Pas de schéma clair"
+          }
+        },
+        "swelling": {
+          "label": "Les articulations gonflent-elles ?"
+        },
+        "skin_psoriasis": {
+          "label": "Avez-vous du psoriasis, ou quelqu’un dans votre famille ?"
+        },
+        "eye_symptoms": {
+          "label": "Des yeux rouges ou douloureux ?"
+        },
+        "previous_dmards": {
+          "label": "Traitements de fond déjà pris, et raison de leur arrêt"
+        },
+        "infections": {
+          "label": "Infections récentes ou récidivantes, ou exposition à la tuberculose"
         },
         "medications": {
           "label": "Médicaments actuels, avec les doses"

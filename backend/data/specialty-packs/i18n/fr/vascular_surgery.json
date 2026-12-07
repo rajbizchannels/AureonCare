@@ -1,9 +1,24 @@
 {
   "code": "vascular_surgery",
   "language": "fr",
+  "label": "Chirurgie vasculaire",
+  "description": "Configuration de départ pour un service de chirurgie vasculaire : types de rendez-vous de consultation et d’écho-Doppler, avec un catalogue artériel, veineux et de surveillance des anévrismes.",
+  "terminology": {
+    "provider": "Chirurgien vasculaire",
+    "providers": "Chirurgiens vasculaires"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Arterial Disease": {
+      "name": "Pathologie artérielle"
+    },
+    "Venous Disease": {
+      "name": "Pathologie veineuse"
+    },
+    "Surveillance": {
+      "name": "Surveillance"
     }
   },
   "appointmentTypes": {
@@ -12,13 +27,94 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Duplex Ultrasound": {
+      "name": "Écho-Doppler"
+    },
+    "Aneurysm Surveillance": {
+      "name": "Surveillance d’anévrisme"
+    },
+    "Varicose Vein Procedure": {
+      "name": "Traitement des varices"
+    },
+    "Wound and Ulcer Clinic": {
+      "name": "Consultation plaies et ulcères"
+    }
+  },
+  "offerings": {
+    "New Patient Vascular Consultation": {
+      "name": "Consultation vasculaire, nouveau patient"
+    },
+    "Follow-up Vascular Consultation": {
+      "name": "Consultation vasculaire, suivi"
+    },
+    "Carotid Duplex Ultrasound": {
+      "name": "Écho-Doppler des carotides"
+    },
+    "Venous Duplex Ultrasound": {
+      "name": "Écho-Doppler veineux"
+    },
+    "Ankle Brachial Pressure Index": {
+      "name": "Index de pression systolique cheville-bras"
+    },
+    "Claudication Assessment": {
+      "name": "Évaluation de la claudication"
+    },
+    "Abdominal Aortic Aneurysm Surveillance": {
+      "name": "Surveillance d’anévrisme de l’aorte abdominale"
+    },
+    "Varicose Vein Assessment": {
+      "name": "Bilan des varices"
+    },
+    "Endovenous Ablation": {
+      "name": "Ablation endoveineuse",
+      "preparationInstructions": "Portez un pantalon ample ou une jupe. Des bas de contention vous seront remis, à porter ensuite, généralement pendant une à deux semaines."
+    },
+    "Leg Ulcer Assessment": {
+      "name": "Évaluation d’ulcère de jambe"
+    },
+    "Compression Bandaging": {
+      "name": "Bandage de compression"
+    },
+    "Diabetic Foot Vascular Review": {
+      "name": "Bilan vasculaire du pied diabétique"
+    }
+  },
+  "inventoryCategories": {
+    "vasc_compression": {
+      "name": "Bandes et bas de compression"
+    },
+    "vasc_ablation": {
+      "name": "Consommables d’ablation"
+    },
+    "vasc_dressings": {
+      "name": "Pansements pour ulcères"
     }
   },
   "formTemplates": {
     "vascular-intake": {
+      "name": "Questionnaire d’accueil en chirurgie vasculaire",
       "fields": {
         "main_problem": {
-          "label": "Qu’est-ce qui vous amène ?"
+          "label": "Qu’est-ce qui vous amène ?",
+          "options": {
+            "Leg pain on walking": "Douleur des jambes à la marche",
+            "Leg pain at rest": "Douleur des jambes au repos",
+            "Varicose veins": "Varices",
+            "Leg ulcer": "Ulcère de jambe",
+            "Swelling": "Gonflement",
+            "Aneurysm follow-up": "Suivi d’anévrisme",
+            "Cold or discoloured foot": "Pied froid ou décoloré"
+          }
+        },
+        "walking_distance": {
+          "label": "Quelle distance pouvez-vous parcourir avant que la douleur ne vous arrête ?"
+        },
+        "rest_pain": {
+          "label": "La douleur vous réveille-t-elle la nuit ?"
+        },
+        "ulcer_duration": {
+          "label": "Si vous avez un ulcère, depuis combien de temps est-il présent ?"
         },
         "risk_factors": {
           "label": "L’un des points suivants s’applique-t-il ?",
@@ -27,8 +123,15 @@
             "Ex-smoker": "Ancien fumeur",
             "Diabetes": "Diabète",
             "High blood pressure": "Hypertension artérielle",
-            "High cholesterol": "Cholestérol élevé"
+            "High cholesterol": "Cholestérol élevé",
+            "Previous heart attack or stroke": "Antécédent d’infarctus ou d’AVC"
           }
+        },
+        "dvt_history": {
+          "label": "Avez-vous déjà eu un caillot dans la jambe ou dans le poumon ?"
+        },
+        "previous_vascular": {
+          "label": "Antécédents de chirurgie vasculaire ou de stents"
         },
         "medications": {
           "label": "Médicaments actuels, y compris les anticoagulants"

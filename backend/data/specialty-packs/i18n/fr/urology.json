@@ -1,9 +1,21 @@
 {
   "code": "urology",
   "language": "fr",
+  "label": "Urologie",
+  "description": "Configuration de départ pour un cabinet d’urologie : types de rendez-vous de consultation, de cystoscopie et de débitmétrie, avec un catalogue prostate, lithiase et continence.",
+  "terminology": {
+    "provider": "Urologue",
+    "providers": "Urologues"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Prostate": {
+      "name": "Prostate"
+    },
+    "Stones": {
+      "name": "Calculs"
     },
     "Continence": {
       "name": "Continence"
@@ -15,32 +27,122 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Cystoscopie souple"
+    },
+    "Uroflowmetry": {
+      "name": "Débitmétrie urinaire"
+    },
+    "Prostate Biopsy": {
+      "name": "Biopsie de la prostate"
+    },
+    "Catheter Change": {
+      "name": "Changement de sonde"
+    }
+  },
+  "offerings": {
+    "New Patient Urology Consultation": {
+      "name": "Consultation d’urologie, nouveau patient"
+    },
+    "Follow-up Urology Consultation": {
+      "name": "Consultation d’urologie, suivi"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Cystoscopie souple",
+      "preparationInstructions": "Buvez normalement avant l’examen. Un échantillon d’urine pourra vous être demandé à l’arrivée ; signalez-nous si vous pensez avoir une infection, car l’examen devra peut-être être reporté."
+    },
+    "Uroflowmetry and Post-void Residual": {
+      "name": "Débitmétrie et mesure du résidu post-mictionnel",
+      "preparationInstructions": "Présentez-vous avec la vessie confortablement pleine. Buvez environ un demi-litre d’eau une heure avant."
+    },
+    "Prostate Assessment": {
+      "name": "Bilan prostatique"
+    },
+    "Prostate Biopsy": {
+      "name": "Biopsie de la prostate"
+    },
+    "PSA Review": {
+      "name": "Suivi du PSA"
+    },
+    "Kidney Stone Review": {
+      "name": "Suivi des calculs rénaux"
+    },
+    "Stone Prevention Counselling": {
+      "name": "Conseils de prévention de la lithiase"
+    },
+    "Urinary Incontinence Assessment": {
+      "name": "Évaluation de l’incontinence urinaire"
+    },
+    "Catheter Change": {
+      "name": "Changement de sonde"
+    },
+    "Recurrent Urinary Infection Review": {
+      "name": "Suivi des infections urinaires récidivantes"
+    }
+  },
+  "inventoryCategories": {
+    "uro_catheters": {
+      "name": "Sondes et drainage"
+    },
+    "uro_cystoscopy": {
+      "name": "Consommables de cystoscopie"
+    },
+    "uro_biopsy": {
+      "name": "Matériel de biopsie"
     }
   },
   "formTemplates": {
     "urology-intake": {
+      "name": "Questionnaire d’accueil en urologie",
       "fields": {
         "main_problem": {
           "label": "Qu’est-ce qui vous amène ?",
           "options": {
+            "Difficulty passing urine": "Difficulté à uriner",
+            "Going too often": "Envies fréquentes d’uriner",
+            "Getting up at night": "Se lever la nuit pour uriner",
+            "Leaking": "Fuites urinaires",
             "Blood in urine": "Sang dans les urines",
-            "Pain": "Douleur"
+            "Pain": "Douleur",
+            "Raised PSA": "PSA élevé",
+            "Stones": "Calculs"
           }
         },
         "duration": {
           "label": "Depuis combien de temps cela dure-t-il ?"
         },
+        "nocturia": {
+          "label": "Combien de fois vous levez-vous la nuit pour uriner ?"
+        },
         "stream": {
+          "label": "Jet urinaire",
           "options": {
             "Normal": "Normal",
-            "Slow": "Lent"
+            "Slow": "Lent",
+            "Very slow": "Très faible",
+            "Stop-start": "Haché (intermittent)",
+            "Needing to strain": "Besoin de pousser"
           }
         },
         "leakage": {
+          "label": "Fuites urinaires",
           "options": {
             "None": "Aucun",
-            "Both": "Les deux"
+            "On coughing or exercise": "En toussant ou à l’effort",
+            "With sudden urgency": "Avec des envies soudaines et pressantes",
+            "Both": "Les deux",
+            "Continuous": "Permanentes"
           }
+        },
+        "blood": {
+          "label": "Avez-vous déjà vu du sang dans vos urines ?"
+        },
+        "stone_history": {
+          "label": "Calculs antérieurs, et comment ils ont été traités"
+        },
+        "previous_surgery": {
+          "label": "Antécédents de chirurgie urologique"
         },
         "medications": {
           "label": "Médicaments actuels, avec les doses"
