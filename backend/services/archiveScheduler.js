@@ -452,6 +452,11 @@ async function checkAndExecuteRules() {
  * Start the archive scheduler
  */
 function startScheduler() {
+  // Archiving is opt-in (archiveDb.js): with no archive database there is nothing to schedule.
+  if (!require('../archiveDb').archiveConfigured) {
+    console.log('[Archive Scheduler] Archive storage is not configured (AC_ARCH_URI); scheduler not started.');
+    return () => {};
+  }
   console.log('\n[Archive Scheduler] Starting automatic archive scheduler...');
   console.log('[Archive Scheduler] Checking for due rules every minute\n');
 

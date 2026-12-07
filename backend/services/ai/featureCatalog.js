@@ -169,6 +169,16 @@ const FEATURES = [
       + 'and suggest whether to send an extra reminder or offer the slot to the waitlist.',
   },
   {
+    key: 'recall_outreach', module: 'appointments', risk: 'low', sendsPhi: true,
+    reviewerRoles: ['receptionist', 'admin', 'nurse', 'doctor', 'provider'], attestationRequired: false,
+    tokensIn: 700, tokensOut: 250, monthlyUses: 2000,
+    promptVersion: 'recall-v1',
+    system: 'You help a practice decide how to contact a patient who is due back for a recall. From the summary, '
+      + 'rate how likely the patient is to rebook (likely, uncertain or unlikely) with a one-line reason, choose the best '
+      + 'channel (phone, email, WhatsApp or letter) and when to try, and draft a short, friendly message of at most three '
+      + 'sentences inviting them to book. No clinical details or diagnoses in the message.',
+  },
+  {
     key: 'inventory_forecast', module: 'inventory', risk: 'low', sendsPhi: false,
     reviewerRoles: ['admin'], attestationRequired: false,
     tokensIn: 2500, tokensOut: 500, monthlyUses: 30,

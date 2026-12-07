@@ -82,7 +82,7 @@ async function onAppointment(db, appt, event) {
   }
 }
 
-async function list(db, { status = 'due', window = 'all' } = {}) {
+async function list(db, { status = 'due', window = 'all', sort = 'due' } = {}) {
   const days = { overdue: 0, '30': 30, '60': 60, '90': 90 }[window];
   const { rows } = await db.query(
     `SELECT r.*, p.first_name, p.last_name, p.email, p.phone, rr.notify_patient,
@@ -93,7 +93,42 @@ async function list(db, { status = 'due', window = 'all' } = {}) {
       WHERE ($1::text = 'all' OR r.status = $1)
         AND ($2::int IS NULL OR r.due_date <= CURRENT_DATE + $2::int)
       ORDER BY r.due_date, p.last_name LIMIT 1000`, [status, days == null ? null : days]);
-  return rows.map((r) => ({ ...r, overdue: r.status === 'due' && String(r.due_date).slice(0, 10) < new Date().toISOString().slice(0, 10) }));
+  const P = require('./recallPriority');
+  // Each due recall carries a contact priority with its reasons (services/recallPriority.js).
+  const out = (await P.annotate(db, rows.map((r) => ({ ...r, overdue: r.status === 'due' && String(r.due_date).slice(0, 10) < new Date().toISOString().slice(0, 10) }))))
+    .map((r) => (r.priority ? { ...r, ai_summary: P.describe(r) } : r));
+  if (sort === 'priority') out.sort((a, b) => ((b.priority ? b.priority.score : -1) - (a.priority ? a.priority.score : -1)) || String(a.due_date).localeCompare(String(b.due_date)));
+  return out;
+}
+
+const CHANNELS = ['phone', 'email', 'whatsapp', 'sms', 'letter', 'in_person'];
+const OUTCOMES = ['booked', 'call_back', 'no_answer', 'left_message', 'declined', 'wrong_number', 'sent'];
+/**
+ * Record a contact about a recall (a call, a WhatsApp message, a letter…) and its outcome. Counts as a
+ * reminder; 'declined' dismisses the recall; 'call_back' sets the call-back date.
+ */
+async function logContact(db, id, b, userId) {
+  const { rows: [cur] } = await db.query('SELECT * FROM patient_recalls WHERE id::text = $1', [id]);
+  if (!cur) throw err(404, 'Recall not found');
+  if (!CHANNELS.includes(b.channel)) throw err(400, `channel is one of ${CHANNELS.join(', ')}.`);
+  if (!OUTCOMES.includes(b.outcome)) throw err(400, `outcome is one of ${OUTCOMES.join(', ')}.`);
+  if (b.call_back_on && !/^\d{4}-\d{2}-\d{2}$/.test(String(b.call_back_on))) throw err(400, 'The call-back date must be YYYY-MM-DD.');
+  if (b.outcome === 'call_back' && !b.call_back_on) throw err(400, 'Give the date to call back.');
+  const { rows: [c] } = await db.query(
+    `INSERT INTO recall_contacts (recall_id, channel, outcome, note, call_back_on, contacted_by) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
+    [cur.id, b.channel, b.outcome, b.note ? String(b.note).slice(0, 2000) : null, b.call_back_on || null, userId || null]);
+  await db.query(
+    `UPDATE patient_recalls SET contact_count = contact_count + 1, last_contacted_at = now(),
+            call_back_on = $2, status = CASE WHEN $3 THEN 'dismissed' ELSE status END, updated_at = now() WHERE id = $1`,
+    [cur.id, b.outcome === 'call_back' ? b.call_back_on : null, b.outcome === 'declined']);
+  return c;
+}
+
+async function contacts(db, id) {
+  const { rows } = await db.query(
+    `SELECT c.*, CONCAT(u.first_name, ' ', u.last_name) AS contacted_by_name
+       FROM recall_contacts c LEFT JOIN users u ON u.id = c.contacted_by WHERE c.recall_id::text = $1 ORDER BY c.contacted_at DESC`, [id]);
+  return rows;
 }
 
 async function add(db, b, userId) {
@@ -179,4 +214,4 @@ async function runReminders(pool) {
   return { practices, sent };
 }
 
-module.exports = { addInterval, validateRule, onAppointment, list, add, update, remind, remindDue, runReminders, dueForReminder };
+module.exports = { addInterval, validateRule, onAppointment, list, add, update, remind, remindDue, runReminders, dueForReminder, logContact, contacts, CHANNELS, OUTCOMES };
