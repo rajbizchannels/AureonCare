@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
         "stream": {
           "options": {
             "Normal": "Normal",
@@ -27,6 +30,9 @@
           "options": {
             "None": "Keine"
           }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
         }
       }
     }

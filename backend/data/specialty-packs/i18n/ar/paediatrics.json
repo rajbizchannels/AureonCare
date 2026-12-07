@@ -1,6 +1,24 @@
 {
   "code": "paediatrics",
   "language": "ar",
+  "serviceCategories": {
+    "Preventive Care": {
+      "name": "الرعاية الوقائية"
+    },
+    "Immunisation": {
+      "name": "التطعيم"
+    }
+  },
+  "appointmentTypes": {
+    "Immunisation": {
+      "name": "التطعيم"
+    }
+  },
+  "inventoryCategories": {
+    "vaccines": {
+      "name": "اللقاحات"
+    }
+  },
   "formTemplates": {
     "paediatric-intake": {
       "fields": {

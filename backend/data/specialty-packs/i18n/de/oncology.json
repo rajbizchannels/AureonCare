@@ -25,6 +25,9 @@
             "Nausea": "Übelkeit",
             "Low mood": "Gedrückte Stimmung"
           }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
         }
       }
     }

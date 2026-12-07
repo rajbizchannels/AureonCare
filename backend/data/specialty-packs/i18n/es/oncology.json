@@ -25,6 +25,9 @@
             "Nausea": "Náuseas",
             "Low mood": "Estado de ánimo bajo"
           }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
         }
       }
     }

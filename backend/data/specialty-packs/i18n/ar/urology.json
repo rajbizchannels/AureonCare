@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
         "stream": {
           "options": {
             "Normal": "طبيعي",
@@ -27,6 +30,9 @@
           "options": {
             "None": "لا يوجد"
           }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
         }
       }
     }

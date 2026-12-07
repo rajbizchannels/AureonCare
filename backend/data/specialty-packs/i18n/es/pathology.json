@@ -1,6 +1,11 @@
 {
   "code": "pathology",
   "language": "es",
+  "offerings": {
+    "Venepuncture": {
+      "name": "Extracción de sangre"
+    }
+  },
   "formTemplates": {
     "laboratory-request": {
       "fields": {

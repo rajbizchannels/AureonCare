@@ -17,6 +17,11 @@
       "name": "استشارة متابعة"
     }
   },
+  "offerings": {
+    "Epidural Steroid Injection": {
+      "name": "حقن الستيرويد فوق الجافية"
+    }
+  },
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
@@ -25,7 +30,8 @@
         },
         "symptom_area": {
           "options": {
-            "Neck": "الرقبة"
+            "Neck": "الرقبة",
+            "Back": "الظهر"
           }
         },
         "red_flags": {

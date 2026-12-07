@@ -29,6 +29,13 @@
           "options": {
             "None of these": "لا شيء مما سبق"
           }
+        },
+        "smoking": {
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
+          }
         }
       }
     }

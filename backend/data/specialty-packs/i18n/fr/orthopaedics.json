@@ -21,8 +21,12 @@
           "options": {
             "Neck": "Cou",
             "Shoulder": "Épaule",
+            "Elbow": "Coude",
+            "Wrist or hand": "Poignet ou main",
+            "Back": "Dos",
             "Hip": "Hanche",
-            "Knee": "Genou"
+            "Knee": "Genou",
+            "Ankle or foot": "Cheville ou pied"
           }
         },
         "side": {
@@ -32,6 +36,14 @@
         },
         "pain_score": {
           "label": "Douleur au maximum, sur 10"
+        },
+        "worse_with": {
+          "label": "Qu’est-ce qui aggrave la douleur ?",
+          "options": {
+            "Walking": "Marche",
+            "Lifting": "Port de charges",
+            "Nothing in particular": "Rien de particulier"
+          }
         }
       }
     }

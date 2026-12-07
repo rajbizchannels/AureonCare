@@ -19,13 +19,17 @@
       "fields": {
         "affected_joints": {
           "options": {
-            "Neck": "الرقبة"
+            "Neck": "الرقبة",
+            "Back": "الظهر"
           }
         },
         "morning_stiffness": {
           "options": {
             "None": "لا يوجد"
           }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
         }
       }
     }

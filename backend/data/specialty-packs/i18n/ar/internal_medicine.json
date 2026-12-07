@@ -4,6 +4,12 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Chronic Disease Management": {
+      "name": "إدارة الأمراض المزمنة"
+    },
+    "Preventive Care": {
+      "name": "الرعاية الوقائية"
     }
   },
   "appointmentTypes": {
@@ -12,6 +18,9 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Chronic Disease Review": {
+      "name": "مراجعة مرض مزمن"
     }
   }
 }

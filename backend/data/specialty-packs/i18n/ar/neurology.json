@@ -20,6 +20,9 @@
   "formTemplates": {
     "neurology-intake": {
       "fields": {
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
         "driving": {
           "options": {
             "No": "لا",

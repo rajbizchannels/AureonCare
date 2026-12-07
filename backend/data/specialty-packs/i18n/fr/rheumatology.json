@@ -19,13 +19,17 @@
       "fields": {
         "affected_joints": {
           "options": {
-            "Neck": "Cou"
+            "Neck": "Cou",
+            "Back": "Dos"
           }
         },
         "morning_stiffness": {
           "options": {
             "None": "Aucun"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
         }
       }
     }

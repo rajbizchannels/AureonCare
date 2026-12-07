@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Rehabilitation": {
+      "name": "Rééducation"
     }
   },
   "appointmentTypes": {
@@ -18,9 +21,14 @@
     "cardiology-intake": {
       "fields": {
         "risk_factors": {
+          "label": "L’un des points suivants s’applique-t-il ?",
           "options": {
-            "Diabetes": "Diabète"
+            "Diabetes": "Diabète",
+            "Ex-smoker": "Ancien fumeur"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
         }
       }
     }

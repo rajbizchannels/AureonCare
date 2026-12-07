@@ -1,13 +1,23 @@
 {
   "code": "physiotherapy",
   "language": "de",
+  "label": "Physiotherapie und Rehabilitation",
+  "description": "Startkonfiguration für eine Physiotherapiepraxis: Terminarten für Befundaufnahme und Behandlung, mit einem muskuloskelettalen und rehabilitativen Leistungskatalog.",
   "terminology": {
+    "provider": "Physiotherapeut/Physiotherapeutin",
+    "providers": "Physiotherapeuten",
     "appointment": "Sitzung",
     "appointments": "Sitzungen"
   },
   "serviceCategories": {
     "Assessment": {
       "name": "Diagnostik"
+    },
+    "Musculoskeletal": {
+      "name": "Muskuloskelettal"
+    },
+    "Rehabilitation": {
+      "name": "Rehabilitation"
     },
     "Group Programmes": {
       "name": "Gruppenprogramme"
@@ -22,25 +32,83 @@
     },
     "Extended Treatment": {
       "name": "Erweiterte Behandlung"
+    },
+    "Group Exercise Class": {
+      "name": "Gruppentraining"
+    },
+    "Post-operative Rehabilitation": {
+      "name": "Postoperative Rehabilitation"
+    },
+    "Home Exercise Review": {
+      "name": "Überprüfung des Heimübungsprogramms"
     }
   },
   "offerings": {
+    "Physiotherapy Evaluation, Low Complexity": {
+      "name": "Physiotherapeutische Befundaufnahme, geringe Komplexität"
+    },
+    "Physiotherapy Evaluation, Moderate Complexity": {
+      "name": "Physiotherapeutische Befundaufnahme, mittlere Komplexität"
+    },
+    "Physiotherapy Evaluation, High Complexity": {
+      "name": "Physiotherapeutische Befundaufnahme, hohe Komplexität"
+    },
     "Therapeutic Exercise": {
       "name": "Therapeutische Übungen"
     },
+    "Manual Therapy": {
+      "name": "Manuelle Therapie"
+    },
     "Neuromuscular Re-education": {
       "name": "Neuromuskuläre Reedukation"
+    },
+    "Therapeutic Activities": {
+      "name": "Therapeutische Aktivitäten"
+    },
+    "Gait Training": {
+      "name": "Gangschulung"
+    },
+    "Post-operative Knee Rehabilitation": {
+      "name": "Postoperative Knie-Rehabilitation"
+    },
+    "Back Pain Programme": {
+      "name": "Rückenschmerzprogramm"
+    },
+    "Vestibular Rehabilitation": {
+      "name": "Vestibuläre Rehabilitation"
+    },
+    "Group Exercise Class": {
+      "name": "Gruppentraining"
+    }
+  },
+  "inventoryCategories": {
+    "physio_consumables": {
+      "name": "Behandlungsverbrauchsmaterial"
+    },
+    "physio_tape": {
+      "name": "Tapes und Bandagen"
+    },
+    "physio_equipment": {
+      "name": "Trainingsgeräte"
     }
   },
   "formTemplates": {
     "physiotherapy-assessment": {
+      "name": "Physiotherapeutische Befundaufnahme",
       "fields": {
         "problem_area": {
+          "label": "Hauptproblembereich",
           "options": {
             "Neck": "Nacken",
             "Shoulder": "Schulter",
+            "Elbow": "Ellenbogen",
+            "Wrist or hand": "Handgelenk oder Hand",
+            "Back": "Rücken",
             "Hip": "Hüfte",
-            "Knee": "Knie"
+            "Knee": "Knie",
+            "Ankle or foot": "Sprunggelenk oder Fuß",
+            "Balance": "Gleichgewicht",
+            "General weakness": "Allgemeine Schwäche"
           }
         },
         "how_started": {
@@ -55,10 +123,30 @@
         "pain_worst": {
           "label": "Stärkste Schmerzen, von 10"
         },
+        "aggravating": {
+          "label": "Was verschlimmert die Beschwerden?"
+        },
+        "easing": {
+          "label": "Was lindert die Beschwerden?"
+        },
         "function_limits": {
+          "label": "Woran hindert Sie das?",
           "options": {
-            "Sleep": "Schlaf"
+            "Work": "Arbeit",
+            "Sleep": "Schlaf",
+            "Driving": "Autofahren",
+            "Sport": "Sport",
+            "Housework": "Hausarbeit",
+            "Walking": "Gehen",
+            "Lifting": "Heben",
+            "Nothing in particular": "Nichts Bestimmtes"
           }
+        },
+        "previous_physio": {
+          "label": "Frühere Physiotherapie dafür und ob sie geholfen hat"
+        },
+        "goals": {
+          "label": "Was möchten Sie wieder tun können?"
         }
       }
     }

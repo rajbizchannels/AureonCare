@@ -20,15 +20,32 @@
   "formTemplates": {
     "surgical-pre-operative-assessment": {
       "fields": {
+        "planned_procedure": {
+          "label": "الإجراء المخطط له"
+        },
         "side": {
           "options": {
             "Not applicable": "لا ينطبق"
           }
         },
+        "anaesthetic_family": {
+          "label": "هل تعرض أي فرد من عائلتك لتفاعل خطير مع التخدير؟"
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        },
         "anticoagulants": {
+          "label": "هل تتناول مميعًا للدم؟",
           "options": {
             "No": "لا",
             "Yes": "نعم"
+          }
+        },
+        "smoking": {
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
           }
         }
       }

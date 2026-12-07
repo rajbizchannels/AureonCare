@@ -17,6 +17,9 @@
   "formTemplates": {
     "cardiothoracic-preoperative": {
       "fields": {
+        "planned_procedure": {
+          "label": "الإجراء المخطط له"
+        },
         "symptoms": {
           "options": {
             "None": "لا يوجد"
@@ -26,6 +29,13 @@
           "options": {
             "Yes": "نعم",
             "No": "لا"
+          }
+        },
+        "smoking": {
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
           }
         }
       }

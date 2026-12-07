@@ -21,8 +21,12 @@
           "options": {
             "Neck": "الرقبة",
             "Shoulder": "الكتف",
+            "Elbow": "المرفق",
+            "Wrist or hand": "الرسغ أو اليد",
+            "Back": "الظهر",
             "Hip": "الورك",
-            "Knee": "الركبة"
+            "Knee": "الركبة",
+            "Ankle or foot": "الكاحل أو القدم"
           }
         },
         "side": {
@@ -32,6 +36,14 @@
         },
         "pain_score": {
           "label": "الألم في أشد حالاته، من 10"
+        },
+        "worse_with": {
+          "label": "ما الذي يزيد الحالة سوءًا؟",
+          "options": {
+            "Walking": "المشي",
+            "Lifting": "رفع الأشياء",
+            "Nothing in particular": "لا شيء محدد"
+          }
         }
       }
     }

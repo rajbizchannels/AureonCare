@@ -1,6 +1,24 @@
 {
   "code": "paediatrics",
   "language": "de",
+  "serviceCategories": {
+    "Preventive Care": {
+      "name": "Vorsorge"
+    },
+    "Immunisation": {
+      "name": "Impfung"
+    }
+  },
+  "appointmentTypes": {
+    "Immunisation": {
+      "name": "Impfung"
+    }
+  },
+  "inventoryCategories": {
+    "vaccines": {
+      "name": "Impfstoffe"
+    }
+  },
   "formTemplates": {
     "paediatric-intake": {
       "fields": {

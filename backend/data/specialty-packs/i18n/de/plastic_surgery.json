@@ -29,6 +29,13 @@
           "options": {
             "None of these": "Nichts davon"
           }
+        },
+        "smoking": {
+          "options": {
+            "Never": "Nie",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
+          }
         }
       }
     }

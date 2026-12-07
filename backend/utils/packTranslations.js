@@ -302,6 +302,20 @@ function checkTranslations({ packDir = PACK_DIR, i18nDir = I18N_DIR } = {}) {
         entry.translated++;
       }
       for (const k of source.keys()) if (!strings.has(k)) entry.missing.push(k);
+      // Two different items must not end up with the same name in one table: the name is
+      // unique for appointment types, and the apply engine finds rows by it.
+      for (const pack of english[code]) {
+        for (const section of ['serviceCategories', 'appointmentTypes', 'offerings']) {
+          const seen = new Map();
+          for (const item of pack[section] || []) {
+            const shown = strings.get(P(section, item.name, 'name')) || item.name;
+            const k2 = shown.trim().toLowerCase();
+            if (seen.has(k2) && seen.get(k2) !== item.name) {
+              entry.invalid.push(`${section}: "${seen.get(k2)}" and "${item.name}" are both "${shown}" in v${pack.version}`);
+            } else seen.set(k2, item.name);
+          }
+        }
+      }
       report.errors += entry.unknown.length + entry.invalid.length;
       report.packs.push(entry);
     }

@@ -27,6 +27,13 @@
             "No": "لا"
           }
         },
+        "smoking": {
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
+          }
+        },
         "medications": {
           "label": "الأدوية الحالية"
         }

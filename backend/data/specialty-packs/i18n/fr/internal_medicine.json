@@ -4,6 +4,12 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Chronic Disease Management": {
+      "name": "Suivi des maladies chroniques"
+    },
+    "Preventive Care": {
+      "name": "Prévention"
     }
   },
   "appointmentTypes": {
@@ -12,6 +18,9 @@
     },
     "Follow-up Consultation": {
       "name": "Consultation de suivi"
+    },
+    "Chronic Disease Review": {
+      "name": "Bilan de maladie chronique"
     }
   }
 }

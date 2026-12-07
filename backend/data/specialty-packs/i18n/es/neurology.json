@@ -20,6 +20,9 @@
   "formTemplates": {
     "neurology-intake": {
       "fields": {
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        },
         "driving": {
           "options": {
             "No": "No",

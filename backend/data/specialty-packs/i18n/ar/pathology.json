@@ -1,6 +1,11 @@
 {
   "code": "pathology",
   "language": "ar",
+  "offerings": {
+    "Venepuncture": {
+      "name": "سحب الدم الوريدي"
+    }
+  },
   "formTemplates": {
     "laboratory-request": {
       "fields": {

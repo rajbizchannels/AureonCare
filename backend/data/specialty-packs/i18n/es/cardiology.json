@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "Consultas"
+    },
+    "Rehabilitation": {
+      "name": "Rehabilitación"
     }
   },
   "appointmentTypes": {
@@ -18,9 +21,14 @@
     "cardiology-intake": {
       "fields": {
         "risk_factors": {
+          "label": "¿Le ocurre alguna de estas cosas?",
           "options": {
-            "Diabetes": "Diabetes"
+            "Diabetes": "Diabetes",
+            "Ex-smoker": "Exfumador"
           }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
         }
       }
     }

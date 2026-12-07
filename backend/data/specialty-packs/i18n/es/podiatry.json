@@ -22,6 +22,7 @@
         "self_care": {
           "options": {
             "Yes": "Sí",
+            "With difficulty": "Con dificultad",
             "No": "No"
           }
         }

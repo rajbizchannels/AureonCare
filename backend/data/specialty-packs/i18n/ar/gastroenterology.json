@@ -24,11 +24,18 @@
             "Constipation": "الإمساك"
           }
         },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
         "anticoagulants": {
+          "label": "هل تتناول مميعًا للدم؟",
           "options": {
             "No": "لا",
             "Yes": "نعم"
           }
+        },
+        "alcohol": {
+          "label": "الكحول في أسبوع عادي"
         }
       }
     }

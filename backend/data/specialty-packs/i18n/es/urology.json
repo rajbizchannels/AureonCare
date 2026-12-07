@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
         "stream": {
           "options": {
             "Normal": "Normal",
@@ -27,6 +30,9 @@
           "options": {
             "None": "Ninguno"
           }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
         }
       }
     }

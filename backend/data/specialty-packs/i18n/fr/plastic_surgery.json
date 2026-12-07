@@ -29,6 +29,13 @@
           "options": {
             "None of these": "Aucun de ces signes"
           }
+        },
+        "smoking": {
+          "options": {
+            "Never": "Jamais",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
+          }
         }
       }
     }

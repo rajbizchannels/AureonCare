@@ -4,6 +4,9 @@
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Rehabilitation": {
+      "name": "إعادة التأهيل"
     }
   },
   "appointmentTypes": {
@@ -18,9 +21,14 @@
     "cardiology-intake": {
       "fields": {
         "risk_factors": {
+          "label": "هل ينطبق عليك أي مما يلي؟",
           "options": {
-            "Diabetes": "السكري"
+            "Diabetes": "السكري",
+            "Ex-smoker": "مدخن سابق"
           }
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
         }
       }
     }

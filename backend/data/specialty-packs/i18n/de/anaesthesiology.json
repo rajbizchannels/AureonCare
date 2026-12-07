@@ -1,31 +1,143 @@
 {
   "code": "anaesthesiology",
   "language": "de",
+  "label": "Anästhesie und Schmerzmedizin",
+  "description": "Startkonfiguration für einen Anästhesie- und Schmerzdienst: Terminarten für Prämedikation und Schmerzambulanz. Die Anästhesie selbst wird nach Zeit und körperlichem Status abgerechnet, daher bleiben diese Codes der Praxis zur Konfiguration überlassen.",
+  "terminology": {
+    "provider": "Anästhesist/Anästhesistin",
+    "providers": "Anästhesisten"
+  },
+  "serviceCategories": {
+    "Pre-assessment": {
+      "name": "Prämedikation"
+    },
+    "Chronic Pain": {
+      "name": "Chronische Schmerzen"
+    },
+    "Interventional Procedures": {
+      "name": "Interventionelle Eingriffe"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Präanästhesiologische Untersuchung"
+    },
+    "Pain Clinic, New Patient": {
+      "name": "Schmerzambulanz, Neupatient"
+    },
+    "Pain Clinic, Follow-up": {
+      "name": "Schmerzambulanz, Folgetermin"
+    },
+    "Interventional Procedure": {
+      "name": "Interventioneller Eingriff"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Postanästhesiologische Visite"
+    }
+  },
+  "offerings": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Präanästhesiologische Untersuchung"
+    },
+    "High-risk Anaesthetic Review": {
+      "name": "Anästhesiologische Beurteilung bei hohem Risiko"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Postanästhesiologische Visite"
+    },
+    "Chronic Pain Assessment": {
+      "name": "Untersuchung chronischer Schmerzen"
+    },
+    "Chronic Pain Follow-up": {
+      "name": "Verlaufskontrolle chronischer Schmerzen"
+    },
+    "Opioid Stewardship Review": {
+      "name": "Überprüfung der Opioidtherapie"
+    },
+    "Epidural Steroid Injection": {
+      "name": "Epidurale Steroidinjektion"
+    },
+    "Facet Joint Injection": {
+      "name": "Facettengelenksinfiltration"
+    },
+    "Nerve Block": {
+      "name": "Nervenblockade"
+    },
+    "Trigger Point Injection": {
+      "name": "Triggerpunktinjektion"
+    },
+    "Radiofrequency Denervation": {
+      "name": "Radiofrequenz-Denervierung"
+    }
+  },
+  "inventoryCategories": {
+    "anae_airway": {
+      "name": "Atemwegsmaterial"
+    },
+    "anae_drugs": {
+      "name": "Anästhetika"
+    },
+    "anae_regional": {
+      "name": "Material für Regionalanästhesie"
+    },
+    "anae_monitoring": {
+      "name": "Verbrauchsmaterial für das Monitoring"
+    }
+  },
   "formTemplates": {
     "pre-anaesthetic-assessment": {
+      "name": "Präanästhesiologische Untersuchung",
       "fields": {
+        "planned_procedure": {
+          "label": "Geplanter Eingriff"
+        },
         "previous_anaesthetic": {
+          "label": "Hatten Sie schon einmal eine Narkose?",
           "options": {
             "No": "Nein",
             "Yes": "Ja"
           }
         },
+        "anaesthetic_problems": {
+          "label": "Probleme bei einer Narkose – Übelkeit, verzögertes Aufwachen, Wachheit während der Narkose"
+        },
+        "family_anaesthetic": {
+          "label": "Hatte jemand in Ihrer Familie eine schwere Reaktion auf eine Narkose?"
+        },
         "airway_history": {
+          "label": "Trifft eines der folgenden zu?",
           "options": {
+            "Difficult intubation in the past": "Schwierige Intubation in der Vergangenheit",
+            "Limited neck movement": "Eingeschränkte Beweglichkeit der Halswirbelsäule",
+            "Limited mouth opening": "Eingeschränkte Mundöffnung",
+            "Loose teeth, caps or crowns": "Lockere Zähne, Kronen oder Verblendungen",
+            "Sleep apnoea": "Schlafapnoe",
             "None of these": "Nichts davon"
           }
         },
+        "reflux": {
+          "label": "Haben Sie Sodbrennen oder Reflux?"
+        },
         "exercise_tolerance": {
+          "label": "Können Sie zwei Stockwerke ohne Pause hinaufsteigen?",
           "options": {
             "Yes": "Ja",
+            "With difficulty": "Mit Mühe",
             "No": "Nein"
           }
         },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        },
         "anticoagulants": {
+          "label": "Nehmen Sie einen Blutverdünner ein?",
           "options": {
             "No": "Nein",
             "Yes": "Ja"
           }
+        },
+        "allergies": {
+          "label": "Allergien, einschließlich Latex"
         }
       }
     }

@@ -13,5 +13,20 @@
     "Follow-up Consultation": {
       "name": "Folgekonsultation"
     }
+  },
+  "formTemplates": {
+    "respiratory-intake": {
+      "fields": {
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
+        "smoking": {
+          "options": {
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
+          }
+        }
+      }
+    }
   }
 }

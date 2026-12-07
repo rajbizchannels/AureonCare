@@ -1,6 +1,11 @@
 {
   "code": "pathology",
   "language": "fr",
+  "offerings": {
+    "Venepuncture": {
+      "name": "Prise de sang"
+    }
+  },
   "formTemplates": {
     "laboratory-request": {
       "fields": {

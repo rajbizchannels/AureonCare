@@ -1,9 +1,19 @@
 {
   "code": "occupational_health",
   "language": "ar",
+  "serviceCategories": {
+    "Immunisation": {
+      "name": "التطعيم"
+    }
+  },
   "formTemplates": {
     "occupational-health-questionnaire": {
       "fields": {
+        "exposures": {
+          "options": {
+            "Driving": "القيادة"
+          }
+        },
         "medications": {
           "label": "الأدوية الحالية"
         }

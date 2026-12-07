@@ -15,6 +15,9 @@
     },
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
+    },
+    "Diabetes Review": {
+      "name": "Revisión de diabetes"
     }
   },
   "formTemplates": {
@@ -32,6 +35,9 @@
         },
         "thyroid_symptoms": {
           "label": "¿Alguno de estos?"
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
         }
       }
     }

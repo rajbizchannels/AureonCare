@@ -27,6 +27,13 @@
             "No": "No"
           }
         },
+        "smoking": {
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        },
         "medications": {
           "label": "Medicamentos actuales"
         }

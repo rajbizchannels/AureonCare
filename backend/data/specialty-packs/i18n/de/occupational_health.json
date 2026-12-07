@@ -1,9 +1,19 @@
 {
   "code": "occupational_health",
   "language": "de",
+  "serviceCategories": {
+    "Immunisation": {
+      "name": "Impfung"
+    }
+  },
   "formTemplates": {
     "occupational-health-questionnaire": {
       "fields": {
+        "exposures": {
+          "options": {
+            "Driving": "Autofahren"
+          }
+        },
         "medications": {
           "label": "Aktuelle Medikamente"
         }

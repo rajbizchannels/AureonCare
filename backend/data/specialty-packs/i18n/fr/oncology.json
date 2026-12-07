@@ -25,6 +25,9 @@
             "Nausea": "Nausées",
             "Low mood": "Humeur dépressive"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
         }
       }
     }

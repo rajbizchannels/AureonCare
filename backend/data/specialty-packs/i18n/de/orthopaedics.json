@@ -21,8 +21,12 @@
           "options": {
             "Neck": "Nacken",
             "Shoulder": "Schulter",
+            "Elbow": "Ellenbogen",
+            "Wrist or hand": "Handgelenk oder Hand",
+            "Back": "Rücken",
             "Hip": "Hüfte",
-            "Knee": "Knie"
+            "Knee": "Knie",
+            "Ankle or foot": "Sprunggelenk oder Fuß"
           }
         },
         "side": {
@@ -32,6 +36,14 @@
         },
         "pain_score": {
           "label": "Stärkste Schmerzen, von 10"
+        },
+        "worse_with": {
+          "label": "Was verschlimmert die Beschwerden?",
+          "options": {
+            "Walking": "Gehen",
+            "Lifting": "Heben",
+            "Nothing in particular": "Nichts Bestimmtes"
+          }
         }
       }
     }

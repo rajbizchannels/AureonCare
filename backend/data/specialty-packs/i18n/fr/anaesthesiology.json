@@ -1,31 +1,143 @@
 {
   "code": "anaesthesiology",
   "language": "fr",
+  "label": "Anesthésie et médecine de la douleur",
+  "description": "Configuration de départ pour un service d’anesthésie et de la douleur : types de rendez-vous de consultation pré-anesthésique et de consultation douleur. L’anesthésie elle-même est facturée selon la durée et le statut physique, ces codes sont donc laissés à la configuration du cabinet.",
+  "terminology": {
+    "provider": "Anesthésiste",
+    "providers": "Anesthésistes"
+  },
+  "serviceCategories": {
+    "Pre-assessment": {
+      "name": "Évaluation préopératoire"
+    },
+    "Chronic Pain": {
+      "name": "Douleur chronique"
+    },
+    "Interventional Procedures": {
+      "name": "Actes interventionnels"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Consultation pré-anesthésique"
+    },
+    "Pain Clinic, New Patient": {
+      "name": "Consultation douleur, nouveau patient"
+    },
+    "Pain Clinic, Follow-up": {
+      "name": "Consultation douleur, suivi"
+    },
+    "Interventional Procedure": {
+      "name": "Acte interventionnel"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Visite post-anesthésique"
+    }
+  },
+  "offerings": {
+    "Pre-anaesthetic Assessment": {
+      "name": "Consultation pré-anesthésique"
+    },
+    "High-risk Anaesthetic Review": {
+      "name": "Évaluation anesthésique à haut risque"
+    },
+    "Post-anaesthetic Review": {
+      "name": "Visite post-anesthésique"
+    },
+    "Chronic Pain Assessment": {
+      "name": "Évaluation de la douleur chronique"
+    },
+    "Chronic Pain Follow-up": {
+      "name": "Suivi de la douleur chronique"
+    },
+    "Opioid Stewardship Review": {
+      "name": "Réévaluation du traitement opioïde"
+    },
+    "Epidural Steroid Injection": {
+      "name": "Infiltration épidurale de corticoïdes"
+    },
+    "Facet Joint Injection": {
+      "name": "Infiltration des articulations zygapophysaires"
+    },
+    "Nerve Block": {
+      "name": "Bloc nerveux"
+    },
+    "Trigger Point Injection": {
+      "name": "Injection de points gâchettes"
+    },
+    "Radiofrequency Denervation": {
+      "name": "Dénervation par radiofréquence"
+    }
+  },
+  "inventoryCategories": {
+    "anae_airway": {
+      "name": "Matériel de gestion des voies aériennes"
+    },
+    "anae_drugs": {
+      "name": "Médicaments d’anesthésie"
+    },
+    "anae_regional": {
+      "name": "Fournitures pour anesthésie locorégionale"
+    },
+    "anae_monitoring": {
+      "name": "Consommables de monitorage"
+    }
+  },
   "formTemplates": {
     "pre-anaesthetic-assessment": {
+      "name": "Consultation pré-anesthésique",
       "fields": {
+        "planned_procedure": {
+          "label": "Intervention prévue"
+        },
         "previous_anaesthetic": {
+          "label": "Avez-vous déjà eu une anesthésie ?",
           "options": {
             "No": "Non",
             "Yes": "Oui"
           }
         },
+        "anaesthetic_problems": {
+          "label": "Problèmes lors d’une anesthésie – nausées, réveil lent, réveil peropératoire"
+        },
+        "family_anaesthetic": {
+          "label": "Un membre de votre famille a-t-il eu une réaction grave à une anesthésie ?"
+        },
         "airway_history": {
+          "label": "L’un des points suivants s’applique-t-il ?",
           "options": {
+            "Difficult intubation in the past": "Intubation difficile par le passé",
+            "Limited neck movement": "Mobilité du cou limitée",
+            "Limited mouth opening": "Ouverture de bouche limitée",
+            "Loose teeth, caps or crowns": "Dents mobiles, couronnes ou facettes",
+            "Sleep apnoea": "Apnée du sommeil",
             "None of these": "Aucun de ces signes"
           }
         },
+        "reflux": {
+          "label": "Avez-vous des brûlures d’estomac ou du reflux ?"
+        },
         "exercise_tolerance": {
+          "label": "Pouvez-vous monter deux étages sans vous arrêter ?",
           "options": {
             "Yes": "Oui",
+            "With difficulty": "Avec difficulté",
             "No": "Non"
           }
         },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
+        },
         "anticoagulants": {
+          "label": "Prenez-vous un anticoagulant ?",
           "options": {
             "No": "Non",
             "Yes": "Oui"
           }
+        },
+        "allergies": {
+          "label": "Allergies, y compris au latex"
         }
       }
     }

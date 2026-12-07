@@ -1,13 +1,23 @@
 {
   "code": "physiotherapy",
   "language": "ar",
+  "label": "العلاج الطبيعي وإعادة التأهيل",
+  "description": "إعداد أولي لخدمة علاج طبيعي: أنواع مواعيد للتقييم والعلاج، مع قائمة خدمات للجهاز العضلي الهيكلي وإعادة التأهيل.",
   "terminology": {
+    "provider": "أخصائي علاج طبيعي",
+    "providers": "أخصائيو العلاج الطبيعي",
     "appointment": "جلسة",
     "appointments": "جلسات"
   },
   "serviceCategories": {
     "Assessment": {
       "name": "التقييم"
+    },
+    "Musculoskeletal": {
+      "name": "الجهاز العضلي الهيكلي"
+    },
+    "Rehabilitation": {
+      "name": "إعادة التأهيل"
     },
     "Group Programmes": {
       "name": "البرامج الجماعية"
@@ -22,25 +32,83 @@
     },
     "Extended Treatment": {
       "name": "علاج ممتد"
+    },
+    "Group Exercise Class": {
+      "name": "حصة تمارين جماعية"
+    },
+    "Post-operative Rehabilitation": {
+      "name": "إعادة التأهيل بعد الجراحة"
+    },
+    "Home Exercise Review": {
+      "name": "مراجعة التمارين المنزلية"
     }
   },
   "offerings": {
+    "Physiotherapy Evaluation, Low Complexity": {
+      "name": "تقييم العلاج الطبيعي، تعقيد منخفض"
+    },
+    "Physiotherapy Evaluation, Moderate Complexity": {
+      "name": "تقييم العلاج الطبيعي، تعقيد متوسط"
+    },
+    "Physiotherapy Evaluation, High Complexity": {
+      "name": "تقييم العلاج الطبيعي، تعقيد مرتفع"
+    },
     "Therapeutic Exercise": {
       "name": "التمارين العلاجية"
     },
+    "Manual Therapy": {
+      "name": "العلاج اليدوي"
+    },
     "Neuromuscular Re-education": {
       "name": "إعادة التأهيل العصبي العضلي"
+    },
+    "Therapeutic Activities": {
+      "name": "الأنشطة العلاجية"
+    },
+    "Gait Training": {
+      "name": "التدريب على المشي"
+    },
+    "Post-operative Knee Rehabilitation": {
+      "name": "إعادة تأهيل الركبة بعد الجراحة"
+    },
+    "Back Pain Programme": {
+      "name": "برنامج آلام الظهر"
+    },
+    "Vestibular Rehabilitation": {
+      "name": "إعادة التأهيل الدهليزي"
+    },
+    "Group Exercise Class": {
+      "name": "حصة تمارين جماعية"
+    }
+  },
+  "inventoryCategories": {
+    "physio_consumables": {
+      "name": "مستهلكات العلاج"
+    },
+    "physio_tape": {
+      "name": "الأشرطة والربط"
+    },
+    "physio_equipment": {
+      "name": "معدات التمارين"
     }
   },
   "formTemplates": {
     "physiotherapy-assessment": {
+      "name": "تقييم العلاج الطبيعي",
       "fields": {
         "problem_area": {
+          "label": "المنطقة الرئيسية للصعوبة",
           "options": {
             "Neck": "الرقبة",
             "Shoulder": "الكتف",
+            "Elbow": "المرفق",
+            "Wrist or hand": "الرسغ أو اليد",
+            "Back": "الظهر",
             "Hip": "الورك",
-            "Knee": "الركبة"
+            "Knee": "الركبة",
+            "Ankle or foot": "الكاحل أو القدم",
+            "Balance": "التوازن",
+            "General weakness": "ضعف عام"
           }
         },
         "how_started": {
@@ -55,10 +123,30 @@
         "pain_worst": {
           "label": "الألم في أشد حالاته، من 10"
         },
+        "aggravating": {
+          "label": "ما الذي يزيد الحالة سوءًا؟"
+        },
+        "easing": {
+          "label": "ما الذي يحسّن الحالة؟"
+        },
         "function_limits": {
+          "label": "ما الذي يمنعك من القيام به؟",
           "options": {
-            "Sleep": "النوم"
+            "Work": "العمل",
+            "Sleep": "النوم",
+            "Driving": "القيادة",
+            "Sport": "الرياضة",
+            "Housework": "الأعمال المنزلية",
+            "Walking": "المشي",
+            "Lifting": "رفع الأشياء",
+            "Nothing in particular": "لا شيء محدد"
           }
+        },
+        "previous_physio": {
+          "label": "العلاج الطبيعي السابق لهذه المشكلة، وهل ساعد"
+        },
+        "goals": {
+          "label": "ما الذي تود أن تتمكن من القيام به مجددًا؟"
         }
       }
     }

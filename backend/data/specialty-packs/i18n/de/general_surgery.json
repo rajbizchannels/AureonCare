@@ -20,15 +20,32 @@
   "formTemplates": {
     "surgical-pre-operative-assessment": {
       "fields": {
+        "planned_procedure": {
+          "label": "Geplanter Eingriff"
+        },
         "side": {
           "options": {
             "Not applicable": "Nicht zutreffend"
           }
         },
+        "anaesthetic_family": {
+          "label": "Hatte jemand in Ihrer Familie eine schwere Reaktion auf eine Narkose?"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        },
         "anticoagulants": {
+          "label": "Nehmen Sie einen Blutverdünner ein?",
           "options": {
             "No": "Nein",
             "Yes": "Ja"
+          }
+        },
+        "smoking": {
+          "options": {
+            "Never": "Nie",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
           }
         }
       }

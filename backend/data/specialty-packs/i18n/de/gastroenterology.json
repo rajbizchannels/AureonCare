@@ -24,11 +24,18 @@
             "Constipation": "Verstopfung"
           }
         },
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
         "anticoagulants": {
+          "label": "Nehmen Sie einen Blutverdünner ein?",
           "options": {
             "No": "Nein",
             "Yes": "Ja"
           }
+        },
+        "alcohol": {
+          "label": "Alkohol in einer typischen Woche"
         }
       }
     }

@@ -13,5 +13,20 @@
     "Follow-up Consultation": {
       "name": "Consulta de seguimiento"
     }
+  },
+  "formTemplates": {
+    "respiratory-intake": {
+      "fields": {
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
+        "smoking": {
+          "options": {
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        }
+      }
+    }
   }
 }

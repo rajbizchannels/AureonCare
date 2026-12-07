@@ -1,6 +1,11 @@
 {
   "code": "pathology",
   "language": "de",
+  "offerings": {
+    "Venepuncture": {
+      "name": "Blutentnahme"
+    }
+  },
   "formTemplates": {
     "laboratory-request": {
       "fields": {

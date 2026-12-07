@@ -1,26 +1,148 @@
 {
   "code": "general_practice",
   "language": "ar",
+  "label": "طب الأسرة والممارسة العامة",
+  "description": "إعداد أولي لعيادة طب أسرة أو ممارسة عامة: أنواع مواعيد روتينية وفي اليوم نفسه، وقائمة خدمات للرعاية الوقائية ورعاية الأمراض المزمنة، واستمارة استقبال عامة.",
+  "terminology": {
+    "provider": "طبيب عام",
+    "providers": "الأطباء العامون"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "الاستشارات"
+    },
+    "Preventive Care": {
+      "name": "الرعاية الوقائية"
+    },
+    "Chronic Disease Management": {
+      "name": "إدارة الأمراض المزمنة"
+    },
+    "Minor Procedures": {
+      "name": "الإجراءات البسيطة"
     }
   },
   "appointmentTypes": {
     "New Patient Consultation": {
       "name": "استشارة مريض جديد"
+    },
+    "Routine Appointment": {
+      "name": "موعد روتيني"
+    },
+    "Same-day / Urgent": {
+      "name": "في اليوم نفسه / عاجل"
+    },
+    "Chronic Disease Review": {
+      "name": "مراجعة مرض مزمن"
+    },
+    "Health Check": {
+      "name": "فحص صحي"
+    },
+    "Immunisation": {
+      "name": "التطعيم"
+    },
+    "Telephone Consultation": {
+      "name": "استشارة هاتفية"
     }
   },
   "offerings": {
+    "New Patient Office Visit": {
+      "name": "زيارة عيادة لمريض جديد"
+    },
+    "Established Patient Office Visit, Brief": {
+      "name": "زيارة عيادة لمريض مسجّل، قصيرة"
+    },
+    "Established Patient Office Visit, Standard": {
+      "name": "زيارة عيادة لمريض مسجّل، عادية"
+    },
+    "Established Patient Office Visit, Extended": {
+      "name": "زيارة عيادة لمريض مسجّل، مطوّلة"
+    },
+    "Adult Preventive Visit, 18-39": {
+      "name": "زيارة وقائية للبالغين، 18-39"
+    },
+    "Adult Preventive Visit, 40-64": {
+      "name": "زيارة وقائية للبالغين، 40-64"
+    },
+    "Adult Preventive Visit, 65+": {
+      "name": "زيارة وقائية للبالغين، 65+"
+    },
+    "Immunisation Administration": {
+      "name": "إعطاء اللقاح"
+    },
+    "Venepuncture": {
+      "name": "سحب الدم الوريدي"
+    },
+    "Diabetes Review": {
+      "name": "مراجعة السكري"
+    },
+    "Hypertension Review": {
+      "name": "مراجعة ارتفاع ضغط الدم"
+    },
+    "Asthma / COPD Review": {
+      "name": "مراجعة الربو / مرض الانسداد الرئوي المزمن"
+    },
     "Medication Review": {
       "name": "مراجعة الأدوية"
+    },
+    "Wound Care and Dressing": {
+      "name": "العناية بالجروح وتغيير الضماد"
+    },
+    "Ear Syringing": {
+      "name": "غسيل الأذن"
+    }
+  },
+  "inventoryCategories": {
+    "gp_consumables": {
+      "name": "مستهلكات الاستشارة"
+    },
+    "gp_vaccines": {
+      "name": "اللقاحات"
+    },
+    "gp_dressings": {
+      "name": "الضمادات والعناية بالجروح"
+    },
+    "gp_diagnostics": {
+      "name": "التشخيص في نقطة الرعاية"
     }
   },
   "formTemplates": {
     "gp-new-patient-intake": {
+      "name": "استمارة استقبال مريض جديد",
       "fields": {
         "reason": {
           "label": "ما سبب زيارتك اليوم؟"
+        },
+        "duration": {
+          "label": "منذ متى وهذا مستمر؟"
+        },
+        "past_conditions": {
+          "label": "الحالات المرضية القائمة"
+        },
+        "medications": {
+          "label": "الأدوية الحالية، بما في ذلك ما يُشترى دون وصفة طبية"
+        },
+        "allergies": {
+          "label": "الحساسية وما يحدث عندها"
+        },
+        "surgeries": {
+          "label": "العمليات الجراحية السابقة"
+        },
+        "family_history": {
+          "label": "الأمراض المنتشرة في عائلتك"
+        },
+        "smoking": {
+          "label": "هل تدخن؟",
+          "options": {
+            "Never": "أبدًا",
+            "Ex-smoker": "مدخن سابق",
+            "Current smoker": "مدخن حالي"
+          }
+        },
+        "alcohol": {
+          "label": "الكحول في أسبوع عادي"
+        },
+        "exercise": {
+          "label": "التمارين في أسبوع عادي"
         }
       }
     }

@@ -39,6 +39,9 @@
           "options": {
             "No": "No"
           }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
         }
       }
     }

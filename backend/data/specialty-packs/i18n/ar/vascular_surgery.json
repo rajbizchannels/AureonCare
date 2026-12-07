@@ -18,7 +18,9 @@
     "vascular-intake": {
       "fields": {
         "risk_factors": {
+          "label": "هل ينطبق عليك أي مما يلي؟",
           "options": {
+            "Ex-smoker": "مدخن سابق",
             "Diabetes": "السكري"
           }
         }

@@ -17,6 +17,9 @@
   "formTemplates": {
     "cardiothoracic-preoperative": {
       "fields": {
+        "planned_procedure": {
+          "label": "Procedimiento previsto"
+        },
         "symptoms": {
           "options": {
             "None": "Ninguno"
@@ -26,6 +29,13 @@
           "options": {
             "Yes": "Sí",
             "No": "No"
+          }
+        },
+        "smoking": {
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
           }
         }
       }

@@ -15,6 +15,9 @@
     },
     "Follow-up Consultation": {
       "name": "استشارة متابعة"
+    },
+    "Diabetes Review": {
+      "name": "مراجعة السكري"
     }
   },
   "formTemplates": {
@@ -32,6 +35,9 @@
         },
         "thyroid_symptoms": {
           "label": "هل لديك أي مما يلي؟"
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
         }
       }
     }

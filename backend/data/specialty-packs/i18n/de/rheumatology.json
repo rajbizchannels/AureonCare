@@ -19,13 +19,17 @@
       "fields": {
         "affected_joints": {
           "options": {
-            "Neck": "Nacken"
+            "Neck": "Nacken",
+            "Back": "Rücken"
           }
         },
         "morning_stiffness": {
           "options": {
             "None": "Keine"
           }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
         }
       }
     }

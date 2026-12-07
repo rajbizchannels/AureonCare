@@ -24,11 +24,18 @@
             "Constipation": "Estreñimiento"
           }
         },
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
         "anticoagulants": {
+          "label": "¿Toma algún anticoagulante?",
           "options": {
             "No": "No",
             "Yes": "Sí"
           }
+        },
+        "alcohol": {
+          "label": "Alcohol en una semana típica"
         }
       }
     }

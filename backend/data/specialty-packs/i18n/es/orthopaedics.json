@@ -21,8 +21,12 @@
           "options": {
             "Neck": "Cuello",
             "Shoulder": "Hombro",
+            "Elbow": "Codo",
+            "Wrist or hand": "Muñeca o mano",
+            "Back": "Espalda",
             "Hip": "Cadera",
-            "Knee": "Rodilla"
+            "Knee": "Rodilla",
+            "Ankle or foot": "Tobillo o pie"
           }
         },
         "side": {
@@ -32,6 +36,14 @@
         },
         "pain_score": {
           "label": "Dolor en su peor momento, sobre 10"
+        },
+        "worse_with": {
+          "label": "¿Qué lo empeora?",
+          "options": {
+            "Walking": "Caminar",
+            "Lifting": "Levantar peso",
+            "Nothing in particular": "Nada en particular"
+          }
         }
       }
     }

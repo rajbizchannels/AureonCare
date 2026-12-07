@@ -17,6 +17,11 @@
       "name": "Consulta de seguimiento"
     }
   },
+  "offerings": {
+    "Epidural Steroid Injection": {
+      "name": "Infiltración epidural de corticoides"
+    }
+  },
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
@@ -25,7 +30,8 @@
         },
         "symptom_area": {
           "options": {
-            "Neck": "Cuello"
+            "Neck": "Cuello",
+            "Back": "Espalda"
           }
         },
         "red_flags": {

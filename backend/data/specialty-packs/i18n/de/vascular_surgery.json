@@ -18,7 +18,9 @@
     "vascular-intake": {
       "fields": {
         "risk_factors": {
+          "label": "Trifft eines der folgenden zu?",
           "options": {
+            "Ex-smoker": "Ehemaliger Raucher",
             "Diabetes": "Diabetes"
           }
         }

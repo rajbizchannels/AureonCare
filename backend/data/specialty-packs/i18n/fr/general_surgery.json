@@ -20,15 +20,32 @@
   "formTemplates": {
     "surgical-pre-operative-assessment": {
       "fields": {
+        "planned_procedure": {
+          "label": "Intervention prévue"
+        },
         "side": {
           "options": {
             "Not applicable": "Non applicable"
           }
         },
+        "anaesthetic_family": {
+          "label": "Un membre de votre famille a-t-il eu une réaction grave à une anesthésie ?"
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
+        },
         "anticoagulants": {
+          "label": "Prenez-vous un anticoagulant ?",
           "options": {
             "No": "Non",
             "Yes": "Oui"
+          }
+        },
+        "smoking": {
+          "options": {
+            "Never": "Jamais",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
           }
         }
       }

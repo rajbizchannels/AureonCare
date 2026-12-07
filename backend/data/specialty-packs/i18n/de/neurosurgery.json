@@ -17,6 +17,11 @@
       "name": "Folgekonsultation"
     }
   },
+  "offerings": {
+    "Epidural Steroid Injection": {
+      "name": "Epidurale Steroidinjektion"
+    }
+  },
   "formTemplates": {
     "neurosurgical-intake": {
       "fields": {
@@ -25,7 +30,8 @@
         },
         "symptom_area": {
           "options": {
-            "Neck": "Nacken"
+            "Neck": "Nacken",
+            "Back": "Rücken"
           }
         },
         "red_flags": {

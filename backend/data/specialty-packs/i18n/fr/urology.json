@@ -17,6 +17,9 @@
   "formTemplates": {
     "urology-intake": {
       "fields": {
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
+        },
         "stream": {
           "options": {
             "Normal": "Normal",
@@ -27,6 +30,9 @@
           "options": {
             "None": "Aucun"
           }
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
         }
       }
     }

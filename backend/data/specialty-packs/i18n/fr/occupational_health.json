@@ -1,9 +1,19 @@
 {
   "code": "occupational_health",
   "language": "fr",
+  "serviceCategories": {
+    "Immunisation": {
+      "name": "Vaccination"
+    }
+  },
   "formTemplates": {
     "occupational-health-questionnaire": {
       "fields": {
+        "exposures": {
+          "options": {
+            "Driving": "Conduite"
+          }
+        },
         "medications": {
           "label": "Médicaments actuels"
         }

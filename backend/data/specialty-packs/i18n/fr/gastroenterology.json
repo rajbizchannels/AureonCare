@@ -24,11 +24,18 @@
             "Constipation": "Constipation"
           }
         },
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
+        },
         "anticoagulants": {
+          "label": "Prenez-vous un anticoagulant ?",
           "options": {
             "No": "Non",
             "Yes": "Oui"
           }
+        },
+        "alcohol": {
+          "label": "Alcool au cours d’une semaine type"
         }
       }
     }

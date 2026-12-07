@@ -1,26 +1,148 @@
 {
   "code": "general_practice",
   "language": "fr",
+  "label": "Médecine générale",
+  "description": "Configuration de départ pour un cabinet de médecine générale ou de médecine de famille : types de rendez-vous programmés et du jour, catalogue de prévention et de suivi des maladies chroniques, et questionnaire d’accueil général.",
+  "terminology": {
+    "provider": "Médecin généraliste",
+    "providers": "Médecins généralistes"
+  },
   "serviceCategories": {
     "Consultations": {
       "name": "Consultations"
+    },
+    "Preventive Care": {
+      "name": "Prévention"
+    },
+    "Chronic Disease Management": {
+      "name": "Suivi des maladies chroniques"
+    },
+    "Minor Procedures": {
+      "name": "Petits actes"
     }
   },
   "appointmentTypes": {
     "New Patient Consultation": {
       "name": "Consultation nouveau patient"
+    },
+    "Routine Appointment": {
+      "name": "Rendez-vous programmé"
+    },
+    "Same-day / Urgent": {
+      "name": "Consultation du jour / urgente"
+    },
+    "Chronic Disease Review": {
+      "name": "Bilan de maladie chronique"
+    },
+    "Health Check": {
+      "name": "Bilan de santé"
+    },
+    "Immunisation": {
+      "name": "Vaccination"
+    },
+    "Telephone Consultation": {
+      "name": "Consultation téléphonique"
     }
   },
   "offerings": {
+    "New Patient Office Visit": {
+      "name": "Consultation nouveau patient"
+    },
+    "Established Patient Office Visit, Brief": {
+      "name": "Consultation patient connu, courte"
+    },
+    "Established Patient Office Visit, Standard": {
+      "name": "Consultation patient connu, standard"
+    },
+    "Established Patient Office Visit, Extended": {
+      "name": "Consultation patient connu, longue"
+    },
+    "Adult Preventive Visit, 18-39": {
+      "name": "Consultation de prévention adulte, 18-39 ans"
+    },
+    "Adult Preventive Visit, 40-64": {
+      "name": "Consultation de prévention adulte, 40-64 ans"
+    },
+    "Adult Preventive Visit, 65+": {
+      "name": "Consultation de prévention adulte, 65 ans et plus"
+    },
+    "Immunisation Administration": {
+      "name": "Administration d’un vaccin"
+    },
+    "Venepuncture": {
+      "name": "Prise de sang"
+    },
+    "Diabetes Review": {
+      "name": "Suivi du diabète"
+    },
+    "Hypertension Review": {
+      "name": "Suivi de l’hypertension"
+    },
+    "Asthma / COPD Review": {
+      "name": "Suivi de l’asthme / BPCO"
+    },
     "Medication Review": {
       "name": "Révision du traitement"
+    },
+    "Wound Care and Dressing": {
+      "name": "Soins de plaie et pansement"
+    },
+    "Ear Syringing": {
+      "name": "Lavage d’oreille"
+    }
+  },
+  "inventoryCategories": {
+    "gp_consumables": {
+      "name": "Consommables de consultation"
+    },
+    "gp_vaccines": {
+      "name": "Vaccins"
+    },
+    "gp_dressings": {
+      "name": "Pansements et soins des plaies"
+    },
+    "gp_diagnostics": {
+      "name": "Examens de biologie délocalisée"
     }
   },
   "formTemplates": {
     "gp-new-patient-intake": {
+      "name": "Questionnaire d’accueil nouveau patient",
       "fields": {
         "reason": {
           "label": "Quel est le motif de votre visite aujourd’hui ?"
+        },
+        "duration": {
+          "label": "Depuis combien de temps cela dure-t-il ?"
+        },
+        "past_conditions": {
+          "label": "Maladies en cours"
+        },
+        "medications": {
+          "label": "Médicaments actuels, y compris ceux achetés sans ordonnance"
+        },
+        "allergies": {
+          "label": "Allergies et réactions observées"
+        },
+        "surgeries": {
+          "label": "Opérations antérieures"
+        },
+        "family_history": {
+          "label": "Maladies présentes dans votre famille"
+        },
+        "smoking": {
+          "label": "Fumez-vous ?",
+          "options": {
+            "Never": "Jamais",
+            "Ex-smoker": "Ancien fumeur",
+            "Current smoker": "Fumeur actuel"
+          }
+        },
+        "alcohol": {
+          "label": "Alcool au cours d’une semaine type"
+        },
+        "exercise": {
+          "label": "Activité physique au cours d’une semaine type"
         }
       }
     }
