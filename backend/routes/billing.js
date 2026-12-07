@@ -68,7 +68,11 @@ router.get('/quotes/:id', async (req, res) => {
       return res.status(404).json({ error: 'Quote not found' });
     }
     const itemsResult = await pool.query(
-      'SELECT * FROM billing_quote_items WHERE quote_id = $1 ORDER BY sort_order',
+      // The line keeps its own description; offering_status says whether the service it was
+      // billed from has since been turned off or deleted, so the screen can mark it.
+      `SELECT it.*, CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END AS offering_status
+         FROM billing_quote_items it LEFT JOIN healthcare_offerings ho ON ho.id = it.offering_id
+        WHERE it.quote_id = $1 ORDER BY it.sort_order`,
       [req.params.id]
     );
     const quote = toCamelCase(quoteResult.rows[0]);
@@ -331,7 +335,11 @@ router.get('/invoices/:id', async (req, res) => {
       return res.status(404).json({ error: 'Invoice not found' });
     }
     const itemsResult = await pool.query(
-      'SELECT * FROM billing_invoice_items WHERE invoice_id = $1 ORDER BY sort_order',
+      // The line keeps its own description; offering_status says whether the service it was
+      // billed from has since been turned off or deleted, so the screen can mark it.
+      `SELECT it.*, CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END AS offering_status
+         FROM billing_invoice_items it LEFT JOIN healthcare_offerings ho ON ho.id = it.offering_id
+        WHERE it.invoice_id = $1 ORDER BY it.sort_order`,
       [req.params.id]
     );
     const invoice = toCamelCase(invoiceResult.rows[0]);

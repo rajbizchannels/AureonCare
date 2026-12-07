@@ -4,6 +4,7 @@ import MedicalCodeMultiSelect from './MedicalCodeMultiSelect';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 
 // Categories whose templates can serve as an offering's consent form.
 const CONSENT_CATEGORIES = ['consent', 'privacy', 'legal'];
@@ -305,7 +306,14 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     disabled={loadingCategories}
                   >
                     <option value="">{loadingCategories ? t.loading || 'Loading...' : t.selectCategory || 'Select category'}</option>
-                    {categories.map(cat => (
+                    {/* Only active categories can be picked. A service already filed under one
+                        that has since been turned off or deleted keeps it, marked. */}
+                    {formData.categoryId && !categories.some(c => String(c.id) === String(formData.categoryId) && c.is_active !== false) && (
+                      <option value={formData.categoryId}>
+                        {`${editingOffering?.category_name || categories.find(c => String(c.id) === String(formData.categoryId))?.name || (t.serviceCategory || 'Service Category')}${statusSuffix(editingOffering?.category_deleted_at ? 'deleted' : 'inactive', t)}`}
+                      </option>
+                    )}
+                    {categories.filter(cat => cat.is_active !== false).map(cat => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
                       </option>

@@ -3,16 +3,19 @@ import { Calendar, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 
-const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotification, t }) => {
-  const { logFormView, logCreate, logError, startAction } = useAudit();
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    durationMinutes: '30',
-    color: '#3B82F6',
-    isActive: true,
-    displayOrder: '0'
-  });
+// Creates a type, or edits one when `editingAppointmentType` is given (saved with PUT).
+const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotification, t, editingAppointmentType = null }) => {
+  const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
+  const editing = editingAppointmentType;
+  const isEdit = !!(editing && editing.id != null);
+  const [formData, setFormData] = useState(() => ({
+    name: editing?.name || '',
+    description: editing?.description || '',
+    durationMinutes: String(editing?.durationMinutes ?? editing?.duration_minutes ?? 30),
+    color: editing?.color || '#3B82F6',
+    isActive: editing ? (editing.isActive ?? editing.is_active ?? true) !== false : true,
+    displayOrder: String(editing?.displayOrder ?? editing?.display_order ?? 0)
+  }));
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showSuccessConfirmation, setShowSuccessConfirmation] = useState(false);
 
@@ -22,10 +25,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
     logFormView('NewAppointmentTypeForm', {
       module: 'Admin',
       metadata: {
-        mode: 'create',
+        mode: isEdit ? 'edit' : 'create',
       },
     });
-  }, [logFormView, startAction]);
+  }, [logFormView, startAction, isEdit]);
 
   // ESC key handler
   useEffect(() => {
@@ -63,6 +66,19 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
     };
 
     try {
+      if (isEdit) {
+        const updated = await api.updateAppointmentType(editing.id, appointmentTypeData);
+        logUpdate('NewAppointmentTypeForm', editing, appointmentTypeData, {
+          module: 'Admin',
+          resource_id: editing.id,
+          metadata: { name: appointmentTypeData.name },
+        });
+        await addNotification('success', `${t.appointmentTypeUpdated || 'Appointment type updated'}: ${(updated && updated.name) || appointmentTypeData.name}`);
+        onSuccess(updated);
+        onClose();
+        return;
+      }
+
       const newAppointmentType = await api.createAppointmentType(appointmentTypeData);
 
       // Log successful creation
@@ -87,8 +103,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
         onClose();
       }, 2000);
     } catch (err) {
-      console.error('Error creating appointment type:', err);
-      addNotification('alert', err.message || t.failedToCreateAppointmentType || 'Failed to create appointment type. Please try again.');
+      console.error(isEdit ? 'Error updating appointment type:' : 'Error creating appointment type:', err);
+      addNotification('alert', err.message || (isEdit
+        ? (t.failedToUpdateAppointmentType || 'Failed to save the appointment type. Please try again.')
+        : (t.failedToCreateAppointmentType || 'Failed to create appointment type. Please try again.')));
 
       // Log error
       logError('NewAppointmentTypeForm', 'form', err.message || 'Failed to create appointment type', {
@@ -116,10 +134,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title="Add Appointment Type"
-        message="Are you sure you want to add this appointment type?"
+        title={isEdit ? 'Save Appointment Type' : 'Add Appointment Type'}
+        message={isEdit ? 'Save the changes to this appointment type?' : 'Are you sure you want to add this appointment type?'}
         type="confirm"
-        confirmText="Add"
+        confirmText={isEdit ? 'Save' : 'Add'}
         cancelText="Cancel"
       />
       <ConfirmationModal
@@ -142,7 +160,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
               <Calendar className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
             </div>
-            <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.newAppointmentType || 'New Appointment Type'}</h2>
+            <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{isEdit ? (t.editAppointmentType || 'Edit Appointment Type') : (t.newAppointmentType || 'New Appointment Type')}</h2>
           </div>
           <button onClick={onClose} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
             <X className={`w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
@@ -276,7 +294,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
               className={`flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
             >
               <Save className="w-5 h-5" />
-              {t.addAppointmentType || 'Add Appointment Type'}
+              {isEdit ? (t.saveChanges || 'Save Changes') : (t.addAppointmentType || 'Add Appointment Type')}
             </button>
           </div>
         </form>

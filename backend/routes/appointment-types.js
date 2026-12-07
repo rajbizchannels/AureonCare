@@ -40,7 +40,7 @@ router.get('/', optionalAuth, publicBookingTenant, async (req, res) => {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(`
       SELECT * FROM appointment_types
-      WHERE is_active = true
+      WHERE is_active = true AND deleted_at IS NULL
       ORDER BY display_order ASC, name ASC
     `);
 
@@ -52,12 +52,13 @@ router.get('/', optionalAuth, publicBookingTenant, async (req, res) => {
   }
 });
 
-// Get all appointment types (admin only - includes inactive)
+// Get all appointment types (admin only - includes inactive, leaves out deleted ones)
 router.get('/all', authenticate, authorize('admin'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(`
       SELECT * FROM appointment_types
+      WHERE deleted_at IS NULL
       ORDER BY display_order ASC, name ASC
     `);
 
@@ -150,7 +151,7 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
         is_active = COALESCE($5, is_active),
         display_order = COALESCE($6, display_order),
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7
+      WHERE id = $7 AND deleted_at IS NULL
       RETURNING *
     `, [name, description, durationMinutes, color, isActive, displayOrder, id]);
 
@@ -171,26 +172,21 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
 });
 
 // Delete appointment type (admin only)
+//
+// A soft delete: the row stays, turned off and stamped deleted_at, so it drops out of every
+// booking dropdown and the admin list, while appointments booked with it keep their type
+// (they store it by name) and can still be opened, edited, billed and reported on. Marked
+// customised so a specialty-pack upgrade never brings it back (services/specialtyPack.js).
 router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { id } = req.params;
 
-    // Check if type is in use
-    const usageCheck = await pool.query(
-      'SELECT COUNT(*) FROM appointments WHERE appointment_type = (SELECT name FROM appointment_types WHERE id = $1)',
-      [id]
-    );
-
-    if (parseInt(usageCheck.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete appointment type that is in use',
-        message: 'This appointment type is being used by existing appointments. Consider deactivating it instead.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM appointment_types WHERE id = $1 RETURNING *',
+      `UPDATE appointment_types
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 

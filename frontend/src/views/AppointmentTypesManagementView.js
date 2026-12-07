@@ -18,7 +18,7 @@ const AppointmentTypesManagementView = ({
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
   const [deletingId, setDeletingId] = useState(null);
   const [showFormLocal, setShowFormLocal] = useState(false);
-  const [, setEditingAppointmentTypeLocal] = useState(null);
+  const [editingAppointmentTypeLocal, setEditingAppointmentTypeLocal] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const { logViewAccess } = useAudit();
@@ -34,7 +34,9 @@ const AppointmentTypesManagementView = ({
   const loadAppointmentTypes = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await api.getAppointmentTypes();
+      // Admins see inactive types too, so they can edit and turn them back on. Anyone the
+      // admin-only list refuses still gets the active ones.
+      const data = await api.getAllAppointmentTypes().catch(() => api.getAppointmentTypes());
       setAppointmentTypes(data || []);
     } catch (error) {
       console.error('Error loading appointment types:', error);
@@ -99,7 +101,7 @@ const AppointmentTypesManagementView = ({
         }}
         onConfirm={handleDelete}
         title="Delete Appointment Type"
-        message="Are you sure you want to delete this appointment type? This action cannot be undone."
+        message="Delete this appointment type? It will no longer be offered when booking. Appointments already booked with it keep it."
         type="danger"
         confirmText="Delete"
         cancelText="Cancel"
@@ -135,8 +137,10 @@ const AppointmentTypesManagementView = ({
         {showFormLocal && (
           <div className="mb-6">
             <NewAppointmentTypeForm
+              key={editingAppointmentTypeLocal ? editingAppointmentTypeLocal.id : 'new'}
               theme={theme}
               api={api}
+              editingAppointmentType={editingAppointmentTypeLocal}
               onClose={() => {
                 setShowFormLocal(false);
                 setEditingAppointmentTypeLocal(null);

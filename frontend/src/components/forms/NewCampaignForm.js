@@ -35,7 +35,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings({ active: true });
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);

@@ -538,6 +538,10 @@ const DashboardView = ({
 
                 return false;
               })
+              // Soonest first. The list arrives in whatever order the caller holds it (newest
+              // first from the server, or re-sorted elsewhere), so the next three were not
+              // necessarily the three shown.
+              .sort((a, b) => new Date(String(a.start_time).replace(' ', 'T')) - new Date(String(b.start_time).replace(' ', 'T')))
               .slice(0, 3)
               .map(apt => {
               const patient = patients.find(p => p.id === apt.patient_id);
