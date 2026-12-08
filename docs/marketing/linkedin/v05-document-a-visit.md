@@ -138,6 +138,8 @@ Open a chart in a workspace of your own: https://app.aureoncare.tech
 
 We are opening AureonCare to our first clinics and hospitals, and early partners get preferential terms along with direct access to the team building it. If that is you, start at https://app.aureoncare.tech or reply to this issue and we will take it from there.
 
+The full Getting Started series is on our channel: https://youtube.com/@aureoncare
+
 Subscribe to Running the Practice for a new walkthrough each month.
 ```
 
@@ -170,7 +172,7 @@ Two-minute walkthrough:
 
 [ VIDEO 5 LINK ]
 
-Try it yourself: https://app.aureoncare.tech
+We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
 #ClinicalDocumentation #HealthcareIT #EHR #PatientExperience #MedicalPractice #OpenNotes
 ```
