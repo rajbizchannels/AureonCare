@@ -63,6 +63,9 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const doc2 = await mk('doctor', 'Drew');
   const desk = await mk('receptionist', 'Rae');
   // Specialty charts are switched on by the practice's specialties (Practice Setup).
+  const CF = require(path.join(BACKEND, 'services/clinicalFeatures.js'));
+  check('meal plans and the food diary are for nutrition practices only', CF.featuresFor(['nutrition']).mealPlans && CF.featuresFor(['nutrition']).foodDiary
+    && !['general_practice', 'internal_medicine', 'endocrinology', 'complementary_medicine', 'paediatrics', 'fertility'].some((c) => CF.featuresFor([c]).mealPlans || CF.featuresFor([c]).foodDiary));
   const SPECIALTIES = ['dentistry', 'dermatology', 'general_practice'];
   await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: SPECIALTIES });
   const P = crypto.randomUUID();
