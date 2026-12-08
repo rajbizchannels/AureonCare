@@ -7,12 +7,15 @@ import { canPatientCancel, isJoinable } from '@/lib/agenda';
 import { formatDate } from '@/lib/format';
 import { formatTime, fullName, humanStatus, isUpcoming, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Appointment } from '@/lib/api';
 import { timeOf, toDate } from '@/lib/time';
 
 /** Upcoming and past, split by a segmented control rather than two screens. */
 export const PatientVisitsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter } = useLayout();
   const [segment, setSegment] = useState<'upcoming' | 'past'>('upcoming');
@@ -113,11 +116,11 @@ export const PatientVisitsScreen: React.FC = () => {
         keyExtractor={(a) => a.id}
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
         refreshControl={
-          <RefreshControl refreshing={visits.refreshing} onRefresh={visits.refresh} tintColor={palette.accent} />
+          <RefreshControl refreshing={visits.refreshing} onRefresh={visits.refresh} tintColor={colors.accent} />
         }
         ListEmptyComponent={
           visits.error ? null : <EmptyState
-            icon={<CalendarDays size={34} color={palette.textFaint} />}
+            icon={<CalendarDays size={34} color={colors.textFaint} />}
             title={segment === 'upcoming' ? 'Nothing booked' : 'No past visits'}
             hint={segment === 'upcoming' ? 'Your care team will confirm new appointments here.' : undefined}
           />
@@ -157,7 +160,7 @@ export const PatientVisitsScreen: React.FC = () => {
                   accessibilityLabel="Join this video visit"
                   style={styles.joinBtn}
                 >
-                  <Video size={18} color={palette.text} />
+                  <Video size={18} color={colors.onAccent} />
                 </Pressable>
               ) : segment === 'upcoming' && actorIsPortal && canPatientCancel(item) ? (
                 <Pressable
@@ -180,8 +183,8 @@ export const PatientVisitsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   segmentWrap: { paddingTop: space.md, paddingBottom: space.sm },
   segment: {
     minHeight: 44,
@@ -189,23 +192,23 @@ const styles = StyleSheet.create({
     gap: 3,
     padding: 3,
     borderRadius: 9,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: palette.hairline,
+    borderColor: c.hairline,
   },
   segmentItem: { flex: 1, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  segmentItemOn: { backgroundColor: palette.raised },
-  segmentLabel: { ...type.sm, color: palette.textMuted },
-  segmentLabelOn: { color: palette.text, fontWeight: '600' },
+  segmentItemOn: { backgroundColor: c.raised },
+  segmentLabel: { ...type.sm, color: c.textMuted },
+  segmentLabelOn: { color: c.text, fontWeight: '600' },
   list: { paddingVertical: space.sm, gap: space.sm, flexGrow: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   dateCol: { width: 46, alignItems: 'center' },
-  month: { ...type.xs, color: palette.textMuted, letterSpacing: 0.5 },
-  day: { ...type.xl, color: palette.text, fontWeight: '700' },
-  rule: { width: 1, alignSelf: 'stretch', backgroundColor: palette.hairline },
+  month: { ...type.xs, color: c.textMuted, letterSpacing: 0.5 },
+  day: { ...type.xl, color: c.text, fontWeight: '700' },
+  rule: { width: 1, alignSelf: 'stretch', backgroundColor: c.hairline },
   grow: { flex: 1, minWidth: 0 },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 3 },
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 3 },
   chips: { flexDirection: 'row', gap: 6, marginTop: space.sm },
   cancelBtn: {
     minHeight: 44,
@@ -213,17 +216,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cancelLabel: { ...type.sm, color: palette.danger, fontWeight: '600' },
+  cancelLabel: { ...type.sm, color: c.danger, fontWeight: '600' },
   joinBtn: {
     width: 44,
     height: 44,
     borderRadius: radius.md,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

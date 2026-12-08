@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, SecondaryButton, Skeleton } from '@/components/ui';
 import { formatDate, fullName, isPastDue, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Recall, RecallCallOutcome } from '@/lib/api';
 
 const OUTCOMES: { value: RecallCallOutcome; label: string }[] = [
@@ -22,6 +23,8 @@ const OUTCOMES: { value: RecallCallOutcome; label: string }[] = [
  * the web. Uses `/api/recalls`, which requires the appointments module.
  */
 export const RecallsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [busy, setBusy] = useState<string | null>(null);
@@ -111,7 +114,7 @@ export const RecallsScreen: React.FC = () => {
         { paddingHorizontal: gutter, maxWidth: maxContentWidth, alignSelf: 'center', width: '100%' },
       ]}
       refreshControl={
-        <RefreshControl refreshing={recalls.refreshing} onRefresh={recalls.refresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={recalls.refreshing} onRefresh={recalls.refresh} tintColor={colors.accent} />
       }
       initialNumToRender={12}
       windowSize={9}
@@ -124,7 +127,7 @@ export const RecallsScreen: React.FC = () => {
       ListEmptyComponent={
         recalls.error ? null : (
           <EmptyState
-            icon={<BellRing size={34} color={palette.textFaint} />}
+            icon={<BellRing size={34} color={colors.textFaint} />}
             title="No recalls due"
             hint="Patients due back for a recall appear here."
           />
@@ -148,7 +151,7 @@ export const RecallsScreen: React.FC = () => {
               {item.phone ? (
                 <SecondaryButton
                   label="Call"
-                  icon={<Phone size={16} color={palette.textStrong} />}
+                  icon={<Phone size={16} color={colors.textStrong} />}
                   onPress={() => call(item)}
                   disabled={busy !== null}
                   style={styles.grow}
@@ -157,7 +160,7 @@ export const RecallsScreen: React.FC = () => {
               {item.email ? (
                 <SecondaryButton
                   label="Email reminder"
-                  icon={<Mail size={16} color={palette.textStrong} />}
+                  icon={<Mail size={16} color={colors.textStrong} />}
                   busy={busy === item.id}
                   disabled={busy !== null && busy !== item.id}
                   onPress={() => void remind(item)}
@@ -172,15 +175,15 @@ export const RecallsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.lg, gap: space.sm, flexGrow: 1 },
   header: { gap: space.sm },
-  note: { ...type.sm, color: palette.textStrong },
+  note: { ...type.sm, color: c.textStrong },
   row: { gap: space.md, padding: space.md },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   grow: { flex: 1, minWidth: 0 },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
+  name: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   actions: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
-});
+}));

@@ -6,7 +6,8 @@ import { Card, EmptyState, ErrorNote, Segmented, SectionLabel, Skeleton } from '
 import { formatDate, useResource } from '@/lib/useResource';
 import { dayOfPlan, mealLabel } from '@/lib/programmes';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { radius, space, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { SharedMealPlan } from '@/lib/api';
 
 const num = (v: number | string | null | undefined): number | null => {
@@ -20,6 +21,8 @@ const num = (v: number | string | null | undefined): number | null => {
  * Editing stays with the practitioner on the web.
  */
 export const PatientMealPlanScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const patientId = account?.id;
@@ -52,14 +55,14 @@ export const PatientMealPlanScreen: React.FC = () => {
       style={styles.fill}
       contentContainerStyle={[styles.content, { paddingHorizontal: gutter, maxWidth: maxContentWidth }]}
       refreshControl={
-        <RefreshControl refreshing={plans.refreshing} onRefresh={plans.refresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={plans.refreshing} onRefresh={plans.refresh} tintColor={colors.accent} />
       }
     >
       {plans.error ? <ErrorNote message={plans.error} onRetry={() => void plans.retry()} /> : null}
 
       {!plans.error && !current ? (
         <EmptyState
-          icon={<Salad size={34} color={palette.textFaint} />}
+          icon={<Salad size={34} color={colors.textFaint} />}
           title="No meal plan yet"
           hint="When your dietitian shares a plan with you, it appears here."
         />
@@ -147,31 +150,31 @@ export const PatientMealPlanScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, alignSelf: 'center', width: '100%' },
-  title: { ...type.lg, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
-  notes: { ...type.sm, color: palette.textStrong, marginTop: space.sm },
+  title: { ...type.lg, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
+  notes: { ...type.sm, color: c.textStrong, marginTop: space.sm },
   days: { gap: space.sm },
   day: {
     minHeight: HIT_SLOP_MIN,
     paddingHorizontal: space.md,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
     justifyContent: 'center',
   },
-  dayOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
-  dayLabel: { ...type.sm, color: palette.textSecondary, fontWeight: '600' },
-  dayLabelOn: { color: palette.text },
+  dayOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
+  dayLabel: { ...type.sm, color: c.textSecondary, fontWeight: '600' },
+  dayLabelOn: { color: c.onAccent },
   section: { gap: space.sm },
   mealCard: { paddingVertical: space.sm },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingVertical: space.sm },
-  lineDivided: { borderTopWidth: 1, borderTopColor: palette.hairline },
+  lineDivided: { borderTopWidth: 1, borderTopColor: c.hairline },
   grow: { flex: 1, minWidth: 0 },
-  food: { ...type.base, color: palette.text, fontWeight: '500' },
-  kcal: { ...type.sm, color: palette.textSecondary },
-  total: { ...type.sm, color: palette.textMuted, textAlign: 'right' },
-});
+  food: { ...type.base, color: c.text, fontWeight: '500' },
+  kcal: { ...type.sm, color: c.textSecondary },
+  total: { ...type.sm, color: c.textMuted, textAlign: 'right' },
+}));

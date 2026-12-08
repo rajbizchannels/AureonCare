@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { LabOrder, Prescription } from '@/lib/api';
 import type { ChipTone } from '@/components/ui';
 
@@ -18,6 +19,8 @@ import type { ChipTone } from '@/components/ui';
  * a half-built prescribing form would not be.
  */
 export const StaffOrdersScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [segment, setSegment] = useState<'prescriptions' | 'labs'>('prescriptions');
@@ -68,15 +71,15 @@ export const StaffOrdersScreen: React.FC = () => {
             <RefreshControl
               refreshing={prescriptions.refreshing}
               onRefresh={prescriptions.refresh}
-              tintColor={palette.accent}
+              tintColor={colors.accent}
             />
           }
           ListEmptyComponent={
-            <EmptyState icon={<Pill size={34} color={palette.textFaint} />} title="No prescriptions" />
+            <EmptyState icon={<Pill size={34} color={colors.textFaint} />} title="No prescriptions" />
           }
           renderItem={({ item }) => (
             <Card style={styles.row}>
-              <Pill size={18} color={palette.violet} />
+              <Pill size={18} color={colors.violet} />
               <View style={styles.grow}>
                 <Text style={styles.title}>
                   {item.medication_name ?? item.brand_name ?? item.generic_name ?? 'Medication'}
@@ -96,14 +99,14 @@ export const StaffOrdersScreen: React.FC = () => {
           keyExtractor={(l) => String(l.id)}
           contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
           refreshControl={
-            <RefreshControl refreshing={labs.refreshing} onRefresh={labs.refresh} tintColor={palette.accent} />
+            <RefreshControl refreshing={labs.refreshing} onRefresh={labs.refresh} tintColor={colors.accent} />
           }
           ListEmptyComponent={
-            <EmptyState icon={<FlaskConical size={34} color={palette.textFaint} />} title="No lab orders" />
+            <EmptyState icon={<FlaskConical size={34} color={colors.textFaint} />} title="No lab orders" />
           }
           renderItem={({ item }) => (
             <Card style={styles.row}>
-              <FlaskConical size={18} color={palette.info} />
+              <FlaskConical size={18} color={colors.info} />
               <View style={styles.grow}>
                 <Text style={styles.title}>{item.order_number ?? 'Lab order'}</Text>
                 <Text style={styles.meta}>
@@ -132,8 +135,8 @@ const statusTone = (status: string): ChipTone => {
   return 'neutral';
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   segmentWrap: { paddingTop: space.md, paddingBottom: space.sm },
   segment: {
     height: 40,
@@ -141,18 +144,18 @@ const styles = StyleSheet.create({
     gap: 3,
     padding: 3,
     borderRadius: 9,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderWidth: 1,
-    borderColor: palette.hairline,
+    borderColor: c.hairline,
   },
   segmentItem: { flex: 1, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
-  segmentItemOn: { backgroundColor: palette.raised },
-  segmentLabel: { ...type.sm, color: palette.textMuted },
-  segmentLabelOn: { color: palette.text, fontWeight: '600' },
+  segmentItemOn: { backgroundColor: c.raised },
+  segmentLabel: { ...type.sm, color: c.textMuted },
+  segmentLabelOn: { color: c.text, fontWeight: '600' },
   list: { paddingVertical: space.sm, gap: space.sm, flexGrow: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   grow: { flex: 1, minWidth: 0 },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   chips: { gap: 6, alignItems: 'flex-end' },
-});
+}));

@@ -93,7 +93,8 @@ the root, not under `/api` like everything else — and falls back to
 
 | Path | What it does |
 |---|---|
-| `src/theme/tokens.ts` | Colours, type scale, spacing — the literal Tailwind values the web app uses, so the two clients cannot drift |
+| `src/theme/tokens.ts` | Light and dark palettes, type scale, spacing — the literal Tailwind values the web app uses, so the two clients cannot drift |
+| `src/theme/ThemeProvider.tsx` | The Appearance setting, `useTheme()` and `makeStyles()` (see Theming) |
 | `src/lib/device.ts` | Device class and breakpoints; drives every responsive decision |
 | `src/lib/url.ts` | Server-address rules (pure, unit tested) |
 | `src/lib/permissions.ts` | The role → capability matrix, ported from the web app (pure, unit tested) |
@@ -310,8 +311,46 @@ offline errors with Retry, and foreground refresh.
 
 Not started: push notifications (no device-token endpoint; `expo-notifications`
 was removed), reschedule (the portal `PUT` does not check clashes), food diary,
-light mode (styles are built once, at module load), and opening a downloaded
-document in a viewer.
+and opening a downloaded document in a viewer.
+
+## Theming
+
+The app follows the phone's light or dark setting by default; More →
+Appearance offers System, Light and Dark. The choice is kept in preferences
+(`aureoncare.pref.appearance`), and a fixed choice also sets the native
+Appearance override so alerts and the keyboard match.
+
+`src/theme/tokens.ts` has `lightPalette` and `darkPalette` (and `lightTint` /
+`darkTint`) with the same keys. Light mode follows the web app's light theme:
+white and gray-50 surfaces, gray-200/300 borders, gray-900 text, gray-600/700
+secondary text, and darker accents (cyan-700 links and buttons, emerald-700,
+amber-800, red-700). `tests/theme.test.mjs` checks the pairs the screens use
+against WCAG AA in both schemes: 4.5:1 for text, 3:1 for icons and input
+outlines, including status text on its own tint.
+
+Screens never import a palette directly. The pattern, in every file:
+
+```tsx
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  title: { color: c.text },
+  note: { backgroundColor: t.warningSoft, color: c.warningText },
+}));
+
+export const Something: React.FC = () => {
+  const { colors } = useTheme();      // for icon colours, spinners, placeholders
+  const styles = useStyles();          // built once per scheme, shared
+  return <Text style={styles.title}>…</Text>;
+};
+```
+
+Rules of thumb: text and icons drawn on an accent, success or danger fill use
+`onAccent`; `textFaint` is for icons only; input outlines use `borderStrong`;
+card borders and dividers use `border` / `hairline`. The signature pad stays
+dark ink on white in both schemes, because that is the image the chart stores.
+Navigation (React Navigation theme, tab bar, headers) and the status bar
+follow the scheme; `app.json` has light and dark splash backgrounds for iOS
+and Android. `expo-system-ui` is a dependency because Android needs it for
+`userInterfaceStyle: "automatic"`.
 
 ## Releasing
 

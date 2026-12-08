@@ -10,7 +10,8 @@ import * as ImagePicker from 'expo-image-picker';
 import type { ApiClient, Disposition, Message, OutgoingAttachment, Thread } from '@/lib/api';
 import { Loading } from '@/components/ui';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 const FILING_LABEL: Record<string, string> = {
   patient_records: 'Filed to Patient Records',
@@ -28,6 +29,8 @@ export const Conversation: React.FC<{
   onBack: () => void;
   onSent: () => void;
 }> = ({ api, thread, isPatient, meId, onBack, onSent }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { isSplit } = useLayout();
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(true);
@@ -123,7 +126,7 @@ export const Conversation: React.FC<{
         {/* On a split tablet the list is already on screen, so Back is noise. */}
         {!isSplit && (
           <Pressable onPress={onBack} accessibilityRole="button" accessibilityLabel="Back" style={styles.backBtn}>
-            <ArrowLeft size={22} color={palette.textSecondary} />
+            <ArrowLeft size={22} color={colors.textSecondary} />
           </Pressable>
         )}
         <View style={styles.fill}>
@@ -136,7 +139,7 @@ export const Conversation: React.FC<{
 
       {thread.threadType === 'patient' && !isPatient && (
         <View style={styles.warning}>
-          <AlertTriangle size={14} color={palette.warningText} />
+          <AlertTriangle size={14} color={colors.warningText} />
           <Text style={styles.warningText}>
             The patient is a participant and can read every message here.
           </Text>
@@ -175,7 +178,7 @@ export const Conversation: React.FC<{
                       <Text style={styles.withdrawn}>This message was withdrawn.</Text>
                     ) : item.undecryptable ? (
                       <View style={styles.inlineRow}>
-                        <ShieldAlert size={14} color={palette.textSecondary} />
+                        <ShieldAlert size={14} color={colors.textSecondary} />
                         <Text style={styles.withdrawn}>This message could not be decrypted.</Text>
                       </View>
                     ) : (
@@ -184,7 +187,7 @@ export const Conversation: React.FC<{
 
                     {item.attachments.map((a) => (
                       <View key={a.id} style={styles.attachment}>
-                        <Paperclip size={13} color={mine ? palette.text : palette.accent} />
+                        <Paperclip size={13} color={mine ? colors.onAccent : colors.accent} />
                         <Text numberOfLines={1} style={[styles.attachmentName, mine && styles.bodyMine]}>
                           {a.fileName}
                         </Text>
@@ -197,7 +200,7 @@ export const Conversation: React.FC<{
                       .filter((f) => f.destination !== 'conversation')
                       .map((f, i) => (
                         <View key={`${f.destination}-${i}`} style={styles.filing}>
-                          <FileCheck size={12} color={mine ? palette.text : palette.textSecondary} />
+                          <FileCheck size={12} color={mine ? colors.onAccent : colors.textSecondary} />
                           <Text style={[styles.filingText, mine && styles.bodyMine]}>
                             {FILING_LABEL[f.destination]}
                           </Text>
@@ -216,7 +219,7 @@ export const Conversation: React.FC<{
       <View style={styles.composer}>
         {pending && (
           <View style={styles.pending}>
-            <Paperclip size={14} color={palette.textSecondary} />
+            <Paperclip size={14} color={colors.textSecondary} />
             <View style={styles.fill}>
               <Text numberOfLines={1} style={styles.pendingName}>{pending.fileName}</Text>
               <Text style={styles.pendingNote}>
@@ -231,13 +234,13 @@ export const Conversation: React.FC<{
 
         <View style={styles.composerRow}>
           <Pressable onPress={attach} accessibilityLabel="Attach a photo" style={styles.iconBtn}>
-            <Camera size={21} color={palette.textSecondary} />
+            <Camera size={21} color={colors.textSecondary} />
           </Pressable>
           <TextInput
             value={draft}
             onChangeText={setDraft}
             placeholder="Write a secure message…"
-            placeholderTextColor={palette.textMuted}
+            placeholderTextColor={colors.textMuted}
             multiline
             style={styles.input}
           />
@@ -248,7 +251,7 @@ export const Conversation: React.FC<{
             accessibilityLabel="Send"
             style={[styles.sendBtn, !canSend && styles.sendBtnIdle]}
           >
-            {sending ? <ActivityIndicator color={palette.text} /> : <Send size={19} color={palette.text} />}
+            {sending ? <ActivityIndicator color={colors.onAccent} /> : <Send size={19} color={colors.onAccent} />}
           </Pressable>
         </View>
 
@@ -262,7 +265,7 @@ export const Conversation: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
   header: {
     flexDirection: 'row',
@@ -271,46 +274,46 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   backBtn: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  subject: { ...type.lg, color: palette.text, fontWeight: '600' },
-  participants: { ...type.xs, color: palette.textMuted, marginTop: 2 },
+  subject: { ...type.lg, color: c.text, fontWeight: '600' },
+  participants: { ...type.xs, color: c.textMuted, marginTop: 2 },
   warning: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
-    backgroundColor: tint.warningSoft,
+    backgroundColor: t.warningSoft,
   },
-  warningText: { ...type.xs, color: palette.warningText, flex: 1 },
+  warningText: { ...type.xs, color: c.warningText, flex: 1 },
   transcript: { padding: space.lg, gap: space.md },
-  systemNote: { ...type.xs, color: palette.textFaint, textAlign: 'center' },
+  systemNote: { ...type.xs, color: c.textMuted, textAlign: 'center' },
   bubbleRow: { flexDirection: 'row' },
   alignEnd: { justifyContent: 'flex-end', alignSelf: 'flex-end' },
   alignStart: { justifyContent: 'flex-start' },
   bubbleWrap: { maxWidth: '82%' },
   bubbleMeta: { flexDirection: 'row', alignItems: 'baseline', gap: space.sm, marginBottom: 4 },
-  sender: { ...type.xs, color: palette.textStrong, fontWeight: '600' },
-  time: { ...type.xs, color: palette.textMuted },
+  sender: { ...type.xs, color: c.textStrong, fontWeight: '600' },
+  time: { ...type.xs, color: c.textMuted },
   bubble: { borderRadius: radius.lg, paddingHorizontal: 14, paddingVertical: 10, gap: 6 },
-  bubbleMine: { backgroundColor: palette.accentTo },
-  bubbleTheirs: { backgroundColor: palette.raised, borderWidth: 1, borderColor: palette.border },
-  body: { ...type.base, color: palette.textOnRaised },
-  bodyMine: { color: palette.text },
-  withdrawn: { ...type.base, color: palette.textSecondary, fontStyle: 'italic' },
+  bubbleMine: { backgroundColor: c.accentTo },
+  bubbleTheirs: { backgroundColor: c.raised, borderWidth: 1, borderColor: c.border },
+  body: { ...type.base, color: c.textOnRaised },
+  bodyMine: { color: c.onAccent },
+  withdrawn: { ...type.base, color: c.textSecondary, fontStyle: 'italic' },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   attachment: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
-  attachmentName: { ...type.xs, color: palette.accent, flex: 1 },
+  attachmentName: { ...type.xs, color: c.accent, flex: 1 },
   filing: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  filingText: { ...type.xs, color: palette.textSecondary },
-  error: { ...type.sm, color: palette.danger, paddingHorizontal: space.lg, paddingBottom: space.sm },
+  filingText: { ...type.xs, color: c.textSecondary },
+  error: { ...type.sm, color: c.danger, paddingHorizontal: space.lg, paddingBottom: space.sm },
   composer: {
     borderTopWidth: 1,
-    borderTopColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderTopColor: c.hairline,
+    backgroundColor: c.surface,
     padding: space.md,
     gap: space.sm,
   },
@@ -318,13 +321,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
-    backgroundColor: palette.raised,
+    backgroundColor: c.raised,
     borderRadius: radius.md,
     padding: space.sm,
   },
-  pendingName: { ...type.xs, color: palette.text, fontWeight: '500' },
-  pendingNote: { ...type.xs, color: palette.textMuted },
-  remove: { ...type.xs, color: palette.accent },
+  pendingName: { ...type.xs, color: c.text, fontWeight: '500' },
+  pendingNote: { ...type.xs, color: c.textMuted },
+  remove: { ...type.xs, color: c.accent },
   composerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   iconBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   input: {
@@ -333,21 +336,21 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.borderStrong,
+    backgroundColor: c.raised,
     paddingHorizontal: space.md,
     paddingTop: 12,
-    color: palette.text,
+    color: c.text,
     ...type.md,
   },
   sendBtn: {
     width: 44,
     height: 44,
     borderRadius: radius.md,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sendBtnIdle: { backgroundColor: palette.border },
-  composerNote: { ...type.xs, color: palette.textFaint },
-});
+  sendBtnIdle: { backgroundColor: c.border },
+  composerNote: { ...type.xs, color: c.textMuted },
+}));

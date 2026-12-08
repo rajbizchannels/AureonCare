@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { useLayout } from '@/lib/device';
 import { useResource, formatDate, formatTime } from '@/lib/useResource';
 import { EmptyState, ErrorNote, Loading } from '@/components/ui';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Notification } from '@/lib/api';
 
 /**
@@ -17,6 +18,8 @@ import type { Notification } from '@/lib/api';
  * the web header's bell offers.
  */
 export const NotificationsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account } = useSession();
   const { gutter } = useLayout();
   const [error, setError] = useState<string | null>(null);
@@ -59,12 +62,12 @@ export const NotificationsScreen: React.FC = () => {
           <RefreshControl
             refreshing={notifications.refreshing}
             onRefresh={notifications.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<Bell size={36} color={palette.textFaint} />}
+            icon={<Bell size={36} color={colors.textFaint} />}
             title="Nothing new"
             hint="Appointment changes, task assignments and alerts arrive here."
           />
@@ -92,8 +95,8 @@ export const NotificationsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: {
     flexDirection: 'row',
@@ -101,20 +104,20 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
   pressed: { opacity: 0.7 },
   unread: {
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: palette.accent,
+    backgroundColor: c.accent,
     marginTop: 6,
   },
   unreadHidden: { backgroundColor: 'transparent' },
   body: { flex: 1, gap: 3 },
-  message: { ...type.base, color: palette.text },
-  messageRead: { color: palette.textSecondary },
-  meta: { ...type.xs, color: palette.textMuted },
-});
+  message: { ...type.base, color: c.text },
+  messageRead: { color: c.textSecondary },
+  meta: { ...type.xs, color: c.textMuted },
+}));

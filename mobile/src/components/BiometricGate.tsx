@@ -4,7 +4,8 @@ import { Lock } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { PrimaryButton, SecondaryButton } from '@/components/ui';
 import { authenticate, biometricsEnabled, RELOCK_AFTER_MS } from '@/lib/biometrics';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Covers the signed-in app until the person proves it is them, when they have
@@ -19,6 +20,8 @@ import { palette, space, type } from '@/theme/tokens';
  * survives the lock: the person lands back on the screen they left.
  */
 export const BiometricGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { status, restoredSession, signOut } = useSession();
   const [locked, setLocked] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -76,7 +79,7 @@ export const BiometricGate: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       {locked && status === 'signed-in' ? (
         <View style={styles.cover} accessibilityViewIsModal>
-          <Lock size={40} color={palette.accent} />
+          <Lock size={40} color={colors.accent} />
           <Text style={styles.title} accessibilityRole="header">
             AureonCare is locked
           </Text>
@@ -89,17 +92,17 @@ export const BiometricGate: React.FC<{ children: React.ReactNode }> = ({ childre
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   fill: { flex: 1 },
   cover: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: palette.bg,
+    backgroundColor: c.bg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.md,
     padding: space.xl,
   },
-  title: { ...type.xl, color: palette.text, fontWeight: '700', textAlign: 'center' },
-  hint: { ...type.base, color: palette.textSecondary, textAlign: 'center' },
+  title: { ...type.xl, color: c.text, fontWeight: '700', textAlign: 'center' },
+  hint: { ...type.base, color: c.textSecondary, textAlign: 'center' },
   button: { alignSelf: 'stretch', maxWidth: 360, width: '100%' },
-});
+}));

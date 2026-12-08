@@ -9,13 +9,16 @@ import { useSession } from '@/context/SessionContext';
 import { SplitView } from '@/components/SplitView';
 import { ThreadList } from './ThreadList';
 import { Conversation } from './Conversation';
-import { palette, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * The inbox. One screen on a phone (list, then conversation), two panes on a
  * wide tablet — SplitView decides, so this component does not care which.
  */
 export const MessagesScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, isPatient } = useSession();
   const [threads, setThreads] = useState<Thread[]>([]);
   const [selected, setSelected] = useState<Thread | null>(null);
@@ -83,7 +86,7 @@ export const MessagesScreen: React.FC = () => {
           <View style={[styles.newRow, { paddingHorizontal: gutter }]}>
             <PrimaryButton
               label="New message"
-              icon={<SquarePen size={16} color={palette.text} />}
+              icon={<SquarePen size={16} color={colors.onAccent} />}
               onPress={() => {
                 setSelected(null);
                 setComposing(true);
@@ -138,7 +141,7 @@ export const MessagesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   newRow: { paddingTop: space.md, paddingBottom: space.xs },
-});
+}));

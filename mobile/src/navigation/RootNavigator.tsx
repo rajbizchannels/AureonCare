@@ -1,6 +1,6 @@
 import React from 'react';
-import { AppState } from 'react-native';
-import { NavigationContainer, DarkTheme, type Theme } from '@react-navigation/native';
+import { AppState, View } from 'react-native';
+import { NavigationContainer, DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
@@ -44,7 +44,7 @@ import { ChartSickNotesScreen } from '@/screens/staff/ChartSickNotesScreen';
 import { FormFillScreen } from '@/screens/forms/FormFillScreen';
 import { FormTemplatesScreen } from '@/screens/forms/FormTemplatesScreen';
 import { Loading } from '@/components/ui';
-import { palette } from '@/theme/tokens';
+import { makeStyles } from '@/theme';
 
 /**
  * One app, four shells, derived from the account.
@@ -68,29 +68,48 @@ import { palette } from '@/theme/tokens';
  *      "phone is for doing, tablet is for working".
  */
 
-const navTheme: Theme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: palette.bg,
-    card: palette.surface,
-    border: palette.hairline,
-    primary: palette.accent,
-    text: palette.text,
-  },
-};
+/**
+ * The navigation chrome in the current scheme: React Navigation's own theme
+ * (which colours the default header, card and tab bar), the tab bar, and the
+ * stack headers. Built once per scheme, like screen styles.
+ */
+const useNavChrome = makeStyles((c, _t, scheme) => {
+  const base = scheme === 'light' ? DefaultTheme : DarkTheme;
+  const navTheme: Theme = {
+    ...base,
+    dark: scheme === 'dark',
+    colors: {
+      ...base.colors,
+      background: c.bg,
+      card: c.surface,
+      border: c.hairline,
+      primary: c.accent,
+      text: c.text,
+      notification: c.dangerFill,
+    },
+  };
+  const tabScreenOptions = {
+    headerStyle: { backgroundColor: c.surface },
+    headerTitleStyle: { color: c.text },
+    headerShadowVisible: false,
+    tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.hairline },
+    tabBarActiveTintColor: c.accent,
+    tabBarInactiveTintColor: c.textMuted,
+    tabBarBadgeStyle: { backgroundColor: c.dangerFill, color: c.onAccent },
+  } as const;
+  const stackScreenOptions = {
+    headerShown: false,
+    headerStyle: { backgroundColor: c.surface },
+    headerTitleStyle: { color: c.text },
+    headerTintColor: c.accent,
+    headerShadowVisible: false,
+    contentStyle: { backgroundColor: c.bg },
+  } as const;
+  return { navTheme, tabScreenOptions, stackScreenOptions };
+});
 
 const Tabs = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
-
-const tabScreenOptions = {
-  headerStyle: { backgroundColor: palette.surface },
-  headerTitleStyle: { color: palette.text },
-  headerShadowVisible: false,
-  tabBarStyle: { backgroundColor: palette.surface, borderTopColor: palette.hairline },
-  tabBarActiveTintColor: palette.accent,
-  tabBarInactiveTintColor: palette.textMuted,
-} as const;
 
 type Nav = { navigate: (screen: string) => void };
 type IconProps = { color: string; size: number };
@@ -399,6 +418,7 @@ const RoleTabs: React.FC<{ openServer: () => void; navigate: (screen: string) =>
   }));
 
   const unread = useUnreadCount(can('messages'));
+  const { tabScreenOptions } = useNavChrome();
 
   return (
     <Tabs.Navigator screenOptions={tabScreenOptions}>
@@ -471,14 +491,17 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
 ];
 
 export const RootNavigator: React.FC = () => {
+  const { navTheme, stackScreenOptions } = useNavChrome();
   const { status } = useSession();
 
   return (
     <NavigationContainer theme={navTheme}>
       {status === 'loading' ? (
-        <Loading />
+        <View style={{ flex: 1, backgroundColor: navTheme.colors.background }}>
+          <Loading />
+        </View>
       ) : status === 'signed-out' ? (
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator screenOptions={stackScreenOptions}>
           <Stack.Screen name="SignIn">
             {({ navigation }: { navigation: Nav }) => (
               <SignInScreen
@@ -504,14 +527,7 @@ export const RootNavigator: React.FC = () => {
         // is opened from a pushed screen.
         <ActivePatientProvider>
           <Stack.Navigator
-            screenOptions={{
-              headerShown: false,
-              headerStyle: { backgroundColor: palette.surface },
-              headerTitleStyle: { color: palette.text },
-              headerTintColor: palette.accent,
-              headerShadowVisible: false,
-              contentStyle: { backgroundColor: palette.bg },
-            }}
+            screenOptions={stackScreenOptions}
           >
             <Stack.Screen name="App">
               {({ navigation }: { navigation: Nav }) => (

@@ -13,7 +13,8 @@ import {
   ADJUSTMENT_LABELS, PURPOSE_LABELS, blankDraft, dateRange, dayCount, draftFromRequest, draftProblem, plusDays, summary, toRequest,
   type Draft, type Fitness, type Purpose, type SickNote, type SickNoteRequest,
 } from '@/lib/sickNotes';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Sick notes for the patient open in Chart. Clinicians (doctors, nurses, or an admin who is
@@ -21,6 +22,8 @@ import { palette, radius, space, type } from '@/theme/tokens';
  * Notes are never edited: a wrong one is voided with a reason and a new one issued.
  */
 export const ChartSickNotesScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { patient } = useActivePatient();
   const { gutter, maxContentWidth } = useLayout();
@@ -101,7 +104,7 @@ export const ChartSickNotesScreen: React.FC = () => {
   }, [api, data]);
 
   if (!patient) {
-    return <EmptyState icon={<FileText size={34} color={palette.textFaint} />} title="No patient selected" hint="Choose someone in Patients first." />;
+    return <EmptyState icon={<FileText size={34} color={colors.textFaint} />} title="No patient selected" hint="Choose someone in Patients first." />;
   }
   if (data.loading) return <Loading />;
   const notes = data.data?.notes ?? [];
@@ -113,7 +116,7 @@ export const ChartSickNotesScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={[styles.content, { paddingHorizontal: gutter, maxWidth: maxContentWidth }]}
         keyboardShouldPersistTaps="handled"
-        refreshControl={<RefreshControl refreshing={data.refreshing} onRefresh={data.refresh} tintColor={palette.accent} />}
+        refreshControl={<RefreshControl refreshing={data.refreshing} onRefresh={data.refresh} tintColor={colors.accent} />}
       >
         <Text style={styles.patient}>{fullName(patient.first_name, patient.last_name)}</Text>
         {data.error ? <ErrorNote message={data.error} /> : null}
@@ -126,16 +129,16 @@ export const ChartSickNotesScreen: React.FC = () => {
             <Text style={styles.meta}>“{r.reason}”</Text>
             {canIssue ? (
               <View style={styles.actions}>
-                <Action icon={<Plus size={16} color={palette.accent} />} label="Issue from request" disabled={Boolean(draft) || busy === r.id}
+                <Action icon={<Plus size={16} color={colors.accent} />} label="Issue from request" disabled={Boolean(draft) || busy === r.id}
                   onPress={() => { setInfo(null); setDraft(draftFromRequest(r)); }} />
-                <Action icon={<Ban size={16} color={palette.danger} />} label="Decline" danger disabled={busy === r.id} onPress={() => declineRequest(r)} />
+                <Action icon={<Ban size={16} color={colors.danger} />} label="Decline" danger disabled={busy === r.id} onPress={() => declineRequest(r)} />
               </View>
             ) : <Text style={styles.hint}>A clinician will review this request.</Text>}
           </Card>
         ))}
 
         {canIssue && !draft ? (
-          <PrimaryButton label="Issue sick note" icon={<Plus size={16} color={palette.text} />} onPress={() => { setInfo(null); setDraft(blankDraft()); }} />
+          <PrimaryButton label="Issue sick note" icon={<Plus size={16} color={colors.onAccent} />} onPress={() => { setInfo(null); setDraft(blankDraft()); }} />
         ) : null}
         {!canIssue ? <Text style={styles.hint}>Only a clinician can issue sick notes. You can print or email existing ones.</Text> : null}
 
@@ -185,7 +188,7 @@ export const ChartSickNotesScreen: React.FC = () => {
               hint="Leave blank to print “A medical condition”. Only write a diagnosis the patient agreed to share." />
             <Text style={styles.label}>Comments</Text>
             <TextInput value={draft.comments} onChangeText={(v) => set({ comments: v })} multiline style={styles.textarea}
-              placeholder={draft.fitness === 'may_be_fit' ? 'Advice on what they can do' : 'Optional'} placeholderTextColor={palette.textMuted} />
+              placeholder={draft.fitness === 'may_be_fit' ? 'Advice on what they can do' : 'Optional'} placeholderTextColor={colors.textMuted} />
             <View style={styles.switchRow}>
               <Text style={styles.switchLabel}>Review needed at the end of this period</Text>
               <Switch value={draft.followUp} onValueChange={(v) => set({ followUp: v })} accessibilityLabel="Review needed" />
@@ -205,11 +208,11 @@ export const ChartSickNotesScreen: React.FC = () => {
             <Text style={styles.meta}>{[n.reference, n.issuerName, n.conditionText, n.emailedAt ? 'emailed' : null].filter(Boolean).join(' · ')}</Text>
             {n.status === 'voided' && n.voidReason ? <Text style={styles.voidReason}>Voided: {n.voidReason}</Text> : null}
             <View style={styles.actions}>
-              <Action icon={<Printer size={16} color={palette.accent} />} label="Print" onPress={() => void print(n.id, n.reference)} disabled={busy === n.id} />
+              <Action icon={<Printer size={16} color={colors.accent} />} label="Print" onPress={() => void print(n.id, n.reference)} disabled={busy === n.id} />
               {n.status === 'issued' ? (
                 <>
-                  <Action icon={<Mail size={16} color={palette.accent} />} label="Email" onPress={() => void email(n.id)} disabled={busy === n.id} />
-                  <Action icon={<Ban size={16} color={palette.danger} />} label="Void" danger onPress={() => voidNote(n)} disabled={busy === n.id} />
+                  <Action icon={<Mail size={16} color={colors.accent} />} label="Email" onPress={() => void email(n.id)} disabled={busy === n.id} />
+                  <Action icon={<Ban size={16} color={colors.danger} />} label="Void" danger onPress={() => voidNote(n)} disabled={busy === n.id} />
                 </>
               ) : null}
             </View>
@@ -220,40 +223,44 @@ export const ChartSickNotesScreen: React.FC = () => {
   );
 };
 
-const Action: React.FC<{ icon: React.ReactNode; label: string; onPress: () => void; disabled?: boolean; danger?: boolean }> = ({ icon, label, onPress, disabled, danger }) => (
-  <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={styles.action}>
-    {icon}
-    <Text style={[styles.actionText, danger && { color: palette.danger }]}>{label}</Text>
-  </Pressable>
-);
+const Action: React.FC<{ icon: React.ReactNode; label: string; onPress: () => void; disabled?: boolean; danger?: boolean }> = ({ icon, label, onPress, disabled, danger }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={styles.action}>
+      {icon}
+      <Text style={[styles.actionText, danger && { color: colors.danger }]}>{label}</Text>
+    </Pressable>
+  );
+};
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, width: '100%', alignSelf: 'center', paddingBottom: space.xl * 2 },
-  patient: { ...type.lg, color: palette.text, fontWeight: '700' },
-  info: { ...type.sm, color: palette.successText },
-  hint: { ...type.xs, color: palette.textMuted },
+  patient: { ...type.lg, color: c.text, fontWeight: '700' },
+  info: { ...type.sm, color: c.successText },
+  hint: { ...type.xs, color: c.textMuted },
   form: { gap: space.sm },
-  label: { ...type.sm, color: palette.textStrong },
+  label: { ...type.sm, color: c.textStrong },
   adjustments: { gap: space.xs },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: 40 },
-  switchLabel: { ...type.sm, color: palette.text, flex: 1 },
+  switchLabel: { ...type.sm, color: c.text, flex: 1 },
   dates: { flexDirection: 'row', gap: space.sm },
   grow: { flex: 1 },
   quick: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.xs },
-  quickBtn: { paddingHorizontal: space.sm, minHeight: 32, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: palette.border },
-  quickText: { ...type.xs, color: palette.textSecondary },
-  textarea: { minHeight: 80, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.raised, color: palette.text, padding: space.md, textAlignVertical: 'top', ...type.md },
+  quickBtn: { paddingHorizontal: space.sm, minHeight: 32, justifyContent: 'center', borderRadius: radius.md, borderWidth: 1, borderColor: c.border },
+  quickText: { ...type.xs, color: c.textSecondary },
+  textarea: { minHeight: 80, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.raised, color: c.text, padding: space.md, textAlignVertical: 'top', ...type.md },
   cancel: { minHeight: 40, alignItems: 'center', justifyContent: 'center' },
-  cancelText: { ...type.sm, color: palette.textSecondary },
+  cancelText: { ...type.sm, color: c.textSecondary },
   note: { gap: space.xs },
-  request: { gap: space.xs, borderColor: palette.warningText },
+  request: { gap: space.xs, borderColor: c.warningText },
   voided: { opacity: 0.7 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, justifyContent: 'space-between' },
-  noteTitle: { ...type.md, color: palette.text, fontWeight: '600', flex: 1 },
-  meta: { ...type.sm, color: palette.textSecondary },
-  voidReason: { ...type.sm, color: palette.danger },
+  noteTitle: { ...type.md, color: c.text, fontWeight: '600', flex: 1 },
+  meta: { ...type.sm, color: c.textSecondary },
+  voidReason: { ...type.sm, color: c.danger },
   actions: { flexDirection: 'row', gap: space.lg, marginTop: space.xs },
   action: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 40 },
-  actionText: { ...type.sm, color: palette.accent, fontWeight: '600' },
-});
+  actionText: { ...type.sm, color: c.accent, fontWeight: '600' },
+}));

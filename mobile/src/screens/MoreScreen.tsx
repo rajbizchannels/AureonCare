@@ -1,15 +1,22 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { ChevronRight, ExternalLink, Fingerprint, LogOut, Server } from 'lucide-react-native';
+import { ChevronRight, ExternalLink, Fingerprint, LogOut, Palette, Server } from 'lucide-react-native';
 import {
   authenticate, biometricsEnabled, biometricSupport, setBiometricsEnabled, type BiometricSupport,
 } from '@/lib/biometrics';
 import { accountDeletionMailto, LEGAL_LINKS } from '@/lib/legal';
 import { useSession } from '@/context/SessionContext';
-import { Card, Divider, SectionLabel } from '@/components/ui';
+import { Card, Divider, SectionLabel, Segmented } from '@/components/ui';
 import { fullName } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme, type ThemePreference } from '@/theme';
+
+const APPEARANCE: { value: ThemePreference; label: string }[] = [
+  { value: 'system', label: 'System' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+];
 
 interface Row {
   label: string;
@@ -25,6 +32,8 @@ export const MoreScreen: React.FC<{
   rows?: Row[];
   onOpenServer: () => void;
 }> = ({ rows = [], onOpenServer }) => {
+  const { colors, preference, setPreference } = useTheme();
+  const styles = useStyles();
   const { account, serverUrl, signOut, isPatient } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [signingOut, setSigningOut] = useState(false);
@@ -124,17 +133,31 @@ export const MoreScreen: React.FC<{
                 accessibilityRole={row.onPress ? 'button' : undefined}
                 style={({ pressed }) => [styles.row, pressed && row.onPress && styles.rowPressed]}
               >
-                {row.label === 'Server' ? <Server size={18} color={palette.textSecondary} /> : null}
+                {row.label === 'Server' ? <Server size={18} color={colors.textSecondary} /> : null}
                 <Text style={styles.rowLabel}>{row.label}</Text>
                 {row.value ? (
                   <Text numberOfLines={1} style={styles.rowValue}>
                     {row.value}
                   </Text>
                 ) : null}
-                {row.onPress ? <ChevronRight size={17} color={palette.textFaint} /> : null}
+                {row.onPress ? <ChevronRight size={17} color={colors.textFaint} /> : null}
               </Pressable>
             </React.Fragment>
           ))}
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>Appearance</SectionLabel>
+        <Card style={styles.appearanceCard}>
+          <View style={styles.appearanceHead}>
+            <Palette size={18} color={colors.textSecondary} />
+            <View style={styles.grow}>
+              <Text style={styles.rowLabel}>Theme</Text>
+              <Text style={styles.rowHint}>System follows your phone's light or dark setting</Text>
+            </View>
+          </View>
+          <Segmented options={APPEARANCE} value={preference} onChange={setPreference} />
         </Card>
       </View>
 
@@ -143,7 +166,7 @@ export const MoreScreen: React.FC<{
           <SectionLabel>Security</SectionLabel>
           <Card style={styles.listCard}>
             <View style={styles.row}>
-              <Fingerprint size={18} color={palette.textSecondary} />
+              <Fingerprint size={18} color={colors.textSecondary} />
               <View style={styles.grow}>
                 <Text style={styles.rowLabel}>{bio.label}</Text>
                 <Text style={styles.rowHint}>Ask when the app opens, or after a minute away</Text>
@@ -152,7 +175,7 @@ export const MoreScreen: React.FC<{
                 value={bioOn}
                 onValueChange={(v) => void toggleBiometrics(v)}
                 accessibilityLabel={bio.label}
-                trackColor={{ true: palette.accentFrom, false: palette.raised }}
+                trackColor={{ true: colors.accentFrom, false: colors.raised }}
               />
             </View>
           </Card>
@@ -172,7 +195,7 @@ export const MoreScreen: React.FC<{
                 style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
                 <Text style={styles.rowLabel}>{link.label}</Text>
-                <ExternalLink size={16} color={palette.textFaint} />
+                <ExternalLink size={16} color={colors.textFaint} />
               </Pressable>
             </React.Fragment>
           ))}
@@ -185,7 +208,7 @@ export const MoreScreen: React.FC<{
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           >
             <Text style={[styles.rowLabel, styles.dangerLabel]}>Delete my account</Text>
-            <ChevronRight size={17} color={palette.textFaint} />
+            <ChevronRight size={17} color={colors.textFaint} />
           </Pressable>
         </Card>
       </View>
@@ -206,36 +229,38 @@ export const MoreScreen: React.FC<{
         accessibilityRole="button"
         style={({ pressed }) => [styles.signOut, pressed && styles.rowPressed]}
       >
-        <LogOut size={17} color={palette.danger} />
+        <LogOut size={17} color={colors.danger} />
         <Text style={styles.signOutLabel}>{signingOut ? 'Signing out…' : 'Sign out'}</Text>
       </Pressable>
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   content: {
     paddingVertical: space.lg,
     gap: space.lg,
     alignSelf: 'center',
     width: '100%',
-    backgroundColor: palette.bg,
+    backgroundColor: c.bg,
   },
   identity: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: {
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { ...type.xl, color: palette.text, fontWeight: '700' },
+  avatarText: { ...type.xl, color: c.onAccent, fontWeight: '700' },
   grow: { flex: 1, minWidth: 0 },
-  name: { ...type.lg, color: palette.text, fontWeight: '600' },
-  subtitle: { ...type.sm, color: palette.textSecondary, marginTop: 2, textTransform: 'capitalize' },
+  name: { ...type.lg, color: c.text, fontWeight: '600' },
+  subtitle: { ...type.sm, color: c.textSecondary, marginTop: 2, textTransform: 'capitalize' },
   section: { gap: space.sm },
   listCard: { padding: 0, overflow: 'hidden' },
+  appearanceCard: { gap: space.md },
+  appearanceHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   row: {
     minHeight: 52,
     flexDirection: 'row',
@@ -244,21 +269,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   rowPressed: { opacity: 0.7 },
-  rowLabel: { ...type.md, color: palette.text, flex: 1 },
-  rowHint: { ...type.xs, color: palette.textMuted, marginTop: 2 },
-  dangerLabel: { color: palette.danger },
-  rowValue: { ...type.sm, color: palette.textMuted, maxWidth: '50%' },
+  rowLabel: { ...type.md, color: c.text, flex: 1 },
+  rowHint: { ...type.xs, color: c.textMuted, marginTop: 2 },
+  dangerLabel: { color: c.danger },
+  rowValue: { ...type.sm, color: c.textMuted, maxWidth: '50%' },
   note: { backgroundColor: 'transparent', borderStyle: 'dashed' },
-  noteText: { ...type.sm, color: palette.textMuted },
+  noteText: { ...type.sm, color: c.textMuted },
   signOut: {
     minHeight: 50,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
   },
-  signOutLabel: { ...type.md, color: palette.danger, fontWeight: '500' },
-});
+  signOutLabel: { ...type.md, color: c.danger, fontWeight: '500' },
+}));

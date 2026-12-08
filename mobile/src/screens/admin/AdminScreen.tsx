@@ -6,7 +6,8 @@ import { useLayout } from '@/lib/device';
 import { useResource } from '@/lib/useResource';
 import { rolePermissions, type Module } from '@/lib/permissions';
 import { Card, Chip, EmptyState, ErrorNote, Loading, SectionLabel } from '@/components/ui';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * The practice, seen from an admin's phone.
@@ -24,6 +25,8 @@ import { palette, radius, space, tint, type } from '@/theme/tokens';
  * rather than misconfigured. `/auth/tenant-status` says which it is.
  */
 export const AdminScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, role, account } = useSession();
   const { gutter } = useLayout();
 
@@ -48,7 +51,7 @@ export const AdminScreen: React.FC = () => {
             tenant.refresh();
             sites.refresh();
           }}
-          tintColor={palette.accent}
+          tintColor={colors.accent}
         />
       }
     >
@@ -59,9 +62,9 @@ export const AdminScreen: React.FC = () => {
       {status ? (
         <Card style={styles.statusCard}>
           {status.healthy ? (
-            <CircleCheck size={22} color={palette.success} />
+            <CircleCheck size={22} color={colors.success} />
           ) : (
-            <CircleAlert size={22} color={palette.danger} />
+            <CircleAlert size={22} color={colors.danger} />
           )}
           <View style={styles.statusBody}>
             <Text style={styles.statusTitle}>{status.practiceName ?? 'This practice'}</Text>
@@ -86,7 +89,7 @@ export const AdminScreen: React.FC = () => {
 
       {(sites.data ?? []).length === 0 ? (
         <EmptyState
-          icon={<Building2 size={32} color={palette.textFaint} />}
+          icon={<Building2 size={32} color={colors.textFaint} />}
           title="No sites"
           hint="Add the places this practice operates from in the web app, under Admin → Locations."
         />
@@ -94,7 +97,7 @@ export const AdminScreen: React.FC = () => {
         <View style={styles.siteList}>
           {(sites.data ?? []).map((site) => (
             <View key={site.id} style={styles.site}>
-              <MapPin size={15} color={site.isPrimary ? palette.accent : palette.textMuted} />
+              <MapPin size={15} color={site.isPrimary ? colors.accent : colors.textMuted} />
               <View style={styles.siteBody}>
                 <Text numberOfLines={1} style={styles.siteName}>
                   {site.name}
@@ -136,12 +139,12 @@ export const AdminScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   content: { paddingVertical: space.lg, gap: space.md, paddingBottom: space.xl * 3 },
   statusCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   statusBody: { flex: 1, gap: 2 },
-  statusTitle: { ...type.md, color: palette.text, fontWeight: '600' },
-  statusHint: { ...type.xs, color: palette.textSecondary },
+  statusTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  statusHint: { ...type.xs, color: c.textSecondary },
   siteList: { gap: space.sm },
   site: {
     flexDirection: 'row',
@@ -150,21 +153,21 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
   siteBody: { flex: 1, gap: 2 },
-  siteName: { ...type.md, color: palette.text, fontWeight: '600' },
-  siteMeta: { ...type.xs, color: palette.textSecondary },
+  siteName: { ...type.md, color: c.text, fontWeight: '600' },
+  siteMeta: { ...type.xs, color: c.textSecondary },
   accessCard: { gap: space.sm },
-  accessRole: { ...type.sm, color: palette.textStrong, fontWeight: '600' },
+  accessRole: { ...type.sm, color: c.textStrong, fontWeight: '600' },
   modules: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   module: {
     paddingHorizontal: space.sm,
     paddingVertical: 4,
     borderRadius: radius.pill,
-    backgroundColor: tint.accentSoft,
+    backgroundColor: t.accentSoft,
   },
-  moduleLabel: { ...type.xs, color: palette.textStrong },
-  accessHint: { ...type.xs, color: palette.textMuted },
-});
+  moduleLabel: { ...type.xs, color: c.textStrong },
+  accessHint: { ...type.xs, color: c.textMuted },
+}));

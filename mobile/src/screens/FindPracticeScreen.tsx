@@ -10,7 +10,8 @@ import { useLayout } from '@/lib/device';
 import {
   profileUrl, providerLine, resultMeta, understoodLine, type DirectoryAnswer, type DirectoryResult,
 } from '@/lib/directory';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Find a practice — the same public directory as /find on the web: one box for a practice
@@ -19,6 +20,8 @@ import { palette, radius, space, type } from '@/theme/tokens';
  * Only practices that chose to be searchable appear; nothing typed here is logged.
  */
 export const FindPracticeScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, serverUrl } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [q, setQ] = useState('');
@@ -52,12 +55,12 @@ export const FindPracticeScreen: React.FC = () => {
       <View style={[styles.top, { paddingHorizontal: gutter, maxWidth: maxContentWidth }]}>
         <Text style={styles.lead}>Search by practice name, specialty, place or doctor.</Text>
         <View style={styles.searchRow}>
-          <Search size={18} color={palette.textMuted} />
+          <Search size={18} color={colors.textMuted} />
           <TextInput
             value={q}
             onChangeText={setQ}
             placeholder="e.g. Riverside Family Practice, dermatologist in Springfield"
-            placeholderTextColor={palette.textMuted}
+            placeholderTextColor={colors.textMuted}
             returnKeyType="search"
             onSubmitEditing={() => void run()}
             autoCorrect={false}
@@ -65,7 +68,7 @@ export const FindPracticeScreen: React.FC = () => {
             style={styles.input}
           />
           <Pressable onPress={() => void run()} accessibilityRole="button" accessibilityLabel="Search" style={styles.go} disabled={busy}>
-            {busy ? <ActivityIndicator color={palette.text} size="small" /> : <Text style={styles.goText}>Search</Text>}
+            {busy ? <ActivityIndicator color={colors.onAccent} size="small" /> : <Text style={styles.goText}>Search</Text>}
           </Pressable>
         </View>
         {error ? <ErrorNote message={error} /> : null}
@@ -80,7 +83,7 @@ export const FindPracticeScreen: React.FC = () => {
         ListEmptyComponent={
           answer ? (
             <EmptyState
-              icon={<Building2 size={34} color={palette.textFaint} />}
+              icon={<Building2 size={34} color={colors.textFaint} />}
               title="No practices found"
               hint="Try the practice's name, a specialty such as “dermatologist”, or a town or postcode."
             />
@@ -96,7 +99,7 @@ export const FindPracticeScreen: React.FC = () => {
                   {resultMeta(item) ? <Text style={styles.meta}>{resultMeta(item)}</Text> : null}
                   {providers ? <Text style={styles.providers}>{providers}</Text> : null}
                 </View>
-                <ExternalLink size={18} color={palette.textSecondary} />
+                <ExternalLink size={18} color={colors.textSecondary} />
               </Card>
             </Pressable>
           );
@@ -106,22 +109,22 @@ export const FindPracticeScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   top: { paddingTop: space.md, gap: space.sm, width: '100%', alignSelf: 'center' },
-  lead: { ...type.sm, color: palette.textSecondary },
+  lead: { ...type.sm, color: c.textSecondary },
   searchRow: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingLeft: space.md,
-    borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.raised,
+    borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.raised,
   },
-  input: { flex: 1, minHeight: 48, color: palette.text, ...type.md },
-  go: { minHeight: 48, paddingHorizontal: space.md, justifyContent: 'center', borderTopRightRadius: radius.md, borderBottomRightRadius: radius.md, backgroundColor: palette.accentFrom },
-  goText: { ...type.sm, color: palette.text, fontWeight: '600' },
-  understood: { ...type.xs, color: palette.textMuted },
+  input: { flex: 1, minHeight: 48, color: c.text, ...type.md },
+  go: { minHeight: 48, paddingHorizontal: space.md, justifyContent: 'center', borderTopRightRadius: radius.md, borderBottomRightRadius: radius.md, backgroundColor: c.accentFrom },
+  goText: { ...type.sm, color: c.onAccent, fontWeight: '600' },
+  understood: { ...type.xs, color: c.textMuted },
   list: { paddingVertical: space.md, gap: space.sm },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1, gap: 2 },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary },
-  providers: { ...type.xs, color: palette.textMuted },
-});
+  name: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary },
+  providers: { ...type.xs, color: c.textMuted },
+}));

@@ -7,7 +7,8 @@ import { useSession } from '@/context/SessionContext';
 import { ErrorNote, PrimaryButton, Screen } from '@/components/ui';
 import { SocialSignInButton } from '@/components/SocialSignInButton';
 import { PROVIDER_LABEL, type Provider } from '@/lib/socialSignIn';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * One email box for both audiences, and a second step when the practice asks
@@ -24,6 +25,8 @@ type Step =
   | { name: 'enrol-elsewhere'; prompt: string };
 
 export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPractice?: () => void }> = ({ onOpenServer, onOpenFindPractice }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { signInWithPassword, signInWithProvider, serverUrl, endedReason } = useSession();
   const [providerBusy, setProviderBusy] = useState<Provider | null>(null);
   const [email, setEmail] = useState('');
@@ -133,7 +136,7 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
                   keyboardType="email-address"
                   textContentType="username"
                   placeholder="you@example.com"
-                  placeholderTextColor={palette.textMuted}
+                  placeholderTextColor={colors.textMuted}
                   style={[styles.input, error ? styles.inputError : null]}
                 />
               </View>
@@ -180,7 +183,7 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
           ) : step.name === 'second-factor' ? (
             <>
               <View style={styles.badge}>
-                <ShieldCheck size={18} color={palette.accent} />
+                <ShieldCheck size={18} color={colors.accent} />
               </View>
               <Text style={styles.title}>Two-factor</Text>
               <Text style={styles.subtitle}>{step.prompt}</Text>
@@ -210,7 +213,7 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
               <PrimaryButton label="Verify" onPress={submitCode} busy={busy} style={styles.submit} />
 
               <Pressable onPress={restart} accessibilityRole="button" style={styles.backRow}>
-                <ArrowLeft size={14} color={palette.textSecondary} />
+                <ArrowLeft size={14} color={colors.textSecondary} />
                 <Text style={styles.backLabel}>Use a different account</Text>
               </Pressable>
             </>
@@ -223,7 +226,7 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
                 Settings → Security. Once it is on, sign in here as normal.
               </Text>
               <Pressable onPress={restart} accessibilityRole="button" style={styles.backRow}>
-                <ArrowLeft size={14} color={palette.textSecondary} />
+                <ArrowLeft size={14} color={colors.textSecondary} />
                 <Text style={styles.backLabel}>Back to sign in</Text>
               </Pressable>
             </>
@@ -244,7 +247,7 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
             accessibilityLabel={`Change server, currently ${host}`}
             style={styles.serverRow}
           >
-            <Server size={14} color={palette.textMuted} />
+            <Server size={14} color={colors.textMuted} />
             <Text style={styles.serverText}>{host}</Text>
             <Text style={styles.serverAction}>Change server</Text>
           </Pressable>
@@ -254,12 +257,12 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   fill: { flex: 1 },
   body: { flex: 1, paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.md },
   wordmark: {
     ...type.display,
-    color: palette.text,
+    color: c.text,
     fontWeight: '700',
     letterSpacing: -0.4,
     textAlign: 'center',
@@ -269,39 +272,39 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.lg,
-    backgroundColor: tint.accentSoft,
+    backgroundColor: t.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { ...type.display, color: palette.text, fontWeight: '700' },
-  subtitle: { ...type.base, color: palette.textSecondary, marginBottom: space.sm },
+  title: { ...type.display, color: c.text, fontWeight: '700' },
+  subtitle: { ...type.base, color: c.textSecondary, marginBottom: space.sm },
   notice: {
     borderRadius: radius.md,
-    backgroundColor: tint.warningSoft,
+    backgroundColor: t.warningSoft,
     borderWidth: 1,
-    borderColor: tint.warningBorder,
+    borderColor: t.warningBorder,
     padding: space.md,
   },
-  noticeText: { ...type.sm, color: palette.textOnRaised },
+  noticeText: { ...type.sm, color: c.textOnRaised },
   field: { gap: space.xs },
-  label: { ...type.sm, color: palette.textStrong },
-  hint: { ...type.xs, color: palette.textMuted },
+  label: { ...type.sm, color: c.textStrong },
+  hint: { ...type.xs, color: c.textMuted },
   input: {
     minHeight: 48,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.borderStrong,
+    backgroundColor: c.raised,
     paddingHorizontal: space.md,
-    color: palette.text,
+    color: c.text,
     ...type.md,
   },
   codeInput: { ...type.display, letterSpacing: 6, textAlign: 'center' },
-  inputError: { borderColor: palette.danger },
+  inputError: { borderColor: c.danger },
   submit: { marginTop: space.sm },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginVertical: space.xs },
-  orLine: { flex: 1, height: 1, backgroundColor: palette.border },
-  orText: { ...type.xs, color: palette.textMuted },
+  orLine: { flex: 1, height: 1, backgroundColor: c.border },
+  orText: { ...type.xs, color: c.textMuted },
   backRow: {
     minHeight: 44,
     flexDirection: 'row',
@@ -309,7 +312,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  backLabel: { ...type.sm, color: palette.textSecondary },
+  backLabel: { ...type.sm, color: c.textSecondary },
   serverRow: {
     minHeight: 44,
     flexDirection: 'row',
@@ -317,7 +320,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  serverText: { ...type.xs, color: palette.textMuted },
-  serverAction: { ...type.xs, color: palette.textSecondary, textDecorationLine: 'underline' },
-  findAction: { ...type.sm, color: palette.accent, fontWeight: '600' },
-});
+  serverText: { ...type.xs, color: c.textMuted },
+  serverAction: { ...type.xs, color: c.textSecondary, textDecorationLine: 'underline' },
+  findAction: { ...type.sm, color: c.accent, fontWeight: '600' },
+}));

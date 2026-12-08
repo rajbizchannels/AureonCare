@@ -4,7 +4,8 @@ import { ArrowLeft, Check, Search } from 'lucide-react-native';
 import type { ApiClient, Recipient, Thread } from '@/lib/api';
 import { ErrorNote, Field, PrimaryButton, SectionLabel } from '@/components/ui';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { radius, space, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 const keyOf = (r: Pick<Recipient, 'kind' | 'id'>) => `${r.kind}:${r.id}`;
 
@@ -24,6 +25,8 @@ export const ComposeMessage: React.FC<{
   onCancel: () => void;
   onCreated: (thread: Thread) => void;
 }> = ({ api, isPatient, patientId, onCancel, onCreated }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { gutter } = useLayout();
   const [query, setQuery] = useState('');
   const [options, setOptions] = useState<Recipient[]>([]);
@@ -92,7 +95,7 @@ export const ComposeMessage: React.FC<{
     <View style={styles.fill}>
       <View style={[styles.header, { paddingHorizontal: gutter }]}>
         <Pressable onPress={onCancel} accessibilityRole="button" accessibilityLabel="Back to messages" style={styles.back}>
-          <ArrowLeft size={20} color={palette.accent} />
+          <ArrowLeft size={20} color={colors.accent} />
         </Pressable>
         <Text style={styles.title} accessibilityRole="header">
           New message
@@ -105,7 +108,7 @@ export const ComposeMessage: React.FC<{
         <SectionLabel>{isPatient ? 'To your care team' : 'To'}</SectionLabel>
         {!isPatient ? (
           <View style={styles.searchRow}>
-            <Search size={16} color={palette.textMuted} />
+            <Search size={16} color={colors.textMuted} />
             <Field
               label=""
               value={query}
@@ -117,7 +120,7 @@ export const ComposeMessage: React.FC<{
             />
           </View>
         ) : null}
-        {searching ? <ActivityIndicator color={palette.accent} /> : null}
+        {searching ? <ActivityIndicator color={colors.accent} /> : null}
         {!searching && options.length === 0 ? (
           <Text style={styles.hint}>
             {isPatient ? 'Your practice has not set up a care team you can message yet.' : 'No matches.'}
@@ -143,7 +146,7 @@ export const ComposeMessage: React.FC<{
                       : [r.specialty, r.role].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
-                {on ? <Check size={18} color={palette.accent} /> : null}
+                {on ? <Check size={18} color={colors.accent} /> : null}
               </Pressable>
             );
           })}
@@ -174,18 +177,18 @@ export const ComposeMessage: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     paddingVertical: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
+    borderBottomColor: c.hairline,
   },
   back: { width: HIT_SLOP_MIN, height: HIT_SLOP_MIN, alignItems: 'center', justifyContent: 'center' },
-  title: { ...type.lg, color: palette.text, fontWeight: '600' },
+  title: { ...type.lg, color: c.text, fontWeight: '600' },
   content: { paddingVertical: space.lg, gap: space.md },
   searchRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm },
   grow: { flex: 1, minWidth: 0 },
@@ -199,12 +202,12 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  optionOn: { borderColor: palette.accentFrom, backgroundColor: tint.accentSoft },
-  optionName: { ...type.base, color: palette.text, fontWeight: '600' },
-  hint: { ...type.sm, color: palette.textSecondary },
-  warn: { ...type.sm, color: palette.warningText },
+  optionOn: { borderColor: c.accentFrom, backgroundColor: t.accentSoft },
+  optionName: { ...type.base, color: c.text, fontWeight: '600' },
+  hint: { ...type.sm, color: c.textSecondary },
+  warn: { ...type.sm, color: c.warningText },
   body: { minHeight: 140, paddingTop: space.md },
-});
+}));

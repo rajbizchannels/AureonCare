@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { useLayout } from '@/lib/device';
 import { registrationBlockedReason, validateAttendee } from '@/lib/camps';
 import { Card, EmptyState, ErrorNote, Field, PrimaryButton, SectionLabel } from '@/components/ui';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Camp } from '@/lib/api';
 
 /**
@@ -45,6 +46,8 @@ export const RegistrationDesk: React.FC<{ camp: Camp; onRegistered?: () => void 
   camp,
   onRegistered,
 }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [draft, setDraft] = useState<Draft>(EMPTY);
@@ -98,7 +101,7 @@ export const RegistrationDesk: React.FC<{ camp: Camp; onRegistered?: () => void 
   if (blocked) {
     return (
       <EmptyState
-        icon={<TicketCheck size={36} color={palette.textFaint} />}
+        icon={<TicketCheck size={36} color={colors.textFaint} />}
         title="Not taking registrations"
         hint={blocked}
       />
@@ -185,7 +188,7 @@ export const RegistrationDesk: React.FC<{ camp: Camp; onRegistered?: () => void 
           style={({ pressed }) => [styles.consent, pressed && styles.pressed]}
         >
           <View style={[styles.box, draft.consentGiven && styles.boxOn]}>
-            {draft.consentGiven ? <Check size={14} color={palette.text} /> : null}
+            {draft.consentGiven ? <Check size={14} color={colors.onAccent} /> : null}
           </View>
           <View style={styles.consentBody}>
             <Text style={styles.consentTitle}>Consent given</Text>
@@ -211,33 +214,33 @@ export const RegistrationDesk: React.FC<{ camp: Camp; onRegistered?: () => void 
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, paddingBottom: space.xl * 3 },
   pair: { flexDirection: 'row', gap: space.sm },
   half: { flex: 1 },
-  pairHint: { ...type.xs, color: palette.textMuted, marginTop: -space.sm },
+  pairHint: { ...type.xs, color: c.textMuted, marginTop: -space.sm },
   receipt: {
     alignItems: 'center',
     gap: 2,
     padding: space.lg,
     borderRadius: radius.lg,
-    backgroundColor: tint.successSoft,
+    backgroundColor: t.successSoft,
     borderWidth: 1,
-    borderColor: palette.success,
+    borderColor: c.success,
   },
-  receiptLabel: { ...type.xs, color: palette.successText, fontWeight: '700', letterSpacing: 1 },
-  receiptToken: { fontSize: 44, lineHeight: 50, color: palette.text, fontWeight: '800' },
-  receiptName: { ...type.lg, color: palette.text, fontWeight: '600' },
-  receiptHint: { ...type.xs, color: palette.textSecondary, textAlign: 'center' },
+  receiptLabel: { ...type.xs, color: c.successText, fontWeight: '700', letterSpacing: 1 },
+  receiptToken: { fontSize: 44, lineHeight: 50, color: c.text, fontWeight: '800' },
+  receiptName: { ...type.lg, color: c.text, fontWeight: '600' },
+  receiptHint: { ...type.xs, color: c.textSecondary, textAlign: 'center' },
   consent: {
     flexDirection: 'row',
     gap: space.md,
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
   pressed: { opacity: 0.7 },
   box: {
@@ -245,15 +248,15 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 6,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  boxOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
+  boxOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
   consentBody: { flex: 1, gap: 2 },
-  consentTitle: { ...type.md, color: palette.text, fontWeight: '600' },
-  consentHint: { ...type.xs, color: palette.textSecondary },
+  consentTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  consentHint: { ...type.xs, color: c.textSecondary },
   note: { padding: space.md },
-  noteText: { ...type.xs, color: palette.textMuted },
-});
+  noteText: { ...type.xs, color: c.textMuted },
+}));

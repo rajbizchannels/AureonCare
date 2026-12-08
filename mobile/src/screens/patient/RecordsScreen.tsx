@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { formatDate, fullName, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { MedicalRecord } from '@/lib/api';
 
 /**
@@ -16,6 +17,8 @@ import type { MedicalRecord } from '@/lib/api';
  * unverified is ever presented as though the clinic authored it.
  */
 export const PatientRecordsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account } = useSession();
   const { gutter } = useLayout();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -62,11 +65,11 @@ export const PatientRecordsScreen: React.FC = () => {
         keyExtractor={(r) => r.id}
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
         refreshControl={
-          <RefreshControl refreshing={records.refreshing} onRefresh={records.refresh} tintColor={palette.accent} />
+          <RefreshControl refreshing={records.refreshing} onRefresh={records.refresh} tintColor={colors.accent} />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<FileText size={34} color={palette.textFaint} />}
+            icon={<FileText size={34} color={colors.textFaint} />}
             title="No records yet"
             hint="Documents your care team shares will appear here."
           />
@@ -100,7 +103,7 @@ export const PatientRecordsScreen: React.FC = () => {
                     accessibilityLabel={`Open ${attachment.originalName ?? 'document'}`}
                     style={styles.attachment}
                   >
-                    <Download size={15} color={palette.accent} />
+                    <Download size={15} color={colors.accent} />
                     <Text numberOfLines={1} style={styles.attachmentName}>
                       {busyId === item.id ? 'Opening…' : attachment.originalName ?? 'Document'}
                     </Text>
@@ -115,14 +118,14 @@ export const PatientRecordsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: { flexDirection: 'row', gap: space.md },
   grow: { flex: 1, minWidth: 0 },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   chips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: space.sm },
   attachment: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: space.md, minHeight: 32 },
-  attachmentName: { ...type.sm, color: palette.accent, flex: 1 },
-});
+  attachmentName: { ...type.sm, color: c.accent, flex: 1 },
+}));
