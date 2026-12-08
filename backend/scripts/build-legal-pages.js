@@ -3,6 +3,7 @@
  * Builds the public legal pages from backend/data/legal/subprocessors.json:
  *   frontend/public/dpa.html            the Data Processing Agreement (GDPR Art. 28)
  *   frontend/public/subprocessors.html  the subprocessor list
+ *   frontend/public/delete-account.html how to delete an AureonCare account (linked from the app stores)
  * Run after changing the list or the DPA text:  node backend/scripts/build-legal-pages.js
  * A change of subprocessor needs a new `version`, a line in `changes`, and 30 days' notice to the
  * notice addresses practices gave when they accepted the DPA (public.dpa_acceptances.notice_email).
@@ -232,6 +233,50 @@ const dpa = page('Data Processing Agreement', 'The AureonCare Data Processing Ag
     <p>Data protection questions and requests: <a href="mailto:dpo@aureoncare.tech">dpo@aureoncare.tech</a>. Legal: <a href="mailto:legal@aureoncare.tech">legal@aureoncare.tech</a>.</p>
 `);
 
+// Account deletion: the page Google Play and the App Store link to from the app's listing.
+const deleteAccount = page('Delete your account', 'How to delete your AureonCare account and what happens to your data.', `
+  <h1>Delete your AureonCare account</h1>
+  <p class="dates">AureonCare is a product of RAJ Technologies.</p>
+  <p>You can ask us to delete your AureonCare account at any time, from the app or by email. You do not need to give a reason.</p>
+
+  <h2>How to ask</h2>
+  <h3>In the AureonCare app</h3>
+  <ol>
+    <li>Open the app and sign in.</li>
+    <li>Go to <strong>More → About</strong>.</li>
+    <li>Tap <strong>Delete my account</strong>, read what happens, and send the email it prepares.</li>
+  </ol>
+  <h3>By email</h3>
+  <p>Write to <strong>privacy@aureoncare.tech</strong> from the email address you sign in with, with the subject
+  “Delete my account”. If you write from another address we will ask you to confirm the request from that one.</p>
+  <p>We confirm receipt within 3 working days and complete the deletion within 30 days.</p>
+
+  <h2>What is deleted</h2>
+  <ul>
+    <li>Your sign-in: email, password, linked Google or Microsoft sign-in, two-factor settings and active sessions on every device.</li>
+    <li>Your profile on the account: name, date of birth, gender, phone, address, language and notification preferences.</li>
+    <li>Saved app settings on our side, such as notification preferences. Settings stored on your phone are removed when you delete the app.</li>
+  </ul>
+
+  <h2>What is kept, and why</h2>
+  <ul>
+    <li><strong>Records your practice keeps about your care</strong> (appointments, notes, prescriptions, forms you completed,
+    invoices and payments) belong to that practice, which is responsible for them. The law requires practices to keep
+    health and financial records for a set period, so deleting your account does not delete them. To ask for those
+    records to be corrected or erased, contact the practice directly; we help practices answer such requests.</li>
+    <li><strong>Security and audit logs</strong> that show who accessed a record and when, for the period described in our
+    <a href="/privacy.html">Privacy Policy</a>.</li>
+    <li><strong>Encrypted backups</strong>, which roll over and are erased within 30 days.</li>
+  </ul>
+  <p>If you are a member of staff, your practice's administrator can also remove you from the practice under Admin ▸ Users;
+  your account itself is deleted on request as above. A practice owner who wants to close the practice's whole workspace
+  should email <strong>support@aureoncare.tech</strong>.</p>
+
+  <h2>Questions</h2>
+  <p>Email <strong>privacy@aureoncare.tech</strong> or our Data Protection Officer at <strong>dpo@aureoncare.tech</strong>.
+  See also the <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms of Service</a>.</p>
+`);
+fs.writeFileSync(path.join(OUT, 'delete-account.html'), deleteAccount);
 fs.writeFileSync(path.join(OUT, 'subprocessors.html'), subprocessors);
 fs.writeFileSync(path.join(OUT, 'dpa.html'), dpa);
 console.log(`wrote dpa.html (v${L.dpaVersion}) and subprocessors.html (${L.version}): ${L.core.length} core, ${L.optional.length} optional`);

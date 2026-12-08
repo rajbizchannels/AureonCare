@@ -7,6 +7,7 @@ export const LEGAL_LINKS: readonly { label: string; url: string }[] = [
   { label: 'Privacy policy', url: 'https://aureoncare.tech/privacy.html' },
   { label: 'Terms of service', url: 'https://aureoncare.tech/terms.html' },
   { label: 'Subprocessors', url: 'https://aureoncare.tech/subprocessors.html' },
+  { label: 'Deleting your account', url: 'https://aureoncare.tech/delete-account.html' },
 ];
 
 /**
