@@ -440,6 +440,66 @@ export const NO_PORTAL_FEATURES: Readonly<PortalFeatures> = Object.freeze({
   foodDiary: false,
 });
 
+/** Phone-call outcomes the app records (a call-back needs a date, so it stays on the web). */
+export type RecallCallOutcome = 'booked' | 'no_answer' | 'left_message' | 'declined';
+
+export interface Recall {
+  id: string;
+  patient_id: string;
+  label: string;
+  due_date: string;
+  status: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  phone: string | null;
+  contact_count: number | null;
+  last_contacted_at: string | null;
+  overdue?: boolean;
+}
+
+export interface GroupSession {
+  id: string;
+  title: string;
+  appointmentType: string | null;
+  providerName: string | null;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  spotsLeft: number;
+  allowWaitlist: boolean;
+  /** booked | waitlisted | attended | no_show | cancelled, or null when not signed up. */
+  myStatus: string | null;
+  myWaitlistPosition: number | null;
+}
+
+export interface MealPlanItem {
+  id: string;
+  meal: string;
+  /** 0 means every day of the plan. */
+  day_number: number;
+  name: string;
+  quantity_g: number | string | null;
+  serving_note: string | null;
+  kcal: number | string | null;
+  notes: string | null;
+}
+
+export interface SharedMealPlan {
+  plan: {
+    id: string;
+    title: string;
+    goal: string | null;
+    days: number;
+    start_date: string | null;
+    end_date: string | null;
+    target_kcal: number | string | null;
+    notes: string | null;
+  };
+  items: MealPlanItem[];
+  summary?: { average?: Record<string, number> };
+}
+
 export interface PatientInvoice {
   id: string;
   invoiceNumber: string | null;
@@ -1115,6 +1175,53 @@ export class ApiClient {
     } catch {
       return { ...NO_PORTAL_FEATURES };
     }
+  }
+
+  // ── Recalls (staff; the route requires the appointments module) ─────────
+
+  /** Recalls that are due, soonest first. */
+  listDueRecalls(): Promise<Recall[]> {
+    return this.request('/recalls?status=due&window=all');
+  }
+
+  /** Email the patient a reminder now. `sent: false` carries the reason (no email address). */
+  remindRecall(id: string): Promise<{ sent: boolean; reason?: string }> {
+    return this.request(`/recalls/${encodeURIComponent(id)}/remind`, { method: 'POST', body: '{}' });
+  }
+
+  /** Log a phone call about a recall and how it went. */
+  logRecallCall(id: string, outcome: RecallCallOutcome): Promise<unknown> {
+    return this.request(`/recalls/${encodeURIComponent(id)}/contacts`, {
+      method: 'POST',
+      body: JSON.stringify({ channel: 'phone', outcome }),
+    });
+  }
+
+  // ── Classes (group sessions) and meal plans; gate on portalFeatures ───────
+
+  /** Upcoming classes this practice takes online bookings for, with my place in each. */
+  listGroupSessions(patientId: string): Promise<GroupSession[]> {
+    return this.request(`/patient-portal/${patientId}/group-sessions`);
+  }
+
+  /** Book a place, or join the waitlist when the class is full and allows one. */
+  joinGroupSession(patientId: string, sessionId: string): Promise<{ status: string; waitlistPosition: number | null }> {
+    return this.request(`/patient-portal/${patientId}/group-sessions/${encodeURIComponent(sessionId)}/join`, {
+      method: 'POST',
+      body: '{}',
+    });
+  }
+
+  leaveGroupSession(patientId: string, sessionId: string): Promise<{ success: boolean }> {
+    return this.request(`/patient-portal/${patientId}/group-sessions/${encodeURIComponent(sessionId)}/leave`, {
+      method: 'POST',
+      body: '{}',
+    });
+  }
+
+  /** Active meal plans the practitioner has shared with this patient. */
+  listMealPlans(patientId: string): Promise<SharedMealPlan[]> {
+    return this.request(`/patient-portal/${patientId}/meal-plans`);
   }
 
   // ── Patient billing ───────────────────────────────────────────────────────
