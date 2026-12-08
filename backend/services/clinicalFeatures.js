@@ -12,6 +12,8 @@ const FEATURE_SPECIALTIES = {
   mealPlans: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
   // Food diary: wherever meal plans are on (patients log meals in the portal; reviewed in the chart).
   foodDiary: ['nutrition', 'complementary_medicine', 'endocrinology', 'general_practice', 'internal_medicine', 'fertility', 'paediatrics'],
+  // Classes and groups the patient can book in the portal: group therapy, antenatal, exercise and nutrition classes.
+  groupClasses: ['nutrition', 'behavioral_health', 'psychiatry', 'physiotherapy', 'complementary_medicine', 'chiropractic', 'osteopathy', 'sports_medicine', 'obstetrics_gynae', 'fertility'],
   // X-rays, intra-oral images and scans, with a viewer.
   imaging: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery', 'chiropractic', 'osteopathy', 'physiotherapy', 'orthopaedics', 'podiatry', 'sports_medicine', 'spine_surgery', 'joint_replacement', 'rheumatology', 'radiology'],
   // Clozapine, lithium, valproate, carbamazepine and antipsychotic monitoring with alerts.

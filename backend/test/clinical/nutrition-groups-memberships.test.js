@@ -162,6 +162,8 @@ const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const raE = crypto.randomBytes(32).toString('hex'); const hE = crypto.createHash('sha256').update(raE).digest('hex');
   await pool.query(`INSERT INTO ${S}.patient_portal_sessions (patient_id, session_token, expires_at) VALUES ($1, $2, now() + interval '1 hour')`, [E, hE]);
   await pool.query("SELECT control.register_portal_session($1, $2, now() + interval '1 hour')", [hE, t.tenant.id]);
+  const feats = (await call('GET', `/api/patient-portal/${E}/features`, raE)).body;
+  check(`a nutrition practice's portal shows Classes, Meal plan and Food diary (${JSON.stringify(feats)})`, feats.groupClasses === true && feats.mealPlans === true && feats.foodDiary === true);
   const list = (await call('GET', `/api/patient-portal/${E}/group-sessions`, raE)).body;
   check('the portal lists sessions bookable online with places left', list.some((s) => s.id === G && s.spotsLeft === 1) && !list.some((s) => s.id === empty.body.sessions[0].id));
   const j = await call('POST', `/api/patient-portal/${E}/group-sessions/${G}/join`, raE);
