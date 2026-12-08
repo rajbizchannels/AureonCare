@@ -25,6 +25,8 @@ import InviteStaffPanel from '../components/InviteStaffPanel';
 import TeamAccessPanel from '../components/TeamAccessPanel';
 import SubscriptionPlansPanel from '../components/SubscriptionPlansPanel';
 import CredentialModal from '../components/modals/CredentialModal';
+import InfoTip from '../components/common/InfoTip';
+import { getSetupTip } from '../constants/integrationSetupTips';
 import BackupDestinationModal from '../components/modals/BackupDestinationModal';
 import { useAudit } from '../hooks/useAudit';
 import AuditLogsTab from '../components/admin/AuditLogsTab';
@@ -3056,8 +3058,9 @@ const AdminPanelView = ({
                 <Video className={`w-6 h-6 ${cfg.iconColor}`} />
               </div>
               <div>
-                <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`text-lg font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   {cfg.displayName}
+                  <InfoTip theme={theme} tip={getSetupTip(cfg.key)} label={`How to set up ${cfg.displayName}`} />
                 </h3>
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                   {cfg.description}
@@ -3645,8 +3648,9 @@ const AdminPanelView = ({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <Cloud className={`w-6 h-6 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
-                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h4 className={`font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Google Drive
+                  <InfoTip theme={theme} tip={getSetupTip('google_drive')} label="How to set up Google Drive backups" />
                 </h4>
               </div>
               <button
@@ -3695,8 +3699,9 @@ const AdminPanelView = ({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <Cloud className={`w-6 h-6 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-500'}`} />
-                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h4 className={`font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   OneDrive
+                  <InfoTip theme={theme} tip={getSetupTip('onedrive')} label="How to set up OneDrive backups" />
                 </h4>
               </div>
               <button

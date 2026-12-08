@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { MessageCircle, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
 import { apiFetch } from '../../api/apiService';
+import InfoTip from '../common/InfoTip';
+import { getSetupTip, integrationUrls } from '../../constants/integrationSetupTips';
 
 /**
  * Settings → WhatsApp: the practice connects ITS OWN WhatsApp Business number. WhatsApp is used
@@ -99,7 +101,9 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   return (
     <div className="space-y-4 max-w-3xl" data-testid="whatsapp-settings">
       <div>
-        <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><MessageCircle className="w-5 h-5 text-green-500" /> WhatsApp</h2>
+        <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><MessageCircle className="w-5 h-5 text-green-500" /> WhatsApp
+          <InfoTip theme={theme} label="How to set up WhatsApp"
+            tip={getSetupTip('whatsapp', { ...integrationUrls(), whatsappWebhookUrl: s && s.webhookUrl })} /></h2>
         <p className={`mt-1 text-sm ${muted}`}>
           Connect your practice’s own WhatsApp Business number. AureonCare uses it for <strong>alerts only</strong>: when someone has a new secure message,
           they get a short WhatsApp message from your number telling them to sign in. Nothing from the conversation is sent on WhatsApp, and nobody sees anyone else’s phone number.

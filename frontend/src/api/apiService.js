@@ -2384,7 +2384,11 @@ const api = {
       method: 'POST',
       body: JSON.stringify(settings)
     });
-    if (!response.ok) throw new Error(`Failed to save ${vendorType} settings`);
+    if (!response.ok) {
+      // Show the server's reason (e.g. "Submitter ID must be 2–15 letters or digits").
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to save ${vendorType} settings`);
+    }
     return response.json();
   },
   toggleVendorIntegration: async (vendorType, isEnabled) => {
@@ -2392,7 +2396,10 @@ const api = {
       method: 'PATCH',
       body: JSON.stringify({ is_enabled: isEnabled })
     });
-    if (!response.ok) throw new Error(`Failed to toggle ${vendorType}`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to toggle ${vendorType}`);
+    }
     return response.json();
   },
   deleteVendorIntegrationSettings: async (vendorType) => {

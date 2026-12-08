@@ -7,6 +7,8 @@ import api from '../../api/apiService';
 import Toggle from '../Toggle';
 import { invalidateAIFeatureCache } from './AIAssistButton';
 import { MarkdownView } from './markdown';
+import InfoTip from '../common/InfoTip';
+import { getSetupTip } from '../../constants/integrationSetupTips';
 
 // AI section of the Integrations page.
 //
@@ -159,7 +161,9 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
               {tr(`aiProvider_${p.provider}`, p.label)}
               {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
-            <div className="flex items-center gap-2">
+            <InfoTip theme={theme} tip={getSetupTip(p.provider)}
+              label={`How to set up ${tr(`aiProvider_${p.provider}`, p.label)}`} />
+            <div className="flex items-center gap-2 ml-auto">
               {p.requires_baa && p.baa_confirmed && (
                 <span className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />{tr('aiBaaBadge', 'BAA/DPA')}
