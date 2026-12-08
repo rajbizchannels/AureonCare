@@ -45,6 +45,19 @@ The CTA card carries the same message as an amber pill: **Now onboarding our
 first clinics and hospitals.** It replaced the decorative "Health | Efficiency |
 Growth" tagline there, so the card did not get busier.
 
+The closing CTA also links the channel — `https://youtube.com/@aureoncare` — so
+a reader who wants the rest of the series does not have to hunt for it. The
+channel link is **text only, not on the CTA card**: the card already carries the
+app URL and the onboarding pill, and a third destination on one image is exactly
+the crowding the house rules exist to prevent. For the same reason the
+announcement posts carry the video link and the app link but not the channel —
+three URLs in a 200-character-visible post dilute all three.
+
+Every announcement post ends on the same offer line before its hashtags:
+
+> We are also opening AureonCare to our first clinics and hospitals, with
+> preferential terms for early partners: https://app.aureoncare.tech
+
 **"Preferential terms" is deliberately unquantified**, because no specific offer
 was given to write down. If there is a real one — a discount, a free period, a
 waived implementation fee — replace the phrase in all eight issues and in

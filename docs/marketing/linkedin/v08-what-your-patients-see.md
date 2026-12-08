@@ -142,6 +142,8 @@ See the portal from your patients' side, in a workspace of your own: https://app
 
 We are opening AureonCare to our first clinics and hospitals, and early partners get preferential terms along with direct access to the team building it. If that is you, start at https://app.aureoncare.tech or reply to this issue and we will take it from there.
 
+The full Getting Started series is on our channel: https://youtube.com/@aureoncare
+
 Subscribe to Running the Practice for a new walkthrough each month.
 ```
 
