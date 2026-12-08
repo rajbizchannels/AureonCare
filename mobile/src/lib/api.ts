@@ -78,7 +78,15 @@ export class ApiError extends Error {
   get patientAccount(): boolean {
     return this.flag('patientAccount');
   }
+
+  /** The request never got an answer: no network, or the server timed out. */
+  get offline(): boolean {
+    return this.status === 0;
+  }
 }
+
+/** Long enough for a slow mobile network, short enough that a dead one is reported. */
+export const REQUEST_TIMEOUT_MS = 30_000;
 
 // ── Shapes returned by the backend ──────────────────────────────────────────
 
@@ -419,6 +427,97 @@ export interface PortalProvider {
   specialty: string | null;
 }
 
+/** Specialty-gated portal features; see ApiClient.portalFeatures. */
+export interface PortalFeatures {
+  groupClasses: boolean;
+  mealPlans: boolean;
+  foodDiary: boolean;
+}
+
+export const NO_PORTAL_FEATURES: Readonly<PortalFeatures> = Object.freeze({
+  groupClasses: false,
+  mealPlans: false,
+  foodDiary: false,
+});
+
+/** Phone-call outcomes the app records (a call-back needs a date, so it stays on the web). */
+export type RecallCallOutcome = 'booked' | 'no_answer' | 'left_message' | 'declined';
+
+export interface Recall {
+  id: string;
+  patient_id: string;
+  label: string;
+  due_date: string;
+  status: string;
+  first_name: string | null;
+  last_name: string | null;
+  email: string | null;
+  phone: string | null;
+  contact_count: number | null;
+  last_contacted_at: string | null;
+  overdue?: boolean;
+}
+
+export interface GroupSession {
+  id: string;
+  title: string;
+  appointmentType: string | null;
+  providerName: string | null;
+  startTime: string;
+  endTime: string;
+  capacity: number;
+  spotsLeft: number;
+  allowWaitlist: boolean;
+  /** booked | waitlisted | attended | no_show | cancelled, or null when not signed up. */
+  myStatus: string | null;
+  myWaitlistPosition: number | null;
+}
+
+export interface MealPlanItem {
+  id: string;
+  meal: string;
+  /** 0 means every day of the plan. */
+  day_number: number;
+  name: string;
+  quantity_g: number | string | null;
+  serving_note: string | null;
+  kcal: number | string | null;
+  notes: string | null;
+}
+
+export interface SharedMealPlan {
+  plan: {
+    id: string;
+    title: string;
+    goal: string | null;
+    days: number;
+    start_date: string | null;
+    end_date: string | null;
+    target_kcal: number | string | null;
+    notes: string | null;
+  };
+  items: MealPlanItem[];
+  summary?: { average?: Record<string, number> };
+}
+
+export interface PatientInvoice {
+  id: string;
+  invoiceNumber: string | null;
+  status: string | null;
+  issueDate: string | null;
+  dueDate: string | null;
+  totalAmount: number | string | null;
+  amountPaid: number | string | null;
+  balanceDue: number | string | null;
+}
+
+export interface PatientInvoices {
+  invoices: PatientInvoice[];
+  /** The practice can take a card payment through the portal. */
+  cardPayments: boolean;
+  currency?: string | null;
+}
+
 export interface AppointmentType {
   id: string;
   name: string;
@@ -529,8 +628,33 @@ export class ApiClient {
     return headers;
   }
 
+  /**
+   * fetch with a deadline, and a network failure turned into a sentence.
+   *
+   * React Native's fetch has no timeout of its own, so a request into a dead
+   * Wi-Fi hangs a spinner indefinitely, and its failure is a bare
+   * `TypeError: Network request failed`, which is what screens used to print.
+   * Both now come back as an ApiError with status 0 that says what happened.
+   */
+  private async send(path: string, init: RequestInit): Promise<Response> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      return await fetch(`${this.baseUrl}/api${path}`, { ...init, signal: controller.signal });
+    } catch {
+      throw new ApiError(
+        0,
+        controller.signal.aborted
+          ? 'The server took too long to answer. Check your connection and try again.'
+          : 'You appear to be offline, or the server cannot be reached. Check your connection and try again.'
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const response = await fetch(`${this.baseUrl}/api${path}`, {
+    const response = await this.send(path, {
       ...init,
       headers: this.headers(init.headers as Record<string, string> | undefined),
     });
@@ -556,7 +680,7 @@ export class ApiClient {
 
   /** Raw bytes (attachment downloads), which are not JSON. */
   private async requestBlob(path: string): Promise<Blob> {
-    const response = await fetch(`${this.baseUrl}/api${path}`, { headers: this.headers() });
+    const response = await this.send(path, { headers: this.headers() });
     if (!response.ok) {
       if (response.status === 401 && this.credential) this.onUnauthorized?.('rejected');
       throw new ApiError(response.status, `Download failed (${response.status})`);
@@ -715,6 +839,17 @@ export class ApiClient {
 
   listAppointments(): Promise<Appointment[]> {
     return this.request('/appointments');
+  }
+
+  /**
+   * Move a visit along (`PATCH /appointments/:id/status`). The app only sends
+   * the forward steps, in_progress and completed; see `nextStatusStep`.
+   */
+  setAppointmentStatus(id: string, status: 'in_progress' | 'completed'): Promise<Appointment> {
+    return this.request(`/appointments/${encodeURIComponent(id)}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    });
   }
 
   // ── Clinical ──────────────────────────────────────────────────────────────
@@ -1017,6 +1152,100 @@ export class ApiClient {
   cancelAppointment(patientId: string, appointmentId: string): Promise<unknown> {
     return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}`, {
       method: 'DELETE',
+    });
+  }
+
+  /**
+   * Which specialty-dependent portal features this patient's practice uses
+   * (`GET /patient-portal/:id/features`: group classes, meal plans, food
+   * diary). The app does not show any of those screens yet; this is the gate
+   * any that are added must use. A server without the route (404), or any
+   * failure, reads as "none": hiding a feature is the safe mistake.
+   */
+  async portalFeatures(patientId: string): Promise<PortalFeatures> {
+    try {
+      const raw = await this.request<Partial<Record<keyof PortalFeatures, unknown>>>(
+        `/patient-portal/${patientId}/features`
+      );
+      return {
+        groupClasses: raw?.groupClasses === true,
+        mealPlans: raw?.mealPlans === true,
+        foodDiary: raw?.foodDiary === true,
+      };
+    } catch {
+      return { ...NO_PORTAL_FEATURES };
+    }
+  }
+
+  // ── Recalls (staff; the route requires the appointments module) ─────────
+
+  /** Recalls that are due, soonest first. */
+  listDueRecalls(): Promise<Recall[]> {
+    return this.request('/recalls?status=due&window=all');
+  }
+
+  /** Email the patient a reminder now. `sent: false` carries the reason (no email address). */
+  remindRecall(id: string): Promise<{ sent: boolean; reason?: string }> {
+    return this.request(`/recalls/${encodeURIComponent(id)}/remind`, { method: 'POST', body: '{}' });
+  }
+
+  /** Log a phone call about a recall and how it went. */
+  logRecallCall(id: string, outcome: RecallCallOutcome): Promise<unknown> {
+    return this.request(`/recalls/${encodeURIComponent(id)}/contacts`, {
+      method: 'POST',
+      body: JSON.stringify({ channel: 'phone', outcome }),
+    });
+  }
+
+  // ── Classes (group sessions) and meal plans; gate on portalFeatures ───────
+
+  /** Upcoming classes this practice takes online bookings for, with my place in each. */
+  listGroupSessions(patientId: string): Promise<GroupSession[]> {
+    return this.request(`/patient-portal/${patientId}/group-sessions`);
+  }
+
+  /** Book a place, or join the waitlist when the class is full and allows one. */
+  joinGroupSession(patientId: string, sessionId: string): Promise<{ status: string; waitlistPosition: number | null }> {
+    return this.request(`/patient-portal/${patientId}/group-sessions/${encodeURIComponent(sessionId)}/join`, {
+      method: 'POST',
+      body: '{}',
+    });
+  }
+
+  leaveGroupSession(patientId: string, sessionId: string): Promise<{ success: boolean }> {
+    return this.request(`/patient-portal/${patientId}/group-sessions/${encodeURIComponent(sessionId)}/leave`, {
+      method: 'POST',
+      body: '{}',
+    });
+  }
+
+  /** Active meal plans the practitioner has shared with this patient. */
+  listMealPlans(patientId: string): Promise<SharedMealPlan[]> {
+    return this.request(`/patient-portal/${patientId}/meal-plans`);
+  }
+
+  // ── Patient billing ───────────────────────────────────────────────────────
+
+  /**
+   * The patient's sent invoices, and whether the practice takes cards
+   * (Stripe Connect ready). Drafts and voided invoices never reach the portal.
+   */
+  listPatientInvoices(patientId: string): Promise<PatientInvoices> {
+    return this.request(`/patient-portal/${patientId}/invoices`);
+  }
+
+  /**
+   * Start paying an invoice. The server creates a hosted Stripe checkout for
+   * the balance and answers with its URL; the card is typed on Stripe's page,
+   * never into this app, which keeps the app out of card-data scope.
+   */
+  startInvoicePayment(
+    patientId: string,
+    invoiceId: string
+  ): Promise<{ url: string; amount?: number; currency?: string }> {
+    return this.request(`/patient-portal/${patientId}/invoices/${encodeURIComponent(invoiceId)}/pay`, {
+      method: 'POST',
+      body: '{}',
     });
   }
 

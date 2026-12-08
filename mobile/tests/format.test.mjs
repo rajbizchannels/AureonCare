@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   fullName, isDueToday, isPastDue, isToday, isUpcoming, formatDate, formatTime,
-} from '../src/lib/useResource.ts';
+} from '../src/lib/format.ts';
 
 /** A DATE column comes back as midnight, which is how this went wrong. */
 const dueDateFor = (offsetDays) => {

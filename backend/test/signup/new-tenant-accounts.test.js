@@ -71,6 +71,9 @@ const report = (err) => {
   check('the patient has a chart in THIS practice with the account\'s id', chart && chart.email === `patient_${RUN}@example.com`);
   const pLogin = await call('POST', '/api/patient-portal/login', null, { email: `patient_${RUN}@example.com`, password: PW });
   check(`the new patient signs in to the portal (got ${pLogin.status} ${JSON.stringify(pLogin.body).slice(0, 140)})`, pLogin.status === 200);
+  const ptok = pLogin.body && (pLogin.body.sessionToken || pLogin.body.token);
+  const pf = await call('GET', `/api/patient-portal/${pat.body.id}/features`, ptok);
+  check(`a practice with no specialty chosen shows no Classes or Meal plan in the portal (got ${pf.status} ${JSON.stringify(pf.body)})`, pf.status === 200 && pf.body.groupClasses === false && pf.body.mealPlans === false && pf.body.foodDiary === false);
   const viaStaff = await call('POST', '/api/auth/login', null, { email: `patient_${RUN}@example.com`, password: PW });
   check(`...and the staff sign-in page hands the patient to the portal (got ${viaStaff.status})`, viaStaff.status === 401 && viaStaff.body.patientAccount === true);
   const providers = await call('GET', '/api/providers', admin);

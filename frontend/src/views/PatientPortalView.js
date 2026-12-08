@@ -3,7 +3,8 @@ import SickNoteRequestPanel from '../components/patients/SickNoteRequestPanel';
 import PortalBillsPanel from '../components/portal/PortalBillsPanel';
 import PortalClassesPanel from '../components/portal/PortalClassesPanel';
 import PortalMealPlanPanel from '../components/portal/PortalMealPlanPanel';
-import PortalFoodDiaryPanel, { usePortalFoodDiary } from '../components/portal/PortalFoodDiaryPanel';
+import PortalFoodDiaryPanel from '../components/portal/PortalFoodDiaryPanel';
+import { usePortalFeatures } from '../components/portal/portalApi';
 import { openPdf } from '../utils/openPdf';
 import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple } from 'lucide-react';
 import DynamicFormRenderer from '../components/forms/DynamicFormRenderer';
@@ -48,7 +49,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // per-appointment "Add to Google Calendar" buttons.
   const calendarSync = useCalendarSync(user?.id);
   // The food diary tab appears only where the practice's specialties switch it on (nutrition).
-  const foodDiaryOn = usePortalFoodDiary(api, user?.id);
+  // Specialty features of the patient's practice: Classes, Meal plan and Food diary appear only where
+  // the practice's specialties use them (services/clinicalFeatures.js).
+  const portalFeatures = usePortalFeatures(api, user?.id);
+  const foodDiaryOn = portalFeatures.foodDiary;
 
   // Data states
   const [appointments, setAppointments] = useState([]);
@@ -65,7 +69,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const [, setLoadingWaitlist] = useState(false);
   // Drives the badge on the Messages tab. Polled rather than pushed — the
   // deployment has no websocket server wired up yet.
-  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [, setUnreadMessages] = useState(0); // the top bar's Messages button shows the unread count
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileData, setProfileData] = useState(user || {});
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -3466,11 +3470,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           { id: 'records', label: t.recordsTab || 'Records', icon: FileText, count: medicalRecords.length },
           { id: 'sickNotes', label: t.sickNotes || 'Sick Notes', icon: FileText, count: sickNotes.length || null },
           { id: 'bills', label: t.billsTab || 'Bills', icon: Receipt, count: null },
-          { id: 'classes', label: t.classesTab || 'Classes', icon: Users, count: null },
-          { id: 'mealPlan', label: t.mealPlanTab || 'Meal plan', icon: Apple, count: null },
+          ...(portalFeatures.groupClasses ? [{ id: 'classes', label: t.classesTab || 'Classes', icon: Users, count: null }] : []),
+          ...(portalFeatures.mealPlans ? [{ id: 'mealPlan', label: t.mealPlanTab || 'Meal plan', icon: Apple, count: null }] : []),
           ...(foodDiaryOn ? [{ id: 'foodDiary', label: t.foodDiaryTab || 'Food diary', icon: Apple, count: null }] : []),
-          { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 },
-          { id: 'messages', label: t.messages || 'Messages', icon: MessageCircle, count: unreadMessages || null, highlight: unreadMessages > 0 }
+          { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 }
+          // Messages: opened from the Messages button in the top bar (App.js → goToMessages), not a tab.
         ].map((tab) => (
           <button
             key={tab.id}
@@ -3508,8 +3512,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {currentView === 'records' && renderMedicalRecords()}
       {currentView === 'sickNotes' && renderSickNotes()}
       {currentView === 'forms' && renderForms()}
-      {currentView === 'classes' && <PortalClassesPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
-      {currentView === 'mealPlan' && <PortalMealPlanPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'classes' && portalFeatures.groupClasses && <PortalClassesPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'mealPlan' && portalFeatures.mealPlans && <PortalMealPlanPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'foodDiary' && foodDiaryOn && <PortalFoodDiaryPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'bills' && <PortalBillsPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'messages' && (

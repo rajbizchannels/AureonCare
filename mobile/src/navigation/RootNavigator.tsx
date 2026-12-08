@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState } from 'react-native';
 import { NavigationContainer, DarkTheme, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -34,6 +35,11 @@ import { ActivePatientProvider } from '@/context/ActivePatientContext';
 import { FindPracticeScreen } from '@/screens/FindPracticeScreen';
 import { PatientSickNotesScreen } from '@/screens/patient/SickNotesScreen';
 import { PatientProfileScreen } from '@/screens/patient/ProfileScreen';
+import { PatientBillingScreen } from '@/screens/patient/BillingScreen';
+import { PatientClassesScreen } from '@/screens/patient/ClassesScreen';
+import { RecallsScreen } from '@/screens/staff/RecallsScreen';
+import { PatientMealPlanScreen } from '@/screens/patient/MealPlanScreen';
+import { NO_PORTAL_FEATURES, type PortalFeatures } from '@/lib/api';
 import { ChartSickNotesScreen } from '@/screens/staff/ChartSickNotesScreen';
 import { FormFillScreen } from '@/screens/forms/FormFillScreen';
 import { FormTemplatesScreen } from '@/screens/forms/FormTemplatesScreen';
@@ -92,6 +98,12 @@ type IconProps = { color: string; size: number };
 /** Everything a tab's visibility rule is allowed to look at. */
 interface Ctx {
   role: Role | undefined;
+  /**
+   * Specialty-gated patient features from `GET /patient-portal/:id/features`.
+   * All false for staff, for a patient without a portal session, and while
+   * loading or when the server lacks the route: hiding is the safe default.
+   */
+  features: PortalFeatures;
   can: (module: Module, action?: Action) => boolean;
   canAdmin: (key: 'users' | 'roles' | 'plans' | 'settings') => boolean;
 }
@@ -128,6 +140,9 @@ const useUnreadCount = (enabled: boolean): number => {
     }
     let alive = true;
     const tick = () => {
+      // Never poll from the background: it costs battery and radio time for a
+      // badge nobody can see.
+      if (AppState.currentState !== 'active') return;
       api
         .unreadCount()
         .then((n) => {
@@ -137,13 +152,42 @@ const useUnreadCount = (enabled: boolean): number => {
     };
     tick();
     const timer = setInterval(tick, 60_000);
+    // Coming back to the app is when the badge matters most; do not wait up
+    // to a minute for the next tick.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') tick();
+    });
     return () => {
       alive = false;
       clearInterval(timer);
+      sub.remove();
     };
   }, [api, enabled]);
 
   return count;
+};
+
+/**
+ * The patient's specialty-gated features, read once per session. Only a
+ * portal session can call the route; everyone else gets "none".
+ */
+const usePortalFeatures = (): PortalFeatures => {
+  const { api, account, actorIsPortal } = useSession();
+  const [features, setFeatures] = React.useState<PortalFeatures>(NO_PORTAL_FEATURES);
+  React.useEffect(() => {
+    if (!actorIsPortal || !account?.id) {
+      setFeatures(NO_PORTAL_FEATURES);
+      return;
+    }
+    let alive = true;
+    void api.portalFeatures(account.id).then((f) => {
+      if (alive) setFeatures(f);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [api, account?.id, actorIsPortal]);
+  return features;
 };
 
 // ── the catalogue ───────────────────────────────────────────────────────────
@@ -303,9 +347,19 @@ const MORE_ROWS: {
     requires: (c) => c.role !== 'patient' && c.can('practiceManagement'),
   },
   // The patient's own things, then finding another practice.
+  { key: 'billing', label: 'Billing and payments', screen: 'Billing', requires: (c) => c.role === 'patient' },
+  { key: 'classes', label: 'Classes', screen: 'Classes', requires: (c) => c.role === 'patient' && c.features.groupClasses },
+  { key: 'mealPlan', label: 'Meal plan', screen: 'MealPlan', requires: (c) => c.role === 'patient' && c.features.mealPlans },
   { key: 'profile', label: 'My profile', screen: 'Profile', requires: (c) => c.role === 'patient' },
   { key: 'sickNotes', label: 'Sick notes', screen: 'SickNotes', requires: (c) => c.role === 'patient' },
   { key: 'findPractice', label: 'Find a practice', screen: 'FindPractice', requires: (c) => c.role === 'patient' },
+  {
+    key: 'recalls',
+    label: 'Recalls due',
+    screen: 'Recalls',
+    // The route is gated on the appointments module; staff only.
+    requires: (c) => c.role !== 'patient' && c.can('appointments'),
+  },
   { key: 'notifications', label: 'Notifications', screen: 'Notifications' },
   {
     key: 'forms',
@@ -324,8 +378,9 @@ const RoleTabs: React.FC<{ openServer: () => void; navigate: (screen: string) =>
 }) => {
   const { role, shell, can, canAdmin } = useSession();
   const { isTablet } = useLayout();
+  const features = usePortalFeatures();
 
-  const ctx: Ctx = { role, can, canAdmin };
+  const ctx: Ctx = { role, can, canAdmin, features };
   const plan = SHELLS[shell];
 
   const keys = [...plan.base, ...(isTablet ? plan.tabletExtras : [])];
@@ -359,6 +414,8 @@ const RoleTabs: React.FC<{ openServer: () => void; navigate: (screen: string) =>
               onOpenMessages={() => navigation.navigate('Messages')}
               onOpenVisits={() => navigation.navigate('Visits')}
               onOpenBook={() => navigation.navigate('Book')}
+              onOpenBilling={() => navigate('Billing')}
+              onOpenForms={() => navigate('Paperwork')}
             />
           )}
         </Tabs.Screen>
@@ -402,6 +459,10 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Practice', title: 'Practice', component: AdminScreen },
   { name: 'Security', title: 'Two-factor', component: SecurityScreen },
   { name: 'Profile', title: 'My profile', component: PatientProfileScreen },
+  { name: 'Billing', title: 'Billing and payments', component: PatientBillingScreen },
+  { name: 'Classes', title: 'Classes', component: PatientClassesScreen },
+  { name: 'Recalls', title: 'Recalls due', component: RecallsScreen },
+  { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
   { name: 'FindPractice', title: 'Find a practice', component: FindPracticeScreen },
   { name: 'ChartSickNotes', title: 'Sick notes', component: ChartSickNotesScreen },

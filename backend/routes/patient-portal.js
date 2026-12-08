@@ -1533,6 +1533,15 @@ router.get('/:patientId/meal-plans/:planId/pdf', async (req, res) => {
   } catch (e) { console.error('[portal] meal plan pdf:', e.message); res.status(500).json({ error: 'Failed to build the meal plan' }); }
 });
 
+// Which specialty features this patient's practice uses, so the portal shows only the tabs that apply
+// (Classes, Meal plan, Food diary). Booleans only: never the practice's settings themselves.
+router.get('/:patientId/features', async (req, res) => {
+  try {
+    const f = await require('../services/clinicalFeatures').practiceFeatures(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+    res.json({ groupClasses: !!f.groupClasses, mealPlans: !!f.mealPlans, foodDiary: !!f.foodDiary });
+  } catch (e) { console.error('[portal] features:', e.message); res.status(500).json({ error: 'Failed to load features' }); }
+});
+
 // Food diary (migration 119): the patient logs what they ate; their practitioner reviews it in the chart.
 // Only where the practice's specialties switch it on (services/clinicalFeatures.js → foodDiary).
 const foodDiaryOn = async (req, res, next) => {

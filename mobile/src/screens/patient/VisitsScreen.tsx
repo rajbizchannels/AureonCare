@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { CalendarDays, Video } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
-import { Card, Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
+import { Card, Chip, EmptyState, ErrorNote, Skeleton } from '@/components/ui';
+import { canPatientCancel, isJoinable } from '@/lib/agenda';
+import { formatDate } from '@/lib/format';
 import { formatTime, fullName, humanStatus, isUpcoming, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { palette, radius, space, type } from '@/theme/tokens';
@@ -11,25 +13,63 @@ import { timeOf, toDate } from '@/lib/time';
 
 /** Upcoming and past, split by a segmented control rather than two screens. */
 export const PatientVisitsScreen: React.FC = () => {
-  const { api, account } = useSession();
+  const { api, account, actorIsPortal } = useSession();
   const { gutter } = useLayout();
   const [segment, setSegment] = useState<'upcoming' | 'past'>('upcoming');
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const visits = useResource<Appointment[]>(
     () => (account ? api.listPatientAppointments(account.id) : Promise.resolve([])),
     [api, account?.id]
   );
 
-  const rows = (visits.data ?? [])
-    .filter((a) => (segment === 'upcoming' ? isUpcoming(a.start_time) : !isUpcoming(a.start_time)))
-    .sort((a, b) => {
-      const at = timeOf(a.start_time);
-      const bt = timeOf(b.start_time);
-      // Upcoming reads soonest-first; past reads most-recent-first.
-      return segment === 'upcoming' ? at - bt : bt - at;
-    });
+  const rows = useMemo(
+    () =>
+      (visits.data ?? [])
+        .filter((a) => (segment === 'upcoming' ? isUpcoming(a.start_time) : !isUpcoming(a.start_time)))
+        .sort((a, b) => {
+          const at = timeOf(a.start_time);
+          const bt = timeOf(b.start_time);
+          // Upcoming reads soonest-first; past reads most-recent-first.
+          return segment === 'upcoming' ? at - bt : bt - at;
+        }),
+    [visits.data, segment]
+  );
 
-  if (visits.loading) return <Loading />;
+  /**
+   * Cancel, after a confirmation that names the visit. The portal route
+   * removes the appointment, so there is no undo; the alert is the undo.
+   */
+  const confirmCancel = useCallback(
+    (item: Appointment) => {
+      if (!account) return;
+      Alert.alert(
+        'Cancel this appointment?',
+        `${formatDate(item.start_time)} at ${formatTime(item.start_time)}. ` +
+          "Check your practice's cancellation policy if it is less than a day away.",
+        [
+          { text: 'Keep it', style: 'cancel' },
+          {
+            text: 'Cancel appointment',
+            style: 'destructive',
+            onPress: () => {
+              setCancelling(item.id);
+              setActionError(null);
+              api
+                .cancelAppointment(account.id, item.id)
+                .then(() => visits.reload())
+                .catch((e: unknown) =>
+                  setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')
+                )
+                .finally(() => setCancelling(null));
+            },
+          },
+        ]
+      );
+    },
+    [api, account, visits]
+  );
 
   return (
     <View style={styles.fill}>
@@ -51,13 +91,24 @@ export const PatientVisitsScreen: React.FC = () => {
         </View>
       </View>
 
-      {visits.error ? (
+      {visits.error || actionError ? (
         <View style={{ paddingHorizontal: gutter }}>
-          <ErrorNote message={visits.error} />
+          <ErrorNote
+            message={(visits.error ?? actionError) as string}
+            onRetry={visits.error ? () => void visits.retry() : undefined}
+          />
         </View>
       ) : null}
 
+      {visits.loading ? (
+        <View style={{ paddingHorizontal: gutter, paddingTop: space.sm }}>
+          <Skeleton rows={4} />
+        </View>
+      ) : (
       <FlatList
+        initialNumToRender={12}
+        windowSize={9}
+        removeClippedSubviews
         data={rows}
         keyExtractor={(a) => a.id}
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
@@ -65,7 +116,7 @@ export const PatientVisitsScreen: React.FC = () => {
           <RefreshControl refreshing={visits.refreshing} onRefresh={visits.refresh} tintColor={palette.accent} />
         }
         ListEmptyComponent={
-          <EmptyState
+          visits.error ? null : <EmptyState
             icon={<CalendarDays size={34} color={palette.textFaint} />}
             title={segment === 'upcoming' ? 'Nothing booked' : 'No past visits'}
             hint={segment === 'upcoming' ? 'Your care team will confirm new appointments here.' : undefined}
@@ -99,20 +150,32 @@ export const PatientVisitsScreen: React.FC = () => {
                 </View>
               </View>
 
-              {item.meeting_url && isUpcoming(item.start_time) ? (
+              {isJoinable(item) ? (
                 <Pressable
                   onPress={() => void Linking.openURL(item.meeting_url as string).catch(() => undefined)}
                   accessibilityRole="button"
-                  accessibilityLabel="Join this visit"
+                  accessibilityLabel="Join this video visit"
                   style={styles.joinBtn}
                 >
                   <Video size={18} color={palette.text} />
+                </Pressable>
+              ) : segment === 'upcoming' && actorIsPortal && canPatientCancel(item) ? (
+                <Pressable
+                  onPress={() => confirmCancel(item)}
+                  disabled={cancelling !== null}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Cancel the appointment on ${formatDate(item.start_time)}`}
+                  accessibilityHint="Asks you to confirm before cancelling"
+                  style={({ pressed }) => [styles.cancelBtn, pressed && { opacity: 0.7 }]}
+                >
+                  <Text style={styles.cancelLabel}>{cancelling === item.id ? '…' : 'Cancel'}</Text>
                 </Pressable>
               ) : null}
             </Card>
           );
         }}
       />
+      )}
     </View>
   );
 };
@@ -121,7 +184,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: palette.bg },
   segmentWrap: { paddingTop: space.md, paddingBottom: space.sm },
   segment: {
-    height: 40,
+    minHeight: 44,
     flexDirection: 'row',
     gap: 3,
     padding: 3,
@@ -144,6 +207,17 @@ const styles = StyleSheet.create({
   title: { ...type.md, color: palette.text, fontWeight: '600' },
   meta: { ...type.sm, color: palette.textSecondary, marginTop: 3 },
   chips: { flexDirection: 'row', gap: 6, marginTop: space.sm },
+  cancelBtn: {
+    minHeight: 44,
+    minWidth: 64,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cancelLabel: { ...type.sm, color: palette.danger, fontWeight: '600' },
   joinBtn: {
     width: 44,
     height: 44,
