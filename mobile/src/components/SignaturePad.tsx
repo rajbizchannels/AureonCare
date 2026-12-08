@@ -2,7 +2,8 @@ import React, { useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { signatureDataUrl } from '@/lib/forms';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 const encode = (s: string): string => (globalThis as unknown as { btoa: (x: string) => string }).btoa(s);
 
@@ -17,6 +18,8 @@ export const SignaturePad: React.FC<{
   onDrawing?: (drawing: boolean) => void;
   invalid?: boolean;
 }> = ({ value, onChange, onDrawing, invalid }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [paths, setPaths] = useState<string[]>([]);
   const [current, setCurrent] = useState('');
   const size = useRef({ w: 300, h: 140 });
@@ -65,8 +68,8 @@ export const SignaturePad: React.FC<{
         {...responder.panHandlers}
       >
         <Svg width="100%" height="100%">
-          {paths.map((d, i) => <Path key={i} d={d} stroke="#111" strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
-          {current ? <Path d={current} stroke="#111" strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+          {paths.map((d, i) => <Path key={i} d={d} stroke={colors.signatureInk} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
+          {current ? <Path d={current} stroke={colors.signatureInk} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
         </Svg>
         {!signed && !current ? <Text style={styles.hint} pointerEvents="none">Sign here</Text> : null}
       </View>
@@ -78,13 +81,13 @@ export const SignaturePad: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   wrap: { gap: space.xs },
-  pad: { height: 140, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: '#ffffff', overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
-  invalid: { borderColor: palette.danger },
-  hint: { position: 'absolute', ...type.sm, color: '#94a3b8' },
+  pad: { height: 140, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.signaturePaper, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
+  invalid: { borderColor: c.danger },
+  hint: { position: 'absolute', ...type.sm, color: c.signatureHint },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  status: { ...type.xs, color: palette.textMuted },
+  status: { ...type.xs, color: c.textMuted },
   clear: { minHeight: 32, paddingHorizontal: space.sm, justifyContent: 'center' },
-  clearText: { ...type.sm, color: palette.accent, fontWeight: '600' },
-});
+  clearText: { ...type.sm, color: c.accent, fontWeight: '600' },
+}));

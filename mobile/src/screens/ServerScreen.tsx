@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { Card, ErrorNote, PrimaryButton, Screen, SecondaryButton } from '@/components/ui';
 import { checkServer, isServerUrlAllowed, normaliseServerUrl } from '@/lib/server';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Which deployment this device talks to. Practices run their own instances, so
@@ -13,6 +14,8 @@ import { palette, radius, space, tint, type } from '@/theme/tokens';
  * is why this probes before saving.
  */
 export const ServerScreen: React.FC<{ navigation?: { goBack: () => void } }> = ({ navigation }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { serverUrl, changeServer } = useSession();
   const { maxContentWidth } = useLayout();
   const [value, setValue] = useState(serverUrl.replace(/^https?:\/\//, ''));
@@ -66,13 +69,13 @@ export const ServerScreen: React.FC<{ navigation?: { goBack: () => void } }> = (
               autoCorrect={false}
               keyboardType="url"
               placeholder="app.aureoncare.tech"
-              placeholderTextColor={palette.textMuted}
+              placeholderTextColor={colors.textMuted}
               style={styles.input}
             />
           </View>
           {status ? (
             <View style={styles.statusRow}>
-              <CheckCircle2 size={16} color={palette.successText} />
+              <CheckCircle2 size={16} color={colors.successText} />
               <Text style={styles.statusText}>{status}</Text>
             </View>
           ) : null}
@@ -82,7 +85,7 @@ export const ServerScreen: React.FC<{ navigation?: { goBack: () => void } }> = (
 
         <Card style={styles.warning}>
           <View style={styles.warningRow}>
-            <AlertTriangle size={18} color={palette.warning} />
+            <AlertTriangle size={18} color={colors.warning} />
             <Text style={styles.warningText}>
               Changing the server signs you out and clears cached data on this device.
             </Text>
@@ -96,27 +99,27 @@ export const ServerScreen: React.FC<{ navigation?: { goBack: () => void } }> = (
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   body: { gap: space.lg, width: '100%', alignSelf: 'center' },
-  intro: { ...type.base, color: palette.textSecondary },
+  intro: { ...type.base, color: c.textSecondary },
   field: { gap: space.sm },
-  label: { ...type.sm, color: palette.textStrong },
+  label: { ...type.sm, color: c.textStrong },
   inputRow: {
     minHeight: 50,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.borderStrong,
+    backgroundColor: c.raised,
     paddingHorizontal: space.md,
   },
-  inputError: { borderColor: palette.danger },
-  scheme: { ...type.md, color: palette.textMuted },
-  input: { flex: 1, color: palette.text, ...type.md },
+  inputError: { borderColor: c.danger },
+  scheme: { ...type.md, color: c.textMuted },
+  input: { flex: 1, color: c.text, ...type.md },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  statusText: { ...type.sm, color: palette.successText },
-  warning: { backgroundColor: tint.warningSoft, borderColor: tint.warningBorder },
+  statusText: { ...type.sm, color: c.successText },
+  warning: { backgroundColor: t.warningSoft, borderColor: t.warningBorder },
   warningRow: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  warningText: { ...type.sm, color: palette.warningText, flex: 1 },
-});
+  warningText: { ...type.sm, color: c.warningText, flex: 1 },
+}));

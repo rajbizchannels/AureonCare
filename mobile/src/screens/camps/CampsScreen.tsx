@@ -8,7 +8,8 @@ import { canWorkCampDesk } from '@/lib/permissions';
 import { acceptsRegistrations, sortCamps } from '@/lib/camps';
 import { Chip, EmptyState, ErrorNote, Loading, Segmented } from '@/components/ui';
 import { SplitView } from '@/components/SplitView';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Camp, CampStatus } from '@/lib/api';
 import { RegistrationDesk } from './RegistrationDesk';
 import { StationBoard } from './StationBoard';
@@ -39,6 +40,8 @@ const STATUS_TONE: Record<CampStatus, 'success' | 'accent' | 'neutral'> = {
 export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }> = ({
   route,
 }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, role } = useSession();
   const { isSplit, gutter } = useLayout();
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -99,12 +102,12 @@ export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }>
           <RefreshControl
             refreshing={camps.refreshing}
             onRefresh={camps.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<Tent size={36} color={palette.textFaint} />}
+            icon={<Tent size={36} color={colors.textFaint} />}
             title="No camps"
             hint="Camps planned in the web app appear here, ready to run."
           />
@@ -133,7 +136,7 @@ export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }>
             </Text>
 
             <View style={styles.rowStats}>
-              <Users size={13} color={palette.textMuted} />
+              <Users size={13} color={colors.textMuted} />
               <Text style={styles.rowStat}>
                 {item.registrationCount ?? 0}
                 {item.capacity ? ` of ${item.capacity}` : ''} registered
@@ -156,7 +159,7 @@ export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }>
             accessibilityLabel="Back to camps"
             style={styles.back}
           >
-            <ArrowLeft size={16} color={palette.textSecondary} />
+            <ArrowLeft size={16} color={colors.textSecondary} />
             <Text style={styles.backLabel}>Camps</Text>
           </Pressable>
         ) : null}
@@ -165,7 +168,7 @@ export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }>
           {selected.name}
         </Text>
         <View style={styles.detailMetaRow}>
-          <MapPin size={13} color={palette.textMuted} />
+          <MapPin size={13} color={colors.textMuted} />
           <Text numberOfLines={1} style={styles.rowMeta}>
             {selected.locationName ?? 'No site set'} · {formatDate(selected.startsAt)}
           </Text>
@@ -205,35 +208,35 @@ export const CampsScreen: React.FC<{ route?: { params?: { campId?: string } } }>
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: {
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
     gap: space.xs,
   },
-  rowOn: { borderColor: palette.accentFrom },
+  rowOn: { borderColor: c.accentFrom },
   pressed: { opacity: 0.7 },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  rowTitle: { ...type.md, color: palette.text, fontWeight: '600', flex: 1 },
-  rowMeta: { ...type.xs, color: palette.textSecondary, flex: 1 },
+  rowTitle: { ...type.md, color: c.text, fontWeight: '600', flex: 1 },
+  rowMeta: { ...type.xs, color: c.textSecondary, flex: 1 },
   rowStats: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rowStat: { ...type.xs, color: palette.textMuted },
+  rowStat: { ...type.xs, color: c.textMuted },
   detailHeader: {
     paddingTop: space.md,
     paddingBottom: space.md,
     gap: space.xs,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   back: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: 32 },
-  backLabel: { ...type.sm, color: palette.textSecondary },
-  detailTitle: { ...type.xl, color: palette.text, fontWeight: '700' },
+  backLabel: { ...type.sm, color: c.textSecondary },
+  detailTitle: { ...type.xl, color: c.text, fontWeight: '700' },
   detailMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   segments: { marginTop: space.sm },
-});
+}));

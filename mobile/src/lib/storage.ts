@@ -20,6 +20,7 @@ const PREF_KEYS = {
   serverUrl: 'aureoncare.server.url',
   account: 'aureoncare.session.account',
   biometrics: 'aureoncare.pref.biometrics',
+  appearance: 'aureoncare.pref.appearance',
 } as const;
 
 /** SecureStore throws on some devices (no passcode set); never let that crash a boot. */

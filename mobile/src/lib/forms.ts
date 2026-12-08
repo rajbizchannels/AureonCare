@@ -5,6 +5,8 @@
  * (backend/utils/formValidation.js), so a form the app lets through the server accepts.
  */
 
+import { lightPalette } from '../theme/tokens.ts';
+
 export type FieldType =
   | 'text' | 'textarea' | 'select' | 'radio' | 'checkbox' | 'checkboxes' | 'date' | 'number'
   | 'email' | 'phone' | 'scale' | 'signature' | 'heading' | 'paragraph' | 'medication_list' | 'payer';
@@ -182,10 +184,13 @@ export function answersToSend(fields: FormField[], data: FormData, role: string)
   return out;
 }
 
-/** A signature drawn as SVG strokes, as the data URL the server stores. */
+/**
+ * A signature drawn as SVG strokes, as the data URL the server stores. Always dark ink:
+ * the image is shown on white paper in the chart and printouts, whatever the app's scheme.
+ */
 export function signatureDataUrl(paths: string[], width: number, height: number, encode: (s: string) => string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width)}" height="${Math.round(height)}" viewBox="0 0 ${Math.round(width)} ${Math.round(height)}">`
-    + paths.map((d) => `<path d="${d}" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+    + paths.map((d) => `<path d="${d}" fill="none" stroke="${lightPalette.signatureInk}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
     + '</svg>';
   return `data:image/svg+xml;base64,${encode(svg)}`;
 }

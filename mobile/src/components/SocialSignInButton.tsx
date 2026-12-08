@@ -2,6 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import type { Provider } from '@/lib/socialSignIn';
+import { useTheme } from '@/theme';
 
 /**
  * "Continue with Google" / "Continue with Microsoft" in each provider's own button style,
@@ -14,7 +15,8 @@ import type { Provider } from '@/lib/socialSignIn';
  *             light #FFFFFF fill, 1px #8C8C8C border, #5E5E5E text
  *             semibold 15, 41pt tall, 21pt logo, 12pt gap, square corners
  *
- * The app is dark, so the dark variants are the default.
+ * The variant follows the app's scheme unless `scheme` is given. The hexes are the
+ * providers' own and stay here, not in the theme tokens: their guidelines fix them.
  */
 
 const GoogleLogo = ({ size = 20 }: { size?: number }) => (
@@ -55,8 +57,9 @@ export const SocialSignInButton: React.FC<{
   disabled?: boolean;
   scheme?: 'dark' | 'light';
   label?: string;
-}> = ({ provider, onPress, busy = false, disabled = false, scheme = 'dark', label }) => {
-  const c = COLOURS[provider][scheme];
+}> = ({ provider, onPress, busy = false, disabled = false, scheme, label }) => {
+  const theme = useTheme();
+  const c = COLOURS[provider][scheme ?? theme.scheme];
   const g = provider === 'google';
   const text = busy ? `Opening ${g ? 'Google' : 'Microsoft'}…` : label || LABEL[provider];
   return (

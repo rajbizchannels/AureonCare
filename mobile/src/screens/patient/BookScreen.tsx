@@ -9,7 +9,8 @@ import {
   Card, Chip, EmptyState, ErrorNote, Loading, PrimaryButton, SectionLabel,
 } from '@/components/ui';
 import { bookableDays, clashesWith, slotsForDay, toDateInput, type Slot } from '@/lib/booking';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import { toDate } from '@/lib/time';
 
 /**
@@ -27,6 +28,8 @@ import { toDate } from '@/lib/time';
  * below is the answer when nothing suits.
  */
 export const PatientBookScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter } = useLayout();
 
@@ -107,7 +110,7 @@ export const PatientBookScreen: React.FC = () => {
   if (!actorIsPortal) {
     return (
       <EmptyState
-        icon={<CalendarPlus size={34} color={palette.textFaint} />}
+        icon={<CalendarPlus size={34} color={colors.textFaint} />}
         title="Booking needs your portal sign-in"
         hint="This account is signed in through the practice. Sign in with your patient portal details to book."
       />
@@ -123,7 +126,7 @@ export const PatientBookScreen: React.FC = () => {
     <ScrollView contentContainerStyle={[styles.content, { paddingHorizontal: gutter }]}>
       {booked ? (
         <View style={styles.confirmed}>
-          <CircleCheck size={20} color={palette.success} />
+          <CircleCheck size={20} color={colors.success} />
           <View style={styles.grow}>
             <Text style={styles.confirmedTitle}>Booked</Text>
             <Text style={styles.confirmedBody}>
@@ -224,7 +227,7 @@ export const PatientBookScreen: React.FC = () => {
           accessibilityRole="button"
           style={({ pressed }) => [styles.waitButton, pressed && styles.pressed]}
         >
-          <Clock size={14} color={palette.textStrong} />
+          <Clock size={14} color={colors.textStrong} />
           <Text style={styles.waitButtonLabel}>Add me to the waitlist</Text>
         </Pressable>
       </Card>
@@ -234,7 +237,7 @@ export const PatientBookScreen: React.FC = () => {
           <SectionLabel>You are waiting for</SectionLabel>
           {waitlist.map((entry) => (
             <View key={entry.id} style={styles.waitRow}>
-              <UserRound size={14} color={palette.textMuted} />
+              <UserRound size={14} color={colors.textMuted} />
               <Text style={styles.waitRowText}>
                 {formatDate(entry.preferredDate)}
                 {entry.providerLastName ? ` · ${entry.providerFirstName ?? ''} ${entry.providerLastName}` : ''}
@@ -252,20 +255,23 @@ const Choice: React.FC<{ label: string; on: boolean; onPress: () => void }> = ({
   label,
   on,
   onPress,
-}) => (
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityState={{ selected: on }}
-    style={[styles.pill, on && styles.pillOn]}
-  >
-    <Text numberOfLines={1} style={[styles.pillLabel, on && styles.dayTextOn]}>
-      {label}
-    </Text>
-  </Pressable>
-);
+}) => {
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={[styles.pill, on && styles.pillOn]}
+    >
+      <Text numberOfLines={1} style={[styles.pillLabel, on && styles.dayTextOn]}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+};
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   content: { paddingVertical: space.lg, gap: space.sm, paddingBottom: space.xl * 3 },
   grow: { flex: 1 },
   confirmed: {
@@ -274,12 +280,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: space.md,
     borderRadius: radius.lg,
-    backgroundColor: tint.successSoft,
+    backgroundColor: t.successSoft,
     borderWidth: 1,
-    borderColor: palette.success,
+    borderColor: c.success,
   },
-  confirmedTitle: { ...type.md, color: palette.text, fontWeight: '700' },
-  confirmedBody: { ...type.xs, color: palette.textSecondary },
+  confirmedTitle: { ...type.md, color: c.text, fontWeight: '700' },
+  confirmedBody: { ...type.xs, color: c.textSecondary },
   pills: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
   pill: {
     minHeight: 34,
@@ -287,11 +293,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     maxWidth: 200,
   },
-  pillOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
-  pillLabel: { ...type.xs, color: palette.textSecondary, fontWeight: '600' },
+  pillOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
+  pillLabel: { ...type.xs, color: c.textSecondary, fontWeight: '600' },
   days: { gap: space.sm, paddingVertical: 2 },
   day: {
     width: 52,
@@ -299,13 +305,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  dayOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
-  dayName: { ...type.xs, color: palette.textMuted },
-  dayNum: { ...type.lg, color: palette.text, fontWeight: '700' },
-  dayTextOn: { color: palette.text },
+  dayOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
+  dayName: { ...type.xs, color: c.textMuted },
+  dayNum: { ...type.lg, color: c.text, fontWeight: '700' },
+  dayTextOn: { color: c.onAccent },
   slots: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   slot: {
     minWidth: 76,
@@ -314,16 +320,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  slotOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
+  slotOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
   slotTaken: { opacity: 0.35 },
-  slotLabel: { ...type.sm, color: palette.textStrong, fontWeight: '600' },
+  slotLabel: { ...type.sm, color: c.textStrong, fontWeight: '600' },
   slotLabelTaken: { textDecorationLine: 'line-through' },
-  caveat: { ...type.xs, color: palette.textMuted },
+  caveat: { ...type.xs, color: c.textMuted },
   waitCard: { gap: space.sm },
-  waitText: { ...type.sm, color: palette.textSecondary },
+  waitText: { ...type.sm, color: c.textSecondary },
   waitButton: {
     minHeight: 40,
     flexDirection: 'row',
@@ -332,10 +338,10 @@ const styles = StyleSheet.create({
     gap: space.sm,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.border,
+    backgroundColor: c.raised,
   },
-  waitButtonLabel: { ...type.sm, color: palette.textStrong, fontWeight: '600' },
+  waitButtonLabel: { ...type.sm, color: c.textStrong, fontWeight: '600' },
   pressed: { opacity: 0.7 },
   waitRow: {
     flexDirection: 'row',
@@ -344,8 +350,8 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  waitRowText: { ...type.sm, color: palette.text, flex: 1 },
-});
+  waitRowText: { ...type.sm, color: c.text, flex: 1 },
+}));

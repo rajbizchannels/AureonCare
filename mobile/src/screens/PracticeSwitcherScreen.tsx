@@ -6,7 +6,8 @@ import { useLayout } from '@/lib/device';
 import { useResource } from '@/lib/useResource';
 import { ApiError } from '@/lib/api';
 import { Card, Chip, EmptyState, ErrorNote, Loading, SectionLabel } from '@/components/ui';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * The practices this account works at.
@@ -23,6 +24,8 @@ import { palette, radius, space, type } from '@/theme/tokens';
 export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => void } }> = ({
   navigation,
 }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, switchPractice } = useSession();
   const { gutter } = useLayout();
   const [working, setWorking] = useState<string | null>(null);
@@ -68,7 +71,7 @@ export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => voi
         <RefreshControl
           refreshing={memberships.refreshing}
           onRefresh={memberships.refresh}
-          tintColor={palette.accent}
+          tintColor={colors.accent}
         />
       }
     >
@@ -77,7 +80,7 @@ export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => voi
 
       {practices.length === 0 ? (
         <EmptyState
-          icon={<Building2 size={34} color={palette.textFaint} />}
+          icon={<Building2 size={34} color={colors.textFaint} />}
           title="One practice"
           hint="This account works at a single practice, so there is nothing to switch between."
         />
@@ -112,7 +115,7 @@ export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => voi
                 </View>
 
                 {current ? (
-                  <Check size={18} color={palette.accent} />
+                  <Check size={18} color={colors.accent} />
                 ) : working === practice.practiceId ? (
                   <Text style={styles.working}>Switching…</Text>
                 ) : null}
@@ -121,7 +124,7 @@ export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => voi
           })}
 
           <Card style={styles.note}>
-            <ShieldAlert size={15} color={palette.textMuted} />
+            <ShieldAlert size={15} color={colors.textMuted} />
             <Text style={styles.noteText}>
               Your role can differ between practices, so the tabs may change when you
               switch. A practice that requires two-factor will ask for it before letting
@@ -134,7 +137,7 @@ export const PracticeSwitcherScreen: React.FC<{ navigation?: { goBack: () => voi
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   content: { paddingVertical: space.lg, gap: space.sm, paddingBottom: space.xl * 3 },
   row: {
     flexDirection: 'row',
@@ -143,15 +146,15 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  rowCurrent: { borderColor: palette.accentFrom },
+  rowCurrent: { borderColor: c.accentFrom },
   pressed: { opacity: 0.7 },
   body: { flex: 1, gap: space.xs, alignItems: 'flex-start' },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
+  name: { ...type.md, color: c.text, fontWeight: '600' },
   chips: { flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' },
-  working: { ...type.xs, color: palette.textMuted },
+  working: { ...type.xs, color: c.textMuted },
   note: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
-  noteText: { ...type.xs, color: palette.textMuted, flex: 1 },
-});
+  noteText: { ...type.xs, color: c.textMuted, flex: 1 },
+}));

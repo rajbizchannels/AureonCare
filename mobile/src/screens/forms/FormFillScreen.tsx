@@ -9,7 +9,8 @@ import { ApiError } from '@/lib/api';
 import { answersToSend, validate, type FormData, type FormField } from '@/lib/forms';
 import { useResource, fullName } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles } from '@/theme';
 
 /**
  * Fill in a form on a phone or tablet.
@@ -24,6 +25,7 @@ import { palette, space, type } from '@/theme/tokens';
 type Params = { submissionId?: string; templateId?: string; patientId?: string };
 
 export const FormFillScreen: React.FC = () => {
+  const styles = useStyles();
   const route = useRoute();
   const navigation = useNavigation();
   const p = (route.params ?? {}) as Params;
@@ -129,11 +131,11 @@ export const FormFillScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, width: '100%', alignSelf: 'center', paddingBottom: space.xl * 3 },
-  title: { ...type.lg, color: palette.text, fontWeight: '700' },
-  meta: { ...type.sm, color: palette.textSecondary },
-  doneWrap: { flex: 1, justifyContent: 'center', gap: space.md, backgroundColor: palette.bg },
-  doneTitle: { ...type.display, color: palette.text, fontWeight: '700' },
-});
+  title: { ...type.lg, color: c.text, fontWeight: '700' },
+  meta: { ...type.sm, color: c.textSecondary },
+  doneWrap: { flex: 1, justifyContent: 'center', gap: space.md, backgroundColor: c.bg },
+  doneTitle: { ...type.display, color: c.text, fontWeight: '700' },
+}));

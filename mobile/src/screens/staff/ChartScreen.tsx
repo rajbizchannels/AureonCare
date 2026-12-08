@@ -9,7 +9,8 @@ import { useNavigation } from '@react-navigation/native';
 import { Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { formatDate, fullName, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import { buildTimeline, countByKind, type ChartKind } from '@/lib/chart';
 import type { Appointment, Diagnosis, LabOrder, MedicalRecord, Prescription } from '@/lib/api';
 
@@ -24,17 +25,22 @@ import type { Appointment, Diagnosis, LabOrder, MedicalRecord, Prescription } fr
  * and the lab that checked it next to each other, which no per-type list does.
  */
 
-const KIND_META: Record<ChartKind, { label: string; colour: string; Icon: React.ComponentType<{ size: number; color: string }> }> = {
-  visit: { label: 'Visits', colour: palette.accent, Icon: CalendarDays },
-  diagnosis: { label: 'Diagnoses', colour: '#ec4899', Icon: Activity },
-  medication: { label: 'Medications', colour: palette.violet, Icon: Pill },
-  lab: { label: 'Labs', colour: palette.info, Icon: FlaskConical },
-  document: { label: 'Documents', colour: palette.textSecondary, Icon: FileText },
-};
+type KindMeta = { label: string; colour: string; Icon: React.ComponentType<{ size: number; color: string }> };
+
+const useKindMeta = makeStyles((c): Record<ChartKind, KindMeta> => ({
+  visit: { label: 'Visits', colour: c.accent, Icon: CalendarDays },
+  diagnosis: { label: 'Diagnoses', colour: c.pink, Icon: Activity },
+  medication: { label: 'Medications', colour: c.violet, Icon: Pill },
+  lab: { label: 'Labs', colour: c.info, Icon: FlaskConical },
+  document: { label: 'Documents', colour: c.textSecondary, Icon: FileText },
+}));
 
 const ORDER: ChartKind[] = ['visit', 'diagnosis', 'medication', 'lab', 'document'];
 
 export const StaffChartScreen: React.FC = () => {
+  const kindMeta = useKindMeta();
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { patient } = useActivePatient();
   const navigation = useNavigation();
@@ -70,7 +76,7 @@ export const StaffChartScreen: React.FC = () => {
   if (!patient) {
     return (
       <EmptyState
-        icon={<Stethoscope size={36} color={palette.textFaint} />}
+        icon={<Stethoscope size={36} color={colors.textFaint} />}
         title="No patient selected"
         hint="Choose someone in Patients and their chart opens here."
       />
@@ -90,7 +96,7 @@ export const StaffChartScreen: React.FC = () => {
             accessibilityLabel="Sick notes"
             style={styles.sickNotes}
           >
-            <FileText size={14} color={palette.accent} />
+            <FileText size={14} color={colors.accent} />
             <Text style={styles.sickNotesText}>Sick notes</Text>
           </Pressable>
         </View>
@@ -115,7 +121,7 @@ export const StaffChartScreen: React.FC = () => {
           {ORDER.map((kind) => (
             <FilterPill
               key={kind}
-              label={KIND_META[kind].label}
+              label={kindMeta[kind].label}
               count={counts[kind] ?? 0}
               on={filter === kind}
               onPress={() => setFilter(kind)}
@@ -135,11 +141,11 @@ export const StaffChartScreen: React.FC = () => {
         keyExtractor={(e) => e.id}
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
         refreshControl={
-          <RefreshControl refreshing={chart.refreshing} onRefresh={chart.refresh} tintColor={palette.accent} />
+          <RefreshControl refreshing={chart.refreshing} onRefresh={chart.refresh} tintColor={colors.accent} />
         }
         ListEmptyComponent={<EmptyState title="Nothing recorded" hint="No entries of this kind on file." />}
         renderItem={({ item }) => {
-          const meta = KIND_META[item.kind];
+          const meta = kindMeta[item.kind];
           const Icon = meta.Icon;
           return (
             <View style={styles.entry}>
@@ -179,35 +185,38 @@ const FilterPill: React.FC<{ label: string; count: number; on: boolean; onPress:
   count,
   on,
   onPress,
-}) => (
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityState={{ selected: on }}
-    style={[styles.pill, on && styles.pillOn]}
-  >
-    <Text style={[styles.pillLabel, on && styles.pillLabelOn]}>
-      {label} {count > 0 ? count : ''}
-    </Text>
-  </Pressable>
-);
+}) => {
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: on }}
+      style={[styles.pill, on && styles.pillOn]}
+    >
+      <Text style={[styles.pillLabel, on && styles.pillLabelOn]}>
+        {label} {count > 0 ? count : ''}
+      </Text>
+    </Pressable>
+  );
+};
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   header: {
     paddingTop: space.lg,
     paddingBottom: space.md,
     gap: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
-  name: { ...type.xl, color: palette.text, fontWeight: '700' },
+  name: { ...type.xl, color: c.text, fontWeight: '700' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   nameGrow: { flex: 1 },
   sickNotes: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: space.sm },
-  sickNotesText: { ...type.sm, color: palette.accent, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary },
+  sickNotesText: { ...type.sm, color: c.accent, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary },
   allergy: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -215,12 +224,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderRadius: radius.md,
-    backgroundColor: tint.dangerSoft,
+    backgroundColor: t.dangerSoft,
     borderWidth: 1,
-    borderColor: tint.dangerBorder,
+    borderColor: t.dangerBorder,
   },
-  allergyLabel: { ...type.xs, color: palette.danger, fontWeight: '700', letterSpacing: 0.6 },
-  allergyValue: { ...type.sm, color: palette.text, fontWeight: '600', flex: 1 },
+  allergyLabel: { ...type.xs, color: c.danger, fontWeight: '700', letterSpacing: 0.6 },
+  allergyValue: { ...type.sm, color: c.text, fontWeight: '600', flex: 1 },
   filters: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: space.xs },
   pill: {
     minHeight: 32,
@@ -228,19 +237,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
   },
-  pillOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
-  pillLabel: { ...type.xs, color: palette.textSecondary, fontWeight: '600' },
-  pillLabelOn: { color: palette.text },
+  pillOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
+  pillLabel: { ...type.xs, color: c.textSecondary, fontWeight: '600' },
+  pillLabelOn: { color: c.onAccent },
   list: { paddingTop: space.md, paddingBottom: space.xl, flexGrow: 1 },
   entry: { flexDirection: 'row', gap: space.md },
   rail: { width: 12, alignItems: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5, marginTop: 6 },
-  line: { flex: 1, width: 1, backgroundColor: palette.hairline, marginTop: 2 },
+  line: { flex: 1, width: 1, backgroundColor: c.hairline, marginTop: 2 },
   entryBody: { flex: 1, paddingBottom: space.lg },
   entryTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  entryDate: { ...type.xs, color: palette.textMuted },
-  entryTitle: { ...type.md, color: palette.text, fontWeight: '600', marginTop: 3 },
-  entryDetail: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
-});
+  entryDate: { ...type.xs, color: c.textMuted },
+  entryTitle: { ...type.md, color: c.text, fontWeight: '600', marginTop: 3 },
+  entryDetail: { ...type.sm, color: c.textSecondary, marginTop: 2 },
+}));

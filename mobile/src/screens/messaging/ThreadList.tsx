@@ -3,7 +3,8 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'rea
 import { Lock, Users, MessageSquare } from 'lucide-react-native';
 import type { Thread } from '@/lib/api';
 import { Chip, EmptyState, Loading } from '@/components/ui';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /** "14:32" today, "12 Aug" this year, otherwise the date. */
 const stamp = (iso: string): string => {
@@ -37,6 +38,8 @@ export const ThreadList: React.FC<{
   meId?: string;
   emptyHint: string;
 }> = ({ threads, loading, refreshing, onRefresh, onSelect, selectedId, meId, emptyHint }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   if (loading && threads.length === 0) return <Loading />;
 
   return (
@@ -44,11 +47,11 @@ export const ThreadList: React.FC<{
       data={threads}
       keyExtractor={(t) => t.id}
       refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
       }
       ListEmptyComponent={
         <EmptyState
-          icon={<MessageSquare size={36} color={palette.textFaint} />}
+          icon={<MessageSquare size={36} color={colors.textFaint} />}
           title="No conversations yet"
           hint={emptyHint}
         />
@@ -81,9 +84,9 @@ export const ThreadList: React.FC<{
 
             <View style={styles.rowMeta}>
               {item.threadType === 'patient' ? (
-                <Lock size={12} color={palette.textSecondary} />
+                <Lock size={12} color={colors.textSecondary} />
               ) : (
-                <Users size={12} color={palette.textSecondary} />
+                <Users size={12} color={colors.textSecondary} />
               )}
               <Text numberOfLines={1} style={styles.who}>
                 {others(item, meId)}
@@ -109,23 +112,23 @@ export const ThreadList: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   emptyContainer: { flexGrow: 1 },
   row: {
     paddingHorizontal: space.lg,
     paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
+    borderBottomColor: c.hairline,
     gap: space.xs,
   },
-  rowUnread: { backgroundColor: 'rgba(30,41,59,0.35)' },
-  rowSelected: { backgroundColor: palette.raised },
+  rowUnread: { backgroundColor: t.rowHighlight },
+  rowSelected: { backgroundColor: c.raised },
   rowPressed: { opacity: 0.7 },
   rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  subject: { ...type.md, color: palette.textOnRaised, flex: 1 },
-  subjectUnread: { color: palette.text, fontWeight: '700' },
-  time: { ...type.xs, color: palette.textMuted },
+  subject: { ...type.md, color: c.textOnRaised, flex: 1 },
+  subjectUnread: { color: c.text, fontWeight: '700' },
+  time: { ...type.xs, color: c.textMuted },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  who: { ...type.sm, color: palette.textSecondary, flex: 1 },
+  who: { ...type.sm, color: c.textSecondary, flex: 1 },
   chips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: space.xs },
-});
+}));

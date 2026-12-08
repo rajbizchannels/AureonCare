@@ -13,7 +13,8 @@ import {
   unpaidInvoices,
 } from '@/lib/agenda';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { radius, space, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Appointment, FormSubmission, PatientInvoices } from '@/lib/api';
 import { timeOf } from '@/lib/time';
 
@@ -44,6 +45,8 @@ export const PatientHomeScreen: React.FC<{
   onOpenBilling: () => void;
   onOpenForms: () => void;
 }> = ({ onOpenMessages, onOpenVisits, onOpenBook, onOpenBilling, onOpenForms }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [cancelling, setCancelling] = useState<string | null>(null);
@@ -130,7 +133,7 @@ export const PatientHomeScreen: React.FC<{
       style={styles.fill}
       contentContainerStyle={[styles.content, { paddingHorizontal: gutter, maxWidth: maxContentWidth }]}
       refreshControl={
-        <RefreshControl refreshing={home.refreshing} onRefresh={home.refresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={home.refreshing} onRefresh={home.refresh} tintColor={colors.accent} />
       }
     >
       <View accessibilityRole="header">
@@ -169,7 +172,7 @@ export const PatientHomeScreen: React.FC<{
             {isJoinable(next) ? (
               <PrimaryButton
                 label="Join video visit"
-                icon={<Video size={17} color={palette.text} />}
+                icon={<Video size={17} color={colors.onAccent} />}
                 onPress={() => void join(next.meeting_url as string)}
                 style={styles.fullWidth}
               />
@@ -193,7 +196,7 @@ export const PatientHomeScreen: React.FC<{
 
       {!home.loading && !home.error && !next ? (
         <DoorCard
-          icon={<CalendarPlus size={19} color={palette.accent} />}
+          icon={<CalendarPlus size={19} color={colors.accent} />}
           title="No upcoming appointments"
           hint="Book a time that suits you"
           onPress={onOpenBook}
@@ -202,7 +205,7 @@ export const PatientHomeScreen: React.FC<{
 
       {owed > 0 ? (
         <DoorCard
-          icon={<CreditCard size={19} color={palette.warningText} />}
+          icon={<CreditCard size={19} color={colors.warningText} />}
           title={`${formatMoney(owed, home.data?.billing?.currency)} to pay`}
           hint={`${owedCount} ${owedCount === 1 ? 'invoice' : 'invoices'}${home.data?.billing?.cardPayments ? ' · Pay by card' : ''}`}
           onPress={onOpenBilling}
@@ -212,7 +215,7 @@ export const PatientHomeScreen: React.FC<{
 
       {formsDue > 0 ? (
         <DoorCard
-          icon={<ClipboardList size={19} color={palette.accent} />}
+          icon={<ClipboardList size={19} color={colors.accent} />}
           title={`${formsDue} ${formsDue === 1 ? 'form' : 'forms'} to complete`}
           hint="Your practice needs these before your visit"
           onPress={onOpenForms}
@@ -221,7 +224,7 @@ export const PatientHomeScreen: React.FC<{
 
       {unread > 0 ? (
         <DoorCard
-          icon={<MessageSquare size={19} color={palette.accent} />}
+          icon={<MessageSquare size={19} color={colors.accent} />}
           title={`${unread} unread ${unread === 1 ? 'message' : 'messages'}`}
           hint="From your care team"
           onPress={onOpenMessages}
@@ -241,7 +244,7 @@ export const PatientHomeScreen: React.FC<{
               style={({ pressed }) => [pressed && styles.pressed]}
             >
               <Card style={styles.pastRow}>
-                <CalendarDays size={17} color={palette.textSecondary} />
+                <CalendarDays size={17} color={colors.textSecondary} />
                 <View style={styles.grow}>
                   <Text style={styles.pastTitle}>{a.reason ?? a.appointment_type ?? 'Visit'}</Text>
                   <Text style={styles.hint}>
@@ -249,7 +252,7 @@ export const PatientHomeScreen: React.FC<{
                     {fullName(a.provider?.first_name, a.provider?.last_name, 'Care team')}
                   </Text>
                 </View>
-                <ChevronRight size={17} color={palette.textFaint} />
+                <ChevronRight size={17} color={colors.textFaint} />
               </Card>
             </Pressable>
           ))}
@@ -266,43 +269,47 @@ const DoorCard: React.FC<{
   hint: string;
   onPress: () => void;
   tone?: 'accent' | 'warning';
-}> = ({ icon, title, hint, onPress, tone }) => (
-  <Pressable
-    onPress={onPress}
-    accessibilityRole="button"
-    accessibilityLabel={`${title}. ${hint}`}
-    style={({ pressed }) => [pressed && styles.pressed]}
-  >
-    <Card
-      style={[
-        styles.doorCard,
-        tone === 'accent' && styles.doorAccent,
-        tone === 'warning' && styles.doorWarning,
-      ]}
+}> = ({ icon, title, hint, onPress, tone }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${title}. ${hint}`}
+      style={({ pressed }) => [pressed && styles.pressed]}
     >
-      {icon}
-      <View style={styles.grow}>
-        <Text style={styles.doorTitle}>{title}</Text>
-        <Text style={styles.hint}>{hint}</Text>
-      </View>
-      <ChevronRight size={17} color={palette.textFaint} />
-    </Card>
-  </Pressable>
-);
+      <Card
+        style={[
+          styles.doorCard,
+          tone === 'accent' && styles.doorAccent,
+          tone === 'warning' && styles.doorWarning,
+        ]}
+      >
+        {icon}
+        <View style={styles.grow}>
+          <Text style={styles.doorTitle}>{title}</Text>
+          <Text style={styles.hint}>{hint}</Text>
+        </View>
+        <ChevronRight size={17} color={colors.textFaint} />
+      </Card>
+    </Pressable>
+  );
+};
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, alignSelf: 'center', width: '100%' },
-  greeting: { ...type.display, color: palette.text, fontWeight: '700', letterSpacing: -0.3 },
-  date: { ...type.base, color: palette.textSecondary, marginTop: 2 },
-  nextCard: { backgroundColor: tint.accentSoft },
+  greeting: { ...type.display, color: c.text, fontWeight: '700', letterSpacing: -0.3 },
+  date: { ...type.base, color: c.textSecondary, marginTop: 2 },
+  nextCard: { backgroundColor: t.accentSoft },
   nextHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.md },
-  nextLabel: { ...type.xs, color: palette.accent, fontWeight: '700', letterSpacing: 0.6 },
-  nextWhen: { ...type.xs, color: palette.textMuted },
-  nextTitle: { ...type.lg, color: palette.text, fontWeight: '600' },
-  nextProvider: { ...type.base, color: palette.textStrong, marginTop: 2 },
-  nextMeta: { ...type.sm, color: palette.textSecondary, marginTop: 4 },
-  nextHint: { ...type.xs, color: palette.textMuted, marginTop: space.sm },
+  nextLabel: { ...type.xs, color: c.accent, fontWeight: '700', letterSpacing: 0.6 },
+  nextWhen: { ...type.xs, color: c.textMuted },
+  nextTitle: { ...type.lg, color: c.text, fontWeight: '600' },
+  nextProvider: { ...type.base, color: c.textStrong, marginTop: 2 },
+  nextMeta: { ...type.sm, color: c.textSecondary, marginTop: 4 },
+  nextHint: { ...type.xs, color: c.textMuted, marginTop: space.sm },
   nextActions: { gap: space.sm, marginTop: space.md },
   actionRow: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
   fullWidth: { alignSelf: 'stretch' },
@@ -314,12 +321,12 @@ const styles = StyleSheet.create({
     minHeight: HIT_SLOP_MIN + space.lg,
     paddingVertical: space.md,
   },
-  doorAccent: { borderColor: palette.accentFrom },
-  doorWarning: { borderColor: tint.warningBorder },
-  doorTitle: { ...type.base, color: palette.text, fontWeight: '600' },
-  hint: { ...type.sm, color: palette.textSecondary },
+  doorAccent: { borderColor: c.accentFrom },
+  doorWarning: { borderColor: t.warningBorder },
+  doorTitle: { ...type.base, color: c.text, fontWeight: '600' },
+  hint: { ...type.sm, color: c.textSecondary },
   pressed: { opacity: 0.7 },
   section: { gap: space.sm, marginTop: space.sm },
   pastRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg },
-  pastTitle: { ...type.base, color: palette.text, fontWeight: '500' },
-});
+  pastTitle: { ...type.base, color: c.text, fontWeight: '500' },
+}));

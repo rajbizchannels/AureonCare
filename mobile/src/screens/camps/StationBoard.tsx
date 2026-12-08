@@ -6,7 +6,8 @@ import { useLayout } from '@/lib/device';
 import { useResource } from '@/lib/useResource';
 import { formatWait, hasLiveBoard, stationPressure, summariseBoard, type Pressure } from '@/lib/camps';
 import { Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Camp, CampStation } from '@/lib/api';
 
 /**
@@ -21,13 +22,17 @@ import type { Camp, CampStation } from '@/lib/api';
  * the day along — start, complete — are a single tap each.
  */
 
-const PRESSURE: Record<Pressure, { colour: string; fill: string; label: string }> = {
-  clear: { colour: palette.success, fill: tint.successSoft, label: 'Clear' },
-  busy: { colour: palette.warning, fill: tint.warningSoft, label: 'Busy' },
-  blocked: { colour: palette.danger, fill: tint.dangerSoft, label: 'Backed up' },
-};
+// `colour` is the rail; `text` is the same hue at a strength that reads as text.
+const usePressure = makeStyles((c, t): Record<Pressure, { colour: string; text: string; fill: string; label: string }> => ({
+  clear: { colour: c.success, text: c.successText, fill: t.successSoft, label: 'Clear' },
+  busy: { colour: c.warning, text: c.warningText, fill: t.warningSoft, label: 'Busy' },
+  blocked: { colour: c.danger, text: c.danger, fill: t.dangerSoft, label: 'Backed up' },
+}));
 
 export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const pressureTone = usePressure();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [openStation, setOpenStation] = useState<CampStation | null>(null);
@@ -41,7 +46,7 @@ export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
   if (!hasLiveBoard(camp) && stations.length === 0) {
     return (
       <EmptyState
-        icon={<LayoutGrid size={36} color={palette.textFaint} />}
+        icon={<LayoutGrid size={36} color={colors.textFaint} />}
         title="No stations yet"
         hint="Stations are laid out when the camp is planned. The board fills as attendees are queued."
       />
@@ -71,7 +76,7 @@ export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
 
         {summary.bottleneck ? (
           <View style={styles.bottleneck}>
-            <AlertTriangle size={14} color={palette.warning} />
+            <AlertTriangle size={14} color={colors.warning} />
             <Text style={styles.bottleneckText}>
               {summary.bottleneck.name} is holding things up —{' '}
               {summary.bottleneck.queued} waiting, longest{' '}
@@ -95,12 +100,12 @@ export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
           <RefreshControl
             refreshing={board.refreshing}
             onRefresh={board.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={<EmptyState title="No stations" hint="Nothing laid out for this camp." />}
         renderItem={({ item }) => {
-          const pressure = PRESSURE[stationPressure(item)];
+          const pressure = pressureTone[stationPressure(item)];
           return (
             <Pressable
               onPress={() => setOpenStation(item)}
@@ -121,18 +126,18 @@ export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
                 </View>
 
                 <View style={styles.stationStats}>
-                  <Text style={[styles.queued, { color: pressure.colour }]}>{item.queued}</Text>
+                  <Text style={[styles.queued, { color: pressure.text }]}>{item.queued}</Text>
                   <Text style={styles.statLabel}>waiting</Text>
                   <View style={styles.dot} />
                   <Text style={styles.statValue}>{item.inProgress}</Text>
                   <Text style={styles.statLabel}>in progress</Text>
                   <View style={styles.dot} />
-                  <Clock size={12} color={palette.textMuted} />
+                  <Clock size={12} color={colors.textMuted} />
                   <Text style={styles.statLabel}>{formatWait(item.longestWaitSeconds)}</Text>
                 </View>
               </View>
 
-              <ChevronRight size={18} color={palette.textFaint} />
+              <ChevronRight size={18} color={colors.textFaint} />
             </Pressable>
           );
         }}
@@ -141,18 +146,23 @@ export const StationBoard: React.FC<{ camp: Camp }> = ({ camp }) => {
   );
 };
 
-const Count: React.FC<{ label: string; value: number }> = ({ label, value }) => (
-  <View style={styles.count}>
-    <Text style={styles.countValue}>{value}</Text>
-    <Text style={styles.countLabel}>{label}</Text>
-  </View>
-);
+const Count: React.FC<{ label: string; value: number }> = ({ label, value }) => {
+  const styles = useStyles();
+  return (
+    <View style={styles.count}>
+      <Text style={styles.countValue}>{value}</Text>
+      <Text style={styles.countLabel}>{label}</Text>
+    </View>
+  );
+};
 
 /** One station's queue, with the two actions that move it. */
 const StationQueue: React.FC<{ station: CampStation; onClose: () => void }> = ({
   station,
   onClose,
 }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [working, setWorking] = useState<string | null>(null);
@@ -203,7 +213,7 @@ const StationQueue: React.FC<{ station: CampStation; onClose: () => void }> = ({
             <RefreshControl
               refreshing={queue.refreshing}
               onRefresh={queue.refresh}
-              tintColor={palette.accent}
+              tintColor={colors.accent}
             />
           }
           ListEmptyComponent={<EmptyState title="Queue is empty" hint="Nobody is waiting here." />}
@@ -247,9 +257,9 @@ const StationQueue: React.FC<{ station: CampStation; onClose: () => void }> = ({
                   ]}
                 >
                   {started ? (
-                    <Check size={18} color={palette.text} />
+                    <Check size={18} color={colors.onAccent} />
                   ) : (
-                    <Play size={16} color={palette.text} />
+                    <Play size={16} color={colors.onAccent} />
                   )}
                 </Pressable>
               </View>
@@ -267,30 +277,30 @@ const waitedFor = (queuedAt: string): number => {
   return Math.max(0, Math.round((Date.now() - started) / 1000));
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   summary: {
     paddingVertical: space.md,
     gap: space.sm,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   counts: { flexDirection: 'row', gap: space.xl },
   count: { gap: 1 },
-  countValue: { ...type.display, color: palette.text, fontWeight: '700' },
-  countLabel: { ...type.xs, color: palette.textMuted },
+  countValue: { ...type.display, color: c.text, fontWeight: '700' },
+  countLabel: { ...type.xs, color: c.textMuted },
   bottleneck: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.sm,
     padding: space.sm,
     borderRadius: radius.md,
-    backgroundColor: tint.warningSoft,
+    backgroundColor: t.warningSoft,
     borderWidth: 1,
-    borderColor: tint.warningBorder,
+    borderColor: t.warningBorder,
   },
-  bottleneckText: { ...type.xs, color: palette.textOnRaised, flex: 1 },
+  bottleneckText: { ...type.xs, color: c.textOnRaised, flex: 1 },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   station: {
     flexDirection: 'row',
@@ -298,30 +308,30 @@ const styles = StyleSheet.create({
     gap: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
     paddingRight: space.md,
     overflow: 'hidden',
   },
   rail: { width: 4, alignSelf: 'stretch' },
   stationBody: { flex: 1, paddingVertical: space.md, gap: space.xs },
   stationTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  stationName: { ...type.md, color: palette.text, fontWeight: '600', flexShrink: 1 },
+  stationName: { ...type.md, color: c.text, fontWeight: '600', flexShrink: 1 },
   stationStats: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
   queued: { ...type.lg, fontWeight: '700' },
-  statValue: { ...type.md, color: palette.textStrong, fontWeight: '600' },
-  statLabel: { ...type.xs, color: palette.textMuted },
-  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: palette.textFaint, marginHorizontal: 3 },
+  statValue: { ...type.md, color: c.textStrong, fontWeight: '600' },
+  statLabel: { ...type.xs, color: c.textMuted },
+  dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: c.textFaint, marginHorizontal: 3 },
   pressed: { opacity: 0.7 },
   queueHeader: {
     paddingVertical: space.md,
     gap: space.xs,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   backRow: { minHeight: 30, justifyContent: 'center' },
-  backLabel: { ...type.sm, color: palette.accent },
+  backLabel: { ...type.sm, color: c.accent },
   visit: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -329,28 +339,28 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
   token: {
     width: 46,
     height: 46,
     borderRadius: radius.md,
-    backgroundColor: palette.raised,
+    backgroundColor: c.raised,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tokenNo: { ...type.lg, color: palette.text, fontWeight: '700' },
+  tokenNo: { ...type.lg, color: c.text, fontWeight: '700' },
   visitBody: { flex: 1, gap: 2, alignItems: 'flex-start' },
-  visitName: { ...type.md, color: palette.text, fontWeight: '600' },
-  visitMeta: { ...type.xs, color: palette.textSecondary },
+  visitName: { ...type.md, color: c.text, fontWeight: '600' },
+  visitMeta: { ...type.xs, color: c.textSecondary },
   action: {
     width: 44,
     height: 44,
     borderRadius: radius.md,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  actionDone: { backgroundColor: palette.success },
-});
+  actionDone: { backgroundColor: c.successFill },
+}));

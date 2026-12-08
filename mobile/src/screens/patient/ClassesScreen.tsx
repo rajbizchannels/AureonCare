@@ -6,7 +6,8 @@ import { Card, Chip, EmptyState, ErrorNote, PrimaryButton, SecondaryButton, Skel
 import { formatDate, formatTime, useResource } from '@/lib/useResource';
 import { classAction } from '@/lib/programmes';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { GroupSession } from '@/lib/api';
 
 /**
@@ -16,6 +17,8 @@ import type { GroupSession } from '@/lib/api';
  * practice's specialties use classes (`/features` → groupClasses).
  */
 export const PatientClassesScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [busy, setBusy] = useState<string | null>(null);
@@ -72,7 +75,7 @@ export const PatientClassesScreen: React.FC = () => {
         { paddingHorizontal: gutter, maxWidth: maxContentWidth, alignSelf: 'center', width: '100%' },
       ]}
       refreshControl={
-        <RefreshControl refreshing={classes.refreshing} onRefresh={classes.refresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={classes.refreshing} onRefresh={classes.refresh} tintColor={colors.accent} />
       }
       ListHeaderComponent={
         classes.error || error ? (
@@ -85,7 +88,7 @@ export const PatientClassesScreen: React.FC = () => {
       ListEmptyComponent={
         classes.error ? null : (
           <EmptyState
-            icon={<Users size={34} color={palette.textFaint} />}
+            icon={<Users size={34} color={colors.textFaint} />}
             title="No classes open for booking"
             hint="Classes your practice runs will appear here."
           />
@@ -135,13 +138,13 @@ export const PatientClassesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.lg, gap: space.sm, flexGrow: 1 },
   row: { gap: space.md, padding: space.md },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   bottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, flexWrap: 'wrap' },
   grow: { flex: 1, minWidth: 0 },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary },
-});
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary },
+}));

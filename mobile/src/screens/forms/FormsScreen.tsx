@@ -6,7 +6,8 @@ import { useSession } from '@/context/SessionContext';
 import { useLayout } from '@/lib/device';
 import { useResource, formatDate } from '@/lib/useResource';
 import { Chip, EmptyState, ErrorNote, Loading, Segmented } from '@/components/ui';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { FormSubmission } from '@/lib/api';
 
 /**
@@ -31,6 +32,8 @@ const isOutstanding = (form: FormSubmission): boolean =>
   OUTSTANDING.has(String(form.status ?? '').toLowerCase());
 
 export const FormsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, isPatient } = useSession();
   const { gutter } = useLayout();
   const [filter, setFilter] = useState<Filter>('outstanding');
@@ -105,12 +108,12 @@ export const FormsScreen: React.FC = () => {
           <RefreshControl
             refreshing={forms.refreshing}
             onRefresh={forms.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<ClipboardList size={36} color={palette.textFaint} />}
+            icon={<ClipboardList size={36} color={colors.textFaint} />}
             title={filter === 'outstanding' ? 'Nothing outstanding' : 'No forms'}
             hint={
               isPatient
@@ -179,7 +182,7 @@ export const FormsScreen: React.FC = () => {
                   ) : null}
                   {needsSignature ? (
                     <View style={styles.webNote}>
-                      <FileSignature size={13} color={palette.textMuted} />
+                      <FileSignature size={13} color={colors.textMuted} />
                       <Text style={styles.webNoteText}>Needs a signature — open the web app to sign.</Text>
                     </View>
                   ) : null}
@@ -195,37 +198,37 @@ export const FormsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   header: {
     paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: {
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
     gap: space.xs,
   },
   rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  title: { ...type.md, color: palette.text, fontWeight: '600', flex: 1 },
-  meta: { ...type.xs, color: palette.textSecondary },
+  title: { ...type.md, color: c.text, fontWeight: '600', flex: 1 },
+  meta: { ...type.xs, color: c.textSecondary },
   actions: { gap: space.sm, marginTop: space.xs },
   action: {
     minHeight: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.md,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     paddingHorizontal: space.lg,
   },
-  actionLabel: { ...type.sm, color: palette.text, fontWeight: '600' },
+  actionLabel: { ...type.sm, color: c.onAccent, fontWeight: '600' },
   pressed: { opacity: 0.7 },
   webNote: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
-  webNoteText: { ...type.xs, color: palette.textMuted, flex: 1 },
-});
+  webNoteText: { ...type.xs, color: c.textMuted, flex: 1 },
+}));
