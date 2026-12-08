@@ -600,7 +600,84 @@ const v07 = {
     'Build and submit a claim in your own workspace.') },
 };
 
-const ISSUES = { v01, v02, v03, v04, v05, v06, v07 };
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Issue 08 — What your patients see (video V08) — last of Wave 1
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const v08 = {
+  '01-cover.png': { w: 1200, h: 627, html: () => coverCard(
+    'Issue 08',
+    'What your<br>patients see',
+    'Not a preview of the portal. Their whole app.'
+  ) },
+
+  '02-not-a-preview.png': { w: 1200, h: 675, html: () => statementCard(
+    'Whose screen this is',
+    'Not a staff preview.<br>Their whole app.',
+    'The video is recorded signed in as the patient, not looking at a patient '
+    + 'view from inside the practice. What is on screen is everything they have '
+    + '&mdash; and everything they do not.') },
+
+  /* The four things a patient opens the portal to look at. */
+  '03-what-they-see.png': { w: 1200, h: 675, html: () => {
+    const tile = (label, note, accent) => `
+      <div style="flex:1;border-radius:20px;border:1px solid ${accent}3d;
+        background:${accent}12;padding:28px 24px;display:flex;flex-direction:column;gap:18px;">
+        <div style="height:8px;width:52px;border-radius:99px;background:${accent};"></div>
+        <div style="font-size:26px;font-weight:700;">${label}</div>
+        <div style="font-size:20px;color:${BRAND.slate};line-height:1.35;">${note}</div>
+      </div>`;
+
+    return card('Their side', `
+      ${headline('Four tabs, and no training')}
+      <div style="display:flex;gap:22px;margin-top:54px;">
+        ${tile('Appointments', 'What is next, and<br>what has been', BRAND.amber)}
+        ${tile('Diagnoses', 'The problem list in<br>plain terms, with dates', BRAND.teal)}
+        ${tile('Prescriptions', 'Active doses, and<br>refills remaining', BRAND.tealLight)}
+        ${tile('Records', 'The visit notes you<br>save in the chart', BRAND.amberLight)}
+      </div>`,
+      'Most of the calls a front desk takes are answered on these four screens');
+  } },
+
+  /* Forms go out and come back — the only two-way surface in the portal. */
+  '04-forms-round-trip.png': { w: 1200, h: 675, html: () => {
+    const arrow = `
+      <svg width="40" height="20" viewBox="0 0 40 20" fill="none" stroke="${BRAND.slateDim}"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        style="flex:0 0 auto;align-self:flex-start;margin-top:11px;">
+        <path d="M1 10h36"></path><path d="M30 3l8 7-8 7"></path>
+      </svg>`;
+    const step = (n, label, accent) => `
+      <div style="flex:1;display:flex;flex-direction:column;gap:18px;">
+        <span style="width:42px;height:42px;border-radius:999px;background:${accent};
+          color:${BRAND.ink};font-size:22px;font-weight:800;display:flex;
+          align-items:center;justify-content:center;">${n}</span>
+        <div style="font-size:26px;font-weight:700;line-height:1.25;">${label}</div>
+      </div>`;
+
+    return card('Forms', `
+      ${headline('Paperwork that comes<br>back on its own', 900)}
+      <div style="display:flex;gap:20px;margin-top:56px;">
+        ${step(1, 'You request<br>the form', BRAND.amber)}
+        ${arrow}
+        ${step(2, 'They complete it<br>at home', BRAND.teal)}
+        ${arrow}
+        ${step(3, 'It arrives back<br>on the chart', BRAND.tealLight)}
+      </div>`,
+      'Intake and consent, without a clipboard in the waiting room');
+  } },
+
+  '05-recap.png': { w: 1200, h: 675, html: () => recapCard([
+    'The portal is the patient&rsquo;s own app, not a staff preview',
+    'They see appointments, diagnoses, prescriptions and your records',
+    'Forms requested there come back onto the chart once completed',
+  ], 'Video 8 of 8 &nbsp;&middot;&nbsp; 1 min 55 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+
+  '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
+    'See the portal from your patients&rsquo; side, in your own workspace.') },
+};
+
+const ISSUES = { v01, v02, v03, v04, v05, v06, v07, v08 };
 
 /** Shared across issues, so it sits at the root of assets/ rather than in one. */
 const SHARED = { 'newsletter-logo.png': { w: 300, h: 300, html: logoSquare } };

@@ -14,6 +14,14 @@ the new hire.
 | 05 | V05 — Document a visit | *pending* | [`v05-document-a-visit.md`](v05-document-a-visit.md) |
 | 06 | V06 — Run a telehealth visit | *pending* | [`v06-run-a-telehealth-visit.md`](v06-run-a-telehealth-visit.md) |
 | 07 | V07 — Create and submit a claim | *pending* | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
+| 08 | V08 — What your patients see | *pending* | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
+
+**Wave 1 is complete** — eight issues, one per video, covering everything a new
+clinic needs before go-live. Issue 08 closes the series rather than teeing up a
+ninth, and names the Wave 2 subjects (pre-authorisation, working a denial,
+posting a payment, quote to invoice, e-prescribing, lab orders, recording a
+diagnosis, scheduling setup) without promising a date. No Wave 2 issues are
+written. Do not add a date to that closing line until the schedule is real.
 
 Each issue file is a publishing document, not a draft: fenced blocks are pasted
 verbatim into LinkedIn, everything outside them is production notes. Assets are
@@ -39,7 +47,7 @@ Growth" tagline there, so the card did not get busier.
 
 **"Preferential terms" is deliberately unquantified**, because no specific offer
 was given to write down. If there is a real one — a discount, a free period, a
-waived implementation fee — replace the phrase in all seven issues and in
+waived implementation fee — replace the phrase in all eight issues and in
 `ctaCard`, and regenerate. A concrete offer converts better than a vague one,
 and it is the first thing a prospect will ask in any case. Change it in one
 place or none: half the issues promising something different is worse than
@@ -48,7 +56,7 @@ either.
 Each issue also links its source video, on its own line so LinkedIn renders a
 preview card rather than blue text. From Issue 03 the link is repeated through
 the body with an explicit invitation to watch, rather than parked at the end.
-Video URLs are published without their `?si=` share token. Issues 01 and 04–07
+Video URLs are published without their `?si=` share token. Issues 01 and 04–08
 carry `[ VIDEO n LINK ]` placeholders until their URLs are supplied.
 
 **Named third parties need checking before publication.** Issue 06 mentions
