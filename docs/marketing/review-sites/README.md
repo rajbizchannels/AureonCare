@@ -69,8 +69,8 @@ official pages are silent. The portals enforce the real limits, so trust the for
   original artwork exists as a vector file, export that instead.
 - **Demo video (optional, recommended).** Both sites accept a YouTube or Vimeo link. The scripts in
   `docs/demo/` (`VIDEO_STORYBOARD.md`, `VOICEOVER_SCRIPT.md`) describe a two-minute overview.
-- **Review links.** Paste each site's review-collection link into `REVIEW_REQUESTS.md` once the profiles are
-  live, then start asking (first emails 30 days after a practice goes live).
+- **Review links: done.** G2 https://www.g2.com/products/aureoncare/reviews and Capterra https://www.capterra.com/p/10304023/AureonCare/ are in `REVIEW_REQUESTS.md`. Swap in each
+  portal's direct review-form link if you want reviews credited to a campaign.
 
 ## Refreshing the screenshots
 
