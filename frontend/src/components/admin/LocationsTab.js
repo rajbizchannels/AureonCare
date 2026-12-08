@@ -14,6 +14,8 @@ import {
 import apiService from '../../api/apiService';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import ThemedSelect from '../forms/ThemedSelect';
+import { timeZoneOptions, zoneForCountry } from '../../utils/timezones';
+import { countryOptions } from '../../utils/practiceRegion';
 
 /**
  * LocationsTab — manage the physical sites a practice operates from.
@@ -365,7 +367,14 @@ const LocationsTab = ({ theme, t = {}, addNotification, api = apiService }) => {
                 </ThemedSelect>
               </div>
 
-              {field('timezone', t.timezone || 'Timezone', { placeholder: 'Europe/London' })}
+              <div>
+                <label className={`block text-xs mb-1 ${sub}`}>{t.timezone || 'Timezone'}</label>
+                <ThemedSelect theme={theme} value={form.timezone || ''} data-testid="location-timezone"
+                  onChange={(e) => setForm({ ...form, timezone: e.target.value })}>
+                  <option value="">{t.chooseTimezone || 'Choose a time zone…'}</option>
+                  {timeZoneOptions(form.timezone, form.country).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+                </ThemedSelect>
+              </div>
 
               <div className="sm:col-span-2">
                 {field('address', t.address || 'Address')}
@@ -374,7 +383,15 @@ const LocationsTab = ({ theme, t = {}, addNotification, api = apiService }) => {
               {field('city', t.city || 'City')}
               {field('state', t.state || 'State / Region')}
               {field('postalCode', t.postalCode || 'Postal code')}
-              {field('country', t.country || 'Country (2-letter code)', { maxLength: 2, placeholder: 'GB' })}
+              <div>
+                <label className={`block text-xs mb-1 ${sub}`}>{t.country || 'Country'}</label>
+                {/* Choosing the country narrows the time zones to that country's and picks its zone. */}
+                <ThemedSelect theme={theme} value={(form.country || '').toUpperCase()} data-testid="location-country"
+                  onChange={(e) => { const c = e.target.value; setForm((f) => ({ ...f, country: c, timezone: zoneForCountry(c, f.timezone) })); }}>
+                  <option value="">{t.chooseCountry || 'Choose a country…'}</option>
+                  {countryOptions(navigator.language || 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+                </ThemedSelect>
+              </div>
               {field('phone', t.phone || 'Phone')}
               {field('email', t.email || 'Email', { type: 'email' })}
 

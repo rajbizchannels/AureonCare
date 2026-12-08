@@ -25,6 +25,7 @@
     "test:notify": "node backend/test/signup/notify.test.js",
     "test:domains": "node backend/test/signup/domain-join.test.js",
     "test:domain-signup": "node backend/test/signup/domain-signup.test.js",
+    "test:new-tenant-accounts": "node backend/test/signup/new-tenant-accounts.test.js",
     "test:identity-sync": "node backend/test/identity/identity-sync.test.js",
     "test:mfa": "node backend/test/signup/mfa-session.test.js",
     "test:locations": "node backend/test/locations/sites.test.js",

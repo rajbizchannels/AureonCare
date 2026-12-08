@@ -61,28 +61,8 @@ import { hasPermission, isAdmin } from '../utils/rolePermissions';
 import { usIdentifiersApply, countryOptions, isValidNpi, isValidDea } from '../utils/practiceRegion';
 import { guidelineText } from '../utils/uploadGuidelines';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { timeZoneOptions, zoneForCountry } from '../utils/timezones';
 
-/** IANA time zones with their current UTC offset, sorted by offset then name. */
-const timeZoneOptions = (current) => {
-  let zones = [];
-  try { zones = Intl.supportedValuesOf('timeZone'); } catch { zones = []; }
-  if (!zones.length) zones = ['UTC', 'Europe/London', 'Europe/Dublin', 'Europe/Berlin', 'Europe/Paris', 'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'Asia/Kolkata', 'Asia/Dubai', 'Asia/Singapore', 'Australia/Sydney'];
-  if (current && !zones.includes(current)) zones = [current, ...zones];
-  const now = new Date();
-  const offsetOf = (z) => {
-    try {
-      const part = new Intl.DateTimeFormat('en-US', { timeZone: z, timeZoneName: 'shortOffset' }).formatToParts(now).find((x) => x.type === 'timeZoneName');
-      const m = /GMT([+-]\d{1,2})(?::(\d{2}))?/.exec(part ? part.value : '');
-      return m ? Number(m[1]) * 60 + Math.sign(Number(m[1]) || 1) * Number(m[2] || 0) : 0;
-    } catch { return 0; }
-  };
-  return zones.map((z) => {
-    const o = offsetOf(z);
-    const sign = o < 0 ? '-' : '+';
-    const hh = String(Math.floor(Math.abs(o) / 60)).padStart(2, '0'); const mm = String(Math.abs(o) % 60).padStart(2, '0');
-    return { id: z, offset: o, label: `(UTC${sign}${hh}:${mm}) ${z.replace(/_/g, ' ')}` };
-  }).sort((a, b) => a.offset - b.offset || a.id.localeCompare(b.id));
-};
 
 
 /**
@@ -1881,7 +1861,7 @@ const AdminPanelView = ({
           <ThemedSelect
             theme={theme}
             value={clinicSettings.country || ''}
-            onChange={(e) => updateClinicSetting('country', e.target.value)}
+            onChange={(e) => { const c = e.target.value; updateClinicSetting('country', c); updateClinicSetting('timezone', zoneForCountry(c, clinicSettings.timezone)); }}
           >
             <option value="">{t.chooseCountry || 'Choose a country…'}</option>
             {countryOptions(language || 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
@@ -1903,7 +1883,7 @@ const AdminPanelView = ({
             data-testid="clinic-timezone"
           >
             <option value="">{t.chooseTimezone || 'Choose a time zone…'}</option>
-            {timeZoneOptions(clinicSettings.timezone).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
+            {timeZoneOptions(clinicSettings.timezone, clinicSettings.country).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
           </ThemedSelect>
           {!clinicSettings.timezone && (() => {
             const guess = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return ''; } })();
@@ -2642,15 +2622,10 @@ const AdminPanelView = ({
                     focusClass="focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                     className="pl-10"
                     value={userFormData.country}
-                    onChange={(e) => handleUserFormChange('country', e.target.value)}
+                    onChange={(e) => { const c = e.target.value; setUserFormData((f) => ({ ...f, country: c, timezone: zoneForCountry(c, f.timezone) })); }}
                   >
                     <option value="">Select</option>
-                    <option value="US">US</option>
-                    <option value="CA">Canada</option>
-                    <option value="GB">UK</option>
-                    <option value="AU">Australia</option>
-                    <option value="DE">Germany</option>
-                    <option value="FR">France</option>
+                    {countryOptions(language || 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                   </ThemedSelect>
                 </div>
               </div>
@@ -2669,10 +2644,7 @@ const AdminPanelView = ({
                     onChange={(e) => handleUserFormChange('timezone', e.target.value)}
                   >
                     <option value="">Select</option>
-                    <option value="America/New_York">ET</option>
-                    <option value="America/Chicago">CT</option>
-                    <option value="America/Denver">MT</option>
-                    <option value="America/Los_Angeles">PT</option>
+                    {timeZoneOptions(userFormData.timezone, userFormData.country).map((z) => <option key={z.id} value={z.id}>{z.label}</option>)}
                   </ThemedSelect>
                 </div>
               </div>

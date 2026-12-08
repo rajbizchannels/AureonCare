@@ -1637,3 +1637,27 @@ After pasting:
 
 Tests: `npm run test:catalogue-history`, `test:specialty`, `test:pack-replace`, `check:pack-translations`,
 `test:identity-sync`, `test:domain-signup`, `test:domains`, `test:recall-screening`, `test:wellness`.
+
+## Migration 130 — new-practice sign-ins, sample data accounts, time zones by country
+
+**Bug fixed:** adding a patient under Admin ▸ Users wrote the patient's chart through the shared database
+connection instead of the practice's own schema. In a new practice the chart landed in `tenant_default` (or
+nowhere) with the portal switched off, so the patient could not sign in. Staff accounts were not affected.
+Production check on 8 December 2026: one patient account affected (the new practice created on 7 December).
+
+1. Paste `backend/migrations/130_sample_accounts_and_chart_repair.sql`. It
+   - adds `users.is_sample` (sample accounts never take a staff or provider seat),
+   - creates the missing chart in the patient's own practice from the account, with the portal on when the
+     account has a password, and deletes the misplaced copy in another practice only if nothing there refers
+     to it. The NOTICE says how many charts it created and removed.
+2. Deploy.
+
+From now on a trial's sample data includes an account for each sample patient (same id, name and email, no
+password) and a sample clinician ("Sam Sample") who holds the sample appointments. "Remove sample data"
+deletes them too. Trials created before this keep their old sample data; removing and re-adding it is not
+offered, so leave them as they are.
+
+Time zones: every country picker now narrows the time zone list to that country and picks its zone (Admin ▸
+Practice settings, Admin ▸ Users, Admin ▸ Locations, and sign-up).
+
+Tests: `npm run test:new-tenant-accounts` (19 checks), plus `frontend/src/utils/timezones.test.js`.
