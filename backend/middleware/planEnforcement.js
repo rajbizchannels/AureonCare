@@ -130,6 +130,7 @@ async function enforceUserQuota(req, res, next) {
       // Phase 1: seats are memberships — a person who works at two practices takes one at each.
       `SELECT COUNT(*) AS cnt FROM public.memberships m JOIN users u ON u.id = m.user_id
         WHERE u.status = 'active' AND m.status = 'active' AND m.role <> 'patient'
+          AND NOT COALESCE((to_jsonb(u) ->> 'is_sample')::boolean, false)  -- trial sample accounts never take a seat
           AND ($1::uuid IS NULL OR m.practice_id = $1)`,
       [practiceId || null]
     );
@@ -198,6 +199,7 @@ async function enforceProviderQuota(req, res, next) {
     const { rows } = await pool.query(
       `SELECT COUNT(*) AS cnt FROM public.memberships m JOIN users u ON u.id = m.user_id
         WHERE m.role = 'doctor' AND u.status = 'active' AND m.status = 'active'
+          AND NOT COALESCE((to_jsonb(u) ->> 'is_sample')::boolean, false)
           AND ($1::uuid IS NULL OR m.practice_id = $1)`,
       [practiceId || null]
     );

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { zoneForCountry } from '../../utils/timezones';
 import { ArrowLeft, Check, Loader2, Tag, CreditCard, AlertCircle, Mail, Sparkles } from 'lucide-react';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
@@ -112,7 +113,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         const out = await api.startTrial({
           practiceName: form.practiceName, email: form.email, password: form.password,
           firstName: form.firstName, lastName: form.lastName, planId,
-          country: form.country || undefined, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          country: form.country || undefined, timezone: zoneForCountry(form.country, Intl.DateTimeFormat().resolvedOptions().timeZone),
           sampleData: withSamples,
         });
         setTrialSent({ email: form.email, trialDays: out.trialDays, listing: out.listing });
@@ -131,7 +132,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         lastName: form.lastName,
         planId,
         country: form.country || undefined,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        timezone: zoneForCountry(form.country, Intl.DateTimeFormat().resolvedOptions().timeZone),
         promoCode: promo ? promo.code : undefined,
       });
       // Leaves our origin entirely — card entry happens on Stripe.

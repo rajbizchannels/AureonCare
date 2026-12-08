@@ -253,23 +253,32 @@ router.post('/', authorize('admin'), enforceUserQuota, enforceProviderQuota, asy
     if ((newUser.role || 'patient') === 'patient' && newUser.email) {
       // Create patients record with id = user.id (migration 023 schema)
       try {
-        const patientCheck = await pool.query(
-          'SELECT id FROM patients WHERE id = $1 OR email = $2 LIMIT 1',
+        // The chart lives in THIS practice's schema (req.db). The shared pool resolves
+        // `patients` to no schema at all, or to another practice's, so a patient added here
+        // got no chart of their own and could not sign in to this practice's portal.
+        const tdb = req.db || pool;
+        const patientCheck = await tdb.query(
+          'SELECT id FROM patients WHERE id = $1 OR lower(email) = lower($2) LIMIT 1',
           [newUser.id, newUser.email]
         );
 
         if (patientCheck.rows.length === 0) {
-          const mrnResult = await pool.query(
-            "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn LIKE 'MRN-%'"
+          const mrnResult = await tdb.query(
+            "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn ~ '^MRN-[0-9]+$'"
           );
           const nextMrnNumber = (mrnResult.rows[0].max_mrn || 1000) + 1;
           const mrn = `MRN-${nextMrnNumber}`;
-
-          await pool.query(
-            `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, email, phone, status, created_at, updated_at)
-             VALUES ($1, $2, $3, $4, '1990-01-01', $5, $6, 'active', NOW(), NOW())`,
-            [newUser.id, newUser.first_name, newUser.last_name, mrn, newUser.email, newUser.phone]
+          const b = req.body || {};
+          await tdb.query(
+            // A patient account with a password is for the portal: switch it on, or the portal
+            // refuses the sign-in as if the password were wrong.
+            `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, gender, email, phone, status, portal_enabled, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'active', $9, NOW(), NOW())`,
+            [newUser.id, newUser.first_name, newUser.last_name, mrn, b.dateOfBirth || b.date_of_birth || b.dob || '1990-01-01',
+              b.gender || null, newUser.email, newUser.phone, Boolean(newUser.password_hash)]
           );
+        } else if (patientCheck.rows[0].id !== newUser.id) {
+          console.warn('Patient account created; this practice already has a chart with that email under another id');
         }
       } catch (patientErr) {
         console.error('Non-fatal: failed to auto-create patient record for new user:', patientErr.message);
@@ -479,22 +488,24 @@ router.put('/:id', isSelfOrAdmin, async (req, res) => {
       }
       // If new role is patient, ensure a patients record exists with id = user.id
       else if (newRole === 'patient') {
-        const patientCheck = await pool.query(
-          'SELECT id FROM patients WHERE id = $1 OR email = $2 LIMIT 1',
+        // In THIS practice's schema (req.db): see the create route above.
+        const tdb = req.db || pool;
+        const patientCheck = await tdb.query(
+          'SELECT id FROM patients WHERE id = $1 OR lower(email) = lower($2) LIMIT 1',
           [updatedUser.id, updatedUser.email]
         );
 
         if (patientCheck.rows.length === 0) {
-          const mrnResult = await pool.query(
-            "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn LIKE 'MRN-%'"
+          const mrnResult = await tdb.query(
+            "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn ~ '^MRN-[0-9]+$'"
           );
           const nextMrnNumber = (mrnResult.rows[0].max_mrn || 1000) + 1;
           const mrn = `MRN-${nextMrnNumber}`;
 
           // patients.id = users.id (migration 023 schema)
-          await pool.query(
-            `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, email, phone, status, created_at, updated_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, 'active', NOW(), NOW())`,
+          await tdb.query(
+            `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, email, phone, status, portal_enabled, created_at, updated_at)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, 'active', $8, NOW(), NOW())`,
             [
               updatedUser.id,
               updatedUser.first_name,
@@ -502,7 +513,8 @@ router.put('/:id', isSelfOrAdmin, async (req, res) => {
               mrn,
               updatedUser.dob || updatedUser.date_of_birth || '1990-01-01',
               updatedUser.email,
-              updatedUser.phone
+              updatedUser.phone,
+              Boolean(updatedUser.password_hash)
             ]
           );
         }
