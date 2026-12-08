@@ -152,6 +152,8 @@ Watch the full two-minute tour: [ VIDEO 1 LINK ]
 
 We are opening AureonCare to our first clinics and hospitals, and early partners get preferential terms along with direct access to the team building it. If that is you, start at https://app.aureoncare.tech or reply to this issue and we will take it from there.
 
+The full Getting Started series is on our channel: https://youtube.com/@aureoncare
+
 Subscribe to Running the Practice for a new walkthrough each month.
 ```
 
@@ -184,6 +186,8 @@ That works until that person is with a patient.
 Issue 01 of Running the Practice is the two-minute version of learning AureonCare: three panes, one search box, and a top bar that never moves. It is the whole navigation model, and it is small enough to hold in your head on day one.
 
 Written for whoever is training the new hire on Monday.
+
+We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
 #PracticeManagement #HealthcareIT #MedicalPractice #EHR #ClinicOperations
 ```

@@ -14,6 +14,14 @@ the new hire.
 | 05 | V05 — Document a visit | *pending* | [`v05-document-a-visit.md`](v05-document-a-visit.md) |
 | 06 | V06 — Run a telehealth visit | *pending* | [`v06-run-a-telehealth-visit.md`](v06-run-a-telehealth-visit.md) |
 | 07 | V07 — Create and submit a claim | *pending* | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
+| 08 | V08 — What your patients see | [`Amf1rgmKgSg`](https://youtu.be/Amf1rgmKgSg) | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
+
+**Wave 1 is complete** — eight issues, one per video, covering everything a new
+clinic needs before go-live. Issue 08 closes the series rather than teeing up a
+ninth, and names the Wave 2 subjects (pre-authorisation, working a denial,
+posting a payment, quote to invoice, e-prescribing, lab orders, recording a
+diagnosis, scheduling setup) without promising a date. No Wave 2 issues are
+written. Do not add a date to that closing line until the schedule is real.
 
 Each issue file is a publishing document, not a draft: fenced blocks are pasted
 verbatim into LinkedIn, everything outside them is production notes. Assets are
@@ -37,9 +45,22 @@ The CTA card carries the same message as an amber pill: **Now onboarding our
 first clinics and hospitals.** It replaced the decorative "Health | Efficiency |
 Growth" tagline there, so the card did not get busier.
 
+The closing CTA also links the channel — `https://youtube.com/@aureoncare` — so
+a reader who wants the rest of the series does not have to hunt for it. The
+channel link is **text only, not on the CTA card**: the card already carries the
+app URL and the onboarding pill, and a third destination on one image is exactly
+the crowding the house rules exist to prevent. For the same reason the
+announcement posts carry the video link and the app link but not the channel —
+three URLs in a 200-character-visible post dilute all three.
+
+Every announcement post ends on the same offer line before its hashtags:
+
+> We are also opening AureonCare to our first clinics and hospitals, with
+> preferential terms for early partners: https://app.aureoncare.tech
+
 **"Preferential terms" is deliberately unquantified**, because no specific offer
 was given to write down. If there is a real one — a discount, a free period, a
-waived implementation fee — replace the phrase in all seven issues and in
+waived implementation fee — replace the phrase in all eight issues and in
 `ctaCard`, and regenerate. A concrete offer converts better than a vague one,
 and it is the first thing a prospect will ask in any case. Change it in one
 place or none: half the issues promising something different is worse than
