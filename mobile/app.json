@@ -5,36 +5,81 @@
     "version": "0.1.0",
     "orientation": "portrait",
     "scheme": "aureoncare",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
+    "backgroundColor": "#020617",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#020617"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "tech.aureoncare.app",
+      "buildNumber": "1",
       "infoPlist": {
         "NSCameraUsageDescription": "Take a photo to send to your care team or add to your records.",
         "NSPhotoLibraryUsageDescription": "Attach an existing photo to a message or record.",
         "NSFaceIDUsageDescription": "Unlock AureonCare without re-entering your password.",
-        "NSMicrophoneUsageDescription": "Speak during a video visit.",
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": ["35F9.1"]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": ["E174.1"]
+          }
+        ]
       }
     },
     "android": {
       "package": "tech.aureoncare.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#020617"
+      },
       "permissions": [
         "CAMERA",
-        "RECORD_AUDIO",
-        "USE_BIOMETRIC",
-        "USE_FINGERPRINT"
+        "USE_BIOMETRIC"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-secure-store",
-      "expo-local-authentication",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock AureonCare without re-entering your password."
+        }
+      ],
       [
         "expo-image-picker",
         {
           "photosPermission": "Attach an existing photo to a message or record.",
-          "cameraPermission": "Take a photo to send to your care team or add to your records."
+          "cameraPermission": "Take a photo to send to your care team or add to your records.",
+          "microphonePermission": false
         }
       ]
     ],

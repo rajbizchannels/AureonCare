@@ -392,7 +392,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
 
       {maySeeSchedule && (
         <View style={styles.section}>
-          <SectionLabel>Next up</SectionLabel>
+          <SectionLabel>Today's schedule</SectionLabel>
           <Card style={todays.length ? styles.listCard : undefined}>
             {todays.length === 0 ? (
               <Text style={styles.placeholder}>Nothing booked for today.</Text>
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   apptRowDivided: { borderTopWidth: 1, borderTopColor: palette.hairline },
-  apptTime: { ...type.sm, color: palette.accent, fontWeight: '700', width: 56 },
+  apptTime: { ...type.sm, color: palette.accent, fontWeight: '700', minWidth: 72 },
   apptTitle: { ...type.base, color: palette.text, fontWeight: '500' },
   placeholder: { ...type.base, color: palette.textSecondary },
   more: { ...type.xs, color: palette.textMuted },
