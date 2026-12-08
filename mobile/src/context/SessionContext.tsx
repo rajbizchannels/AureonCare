@@ -54,6 +54,11 @@ interface SessionValue {
    * so rather than letting the call 401.
    */
   actorIsPortal: boolean;
+  /**
+   * True when this session was restored from the Keychain at launch rather
+   * than just signed into, which is when biometric unlock asks (BiometricGate).
+   */
+  restoredSession: boolean;
   /** Set when the last session ended by itself, so sign-in can say why. */
   endedReason: UnauthorizedReason | null;
   can(module: Module, action?: Action): boolean;
@@ -86,6 +91,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
   const [credential, setCredential] = useState<Credential | null>(null);
   const [endedReason, setEndedReason] = useState<UnauthorizedReason | null>(null);
+  const [restoredSession, setRestoredSession] = useState(false);
 
   // One client instance per (server, credential) pair rather than one per call,
   // so a token refresh or server change propagates everywhere at once.
@@ -111,6 +117,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
             : { kind: 'portal', token: portal as string, patientId: parsed.id }
         );
         setAccount(parsed);
+        setRestoredSession(true);
         setStatus('signed-in');
       } else {
         setStatus('signed-out');
@@ -135,6 +142,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setCredential(next);
     setAccount(nextAccount);
     setEndedReason(null);
+    setRestoredSession(false);
     setStatus('signed-in');
   }, []);
 
@@ -327,6 +335,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       isPatient: role === 'patient',
       actorIsPortal: credential?.kind === 'portal',
       endedReason,
+      restoredSession,
       can: (module, action = 'view') => canDo(role, module, action),
       canAdmin: (key) => canDoAdmin(role, key),
       signInWithPassword,
@@ -337,7 +346,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       switchPractice,
     }),
     [
-      status, account, role, serverUrl, api, endedReason, credential,
+      status, account, role, serverUrl, api, endedReason, credential, restoredSession,
       signInWithPassword, signInWithProvider, signOut, changeServer, refreshAccount,
       switchPractice,
     ]

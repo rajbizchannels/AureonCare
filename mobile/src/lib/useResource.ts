@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
-import { timeOf, toDate } from './time.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+// Formatting helpers moved to format.ts (no React Native import, so node can
+// test them); re-exported so existing screen imports keep working.
+export {
+  formatDate, formatTime, fullName, humanStatus, isDueToday, isPastDue, isToday, isUpcoming,
+} from './format.ts';
 
 /**
  * Load something from the API with the states every screen needs.
@@ -17,9 +23,19 @@ export interface Resource<T> {
   error: string | null;
   refresh: () => void;
   reload: () => Promise<void>;
+  /** Load again with the full-screen loading state, for an error's Retry button. */
+  retry: () => Promise<void>;
   /** Apply a local change without a round trip. */
   set: (next: T) => void;
 }
+
+/**
+ * Data older than this is re-read quietly when the app comes back to the
+ * foreground. A clinician who pockets the phone at 9:00 and opens it at 11:00
+ * should not be looking at the 9:00 list; one who switches apps for ten
+ * seconds should not trigger a request storm across every mounted screen.
+ */
+export const STALE_AFTER_MS = 60_000;
 
 export const useResource = <T,>(
   load: () => Promise<T>,
@@ -30,137 +46,73 @@ export const useResource = <T,>(
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Guards against the three ways a list used to go wrong: a state update
+  // after the screen unmounted, an older response landing after a newer one
+  // (deps changed mid-flight), and a pull-to-refresh fired while a load is
+  // already running.
+  const mounted = useRef(true);
+  const generation = useRef(0);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const loadedAt = useRef(0);
+
   // The loader closes over screen state, so it is re-created per deps change;
   // the eslint rule cannot see through the indirection.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(load, deps);
 
   const fetchNow = useCallback(
-    async (quiet: boolean) => {
+    (quiet: boolean): Promise<void> => {
+      if (inFlight.current && quiet) return inFlight.current;
+      const mine = ++generation.current;
       if (!quiet) setLoading(true);
-      try {
-        setData(await run());
-        setError(null);
-      } catch (e) {
-        // Only surface a failure that left the screen with nothing to show.
-        if (!quiet) setError(e instanceof Error ? e.message : 'Could not load this.');
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
+      const task = (async () => {
+        try {
+          const next = await run();
+          if (!mounted.current || mine !== generation.current) return;
+          setData(next);
+          setError(null);
+          loadedAt.current = Date.now();
+        } catch (e) {
+          if (!mounted.current || mine !== generation.current) return;
+          // Only surface a failure that left the screen with nothing to show.
+          if (!quiet) setError(e instanceof Error ? e.message : 'Could not load this.');
+        } finally {
+          if (mounted.current && mine === generation.current) {
+            setLoading(false);
+            setRefreshing(false);
+          }
+          if (mine === generation.current) inFlight.current = null;
+        }
+      })();
+      inFlight.current = task;
+      return task;
     },
     [run]
   );
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      if (!cancelled) await fetchNow(false);
-    })();
+    mounted.current = true;
+    void fetchNow(false);
     return () => {
-      cancelled = true;
+      mounted.current = false;
     };
   }, [fetchNow]);
 
-  return {
-    data,
-    loading,
-    refreshing,
-    error,
-    refresh: () => {
-      setRefreshing(true);
-      void fetchNow(true);
-    },
-    reload: () => fetchNow(true),
-    set: setData,
-  };
-};
+  // Back from the background with stale data: re-read without a spinner.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Date.now() - loadedAt.current > STALE_AFTER_MS) void fetchNow(true);
+    });
+    return () => sub.remove();
+  }, [fetchNow]);
 
-// ── Formatting shared by the clinical screens ──────────────────────────────
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    void fetchNow(true);
+  }, [fetchNow]);
 
-export const formatDate = (iso: string | null | undefined): string => {
-  const date = toDate(iso);
-  if (!date) return '';
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-};
+  const retry = useCallback(() => fetchNow(false), [fetchNow]);
+  const reload = useCallback(() => fetchNow(true), [fetchNow]);
 
-export const formatTime = (iso: string | null | undefined): string => {
-  const date = toDate(iso);
-  if (!date) return '';
-  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-};
-
-export const fullName = (
-  first: string | null | undefined,
-  last: string | null | undefined,
-  fallback = 'Unknown'
-): string => [first, last].filter(Boolean).join(' ') || fallback;
-
-export const isUpcoming = (iso: string): boolean => timeOf(iso) >= Date.now();
-
-/**
- * `checked_in` → `checked in`.
- *
- * Status columns are snake_case because that is how they are stored and
- * compared; a chip is read by a person. Doing this at each call site is how
- * nine of them ended up printing the raw value.
- */
-export const humanStatus = (value: string | null | undefined): string =>
-  (value ?? '').replace(/_/g, ' ');
-
-/**
- * A due DATE as the calendar day it names, at local midnight — whether it arrives as
- * "2026-11-22" or the older "2026-11-22T00:00:00.000Z". Read as an instant, UTC midnight is the
- * previous evening west of UTC, and every task due today showed as overdue there.
- */
-const calendarDayOf = (due: string | null | undefined): Date | null => {
-  if (!due) return null;
-  const day = /^\d{4}-\d{2}-\d{2}/.exec(due);
-  return toDate(day ? day[0] : due);
-};
-
-/**
- * Is this due date in the past?
- *
- * Compared by calendar day, not by instant. `due_date` is a DATE column, so
- * it arrives as midnight — comparing it to `Date.now()` made every task due
- * *today* read as overdue from one minute past midnight, which is both wrong
- * and the most alarming way to be wrong on a screen that paints overdue rows
- * red.
- */
-export const isPastDue = (due: string | null | undefined): boolean => {
-  const date = calendarDayOf(due);
-  if (!date) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const dueDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  return dueDay.getTime() < today.getTime();
-};
-
-/** Due today, which deserves its own word rather than silence. */
-export const isDueToday = (due: string | null | undefined): boolean => {
-  const date = calendarDayOf(due);
-  if (!date) return false;
-  const today = new Date();
-  return (
-    date.getFullYear() === today.getFullYear() &&
-    date.getMonth() === today.getMonth() &&
-    date.getDate() === today.getDate()
-  );
-};
-
-/**
- * Same calendar day in the device's own timezone — which is the one the
- * person reading "Today" is standing in, even when the practice stores
- * timestamps in another.
- */
-export const isToday = (iso: string | null | undefined): boolean => {
-  const date = toDate(iso);
-  if (!date) return false;
-  const now = new Date();
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  );
+  return { data, loading, refreshing, error, refresh, reload, retry, set: setData };
 };

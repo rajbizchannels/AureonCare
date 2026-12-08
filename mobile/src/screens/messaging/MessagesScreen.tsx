@@ -1,11 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { AppState, View, StyleSheet } from 'react-native';
+import { SquarePen } from 'lucide-react-native';
+import { PrimaryButton } from '@/components/ui';
+import { useLayout } from '@/lib/device';
+import { ComposeMessage } from './ComposeMessage';
 import type { Thread } from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
 import { SplitView } from '@/components/SplitView';
 import { ThreadList } from './ThreadList';
 import { Conversation } from './Conversation';
-import { palette } from '@/theme/tokens';
+import { palette, space } from '@/theme/tokens';
 
 /**
  * The inbox. One screen on a phone (list, then conversation), two panes on a
@@ -15,6 +19,8 @@ export const MessagesScreen: React.FC = () => {
   const { api, account, isPatient } = useSession();
   const [threads, setThreads] = useState<Thread[]>([]);
   const [selected, setSelected] = useState<Thread | null>(null);
+  const [composing, setComposing] = useState(false);
+  const { gutter } = useLayout();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -46,13 +52,16 @@ export const MessagesScreen: React.FC = () => {
 
   // The list polls more slowly than an open conversation does.
   useEffect(() => {
-    const timer = setInterval(() => void load(true), 30000);
+    const timer = setInterval(() => {
+      if (AppState.currentState === 'active') void load(true);
+    }, 30000);
     return () => clearInterval(timer);
   }, [load]);
 
   const select = useCallback(
     (thread: Thread) => {
       setSelected(thread);
+      setComposing(false);
       // Clear the badge locally first; the next poll re-derives the truth.
       setThreads((rows) =>
         rows.map((r) => (r.id === thread.id ? { ...r, unreadCount: 0 } : r))
@@ -64,12 +73,23 @@ export const MessagesScreen: React.FC = () => {
   return (
     <View style={styles.fill}>
       <SplitView
-        hasSelection={Boolean(selected)}
+        hasSelection={Boolean(selected) || composing}
         emptyDetail={{
           title: 'Select a conversation',
           hint: 'Messages are encrypted at rest and access is audited.',
         }}
         master={
+          <View style={styles.fill}>
+          <View style={[styles.newRow, { paddingHorizontal: gutter }]}>
+            <PrimaryButton
+              label="New message"
+              icon={<SquarePen size={16} color={palette.text} />}
+              onPress={() => {
+                setSelected(null);
+                setComposing(true);
+              }}
+            />
+          </View>
           <ThreadList
             threads={threads}
             loading={loading}
@@ -87,9 +107,22 @@ export const MessagesScreen: React.FC = () => {
                 : 'Start one with a colleague or a patient.'
             }
           />
+          </View>
         }
         detail={
-          selected ? (
+          composing ? (
+            <ComposeMessage
+              api={api}
+              isPatient={isPatient}
+              patientId={isPatient ? account?.id : undefined}
+              onCancel={() => setComposing(false)}
+              onCreated={(thread) => {
+                setComposing(false);
+                setSelected(thread);
+                void load(true);
+              }}
+            />
+          ) : selected ? (
             <Conversation
               api={api}
               thread={selected}
@@ -107,4 +140,5 @@ export const MessagesScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: palette.bg },
+  newRow: { paddingTop: space.md, paddingBottom: space.xs },
 });

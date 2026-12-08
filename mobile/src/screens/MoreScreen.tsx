@@ -1,6 +1,10 @@
-import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, LogOut, Server } from 'lucide-react-native';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { ChevronRight, ExternalLink, Fingerprint, LogOut, Server } from 'lucide-react-native';
+import {
+  authenticate, biometricsEnabled, biometricSupport, setBiometricsEnabled, type BiometricSupport,
+} from '@/lib/biometrics';
+import { accountDeletionMailto, LEGAL_LINKS } from '@/lib/legal';
 import { useSession } from '@/context/SessionContext';
 import { Card, Divider, SectionLabel } from '@/components/ui';
 import { fullName } from '@/lib/useResource';
@@ -24,6 +28,48 @@ export const MoreScreen: React.FC<{
   const { account, serverUrl, signOut, isPatient } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [signingOut, setSigningOut] = useState(false);
+  const [bio, setBio] = useState<BiometricSupport | null>(null);
+  const [bioOn, setBioOn] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    void Promise.all([biometricSupport(), biometricsEnabled()]).then(([support, on]) => {
+      if (!alive) return;
+      setBio(support);
+      setBioOn(on && support.available);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const confirmDeletion = useCallback(() => {
+    Alert.alert(
+      'Delete your account?',
+      'We will remove your AureonCare login. Your practice may be required by law to keep your ' +
+        'clinical record; the privacy office will tell you what is kept and for how long. ' +
+        'This opens an email to privacy@aureoncare.tech.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Continue',
+          style: 'destructive',
+          onPress: () => {
+            void Linking.openURL(accountDeletionMailto(account?.email)).catch(() =>
+              Alert.alert('No email app', 'Email privacy@aureoncare.tech to ask for your account to be deleted.')
+            );
+          },
+        },
+      ]
+    );
+  }, [account?.email]);
+
+  /** Turning it on asks once, so nobody locks themselves out with a sensor that is not set up. */
+  const toggleBiometrics = useCallback(async (next: boolean) => {
+    if (next && !(await authenticate('Confirm to turn on unlock'))) return;
+    await setBiometricsEnabled(next);
+    setBioOn(next);
+  }, []);
 
   const confirmSignOut = useCallback(() => {
     Alert.alert('Sign out?', 'You will need your password to sign back in.', [
@@ -92,6 +138,58 @@ export const MoreScreen: React.FC<{
         </Card>
       </View>
 
+      {bio?.available ? (
+        <View style={styles.section}>
+          <SectionLabel>Security</SectionLabel>
+          <Card style={styles.listCard}>
+            <View style={styles.row}>
+              <Fingerprint size={18} color={palette.textSecondary} />
+              <View style={styles.grow}>
+                <Text style={styles.rowLabel}>{bio.label}</Text>
+                <Text style={styles.rowHint}>Ask when the app opens, or after a minute away</Text>
+              </View>
+              <Switch
+                value={bioOn}
+                onValueChange={(v) => void toggleBiometrics(v)}
+                accessibilityLabel={bio.label}
+                trackColor={{ true: palette.accentFrom, false: palette.raised }}
+              />
+            </View>
+          </Card>
+        </View>
+      ) : null}
+
+      <View style={styles.section}>
+        <SectionLabel>About</SectionLabel>
+        <Card style={styles.listCard}>
+          {LEGAL_LINKS.map((link, index) => (
+            <React.Fragment key={link.url}>
+              {index > 0 && <Divider />}
+              <Pressable
+                onPress={() => void Linking.openURL(link.url).catch(() => undefined)}
+                accessibilityRole="link"
+                accessibilityLabel={link.label}
+                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+              >
+                <Text style={styles.rowLabel}>{link.label}</Text>
+                <ExternalLink size={16} color={palette.textFaint} />
+              </Pressable>
+            </React.Fragment>
+          ))}
+          <Divider />
+          <Pressable
+            onPress={confirmDeletion}
+            accessibilityRole="button"
+            accessibilityLabel="Delete my account"
+            accessibilityHint="Explains the process, then opens an email to the privacy office"
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+          >
+            <Text style={[styles.rowLabel, styles.dangerLabel]}>Delete my account</Text>
+            <ChevronRight size={17} color={palette.textFaint} />
+          </Pressable>
+        </Card>
+      </View>
+
       {!isPatient && (
         <Card style={styles.note}>
           <Text style={styles.noteText}>
@@ -147,6 +245,8 @@ const styles = StyleSheet.create({
   },
   rowPressed: { opacity: 0.7 },
   rowLabel: { ...type.md, color: palette.text, flex: 1 },
+  rowHint: { ...type.xs, color: palette.textMuted, marginTop: 2 },
+  dangerLabel: { color: palette.danger },
   rowValue: { ...type.sm, color: palette.textMuted, maxWidth: '50%' },
   note: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   noteText: { ...type.sm, color: palette.textMuted },

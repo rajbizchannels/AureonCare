@@ -300,10 +300,23 @@ Deliberate omissions, stated rather than stubbed:
 - **The platform operator console** is not here at all. It is for AureonCare
   staff administering tenants, not for a practice.
 
-Not started: push notifications, biometric unlock, the social sign-in handshake
-(`signInSocial` plumbing exists; the provider SDK does not), and opening a
-downloaded document in a viewer (the fetch is wired; handing bytes to a viewer
-needs expo-file-system and Sharing).
+Added since (see `../docs/product/MOBILE_COMPETITIVE_REVIEW.md`): patient Home
+with balance, forms and unread cards; Billing and payments (hosted Stripe
+checkout); cancel a visit; new conversations; Classes and Meal plan (gated on
+`/patient-portal/:id/features`); staff Next-up card with Join and Start /
+Complete; Recalls due; optional biometric unlock (More → Security); privacy
+links and an account deletion request (More → About); request timeouts,
+offline errors with Retry, and foreground refresh.
+
+Not started: push notifications (no device-token endpoint; `expo-notifications`
+was removed), reschedule (the portal `PUT` does not check clashes), food diary,
+light mode (styles are built once, at module load), and opening a downloaded
+document in a viewer.
+
+## Releasing
+
+`eas.json`, icons, splash and the iOS privacy manifest are configured. The
+step-by-step store guide is [`../docs/mobile/PUBLISHING.md`](../docs/mobile/PUBLISHING.md).
 
 ## Configuration
 

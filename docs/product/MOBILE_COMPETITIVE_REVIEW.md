@@ -1,0 +1,144 @@
+# Mobile app: competitive review (SimplePractice, Carepatron, Jane)
+
+Date: December 2026. Scope: the Expo app in `mobile/`. Companion to
+[`MOBILE_APP_SCOPE.md`](MOBILE_APP_SCOPE.md).
+
+## Method and caveats
+
+- The **AureonCare** columns were checked in code (`mobile/src/**`), not taken
+  from the README or the scope doc.
+- The **benchmark** column records capabilities that are publicly described for
+  at least one of SimplePractice (clinician app and client portal app),
+  Carepatron (practitioner and client apps) and Jane (online booking, client
+  experience, practitioner tools). It is written from general public knowledge,
+  not from a fresh hands-on test. Feature sets, plan gating and which parts are
+  native apps versus mobile web change often; anything marked *(verify)* should
+  be confirmed on the vendor's site before it is quoted anywhere. This document
+  makes no claim about how well any competitor implements a feature.
+- Only backend endpoints that already exist in `backend/routes` were used. No
+  backend changes were made for this work.
+
+Per product, as far as is publicly known:
+
+- **SimplePractice**: separate clinician and client apps. Clinician side:
+  calendar, client list, messaging, telehealth, notes, and billing tasks
+  *(verify which of notes and payments are native rather than web)*. Client
+  side: appointment requests, documents and intake forms, secure messaging,
+  joining telehealth, paying bills.
+- **Carepatron**: one app family for practitioners and clients: scheduling,
+  notes, client portal, telehealth, payments *(verify current native scope)*.
+- **Jane**: best known for online booking (book, reschedule and cancel under
+  practice rules), intake forms, a waitlist, built-in telehealth and card
+  payments, mostly delivered through a mobile-friendly web experience. Whether
+  a given capability is in a native app *(verify)*.
+
+## Who sees what: the role split
+
+There is one app, and the account decides what it shows. `account.role` picks
+a shell (`shellFor`), and every tab and More row is then filtered by the same
+role × module matrix as the web app (`mobile/src/lib/permissions.ts`), so a
+tab that would 403 is never offered. Patient-only rows are additionally gated
+by the practice's specialties (`/features`).
+
+| Role(s) | Phone tabs | Extra tabs on a tablet | More (when allowed) |
+|---|---|---|---|
+| Patient | Home · Visits · Book · Messages · More | none | Records and forms, **Billing and payments**, **Classes**\*, **Meal plan**\*\*, My profile, Sick notes, Find a practice, Notifications |
+| Clinician (`doctor`, `nurse`) | Today · Schedule · Messages · Patients · Tasks · More | Chart, Orders | Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
+| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, Notifications, Two-factor |
+| Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
+
+\* only for specialties that run groups. \*\* only for nutrition practices.
+Everyone also gets **Security** (biometric unlock, when the device supports
+it), **About** (privacy policy, terms, account deletion) and Sign out. The
+inbox is one Messages tab with a New message button; there is no second
+Messages entry in More.
+
+## Gap table
+
+Legend: **Yes** = present before this work; **Added** = implemented in this
+change; **Partial**; **No** = absent; **Deferred** = consciously not built, and
+why.
+
+### Clinician and staff
+
+| Capability | Benchmark | AureonCare before | Now | Notes |
+|---|---|---|---|---|
+| Today / home with the next appointment | Common | Partial: list only, greeting always "Good morning" | **Added** | Day tiles (booked, still to come, completed) and a *Next up* card |
+| Day / week schedule | Common | Yes | Yes | `ScheduleScreen` week strip and agenda |
+| Join telehealth from the schedule | Common | Partial (Schedule only) | **Added** to Today | Join appears 15 min before the start and closes at the end (`lib/agenda.ts`) |
+| Start / complete a visit | Common (status or arrival) | No | **Added** | `PATCH /appointments/:id/status`, forward steps only. No-show and cancel stay on the web because they can raise fees (`services/appointmentFees.js`) |
+| Client list and search | Common | Yes | Yes | `PatientsScreen` |
+| Patient summary / chart | Common | Yes (read-only) | Yes | Chart is promoted to a tab on tablets |
+| Secure messaging inbox | Common | Yes (reply only) | **Added** new conversations | Composer: staff search colleagues and patients |
+| Quick clinical / progress note | Common *(verify per product)* | No | Deferred | The note editor is template-driven on the web; a partial mobile editor risks incomplete notes. Candidate for the next phase |
+| Take a card payment in the app | Some *(verify)* | No | Deferred | No staff card-present endpoint. Patients can now pay their own invoices (below) |
+| Tasks | Some | Yes | Yes | |
+| Recalls (patients due back) | Common in dental / therapy tools *(verify per product)* | No | **Added** | More → Recalls due: call from the row and record the outcome, or send the email reminder (`/api/recalls`, appointments module) |
+| Waitlist (staff side) | Jane, others | No | Deferred | `/api/waitlist/admin/*` is restricted to admin and receptionist. Offering a slot is better done on the web calendar |
+| Record a payment (cash, cheque) | Common | No | Deferred | `POST /api/payments` is claim-based and does not post against invoices. Posting is billing-console work on the web |
+| Sick notes and forms | Rare | Yes | Yes | |
+| Document review queue | Rare | Yes | Yes | Accept or reject patient uploads from Today |
+| Push notifications (new message, booking) | Common | No | Deferred | No device-token endpoint in the backend; `expo-notifications` was removed until there is one (see Follow-ups) |
+| Biometric unlock | Common | No (preference key only) | **Added** | More → Security |
+| Two-factor sign-in and enrolment | Common | Yes | Yes | |
+| Multiple practices | Rare | Yes | Yes | Practice switcher |
+
+### Client / patient
+
+| Capability | Benchmark | AureonCare before | Now | Notes |
+|---|---|---|---|---|
+| Home: next visit, what needs doing | Common | Partial (next visit, unread) | **Added** | Balance due, forms to complete, unread messages, each opening the right screen |
+| Book an appointment | Common (Jane is the reference) | Yes | Yes | Client-generated slots; the server refuses clashes with 409 |
+| Cancel | Common | No (API method unused) | **Added** | Home and Visits, with confirmation. The portal route deletes the visit |
+| Reschedule | Common | No | Deferred | The portal `PUT` route does not check provider clashes. Cancel and rebook covers it safely until the route checks clashes |
+| Waitlist | Jane, others | Yes | Yes | |
+| Join video visit | Common | Yes (any time) | **Improved** | Join only inside the join window, with a hint before it opens |
+| Intake / consent forms, signature | Common | Yes | Yes | `FormRenderer` and `SignaturePad` |
+| Secure messages, photo attachment | Common | Yes (reply only) | **Added** new conversations | Patients pick from their own care team (`/messages/care-team`), never the staff directory |
+| Invoices and pay | Common | No | **Added** | `GET /invoices`, `POST /invoices/:id/pay` opens the practice's hosted Stripe checkout in the system browser sheet. The card never touches the app |
+| Saved card / autopay | Some *(verify)* | No | Deferred | No portal endpoint |
+| Superbill / statement PDF | SimplePractice *(verify)* | No | Deferred | Endpoints exist, but the app has no PDF viewer wired yet (needs `expo-sharing`) |
+| Documents / records | Common | Yes | Yes | |
+| Appointment reminders (push) | Common | No | Deferred | Email, SMS and WhatsApp reminders come from the backend; native push needs a device-token endpoint |
+| Add to device calendar | Some | No | Deferred | Needs `expo-calendar` and a permission; low value next to server reminders |
+| Biometric unlock | Common | No | **Added** | |
+| Classes (group sessions) | Common for groups *(verify per product)* | No | **Added** | More → Classes: book a place, join the waitlist, give a place up. Shown only when `/patient-portal/:id/features` reports `groupClasses` |
+| Meal plan | Nutrition-specific tools | No | **Added** (read-only) | More → Meal plan, day by day. Shown only when `/features` reports `mealPlans` (nutrition practices only) |
+| Food diary | Nutrition-specific tools | No | Deferred | Routes exist (`/food-diary`), but logging with food search and photos is a screen of its own. When built, gate it on `/features` → `foodDiary` |
+| Privacy policy and account deletion in the app | Store requirement | No | **Added** | More → About. Deletion is a request to the privacy office (no self-service route; clinical records have retention duties) |
+
+### Platform quality
+
+| Area | Before | Now |
+|---|---|---|
+| Light / dark | Dark only (`userInterfaceStyle: "dark"`) | Unchanged (see below) |
+| Offline and timeouts | Raw `Network request failed`, no timeout | 30 s timeout and a readable offline error; **Try again** on error notes |
+| Refetching | Every screen fetched once; no foreground refresh | Stale data (> 60 s) re-read on return to the foreground; refreshes de-duplicated; late and unmounted responses ignored |
+| Background polling | Unread badge and inbox polled in the background | Paused in the background, immediate tick on return |
+| Loading | Centred spinner | Skeleton rows on Home, Visits and Billing |
+| Touch targets / dynamic type | Segments 34–40 pt; chips fixed at 22 pt high (clipped at large text) | 44 pt segments, chips grow with text |
+| Store config | No `eas.json`, icons, splash, privacy manifest; microphone permission unused | All added; microphone removed; see `docs/mobile/PUBLISHING.md` |
+
+## Why light mode was not switched on
+
+Every screen builds its styles once at module load
+(`StyleSheet.create({ color: palette.text })`), and `palette.text` (white) is
+also used as the label colour on the accent buttons. Following the system
+setting properly means moving roughly 40 files to theme-aware styles (a
+`useTheme()` hook and styles memoised per scheme) and adding an `onAccent`
+token. Flipping `userInterfaceStyle` to `automatic` without that would give
+dark screens with a light status bar and system dialogs. That is worse than
+the current consistent dark UI, so it is left as the first follow-up.
+
+## Follow-ups (in value order)
+
+1. **Push notifications**: a backend `POST /api/devices` (Expo push token,
+   platform, actor) plus sending from `notificationService` for new messages,
+   booking changes and reminders. Then re-add `expo-notifications`, the iOS
+   `aps-environment` entitlement and Android `POST_NOTIFICATIONS`, and deep-link
+   message pushes to the thread.
+2. **Theme-aware styles** and `userInterfaceStyle: "automatic"`.
+3. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
+4. **Quick note** for clinicians (a short free-text note on today's visit).
+5. **PDF viewing** (superbill, statement, documents) with `expo-sharing`.
+6. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).

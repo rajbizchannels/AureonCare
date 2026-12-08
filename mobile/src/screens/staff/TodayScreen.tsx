@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronRight, FileWarning, ListTodo, Tent, X } from 'lucide-react-native';
+import {
+  ActivityIndicator, AppState, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View,
+} from 'react-native';
+import { Check, ChevronRight, FileWarning, ListTodo, Tent, Video, X } from 'lucide-react-native';
 import type { Appointment, Camp, PendingReview, Task } from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
-import { Card, Chip, SectionLabel } from '@/components/ui';
+import { Card, Chip, ErrorNote, PrimaryButton, SecondaryButton, SectionLabel, Skeleton } from '@/components/ui';
+import { daySummary, greetingFor, isJoinable, nextStatusStep, nextVisit, relativeTo } from '@/lib/agenda';
 import { useLayout } from '@/lib/device';
 import { canUseCamps } from '@/lib/permissions';
 import { formatTime, fullName, humanStatus, isPastDue, isToday } from '@/lib/useResource';
@@ -51,7 +54,10 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
   const [tasks, setTasks] = useState<Task[]>([]);
   const [camps, setCamps] = useState<Camp[]>([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [stepping, setStepping] = useState<string | null>(null);
+  const mayEditVisits = can('appointments', 'edit');
   const [error, setError] = useState<string | null>(null);
 
   /**
@@ -84,11 +90,44 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
         : null
     );
     setRefreshing(false);
+    setLoaded(true);
   }, [api, mayReview, maySeeSchedule, maySeeTasks, maySeeCamps]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  // A day screen left open in a pocket goes stale: re-read it on return to
+  // the app, at most once a minute.
+  useEffect(() => {
+    let last = Date.now();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Date.now() - last > 60_000) {
+        last = Date.now();
+        void load();
+      }
+    });
+    return () => sub.remove();
+  }, [load]);
+
+  /** Start or complete a visit, updating the row in place. */
+  const stepVisit = useCallback(
+    async (appointment: Appointment, status: 'in_progress' | 'completed') => {
+      setStepping(appointment.id);
+      setError(null);
+      try {
+        const updated = await api.setAppointmentStatus(appointment.id, status);
+        setAppointments((rows) =>
+          rows.map((r) => (r.id === appointment.id ? { ...r, ...updated, status: updated?.status ?? status } : r))
+        );
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not update the visit.');
+      } finally {
+        setStepping(null);
+      }
+    },
+    [api]
+  );
 
   const review = useCallback(
     async (record: PendingReview, decision: 'accepted' | 'rejected') => {
@@ -146,6 +185,9 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
   );
 
   const running = useMemo(() => camps.filter(hasLiveBoard), [camps]);
+  const upNext = useMemo(() => nextVisit(todays), [todays]);
+  const summary = useMemo(() => daySummary(todays), [todays]);
+  const step = upNext && mayEditVisits ? nextStatusStep(upNext.status) : null;
 
   const overdue = useMemo(() => openTasks.filter((t) => isPastDue(t.dueDate)).length, [openTasks]);
 
@@ -167,7 +209,9 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
       }
     >
       <View>
-        <Text style={styles.greeting}>Good morning, {name}</Text>
+        <Text style={styles.greeting} accessibilityRole="header">
+          {greetingFor(new Date())}, {name}
+        </Text>
         <Text style={styles.date}>
           {new Date().toLocaleDateString(undefined, {
             weekday: 'long',
@@ -177,7 +221,66 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
         </Text>
       </View>
 
-      {error ? <Text style={styles.error}>{error}</Text> : null}
+      {error ? <ErrorNote message={error} onRetry={() => void load()} /> : null}
+
+      {!loaded ? <Skeleton rows={3} /> : null}
+
+      {loaded && maySeeSchedule ? (
+        <View style={styles.stats} accessibilityRole="summary">
+          <Stat label="Booked today" value={summary.booked} />
+          <Stat label="Still to come" value={summary.remaining} />
+          <Stat label="Completed" value={summary.done} />
+        </View>
+      ) : null}
+
+      {/* The visit that matters now, with the two things done to it from a
+          phone: join the video room, and move it along. */}
+      {loaded && upNext ? (
+        <Card style={styles.nowCard}>
+          <View style={styles.nowHeader}>
+            <Text style={styles.nowLabel}>
+              {/^in[_-]progress$/i.test(upNext.status) ? 'IN PROGRESS' : 'NEXT UP'}
+            </Text>
+            <Text style={styles.nowWhen}>
+              {formatTime(upNext.start_time)} · {relativeTo(upNext.start_time)}
+            </Text>
+          </View>
+          <Pressable
+            onPress={() => void openPatient(upNext.patient_id, upNext.id)}
+            disabled={!can('patients')}
+            accessibilityRole="button"
+            accessibilityLabel={`Open ${upNext.patient ?? 'patient'}`}
+            style={({ pressed }) => [pressed && styles.pressed]}
+          >
+            <Text style={styles.nowPatient}>{upNext.patient ?? 'Patient'}</Text>
+            <Text style={styles.fileMeta}>
+              {[upNext.reason ?? upNext.appointment_type, upNext.doctor, upNext.meeting_url ? 'Video visit' : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          </Pressable>
+          {isJoinable(upNext) || step ? (
+            <View style={styles.nowActions}>
+              {isJoinable(upNext) ? (
+                <PrimaryButton
+                  label="Join video"
+                  icon={<Video size={16} color={palette.text} />}
+                  onPress={() => void Linking.openURL(upNext.meeting_url as string).catch(() => undefined)}
+                  style={styles.fill}
+                />
+              ) : null}
+              {step ? (
+                <SecondaryButton
+                  label={step.label}
+                  busy={stepping === upNext.id}
+                  onPress={() => void stepVisit(upNext, step.status)}
+                  style={styles.fill}
+                />
+              ) : null}
+            </View>
+          ) : null}
+        </Card>
+      ) : null}
 
       {/* A camp in progress outranks everything else on the screen: somebody is
           standing in a field with a queue in front of them. */}
@@ -289,7 +392,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
 
       {maySeeSchedule && (
         <View style={styles.section}>
-          <SectionLabel>Next up</SectionLabel>
+          <SectionLabel>Today's schedule</SectionLabel>
           <Card style={todays.length ? styles.listCard : undefined}>
             {todays.length === 0 ? (
               <Text style={styles.placeholder}>Nothing booked for today.</Text>
@@ -365,8 +468,35 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
   );
 };
 
+const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => (
+  <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+    <Text style={styles.statValue}>{value}</Text>
+    <Text style={styles.statLabel} numberOfLines={2}>
+      {label}
+    </Text>
+  </View>
+);
+
 const styles = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
+  stats: { flexDirection: 'row', gap: space.sm },
+  stat: {
+    flex: 1,
+    backgroundColor: palette.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: palette.border,
+    paddingVertical: space.md,
+    paddingHorizontal: space.md,
+  },
+  statValue: { ...type.display, color: palette.text, fontWeight: '700' },
+  statLabel: { ...type.xs, color: palette.textSecondary, marginTop: 2 },
+  nowCard: { backgroundColor: tint.accentSoft, gap: space.sm },
+  nowHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
+  nowLabel: { ...type.xs, color: palette.accent, fontWeight: '700', letterSpacing: 0.6 },
+  nowWhen: { ...type.xs, color: palette.textMuted },
+  nowPatient: { ...type.lg, color: palette.text, fontWeight: '600' },
+  nowActions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' },
   content: { paddingVertical: space.lg, gap: space.lg, backgroundColor: palette.bg },
   greeting: { ...type.display, color: palette.text, fontWeight: '700', letterSpacing: -0.3 },
   date: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
@@ -423,7 +553,7 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
   },
   apptRowDivided: { borderTopWidth: 1, borderTopColor: palette.hairline },
-  apptTime: { ...type.sm, color: palette.accent, fontWeight: '700', width: 56 },
+  apptTime: { ...type.sm, color: palette.accent, fontWeight: '700', minWidth: 72 },
   apptTitle: { ...type.base, color: palette.text, fontWeight: '500' },
   placeholder: { ...type.base, color: palette.textSecondary },
   more: { ...type.xs, color: palette.textMuted },
