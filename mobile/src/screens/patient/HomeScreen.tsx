@@ -1,63 +1,139 @@
-import React, { useCallback } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CalendarDays, ChevronRight, MessageSquare, Video } from 'lucide-react-native';
+import React, { useCallback, useMemo, useState } from 'react';
+import { Alert, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  CalendarDays, CalendarPlus, ChevronRight, ClipboardList, CreditCard, MessageSquare, Video,
+} from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
-import { Card, ErrorNote, Loading, PrimaryButton, SecondaryButton, SectionLabel } from '@/components/ui';
+import {
+  Card, ErrorNote, PrimaryButton, SecondaryButton, SectionLabel, Skeleton,
+} from '@/components/ui';
 import { formatDate, formatTime, fullName, isUpcoming, useResource } from '@/lib/useResource';
+import {
+  canPatientCancel, formatMoney, greetingFor, isJoinable, nextVisit, relativeTo, totalOutstanding,
+  unpaidInvoices,
+} from '@/lib/agenda';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
-import type { Appointment } from '@/lib/api';
+import { palette, radius, space, tint, type, HIT_SLOP_MIN } from '@/theme/tokens';
+import type { Appointment, FormSubmission, PatientInvoices } from '@/lib/api';
 import { timeOf } from '@/lib/time';
 
+const OUTSTANDING_FORM = /^(pending|requested|sent|in_progress|draft)$/i;
+
+interface HomeData {
+  appointments: Appointment[];
+  unread: number;
+  billing: PatientInvoices | null;
+  forms: FormSubmission[];
+}
+
 /**
- * The patient's landing screen: the next thing that is going to happen, and
- * the one or two things waiting on them. Everything else lives behind a tab.
+ * The patient's landing screen, modelled on what client-portal apps converge
+ * on: the next visit with the actions that apply to it (join, cancel), then
+ * whatever is waiting on the patient — a balance to pay, forms to complete,
+ * unread messages. Each card is a door to the place that finishes the job,
+ * and a card with nothing to say is not drawn.
+ *
+ * One request fan-out, settled together: a practice without billing (or a
+ * patient signed in with a staff-issued credential, who cannot reach the
+ * portal-only routes) must not blank the appointment card.
  */
 export const PatientHomeScreen: React.FC<{
   onOpenMessages: () => void;
   onOpenVisits: () => void;
   onOpenBook: () => void;
-}> = ({
-  onOpenMessages,
-  onOpenVisits,
-  onOpenBook,
-}) => {
-  const { api, account } = useSession();
+  onOpenBilling: () => void;
+  onOpenForms: () => void;
+}> = ({ onOpenMessages, onOpenVisits, onOpenBook, onOpenBilling, onOpenForms }) => {
+  const { api, account, actorIsPortal } = useSession();
   const { gutter, maxContentWidth } = useLayout();
+  const [cancelling, setCancelling] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const patientId = account?.id;
 
-  const appointments = useResource<Appointment[]>(
-    () => (account ? api.listPatientAppointments(account.id) : Promise.resolve([])),
-    [api, account?.id]
+  const home = useResource<HomeData>(async () => {
+    if (!patientId) return { appointments: [], unread: 0, billing: null, forms: [] };
+    const [appointments, unread, billing, forms] = await Promise.allSettled([
+      api.listPatientAppointments(patientId),
+      api.unreadCount(),
+      actorIsPortal ? api.listPatientInvoices(patientId) : Promise.resolve(null),
+      actorIsPortal ? api.listFormSubmissions(patientId) : Promise.resolve([]),
+    ]);
+    // The appointment list is the screen; if it failed, say so.
+    if (appointments.status === 'rejected') throw appointments.reason;
+    return {
+      appointments: appointments.value,
+      unread: unread.status === 'fulfilled' ? unread.value : 0,
+      billing: billing.status === 'fulfilled' ? billing.value : null,
+      forms: forms.status === 'fulfilled' ? forms.value : [],
+    };
+  }, [api, patientId, actorIsPortal]);
+
+  const appointments = home.data?.appointments ?? [];
+  const next = useMemo(() => nextVisit(appointments), [appointments]);
+  const recent = useMemo(
+    () =>
+      appointments
+        .filter((a) => !isUpcoming(a.start_time))
+        .sort((a, b) => timeOf(b.start_time) - timeOf(a.start_time))
+        .slice(0, 3),
+    [appointments]
   );
-  const unread = useResource<number>(() => api.unreadCount(), [api]);
-
-  const next = (appointments.data ?? [])
-    .filter((a) => isUpcoming(a.start_time) && a.status !== 'cancelled')
-    .sort((a, b) => timeOf(a.start_time) - timeOf(b.start_time))[0];
+  const invoices = home.data?.billing?.invoices ?? [];
+  const owed = useMemo(() => totalOutstanding(invoices), [invoices]);
+  const owedCount = useMemo(() => unpaidInvoices(invoices).length, [invoices]);
+  const formsDue = useMemo(
+    () => (home.data?.forms ?? []).filter((f) => OUTSTANDING_FORM.test(String(f.status ?? ''))).length,
+    [home.data?.forms]
+  );
+  const unread = home.data?.unread ?? 0;
 
   const join = useCallback(async (url: string) => {
     // Prefer the provider's own app; the OS falls back to a browser when it is
     // not installed, which is the behaviour we want rather than a webview.
-    await Linking.openURL(url).catch(() => undefined);
+    await Linking.openURL(url).catch(() =>
+      setActionError('Could not open the video visit link. Try again, or contact your practice.')
+    );
   }, []);
 
-  if (appointments.loading) return <Loading />;
+  const confirmCancel = useCallback(
+    (appointment: Appointment) => {
+      if (!patientId) return;
+      Alert.alert(
+        'Cancel this appointment?',
+        `${formatDate(appointment.start_time)} at ${formatTime(appointment.start_time)}. ` +
+          "Check your practice's cancellation policy if it is less than a day away.",
+        [
+          { text: 'Keep it', style: 'cancel' },
+          {
+            text: 'Cancel appointment',
+            style: 'destructive',
+            onPress: () => {
+              setCancelling(appointment.id);
+              setActionError(null);
+              api
+                .cancelAppointment(patientId, appointment.id)
+                .then(() => home.reload())
+                .catch((e: unknown) =>
+                  setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')
+                )
+                .finally(() => setCancelling(null));
+            },
+          },
+        ]
+      );
+    },
+    [api, patientId, home]
+  );
 
   return (
     <ScrollView
+      style={styles.fill}
       contentContainerStyle={[styles.content, { paddingHorizontal: gutter, maxWidth: maxContentWidth }]}
       refreshControl={
-        <RefreshControl
-          refreshing={appointments.refreshing}
-          onRefresh={() => {
-            appointments.refresh();
-            unread.refresh();
-          }}
-          tintColor={palette.accent}
-        />
+        <RefreshControl refreshing={home.refreshing} onRefresh={home.refresh} tintColor={palette.accent} />
       }
     >
-      <View>
+      <View accessibilityRole="header">
         <Text style={styles.greeting}>
           {greetingFor(new Date())}, {account?.firstName ?? 'there'}
         </Text>
@@ -66,9 +142,11 @@ export const PatientHomeScreen: React.FC<{
         </Text>
       </View>
 
-      {appointments.error ? <ErrorNote message={appointments.error} /> : null}
+      {home.loading ? <Skeleton rows={3} /> : null}
+      {home.error ? <ErrorNote message={home.error} onRetry={() => void home.retry()} /> : null}
+      {actionError ? <ErrorNote message={actionError} /> : null}
 
-      {next ? (
+      {!home.loading && next ? (
         <Card style={styles.nextCard}>
           <View style={styles.nextHeader}>
             <Text style={styles.nextLabel}>NEXT VISIT</Text>
@@ -80,78 +158,93 @@ export const PatientHomeScreen: React.FC<{
             {fullName(next.provider?.first_name, next.provider?.last_name, 'Your care team')}
           </Text>
           <Text style={styles.nextMeta}>
-            {formatTime(next.start_time)}
+            {formatDate(next.start_time)} · {formatTime(next.start_time)}
             {next.meeting_url ? ' · Video visit' : ''}
           </Text>
+          {next.meeting_url && !isJoinable(next) ? (
+            <Text style={styles.nextHint}>The Join button appears 15 minutes before the start.</Text>
+          ) : null}
 
           <View style={styles.nextActions}>
-            {next.meeting_url ? (
+            {isJoinable(next) ? (
               <PrimaryButton
-                label="Join visit"
+                label="Join video visit"
                 icon={<Video size={17} color={palette.text} />}
                 onPress={() => void join(next.meeting_url as string)}
-                style={styles.grow}
+                style={styles.fullWidth}
               />
             ) : null}
-            <SecondaryButton label="All visits" onPress={onOpenVisits} style={styles.grow} />
+            <View style={styles.actionRow}>
+              <SecondaryButton label="All visits" onPress={onOpenVisits} style={styles.grow} />
+              {canPatientCancel(next) && actorIsPortal ? (
+                <SecondaryButton
+                  label="Cancel"
+                  destructive
+                  busy={cancelling === next.id}
+                  onPress={() => confirmCancel(next)}
+                  accessibilityHint="Asks you to confirm before cancelling"
+                  style={styles.grow}
+                />
+              ) : null}
+            </View>
           </View>
         </Card>
-      ) : (
-        <Pressable
+      ) : null}
+
+      {!home.loading && !home.error && !next ? (
+        <DoorCard
+          icon={<CalendarPlus size={19} color={palette.accent} />}
+          title="No upcoming appointments"
+          hint="Book a time that suits you"
           onPress={onOpenBook}
-          accessibilityRole="button"
-          accessibilityLabel="Book an appointment"
-          style={({ pressed }) => [pressed && styles.pressed]}
-        >
-          <Card>
-            <View style={styles.emptyRow}>
-              <CalendarDays size={19} color={palette.textSecondary} />
-              <Text style={styles.emptyText}>No upcoming appointments. Tap to book one.</Text>
-              <ChevronRight size={17} color={palette.textFaint} />
-            </View>
-          </Card>
-        </Pressable>
-      )}
+        />
+      ) : null}
 
-      {(unread.data ?? 0) > 0 && (
-        <Pressable
+      {owed > 0 ? (
+        <DoorCard
+          icon={<CreditCard size={19} color={palette.warningText} />}
+          title={`${formatMoney(owed, home.data?.billing?.currency)} to pay`}
+          hint={`${owedCount} ${owedCount === 1 ? 'invoice' : 'invoices'}${home.data?.billing?.cardPayments ? ' · Pay by card' : ''}`}
+          onPress={onOpenBilling}
+          tone="warning"
+        />
+      ) : null}
+
+      {formsDue > 0 ? (
+        <DoorCard
+          icon={<ClipboardList size={19} color={palette.accent} />}
+          title={`${formsDue} ${formsDue === 1 ? 'form' : 'forms'} to complete`}
+          hint="Your practice needs these before your visit"
+          onPress={onOpenForms}
+        />
+      ) : null}
+
+      {unread > 0 ? (
+        <DoorCard
+          icon={<MessageSquare size={19} color={palette.accent} />}
+          title={`${unread} unread ${unread === 1 ? 'message' : 'messages'}`}
+          hint="From your care team"
           onPress={onOpenMessages}
-          accessibilityRole="button"
-          accessibilityLabel={`${unread.data} unread messages, open`}
-          style={({ pressed }) => [pressed && styles.pressed]}
-        >
-          <Card style={styles.messageCard}>
-            <View style={styles.emptyRow}>
-              <MessageSquare size={19} color={palette.accent} />
-              <View style={styles.grow}>
-                <Text style={styles.messageTitle}>
-                  {unread.data} unread {unread.data === 1 ? 'message' : 'messages'}
-                </Text>
-                <Text style={styles.emptyText}>From your care team</Text>
-              </View>
-              <ChevronRight size={17} color={palette.accent} />
-            </View>
-          </Card>
-        </Pressable>
-      )}
+          tone="accent"
+        />
+      ) : null}
 
-      <View style={styles.section}>
-        <SectionLabel>Recent visits</SectionLabel>
-        {(appointments.data ?? [])
-          .filter((a) => !isUpcoming(a.start_time))
-          .slice(0, 3)
-          .map((a) => (
+      {recent.length > 0 ? (
+        <View style={styles.section}>
+          <SectionLabel>Recent visits</SectionLabel>
+          {recent.map((a) => (
             <Pressable
               key={a.id}
               onPress={onOpenVisits}
               accessibilityRole="button"
-              accessibilityLabel={`${a.reason ?? 'Visit'}, open your visits`}
+              accessibilityLabel={`${a.reason ?? 'Visit'} on ${formatDate(a.start_time)}, open your visits`}
               style={({ pressed }) => [pressed && styles.pressed]}
             >
               <Card style={styles.pastRow}>
+                <CalendarDays size={17} color={palette.textSecondary} />
                 <View style={styles.grow}>
                   <Text style={styles.pastTitle}>{a.reason ?? a.appointment_type ?? 'Visit'}</Text>
-                  <Text style={styles.emptyText}>
+                  <Text style={styles.hint}>
                     {formatDate(a.start_time)} ·{' '}
                     {fullName(a.provider?.first_name, a.provider?.last_name, 'Care team')}
                   </Text>
@@ -160,31 +253,46 @@ export const PatientHomeScreen: React.FC<{
               </Card>
             </Pressable>
           ))}
-      </View>
+        </View>
+      ) : null}
     </ScrollView>
   );
 };
 
-const greetingFor = (now: Date): string => {
-  const hour = now.getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-};
-
-/** "in 40 minutes" reads better than a timestamp for something imminent. */
-const relativeTo = (iso: string): string => {
-  const minutes = Math.round((timeOf(iso) - Date.now()) / 60000);
-  if (minutes < 0) return 'now';
-  if (minutes < 60) return `in ${minutes} minutes`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `in ${hours} ${hours === 1 ? 'hour' : 'hours'}`;
-  const days = Math.round(hours / 24);
-  return `in ${days} ${days === 1 ? 'day' : 'days'}`;
-};
+/** A one-line summary that opens the place where the job is finished. */
+const DoorCard: React.FC<{
+  icon: React.ReactNode;
+  title: string;
+  hint: string;
+  onPress: () => void;
+  tone?: 'accent' | 'warning';
+}> = ({ icon, title, hint, onPress, tone }) => (
+  <Pressable
+    onPress={onPress}
+    accessibilityRole="button"
+    accessibilityLabel={`${title}. ${hint}`}
+    style={({ pressed }) => [pressed && styles.pressed]}
+  >
+    <Card
+      style={[
+        styles.doorCard,
+        tone === 'accent' && styles.doorAccent,
+        tone === 'warning' && styles.doorWarning,
+      ]}
+    >
+      {icon}
+      <View style={styles.grow}>
+        <Text style={styles.doorTitle}>{title}</Text>
+        <Text style={styles.hint}>{hint}</Text>
+      </View>
+      <ChevronRight size={17} color={palette.textFaint} />
+    </Card>
+  </Pressable>
+);
 
 const styles = StyleSheet.create({
-  content: { paddingVertical: space.lg, gap: space.lg, alignSelf: 'center', width: '100%' },
+  fill: { flex: 1, backgroundColor: palette.bg },
+  content: { paddingVertical: space.lg, gap: space.md, alignSelf: 'center', width: '100%' },
   greeting: { ...type.display, color: palette.text, fontWeight: '700', letterSpacing: -0.3 },
   date: { ...type.base, color: palette.textSecondary, marginTop: 2 },
   nextCard: { backgroundColor: tint.accentSoft },
@@ -194,15 +302,24 @@ const styles = StyleSheet.create({
   nextTitle: { ...type.lg, color: palette.text, fontWeight: '600' },
   nextProvider: { ...type.base, color: palette.textStrong, marginTop: 2 },
   nextMeta: { ...type.sm, color: palette.textSecondary, marginTop: 4 },
-  nextActions: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
-  grow: { flex: 1 },
-  emptyRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  emptyText: { ...type.sm, color: palette.textSecondary },
-  messageCard: { borderColor: palette.accentFrom },
-  messageTitle: { ...type.base, color: palette.text, fontWeight: '600' },
-  readBtn: { marginTop: space.md },
+  nextHint: { ...type.xs, color: palette.textMuted, marginTop: space.sm },
+  nextActions: { gap: space.sm, marginTop: space.md },
+  actionRow: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
+  fullWidth: { alignSelf: 'stretch' },
+  grow: { flex: 1, minWidth: 0 },
+  doorCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    minHeight: HIT_SLOP_MIN + space.lg,
+    paddingVertical: space.md,
+  },
+  doorAccent: { borderColor: palette.accentFrom },
+  doorWarning: { borderColor: tint.warningBorder },
+  doorTitle: { ...type.base, color: palette.text, fontWeight: '600' },
+  hint: { ...type.sm, color: palette.textSecondary },
   pressed: { opacity: 0.7 },
-  section: { gap: space.sm },
-  pastRow: { flexDirection: 'row', alignItems: 'center', padding: space.md, borderRadius: radius.lg },
+  section: { gap: space.sm, marginTop: space.sm },
+  pastRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg },
   pastTitle: { ...type.base, color: palette.text, fontWeight: '500' },
 });

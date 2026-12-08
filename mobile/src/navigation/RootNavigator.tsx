@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState } from 'react-native';
 import { NavigationContainer, DarkTheme, type Theme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -34,6 +35,7 @@ import { ActivePatientProvider } from '@/context/ActivePatientContext';
 import { FindPracticeScreen } from '@/screens/FindPracticeScreen';
 import { PatientSickNotesScreen } from '@/screens/patient/SickNotesScreen';
 import { PatientProfileScreen } from '@/screens/patient/ProfileScreen';
+import { PatientBillingScreen } from '@/screens/patient/BillingScreen';
 import { ChartSickNotesScreen } from '@/screens/staff/ChartSickNotesScreen';
 import { FormFillScreen } from '@/screens/forms/FormFillScreen';
 import { FormTemplatesScreen } from '@/screens/forms/FormTemplatesScreen';
@@ -128,6 +130,9 @@ const useUnreadCount = (enabled: boolean): number => {
     }
     let alive = true;
     const tick = () => {
+      // Never poll from the background: it costs battery and radio time for a
+      // badge nobody can see.
+      if (AppState.currentState !== 'active') return;
       api
         .unreadCount()
         .then((n) => {
@@ -137,9 +142,15 @@ const useUnreadCount = (enabled: boolean): number => {
     };
     tick();
     const timer = setInterval(tick, 60_000);
+    // Coming back to the app is when the badge matters most; do not wait up
+    // to a minute for the next tick.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') tick();
+    });
     return () => {
       alive = false;
       clearInterval(timer);
+      sub.remove();
     };
   }, [api, enabled]);
 
@@ -303,6 +314,7 @@ const MORE_ROWS: {
     requires: (c) => c.role !== 'patient' && c.can('practiceManagement'),
   },
   // The patient's own things, then finding another practice.
+  { key: 'billing', label: 'Billing and payments', screen: 'Billing', requires: (c) => c.role === 'patient' },
   { key: 'profile', label: 'My profile', screen: 'Profile', requires: (c) => c.role === 'patient' },
   { key: 'sickNotes', label: 'Sick notes', screen: 'SickNotes', requires: (c) => c.role === 'patient' },
   { key: 'findPractice', label: 'Find a practice', screen: 'FindPractice', requires: (c) => c.role === 'patient' },
@@ -359,6 +371,8 @@ const RoleTabs: React.FC<{ openServer: () => void; navigate: (screen: string) =>
               onOpenMessages={() => navigation.navigate('Messages')}
               onOpenVisits={() => navigation.navigate('Visits')}
               onOpenBook={() => navigation.navigate('Book')}
+              onOpenBilling={() => navigate('Billing')}
+              onOpenForms={() => navigate('Paperwork')}
             />
           )}
         </Tabs.Screen>
@@ -402,6 +416,7 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Practice', title: 'Practice', component: AdminScreen },
   { name: 'Security', title: 'Two-factor', component: SecurityScreen },
   { name: 'Profile', title: 'My profile', component: PatientProfileScreen },
+  { name: 'Billing', title: 'Billing and payments', component: PatientBillingScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
   { name: 'FindPractice', title: 'Find a practice', component: FindPracticeScreen },
   { name: 'ChartSickNotes', title: 'Sick notes', component: ChartSickNotesScreen },

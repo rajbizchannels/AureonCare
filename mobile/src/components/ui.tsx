@@ -73,14 +73,34 @@ export const SecondaryButton: React.FC<{
   onPress: () => void;
   icon?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
-}> = ({ label, onPress, icon, style }) => (
+  disabled?: boolean;
+  busy?: boolean;
+  /** Red label, for an action that removes something (cancel a visit). */
+  destructive?: boolean;
+  accessibilityHint?: string;
+}> = ({ label, onPress, icon, style, disabled, busy, destructive, accessibilityHint }) => (
   <Pressable
     onPress={onPress}
+    disabled={disabled || busy}
     accessibilityRole="button"
-    style={({ pressed }) => [styles.secondary, pressed && styles.pressed, style]}
+    accessibilityLabel={label}
+    accessibilityHint={accessibilityHint}
+    accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
+    style={({ pressed }) => [
+      styles.secondary,
+      (disabled || busy) && styles.primaryDisabled,
+      pressed && styles.pressed,
+      style,
+    ]}
   >
-    {icon}
-    <Text style={styles.secondaryLabel}>{label}</Text>
+    {busy ? (
+      <ActivityIndicator color={palette.textStrong} />
+    ) : (
+      <>
+        {icon}
+        <Text style={[styles.secondaryLabel, destructive && styles.destructiveLabel]}>{label}</Text>
+      </>
+    )}
   </Pressable>
 );
 
@@ -180,9 +200,44 @@ export const EmptyState: React.FC<{ icon?: React.ReactNode; title: string; hint?
   </View>
 );
 
-export const ErrorNote: React.FC<{ message: string }> = ({ message }) => (
-  <View style={styles.errorNote}>
+/**
+ * A failure, said plainly, with a way out. `onRetry` adds a Retry button:
+ * an error with nothing to press teaches people to force-quit the app.
+ */
+export const ErrorNote: React.FC<{ message: string; onRetry?: () => void }> = ({ message, onRetry }) => (
+  <View style={styles.errorNote} accessibilityRole="alert" accessibilityLiveRegion="polite">
     <Text style={styles.errorText}>{message}</Text>
+    {onRetry ? (
+      <Pressable
+        onPress={onRetry}
+        accessibilityRole="button"
+        accessibilityLabel="Try again"
+        hitSlop={8}
+        style={({ pressed }) => [styles.retry, pressed && styles.pressed]}
+      >
+        <Text style={styles.retryLabel}>Try again</Text>
+      </Pressable>
+    ) : null}
+  </View>
+);
+
+/**
+ * Placeholder rows while a list loads. Shaped like the content so the screen
+ * does not jump when it arrives, which a centred spinner always does.
+ */
+export const Skeleton: React.FC<{ rows?: number; style?: StyleProp<ViewStyle> }> = ({ rows = 3, style }) => (
+  <View
+    style={[styles.skeletonWrap, style]}
+    accessible
+    accessibilityRole="progressbar"
+    accessibilityLabel="Loading"
+  >
+    {Array.from({ length: rows }, (_, i) => (
+      <View key={i} style={styles.skeletonCard}>
+        <View style={[styles.skeletonLine, { width: '55%' }]} />
+        <View style={[styles.skeletonLine, styles.skeletonThin, { width: '80%' }]} />
+      </View>
+    ))}
   </View>
 );
 
@@ -229,9 +284,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
   },
   secondaryLabel: { ...type.md, color: palette.textStrong, fontWeight: '500' },
+  destructiveLabel: { color: palette.danger },
   pressed: { opacity: 0.7 },
   chip: {
-    height: 22,
+    // minHeight, not height: a fixed height clipped the label at large
+    // accessibility text sizes.
+    minHeight: 22,
+    paddingVertical: 2,
     paddingHorizontal: space.sm,
     borderRadius: radius.pill,
     justifyContent: 'center',
@@ -255,7 +314,7 @@ const styles = StyleSheet.create({
   },
   segment: {
     flex: 1,
-    minHeight: 34,
+    minHeight: HIT_SLOP_MIN - 6,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radius.sm,
@@ -288,4 +347,17 @@ const styles = StyleSheet.create({
     padding: space.md,
   },
   errorText: { ...type.base, color: palette.danger },
+  retry: { alignSelf: 'flex-start', marginTop: space.sm, minHeight: 32, justifyContent: 'center' },
+  retryLabel: { ...type.base, color: palette.accent, fontWeight: '600' },
+  skeletonWrap: { gap: space.sm },
+  skeletonCard: {
+    backgroundColor: palette.surface,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: palette.hairline,
+    padding: space.lg,
+    gap: space.sm,
+  },
+  skeletonLine: { height: 14, borderRadius: radius.sm, backgroundColor: palette.raised },
+  skeletonThin: { height: 10, opacity: 0.7 },
 });
