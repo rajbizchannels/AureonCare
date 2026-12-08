@@ -14,7 +14,7 @@ the new hire.
 | 05 | V05 — Document a visit | *pending* | [`v05-document-a-visit.md`](v05-document-a-visit.md) |
 | 06 | V06 — Run a telehealth visit | *pending* | [`v06-run-a-telehealth-visit.md`](v06-run-a-telehealth-visit.md) |
 | 07 | V07 — Create and submit a claim | *pending* | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
-| 08 | V08 — What your patients see | *pending* | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
+| 08 | V08 — What your patients see | [`Amf1rgmKgSg`](https://youtu.be/Amf1rgmKgSg) | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
 
 **Wave 1 is complete** — eight issues, one per video, covering everything a new
 clinic needs before go-live. Issue 08 closes the series rather than teeing up a
@@ -69,7 +69,7 @@ either.
 Each issue also links its source video, on its own line so LinkedIn renders a
 preview card rather than blue text. From Issue 03 the link is repeated through
 the body with an explicit invitation to watch, rather than parked at the end.
-Video URLs are published without their `?si=` share token. Issues 01 and 04–08
+Video URLs are published without their `?si=` share token. Issues 01 and 04–07
 carry `[ VIDEO n LINK ]` placeholders until their URLs are supplied.
 
 **Named third parties need checking before publication.** Issue 06 mentions

@@ -2,7 +2,7 @@
 
 **Based on:** Video 8, *What your patients see*
 (`docs/demo/video-library/wave1/v08-what-your-patients-see.*`, 1:55)
-**Video reference:** `[ YouTube URL for video 8 — not yet supplied ]`
+**Video reference:** https://youtu.be/Amf1rgmKgSg
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
 
@@ -10,9 +10,14 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is a placeholder.** The body carries `[ VIDEO 8 LINK ]` at
-> three points, plus one in the announcement post — replace all four before
-> publishing, and strip any `?si=` share token as in the earlier issues.
+> **The video link is set.** It appears twice in the body and once in the
+> announcement post. The `?si=` parameter has been stripped, as in issues 02
+> and 03 — that is a share-attribution token tied to whoever copied the link;
+> it does not affect playback and does not belong in published copy.
+>
+> The link has **not** been opened from here. `youtu.be` is blocked by this
+> environment's network policy, so its title could not be read back. Confirm
+> it resolves to *What Your Patients See in the Portal* before publishing.
 
 > **This is the last issue of Wave 1.** Its closing section therefore wraps the
 > series rather than teeing up a next issue in the usual way. Wave 2 covers
@@ -55,7 +60,7 @@ The reason is simple. Most practice staff have never actually seen the patient p
 
 This issue fixes that. It is the last in the Getting Started series, it runs under two minutes, and it is the only one recorded from outside the practice.
 
-[ VIDEO 8 LINK ]
+https://youtu.be/Amf1rgmKgSg
 ```
 
 **→ Insert `assets/v08/02-not-a-preview.png` here.**
@@ -122,7 +127,7 @@ Watched in order, they take less time than one training session, and they are be
 
 The full portal walkthrough is here:
 
-[ VIDEO 8 LINK ]
+https://youtu.be/Amf1rgmKgSg
 
 Everything in the series is recorded in a demo environment with synthetic data. Every patient, appointment, diagnosis, prescription and form in it is invented. No real patient information appears anywhere in it.
 
@@ -176,7 +181,7 @@ Issue 08 of Running the Practice is recorded signed in as the patient. Their who
 
 Under two minutes, and the last in the Getting Started series:
 
-[ VIDEO 8 LINK ]
+https://youtu.be/Amf1rgmKgSg
 
 We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
@@ -197,7 +202,7 @@ Attach `assets/v08/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Replace all four `[ VIDEO 8 LINK ]` placeholders with the real URL |
+| 1 | Confirm the link resolves to *What Your Patients See in the Portal* |
 | 2 | Replace "preferential terms" with the actual offer, if there is one |
 | 3 | Check the series list in "That is the series" matches what is public |
 | 4 | Paste title, cover `v08/01-cover.png`, and the body blocks in order |
