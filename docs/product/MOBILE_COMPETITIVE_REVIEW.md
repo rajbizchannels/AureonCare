@@ -111,7 +111,7 @@ why.
 
 | Area | Before | Now |
 |---|---|---|
-| Light / dark | Dark only (`userInterfaceStyle: "dark"`) | Unchanged (see below) |
+| Light / dark | Dark only (`userInterfaceStyle: "dark"`) | **Added**: System (default), Light or Dark under More → Appearance; both palettes meet WCAG AA (see below) |
 | Offline and timeouts | Raw `Network request failed`, no timeout | 30 s timeout and a readable offline error; **Try again** on error notes |
 | Refetching | Every screen fetched once; no foreground refresh | Stale data (> 60 s) re-read on return to the foreground; refreshes de-duplicated; late and unmounted responses ignored |
 | Background polling | Unread badge and inbox polled in the background | Paused in the background, immediate tick on return |
@@ -119,16 +119,14 @@ why.
 | Touch targets / dynamic type | Segments 34–40 pt; chips fixed at 22 pt high (clipped at large text) | 44 pt segments, chips grow with text |
 | Store config | No `eas.json`, icons, splash, privacy manifest; microphone permission unused | All added; microphone removed; see `docs/mobile/PUBLISHING.md` |
 
-## Why light mode was not switched on
+## Light mode
 
-Every screen builds its styles once at module load
-(`StyleSheet.create({ color: palette.text })`), and `palette.text` (white) is
-also used as the label colour on the accent buttons. Following the system
-setting properly means moving roughly 40 files to theme-aware styles (a
-`useTheme()` hook and styles memoised per scheme) and adding an `onAccent`
-token. Flipping `userInterfaceStyle` to `automatic` without that would give
-dark screens with a light status bar and system dialogs. That is worse than
-the current consistent dark UI, so it is left as the first follow-up.
+Styles used to be built once at module load, with the dark palette baked in.
+They are now built per scheme (`makeStyles` in `mobile/src/theme`, cached per
+scheme), and `userInterfaceStyle` is `automatic`. The setting is More →
+Appearance: System (follows the phone), Light or Dark. Labels on accent
+buttons use an `onAccent` token, and `tests/theme.test.mjs` checks every text,
+icon and fill pairing against WCAG AA in both schemes.
 
 ## Follow-ups (in value order)
 
@@ -137,8 +135,7 @@ the current consistent dark UI, so it is left as the first follow-up.
    booking changes and reminders. Then re-add `expo-notifications`, the iOS
    `aps-environment` entitlement and Android `POST_NOTIFICATIONS`, and deep-link
    message pushes to the thread.
-2. **Theme-aware styles** and `userInterfaceStyle: "automatic"`.
-3. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
-4. **Quick note** for clinicians (a short free-text note on today's visit).
-5. **PDF viewing** (superbill, statement, documents) with `expo-sharing`.
-6. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).
+2. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
+3. **Quick note** for clinicians (a short free-text note on today's visit).
+4. **PDF viewing** (superbill, statement, documents) with `expo-sharing`.
+5. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).
