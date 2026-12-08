@@ -153,8 +153,15 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Submit to Optum clearinghouse if enabled and submit_to_clearinghouse is requested
-    if (!gate && req.body.submitToClearinghouse && (await vendorsFor(req)).isVendorEnabled('optum')) {
+    // Submit through the practice's clearinghouse when requested. Only an 'api' clearinghouse
+    // (Optum) takes the claim directly; with Availity or SSI Group the claim is exported as an
+    // 837 file (Claims → Download 837) and uploaded there, so it is saved and flagged as such.
+    const clearinghouse = !gate && req.body.submitToClearinghouse ? (await vendorsFor(req)).clearinghouse() : null;
+    if (clearinghouse && clearinghouse.capabilities.claimSubmission !== 'api') {
+      claim.clearinghouse_export_required = true;
+      claim.clearinghouse_error = `${clearinghouse.name} receives claims as 837 file uploads: download the 837 for this claim and upload it to ${clearinghouse.name}.`;
+    }
+    if (clearinghouse && clearinghouse.capabilities.claimSubmission === 'api') {
       try {
         // Get patient, provider, and payer details
         // The chart is in `patients` (users holds staff logins) — reading users sent the claim
@@ -180,7 +187,7 @@ router.post('/', async (req, res) => {
           ? JSON.parse(procedure_codes)
           : (procedure_codes || []);
 
-        const optum = (await vendorsFor(req)).getOptum();
+        const optum = clearinghouse.client;
 
         const claimData = {
           ...claim,
@@ -232,7 +239,7 @@ router.post('/', async (req, res) => {
           claim.status = 'submitted';
 
           // Log transaction
-          await (await vendorsFor(req)).logTransaction('optum', 'claim_submit', {
+          await (await vendorsFor(req)).logTransaction(clearinghouse.type, 'claim_submit', {
             request: claimData,
             response: vendorResponse.response,
             status: 'success',
@@ -242,7 +249,7 @@ router.post('/', async (req, res) => {
           });
         } else {
           // Log failed transaction
-          await (await vendorsFor(req)).logTransaction('optum', 'claim_submit', {
+          await (await vendorsFor(req)).logTransaction(clearinghouse.type, 'claim_submit', {
             request: claimData,
             response: vendorResponse.response,
             status: 'failed',
@@ -254,7 +261,7 @@ router.post('/', async (req, res) => {
           claim.clearinghouse_error = vendorResponse.error;
         }
       } catch (vendorError) {
-        console.error('Error submitting claim to Optum:', vendorError);
+        console.error('Error submitting claim to the clearinghouse:', vendorError);
         claim.clearinghouse_error = vendorError.message;
         // Don't fail the request if clearinghouse submission fails
       }
