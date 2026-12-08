@@ -1,5 +1,6 @@
 /**
- * Vendor integrations (Surescripts ePrescribe, Labcorp lab orders, Optum clearinghouse),
+ * Vendor integrations (Surescripts ePrescribe, Labcorp lab orders, and one clearinghouse:
+ * Optum, Availity or SSI Group),
  * per practice. SEC-37.
  *
  * This used to be one process-wide singleton. It loaded vendor_integration_settings through
@@ -30,11 +31,31 @@ const crypto = require('crypto');
 const SurescriptsService = require('./surescriptsService');
 const LabcorpService = require('./labcorpService');
 const OptumService = require('./optumService');
+const AvailityService = require('./availityService');
+const SsiGroupService = require('./ssiGroupService');
 
-const SERVICES = { surescripts: SurescriptsService, labcorp: LabcorpService, optum: OptumService };
+const SERVICES = {
+  surescripts: SurescriptsService, labcorp: LabcorpService, optum: OptumService,
+  availity: AvailityService, ssi_group: SsiGroupService,
+};
 const VENDOR_TYPES = Object.keys(SERVICES);
 
-// `${schema}:${vendorType}` -> { stamp, client }. Bounded by practices x 3.
+/**
+ * Clearinghouses. A practice uses ONE: switching one on switches the others off
+ * (routes/vendorIntegrationSettings.js), so "the clearinghouse" is the enabled one. Order is the
+ * tie-break should two ever be on (rows written before this rule).
+ *   capabilities.eligibility    real-time 270/271 through the client's checkEligibility()
+ *   capabilities.claimStatus    276/277 through getClaimStatus()
+ *   capabilities.claimSubmission 'api' (submitClaim()) or 'file' (export the 837 and upload it)
+ */
+const CLEARINGHOUSE_VENDORS = ['optum', 'availity', 'ssi_group'];
+const CLEARINGHOUSE_INFO = {
+  optum: { name: 'Optum', capabilities: { eligibility: true, claimStatus: true, claimSubmission: 'api' } },
+  availity: { name: AvailityService.DISPLAY_NAME, capabilities: AvailityService.CAPABILITIES },
+  ssi_group: { name: SsiGroupService.DISPLAY_NAME, capabilities: SsiGroupService.CAPABILITIES },
+};
+
+// `${schema}:${vendorType}` -> { stamp, client }. Bounded by practices x vendor types.
 const clientCache = new Map();
 
 const fingerprint = (row) => crypto.createHash('sha256').update(JSON.stringify(row)).digest('hex');
@@ -95,6 +116,17 @@ class PracticeVendors {
   getLabcorp() { return this.getVendor('labcorp'); }
 
   getOptum() { return this.getVendor('optum'); }
+
+  /**
+   * The practice's selected clearinghouse: { type, name, capabilities, client } for the enabled
+   * one, or null when none is switched on and configured.
+   */
+  clearinghouse() {
+    for (const type of CLEARINGHOUSE_VENDORS) {
+      if (this.isVendorEnabled(type)) return { type, ...CLEARINGHOUSE_INFO[type], client: this._client(type) };
+    }
+    return null;
+  }
 
   getVendorStatuses() {
     const out = {};
@@ -181,4 +213,6 @@ function vendorsFor(req) {
   return p;
 }
 
-module.exports = { vendorsFor, VENDOR_TYPES, PracticeVendors, _clientCache: clientCache };
+module.exports = {
+  vendorsFor, VENDOR_TYPES, CLEARINGHOUSE_VENDORS, CLEARINGHOUSE_INFO, PracticeVendors, _clientCache: clientCache,
+};

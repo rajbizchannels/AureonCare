@@ -7,6 +7,7 @@ const multer = require('multer');
 const { parse835File, convertToPaymentPostings, validate835File, generate835File } = require('../utils/edi835Parser');
 const { generate837File, validateClaimData } = require('../utils/edi837Generator');
 const { sendDbError } = require('../utils/dbErrors');
+const { vendorsFor } = require('../services/vendorIntegrations');
 
 // Configure multer for file uploads
 const storage = multer.memoryStorage();
@@ -278,11 +279,14 @@ router.post('/837/generate/:claimId', async (req, res) => {
       // Continue anyway since we have defaults
     }
 
-    // Get submitter information from settings or use defaults
+    // Submitter/receiver: the practice's selected clearinghouse supplies its IDs where it has
+    // them (SSI Group's submitter ID, a receiver ID from the clearinghouse's companion guide).
+    const ch = (await vendorsFor(req)).clearinghouse();
+    const chSettings = (ch && ch.client && ch.client.settings) || {};
     const submitterInfo = {
-      submitterId: 'AUREONCARE',
-      receiverId: req.body.clearinghouseId || 'OPTUM',
-      receiverName: req.body.clearinghouseName || 'Optum',
+      submitterId: chSettings.submitter_id || 'AUREONCARE',
+      receiverId: req.body.clearinghouseId || chSettings.receiver_id || (ch ? ch.type.replace('_', '').toUpperCase() : 'OPTUM'),
+      receiverName: req.body.clearinghouseName || (ch ? ch.name : 'Optum'),
       organizationName: 'AureonCare Medical Center',
       contactName: 'Billing Department',
       contactPhone: '5555555555',
@@ -330,15 +334,22 @@ router.post('/837/submit/:claimId', async (req, res) => {
     const blocked = await require('../services/claimScrubber').requireCleanScrub(pool, claimId);
     if (blocked) return res.status(blocked.status).json({ ...blocked.body, message: blocked.body.error });
 
-    // Check if clearinghouse integration is configured
-    const settingsQuery = await pool.query(
-      `SELECT is_enabled, settings FROM vendor_integration_settings WHERE vendor_type = 'optum'`
-    );
-
-    if (settingsQuery.rows.length === 0 || !settingsQuery.rows[0].is_enabled) {
+    // The practice's selected clearinghouse (Settings → Integrations → Clearinghouse).
+    const ch = (await vendorsFor(req)).clearinghouse();
+    if (!ch) {
       return res.status(400).json({
         error: 'Clearinghouse integration not configured',
-        message: 'Please configure Optum clearinghouse integration or download the 837 file manually',
+        message: 'Please configure a clearinghouse (Settings → Integrations → Clearinghouse) or download the 837 file manually',
+        downloadAvailable: true
+      });
+    }
+    // Availity and SSI Group take claims as uploaded 837 files: nothing is sent from here.
+    if (ch.capabilities.claimSubmission !== 'api') {
+      return res.status(409).json({
+        error: 'Export the 837 file for upload',
+        message: `${ch.name} receives claims as 837 file uploads. Download the 837 file and upload it to ${ch.name}.`,
+        clearinghouse: ch.type,
+        exportRequired: true,
         downloadAvailable: true
       });
     }
@@ -424,12 +435,8 @@ router.post('/835/generate/:paymentPostingId', async (req, res) => {
     const { paymentPostingId } = req.params;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
 
-    // Check if clearinghouse integration is configured
-    const settingsQuery = await pool.query(
-      `SELECT is_enabled, settings FROM vendor_integration_settings WHERE vendor_type = 'optum'`
-    );
-
-    const clearinghouseEnabled = settingsQuery.rows.length > 0 && settingsQuery.rows[0].is_enabled;
+    // Is a clearinghouse selected (Settings → Integrations → Clearinghouse)?
+    const clearinghouseEnabled = Boolean((await vendorsFor(req)).clearinghouse());
 
     // Get payment posting with related data
     const postingQuery = await pool.query(
