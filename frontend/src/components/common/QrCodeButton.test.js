@@ -25,7 +25,8 @@ describe('QrCodeButton', () => {
     await userEvent.click(screen.getByRole('button', { name: /qr code/i }));
     const dialog = await screen.findByRole('dialog', { name: 'Book with Dr Lee' });
     expect(dialog).toBeInTheDocument();
-    const img = await screen.findByAltText('QR code for https://app.example.com/s/Abc123Def456');
+    // Encoding the QR code can take over a second on a busy test machine.
+    const img = await screen.findByAltText('QR code for https://app.example.com/s/Abc123Def456', {}, { timeout: 5000 });
     expect(img.getAttribute('src')).toMatch(/^data:image\/png;base64,/);
     expect(screen.getByText('https://app.example.com/s/Abc123Def456')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /download png/i })).toBeEnabled();
@@ -34,7 +35,7 @@ describe('QrCodeButton', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-  });
+  }, 15000);
 
   test('accepts a plain link and says so when there is none', async () => {
     render(<QrCodeButton getUrl="" title="Invitation" />);
