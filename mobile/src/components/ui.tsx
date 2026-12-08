@@ -157,8 +157,9 @@ export const Field: React.FC<
   React.ComponentProps<typeof TextInput>
 > = ({ label, hint, style, inputStyle, ...input }) => (
   <View style={[styles.field, style as StyleProp<ViewStyle>]}>
-    <Text style={styles.fieldLabel}>{label}</Text>
+    {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
     <TextInput
+      accessibilityLabel={label || undefined}
       placeholderTextColor={palette.textMuted}
       {...input}
       style={[styles.input, inputStyle]}
