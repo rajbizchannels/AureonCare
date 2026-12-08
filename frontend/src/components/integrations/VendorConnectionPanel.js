@@ -70,8 +70,9 @@ function VendorConnectionPanel({ groupKey, group, rows, onChanged, theme, notify
 
   const text = dark ? 'text-slate-300' : 'text-gray-700';
   const muted = dark ? 'text-slate-400' : 'text-gray-500';
-  const input = `w-full px-3 py-2 rounded text-sm border focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+  const field = `px-3 py-2 rounded text-sm border focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
     dark ? 'bg-slate-900 text-white border-slate-700' : 'bg-white text-gray-900 border-gray-300'}`;
+  const input = `w-full ${field}`;
   const btn2 = `px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${
     dark ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`;
   const idFor = (name) => `${groupKey}-${selected}-${name}`;
@@ -151,7 +152,7 @@ function VendorConnectionPanel({ groupKey, group, rows, onChanged, theme, notify
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <label htmlFor={`${groupKey}-vendor`} className={`text-sm font-medium ${text}`}>{group.single ? 'Vendor' : 'Connection'}</label>
         <select id={`${groupKey}-vendor`} value={selected} onChange={(e) => setSelected(e.target.value)}
-          className={`${input} w-auto min-w-[12rem]`}>
+          className={`${field} min-w-[12rem] max-w-full`}>
           {types.map((t) => {
             const r = rowOf(t);
             const suffix = r && r.is_enabled ? (group.single ? ' (in use)' : ' (on)') : '';

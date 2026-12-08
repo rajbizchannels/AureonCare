@@ -9,7 +9,7 @@
  *
  * `tip` = { title, steps: [string], note? } (see constants/integrationSetupTips.js).
  */
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Info } from 'lucide-react';
 
@@ -18,6 +18,8 @@ const InfoTip = ({ tip, label, theme, align = 'left' }) => {
   const [focused, setFocused] = useState(false);
   const [pinned, setPinned] = useState(false);
   const wrapRef = useRef(null);
+  const tipRef = useRef(null);
+  const [shift, setShift] = useState(0);
   const tipId = `infotip-${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   const open = hovered || focused || pinned;
   const dark = theme === 'dark';
@@ -29,6 +31,22 @@ const InfoTip = ({ tip, label, theme, align = 'left' }) => {
     document.addEventListener('touchstart', onDown);
     return () => { document.removeEventListener('mousedown', onDown); document.removeEventListener('touchstart', onDown); };
   }, [pinned]);
+
+  // Keep the panel inside the viewport on narrow screens: nudge it left (or right) by the overflow.
+  useLayoutEffect(() => {
+    if (!open) { setShift(0); return; }
+    const el = tipRef.current;
+    if (!el || typeof window === 'undefined') return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.width) return; // no layout (e.g. a test DOM): nothing to measure
+    const margin = 8;
+    const left = rect.left - shift;
+    const right = rect.right - shift;
+    let next = 0;
+    if (right > window.innerWidth - margin) next = window.innerWidth - margin - right;
+    if (left + next < margin) next = margin - left;
+    if (next !== shift) setShift(next);
+  }, [open, shift]);
 
   if (!tip || !Array.isArray(tip.steps) || tip.steps.length === 0) return null;
   const close = () => { setPinned(false); setHovered(false); setFocused(false); };
@@ -57,8 +75,10 @@ const InfoTip = ({ tip, label, theme, align = 'left' }) => {
       </button>
       <span
         id={tipId}
+        ref={tipRef}
         role="tooltip"
         hidden={!open}
+        style={shift ? { transform: `translateX(${shift}px)` } : undefined}
         className={`absolute top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-lg border p-3 text-left text-xs font-normal leading-relaxed shadow-lg ${
           align === 'right' ? 'right-0' : 'left-0'
         } ${dark ? 'bg-slate-900 border-slate-600 text-slate-200' : 'bg-white border-gray-300 text-gray-700'}`}
