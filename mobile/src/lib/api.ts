@@ -4,6 +4,7 @@ import type { DirectoryAnswer } from './directory';
 import type { PortalProfile } from './profile';
 import type { SickNote, SickNoteRequest } from './sickNotes';
 import type { FormField } from './forms';
+import { documentPath, type DocRef } from './documents';
 
 /**
  * Client for the AureonCare API.
@@ -688,6 +689,26 @@ export class ApiClient {
     return response.blob();
   }
 
+  // ── Files (downloaded by the viewer, not parsed here) ───────────────────
+
+  /**
+   * A URL and headers for a file download with this session's credential,
+   * for expo-file-system to fetch straight to disk (src/lib/viewer.ts).
+   */
+  fileSource(path: string): { url: string; headers: Record<string, string> } {
+    const headers = this.headers();
+    delete headers['Content-Type'];
+    return { url: `${this.baseUrl}/api${path}`, headers };
+  }
+
+  /**
+   * Where to download a document (PDF or filed attachment). A portal session
+   * goes through /patient-portal; a staff JWT through the staff routes.
+   */
+  documentSource(doc: DocRef, patientId?: string | null): { url: string; headers: Record<string, string> } {
+    return this.fileSource(documentPath(doc, { portal: this.credential?.kind === 'portal', patientId }));
+  }
+
   // ── Auth ──────────────────────────────────────────────────────────────────
 
   /**
@@ -1345,12 +1366,7 @@ export class ApiClient {
 
   /** Where to download a sick note's locked PDF, with this session's credential. */
   sickNotePdfSource(noteId: string, patientId?: string): { url: string; headers: Record<string, string> } {
-    const path = this.credential?.kind === 'portal' && patientId
-      ? `/patient-portal/${patientId}/sick-notes/${encodeURIComponent(noteId)}/pdf`
-      : `/sick-notes/${encodeURIComponent(noteId)}/pdf`;
-    const headers = this.headers();
-    delete headers['Content-Type'];
-    return { url: `${this.baseUrl}/api${path}`, headers };
+    return this.documentSource({ kind: 'sickNote', noteId }, patientId);
   }
 
   getSickNoteDocument(noteId: string): Promise<{ html: string; reference: string }> {

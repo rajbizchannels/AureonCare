@@ -2,13 +2,13 @@ import React, { useCallback, useState } from 'react';
 import {
   Alert, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
-import { Ban, FileText, Mail, Plus, Printer } from 'lucide-react-native';
+import { Ban, FileText, Mail, Plus } from 'lucide-react-native';
+import { DocumentActions } from '@/components/DocumentActions';
 import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
 import { Card, Chip, EmptyState, ErrorNote, Field, Loading, PrimaryButton, SectionLabel, Segmented } from '@/components/ui';
 import { fullName, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { printPdf } from '@/lib/print';
 import {
   ADJUSTMENT_LABELS, PURPOSE_LABELS, blankDraft, dateRange, dayCount, draftFromRequest, draftProblem, plusDays, summary, toRequest,
   type Draft, type Fitness, type Purpose, type SickNote, type SickNoteRequest,
@@ -39,13 +39,6 @@ export const ChartSickNotesScreen: React.FC = () => {
 
   const set = (patch: Partial<Draft>) => { setError(null); setDraft((d) => (d ? { ...d, ...patch } : d)); };
 
-  const print = useCallback(async (noteId: string, reference = 'sick-note') => {
-    setBusy(noteId); setError(null);
-    try { await printPdf(api.sickNotePdfSource(noteId), `sick-note-${reference}.pdf`); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not open the note.'); }
-    finally { setBusy(null); }
-  }, [api]);
-
   const issue = useCallback(async () => {
     if (!draft || !id || busy) return;
     const problem = draftProblem(draft);
@@ -61,7 +54,7 @@ export const ChartSickNotesScreen: React.FC = () => {
     } finally {
       setBusy(null);
     }
-  }, [api, draft, id, busy, data, print]);
+  }, [api, draft, id, busy, data]);
 
   const email = useCallback(async (noteId: string) => {
     setBusy(noteId); setError(null);
@@ -208,7 +201,7 @@ export const ChartSickNotesScreen: React.FC = () => {
             <Text style={styles.meta}>{[n.reference, n.issuerName, n.conditionText, n.emailedAt ? 'emailed' : null].filter(Boolean).join(' · ')}</Text>
             {n.status === 'voided' && n.voidReason ? <Text style={styles.voidReason}>Voided: {n.voidReason}</Text> : null}
             <View style={styles.actions}>
-              <Action icon={<Printer size={16} color={colors.accent} />} label="Print" onPress={() => void print(n.id, n.reference)} disabled={busy === n.id} />
+              <DocumentActions doc={{ kind: 'sickNote', noteId: n.id, reference: n.reference }} label="" onError={setError} />
               {n.status === 'issued' ? (
                 <>
                   <Action icon={<Mail size={16} color={colors.accent} />} label="Email" onPress={() => void email(n.id)} disabled={busy === n.id} />

@@ -309,9 +309,20 @@ Complete; Recalls due; optional biometric unlock (More → Security); privacy
 links and an account deletion request (More → About); request timeouts,
 offline errors with Retry, and foreground refresh.
 
+**Documents and PDFs** — superbills and the yearly statement (Billing), the
+meal plan, sick notes, and documents filed into the chart (patient Records,
+staff Patients) each have **View** and **Share**. `src/lib/documents.ts` picks
+the route for the credential (portal or staff) and the file name (pure, unit
+tested); `src/lib/viewer.ts` downloads with the session's `Authorization`
+header into `cacheDirectory/documents/`, then opens Android's default viewer
+with an `ACTION_VIEW` intent (`expo-intent-launcher`; the share sheet if no
+app handles the type) or, on iOS, the print preview for a PDF. Share is the
+system share sheet (`expo-sharing`). The folder is deleted on sign-out, since
+the files are health information.
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
-was removed), reschedule (the portal `PUT` does not check clashes), food diary,
-and opening a downloaded document in a viewer.
+was removed), reschedule (the portal `PUT` does not check clashes) and food
+diary.
 
 ## Theming
 

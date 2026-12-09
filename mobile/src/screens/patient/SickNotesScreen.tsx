@@ -2,12 +2,12 @@ import React, { useCallback, useState } from 'react';
 import {
   KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
-import { FileText, Printer, Send, X } from 'lucide-react-native';
+import { FileText, Send, X } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Field, Loading, PrimaryButton, SectionLabel, Segmented } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { printPdf } from '@/lib/print';
 import {
   ADJUSTMENT_LABELS, PURPOSE_LABELS, REQUEST_STATUS, blankRequest, dateRange, requestProblem, summary,
   type Purpose, type RequestDraft, type SickNote, type SickNoteRequest,
@@ -20,8 +20,8 @@ import { makeStyles, useTheme } from '@/theme';
  *
  * "Request a sick note" sends the dates, purpose and reason to the practice; a clinician
  * issues or declines it and the patient is emailed either way. One request can be open at a
- * time and can be cancelled while it waits. Issued notes open in the phone's print sheet
- * (save as PDF / share from there). A voided note stays listed, marked.
+ * time and can be cancelled while it waits. Issued notes are the practice's locked PDF:
+ * View opens the phone's viewer, Share the share sheet. A voided note stays listed, marked.
  */
 export const PatientSickNotesScreen: React.FC = () => {
   const { colors } = useTheme();
@@ -41,14 +41,6 @@ export const PatientSickNotesScreen: React.FC = () => {
     ]);
     return { notes, requests };
   }, [api, account?.id]);
-
-  const print = useCallback(async (n: SickNote) => {
-    if (!account) return;
-    setBusyId(n.id); setError(null);
-    try { await printPdf(api.sickNotePdfSource(n.id, account.id), `sick-note-${n.reference}.pdf`); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not open that sick note.'); }
-    finally { setBusyId(null); }
-  }, [api, account]);
 
   const send = useCallback(async () => {
     if (!account || !draft || busyId) return;
@@ -156,10 +148,11 @@ export const PatientSickNotesScreen: React.FC = () => {
             <Text style={styles.meta}>{item.reference} · {item.issuerName}</Text>
             {item.adjustments.length ? <Text style={styles.meta}>{item.adjustments.map((a) => ADJUSTMENT_LABELS[a] ?? a).join(', ')}</Text> : null}
             {item.status === 'voided' && item.voidReason ? <Text style={styles.voidReason}>Voided: {item.voidReason}</Text> : null}
-            <Pressable onPress={() => void print(item)} accessibilityRole="button" style={styles.action} disabled={busyId === item.id}>
-              <Printer size={16} color={colors.accent} />
-              <Text style={styles.actionText}>{busyId === item.id ? 'Opening…' : 'View / print'}</Text>
-            </Pressable>
+            <DocumentActions
+              doc={{ kind: 'sickNote', noteId: item.id, reference: item.reference }}
+              label="Sick note PDF"
+              onError={setError}
+            />
           </Card>
         ))}
       </ScrollView>

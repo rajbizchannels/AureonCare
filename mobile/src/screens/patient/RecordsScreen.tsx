@@ -1,8 +1,9 @@
-import React, { useCallback, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Download, FileText } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FileText } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, fullName, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { space, type } from '@/theme/tokens';
@@ -21,33 +22,11 @@ export const PatientRecordsScreen: React.FC = () => {
   const styles = useStyles();
   const { api, account } = useSession();
   const { gutter } = useLayout();
-  const [busyId, setBusyId] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
 
   const records = useResource<MedicalRecord[]>(
     () => (account ? (api.listRecords(account.id) as Promise<MedicalRecord[]>) : Promise.resolve([])),
     [api, account?.id]
-  );
-
-  const open = useCallback(
-    async (record: MedicalRecord) => {
-      const attachment = (record.attachments ?? []).find((a) => a?.messageAttachmentId);
-      if (!attachment?.messageAttachmentId || !account) return;
-
-      setBusyId(record.id);
-      setDownloadError(null);
-      try {
-        // Fetching proves the document is reachable and authorised. Handing the
-        // bytes to a viewer needs expo-file-system + Sharing, which is the next
-        // step rather than something to fake here.
-        await api.downloadRecordAttachment(record.id, attachment.messageAttachmentId, account.id);
-      } catch (e) {
-        setDownloadError(e instanceof Error ? e.message : 'Could not open that document.');
-      } finally {
-        setBusyId(null);
-      }
-    },
-    [api, account]
   );
 
   if (records.loading) return <Loading />;
@@ -95,19 +74,18 @@ export const PatientRecordsScreen: React.FC = () => {
                   {item.review_status === 'rejected' && <Chip label="Rejected" tone="danger" />}
                 </View>
 
-                {attachment ? (
-                  <Pressable
-                    onPress={() => void open(item)}
-                    disabled={busyId === item.id}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open ${attachment.originalName ?? 'document'}`}
+                {attachment?.messageAttachmentId ? (
+                  <DocumentActions
+                    doc={{
+                      kind: 'record',
+                      recordId: item.id,
+                      attachmentId: attachment.messageAttachmentId,
+                      name: attachment.originalName,
+                    }}
+                    label={attachment.originalName ?? 'Document'}
+                    onError={setDownloadError}
                     style={styles.attachment}
-                  >
-                    <Download size={15} color={colors.accent} />
-                    <Text numberOfLines={1} style={styles.attachmentName}>
-                      {busyId === item.id ? 'Opening…' : attachment.originalName ?? 'Document'}
-                    </Text>
-                  </Pressable>
+                  />
                 ) : null}
               </View>
             </Card>
@@ -126,6 +104,5 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   title: { ...type.md, color: c.text, fontWeight: '600' },
   meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   chips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', marginTop: space.sm },
-  attachment: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: space.md, minHeight: 32 },
-  attachmentName: { ...type.sm, color: c.accent, flex: 1 },
+  attachment: { marginTop: space.sm },
 }));

@@ -6,6 +6,7 @@ import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
 import { SplitView } from '@/components/SplitView';
 import { Card, Chip, EmptyState, ErrorNote, Loading, SectionLabel } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, fullName, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
@@ -130,6 +131,7 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
     [api, patient.id]
   );
 
+  const [docError, setDocError] = useState<string | null>(null);
   const name = fullName(patient.first_name, patient.last_name);
   const navigation = useNavigation();
   const canClinical = can('ehr');
@@ -228,17 +230,30 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
           {(records.data ?? []).length === 0 ? (
             <Text style={styles.muted}>{records.loading ? 'Loading…' : 'None on file'}</Text>
           ) : (
-            (records.data ?? []).slice(0, 6).map((r) => (
-              <View key={r.id} style={styles.listRow}>
-                <View style={styles.grow}>
-                  <Text style={styles.listTitle}>{r.title ?? r.record_type}</Text>
-                  <Text style={styles.meta}>{formatDate(r.record_date)}</Text>
+            (records.data ?? []).slice(0, 6).map((r) => {
+              const file = (r.attachments ?? []).find((a) => a?.messageAttachmentId);
+              return (
+                <View key={r.id} style={styles.docItem}>
+                  <View style={styles.listRow}>
+                    <View style={styles.grow}>
+                      <Text style={styles.listTitle}>{r.title ?? r.record_type}</Text>
+                      <Text style={styles.meta}>{formatDate(r.record_date)}</Text>
+                    </View>
+                    {r.review_status === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
+                  </View>
+                  {file?.messageAttachmentId ? (
+                    <DocumentActions
+                      doc={{ kind: 'record', recordId: r.id, attachmentId: file.messageAttachmentId, name: file.originalName }}
+                      label={file.originalName ?? 'Document'}
+                      onError={setDocError}
+                    />
+                  ) : null}
                 </View>
-                {r.review_status === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
-              </View>
-            ))
+              );
+            })
           )}
         </Card>
+        {docError ? <ErrorNote message={docError} /> : null}
       </View>
     </ScrollView>
   );
@@ -299,6 +314,7 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   section: { gap: space.sm },
   listCard: { padding: space.md, gap: space.sm },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  docItem: { gap: 2 },
   listTitle: { ...type.base, color: c.text, fontWeight: '500' },
   muted: { ...type.base, color: c.textSecondary },
 }));

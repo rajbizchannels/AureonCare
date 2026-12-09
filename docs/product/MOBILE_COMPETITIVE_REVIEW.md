@@ -97,7 +97,7 @@ why.
 | Secure messages, photo attachment | Common | Yes (reply only) | **Added** new conversations | Patients pick from their own care team (`/messages/care-team`), never the staff directory |
 | Invoices and pay | Common | No | **Added** | `GET /invoices`, `POST /invoices/:id/pay` opens the practice's hosted Stripe checkout in the system browser sheet. The card never touches the app |
 | Saved card / autopay | Some *(verify)* | No | Deferred | No portal endpoint |
-| Superbill / statement PDF | SimplePractice *(verify)* | No | Deferred | Endpoints exist, but the app has no PDF viewer wired yet (needs `expo-sharing`) |
+| Superbill / statement PDF | SimplePractice *(verify)* | No | **Added** | Billing: a superbill per invoice and a statement for the year, each with View and Share. The portal has no plain invoice PDF; the superbill is the per-invoice document. PDFs are downloaded with the session's credential into the cache (`lib/viewer.ts`), opened in the system viewer (Android intent; iOS print preview) or the share sheet, and the cache is emptied on sign-out. Meal plan, sick notes and filed documents (patient Records, staff Patients) use the same viewer |
 | Documents / records | Common | Yes | Yes | |
 | Appointment reminders (push) | Common | No | Deferred | Email, SMS and WhatsApp reminders come from the backend; native push needs a device-token endpoint |
 | Add to device calendar | Some | No | Deferred | Needs `expo-calendar` and a permission; low value next to server reminders |
@@ -137,5 +137,6 @@ icon and fill pairing against WCAG AA in both schemes.
    message pushes to the thread.
 2. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
 3. **Quick note** for clinicians (a short free-text note on today's visit).
-4. **PDF viewing** (superbill, statement, documents) with `expo-sharing`.
+4. ~~**PDF viewing** (superbill, statement, documents) with `expo-sharing`.~~
+   Done: `lib/viewer.ts` with `expo-sharing` and `expo-intent-launcher`.
 5. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).

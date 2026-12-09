@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'r
 import { Salad } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, EmptyState, ErrorNote, Segmented, SectionLabel, Skeleton } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, useResource } from '@/lib/useResource';
 import { dayOfPlan, mealLabel } from '@/lib/programmes';
 import { useLayout } from '@/lib/device';
@@ -28,6 +29,7 @@ export const PatientMealPlanScreen: React.FC = () => {
   const patientId = account?.id;
   const [planIndex, setPlanIndex] = useState(0);
   const [day, setDay] = useState(1);
+  const [docError, setDocError] = useState<string | null>(null);
 
   const plans = useResource<SharedMealPlan[]>(
     () => (patientId && actorIsPortal ? api.listMealPlans(patientId) : Promise.resolve([])),
@@ -96,7 +98,14 @@ export const PatientMealPlanScreen: React.FC = () => {
                 .join(' ')}
             </Text>
             {current.plan.notes ? <Text style={styles.notes}>{current.plan.notes}</Text> : null}
+            <DocumentActions
+              doc={{ kind: 'mealPlan', planId: current.plan.id, title: current.plan.title }}
+              label="The whole plan as a PDF"
+              onError={setDocError}
+              style={styles.docRow}
+            />
           </Card>
+          {docError ? <ErrorNote message={docError} /> : null}
 
           {days > 1 ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
@@ -177,4 +186,5 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   food: { ...type.base, color: c.text, fontWeight: '500' },
   kcal: { ...type.sm, color: c.textSecondary },
   total: { ...type.sm, color: c.textMuted, textAlign: 'right' },
+  docRow: { marginTop: space.sm, borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.xs },
 }));

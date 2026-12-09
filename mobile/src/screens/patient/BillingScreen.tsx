@@ -4,6 +4,7 @@ import { CreditCard, Receipt } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, PrimaryButton, Skeleton } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { balanceOf, formatMoney, totalOutstanding } from '@/lib/agenda';
 import { isPastDue } from '@/lib/format';
@@ -29,6 +30,7 @@ export const PatientBillingScreen: React.FC = () => {
   const { gutter, maxContentWidth } = useLayout();
   const [paying, setPaying] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
+  const [docError, setDocError] = useState<string | null>(null);
   const patientId = account?.id;
 
   const billing = useResource<PatientInvoices>(
@@ -86,8 +88,20 @@ export const PatientBillingScreen: React.FC = () => {
           </Text>
         ) : null}
       </Card>
+      {patientId && !billing.error ? (
+        <Card style={styles.docCard}>
+          <Text style={styles.docTitle}>Statement</Text>
+          <Text style={styles.meta}>Everything billed and paid this year, as a PDF.</Text>
+          <DocumentActions
+            doc={{ kind: 'statement', patientId }}
+            label="Statement for this year"
+            onError={setDocError}
+          />
+        </Card>
+      ) : null}
       {billing.error ? <ErrorNote message={billing.error} onRetry={() => void billing.retry()} /> : null}
       {payError ? <ErrorNote message={payError} /> : null}
+      {docError ? <ErrorNote message={docError} /> : null}
     </View>
   );
 
@@ -162,6 +176,12 @@ export const PatientBillingScreen: React.FC = () => {
                 />
               ) : null}
             </View>
+            <DocumentActions
+              doc={{ kind: 'superbill', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
+              label="Superbill (for your insurer)"
+              onError={setDocError}
+              style={styles.docRow}
+            />
           </Card>
         );
       }}
@@ -185,4 +205,7 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   meta: { ...type.sm, color: c.textSecondary, fontWeight: '400' },
   amount: { ...type.lg, color: c.text, fontWeight: '600', flexShrink: 1 },
   payBtn: { minWidth: 96 },
+  docCard: { gap: space.xs },
+  docTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  docRow: { borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.xs },
 }));
