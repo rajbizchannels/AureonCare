@@ -105,7 +105,7 @@ why.
 | Classes (group sessions) | Common for groups *(verify per product)* | No | **Added** | More → Classes: book a place, join the waitlist, give a place up. Shown only when `/patient-portal/:id/features` reports `groupClasses` |
 | Meal plan | Nutrition-specific tools | No | **Added** (read-only) | More → Meal plan, day by day. Shown only when `/features` reports `mealPlans` (nutrition practices only) |
 | Food diary | Nutrition-specific tools | No | **Added** | More → Food diary, shown only when `/features` reports `foodDiary` (errors count as off). Day by day against the active meal plan's targets (kcal and macros), the practitioner's latest review, entries by meal. Add from the practice's food search (servings or grams) or as free text, with an optional photo shrunk to 1280 px JPEG on the phone before upload. Patients delete only what they logged |
-| Privacy policy and account deletion in the app | Store requirement | No | **Added** | More → About. Deletion is a request to the privacy office (no self-service route; clinical records have retention duties) |
+| Privacy policy and account deletion in the app | Store requirement | No | **Added** | More → About → **Delete my account**, patients and staff: the server's deleted/kept lists and blockers (last admin, owned paid subscription), then the phrase and password (`DELETE /account`, `POST /patient-portal/:id/account/delete`). On success the device forgets the session and sign-in says the account was deleted. Clinical and billing records stay with the practice. The email to the privacy office remains as a fallback (social-only accounts) |
 
 ### Platform quality
 

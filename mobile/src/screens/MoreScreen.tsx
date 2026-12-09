@@ -4,7 +4,7 @@ import { ChevronRight, ExternalLink, Fingerprint, LogOut, Palette, Server } from
 import {
   authenticate, biometricsEnabled, biometricSupport, setBiometricsEnabled, type BiometricSupport,
 } from '@/lib/biometrics';
-import { accountDeletionMailto, LEGAL_LINKS } from '@/lib/legal';
+import { LEGAL_LINKS } from '@/lib/legal';
 import { useSession } from '@/context/SessionContext';
 import { Card, Divider, SectionLabel, Segmented } from '@/components/ui';
 import { fullName } from '@/lib/useResource';
@@ -31,7 +31,9 @@ interface Row {
 export const MoreScreen: React.FC<{
   rows?: Row[];
   onOpenServer: () => void;
-}> = ({ rows = [], onOpenServer }) => {
+  /** Opens the deletion screen (what is deleted and kept, then confirm). */
+  onDeleteAccount: () => void;
+}> = ({ rows = [], onOpenServer, onDeleteAccount }) => {
   const { colors, preference, setPreference } = useTheme();
   const styles = useStyles();
   const { account, serverUrl, signOut, isPatient } = useSession();
@@ -51,27 +53,6 @@ export const MoreScreen: React.FC<{
       alive = false;
     };
   }, []);
-
-  const confirmDeletion = useCallback(() => {
-    Alert.alert(
-      'Delete your account?',
-      'We will remove your AureonCare login. Your practice may be required by law to keep your ' +
-        'clinical record; the privacy office will tell you what is kept and for how long. ' +
-        'This opens an email to privacy@aureoncare.tech.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Continue',
-          style: 'destructive',
-          onPress: () => {
-            void Linking.openURL(accountDeletionMailto(account?.email)).catch(() =>
-              Alert.alert('No email app', 'Email privacy@aureoncare.tech to ask for your account to be deleted.')
-            );
-          },
-        },
-      ]
-    );
-  }, [account?.email]);
 
   /** Turning it on asks once, so nobody locks themselves out with a sensor that is not set up. */
   const toggleBiometrics = useCallback(async (next: boolean) => {
@@ -201,10 +182,10 @@ export const MoreScreen: React.FC<{
           ))}
           <Divider />
           <Pressable
-            onPress={confirmDeletion}
+            onPress={onDeleteAccount}
             accessibilityRole="button"
             accessibilityLabel="Delete my account"
-            accessibilityHint="Explains the process, then opens an email to the privacy office"
+            accessibilityHint="Shows what is deleted and what is kept, then asks you to confirm"
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           >
             <Text style={[styles.rowLabel, styles.dangerLabel]}>Delete my account</Text>

@@ -8,6 +8,7 @@ import { documentPath, type DocRef } from './documents';
 import type { StaffWaitlistEntry } from './waitlist';
 import type { DiaryEntry, DiaryPage, FoodHit } from './foodDiary';
 import type { CancellationFee } from './agenda';
+import type { DeletionSummary } from './accountDeletion';
 import type {
   InvoicePayments, InvoicePaymentSummary, ManualPaymentInput, PaymentRow, StaffInvoice,
 } from './payments';
@@ -42,13 +43,6 @@ export interface RescheduleSlot {
   available: boolean;
 }
 
-/** Thrown by API functions whose backend route is not confirmed yet. */
-export class PendingRouteError extends Error {
-  constructor(what: string) {
-    super(`${what} is not available in this version of the app yet.`);
-    this.name = 'PendingRouteError';
-  }
-}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -1261,11 +1255,28 @@ export class ApiClient {
     });
   }
 
-  // TODO(account-deletion): the self-service deletion route is still being
-  // built on the backend. Fill in path, confirmation fields and response from
-  // the confirmed route (not a guess); More → About keeps the email request.
-  deleteOwnAccount(_input: { confirm: string }): Promise<never> {
-    return Promise.reject(new PendingRouteError('Deleting your account from the app'));
+  /** The portal twin for a patient session, the staff route otherwise. */
+  private deletionBase(): string {
+    const c = this.credential;
+    return c?.kind === 'portal' ? `/patient-portal/${encodeURIComponent(c.patientId)}/account` : '/account';
+  }
+
+  /** What deleting this account removes and keeps, and anything that blocks it. */
+  getDeletionSummary(): Promise<Partial<DeletionSummary>> {
+    return this.request(`${this.deletionBase()}/deletion`);
+  }
+
+  /**
+   * Delete the signed-in account. Staff: `DELETE /account`; patient:
+   * `POST /patient-portal/:id/account/delete`. Errors (400 field, 401 wrong
+   * password, 423 locked, 409 blockers) come back with the server's wording.
+   */
+  deleteOwnAccount(body: { confirm: string; password: string }): Promise<{ deleted?: boolean; message?: string }> {
+    const portal = this.credential?.kind === 'portal';
+    return this.request(portal ? `${this.deletionBase()}/delete` : '/account', {
+      method: portal ? 'POST' : 'DELETE',
+      body: JSON.stringify(body),
+    });
   }
 
   /**

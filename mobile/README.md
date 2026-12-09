@@ -306,7 +306,7 @@ with balance, forms and unread cards; Billing and payments (hosted Stripe
 checkout); cancel a visit; new conversations; Classes and Meal plan (gated on
 `/patient-portal/:id/features`); staff Next-up card with Join and Start /
 Complete; Recalls due; optional biometric unlock (More → Security); privacy
-links and an account deletion request (More → About); request timeouts,
+links and account deletion (More → About); request timeouts,
 offline errors with Retry, and foreground refresh.
 
 **Documents and PDFs** — superbills and the yearly statement (Billing), the
@@ -380,6 +380,22 @@ them, then `POST …/payments`. **Void** (admin; manual payments only, never
 card payments, which are refunded in Stripe) asks for a reason. The role
 checks only hide buttons: a practice can change the grants, and the server's
 403 is shown as written.
+
+**Delete my account** — More → About → Delete my account, for both
+audiences (`src/screens/DeleteAccountScreen.tsx`). It reads
+`GET /account/deletion` (staff) or `GET /patient-portal/:id/account/deletion`
+(patient) and shows the server's lists of what is deleted and kept, plus any
+blocker (the only administrator of a practice, the owner of a paid
+subscription), which disables the button. The person types the phrase and
+their password; a confirmation alert follows, then `DELETE /account` or
+`POST /patient-portal/:id/account/delete`. Wrong password (401), lockout
+(423) and new blockers (409) come back in the server's words. On success
+`accountDeleted()` clears the tokens, the cached account, the biometric
+setting, calendar links and downloaded documents, and sign-in says the
+account was deleted. Accounts that use only Google or Microsoft cannot
+confirm with a password here (the app's sign-in never holds a provider
+token), so the screen keeps the email to privacy@aureoncare.tech as the
+fallback. Checks in `src/lib/accountDeletion.ts` (pure, unit tested).
 
 Not started: push notifications (no device-token endpoint; `expo-notifications`
 was removed).
