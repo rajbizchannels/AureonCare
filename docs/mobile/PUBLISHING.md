@@ -402,7 +402,10 @@ and keep it working:
    Set the demo practice's specialty to **nutrition**. Nutrition turns on
    both Classes and Meal plan (`/patient-portal/:id/features`), so the
    reviewer sees every patient screen. Add one upcoming bookable class, a
-   shared active meal plan and one due recall.
+   shared active meal plan and one due recall. Add **two waitlist entries**
+   (one waiting, one already offered) for invented patients with a demo phone
+   number and a team-controlled email, so the front-desk Waitlist screen is
+   not empty.
 2. Create the review accounts. Both stores take one username and password,
    so give one of each in the credentials field and the rest in the notes:
 
@@ -410,7 +413,7 @@ and keep it working:
    |---|---|---|
    | `review.patient@<demo domain>` | patient (portal account: invite it, then activate it yourself) | Home, Visits, Book, Messages, Billing, Classes, Meal plan, Records and forms |
    | `review.clinician@<demo domain>` | `doctor` | Today, Schedule, Messages, Patients, Tasks, Recalls, patient summary, Join video, Start / Complete visit |
-   | `review.frontdesk@<demo domain>` (optional) | `receptionist` | The front-desk shell: no Chart or Orders, and no review queue |
+   | `review.frontdesk@<demo domain>` (optional) | `receptionist` | The front-desk shell: no Chart or Orders, and no review queue; More → Waitlist (admin and receptionist only) |
 
    Use a mailbox the team controls for these addresses, and long random
    passwords kept in the company password manager. If the practice requires
@@ -434,6 +437,8 @@ and keep it working:
    - "Account deletion: More → About → Delete my account."
    - "Video visits open in the provider's own app or the browser."
    - "Biometric unlock is optional: More → Security."
+   - "Call and Email on the staff Waitlist open the phone's dialler and mail
+     app; nothing is sent from the app itself."
 5. Check before every submission that the demo accounts still sign in, and
    that the demo practice's dates are refreshed so "today" and upcoming
    appointments exist.

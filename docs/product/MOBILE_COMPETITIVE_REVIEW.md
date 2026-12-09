@@ -44,8 +44,8 @@ by the practice's specialties (`/features`).
 |---|---|---|---|
 | Patient | Home · Visits · Book · Messages · More | none | Records and forms, **Billing and payments**, **Classes**\*, **Meal plan**\*\*, My profile, Sick notes, Find a practice, Notifications |
 | Clinician (`doctor`, `nurse`) | Today · Schedule · Messages · Patients · Tasks · More | Chart, Orders | Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
-| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, Notifications, Two-factor |
-| Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
+| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, **Waitlist** (receptionist only), Notifications, Two-factor |
+| Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, **Waitlist**, Notifications, Forms, Two-factor |
 
 \* only for specialties that run groups. \*\* only for nutrition practices.
 Everyone also gets **Security** (biometric unlock, when the device supports
@@ -74,7 +74,7 @@ why.
 | Take a card payment in the app | Some *(verify)* | No | Deferred | No staff card-present endpoint. Patients can now pay their own invoices (below) |
 | Tasks | Some | Yes | Yes | |
 | Recalls (patients due back) | Common in dental / therapy tools *(verify per product)* | No | **Added** | More → Recalls due: call from the row and record the outcome, or send the email reminder (`/api/recalls`, appointments module) |
-| Waitlist (staff side) | Jane, others | No | Deferred | `/api/waitlist/admin/*` is restricted to admin and receptionist. Offering a slot is better done on the web calendar |
+| Waitlist (staff side) | Jane, others | No | **Added** | More → Waitlist, admin and receptionist only (as `/api/waitlist/admin/*` is). Filter by status and wanted date; each row shows the time window, clinician and visit type asked for, with Call and Email (a non-clinical message) via the phone's apps. "Offer" marks the next person for a day as offered for 24 h (`notify-next`; the server does not contact them), "Mark booked" closes the entry, and an admin can remove one. Booking the slot itself stays in Schedule or on the web |
 | Record a payment (cash, cheque) | Common | No | Deferred | `POST /api/payments` is claim-based and does not post against invoices. Posting is billing-console work on the web |
 | Sick notes and forms | Rare | Yes | Yes | |
 | Document review queue | Rare | Yes | Yes | Accept or reject patient uploads from Today |
