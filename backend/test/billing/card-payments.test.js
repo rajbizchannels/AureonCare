@@ -32,6 +32,9 @@ const calls = [];
 const accounts = {};
 let failConnect = false;
 const pms = {}; // saved cards, by PaymentMethod id
+const intents = {}; // PaymentIntents, by id
+const readers = { tmr_front: { id: 'tmr_front', label: 'Front desk', device_type: 'stripe_s700', status: 'online', action: null },
+  tmr_back: { id: 'tmr_back', label: 'Back room', device_type: 'bbpos_wisepos_e', status: 'offline', action: null } };
 const addPm = (customer, last4) => { const id = 'pm_' + crypto.randomBytes(5).toString('hex'); pms[id] = { id, customer, card: { brand: 'visa', last4, exp_month: 12, exp_year: 2030 } }; return id; };
 // A v2 Account as Stripe returns it with include: configuration.merchant, requirements.
 const v2Account = (id, cards, payouts, userDue) => ({ id, object: 'v2.core.account',
@@ -74,9 +77,26 @@ Module.prototype.require = function (id) {
             const id = 'pi_' + crypto.randomBytes(5).toString('hex');
             const card = pms[p.payment_method] && pms[p.payment_method].card.last4;
             if (card === '0002') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; throw e; }
+            if (p.payment_method_types && p.payment_method_types[0] === 'card_present') {
+              intents[id] = { id, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
+              return intents[id];
+            }
             return { id, status: card === '3184' ? 'requires_action' : 'succeeded', amount: p.amount, currency: p.currency };
           },
-          cancel: async (id, p, o) => { calls.push(['pi.cancel', id, o]); return { id, status: 'canceled' }; },
+          retrieve: async (id, p, o) => { const i = intents[id]; if (!i || i.account !== o.stripeAccount) { const e = new Error('No such payment_intent'); e.type = 'StripeInvalidRequestError'; throw e; } return i; },
+          cancel: async (id, p, o) => { calls.push(['pi.cancel', id, o]); if (intents[id]) intents[id].status = 'canceled'; return { id, status: 'canceled' }; },
+        },
+        terminal: {
+          readers: {
+            list: async (p, o) => { calls.push(['readers.list', o]); return { data: Object.values(readers) }; },
+            retrieve: async (id) => readers[id] || null,
+            processPaymentIntent: async (id, p, o) => {
+              calls.push(['readers.process', id, p, o]);
+              readers[id].action = { type: 'process_payment_intent', status: 'in_progress', process_payment_intent: { payment_intent: p.payment_intent } };
+              return readers[id];
+            },
+            cancelAction: async (id, p, o) => { calls.push(['readers.cancel', id, o]); readers[id].action = null; return readers[id]; },
+          },
         },
         checkout: {
           sessions: {
@@ -323,6 +343,58 @@ const report = (err) => {
   check('the card routes need a portal session', (await call('GET', `/api/patient-portal/${A.patient}/cards`, null)).status === 401);
   check('only the customer id is stored, never card details', !(await pool.query(
     `SELECT 1 FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'patients' AND column_name ~ '(card|last4|pan)'`, [A.schema])).rowCount);
+
+  // ── card-present: Stripe Terminal readers ──────────────────────────────────────
+  const rd = await call('GET', '/api/billing/card-readers', A.token);
+  check(`staff list the practice's card readers, online or not (got ${rd.status})`, rd.status === 200 && rd.body.enabled === true
+    && rd.body.readers.length === 2 && rd.body.readers.find((r) => r.id === 'tmr_front').online === true && rd.body.readers.find((r) => r.id === 'tmr_back').online === false
+    && calls.filter((c) => c[0] === 'readers.list').pop()[1].stripeAccount === sc[2].stripeAccount);
+  const inv4 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 90 });
+  check('an offline reader is refused', (await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_back' })).status === 409);
+  check('...and so is more than is owed', (await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_front', amount: 95 })).status === 400);
+  const st = await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_front', amount: 40 });
+  const rp = calls.filter((c) => c[0] === 'readers.process').pop();
+  const ipi = intents[st.body.intentId];
+  check(`a part payment is sent to the reader as a card-present charge on the practice's account (got ${st.status} ${JSON.stringify(st.body)})`, st.status === 201
+    && st.body.status === 'waiting' && st.body.amount === 40 && ipi && ipi.amount === 4000 && ipi.account === sc[2].stripeAccount
+    && rp[1] === 'tmr_front' && rp[2].payment_intent === st.body.intentId);
+  const w = await call('GET', `/api/billing/invoices/${inv4.body.id}/card-present/${st.body.intentId}?readerId=tmr_front`, A.token);
+  check('while the patient has not paid, it is waiting', w.status === 200 && w.body.status === 'waiting');
+  readers.tmr_front.action.status = 'failed'; readers.tmr_front.action.failure_message = 'Card declined';
+  const f = await call('GET', `/api/billing/invoices/${inv4.body.id}/card-present/${st.body.intentId}?readerId=tmr_front`, A.token);
+  check('a declined card shows as failed with the reason, nothing recorded', f.body.status === 'failed' && f.body.message === 'Card declined'
+    && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.billing_payments WHERE invoice_id = $1`, [inv4.body.id])).rows[0].n === 0);
+  const st2 = await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_front', amount: 40 });
+  check("another invoice's number cannot read this payment", (await call('GET', `/api/billing/invoices/${inv3.body.id}/card-present/${st2.body.intentId}`, A.token)).status === 404);
+  check("...nor can another practice", (await call('GET', `/api/billing/invoices/${inv4.body.id}/card-present/${st2.body.intentId}`, B.token)).status >= 400);
+  intents[st2.body.intentId].status = 'succeeded'; intents[st2.body.intentId].amount_received = 4000;
+  const ok1 = await call('GET', `/api/billing/invoices/${inv4.body.id}/card-present/${st2.body.intentId}?readerId=tmr_front`, A.token);
+  const wh = await hook({ id: 'evt_' + RUN + 'pi', type: 'payment_intent.succeeded', account: sc[2].stripeAccount, data: { object: { ...intents[st2.body.intentId] } } });
+  const row4 = (await pool.query(`SELECT i.status, i.amount_paid, i.balance_due, (SELECT count(*)::int FROM ${A.schema}.billing_payments p WHERE p.invoice_id = i.id) n
+                                    FROM ${A.schema}.billing_invoices i WHERE i.id = $1`, [inv4.body.id])).rows[0];
+  check(`once the patient pays, it is recorded on the invoice once, even when the webhook also arrives (got ${ok1.body.status}, ${row4.n} payment(s))`,
+    ok1.body.status === 'paid' && ok1.body.amount === 40 && wh.status === 200 && row4.n === 1 && row4.status === 'partially_paid' && Number(row4.balance_due) === 50);
+  const st3 = await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_front' });
+  check('the next payment defaults to the remaining balance', st3.status === 201 && st3.body.amount === 50);
+  const cx = await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present/${st3.body.intentId}/cancel`, A.token, { readerId: 'tmr_front' });
+  check('staff can cancel a payment waiting on the reader', cx.status === 200 && cx.body.status === 'cancelled' && intents[st3.body.intentId].status === 'canceled'
+    && calls.some((c) => c[0] === 'readers.cancel'));
+  const st4 = await call('POST', `/api/billing/invoices/${inv4.body.id}/card-present`, A.token, { readerId: 'tmr_front' });
+  intents[st4.body.intentId].status = 'succeeded';
+  const wh2 = await hook({ id: 'evt_' + RUN + 'pi2', type: 'payment_intent.succeeded', account: sc[2].stripeAccount, data: { object: { ...intents[st4.body.intentId] } } });
+  check('a reader payment is recorded from the webhook alone, if the app was closed', wh2.status === 200
+    && (await pool.query(`SELECT status FROM ${A.schema}.billing_invoices WHERE id = $1`, [inv4.body.id])).rows[0].status === 'paid');
+  const forgedPi = await hook({ id: 'evt_' + RUN + 'pi3', type: 'payment_intent.succeeded', account: 'acct_someone_else',
+    data: { object: { id: 'pi_forged', status: 'succeeded', amount: 4500, currency: 'eur', metadata: { aureoncare_kind: 'invoice', card_present: 'true', practice_id: A.practiceId, invoice_id: inv2.body.id } } } });
+  check("...but not from an account that is not the practice's", forgedPi.status === 200
+    && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.billing_payments WHERE stripe_payment_intent_id = 'pi_forged'`)).rows[0].n === 0);
+  const docTok = (await (async () => {
+    const email = `nurse_${RUN}@example.com`;
+    await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,password_hash,practice_id,created_at)
+      VALUES (gen_random_uuid(),$1,'Nia','Nurse','nurse','active',$2,$3,NOW())`, [email, await bcrypt.hash(PW, 12), A.practiceId]);
+    return (await call('POST', '/api/auth/login', null, { email, password: PW })).body.token;
+  })());
+  check('staff without payment permission cannot use the readers', (await call('GET', '/api/billing/card-readers', docTok)).status === 403);
 
   // ── disconnecting ───────────────────────────────────────────────────────────────
   const off = await call('DELETE', '/api/card-payments', A.token);

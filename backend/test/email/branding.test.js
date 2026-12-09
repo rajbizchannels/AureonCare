@@ -161,15 +161,19 @@ const lastTo = (to) => [...sent].reverse().find((m) => m.to === to);
   };
   checkEmail('appointment confirmation', tpl.renderAppointmentConfirmationEmail({ appointment: appt, patient, provider }), [
     'Appointment Confirmed', 'Your appointment has been confirmed. Here are the details:',
-    'href="https://app.example.com/appointments/appt-42"', 'href="https://app.example.com/api/scheduling/cancel/appt-42"',
-    'View Appointment', 'Cancel Appointment', 'Dr. Grace Hopper', '30 minutes',
+    // The buttons open the patient portal on this appointment (the old cancel link was a POST-only API route).
+    'href="https://app.example.com/?type=patient&amp;appointment=appt-42"',
+    'href="https://app.example.com/?type=patient&amp;appointment=appt-42&amp;action=reschedule"',
+    'href="https://app.example.com/?type=patient&amp;appointment=appt-42&amp;action=cancel"',
+    'View Appointment', 'Reschedule', 'Cancel Appointment', 'Dr. Grace Hopper', '30 minutes',
     'If you need to cancel or reschedule, please do so at least 24 hours in advance.', 'Thank you for choosing AureonCare!',
   ], { button: true });
+  check('no email links to the POST-only cancel route any more', !tpl.renderAppointmentConfirmationEmail({ appointment: appt, patient, provider }).includes('/api/scheduling/cancel'));
   checkEmail('appointment reminder', tpl.renderAppointmentReminderEmail({
     appointment: appt, patient, provider, now: new Date('2026-12-02T15:30:00Z'),
   }), [
     '⏰ Appointment Reminder', 'You have an upcoming appointment in approximately 24 hours!',
-    'Here are your appointment details:', 'href="https://app.example.com/appointments/appt-42"', 'View Details',
+    'Here are your appointment details:', 'href="https://app.example.com/?type=patient&amp;appointment=appt-42"', 'View Details',
     '<strong>Please arrive 15 minutes early</strong> for check-in.', 'We look forward to seeing you!',
   ], { button: true, footerNote: 'This is an automated reminder. Please do not reply to this email.' });
   checkEmail('appointment cancellation', tpl.renderAppointmentCancellationEmail({ appointment: appt, patient, provider }), [

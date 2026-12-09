@@ -1,5 +1,6 @@
 import { credentials } from './storage';
 import type { SavedCard } from './savedCards';
+import type { CardReader, ReaderPaymentStatus } from './cardReader';
 import type { RedeemResponse } from './socialSignIn';
 import type { DirectoryAnswer } from './directory';
 import type { PortalProfile } from './profile';
@@ -951,6 +952,40 @@ export class ApiClient {
     return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/payments`, {
       method: 'POST',
       body: JSON.stringify(input),
+    });
+  }
+
+  /** The practice's Stripe Terminal readers; enabled is false until it takes cards. */
+  listCardReaders(): Promise<{ enabled: boolean; readers: CardReader[]; reason?: string }> {
+    return this.request('/billing/card-readers');
+  }
+
+  /** Sends the balance (or `amount`) to a reader; the patient pays on the reader. */
+  startReaderPayment(
+    invoiceId: string,
+    readerId: string,
+    amount?: number
+  ): Promise<{ intentId: string; readerId: string; amount: number; currency: string; status: ReaderPaymentStatus }> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/card-present`, {
+      method: 'POST',
+      body: JSON.stringify(amount === undefined ? { readerId } : { readerId, amount }),
+    });
+  }
+
+  readerPaymentStatus(
+    invoiceId: string,
+    intentId: string,
+    readerId: string
+  ): Promise<{ status: ReaderPaymentStatus; message?: string; amount?: number }> {
+    return this.request(
+      `/billing/invoices/${encodeURIComponent(invoiceId)}/card-present/${encodeURIComponent(intentId)}?readerId=${encodeURIComponent(readerId)}`
+    );
+  }
+
+  cancelReaderPayment(invoiceId: string, intentId: string, readerId: string): Promise<{ status: ReaderPaymentStatus }> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/card-present/${encodeURIComponent(intentId)}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify({ readerId }),
     });
   }
 

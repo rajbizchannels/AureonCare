@@ -486,6 +486,24 @@ const voidHandler = async (req, res) => {
   } catch (e) { paymentFail(res, e, 'void the payment'); }
 };
 router.post('/invoices/:id/payments/:paymentId/void', canVoidPayments, voidHandler);
+// Card-present payments on the practice's Stripe Terminal readers (services/cardPresent.js).
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+router.get('/card-readers', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').listReaders(req.app.locals.pool, practiceOf(req))); }
+  catch (e) { require('./cardPayments').fail(res, e, 'list the card readers'); }
+});
+router.post('/invoices/:id/card-present', canRecordPayments, async (req, res) => {
+  try { res.status(201).json(await require('../services/cardPresent').startReaderPayment(req.app.locals.pool, req.db, practiceOf(req), req.params.id, req.body || {})); }
+  catch (e) { if (e.field) return paymentFail(res, e, 'send the payment to the reader'); require('./cardPayments').fail(res, e, 'send the payment to the reader'); }
+});
+router.get('/invoices/:id/card-present/:intentId', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').readerPaymentStatus(req.app.locals.pool, practiceOf(req), req.params.id, req.params.intentId, req.query.readerId)); }
+  catch (e) { require('./cardPayments').fail(res, e, 'check the reader payment'); }
+});
+router.post('/invoices/:id/card-present/:intentId/cancel', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').cancelReaderPayment(req.app.locals.pool, practiceOf(req), req.params.id, req.params.intentId, (req.body || {}).readerId)); }
+  catch (e) { require('./cardPayments').fail(res, e, 'cancel the reader payment'); }
+});
 router.delete('/invoices/:id/payments/:paymentId', canVoidPayments, voidHandler);
 
 // Superbill for one invoice (self-pay / out-of-network reimbursement). ?format=json for the data.

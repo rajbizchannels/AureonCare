@@ -27,6 +27,8 @@ const PREF_KEYS = {
   pushToken: 'aureoncare.push.token',
   /** 'off' when the person turned notifications off in More → Notifications on this phone. */
   pushEnabled: 'aureoncare.push.enabled',
+  /** The Stripe Terminal reader staff used last on this phone, preselected next time. */
+  lastReader: 'aureoncare.payments.reader',
 } as const;
 
 /** SecureStore throws on some devices (no passcode set); never let that crash a boot. */
