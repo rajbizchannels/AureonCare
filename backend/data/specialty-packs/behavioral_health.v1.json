@@ -552,7 +552,7 @@
         },
         {
           "id": "current_meds",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Current psychiatric medications",
           "required": false
         },

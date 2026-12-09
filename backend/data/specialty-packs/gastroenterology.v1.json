@@ -224,7 +224,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Current medicines, especially blood thinners and anti-inflammatories",
           "required": true
         },

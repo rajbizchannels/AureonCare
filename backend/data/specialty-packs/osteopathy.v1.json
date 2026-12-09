@@ -53,7 +53,7 @@
         { "id": "better_worse", "type": "textarea", "label": "What makes it better, and what makes it worse?" },
         { "id": "heading_health", "type": "heading", "label": "Your general health" },
         { "id": "conditions", "type": "checkboxes", "label": "Do you have, or have you had, any of these?", "options": ["Osteoporosis", "Cancer", "Heart or blood pressure problems", "Stroke", "Diabetes", "Inflammatory arthritis", "Blood-thinning medicine", "Recent surgery", "Pregnancy (now)", "None of these"] },
-        { "id": "medicines", "type": "textarea", "label": "Medicines and supplements you take" },
+        { "id": "medicines", "type": "medication_list", "label": "Medicines and supplements you take" },
         { "id": "red_flags", "type": "checkboxes", "label": "Since this started, have you had any of these?", "options": ["Numbness around the groin or buttocks", "New problems passing urine or controlling your bladder or bowels", "Weakness in your legs", "Unexplained weight loss", "Fever or night sweats", "Pain that is worse at night and not eased by rest", "None of these"] },
         { "id": "red_flag_note", "type": "paragraph", "label": "If you have new numbness around the groin, or new bladder or bowel problems, seek urgent medical help today rather than waiting for this appointment." },
         { "id": "gp", "type": "text", "label": "Your GP or family doctor (name and practice)" },

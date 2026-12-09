@@ -257,7 +257,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Painkillers and other medicines you take"
         }
       ]

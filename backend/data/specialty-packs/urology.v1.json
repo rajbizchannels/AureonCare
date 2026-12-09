@@ -230,7 +230,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Current medicines, with doses",
           "required": true
         }
