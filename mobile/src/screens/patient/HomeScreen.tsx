@@ -9,7 +9,7 @@ import {
 } from '@/components/ui';
 import { formatDate, formatTime, fullName, isUpcoming, useResource } from '@/lib/useResource';
 import {
-  canPatientCancel, formatMoney, greetingFor, isJoinable, nextVisit, relativeTo, totalOutstanding,
+  CANCEL_FEE_WARNING, canPatientCancel, cancelledMessage, formatMoney, greetingFor, isJoinable, nextVisit, relativeTo, totalOutstanding,
   unpaidInvoices,
 } from '@/lib/agenda';
 import { useLayout } from '@/lib/device';
@@ -54,6 +54,7 @@ export const PatientHomeScreen: React.FC<{
   const { gutter, maxContentWidth } = useLayout();
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const patientId = account?.id;
 
   const home = useResource<HomeData>(async () => {
@@ -106,8 +107,7 @@ export const PatientHomeScreen: React.FC<{
       if (!patientId) return;
       Alert.alert(
         'Cancel this appointment?',
-        `${formatDate(appointment.start_time)} at ${formatTime(appointment.start_time)}. ` +
-          "Check your practice's cancellation policy if it is less than a day away.",
+        `${formatDate(appointment.start_time)} at ${formatTime(appointment.start_time)}. ${CANCEL_FEE_WARNING}`,
         [
           { text: 'Keep it', style: 'cancel' },
           {
@@ -116,9 +116,13 @@ export const PatientHomeScreen: React.FC<{
             onPress: () => {
               setCancelling(appointment.id);
               setActionError(null);
+              setNotice(null);
               api
                 .cancelAppointment(patientId, appointment.id)
-                .then(() => removeCalendarEvent(calendarScope, appointment.id).catch(() => false))
+                .then((out) => {
+                  setNotice(cancelledMessage(out?.fee, home.data?.billing?.currency));
+                  return removeCalendarEvent(calendarScope, appointment.id).catch(() => false);
+                })
                 .then(() => home.reload())
                 .catch((e: unknown) =>
                   setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')
@@ -152,6 +156,7 @@ export const PatientHomeScreen: React.FC<{
       {home.loading ? <Skeleton rows={3} /> : null}
       {home.error ? <ErrorNote message={home.error} onRetry={() => void home.retry()} /> : null}
       {actionError ? <ErrorNote message={actionError} /> : null}
+      {notice ? <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
 
       {!home.loading && next ? (
         <Card style={styles.nextCard}>
@@ -303,6 +308,7 @@ const DoorCard: React.FC<{
 
 const useStyles = makeStyles((c, t) => StyleSheet.create({
   fill: { flex: 1, backgroundColor: c.bg },
+  notice: { ...type.sm, color: c.successText },
   content: { paddingVertical: space.lg, gap: space.md, alignSelf: 'center', width: '100%' },
   greeting: { ...type.display, color: c.text, fontWeight: '700', letterSpacing: -0.3 },
   date: { ...type.base, color: c.textSecondary, marginTop: 2 },
