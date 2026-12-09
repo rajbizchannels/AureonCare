@@ -17,6 +17,8 @@ import { radius, space, type, HIT_SLOP_MIN } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 import type { Appointment, FormSubmission, PatientInvoices } from '@/lib/api';
 import { timeOf } from '@/lib/time';
+import { removeCalendarEvent } from '@/lib/deviceCalendar';
+import { useCalendarScope } from '@/components/CalendarButton';
 
 const OUTSTANDING_FORM = /^(pending|requested|sent|in_progress|draft)$/i;
 
@@ -48,6 +50,7 @@ export const PatientHomeScreen: React.FC<{
   const { colors } = useTheme();
   const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
+  const calendarScope = useCalendarScope();
   const { gutter, maxContentWidth } = useLayout();
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -115,6 +118,7 @@ export const PatientHomeScreen: React.FC<{
               setActionError(null);
               api
                 .cancelAppointment(patientId, appointment.id)
+                .then(() => removeCalendarEvent(calendarScope, appointment.id).catch(() => false))
                 .then(() => home.reload())
                 .catch((e: unknown) =>
                   setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')
@@ -125,7 +129,7 @@ export const PatientHomeScreen: React.FC<{
         ]
       );
     },
-    [api, patientId, home]
+    [api, patientId, home, calendarScope]
   );
 
   return (

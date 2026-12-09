@@ -31,6 +31,8 @@
         "NSCameraUsageDescription": "Take a photo to send to your care team or add to your records.",
         "NSPhotoLibraryUsageDescription": "Attach an existing photo to a message or record.",
         "NSFaceIDUsageDescription": "Unlock AureonCare without re-entering your password.",
+        "NSCalendarsUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+        "NSCalendarsFullAccessUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -74,7 +76,9 @@
       },
       "permissions": [
         "CAMERA",
-        "USE_BIOMETRIC"
+        "USE_BIOMETRIC",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -98,6 +102,13 @@
           "photosPermission": "Attach an existing photo to a message or record.",
           "cameraPermission": "Take a photo to send to your care team or add to your records.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+          "remindersPermission": false
         }
       ]
     ],

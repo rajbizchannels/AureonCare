@@ -329,6 +329,20 @@ nothing clinical); **Offer** marks the next person for a day as offered for
 so the screen says whom to call); **Mark booked**; and **Remove** for an admin
 (`DELETE /waitlist/:id` refuses a receptionist).
 
+**Add to calendar** — on a patient's upcoming visits and on staff Schedule
+rows. `src/lib/calendarEvents.ts` builds the event (pure, unit tested):
+title, time, location and video link; a **staff** event says "Visit: R.D."
+and nothing clinical, since phone calendars sync to iCloud, Google and work
+accounts; a patient event names the clinician and visit type but never the
+reason. `src/lib/deviceCalendar.ts` asks for calendar access only on the tap,
+writes to the default calendar, and keeps `appointment → event id` plus a
+fingerprint of what the event shows in AsyncStorage
+(`aureoncare.calendar.links`, scoped to server and account). So a second tap
+does not duplicate, a moved visit shows **Update calendar** and rewrites the
+same event, an event the person deleted is created again, and cancelling a
+visit removes its event (without prompting). Permission strings are in
+`app.json` (`expo-calendar` plugin, reminders off).
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
 was removed), reschedule (the portal `PUT` does not check clashes) and food
 diary.
