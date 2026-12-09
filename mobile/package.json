@@ -24,6 +24,7 @@
     "expo-crypto": "~15.0.0",
     "expo-document-picker": "~14.0.0",
     "expo-file-system": "~19.0.0",
+    "expo-image-manipulator": "~14.0.8",
     "expo-image-picker": "~17.0.0",
     "expo-intent-launcher": "~13.0.8",
     "expo-linking": "~8.0.0",

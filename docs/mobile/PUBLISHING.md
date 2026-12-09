@@ -115,7 +115,7 @@ these):
 
 | Permission | Platform | Used for |
 |---|---|---|
-| Camera (`NSCameraUsageDescription`, `CAMERA`) | both | Taking a photo to attach to a secure message or record |
+| Camera (`NSCameraUsageDescription`, `CAMERA`) | both | Taking a photo to attach to a secure message or record, or of a meal in the food diary |
 | Photo library (`NSPhotoLibraryUsageDescription`) | iOS | Attaching an existing photo |
 | Face ID (`NSFaceIDUsageDescription`, `USE_BIOMETRIC`, plus `USE_FINGERPRINT` from the plugin for Android 7–8) | both | Optional biometric unlock |
 | Calendar (`NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription`, `READ_CALENDAR`, `WRITE_CALENDAR`; `expo-calendar` plugin with reminders off) | both | **Add to calendar** on a patient's upcoming visit or a staff appointment. Asked only when that button is tapped, never at launch. Full access (not write-only) is needed so the app can update the event it added when a visit moves, and remove it when the patient cancels |
@@ -285,7 +285,7 @@ third-party analytics or crash SDK in the app today; re-check if one is added.
 | Health & fitness → Health | Yes: appointments, records, forms, diagnoses and medications shown from the practice | App functionality |
 | Financial info → Payment info | **No** (cards are entered on Stripe's hosted page, not in the app) | — |
 | Financial info → Other financial info / purchase history | Yes: invoices and balances | App functionality |
-| User content → Photos | Yes: photos attached to messages and records | App functionality |
+| User content → Photos | Yes: photos attached to messages and records, and meal photos in the food diary | App functionality |
 | User content → Emails or text messages / Other user content | Yes: secure messages, form answers, signatures | App functionality |
 | Identifiers → User ID | Yes: account ID | App functionality |
 | Identifiers → Device ID | No | — |
@@ -305,7 +305,7 @@ Play Console → App content → Data safety. The same facts as above:
   - **Health and fitness: health info.**
   - Financial info: purchase history (invoices). Payment card data is
     collected by Stripe, not by this app.
-  - Photos and videos: photos (attachments).
+  - Photos and videos: photos (attachments, food-diary meal photos).
   - Messages: other in-app messages.
   - Files and docs: documents and form submissions.
   - **Calendar events: not collected.** The calendar permission is used on
@@ -408,9 +408,11 @@ and keep it working:
    invoice, a pending intake form and a message thread. Never copy real
    patient data, even "anonymised".
    Set the demo practice's specialty to **nutrition**. Nutrition turns on
-   both Classes and Meal plan (`/patient-portal/:id/features`), so the
+   Classes, Meal plan and Food diary (`/patient-portal/:id/features`), so the
    reviewer sees every patient screen. Add one upcoming bookable class, a
-   shared active meal plan and one due recall. Add **two waitlist entries**
+   shared active meal plan with daily targets, a few **food-diary entries**
+   for today and yesterday (one from the food search, one free text, one with
+   a photo of food) and one due recall. Add **two waitlist entries**
    (one waiting, one already offered) for invented patients with a demo phone
    number and a team-controlled email, so the front-desk Waitlist screen is
    not empty.
@@ -419,7 +421,7 @@ and keep it working:
 
    | Account | Role | What the reviewer sees |
    |---|---|---|
-   | `review.patient@<demo domain>` | patient (portal account: invite it, then activate it yourself) | Home, Visits, Book, Messages, Billing, Classes, Meal plan, Records and forms |
+   | `review.patient@<demo domain>` | patient (portal account: invite it, then activate it yourself) | Home, Visits, Book, Messages, Billing, Classes, Meal plan, Food diary, Records and forms |
    | `review.clinician@<demo domain>` | `doctor` | Today, Schedule, Messages, Patients, Tasks, Recalls, patient summary, Join video, Start / Complete visit |
    | `review.frontdesk@<demo domain>` (optional) | `receptionist` | The front-desk shell: no Chart or Orders, and no review queue; More → Waitlist (admin and receptionist only) |
 
@@ -451,6 +453,9 @@ and keep it working:
      accounts."
    - "Call and Email on the staff Waitlist open the phone's dialler and mail
      app; nothing is sent from the app itself."
+   - "Food diary (More → Food diary) is for patients of nutrition practices:
+     the camera or photo library is used only when the patient chooses to add
+     a meal photo, and the practitioner can see the diary."
 5. Check before every submission that the demo accounts still sign in, and
    that the demo practice's dates are refreshed so "today" and upcoming
    appointments exist.
