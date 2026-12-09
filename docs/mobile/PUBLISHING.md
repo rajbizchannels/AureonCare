@@ -423,7 +423,7 @@ and keep it working:
    |---|---|---|
    | `review.patient@<demo domain>` | patient (portal account: invite it, then activate it yourself) | Home, Visits, Book, Messages, Billing, Classes, Meal plan, Food diary, Records and forms |
    | `review.clinician@<demo domain>` | `doctor` | Today, Schedule, Messages, Patients, Tasks, Recalls, patient summary, Join video, Start / Complete visit |
-   | `review.frontdesk@<demo domain>` (optional) | `receptionist` | The front-desk shell: no Chart or Orders, and no review queue; More → Waitlist (admin and receptionist only) |
+   | `review.frontdesk@<demo domain>` (optional) | `receptionist` | The front-desk shell: no Chart or Orders, and no review queue; More → Waitlist (admin and receptionist only), More → Invoices and payments (view only) |
 
    Use a mailbox the team controls for these addresses, and long random
    passwords kept in the company password manager. If the practice requires

@@ -367,6 +367,20 @@ shown as-is. If the patient added the visit to their phone's calendar, that
 event is moved too, without a permission prompt (`refreshCalendarEvent`).
 Helpers in `src/lib/reschedule.ts` (pure, unit tested).
 
+**Invoices and payments (staff)** — More → Invoices and payments, for roles
+with Accounts → Payments view (`canViewPayments` in `src/lib/payments.ts`).
+The list is `GET /billing/invoices`, filtered on the phone (balance due or
+all, search by invoice number or patient). An invoice opens a sheet with its
+totals, superbill (View/Share), and payments (`GET
+/billing/invoices/:id/payments`). **Record payment** (admin and billing
+manager by default) takes cash, cheque (the cheque number is required),
+bank transfer or other, with the amount (defaults to the balance; "12,50"
+works), date received and notes, checked on the phone as the server checks
+them, then `POST …/payments`. **Void** (admin; manual payments only, never
+card payments, which are refunded in Stripe) asks for a reason. The role
+checks only hide buttons: a practice can change the grants, and the server's
+403 is shown as written.
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
 was removed).
 

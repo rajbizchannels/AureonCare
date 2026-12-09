@@ -8,6 +8,9 @@ import { documentPath, type DocRef } from './documents';
 import type { StaffWaitlistEntry } from './waitlist';
 import type { DiaryEntry, DiaryPage, FoodHit } from './foodDiary';
 import type { CancellationFee } from './agenda';
+import type {
+  InvoicePayments, InvoicePaymentSummary, ManualPaymentInput, PaymentRow, StaffInvoice,
+} from './payments';
 
 /**
  * Client for the AureonCare API.
@@ -922,6 +925,39 @@ export class ApiClient {
 
   listClaims(): Promise<Claim[]> {
     return this.request('/claims');
+  }
+
+  // ── Invoices and payments taken at the desk (Accounts → Payments) ─────────
+
+  listStaffInvoices(status?: string): Promise<StaffInvoice[]> {
+    return this.request(`/billing/invoices${status ? `?status=${encodeURIComponent(status)}` : ''}`);
+  }
+
+  getInvoicePayments(invoiceId: string): Promise<InvoicePayments> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/payments`);
+  }
+
+  /** 201 { payment, invoice }. Errors carry `field` (and `code: 'overpayment'` with `balanceDue`). */
+  recordInvoicePayment(
+    invoiceId: string,
+    input: ManualPaymentInput,
+  ): Promise<{ payment: PaymentRow; invoice: InvoicePaymentSummary }> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/payments`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  }
+
+  /** Manual payments only; needs the void (delete) grant, an admin by default. */
+  voidInvoicePayment(
+    invoiceId: string,
+    paymentId: string,
+    reason: string,
+  ): Promise<{ payment: PaymentRow; invoice: InvoicePaymentSummary }> {
+    return this.request(
+      `/billing/invoices/${encodeURIComponent(invoiceId)}/payments/${encodeURIComponent(paymentId)}/void`,
+      { method: 'POST', body: JSON.stringify({ reason }) },
+    );
   }
 
   // ── Account ───────────────────────────────────────────────────────────────
