@@ -47,7 +47,7 @@ const TIPS = {
       'Keep Sandbox until Availity moves the app to a production plan. Then switch to Production.',
       'Save, click Test connection (this only checks the token), then click "Use as clearinghouse".',
     ],
-    note: 'Claims are not sent through the API. Download each claim\'s 837 file and upload it in Availity.',
+    note: 'Eligibility (with copay and deductible) and pre-authorisation requests go through the API. Claims do not: download each claim\'s 837 file and upload it in Availity.',
   }),
   ssi_group: () => ({
     title: 'SSI Group (clearinghouse)',

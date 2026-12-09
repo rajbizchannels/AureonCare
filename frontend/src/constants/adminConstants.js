@@ -260,7 +260,7 @@ export const VENDOR_GROUPS = {
       },
       availity: {
         label: 'Availity',
-        summary: 'Real-time eligibility through the API. To submit a claim, download its 837 file and upload it in Availity.',
+        summary: 'Real-time eligibility and pre-authorisation through the API. To submit a claim, download its 837 file and upload it in Availity.',
         fields: OAUTH_FIELDS,
         envLabels: ['Sandbox', 'Production'],
       },
