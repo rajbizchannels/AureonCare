@@ -43,8 +43,8 @@ by the practice's specialties (`/features`).
 | Role(s) | Phone tabs | Extra tabs on a tablet | More (when allowed) |
 |---|---|---|---|
 | Patient | Home · Visits · Book · Messages · More | none | Records and forms, **Billing and payments**, **Classes**\*, **Meal plan**\*\*, My profile, Sick notes, Find a practice, Notifications |
-| Clinician (`doctor`, `nurse`) | Today · Schedule · Messages · Patients · Tasks · More | Chart, Orders | Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
-| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, **Waitlist** (receptionist only), Notifications, Two-factor |
+| Clinician (`doctor`, `nurse`) | Today · Schedule · Messages · Patients · Tasks · More | Chart, Orders | Switch practice, **Recalls due**, **Invoices and payments** (view; doctor), Notifications, Forms, Two-factor |
+| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, **Waitlist** (receptionist only), **Invoices and payments** (record: billing manager), Notifications, Two-factor |
 | Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, **Waitlist**, Notifications, Forms, Two-factor |
 
 \* only for specialties that run groups. \*\* only for nutrition practices.
@@ -75,7 +75,7 @@ why.
 | Tasks | Some | Yes | Yes | |
 | Recalls (patients due back) | Common in dental / therapy tools *(verify per product)* | No | **Added** | More → Recalls due: call from the row and record the outcome, or send the email reminder (`/api/recalls`, appointments module) |
 | Waitlist (staff side) | Jane, others | No | **Added** | More → Waitlist, admin and receptionist only (as `/api/waitlist/admin/*` is). Filter by status and wanted date; each row shows the time window, clinician and visit type asked for, with Call and Email (a non-clinical message) via the phone's apps. "Offer" marks the next person for a day as offered for 24 h (`notify-next`; the server does not contact them), "Mark booked" closes the entry, and an admin can remove one. Booking the slot itself stays in Schedule or on the web |
-| Record a payment (cash, cheque) | Common | No | Deferred | `POST /api/payments` is claim-based and does not post against invoices. Posting is billing-console work on the web |
+| Record a payment (cash, cheque) | Common | No | **Added** | More → **Invoices and payments** (staff with Accounts → Payments view): invoices with a balance or all, search by number or patient; an invoice's payments, its superbill, **Record payment** (cash, cheque with its number, bank transfer, other; amount defaults to the balance, date received not in the future) for admin and billing manager, and **Void** with a reason for an admin, manual payments only. `GET/POST /billing/invoices/:id/payments`, `POST …/payments/:pid/void`. The practice can change the grants; a 403 is shown as written |
 | Sick notes and forms | Rare | Yes | Yes | |
 | Document review queue | Rare | Yes | Yes | Accept or reject patient uploads from Today |
 | Push notifications (new message, booking) | Common | No | Deferred | No device-token endpoint in the backend; `expo-notifications` was removed until there is one (see Follow-ups) |
