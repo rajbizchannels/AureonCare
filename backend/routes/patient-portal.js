@@ -591,29 +591,37 @@ router.get('/:patientId/appointment-slots', async (req, res) => {
   }
 });
 
-// Delete patient appointment
-router.delete('/:patientId/appointments/:appointmentId', async (req, res) => {
+// Cancels one of this patient's appointments (POST …/cancel and the older DELETE). Sends the
+// response: { appointment, fee?: { amount, invoiceId, ... } }.
+async function cancelAndRespond(req, res, { legacyDelete = false } = {}) {
+  const { patientId, appointmentId } = req.params;
   try {
-    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped on /:patientId routes
-    const { patientId, appointmentId } = req.params;
-
-    const result = await pool.query(
-      'DELETE FROM appointments WHERE id = $1 AND patient_id = $2 RETURNING *',
-      [appointmentId, patientId]
-    );
-
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Appointment not found or not authorized to delete' });
-    }
-
-    res.json({ message: 'Appointment deleted successfully', appointment: result.rows[0] });
-  } catch (error) {
-    console.error('Error deleting appointment:', error);
-    // A constraint the request broke is the caller's to fix, not a server fault.
-    if (sendDbError(res, error, 'Failed to delete appointment')) return;
-    res.status(500).json({ error: 'Failed to delete appointment' });
+    const out = await require('../services/appointmentCancellation').cancelAppointment(req.app.locals.pool, req.db, {
+      appointmentId, patientId, practiceId: req.tenant && req.tenant.practiceId, schemaName: req.tenant && req.tenant.schemaName,
+      actorId: patientId, actorRole: 'patient', reason: req.body && req.body.reason,
+      source: legacyDelete ? 'patient_portal_delete' : 'patient_portal', ip: req.ip, userAgent: req.get('user-agent') || null,
+    });
+    const body = { appointment: out.appointment };
+    if (out.fee) body.fee = out.fee;
+    // Older clients read `message` from the DELETE response.
+    if (legacyDelete) body.message = 'Appointment cancelled successfully';
+    return res.json(body);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json(e.body || { error: e.message });
+    console.error('[portal] cancel:', e.message);
+    if (sendDbError(res, e, 'Failed to cancel appointment')) return;
+    return res.status(500).json({ error: 'Failed to cancel appointment' });
   }
-});
+}
+
+// Cancel an appointment. Body: { reason? }. Held to the practice's rules: 403 code 'not_allowed'
+// when online cancellation is off, 403 code 'notice_period' (+ noticeHours) inside the notice
+// period. A late cancellation raises the appointment type's late-cancellation fee.
+router.post('/:patientId/appointments/:appointmentId/cancel', (req, res) => cancelAndRespond(req, res));
+
+// The older "delete" is a cancellation too. It used to remove the row outright, which also
+// erased the deposit link, any fee and the history the practice must keep.
+router.delete('/:patientId/appointments/:appointmentId', (req, res) => cancelAndRespond(req, res, { legacyDelete: true }));
 
 // Get patient profile
 router.get('/:patientId/profile', async (req, res) => {

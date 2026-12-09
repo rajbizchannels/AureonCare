@@ -1291,6 +1291,9 @@ const api = {
   // Move an appointment: { start_time: 'YYYY-MM-DD HH:MM:SS', provider_id?, reason? }.
   portalRescheduleAppointment: (patientId, appointmentId, data) =>
     api._portalCall(patientId, `/appointments/${appointmentId}/reschedule`, { method: 'POST', body: data, fail: 'Failed to reschedule appointment' }),
+  // { reason? } → { appointment, fee?: { amount, invoiceId } }. 403 code 'notice_period' / 'not_allowed'.
+  portalCancelAppointment: (patientId, appointmentId, data = {}) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/cancel`, { method: 'POST', body: data, fail: 'Failed to cancel appointment' }),
   portalGetWaitlist: (patientId) => api._portalCall(patientId, '/waitlist', { fail: 'Failed to load waitlist' }),
   portalAddToWaitlist: (patientId, data) =>
     api._portalCall(patientId, '/waitlist', { method: 'POST', body: data, fail: 'Failed to add to waitlist' }),
