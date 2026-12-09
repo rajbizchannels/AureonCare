@@ -1,6 +1,8 @@
 import React from 'react';
 import { AppState, View } from 'react-native';
-import { NavigationContainer, DarkTheme, DefaultTheme, type Theme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, DefaultTheme, createNavigationContainerRef, type Theme } from '@react-navigation/native';
+import { listenForTaps } from '@/lib/pushRegistration';
+import { pushTarget } from '@/lib/push';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import {
@@ -517,12 +519,34 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'FormTemplates', title: 'Fill a form', component: FormTemplatesScreen },
 ];
 
+/** Lets a tapped push notification open a screen from outside the tree. */
+const navigationRef = createNavigationContainerRef<Record<string, object | undefined>>();
+
 export const RootNavigator: React.FC = () => {
   const { navTheme, stackScreenOptions } = useNavChrome();
-  const { status } = useSession();
+  const { status, role } = useSession();
+
+  // A tapped notification opens what it is about once the person is signed in. One that
+  // arrives while signed out waits: after sign-in it is opened (the latest one only).
+  const pendingTap = React.useRef<Record<string, unknown> | undefined>(undefined);
+  const openTap = React.useCallback((data: Record<string, unknown> | undefined) => {
+    if (status !== 'signed-in' || !navigationRef.isReady()) { pendingTap.current = data; return; }
+    const target = pushTarget(data as never, role);
+    try {
+      if (target.kind === 'tab') navigationRef.navigate('App', { screen: target.screen, params: target.params });
+      else navigationRef.navigate(target.screen, target.params);
+    } catch { /* a tab this role does not have: stay put */ }
+  }, [status, role]);
+  React.useEffect(() => listenForTaps(openTap), [openTap]);
+  React.useEffect(() => {
+    if (status === 'signed-in' && pendingTap.current) {
+      const data = pendingTap.current; pendingTap.current = undefined;
+      setTimeout(() => openTap(data), 300);
+    }
+  }, [status, openTap]);
 
   return (
-    <NavigationContainer theme={navTheme}>
+    <NavigationContainer theme={navTheme} ref={navigationRef}>
       {status === 'loading' ? (
         <View style={{ flex: 1, backgroundColor: navTheme.colors.background }}>
           <Loading />

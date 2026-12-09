@@ -131,9 +131,11 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('reception cannot open the dental chart (clinical records)', (await call('GET', `/api/dental-chart/patients/${P}`, desk.token)).status === 403);
 
   // ── 3. psychotherapy notes ───────────────────────────────────────────────────────
+  { const gs = await call('GET', '/api/group-sessions', admin.token);
+    check(`staff Group Sessions are off for a dental/dermatology/GP practice (got ${gs.status})`, gs.status === 403 && gs.body.code === 'feature_not_enabled'); }
   check('psychotherapy notes are off for a practice not set up for mental health', (await call('GET', `/api/psychotherapy-notes/patients/${P}`, doc.token)).status === 403);
   const applied = await call('POST', '/api/practice-setup/apply', admin.token, { specialtyCodes: ['behavioral_health'], mode: 'seed', acknowledgeUnreviewed: true });
-  check(`the practice is set up for behavioural health (got ${applied.status})`, applied.status === 200);
+  check(`the practice is set up for behavioural health (got ${applied.status} ${applied.status !== 200 ? JSON.stringify(applied.body).slice(0, 300) : ""})`, applied.status === 200);
   await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: ['behavioral_health', ...SPECIALTIES] });
   const SECRET = `Explored the patient's relationship with their father ${RUN}`;
   const note = await call('POST', `/api/psychotherapy-notes/patients/${P}`, doc.token, { body: SECRET, session_date: day(0) });
@@ -173,11 +175,17 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('GAD-7 scored (9, Mild)', gad.latest && gad.latest.total === 9 && gad.latest.severity === 'Mild');
   check('reception cannot see outcome measures', (await call('GET', `/api/outcome-measures/patients/${P}`, desk.token)).status === 403);
 
+  // ── quick clinical note from the phone app: signed by whoever saves it ──
+  { const qn = await call('POST', '/api/medical-records', doc.token, { patientId: P, recordType: 'clinical_note', title: 'SOAP note', description: 'Subjective:\nBetter today' });
+    check(`a quick clinical note is saved, signed by the clinician (got ${qn.status})`, qn.status === 201 && qn.body.provider_id === doc.id && qn.body.record_type === 'clinical_note' && Boolean(qn.body.record_date));
+    check('a note with no patient is refused', (await call('POST', '/api/medical-records', doc.token, { recordType: 'clinical_note', description: 'x' })).status === 400); }
+
   // ── 4. superbill + statement ─────────────────────────────────────────────────────
   const { rows: [dx] } = await pool.query(`INSERT INTO ${S}.diagnosis (patient_id, provider_id, diagnosis_code, diagnosis_name, status, diagnosed_date) VALUES ($1,$2,'F32.1','Moderate depressive episode','active',CURRENT_DATE) RETURNING id`, [P, doc.id]);
   const inv = await call('POST', '/api/billing/invoices', doc.token, { patientId: P, providerId: doc.id, status: 'sent', issueDate: day(-40), dueDate: day(-35), subtotal: 150, totalAmount: 150, diagnosisIds: [dx.id],
     items: [{ description: 'Psychotherapy, 53 minutes', quantity: 1, unitPrice: 150, total: 150, cptCode: '90837', icdCode: 'F32.1' }] });
-  await call('POST', '/api/billing/payments', doc.token, { invoiceId: inv.body.id, patientId: P, amount: 100, paymentMethod: 'credit_card', paymentDate: day(-30) });
+  // Recording a payment needs payment permission (front desk / billing / admin), not a clinician's.
+  await call('POST', '/api/billing/payments', admin.token, { invoiceId: inv.body.id, patientId: P, amount: 100, paymentMethod: 'credit_card', paymentDate: day(-30) });
   const sb = await call('GET', `/api/billing/invoices/${inv.body.id}/superbill?format=json`, doc.token);
   check(`a superbill carries the practice and provider identifiers, codes and payments (got ${sb.status})`, sb.status === 200
     && sb.body.practice.npi === '1234567893' && sb.body.practice.tax_id === 'IE1234567T' && sb.body.provider.npi === '1245319599'

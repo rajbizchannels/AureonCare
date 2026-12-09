@@ -178,9 +178,11 @@ router.post('/835/upload', upload.single('file'), async (req, res) => {
 });
 
 // Generate EDI 837 file for a claim
-router.post('/837/generate/:claimId', async (req, res) => {
-  try {
-    const { claimId } = req.params;
+/**
+ * The claim's 837P as text, from its claim, patient, provider and the practice's clearinghouse
+ * settings. null when the claim does not exist. Used by the export and by direct submission.
+ */
+async function build837(req, claimId) {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
 
     // Get claim with patient and provider information
@@ -196,7 +198,7 @@ router.post('/837/generate/:claimId', async (req, res) => {
     );
 
     if (claimQuery.rows.length === 0) {
-      return res.status(404).json({ error: 'Claim not found' });
+      return null;
     }
 
     const claim = claimQuery.rows[0];
@@ -296,6 +298,17 @@ router.post('/837/generate/:claimId', async (req, res) => {
     // Generate 837 file
     const edi837Content = generate837File(claimData, submitterInfo);
 
+    return { claim, edi837Content };
+}
+
+router.post('/837/generate/:claimId', async (req, res) => {
+  try {
+    const { claimId } = req.params;
+    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const built = await build837(req, claimId);
+    if (!built) return res.status(404).json({ error: 'Claim not found' });
+    const { claim, edi837Content } = built;
+
     // Save the submission record (optional - table may not exist yet)
     try {
       await pool.query(
@@ -343,7 +356,32 @@ router.post('/837/submit/:claimId', async (req, res) => {
         downloadAvailable: true
       });
     }
-    // Availity and SSI Group take claims as uploaded 837 files: nothing is sent from here.
+    // SSI Group with an SFTP host: the 837 goes straight to SSI's upload folder.
+    if (ch.type === 'ssi_group' && ch.client && typeof ch.client.canUpload === 'function' && ch.client.canUpload()) {
+      if (!ch.client.receiverId) {
+        return res.status(400).json({ error: 'Add SSI Group\'s receiver ID (Settings → Integrations → Clearinghouse) before submitting: it goes in the 837 envelope.' });
+      }
+      const built = await build837(req, claimId);
+      if (!built) return res.status(404).json({ error: 'Claim not found' });
+      const fileName = `837_${built.claim.claim_number || claimId}_${Date.now()}.txt`;
+      const up = await ch.client.uploadClaimFile(fileName, built.edi837Content);
+      if (!up.success) {
+        return res.status(502).json({ error: `SSI Group did not accept the upload: ${up.error}`, downloadAvailable: true });
+      }
+      await pool.query(`UPDATE claims SET status = 'Submitted', updated_at = NOW() WHERE id::text = $1::text`, [claimId]);
+      try {
+        await pool.query(
+          `INSERT INTO claim_submissions (claim_id, submission_type, submission_date, status, submission_id, edi_content, created_at)
+           VALUES ($1, 'EDI_837', NOW(), 'submitted', $2, $3, NOW())`,
+          [claimId, up.remotePath, built.edi837Content]);
+      } catch { /* claim_submissions is optional */ }
+      return res.json({
+        success: true, status: 'submitted', clearinghouse: 'ssi_group', claimNumber: built.claim.claim_number,
+        submissionId: up.remotePath, message: `Claim uploaded to SSI Group (${up.remotePath}).`,
+      });
+    }
+
+    // Availity, and SSI Group without SFTP, take claims as uploaded 837 files: nothing is sent from here.
     if (ch.capabilities.claimSubmission !== 'api') {
       return res.status(409).json({
         error: 'Export the 837 file for upload',

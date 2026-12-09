@@ -190,6 +190,18 @@ const hoursFromNow = (h) => wall(new Date(Date.now() + h * 3600000));
   const dNotice = await app('DELETE', `${P}/appointments/${dSoon}`, pat.token);
   check('DELETE keeps to the notice period too', dNotice.status === 403 && dNotice.body.code === 'notice_period' && (await row(dSoon)).status === 'scheduled');
 
+  // ── the confirmation email points at the portal, not at a POST-only API route ──────
+  {
+    const { renderAppointmentConfirmationEmail } = require('../../services/emailTemplates');
+    const html = renderAppointmentConfirmationEmail({
+      appointment: { id: 'apt-123', start_time: new Date().toISOString(), appointment_type: 'Check-up', duration_minutes: 30, reason: 'x' },
+      patient: { first_name: 'A', last_name: 'B' }, provider: { first_name: 'C', last_name: 'D' }, frontendUrl: 'https://app.example.test/',
+    });
+    check('email Cancel button opens the portal cancel dialog', html.includes('https://app.example.test/?type=patient&amp;appointment=apt-123&amp;action=cancel') || html.includes('https://app.example.test/?type=patient&appointment=apt-123&action=cancel'));
+    check('email offers Reschedule through the portal too', html.includes('action=reschedule'));
+    check('email no longer links to /api/scheduling/cancel', !html.includes('/api/scheduling/cancel'));
+  }
+
   // ── the old reschedule route is no longer open either ─────────────────────────────
   const r1 = await appt(pat.id, doctor.id, dayAt(D, 8));
   check('UNAUTHENTICATED /scheduling/reschedule -> 401', (await app('POST', `/scheduling/reschedule/${r1}`, null, { newStartTime: dayAt(D, 7) })).status === 401);

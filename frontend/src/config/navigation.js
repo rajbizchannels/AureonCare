@@ -148,6 +148,7 @@ export const getNavigation = (t = {}) => [
             icon: Users,
             module: 'groupSessions',
             access: 'practiceManagement',
+            feature: 'groupClasses',
           },
           {
             id: 'scheduling.waitlist',

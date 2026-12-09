@@ -173,7 +173,7 @@ const DynamicFormBuilder = ({
                 <FieldIcon className={`w-4 h-4 flex-shrink-0 ${dark ? 'text-blue-400' : 'text-blue-600'}`} />
                 <span className={`flex-1 text-sm font-medium truncate ${dark ? 'text-slate-200' : 'text-gray-800'}`}>
                   {field.label}
-                  {field.required && <span className="text-red-400 ml-1 text-xs">*</span>}
+                  {field.required && <span className="text-red-600 dark:text-red-400 ml-1 text-xs">*</span>}
                 </span>
                 <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
                   {field.type}

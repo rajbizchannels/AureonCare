@@ -22,6 +22,8 @@ const router = express.Router();
 router.use(authenticate);
 router.use(requireModuleAccess('appointments', 'group_sessions'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling);
+// Classes and groups belong to the specialties that run them (services/clinicalFeatures.js).
+router.use(require('../services/clinicalFeatures').requireFeature('groupClasses', 'Group sessions are not enabled for your practice\'s specialty.'));
 
 const schemaOf = (req) => {
   const s = req.tenant && req.tenant.schemaName;

@@ -87,6 +87,21 @@ const names = (rows) => (Array.isArray(rows) ? rows : []).map((r) => r.name);
   check(`a new type may reuse a deleted type's name (got ${again.status})`, again.status === 201);
   check('a live name is still unique', (await call('POST', '/api/appointment-types', A, { name: `Other ${RUN}` })).status === 400 && other.status === 201);
 
+  // ── 1b. A renamed type: older appointments keep the old name, marked with the new one ──────
+  const oldName = `Follow-up ${RUN}`; const newName = `Review visit ${RUN}`;
+  const rt = await call('POST', '/api/appointment-types', A, { name: oldName, durationMinutes: 20 });
+  const rap = await call('POST', '/api/appointments', A, { patient_id: patient, provider_id: u.doctor.id, appointment_type: oldName, start_time: hoursFromNow(150), end_time: hoursFromNow(150.5), duration_minutes: 20 });
+  const ren = await call('PUT', `/api/appointment-types/${rt.body.id}`, A, { name: newName });
+  check(`a type can be renamed (got ${ren.status})`, ren.status === 200 && ren.body.name === newName && (ren.body.previousNames || []).includes(oldName));
+  let ra = await call('GET', `/api/appointments/${rap.body.id}`, A);
+  check(`an appointment booked before the rename keeps the old name, marked renamed (got ${ra.body.appointment_type_status} / ${ra.body.appointment_type_current_name})`,
+    ra.body.appointment_type === oldName && ra.body.appointment_type_status === 'renamed' && ra.body.appointment_type_current_name === newName);
+  const rlist = await call('GET', `/api/appointments?patientId=${patient}`, A);
+  check('...in the appointment list too', (rlist.body || []).some((x) => x.id === rap.body.id && x.appointment_type_current_name === newName));
+  await call('PUT', `/api/appointment-types/${rt.body.id}`, A, { name: oldName });
+  ra = await call('GET', `/api/appointments/${rap.body.id}`, A);
+  check('renaming it back clears the marker', ra.body.appointment_type_status == null && ra.body.appointment_type_current_name == null);
+
   // ── 2. Form templates ───────────────────────────────────────────────────────────────────────
   const tplName = `Intake ${RUN}`;
   const tpl = await call('POST', '/api/form-management/templates', A, { name: tplName, template_type: 'intake', fields: [{ id: 'q1', type: 'text', label: 'How are you?' }] });

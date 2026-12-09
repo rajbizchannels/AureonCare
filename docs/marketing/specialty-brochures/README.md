@@ -22,7 +22,7 @@ node docs/marketing/specialty-brochures/fetch-photos.js     # download the chose
 
 Each brochure has four pages:
 
-1. **Cover**, with a hero photo.
+1. **Cover**, with a hero photo when one is chosen.
 2. **In the room**: a photo of a person doing exactly what the product screen beside it records, the
    four steps of a typical visit, and a facts strip.
 3. **What it does**: six features and a second screen.
@@ -69,7 +69,8 @@ replace a screen, keep it synthetic.
 - search terms;
 - the screen it must match.
 
-Until a slot has a file, the brochure shows a labelled placeholder with the brief.
+Until a slot has a file it is left out: the cover is text-only and the product screen takes the full width
+of the "In the room" page. Photos are optional.
 
 **Licence rules:**
 

@@ -339,6 +339,21 @@ function App() {
 
   const canMessage = isPatient || hasModuleAccess('messages');
 
+  // An appointment link from an email (`/?type=patient&appointment=<id>&action=cancel`):
+  // once the patient is signed in, open their Appointments tab on that visit, with the
+  // cancel dialog when asked. The link itself does nothing without a session.
+  React.useEffect(() => {
+    if (!isAuthenticated || !isPatient) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const appointmentId = params.get('appointment');
+      if (!appointmentId) return;
+      const action = params.get('action') === 'cancel' ? 'cancel' : params.get('action') === 'reschedule' ? 'reschedule' : null;
+      setPortalTabRequest({ tab: 'appointments', appointmentId, action, nonce: Date.now() });
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch { /* no URL */ }
+  }, [isAuthenticated, isPatient]);
+
   // Back from Stripe's Card payments onboarding: open that settings screen (it re-reads the status).
   React.useEffect(() => {
     if (!isAuthenticated || isPatient) return;
@@ -894,12 +909,14 @@ function App() {
   }
   if (publicRoute?.kind === 'payDone') {
     const paid = publicRoute.status === 'paid';
+    const cardSaved = publicRoute.status === 'card_saved';
     return publicPage(
       <div className={`min-h-screen flex items-center justify-center p-6 ${theme === 'dark' ? 'bg-slate-900 text-white' : 'bg-gray-50 text-gray-900'}`}>
         <div className={`max-w-md w-full rounded-2xl border p-8 text-center ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`} data-testid="pay-done">
-          <h1 className="text-2xl font-semibold">{paid ? (t.appPayThanks || 'Thank you — payment received') : (t.appPayNotMade || 'Payment not made')}</h1>
+          <h1 className="text-2xl font-semibold">{cardSaved ? (t.appCardSaved || 'Card saved') : paid ? (t.appPayThanks || 'Thank you — payment received') : (t.appPayNotMade || 'Payment not made')}</h1>
           <p className={`mt-3 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            {paid ? (t.appPayPaidText || 'Your practice has been paid and the invoice will show as paid shortly. A receipt is on its way by email.')
+            {cardSaved ? (t.appCardSavedText || 'Your card is saved with your practice. You can pay with it from your portal or the app, and remove it at any time.')
+              : paid ? (t.appPayPaidText || 'Your practice has been paid and the invoice will show as paid shortly. A receipt is on its way by email.')
               : (t.appPayNotPaidText || 'Nothing was charged. You can use the same link again, or pay from your patient portal.')}
           </p>
           <a href="/" className="mt-6 inline-block px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">{publicRoute.fromPortal ? (t.appBackToPortal || 'Back to your portal') : (t.directorySignIn || 'Sign in')}</a>

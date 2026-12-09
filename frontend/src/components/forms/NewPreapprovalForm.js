@@ -256,7 +256,16 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
     try {
       const newPreapproval = await api.createPreapproval(preapprovalData);
-      addNotification('success', 'Pre-authorization request created successfully');
+      // What the clearinghouse answered, when it was asked: a decision, or why it was not sent.
+      if (submitToClearinghouse && newPreapproval && newPreapproval.clearinghouse_error) {
+        addNotification('alert', `Pre-authorization saved, but not sent: ${newPreapproval.clearinghouse_error}`);
+      } else if (submitToClearinghouse && newPreapproval && newPreapproval.status === 'Approved') {
+        addNotification('success', `Pre-authorization approved${newPreapproval.authorization_number ? ` (authorisation ${newPreapproval.authorization_number})` : ''}`);
+      } else if (submitToClearinghouse && newPreapproval && newPreapproval.status === 'Denied') {
+        addNotification('alert', 'The payer denied this pre-authorization. The response is saved on the request.');
+      } else {
+        addNotification('success', submitToClearinghouse ? 'Pre-authorization request sent to the clearinghouse' : 'Pre-authorization request created successfully');
+      }
 
       // Log successful creation
       logCreate('NewPreapprovalForm', preapprovalData, {

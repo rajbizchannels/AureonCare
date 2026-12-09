@@ -250,7 +250,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Prescribed medicines (some herbs interact with them)",
           "required": true
         },

@@ -107,6 +107,11 @@ function renderPasswordResetEmail({ firstName, resetToken, resetLink }) {
 const fmtDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 const fmtTime = (d) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 const centered = (html) => `<div style="text-align:center;margin:4px 0 16px">${html}</div>`;
+// A patient-portal link to one appointment. It opens the sign-in page first when
+// needed, then the Appointments tab (and the cancel or reschedule dialog).
+const appointmentLink = (frontendUrl, id, action) =>
+  `${String(frontendUrl).replace(/\/+$/, '')}/?type=patient&appointment=${encodeURIComponent(id)}${action ? `&action=${action}` : ''}`;
+
 const fullName = (p) => `${escapeHtml(p.first_name)} ${escapeHtml(p.last_name)}`;
 
 function renderAppointmentConfirmationEmail({ appointment, patient, provider, frontendUrl = process.env.AC_FE_URL }) {
@@ -125,8 +130,9 @@ function renderAppointmentConfirmationEmail({ appointment, patient, provider, fr
       ['Reason:', appointment.reason],
     ],
     (frontendUrl
-      ? centered(emailButton(`${frontendUrl}/appointments/${appointment.id}`, 'View Appointment') +
-          emailButton(`${frontendUrl}/api/scheduling/cancel/${appointment.id}`, 'Cancel Appointment', { secondary: true }))
+      ? centered(emailButton(appointmentLink(frontendUrl, appointment.id), 'View Appointment') +
+          emailButton(appointmentLink(frontendUrl, appointment.id, 'reschedule'), 'Reschedule', { secondary: true }) +
+          emailButton(appointmentLink(frontendUrl, appointment.id, 'cancel'), 'Cancel Appointment', { secondary: true }))
       : '') +
       emailParagraph('If you need to cancel or reschedule, please do so at least 24 hours in advance.') +
       emailParagraph(`Thank you for choosing ${escapeHtml(product())}!`, { margin: '0' })
@@ -149,7 +155,7 @@ function renderAppointmentReminderEmail({ appointment, patient, provider, fronte
       ['Appointment Type:', appointment.appointment_type],
       ['Duration:', `${appointment.duration_minutes} minutes`],
     ],
-    (frontendUrl ? centered(emailButton(`${frontendUrl}/appointments/${appointment.id}`, 'View Details')) : '') +
+    (frontendUrl ? centered(emailButton(appointmentLink(frontendUrl, appointment.id), 'View Details')) : '') +
       emailParagraph('<strong>Please arrive 15 minutes early</strong> for check-in.') +
       emailParagraph('If you need to cancel or reschedule, please contact us as soon as possible.') +
       emailParagraph('We look forward to seeing you!', { margin: '0' }),

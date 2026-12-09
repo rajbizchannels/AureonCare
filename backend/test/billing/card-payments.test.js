@@ -31,6 +31,8 @@ const BASE = `http://127.0.0.1:${process.env.PORT}`;
 const calls = [];
 const accounts = {};
 let failConnect = false;
+const pms = {}; // saved cards, by PaymentMethod id
+const addPm = (customer, last4) => { const id = 'pm_' + crypto.randomBytes(5).toString('hex'); pms[id] = { id, customer, card: { brand: 'visa', last4, exp_month: 12, exp_year: 2030 } }; return id; };
 // A v2 Account as Stripe returns it with include: configuration.merchant, requirements.
 const v2Account = (id, cards, payouts, userDue) => ({ id, object: 'v2.core.account',
   configuration: { merchant: { applied: true, capabilities: { card_payments: { status: cards, status_details: [] }, stripe_balance: { payouts: { status: payouts, status_details: [] } } } } },
@@ -57,6 +59,24 @@ Module.prototype.require = function (id) {
             },
             accountLinks: { create: async (p) => { calls.push(['v2.accountLinks.create', p]); return { object: 'v2.core.account_link', url: `https://connect.stripe.example/setup/${p.account}` }; } },
           },
+        },
+        customers: {
+          create: async (p, o) => { const id = 'cus_' + crypto.randomBytes(5).toString('hex'); calls.push(['customers.create', p, o]); return { id }; },
+          listPaymentMethods: async (cus, p, o) => { calls.push(['customers.listPM', cus, o]); return { data: Object.values(pms).filter((m) => m.customer === cus) }; },
+        },
+        paymentMethods: {
+          retrieve: async (id) => { if (!pms[id]) { const e = new Error('No such PaymentMethod'); e.type = 'StripeInvalidRequestError'; throw e; } return pms[id]; },
+          detach: async (id, p, o) => { calls.push(['pm.detach', id, o]); const m = pms[id]; delete pms[id]; return { ...m, customer: null }; },
+        },
+        paymentIntents: {
+          create: async (p, o) => {
+            calls.push(['pi.create', p, o]);
+            const id = 'pi_' + crypto.randomBytes(5).toString('hex');
+            const card = pms[p.payment_method] && pms[p.payment_method].card.last4;
+            if (card === '0002') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; throw e; }
+            return { id, status: card === '3184' ? 'requires_action' : 'succeeded', amount: p.amount, currency: p.currency };
+          },
+          cancel: async (id, p, o) => { calls.push(['pi.cancel', id, o]); return { id, status: 'canceled' }; },
         },
         checkout: {
           sessions: {
@@ -258,11 +278,58 @@ const report = (err) => {
     && pcs[1].line_items[0].price_data.unit_amount === 4550 && pcs[1].customer_email === `pat_alpha_${RUN}@example.com` && /from=portal/.test(pcs[1].success_url));
   check("...but not another patient's invoice", (await call('POST', `/api/patient-portal/${A.patient}/invoices/${invOther.body.id}/pay`, raw)).status === 404);
 
+  // ── saved cards (migration 134) ─────────────────────────────────────────────────
+  const none = await call('GET', `/api/patient-portal/${A.patient}/cards`, raw);
+  check(`a patient with no saved cards sees none, and that cards are on (got ${none.status})`, none.status === 200 && none.body.enabled === true && none.body.cards.length === 0);
+  const setup = await call('POST', `/api/patient-portal/${A.patient}/cards/setup`, raw);
+  const sc = calls.filter((c) => c[0] === 'checkout.create').pop();
+  const cust = (await pool.query(`SELECT stripe_customer_id FROM ${A.schema}.patients WHERE id = $1`, [A.patient])).rows[0].stripe_customer_id;
+  const cc = calls.filter((c) => c[0] === 'customers.create').pop();
+  check(`adding a card opens Stripe's page in setup mode, for a customer on the practice's own account (got ${setup.status})`, setup.status === 200
+    && /checkout\.stripe\.example/.test(setup.body.url) && sc[1].mode === 'setup' && sc[1].customer === cust && /^cus_/.test(cust || '')
+    && sc[2].stripeAccount === cc[2].stripeAccount && cc[2].stripeAccount && /status=card_saved/.test(sc[1].success_url));
+  await call('POST', `/api/patient-portal/${A.patient}/cards/setup`, raw);
+  check('...and the same customer is reused the next time', calls.filter((c) => c[0] === 'customers.create').length === 1);
+  const good = addPm(cust, '4242');
+  const challenged = addPm(cust, '3184');
+  const declined = addPm(cust, '0002');
+  const strangers = addPm('cus_someone_else', '1111');
+  const listed = await call('GET', `/api/patient-portal/${A.patient}/cards`, raw);
+  check('the saved cards are listed with brand, last four and expiry only', listed.body.cards.length === 3
+    && listed.body.cards.every((c) => /^pm_/.test(c.id) && c.brand === 'visa' && /^\d{4}$/.test(c.last4) && c.expYear === 2030 && Object.keys(c).length === 5));
+  const inv3 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 60 });
+  const ch = await call('POST', `/api/patient-portal/${A.patient}/invoices/${inv3.body.id}/pay-saved`, raw, { paymentMethodId: challenged });
+  const pc = calls.filter((c) => c[0] === 'pi.cancel').length;
+  check(`a card whose bank wants a check is not charged and the app falls back to the pay link (got ${ch.status} ${JSON.stringify(ch.body)})`,
+    ch.status === 200 && ch.body.status === 'requires_action' && pc === 1
+    && (await pool.query(`SELECT status FROM ${A.schema}.billing_invoices WHERE id = $1`, [inv3.body.id])).rows[0].status === 'sent');
+  const dec = await call('POST', `/api/patient-portal/${A.patient}/invoices/${inv3.body.id}/pay-saved`, raw, { paymentMethodId: declined });
+  check(`a declined card says so (got ${dec.status})`, dec.status === 402 && /declined/i.test(dec.body.error));
+  check("another customer's card cannot be used", (await call('POST', `/api/patient-portal/${A.patient}/invoices/${inv3.body.id}/pay-saved`, raw, { paymentMethodId: strangers })).status === 404);
+  const paidSaved = await call('POST', `/api/patient-portal/${A.patient}/invoices/${inv3.body.id}/pay-saved`, raw, { paymentMethodId: good });
+  const pic = calls.filter((c) => c[0] === 'pi.create').pop();
+  const row3 = (await pool.query(`SELECT i.status, i.amount_paid, p.payment_method, p.stripe_payment_intent_id FROM ${A.schema}.billing_invoices i
+                                   JOIN ${A.schema}.billing_payments p ON p.invoice_id = i.id WHERE i.id = $1`, [inv3.body.id])).rows;
+  check(`paying with a saved card charges the balance on the practice's account and records the payment at once (got ${paidSaved.status} ${JSON.stringify(paidSaved.body)})`,
+    paidSaved.status === 200 && paidSaved.body.status === 'paid' && paidSaved.body.amount === 60
+    && pic[1].amount === 6000 && pic[1].customer === cust && pic[1].confirm === true && pic[1].application_fee_amount === 60 && pic[2].stripeAccount === sc[2].stripeAccount
+    && row3.length === 1 && row3[0].status === 'paid' && Number(row3[0].amount_paid) === 60 && row3[0].payment_method === 'credit_card' && /^pi_/.test(row3[0].stripe_payment_intent_id));
+  check('...and a paid invoice cannot be charged again', (await call('POST', `/api/patient-portal/${A.patient}/invoices/${inv3.body.id}/pay-saved`, raw, { paymentMethodId: good })).status === 409);
+  check("...nor can a patient pay another patient's invoice with their card", (await call('POST', `/api/patient-portal/${A.patient}/invoices/${invOther.body.id}/pay-saved`, raw, { paymentMethodId: good })).status === 404);
+  check("removing someone else's card is refused", (await call('DELETE', `/api/patient-portal/${A.patient}/cards/${strangers}`, raw)).status === 404 && pms[strangers]);
+  const rm = await call('DELETE', `/api/patient-portal/${A.patient}/cards/${declined}`, raw);
+  check(`a patient removes a saved card (got ${rm.status})`, rm.status === 200 && !pms[declined]
+    && (await call('GET', `/api/patient-portal/${A.patient}/cards`, raw)).body.cards.length === 2);
+  check('the card routes need a portal session', (await call('GET', `/api/patient-portal/${A.patient}/cards`, null)).status === 401);
+  check('only the customer id is stored, never card details', !(await pool.query(
+    `SELECT 1 FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'patients' AND column_name ~ '(card|last4|pan)'`, [A.schema])).rowCount);
+
   // ── disconnecting ───────────────────────────────────────────────────────────────
   const off = await call('DELETE', '/api/card-payments', A.token);
   check('disconnecting stops new pay links', off.status === 200 && off.body.connected === false
     && (await call('POST', `/api/billing/invoices/${inv2.body.id}/pay-link`, A.token)).status === 409);
   check("...and the portal stops offering card payment", (await call('GET', `/api/patient-portal/${A.patient}/invoices`, raw)).body.cardPayments === false);
+  check('...or saved cards', (await call('GET', `/api/patient-portal/${A.patient}/cards`, raw)).body.enabled === false);
 
   report();
 })().catch(report);

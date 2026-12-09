@@ -32,6 +32,16 @@ const { provisionTenant } = require(path.join(BACKEND, 'services/tenantProvision
 const { makeTenantDb } = require(path.join(BACKEND, 'db/requestTenantDb.js'));
 const { vendorsFor } = require(path.join(BACKEND, 'services/vendorIntegrations'));
 require(path.join(BACKEND, 'server.js'));
+// A fake SFTP server for SSI Group: records sign-ins and files, and can be told to refuse.
+const SsiGroupService = require(path.join(BACKEND, 'services/vendorIntegrations/ssiGroupService.js'));
+const sftpLog = { connects: [], files: {}, refuse: false };
+SsiGroupService._SftpClient = class {
+  async connect(o) { sftpLog.connects.push({ host: o.host, port: o.port, username: o.username, password: o.password }); if (sftpLog.refuse) throw new Error('All configured authentication methods failed'); }
+  async list(dir) { return [{ name: 'x', dir }]; }
+  async put(buf, p) { sftpLog.files[p] = buf.toString('utf8'); }
+  async rename(a, b) { sftpLog.files[b] = sftpLog.files[a]; delete sftpLog.files[a]; }
+  async end() {}
+};
 
 const results = [];
 const check = (n, c) => results.push([n, !!c]);
@@ -92,12 +102,24 @@ axios.request = async (cfg) => {
       if (req.url === '/availity/v1/token') return res.end(JSON.stringify({ access_token: 'av-tok', expires_in: 300 }));
       if (req.headers.authorization !== 'Bearer av-tok') { res.statusCode = 401; return res.end('{}'); }
       const active = { id: 'cov-1', statusCode: '4', status: 'Complete', payer: { name: 'Stub Health' },
-        plans: [{ statusCode: '1', status: 'Active Coverage', groupNumber: 'AV-GRP', groupName: 'Availity Gold', coverageStartDate: '2026-01-01T00:00:00.000+0000' }] };
+        plans: [{ statusCode: '1', status: 'Active Coverage', groupNumber: 'AV-GRP', groupName: 'Availity Gold', coverageStartDate: '2026-01-01T00:00:00.000+0000',
+          benefits: [{ type: '30', name: 'Health Benefit Plan Coverage', amounts: {
+            coPayment: { inNetwork: [{ amount: '25.00', level: 'Individual' }] },
+            coInsurance: { inNetwork: [{ amount: '20' }] },
+            deductibles: { inNetwork: [{ amount: '3000.00', remaining: '2500.00', level: 'Family' }, { amount: '1000.00', remaining: '750.00', level: 'Individual' }] },
+            outOfPocket: { inNetwork: [{ amount: '5000.00', remaining: '4200.00', level: 'Individual' }] } } }] }] };
       if (req.method === 'POST' && req.url === '/availity/development-partner/v1/coverages') {
         if (body.memberId === 'POLL1') return res.end(JSON.stringify({ id: 'cov-2', statusCode: '0', status: 'In Progress' }));
         return res.end(JSON.stringify(active));
       }
       if (req.method === 'GET' && req.url === '/availity/development-partner/v1/coverages/cov-2') return res.end(JSON.stringify({ ...active, id: 'cov-2' }));
+      if (req.method === 'POST' && req.url === '/availity/development-partner/v1/service-reviews') {
+        if (/DENYME/.test(JSON.stringify(body))) { res.statusCode = 400; return res.end(JSON.stringify({ validationMessages: [{ errorMessage: 'Procedure code is not valid for this payer' }] })); }
+        return res.end(JSON.stringify({ id: 'sr-1', statusCode: '0', status: 'In Progress' }));
+      }
+      if (req.method === 'GET' && req.url === '/availity/development-partner/v1/service-reviews/sr-1') {
+        return res.end(JSON.stringify({ id: 'sr-1', statusCode: '4', status: 'Certified', certificationActionCode: 'A1', certificationNumber: 'AUTH777' }));
+      }
       res.statusCode = 404; return res.end('{}');
     });
   });
@@ -193,12 +215,30 @@ axios.request = async (cfg) => {
     && cov.body.patientLastName === 'Lopez' && cov.body.patientBirthDate === '1985-04-12' && cov.body.serviceType === '98' && cov.body.asOfDate === '2026-11-25');
   check("Availity's reply is summarised: active, group, plan, start date", c2.status === 'active' && c2.coverage.groupNumber === 'AV-GRP'
     && c2.coverage.planName === 'Availity Gold' && c2.coverage.coverageStart === '2026-01-01');
+  check(`Availity benefit amounts are mapped: copay, coinsurance, individual deductible and out-of-pocket (got ${JSON.stringify({ c: c2.coverage.copay, i: c2.coverage.coinsurancePercent, d: c2.coverage.deductible, o: c2.coverage.outOfPocket })})`,
+    c2.coverage.copay === 25 && c2.coverage.coinsurancePercent === 20 && c2.coverage.deductible && c2.coverage.deductible.total === 1000
+    && c2.coverage.deductible.remaining === 750 && c2.coverage.outOfPocket && c2.coverage.outOfPocket.remaining === 4200);
   const { rows: logs } = await pool.query(`SELECT vendor_type FROM ${T}.vendor_transaction_log WHERE transaction_type = 'eligibility_check' ORDER BY created_at`);
   check('transactions are logged under the vendor that handled them', logs.map((l) => l.vendor_type).join(',') === 'optum,availity');
   const poll = await mkPatient('POLL1', 'Pia');
   const e3 = await api('POST', '/eligibility/check', R, { patientId: poll, serviceDate: '2026-11-25' });
   check('an in-progress coverage is polled until complete', obj(obj(e3.body).check).status === 'active'
     && seen.some((s) => s.method === 'GET' && s.url.endsWith('/coverages/cov-2')));
+
+  // ── prior authorisation through Availity (278 service review) ──
+  seen.length = 0;
+  const PA = users.billing_manager.token;
+  const pa1 = await api('POST', '/preapprovals', PA, { patient_id: pat, insurance_payer_id: payer.id, requested_service: 'MRI lumbar spine',
+    service_start_date: '2026-12-15', diagnosis_codes: ['M54.50'], procedure_codes: [{ code: '72148', quantity: 1 }], submitToClearinghouse: true });
+  const sr = seen.find((x) => x.method === 'POST' && x.url === '/availity/development-partner/v1/service-reviews');
+  check(`PRE-AUTH GOES TO AVAILITY AS A SERVICE REVIEW (got ${pa1.status} ${JSON.stringify(pa1.body).slice(0, 160)})`, pa1.status === 201 && Boolean(sr) && !seen.some((x) => /medicalnetwork/.test(x.url)));
+  check('the review carries payer, member, dates, diagnosis and procedure', sr && sr.body.payer.id === '87726' && sr.body.subscriber.memberId === 'ACT123'
+    && sr.body.fromDate === '2026-12-15' && sr.body.diagnoses[0].code === 'M5450' && sr.body.procedures[0].code === '72148');
+  check(`Availity's certification comes back on the pre-approval: approved, with the authorisation number (got ${obj(pa1.body).status} / ${obj(pa1.body).authorization_number})`,
+    obj(pa1.body).status === 'Approved' && obj(pa1.body).authorization_number === 'AUTH777' && obj(pa1.body).clearinghouse_status === 'approved');
+  const pa2 = await api('POST', '/preapprovals', PA, { patient_id: pat, insurance_payer_id: payer.id, requested_service: 'Bad code',
+    service_start_date: '2026-12-15', procedure_codes: ['DENYME'], submitToClearinghouse: true });
+  check(`a refused review keeps the pre-approval and says why (got ${pa2.status} ${obj(pa2.body).clearinghouse_error})`, pa2.status === 201 && /not valid/.test(obj(pa2.body).clearinghouse_error || '') && obj(pa2.body).status !== 'Approved');
 
   // ── SSI Group ──
   const v1 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { submitter_id: 'bad id!' } });
@@ -216,8 +256,17 @@ axios.request = async (cfg) => {
   const ssiRow = await raw('ssi_group');
   check('SSI password is sealed at rest', /^enc:v1:/.test(ssiRow.password) && !ssiRow.password.includes(SSI_PW));
   check('SSI settings were merged, not replaced', ssiRow.settings.submitter_id === 'SUB123' && ssiRow.settings.sftp_host === 'sftp.ssigroup.example');
+  const v5 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { receiver_id: 'bad id!' } });
+  check('SSI: a malformed receiver ID is refused', v5.status === 400 && /Receiver ID/.test(obj(v5.body).error));
+  const v6 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { sftp_dir: '../etc' } });
+  check('SSI: an upload folder that climbs out is refused', v6.status === 400 && /Upload folder/.test(obj(v6.body).error));
+  sftpLog.refuse = true;
+  const t2x = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
+  check('SSI test with an SFTP host: a refused sign-in is reported', obj(t2x.body).success === false && /SFTP/.test(obj(t2x.body).message));
+  sftpLog.refuse = false;
   const t2 = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
-  check('SSI test with complete fields: succeeds as a field check (no network)', obj(t2.body).success === true && obj(t2.body).fieldCheckOnly === true);
+  check(`SSI test with an SFTP host: signs in with the sealed password and reaches the folder (got ${JSON.stringify(t2.body).slice(0, 120)})`, obj(t2.body).success === true
+    && sftpLog.connects.slice(-1)[0].host === 'sftp.ssigroup.example' && sftpLog.connects.slice(-1)[0].password === SSI_PW);
 
   await api('PATCH', '/vendor-integration-settings/ssi_group/toggle', A, { is_enabled: true });
   check('switching to SSI Group switches Availity off', (await raw('availity')).is_enabled === false && (await raw('ssi_group')).is_enabled === true);
@@ -230,8 +279,23 @@ axios.request = async (cfg) => {
   check(`the 837 export carries SSI's submitter ID (got ${gen.status})`, gen.status === 200 && /\*SUB123\s*\*/.test(obj(gen.body).ediContent || ''));
   // Mark the claim checked (the claim-scrub gate is covered by its own tests).
   await pool.query(`UPDATE ${T}.claims SET scrub_status = 'passed', scrubbed_at = NOW() + interval '1 minute' WHERE id = $1`, [claim.id]);
+  // With an SFTP host but no receiver ID: refused, nothing uploaded.
+  const sub0 = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
+  check(`837 submit to SSI without a receiver ID is refused (got ${sub0.status})`, sub0.status === 400 && /receiver ID/.test(obj(sub0.body).error) && Object.keys(sftpLog.files).length === 0);
+  await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { receiver_id: 'SSIRCV01', sftp_dir: '/inbound' } });
+  const sub1 = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
+  const upPath = Object.keys(sftpLog.files).find((k) => k.startsWith('/inbound/837_'));
+  check(`837 submit with SSI SFTP: uploaded to the folder (got ${sub1.status} ${JSON.stringify(sub1.body).slice(0, 120)})`, sub1.status === 200 && obj(sub1.body).status === 'submitted' && Boolean(upPath));
+  check('...the uploaded file carries SSI\'s submitter and receiver IDs', upPath && /\*SUB123\s*\*/.test(sftpLog.files[upPath]) && /SSIRCV01/.test(sftpLog.files[upPath]));
+  check('...no half-written .part file is left', !Object.keys(sftpLog.files).some((k) => k.endsWith('.part')));
+  check('...and the claim is marked submitted', (await pool.query(`SELECT status FROM ${T}.claims WHERE id = $1`, [claim.id])).rows[0].status === 'Submitted');
+  await pool.query(`UPDATE ${T}.claims SET status = 'pending' WHERE id = $1`, [claim.id]);
+  // Without an SFTP host, SSI still takes files by hand.
+  await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { sftp_host: '' } });
+  const t3 = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
+  check('SSI test with no SFTP host: a field check only (no network)', obj(t3.body).success === true && obj(t3.body).fieldCheckOnly === true);
   const sub = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
-  check(`837 submit with SSI: not sent, "export the file for upload" (got ${sub.status} ${JSON.stringify(sub.body).slice(0, 100)})`,
+  check(`837 submit with SSI and no SFTP host: not sent, "export the file for upload" (got ${sub.status} ${JSON.stringify(sub.body).slice(0, 100)})`,
     sub.status === 409 && obj(sub.body).exportRequired === true && obj(sub.body).downloadAvailable === true && /upload/.test(obj(sub.body).message));
   check('...and the claim is NOT marked submitted', (await pool.query(`SELECT status FROM ${T}.claims WHERE id = $1`, [claim.id])).rows[0].status === 'pending');
 

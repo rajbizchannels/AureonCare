@@ -23,6 +23,10 @@ const PREF_KEYS = {
   appearance: 'aureoncare.pref.appearance',
   /** Appointment → device-calendar event id, so an event is updated, not duplicated. */
   calendarLinks: 'aureoncare.calendar.links',
+  /** This phone's Expo push token, once registered with the server (so sign-out can switch it off). */
+  pushToken: 'aureoncare.push.token',
+  /** 'off' when the person turned notifications off in More → Notifications on this phone. */
+  pushEnabled: 'aureoncare.push.enabled',
 } as const;
 
 /** SecureStore throws on some devices (no passcode set); never let that crash a boot. */

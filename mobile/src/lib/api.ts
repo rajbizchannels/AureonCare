@@ -1,4 +1,5 @@
 import { credentials } from './storage';
+import type { SavedCard } from './savedCards';
 import type { RedeemResponse } from './socialSignIn';
 import type { DirectoryAnswer } from './directory';
 import type { PortalProfile } from './profile';
@@ -841,6 +842,17 @@ export class ApiClient {
       : this.request(`/medical-records?patientId=${encodeURIComponent(patientId)}`);
   }
 
+  /** Staff: a quick clinical note on the patient's record (lib/quickNote.ts). */
+  createClinicalNote(patientId: string, note: { title: string; description: string; appointmentId?: string | null }): Promise<MedicalRecord> {
+    return this.request('/medical-records', {
+      method: 'POST',
+      body: JSON.stringify({
+        patientId, recordType: 'clinical_note', title: note.title, description: note.description,
+        recordDate: new Date().toISOString(), appointmentId: note.appointmentId ?? undefined,
+      }),
+    });
+  }
+
   /** Staff-only: patient uploads nobody has verified yet, oldest first. */
   listPendingReviews(limit = 25): Promise<PendingReview[]> {
     return this.request(`/medical-records/pending-review?limit=${limit}`);
@@ -995,6 +1007,16 @@ export class ApiClient {
   async signOut(): Promise<void> {
     const path = this.credential?.kind === 'portal' ? '/patient-portal/logout' : '/auth/logout';
     await this.request(path, { method: 'POST' }).catch(() => undefined);
+  }
+
+  /** Push notifications: this phone's Expo token for the signed-in account (staff or patient). */
+  registerPushDevice(body: { token: string; platform: string; appVersion?: string | null }): Promise<{ id: string }> {
+    return this.request('/push/devices', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  /** Stop pushing to this phone. Never blocks sign-out. */
+  async unregisterPushDevice(token: string): Promise<void> {
+    await this.request('/push/devices', { method: 'DELETE', body: JSON.stringify({ token }) }).catch(() => undefined);
   }
 
   mfaStatus(): Promise<MfaStatus> {
@@ -1413,6 +1435,35 @@ export class ApiClient {
     return this.request(`/patient-portal/${patientId}/invoices/${encodeURIComponent(invoiceId)}/pay`, {
       method: 'POST',
       body: '{}',
+    });
+  }
+
+  /** Cards the patient keeps with the practice (Stripe, on the practice's account). */
+  listSavedCards(patientId: string): Promise<{ enabled: boolean; cards: SavedCard[] }> {
+    return this.request(`/patient-portal/${patientId}/cards`);
+  }
+
+  /** A Stripe-hosted page where the patient adds a card; the card never touches this app. */
+  startCardSetup(patientId: string): Promise<{ url: string }> {
+    return this.request(`/patient-portal/${patientId}/cards/setup`, { method: 'POST', body: '{}' });
+  }
+
+  removeSavedCard(patientId: string, cardId: string): Promise<{ removed: boolean }> {
+    return this.request(`/patient-portal/${patientId}/cards/${encodeURIComponent(cardId)}`, { method: 'DELETE' });
+  }
+
+  /**
+   * Pay what is owed with a saved card. 'requires_action' means the bank wants the
+   * patient to confirm: nothing was charged, and the hosted pay link should be used.
+   */
+  payWithSavedCard(
+    patientId: string,
+    invoiceId: string,
+    cardId: string
+  ): Promise<{ status: 'paid' | 'requires_action'; amount?: number; currency?: string }> {
+    return this.request(`/patient-portal/${patientId}/invoices/${encodeURIComponent(invoiceId)}/pay-saved`, {
+      method: 'POST',
+      body: JSON.stringify({ paymentMethodId: cardId }),
     });
   }
 

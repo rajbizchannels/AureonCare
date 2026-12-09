@@ -226,7 +226,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "All other medicines, with doses",
           "required": true
         },

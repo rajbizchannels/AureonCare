@@ -185,7 +185,7 @@
         },
         {
           "id": "medications",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Every medicine you take, with doses",
           "required": true
         },

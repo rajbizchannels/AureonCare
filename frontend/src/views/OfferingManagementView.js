@@ -1176,7 +1176,7 @@ const PromotionForm = ({ formData, setFormData, theme }) => (
 const InputField = ({ label, value, onChange, type = 'text', theme, required, ...props }) => (
   <div>
     <label className="block text-sm font-medium mb-1">
-      {label} {required && <span className="text-red-500">*</span>}
+      {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
     </label>
     <input
       type={type}

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Alert, Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { ChevronRight, ExternalLink, Fingerprint, LogOut, Palette, Server } from 'lucide-react-native';
+import { Bell, ChevronRight, ExternalLink, Fingerprint, LogOut, Palette, Server } from 'lucide-react-native';
+import { isPushEnabled, setPushEnabled } from '@/lib/pushRegistration';
 import {
   authenticate, biometricsEnabled, biometricSupport, setBiometricsEnabled, type BiometricSupport,
 } from '@/lib/biometrics';
@@ -36,11 +37,31 @@ export const MoreScreen: React.FC<{
 }> = ({ rows = [], onOpenServer, onDeleteAccount }) => {
   const { colors, preference, setPreference } = useTheme();
   const styles = useStyles();
-  const { account, serverUrl, signOut, isPatient } = useSession();
+  const { account, serverUrl, signOut, isPatient, api } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [signingOut, setSigningOut] = useState(false);
   const [bio, setBio] = useState<BiometricSupport | null>(null);
   const [bioOn, setBioOn] = useState(false);
+  const [pushOn, setPushOn] = useState(true);
+  const [pushNote, setPushNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    void isPushEnabled().then((on) => { if (alive) setPushOn(on); });
+    return () => { alive = false; };
+  }, []);
+
+  /** This phone only: off tells the server to stop pushing here; on asks for permission if needed. */
+  const togglePush = useCallback(async (next: boolean) => {
+    setPushOn(next);
+    const result = await setPushEnabled(api, next);
+    setPushNote(
+      result === 'denied' ? 'Notifications are blocked for AureonCare in your phone\'s settings.'
+        : result === 'unsupported' ? 'This device cannot receive push notifications.'
+          : result === 'failed' ? 'Could not turn notifications on. Try again later.' : null,
+    );
+    if (next && (result === 'denied' || result === 'unsupported' || result === 'failed')) setPushOn(false);
+  }, [api]);
 
   useEffect(() => {
     let alive = true;
@@ -139,6 +160,25 @@ export const MoreScreen: React.FC<{
             </View>
           </View>
           <Segmented options={APPEARANCE} value={preference} onChange={setPreference} />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>Notifications</SectionLabel>
+        <Card style={styles.listCard}>
+          <View style={styles.row}>
+            <Bell size={18} color={colors.textSecondary} />
+            <View style={styles.grow}>
+              <Text style={styles.rowLabel}>Push notifications</Text>
+              <Text style={styles.rowHint}>{pushNote ?? 'New messages and appointment changes. No details show on the lock screen.'}</Text>
+            </View>
+            <Switch
+              value={pushOn}
+              onValueChange={(v) => void togglePush(v)}
+              accessibilityLabel="Push notifications"
+              trackColor={{ true: colors.accentFrom, false: colors.raised }}
+            />
+          </View>
         </Card>
       </View>
 

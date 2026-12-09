@@ -13,6 +13,8 @@ const crypto = require('crypto');
 const BACKEND = path.join(__dirname, '..', '..');
 process.env.PORT = process.env.TEST_PORT || '4893';
 process.env.NODE_ENV = 'development';
+// SEC-12 is exercised against a stubbed range API, so the check must be on whatever .env says.
+process.env.AC_PW_BREACH_CHECK = 'true';
 process.env.AC_JWT_S = process.env.AC_JWT_S || crypto.randomBytes(48).toString('base64');
 process.env.AC_TK_S = process.env.AC_TK_S || process.env.AC_JWT_S;
 // The portal identity index key — required in production (SEC-05 deploy step). Without it

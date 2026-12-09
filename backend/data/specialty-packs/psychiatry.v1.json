@@ -213,7 +213,7 @@
         },
         {
           "id": "current_medication",
-          "type": "textarea",
+          "type": "medication_list",
           "label": "Medicines you take now, including anything for mental health"
         },
         {

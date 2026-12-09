@@ -792,6 +792,15 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       metadata: { threadId, attachmentCount: attachments.length, filings },
     });
     await alertOnWhatsApp(req, threadId);
+    // Push to the other participants' phones. The lock screen shows only that a message came.
+    try {
+      const { rows: others } = await pool.query(
+        `SELECT participant_id FROM message_thread_participants
+          WHERE thread_id = $1 AND NOT (participant_kind = $2 AND participant_id = $3)`, [threadId, req.actor.kind, req.actor.id]);
+      await require('../services/pushNotifications').notifyUsers(req.app.locals.pool, others.map((o) => o.participant_id), {
+        title: 'New secure message', body: 'Open AureonCare to read it.', data: { type: 'message', threadId },
+      });
+    } catch (e) { console.warn('[push] message alert skipped:', e.message); }
 
     res.status(201).json({
       ...presentMessage({

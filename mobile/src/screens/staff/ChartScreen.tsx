@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import {
-  Activity, CalendarDays, FileText, FlaskConical, Pill, Stethoscope,
+  Activity, CalendarDays, FileText, FlaskConical, NotebookPen, Pill, Stethoscope,
 } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
 import { useNavigation } from '@react-navigation/native';
 import { Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
+import { QuickNoteSheet } from '@/components/QuickNoteSheet';
 import { formatDate, fullName, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
@@ -41,8 +42,9 @@ export const StaffChartScreen: React.FC = () => {
   const kindMeta = useKindMeta();
   const { colors } = useTheme();
   const styles = useStyles();
-  const { api } = useSession();
+  const { api, can } = useSession();
   const { patient } = useActivePatient();
+  const [noteOpen, setNoteOpen] = useState(false);
   const navigation = useNavigation();
   const { gutter } = useLayout();
   const [filter, setFilter] = useState<ChartKind | 'all'>('all');
@@ -90,6 +92,12 @@ export const StaffChartScreen: React.FC = () => {
       <View style={[styles.header, { paddingHorizontal: gutter }]}>
         <View style={styles.nameRow}>
           <Text style={[styles.name, styles.nameGrow]}>{fullName(patient.first_name, patient.last_name)}</Text>
+          {can('ehr', 'create') ? (
+            <Pressable onPress={() => setNoteOpen(true)} accessibilityRole="button" accessibilityLabel="Quick note" style={styles.sickNotes}>
+              <NotebookPen size={14} color={colors.accent} />
+              <Text style={styles.sickNotesText}>Quick note</Text>
+            </Pressable>
+          ) : null}
           <Pressable
             onPress={() => navigation.navigate('ChartSickNotes' as never)}
             accessibilityRole="button"
@@ -135,6 +143,12 @@ export const StaffChartScreen: React.FC = () => {
           <ErrorNote message={chart.error} />
         </View>
       ) : null}
+
+      <QuickNoteSheet
+        patient={noteOpen ? { id: patient.id, name: fullName(patient.first_name, patient.last_name) } : null}
+        onClose={() => setNoteOpen(false)}
+        onSaved={() => chart.refresh()}
+      />
 
       <FlatList
         data={entries}

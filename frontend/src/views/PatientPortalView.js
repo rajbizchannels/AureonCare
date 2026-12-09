@@ -189,8 +189,27 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // still reopens it after the patient has navigated away.
   useEffect(() => {
     if (requestedTab?.tab) setCurrentView(requestedTab.tab);
+    if (requestedTab?.appointmentId) setPendingAppointmentAction({ id: String(requestedTab.appointmentId), action: requestedTab.action || null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedTab?.nonce]);
+
+  // An email link named one appointment: act on it once the list has loaded. A visit
+  // that is gone, past or already cancelled just leaves the patient on the list.
+  const [pendingAppointmentAction, setPendingAppointmentAction] = useState(null);
+  useEffect(() => {
+    if (!pendingAppointmentAction || !appointments.length) return;
+    const apt = appointments.find((a) => String(a.id) === pendingAppointmentAction.id);
+    setPendingAppointmentAction(null);
+    if (!apt) return;
+    const upcoming = new Date(apt.start_time || apt.startTime) > new Date() && !['cancelled', 'completed', 'no_show'].includes(String(apt.status || '').toLowerCase());
+    if (!upcoming) {
+      addNotification('info', t.appointmentNoLongerChangeable || 'That appointment can no longer be changed.');
+      return;
+    }
+    if (pendingAppointmentAction.action === 'cancel') setAppointmentToCancel(apt);
+    else if (pendingAppointmentAction.action === 'reschedule') handleEditAppointment(apt, { reschedule: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAppointmentAction, appointments]);
 
   // Keep the Messages tab badge current. Failures stay silent: an unreachable
   // count is not worth an error toast on a page showing five other things.

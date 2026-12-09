@@ -553,7 +553,7 @@ const DiagnosisForm = ({
               {/* Patient - Dropdown if allowPatientSelection, otherwise read-only label */}
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                  Patient {allowPatientSelection && <span className="text-red-500">*</span>}
+                  Patient {allowPatientSelection && <span className="text-red-600 dark:text-red-400">*</span>}
                 </label>
                 {allowPatientSelection ? (
                   <ThemedSelect
@@ -640,7 +640,7 @@ const DiagnosisForm = ({
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
                   Diagnosis Name
-                  {formData.icdCodes.length === 0 && <span className="text-red-500 ml-1">*</span>}
+                  {formData.icdCodes.length === 0 && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
                 </label>
                 <input
                   type="text"

@@ -1,9 +1,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { CreditCard, Receipt } from 'lucide-react-native';
+import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { CreditCard, Plus, Receipt } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useSession } from '@/context/SessionContext';
-import { Card, Chip, EmptyState, ErrorNote, PrimaryButton, Skeleton } from '@/components/ui';
+import { Card, Chip, EmptyState, ErrorNote, PrimaryButton, SecondaryButton, Skeleton } from '@/components/ui';
 import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { balanceOf, formatMoney, totalOutstanding } from '@/lib/agenda';
@@ -12,6 +12,7 @@ import { useLayout } from '@/lib/device';
 import { space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 import type { PatientInvoice, PatientInvoices } from '@/lib/api';
+import { cardLabel, expiryLabel, isExpired, usableCards, type SavedCard } from '@/lib/savedCards';
 
 /**
  * The patient's invoices and a way to pay them.
@@ -22,6 +23,10 @@ import type { PatientInvoice, PatientInvoices } from '@/lib/api';
  * design and the one the app stores accept for paying a real-world service.
  * When the sheet closes the list is re-read, because only the server knows
  * whether the payment went through.
+ *
+ * Saved cards: a patient can keep cards with the practice (added on Stripe's
+ * page too) and pay an invoice with one in a tap. If the bank asks for a check,
+ * nothing is charged and the hosted page opens instead, where the check runs.
  */
 export const PatientBillingScreen: React.FC = () => {
   const { colors } = useTheme();
@@ -41,6 +46,16 @@ export const PatientBillingScreen: React.FC = () => {
     [api, patientId, actorIsPortal]
   );
 
+  const cards = useResource<{ enabled: boolean; cards: SavedCard[] }>(
+    () =>
+      patientId && actorIsPortal
+        ? api.listSavedCards(patientId).catch(() => ({ enabled: false, cards: [] }))
+        : Promise.resolve({ enabled: false, cards: [] }),
+    [api, patientId, actorIsPortal]
+  );
+  const [cardBusy, setCardBusy] = useState<string | null>(null);
+  const savedCards = cards.data?.cards ?? [];
+
   const invoices = billing.data?.invoices ?? [];
   const currency = billing.data?.currency ?? null;
   const outstanding = useMemo(() => totalOutstanding(invoices), [invoices]);
@@ -55,14 +70,97 @@ export const PatientBillingScreen: React.FC = () => {
         await WebBrowser.openBrowserAsync(url, {
           presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET,
         });
-        await billing.reload();
+        await Promise.all([billing.reload(), cards.reload()]);
       } catch (e) {
         setPayError(e instanceof Error ? e.message : 'Could not start the payment.');
       } finally {
         setPaying(null);
       }
     },
-    [api, patientId, billing]
+    [api, patientId, billing, cards]
+  );
+
+  const payHosted = pay;
+
+  const chargeSaved = useCallback(
+    async (invoice: PatientInvoice, card: SavedCard) => {
+      if (!patientId) return;
+      setPaying(invoice.id);
+      setPayError(null);
+      try {
+        const out = await api.payWithSavedCard(patientId, invoice.id, card.id);
+        if (out.status === 'requires_action') {
+          setPaying(null);
+          await payHosted(invoice);
+          return;
+        }
+        await billing.reload();
+      } catch (e) {
+        setPayError(e instanceof Error ? e.message : 'The payment did not go through.');
+      } finally {
+        setPaying(null);
+      }
+    },
+    [api, patientId, billing, payHosted]
+  );
+
+  const choosePayment = useCallback(
+    (invoice: PatientInvoice) => {
+      const usable = usableCards(savedCards);
+      if (usable.length === 0) {
+        void payHosted(invoice);
+        return;
+      }
+      const amount = formatMoney(balanceOf(invoice), currency);
+      // Alert shows at most three buttons on Android: the first saved card, another card, cancel.
+      Alert.alert(`Pay ${amount}`, `Invoice ${invoice.invoiceNumber ?? ''}`.trim(), [
+        { text: `Pay with ${cardLabel(usable[0]!)}`, onPress: () => void chargeSaved(invoice, usable[0]!) },
+        { text: usable.length > 1 ? 'Use another card' : 'Use a different card', onPress: () => void payHosted(invoice) },
+        { text: 'Cancel', style: 'cancel' },
+      ]);
+    },
+    [savedCards, currency, chargeSaved, payHosted]
+  );
+
+  const addCard = useCallback(async () => {
+    if (!patientId) return;
+    setCardBusy('add');
+    setPayError(null);
+    try {
+      const { url } = await api.startCardSetup(patientId);
+      await WebBrowser.openBrowserAsync(url, { presentationStyle: WebBrowser.WebBrowserPresentationStyle.PAGE_SHEET });
+      await cards.reload();
+    } catch (e) {
+      setPayError(e instanceof Error ? e.message : 'Could not add a card.');
+    } finally {
+      setCardBusy(null);
+    }
+  }, [api, patientId, cards]);
+
+  const removeCard = useCallback(
+    (card: SavedCard) => {
+      if (!patientId) return;
+      Alert.alert('Remove this card?', `${cardLabel(card)} will no longer be kept by your practice.`, [
+        { text: 'Keep', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            setCardBusy(card.id);
+            setPayError(null);
+            try {
+              await api.removeSavedCard(patientId, card.id);
+              await cards.reload();
+            } catch (e) {
+              setPayError(e instanceof Error ? e.message : 'Could not remove the card.');
+            } finally {
+              setCardBusy(null);
+            }
+          },
+        },
+      ]);
+    },
+    [api, patientId, cards]
   );
 
   if (!actorIsPortal) {
@@ -88,6 +186,44 @@ export const PatientBillingScreen: React.FC = () => {
           </Text>
         ) : null}
       </Card>
+      {cards.data?.enabled ? (
+        <Card style={styles.docCard}>
+          <Text style={styles.docTitle}>Saved cards</Text>
+          <Text style={styles.meta}>
+            Kept securely by Stripe for your practice. Only the last four digits are shown here.
+          </Text>
+          {savedCards.map((c) => {
+            const expired = isExpired(c);
+            return (
+              <View key={c.id} style={styles.cardRow}>
+                <CreditCard size={18} color={colors.textSecondary} />
+                <View style={styles.grow}>
+                  <Text style={styles.cardName}>{cardLabel(c)}</Text>
+                  <Text style={[styles.meta, expired ? styles.expired : null]}>
+                    {expired ? 'Expired' : expiryLabel(c)}
+                  </Text>
+                </View>
+                <SecondaryButton
+                  label="Remove"
+                  destructive
+                  busy={cardBusy === c.id}
+                  disabled={cardBusy !== null && cardBusy !== c.id}
+                  onPress={() => removeCard(c)}
+                  accessibilityHint={`Removes ${cardLabel(c)}`}
+                />
+              </View>
+            );
+          })}
+          <SecondaryButton
+            label={savedCards.length ? 'Add another card' : 'Add a card'}
+            icon={<Plus size={16} color={colors.accent} />}
+            busy={cardBusy === 'add'}
+            disabled={cardBusy !== null && cardBusy !== 'add'}
+            onPress={() => void addCard()}
+            style={styles.addCard}
+          />
+        </Card>
+      ) : null}
       {patientId && !billing.error ? (
         <Card style={styles.docCard}>
           <Text style={styles.docTitle}>Statement</Text>
@@ -171,7 +307,7 @@ export const PatientBillingScreen: React.FC = () => {
                   icon={<CreditCard size={16} color={colors.onAccent} />}
                   busy={paying === item.id}
                   disabled={paying !== null && paying !== item.id}
-                  onPress={() => void pay(item)}
+                  onPress={() => choosePayment(item)}
                   style={styles.payBtn}
                 />
               ) : null}
@@ -207,5 +343,9 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   payBtn: { minWidth: 96 },
   docCard: { gap: space.xs },
   docTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.xs },
+  cardName: { ...type.md, color: c.text, fontWeight: '500' },
+  expired: { color: c.danger },
+  addCard: { alignSelf: 'flex-start', marginTop: space.xs },
   docRow: { borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.xs },
 }));

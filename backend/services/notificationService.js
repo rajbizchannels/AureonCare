@@ -430,7 +430,7 @@ async function dispatch(pool, eventType, data) {
       console.warn(`NotificationService: unknown event "${eventType}"`);
       return;
     }
-    await eventContext.run({ eventType }, () => handler(pool, data));
+    await eventContext.run({ eventType, appointmentId: (data && data.appointment && data.appointment.id) || null }, () => handler(pool, data));
   } catch (e) {
     console.error(`NotificationService: dispatch error for "${eventType}":`, e.message);
   }
@@ -487,8 +487,32 @@ async function notifyAll(pool, { patient_id, provider_id }, buildMsg) {
     if (waPhone && msg.whatsapp && (!staff || staff.whatsapp)) {
       await sendWhatsApp(waPhone, msg.whatsapp, msg.whatsappTemplate || null);
     }
+
+    // Push to the app: the patient, and the clinician when their in-app alerts are on. The lock
+    // screen gets the kind of change only (services/pushNotifications.js).
+    const pushTitle = PUSH_TITLES[eventType];
+    const pushTo = role === 'patient' ? (patient_id || person.id) : (role === 'doctor' && staff && staff.in_app ? person.id : null);
+    if (pushTitle && pushTo) {
+      await require('./pushNotifications').notifyUsers(pool, [pushTo], {
+        title: pushTitle, body: 'Open AureonCare for the details.',
+        data: { type: 'appointment', event: eventType, appointmentId: (eventContext.getStore() || {}).appointmentId || null },
+      });
+    }
   }
 }
+
+/** Push titles for appointment events: generic on purpose (no names, times or reasons). */
+const PUSH_TITLES = {
+  'appointment.created': 'Appointment booked',
+  'appointment.updated': 'Appointment changed',
+  'appointment.rescheduled': 'Appointment moved',
+  'appointment.cancelled': 'Appointment cancelled',
+  'appointment.reminder': 'Appointment reminder',
+  'prescription.created': 'New prescription',
+  'lab_order.status_changed': 'Lab order update',
+  'telehealth.session_created': 'Video visit ready',
+  'payment.received': 'Payment received',
+};
 
 // ─── Event handlers ────────────────────────────────────────────────────────────
 

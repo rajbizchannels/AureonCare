@@ -9,6 +9,7 @@ import {
 } from '@/lib/permissions';
 import { credentials, prefs } from '@/lib/storage';
 import { clearDocumentCache } from '@/lib/viewer';
+import { registerForPush, unregisterPush } from '@/lib/pushRegistration';
 import { DEFAULT_SERVER_URL, loadServerUrl, saveServerUrl } from '@/lib/server';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
@@ -108,6 +109,13 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // One client instance per (server, credential) pair rather than one per call,
   // so a token refresh or server change propagates everywhere at once.
   const api = useMemo(() => new ApiClient(serverUrl, credential), [serverUrl, credential]);
+
+  // Push notifications: register this phone for the signed-in account (asks for permission the
+  // first time). A no-op on simulators, without an EAS project id, or when turned off here.
+  useEffect(() => {
+    if (status !== 'signed-in' || !credential) return;
+    registerForPush(api).catch(() => undefined);
+  }, [status, credential, api]);
 
   // ── Boot: restore server, then any stored credential ─────────────────────
   useEffect(() => {
@@ -270,6 +278,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
    * is dead, and a revocation request with it would only 401.
    */
   const signOut = useCallback(async () => {
+    // Stop pushes to this phone first, while the credential still works.
+    if (credential) await unregisterPush(api).catch(() => undefined);
     if (credential) await api.signOut();
     await endSession(null);
   }, [api, credential, endSession]);

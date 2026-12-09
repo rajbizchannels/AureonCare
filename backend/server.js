@@ -275,6 +275,7 @@ app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/notification-settings', require('./routes/notificationSettings')); // per-channel staff notification choices
 app.use('/api/eligibility', require('./routes/eligibility'));               // insurance eligibility (270/271)
 app.use('/api/messages', require('./routes/messages'));
+app.use('/api/push', require('./routes/push'));
 app.use('/api/whatsapp/me', require('./routes/whatsapp').me);              // a person's own WhatsApp alerts
 app.use('/api/whatsapp/connection', require('./routes/whatsapp').admin);  // the practice's own WhatsApp number
 app.use('/api/tasks', require('./routes/tasks'));

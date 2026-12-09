@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, View, StyleSheet } from 'react-native';
+import { useRoute } from '@react-navigation/native';
 import { SquarePen } from 'lucide-react-native';
 import { PrimaryButton } from '@/components/ui';
 import { useLayout } from '@/lib/device';
@@ -26,6 +27,15 @@ export const MessagesScreen: React.FC = () => {
   const { gutter } = useLayout();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  // A tapped push notification passes the thread to open (lib/push.ts).
+  const route = useRoute();
+  const wantedThread = (route.params as { threadId?: string } | undefined)?.threadId ?? null;
+
+  useEffect(() => {
+    if (!wantedThread || !threads.length) return;
+    const t = threads.find((r) => r.id === wantedThread);
+    if (t) { setComposing(false); setSelected(t); }
+  }, [wantedThread, threads]);
 
   const load = useCallback(
     async (quiet = false) => {

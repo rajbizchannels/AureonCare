@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { AlertTriangle, ArrowLeft, ClipboardList, FileText, Search, Users } from 'lucide-react-native';
+import { AlertTriangle, ArrowLeft, ClipboardList, FileText, NotebookPen, Search, Users } from 'lucide-react-native';
+import { QuickNoteSheet } from '@/components/QuickNoteSheet';
 import { useNavigation } from '@react-navigation/native';
 import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
@@ -135,6 +136,8 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
   const name = fullName(patient.first_name, patient.last_name);
   const navigation = useNavigation();
   const canClinical = can('ehr');
+  const canWriteNotes = can('ehr', 'create');
+  const [noteFor, setNoteFor] = useState<{ id: string; name: string } | null>(null);
 
   return (
     <ScrollView contentContainerStyle={[styles.detail, { paddingHorizontal: gutter }]}>
@@ -154,6 +157,13 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
             <ClipboardList size={14} color={colors.accent} />
             <Text style={styles.sickNotesText}>Fill a form</Text>
           </Pressable>
+          {canWriteNotes ? (
+            <Pressable onPress={() => setNoteFor({ id: patient.id, name })} accessibilityRole="button"
+                       accessibilityLabel="Quick note" style={styles.sickNotes}>
+              <NotebookPen size={14} color={colors.accent} />
+              <Text style={styles.sickNotesText}>Note</Text>
+            </Pressable>
+          ) : null}
           {canClinical ? (
             <Pressable onPress={() => navigation.navigate('ChartSickNotes' as never)} accessibilityRole="button"
                        accessibilityLabel="Sick notes" style={styles.sickNotes}>
@@ -255,6 +265,7 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
         </Card>
         {docError ? <ErrorNote message={docError} /> : null}
       </View>
+      <QuickNoteSheet patient={noteFor} onClose={() => setNoteFor(null)} onSaved={() => { records.refresh?.(); }} />
     </ScrollView>
   );
 };

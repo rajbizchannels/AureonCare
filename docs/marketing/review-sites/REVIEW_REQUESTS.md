@@ -1,12 +1,11 @@
 # Asking for reviews
 
-Profiles:
-- **G2:** https://www.g2.com/products/aureoncare/reviews
+Links:
+- **G2 review form** (opens the review straight away): https://www.g2.com/products/aureoncare/take_survey?entry_point=new_review_page&source_brand=g2&source_type=organic
 - **Capterra** (one review also shows on Software Advice and GetApp): https://www.capterra.com/p/10304023/AureonCare/
-
-These are the public profile pages; each has a "Write a review" button. Each vendor portal also offers a
-direct review-form link (G2: my.G2 → Reviews → "Share link"; Capterra: vendor portal → Reviews → "Collect
-reviews") that skips a click and credits the review to your campaign; swap it in when you have it.
+  This is the public profile; the reviewer clicks "Write a review". Capterra's vendor portal (Reviews →
+  "Collect reviews") gives a direct form link; swap it in here if you get one.
+- G2 profile, for reading reviews: https://www.g2.com/products/aureoncare/reviews
 
 ## Rules that keep reviews (and the listing) safe
 
@@ -41,7 +40,7 @@ Hi {first_name},
 Other independent practices choose software by reading what people like you say about it. If you have
 five minutes, would you write an honest review: what works, what doesn't, and who you'd recommend it to?
 
-- G2: https://www.g2.com/products/aureoncare/reviews
+- G2: https://www.g2.com/products/aureoncare/take_survey?entry_point=new_review_page&source_brand=g2&source_type=organic
 - Capterra (also shown on Software Advice and GetApp): https://www.capterra.com/p/10304023/AureonCare/
 
 One is plenty. Both sites check that reviewers are real users, so they may ask you to confirm your work
@@ -71,7 +70,7 @@ No need if you're busy. And if anything else comes up, just reply.
 
 **Subject:** Re: How AureonCare is working for {practice_name}
 
-Hi {first_name}, a quick nudge in case this got buried. An honest review on https://www.g2.com/products/aureoncare/reviews or
+Hi {first_name}, a quick nudge in case this got buried. An honest review on https://www.g2.com/products/aureoncare/take_survey?entry_point=new_review_page&source_brand=g2&source_type=organic or
 https://www.capterra.com/p/10304023/AureonCare/ takes about five minutes. If now isn't a good time, no problem at all.
 
 {sender_name}

@@ -47,10 +47,11 @@ const VENDOR_TYPES = Object.keys(SERVICES);
  *   capabilities.eligibility    real-time 270/271 through the client's checkEligibility()
  *   capabilities.claimStatus    276/277 through getClaimStatus()
  *   capabilities.claimSubmission 'api' (submitClaim()) or 'file' (export the 837 and upload it)
+ *   capabilities.priorAuth      prior-authorisation requests from Pre-approvals (routes/preapprovals.js)
  */
 const CLEARINGHOUSE_VENDORS = ['optum', 'availity', 'ssi_group'];
 const CLEARINGHOUSE_INFO = {
-  optum: { name: 'Optum', capabilities: { eligibility: true, claimStatus: true, claimSubmission: 'api' } },
+  optum: { name: 'Optum', capabilities: { eligibility: true, claimStatus: true, claimSubmission: 'api', priorAuth: true } },
   availity: { name: AvailityService.DISPLAY_NAME, capabilities: AvailityService.CAPABILITIES },
   ssi_group: { name: SsiGroupService.DISPLAY_NAME, capabilities: SsiGroupService.CAPABILITIES },
 };

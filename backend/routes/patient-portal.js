@@ -1846,6 +1846,38 @@ router.post('/:patientId/invoices/:invoiceId/pay', async (req, res) => {
   } catch (e) { fail(res, e, 'start the payment'); }
 });
 
+// Saved cards (migration 134). Cards stay at Stripe, on the practice's own account.
+router.get('/:patientId/cards', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try { res.json(await require('../services/stripeConnect').listCards(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId)); }
+  catch (e) { fail(res, e, 'load your saved cards'); }
+});
+router.post('/:patientId/cards/setup', async (req, res) => {
+  const { fail, appUrl } = require('./cardPayments');
+  try {
+    const back = `${appUrl()}/pay/done`;
+    const out = await require('../services/stripeConnect').startCardSetup(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId,
+      { successUrl: `${back}?status=card_saved&from=portal`, cancelUrl: `${back}?status=cancelled&from=portal` });
+    res.json({ url: out.url });
+  } catch (e) { fail(res, e, 'add a card'); }
+});
+router.delete('/:patientId/cards/:paymentMethodId', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try { res.json(await require('../services/stripeConnect').removeCard(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId, req.params.paymentMethodId)); }
+  catch (e) { fail(res, e, 'remove the card'); }
+});
+router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query('SELECT id FROM billing_invoices WHERE id = $1 AND patient_id = $2', [req.params.invoiceId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Invoice not found' });
+    const out = await require('../services/stripeConnect').payWithSavedCard(req.app.locals.pool, db, req.tenant.practiceId, req.params.patientId,
+      own.id, (req.body || {}).paymentMethodId);
+    res.json(out);
+  } catch (e) { fail(res, e, 'take the payment'); }
+});
+
 // Notification channel preferences (email / sms / whatsapp).
 router.get('/:patientId/notification-preferences', async (req, res) => {
   try {

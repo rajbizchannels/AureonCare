@@ -341,7 +341,7 @@ const CredentialModal = ({
         <label className={`block text-sm font-medium mb-2 ${
           theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
         }`}>
-          {config.clientIdLabel} <span className="text-red-500">*</span>
+          {config.clientIdLabel} <span className="text-red-600 dark:text-red-400">*</span>
         </label>
         <div className="relative">
           <User className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${
@@ -372,7 +372,7 @@ const CredentialModal = ({
         <label className={`block text-sm font-medium mb-2 ${
           theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
         }`}>
-          {config.clientSecretLabel} <span className="text-red-500">*</span>
+          {config.clientSecretLabel} <span className="text-red-600 dark:text-red-400">*</span>
         </label>
         <div className="relative">
           <Key className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${
@@ -443,7 +443,7 @@ const CredentialModal = ({
             <label className={`block text-sm font-medium mb-2 ${
               theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
             }`}>
-              {config.apiKeyLabel || 'API Key'} <span className="text-red-500">*</span>
+              {config.apiKeyLabel || 'API Key'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <div className="relative">
               <Key className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${

@@ -203,6 +203,9 @@ async function performDeletion(pool, personId, { kind, extraPracticeIds = [], ip
 
   // The shared account.
   await pool.query('DELETE FROM public.social_auth WHERE user_id::text = $1::text OR patient_id::text = $1::text', [personId]);
+  // Phones registered for push notifications stop receiving them (migration 133).
+  await pool.query(`UPDATE public.push_devices SET disabled_at = now(), disabled_reason = 'account_deleted'
+                     WHERE user_id::text = $1::text AND disabled_at IS NULL`, [personId]).catch(() => undefined);
   if (account) {
     await pool.query(
       `UPDATE public.users SET

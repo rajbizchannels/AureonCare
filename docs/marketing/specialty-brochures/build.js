@@ -9,8 +9,8 @@
  * Content: audiences.js (claims checked against the code — see README.md).
  * Facts strip: counted from backend/data/specialty-packs/<pack>.v1.json at build time.
  * Screens: assets/screens/<name>.png — captures of synthetic demo practices.
- * Photos: assets/photos/<slot>.jpg, described in photos/manifest.json. A slot with no file renders as
- *   a labelled placeholder (and the build says so), so the layout can be reviewed before photos exist.
+ * Photos: assets/photos/<slot>.jpg, described in photos/manifest.json. A slot with no file is left
+ *   out (the build lists it): the cover goes text-only and the screen takes the full width.
  * Fonts and logo are shared with the executive brief.
  *
  * Like the executive brief, the build refuses to write a PDF if any page would clip its content.
@@ -53,8 +53,9 @@ function photo(slot, cls = '') {
       return `<div class="photo ${cls}"><img src="${dataUri(file, type)}" alt="${esc(m.brief)}"></div>`;
     }
   }
+  // No photo chosen yet: leave the slot out and let the layout close up around it.
   missingPhotos.add(slot);
-  return `<div class="photo ${cls} missing" role="img" aria-label="Photo to come: ${esc(m.brief)}"><span class="ph-k">Photo · ${esc(slot)}</span><span class="ph-b">${esc(m.brief)}</span></div>`;
+  return '';
 }
 
 function packFacts(code) {
@@ -111,10 +112,10 @@ ${CSS}
       <p class="kicker">In the room</p>
       <h2>${a.scene.h2}</h2>
       <p class="lede">${a.scene.lede}</p>
-      <div class="pair">
-        <figure>${photo(a.scene.photo, 'scene')}</figure>
+      ${((scenePhoto) => `<div class="pair${scenePhoto ? '' : ' solo'}">
+        ${scenePhoto ? `<figure>${scenePhoto}</figure>` : ''}
         <figure><div class="screen"><img src="${screen(a.scene.screen)}" alt="${esc(a.scene.caption.replace(/<[^>]+>/g, ''))}"></div><figcaption>${a.scene.caption}</figcaption></figure>
-      </div>
+      </div>`)(photo(a.scene.photo, 'scene'))}
       <ol class="route">
         ${a.route.map(([h, p], i) => `<li class="stop"><span class="n">0${i + 1}</span><h3>${h}</h3><p>${p}</p></li>`).join('\n        ')}
       </ol>
@@ -195,11 +196,6 @@ h3{font-size:15px;line-height:1.25;font-weight:680}
 .photo img{width:100%;height:100%;object-fit:cover}
 .photo.hero{margin-top:10mm;height:108mm;border:1px solid rgba(234,243,242,.14)}
 .photo.scene{aspect-ratio:4/5}
-.photo.missing{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:16px;border:2px dashed var(--teal);background:repeating-linear-gradient(135deg,rgba(0,176,160,.07) 0 12px,transparent 12px 24px)}
-.ink .photo.missing{background-color:rgba(0,176,160,.06)}
-.ph-k{font:500 9.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal-text)}
-.ink .ph-k{color:var(--teal)}
-.ph-b{font-size:12px;line-height:1.4;max-width:44ch}
 .cover .audience{margin-top:auto;padding-top:8mm;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .cover .audience p{font:500 10.5px/1.6 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--on-ink-muted)}
 .cover .audience p b{color:var(--on-ink);font-weight:500}
@@ -209,6 +205,8 @@ figcaption{margin-top:7px;font:400 9.5px/1.35 var(--f-mono);color:var(--muted)}
 figcaption b{font-weight:500;color:var(--text)}
 .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:16px;align-items:start}
 .pair .screen img{max-height:112mm;object-fit:cover;object-position:left top}
+.pair.solo{grid-template-columns:minmax(0,1fr)}
+.pair.solo .screen img{max-height:125mm}
 .route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;position:relative;padding-top:24px}
 .route::before{content:"";position:absolute;left:6px;right:6px;top:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--gold),var(--teal))}
 .stop{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -285,5 +283,5 @@ async function renderPdf(browser, fragment, out) {
       console.log(line);
     }
   } finally { if (browser) await browser.close(); }
-  if (missingPhotos.size) console.log(`\n  ${missingPhotos.size} photo slot(s) are placeholders: ${[...missingPhotos].join(', ')}\n  See photos/manifest.json and run fetch-photos.js once photos are chosen.`);
+  if (missingPhotos.size) console.log(`\n  ${missingPhotos.size} photo slot(s) have no photo and were left out: ${[...missingPhotos].join(', ')}\n  See photos/manifest.json and run fetch-photos.js once photos are chosen.`);
 })().catch((e) => { console.error(`\n${e.message}`); process.exit(1); });

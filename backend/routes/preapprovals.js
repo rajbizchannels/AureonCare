@@ -139,8 +139,9 @@ router.post('/', async (req, res) => {
         patient_id,
         insurance_payer_id,
         requested_service,
-        diagnosis_codes,
-        procedure_codes,
+        // jsonb: an array or object from a JSON body must be serialised (pg would send an array literal).
+        diagnosis_codes != null && typeof diagnosis_codes === 'object' ? JSON.stringify(diagnosis_codes) : diagnosis_codes,
+        procedure_codes != null && typeof procedure_codes === 'object' ? JSON.stringify(procedure_codes) : procedure_codes,
         service_start_date,
         service_end_date,
         estimated_cost,
@@ -155,8 +156,64 @@ router.post('/', async (req, res) => {
 
     const preapproval = result.rows[0];
 
-    // Submit to Optum clearinghouse if enabled and requested
-    if (submitToClearinghouse && (await vendorsFor(req)).isVendorEnabled('optum')) {
+    // Submit to the practice's clearinghouse when asked: Availity sends a 278 service review;
+    // Optum is the original path below. SSI Group takes no prior-authorisation requests.
+    const chForPa = submitToClearinghouse ? (await vendorsFor(req)).clearinghouse() : null;
+    if (submitToClearinghouse && !(chForPa && chForPa.capabilities.priorAuth)) {
+      preapproval.clearinghouse_error = chForPa
+        ? `${chForPa.name} does not take prior-authorisation requests from AureonCare. Request it on the payer's or ${chForPa.name}'s portal.`
+        : 'No clearinghouse is set up (Settings → Integrations → Clearinghouse).';
+    }
+    if (chForPa && chForPa.type === 'availity' && chForPa.capabilities.priorAuth) {
+      try {
+        const one = async (sql, v) => (v ? (await pool.query(sql, [v])).rows[0] || null : null);
+        const patient = (await one('SELECT * FROM patients WHERE id::text = $1::text', patient_id))
+          || (await one('SELECT * FROM users WHERE id::text = $1::text', patient_id));
+        const provider = await one('SELECT * FROM users WHERE id::text = $1::text', req.body.provider_id || req.userId);
+        const payer = await one('SELECT * FROM insurance_payers WHERE id::text = $1::text', insurance_payer_id);
+        const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && (req.user.practiceId || req.user.practice_id));
+        const practiceNpi = practiceId
+          ? ((await req.app.locals.pool.query('SELECT npi FROM public.practices WHERE id::text = $1::text', [practiceId])).rows[0] || {}).npi
+          : null;
+        const asList = (v) => (typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return []; } })() : (v || []));
+        const paData = {
+          ...preapproval, patient, provider, payer, practice_npi: practiceNpi, service_start_date, service_end_date, clinical_notes: req.body.clinical_notes,
+          diagnosis_codes: asList(diagnosis_codes).map((c) => ({ code: typeof c === 'string' ? c : c.code })),
+          procedure_codes: asList(procedure_codes).map((c) => ({ code: typeof c === 'string' ? c : c.code, quantity: (c && c.quantity) || 1 })),
+        };
+        const r = await chForPa.client.submitServiceReview(paData);
+        const vendors = await vendorsFor(req);
+        if (r.success) {
+          const newStatus = r.decision === 'approved' ? 'Approved' : r.decision === 'denied' ? 'Denied' : 'Submitted';
+          await pool.query(`
+            UPDATE preapprovals
+               SET clearinghouse_request_id = $1, clearinghouse_status = $2, submitted_to_clearinghouse_at = NOW(),
+                   clearinghouse_response = $3, status = $4,
+                   authorization_number = COALESCE($5, authorization_number)
+             WHERE id = $6`,
+          [r.requestId || preapproval.preapproval_number, r.decision, JSON.stringify(r.response || {}), newStatus, r.authorizationNumber, preapproval.id]);
+          Object.assign(preapproval, {
+            clearinghouse_request_id: r.requestId, clearinghouse_status: r.decision, status: newStatus,
+            authorization_number: r.authorizationNumber || preapproval.authorization_number,
+          });
+          await vendors.logTransaction('availity', 'prior_authorization', {
+            request: { preapprovalId: preapproval.id }, response: r.response, status: 'success',
+            externalId: r.requestId, internalReferenceId: preapproval.id, patientId: patient_id,
+          });
+        } else {
+          preapproval.clearinghouse_error = r.error;
+          await vendors.logTransaction('availity', 'prior_authorization', {
+            request: { preapprovalId: preapproval.id }, response: r.response, status: 'failed', error: r.error,
+            internalReferenceId: preapproval.id, patientId: patient_id,
+          });
+        }
+      } catch (vendorError) {
+        console.error('Error submitting preapproval to Availity:', vendorError.message);
+        preapproval.clearinghouse_error = vendorError.message;
+      }
+    }
+
+    if (chForPa && chForPa.type === 'optum' && chForPa.capabilities.priorAuth) {
       try {
         // Get patient, provider, and payer details
         const patientResult = await pool.query(

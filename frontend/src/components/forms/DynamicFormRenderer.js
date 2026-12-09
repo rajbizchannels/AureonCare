@@ -142,7 +142,7 @@ const DynamicFormRenderer = ({
             htmlFor={['medication_list', 'payer'].includes(field.type) ? `field-${field.id}` : undefined}
             className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
             {label}
-            {field.required && <span className="text-red-500 ml-1">*</span>}
+            {field.required && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
             {field.helpText && (
               <span className="ml-1 inline-flex">
                 <Info className="w-3 h-3 text-gray-400 cursor-help" title={field.helpText} />
@@ -271,7 +271,7 @@ const DynamicFormRenderer = ({
             />
             <span className={`text-sm ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
               {label}
-              {field.required && <span className="text-red-500 ml-1">*</span>}
+              {field.required && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
             </span>
           </label>
         )}
