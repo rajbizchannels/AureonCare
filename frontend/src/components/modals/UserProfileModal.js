@@ -6,6 +6,7 @@ import { useAudit } from '../../hooks/useAudit';
 import { isPhoneValid, validateOptionalPhone } from '../../utils/validators';
 import TwoFactorPanel from '../TwoFactorPanel';
 import ProviderListingPanel from '../ProviderListingPanel';
+import DeleteAccountDialog from '../account/DeleteAccountDialog';
 import { openPracticeChooser } from '../layout/PracticeChooser';
 
 const UserProfileModal = ({
@@ -31,6 +32,7 @@ const UserProfileModal = ({
     confirmPassword: ''
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   // WhatsApp state — defaults to the user's phone number
   const [whatsappNumber, setWhatsappNumber] = useState(
@@ -197,6 +199,34 @@ const UserProfileModal = ({
 
           {/* Providers only: consent to appear on the practice's public profile. */}
           <ProviderListingPanel theme={theme} api={api} addNotification={addNotification} />
+
+          <div className={`rounded-lg p-4 border ${theme === 'dark' ? 'border-red-900/60 bg-red-950/20' : 'border-red-200 bg-red-50'}`}>
+            <h4 className={`font-semibold ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>Delete my account</h4>
+            <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+              Removes your sign-in and personal settings. Records you wrote stay with the practice and keep your name.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowDeleteAccount(true)}
+              className="mt-3 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete my account
+            </button>
+          </div>
+          {showDeleteAccount && (
+            <DeleteAccountDialog
+              theme={theme}
+              api={api}
+              mode="staff"
+              addNotification={addNotification}
+              onClose={() => setShowDeleteAccount(false)}
+              onDeleted={async () => {
+                try { await api.logout(); } catch (e) { /* signed out locally anyway */ }
+                api.clearToken();
+                window.location.assign('/');
+              }}
+            />
+          )}
 
           <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
             <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferences || 'Preferences'}</h4>
@@ -479,7 +509,7 @@ const UserProfileModal = ({
                 </div>
                 <button
                   type="submit"
-                  className="w-full px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors text-white"
+                  className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors text-white"
                 >
                   {t.updatePassword || 'Update Password'}
                 </button>

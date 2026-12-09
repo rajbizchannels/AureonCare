@@ -140,7 +140,7 @@ const ImagingPanel = ({ patientId, theme, addNotification, dental = false }) => 
     <div className="space-y-4" data-testid="imaging-panel">
       <div className={card}>
         <div className="flex flex-wrap items-center gap-2">
-          <label className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm cursor-pointer bg-cyan-600 text-white ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+          <label className={`inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm cursor-pointer bg-cyan-700 text-white ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Upload image
             <input ref={fileRef} type="file" accept="image/jpeg,image/png,.dcm,application/dicom" className="hidden" aria-label="Upload image" onChange={(e) => choose(e.target.files && e.target.files[0])} />
           </label>
@@ -164,7 +164,7 @@ const ImagingPanel = ({ patientId, theme, addNotification, dental = false }) => 
                 : <label>Body site<input className={`${input} w-full mt-1`} value={draft.body_site} onChange={(e) => setDraft({ ...draft, body_site: e.target.value })} placeholder="e.g. Lumbar spine" /></label>}
               <p className={`text-xs ${muted} sm:col-span-2`}>{draft.file} · {Math.round(draft.size / 1024)} KB{draft.source_format === 'dicom' ? ` · DICOM ${draft.dicom_meta.Modality || ''}${draft.pixel_spacing_mm ? ` · calibrated (${draft.pixel_spacing_mm.toFixed(3)} mm/pixel)` : ' · no calibration'}` : ''}</p>
               <div className="flex gap-2 sm:col-span-2">
-                <button type="button" onClick={upload} disabled={busy} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Save to record</button>
+                <button type="button" onClick={upload} disabled={busy} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Save to record</button>
                 <button type="button" onClick={() => { URL.revokeObjectURL(draft.preview); setDraft(null); }} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
               </div>
             </div>
@@ -199,7 +199,7 @@ const ImagingPanel = ({ patientId, theme, addNotification, dental = false }) => 
           <label className="block text-sm mt-3">Report / findings
             <textarea rows={3} className={`${input} w-full mt-1`} value={report} onChange={(e) => setReport(e.target.value)} placeholder="What the image shows" /></label>
           <div className="flex items-center gap-2 mt-2">
-            <button type="button" onClick={saveReport} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-sm"><Save className="w-4 h-4" /> Save report</button>
+            <button type="button" onClick={saveReport} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-700 text-white text-sm"><Save className="w-4 h-4" /> Save report</button>
             {open.reported_at && <span className={`text-xs ${muted}`}>Last reported {String(open.reported_at).slice(0, 10)}{open.reported_by_name ? ` by ${open.reported_by_name}` : ''}</span>}
           </div>
         </div>

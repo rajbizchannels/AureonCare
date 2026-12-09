@@ -44,8 +44,8 @@ by the practice's specialties (`/features`).
 |---|---|---|---|
 | Patient | Home · Visits · Book · Messages · More | none | Records and forms, **Billing and payments**, **Classes**\*, **Meal plan**\*\*, My profile, Sick notes, Find a practice, Notifications |
 | Clinician (`doctor`, `nurse`) | Today · Schedule · Messages · Patients · Tasks · More | Chart, Orders | Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
-| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, Notifications, Two-factor |
-| Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, Notifications, Forms, Two-factor |
+| Front desk (`receptionist`, `staff`, `billing_manager`, `crm_manager`) | Today · Schedule · Messages · Patients · Tasks · More (each only if the role has the module) | Camps, Billing | Camps, Switch practice, **Recalls due**, **Waitlist** (receptionist only), Notifications, Two-factor |
+| Admin | Today · Schedule · Messages · Patients · Tasks · More | Chart, Billing, Practice | Practice, Switch practice, **Recalls due**, **Waitlist**, Notifications, Forms, Two-factor |
 
 \* only for specialties that run groups. \*\* only for nutrition practices.
 Everyone also gets **Security** (biometric unlock, when the device supports
@@ -74,7 +74,7 @@ why.
 | Take a card payment in the app | Some *(verify)* | No | Deferred | No staff card-present endpoint. Patients can now pay their own invoices (below) |
 | Tasks | Some | Yes | Yes | |
 | Recalls (patients due back) | Common in dental / therapy tools *(verify per product)* | No | **Added** | More → Recalls due: call from the row and record the outcome, or send the email reminder (`/api/recalls`, appointments module) |
-| Waitlist (staff side) | Jane, others | No | Deferred | `/api/waitlist/admin/*` is restricted to admin and receptionist. Offering a slot is better done on the web calendar |
+| Waitlist (staff side) | Jane, others | No | **Added** | More → Waitlist, admin and receptionist only (as `/api/waitlist/admin/*` is). Filter by status and wanted date; each row shows the time window, clinician and visit type asked for, with Call and Email (a non-clinical message) via the phone's apps. "Offer" marks the next person for a day as offered for 24 h (`notify-next`; the server does not contact them), "Mark booked" closes the entry, and an admin can remove one. Booking the slot itself stays in Schedule or on the web |
 | Record a payment (cash, cheque) | Common | No | Deferred | `POST /api/payments` is claim-based and does not post against invoices. Posting is billing-console work on the web |
 | Sick notes and forms | Rare | Yes | Yes | |
 | Document review queue | Rare | Yes | Yes | Accept or reject patient uploads from Today |
@@ -89,29 +89,29 @@ why.
 |---|---|---|---|---|
 | Home: next visit, what needs doing | Common | Partial (next visit, unread) | **Added** | Balance due, forms to complete, unread messages, each opening the right screen |
 | Book an appointment | Common (Jane is the reference) | Yes | Yes | Client-generated slots; the server refuses clashes with 409 |
-| Cancel | Common | No (API method unused) | **Added** | Home and Visits, with confirmation. The portal route deletes the visit |
-| Reschedule | Common | No | Deferred | The portal `PUT` route does not check provider clashes. Cancel and rebook covers it safely until the route checks clashes |
+| Cancel | Common | No (API method unused) | **Added** | Home and Visits, with a confirmation that warns a late-cancellation fee may apply. `POST /patient-portal/:id/appointments/:aid/cancel` keeps the row as cancelled and applies the practice's notice and online-cancellation rules (refusals shown as written). When the server raises a fee, the app says how much and that it is payable in Billing. The phone's calendar event is removed |
+| Reschedule | Common | No | **Added** | Visits → **Reschedule**: a day strip and the free times from `GET /patient-portal/:id/appointment-slots` (same clinician, the visit's own length), then `POST …/appointments/:id/reschedule`. The server enforces the notice period, the practice's online-moves setting and clashes; its refusal is shown as written. A calendar event the patient added is moved too |
 | Waitlist | Jane, others | Yes | Yes | |
 | Join video visit | Common | Yes (any time) | **Improved** | Join only inside the join window, with a hint before it opens |
 | Intake / consent forms, signature | Common | Yes | Yes | `FormRenderer` and `SignaturePad` |
 | Secure messages, photo attachment | Common | Yes (reply only) | **Added** new conversations | Patients pick from their own care team (`/messages/care-team`), never the staff directory |
 | Invoices and pay | Common | No | **Added** | `GET /invoices`, `POST /invoices/:id/pay` opens the practice's hosted Stripe checkout in the system browser sheet. The card never touches the app |
 | Saved card / autopay | Some *(verify)* | No | Deferred | No portal endpoint |
-| Superbill / statement PDF | SimplePractice *(verify)* | No | Deferred | Endpoints exist, but the app has no PDF viewer wired yet (needs `expo-sharing`) |
+| Superbill / statement PDF | SimplePractice *(verify)* | No | **Added** | Billing: a superbill per invoice and a statement for the year, each with View and Share. The portal has no plain invoice PDF; the superbill is the per-invoice document. PDFs are downloaded with the session's credential into the cache (`lib/viewer.ts`), opened in the system viewer (Android intent; iOS print preview) or the share sheet, and the cache is emptied on sign-out. Meal plan, sick notes and filed documents (patient Records, staff Patients) use the same viewer |
 | Documents / records | Common | Yes | Yes | |
 | Appointment reminders (push) | Common | No | Deferred | Email, SMS and WhatsApp reminders come from the backend; native push needs a device-token endpoint |
-| Add to device calendar | Some | No | Deferred | Needs `expo-calendar` and a permission; low value next to server reminders |
+| Add to device calendar | Some | No | **Added** | Patient upcoming visits and staff Schedule: **Add to calendar** (`expo-calendar`; permission asked on the tap). Title, time, location (site or "Video visit") and the video link. Staff events carry the patient's initials only and nothing clinical; patient events never include the reason. The event id is kept per appointment on the device, so a second tap does not duplicate it, a changed time reads **Update calendar** and rewrites the same event, and a cancelled visit's event is removed |
 | Biometric unlock | Common | No | **Added** | |
 | Classes (group sessions) | Common for groups *(verify per product)* | No | **Added** | More → Classes: book a place, join the waitlist, give a place up. Shown only when `/patient-portal/:id/features` reports `groupClasses` |
 | Meal plan | Nutrition-specific tools | No | **Added** (read-only) | More → Meal plan, day by day. Shown only when `/features` reports `mealPlans` (nutrition practices only) |
-| Food diary | Nutrition-specific tools | No | Deferred | Routes exist (`/food-diary`), but logging with food search and photos is a screen of its own. When built, gate it on `/features` → `foodDiary` |
+| Food diary | Nutrition-specific tools | No | **Added** | More → Food diary, shown only when `/features` reports `foodDiary` (errors count as off). Day by day against the active meal plan's targets (kcal and macros), the practitioner's latest review, entries by meal. Add from the practice's food search (servings or grams) or as free text, with an optional photo shrunk to 1280 px JPEG on the phone before upload. Patients delete only what they logged |
 | Privacy policy and account deletion in the app | Store requirement | No | **Added** | More → About. Deletion is a request to the privacy office (no self-service route; clinical records have retention duties) |
 
 ### Platform quality
 
 | Area | Before | Now |
 |---|---|---|
-| Light / dark | Dark only (`userInterfaceStyle: "dark"`) | Unchanged (see below) |
+| Light / dark | Dark only (`userInterfaceStyle: "dark"`) | **Added**: System (default), Light or Dark under More → Appearance; both palettes meet WCAG AA (see below) |
 | Offline and timeouts | Raw `Network request failed`, no timeout | 30 s timeout and a readable offline error; **Try again** on error notes |
 | Refetching | Every screen fetched once; no foreground refresh | Stale data (> 60 s) re-read on return to the foreground; refreshes de-duplicated; late and unmounted responses ignored |
 | Background polling | Unread badge and inbox polled in the background | Paused in the background, immediate tick on return |
@@ -119,16 +119,14 @@ why.
 | Touch targets / dynamic type | Segments 34–40 pt; chips fixed at 22 pt high (clipped at large text) | 44 pt segments, chips grow with text |
 | Store config | No `eas.json`, icons, splash, privacy manifest; microphone permission unused | All added; microphone removed; see `docs/mobile/PUBLISHING.md` |
 
-## Why light mode was not switched on
+## Light mode
 
-Every screen builds its styles once at module load
-(`StyleSheet.create({ color: palette.text })`), and `palette.text` (white) is
-also used as the label colour on the accent buttons. Following the system
-setting properly means moving roughly 40 files to theme-aware styles (a
-`useTheme()` hook and styles memoised per scheme) and adding an `onAccent`
-token. Flipping `userInterfaceStyle` to `automatic` without that would give
-dark screens with a light status bar and system dialogs. That is worse than
-the current consistent dark UI, so it is left as the first follow-up.
+Styles used to be built once at module load, with the dark palette baked in.
+They are now built per scheme (`makeStyles` in `mobile/src/theme`, cached per
+scheme), and `userInterfaceStyle` is `automatic`. The setting is More →
+Appearance: System (follows the phone), Light or Dark. Labels on accent
+buttons use an `onAccent` token, and `tests/theme.test.mjs` checks every text,
+icon and fill pairing against WCAG AA in both schemes.
 
 ## Follow-ups (in value order)
 
@@ -137,8 +135,9 @@ the current consistent dark UI, so it is left as the first follow-up.
    booking changes and reminders. Then re-add `expo-notifications`, the iOS
    `aps-environment` entitlement and Android `POST_NOTIFICATIONS`, and deep-link
    message pushes to the thread.
-2. **Theme-aware styles** and `userInterfaceStyle: "automatic"`.
-3. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
-4. **Quick note** for clinicians (a short free-text note on today's visit).
-5. **PDF viewing** (superbill, statement, documents) with `expo-sharing`.
-6. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).
+2. ~~**Reschedule** once the portal `PUT` checks provider clashes.~~ Done:
+   the dedicated reschedule route checks clashes, notice and practice rules.
+3. **Quick note** for clinicians (a short free-text note on today's visit).
+4. ~~**PDF viewing** (superbill, statement, documents) with `expo-sharing`.~~
+   Done: `lib/viewer.ts` with `expo-sharing` and `expo-intent-launcher`.
+5. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).

@@ -64,7 +64,7 @@ const WhatsAppAlertsCard = ({ api, theme, addNotification }) => {
           <p className={`text-sm ${text}`}>From the phone you want alerts on, send this message to <strong>{code.practiceNumber}</strong> on WhatsApp:</p>
           <p className={`font-mono text-lg ${text}`}>VERIFY {code.code}</p>
           {code.link ? (
-            <a href={code.link} target="_blank" rel="noopener noreferrer" className={`${btn} inline-flex items-center gap-1 bg-green-600 text-white`}>
+            <a href={code.link} target="_blank" rel="noopener noreferrer" className={`${btn} inline-flex items-center gap-1 bg-green-700 text-white`}>
               Open WhatsApp <ExternalLink className="w-4 h-4" />
             </a>
           ) : null}
@@ -84,7 +84,7 @@ const WhatsAppAlertsCard = ({ api, theme, addNotification }) => {
               </label>
             </div>
           ) : null}
-          <button type="button" disabled={busy || (s.notice && !accepted)} className={`${btn} bg-green-600 text-white`}
+          <button type="button" disabled={busy || (s.notice && !accepted)} className={`${btn} bg-green-700 text-white`}
             onClick={() => run(async () => setCode(await api.whatsappMe('POST', '/verify', s.notice ? { acknowledgedNotice: s.notice.version } : {})))}>
             Set up WhatsApp alerts
           </button>

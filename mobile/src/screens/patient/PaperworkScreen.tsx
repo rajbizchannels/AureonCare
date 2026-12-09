@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLayout } from '@/lib/device';
 import { Segmented } from '@/components/ui';
-import { palette, space } from '@/theme/tokens';
+import { space } from '@/theme/tokens';
+import { makeStyles } from '@/theme';
 import { PatientRecordsScreen } from './RecordsScreen';
 import { FormsScreen } from '@/screens/forms/FormsScreen';
 
@@ -18,6 +19,7 @@ import { FormsScreen } from '@/screens/forms/FormsScreen';
 type Pane = 'records' | 'forms';
 
 export const PatientPaperworkScreen: React.FC = () => {
+  const styles = useStyles();
   const { gutter } = useLayout();
   const [pane, setPane] = useState<Pane>('records');
 
@@ -39,12 +41,12 @@ export const PatientPaperworkScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   header: {
     paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
-});
+}));

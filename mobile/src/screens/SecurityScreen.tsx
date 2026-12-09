@@ -8,7 +8,8 @@ import { useResource } from '@/lib/useResource';
 import {
   Card, Chip, ErrorNote, Field, Loading, PrimaryButton, SecondaryButton, SectionLabel,
 } from '@/components/ui';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Two-factor authentication, set up from the phone itself.
@@ -28,6 +29,8 @@ type Stage =
   | { name: 'done'; backupCodes: string[] };
 
 export const SecurityScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [stage, setStage] = useState<Stage>({ name: 'idle' });
@@ -105,9 +108,9 @@ export const SecurityScreen: React.FC = () => {
 
       <Card style={styles.statusCard}>
         {mfa?.enabled ? (
-          <ShieldCheck size={22} color={palette.success} />
+          <ShieldCheck size={22} color={colors.success} />
         ) : (
-          <ShieldAlert size={22} color={mfa?.requiredByPractice ? palette.danger : palette.textMuted} />
+          <ShieldAlert size={22} color={mfa?.requiredByPractice ? colors.danger : colors.textMuted} />
         )}
         <View style={styles.statusBody}>
           <Text style={styles.statusTitle}>
@@ -153,7 +156,7 @@ export const SecurityScreen: React.FC = () => {
           <SecondaryButton
             label={copied ? 'Copied' : 'Copy key'}
             onPress={() => copyKey(stage.key)}
-            icon={<Copy size={15} color={palette.textStrong} />}
+            icon={<Copy size={15} color={colors.textStrong} />}
           />
 
           <SectionLabel>2 · Enter the code it shows</SectionLabel>
@@ -194,7 +197,7 @@ export const SecurityScreen: React.FC = () => {
             <SecondaryButton
               label={copied ? 'Copied' : 'Copy all'}
               onPress={() => copyKey(stage.backupCodes.join('\n'))}
-              icon={<Copy size={15} color={palette.textStrong} />}
+              icon={<Copy size={15} color={colors.textStrong} />}
             />
           ) : null}
         </View>
@@ -223,31 +226,31 @@ export const SecurityScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   content: { paddingVertical: space.lg, gap: space.md, paddingBottom: space.xl * 3 },
   statusCard: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   statusBody: { flex: 1, gap: 2 },
-  statusTitle: { ...type.md, color: palette.text, fontWeight: '600' },
-  statusHint: { ...type.xs, color: palette.textSecondary },
-  footnote: { ...type.xs, color: palette.textMuted },
+  statusTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  statusHint: { ...type.xs, color: c.textSecondary },
+  footnote: { ...type.xs, color: c.textMuted },
   block: { gap: space.sm },
-  body: { ...type.sm, color: palette.textSecondary },
+  body: { ...type.sm, color: c.textSecondary },
   keyBox: {
     padding: space.md,
     borderRadius: radius.md,
-    backgroundColor: tint.accentSoft,
+    backgroundColor: t.accentSoft,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
   },
-  key: { ...type.md, color: palette.text, fontWeight: '600', letterSpacing: 1.5 },
+  key: { ...type.md, color: c.text, fontWeight: '600', letterSpacing: 1.5 },
   codeInput: { ...type.xl, letterSpacing: 6, textAlign: 'center' },
   codesBox: {
     padding: space.md,
     borderRadius: radius.md,
-    backgroundColor: palette.raised,
+    backgroundColor: c.raised,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     gap: space.xs,
   },
-  backupCode: { ...type.md, color: palette.text, letterSpacing: 1.5 },
-});
+  backupCode: { ...type.md, color: c.text, letterSpacing: 1.5 },
+}));

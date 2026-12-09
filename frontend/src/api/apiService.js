@@ -1165,7 +1165,14 @@ const api = {
       headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to update appointment');
+    if (!response.ok) {
+      const d = await response.json().catch(() => ({}));
+      const err = new Error(d.error || 'Failed to update appointment');
+      err.status = response.status;
+      if (d.code) err.code = d.code;
+      if (d.conflictType) err.conflictType = d.conflictType;
+      throw err;
+    }
     return response.json();
   },
   deletePatientAppointment: async (patientId, appointmentId) => {
@@ -1234,6 +1241,10 @@ const api = {
       const data = await response.json().catch(() => ({}));
       const err = new Error(data.message || data.error || fail);
       err.status = response.status;
+      if (data.code) err.code = data.code;                         // e.g. notice_period, not_allowed
+      if (data.conflictType) err.conflictType = data.conflictType; // provider | patient | hours
+      if (data.field) err.field = data.field;                      // which input to fix
+      if (data.blockers) err.blockers = data.blockers;             // account deletion: why not yet
       if (data.fieldErrors) err.fieldErrors = data.fieldErrors;   // a form's per-question problems
       throw err;
     }
@@ -1266,6 +1277,23 @@ const api = {
     api._portalCall(patientId, `/offerings${featured ? '?featured=true' : ''}`, { fail: 'Failed to load services' }),
   portalBookAppointment: (patientId, data) =>
     api._portalCall(patientId, '/appointments', { method: 'POST', body: data, fail: 'Failed to book appointment' }),
+  // Free times on one day, by the same rules as booking and rescheduling (practice clock time).
+  // appointmentId when rescheduling: that appointment's length, and it never blocks its own time.
+  portalGetAppointmentSlots: (patientId, { providerId, date, appointmentId, appointmentType } = {}) => {
+    const q = new URLSearchParams({ provider_id: providerId, date });
+    if (appointmentId) q.set('appointment_id', appointmentId);
+    if (appointmentType) q.set('appointment_type', appointmentType);
+    return api._portalCall(patientId, `/appointment-slots?${q.toString()}`, { fail: 'Failed to load available times' });
+  },
+  portalGetAccountDeletion: (patientId) => api._portalCall(patientId, '/account/deletion', { fail: 'Failed to load the deletion summary' }),
+  portalDeleteAccount: (patientId, data) =>
+    api._portalCall(patientId, '/account/delete', { method: 'POST', body: data, fail: 'Failed to delete the account' }),
+  // Move an appointment: { start_time: 'YYYY-MM-DD HH:MM:SS', provider_id?, reason? }.
+  portalRescheduleAppointment: (patientId, appointmentId, data) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/reschedule`, { method: 'POST', body: data, fail: 'Failed to reschedule appointment' }),
+  // { reason? } → { appointment, fee?: { amount, invoiceId } }. 403 code 'notice_period' / 'not_allowed'.
+  portalCancelAppointment: (patientId, appointmentId, data = {}) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/cancel`, { method: 'POST', body: data, fail: 'Failed to cancel appointment' }),
   portalGetWaitlist: (patientId) => api._portalCall(patientId, '/waitlist', { fail: 'Failed to load waitlist' }),
   portalAddToWaitlist: (patientId, data) =>
     api._portalCall(patientId, '/waitlist', { method: 'POST', body: data, fail: 'Failed to add to waitlist' }),
@@ -2384,7 +2412,11 @@ const api = {
       method: 'POST',
       body: JSON.stringify(settings)
     });
-    if (!response.ok) throw new Error(`Failed to save ${vendorType} settings`);
+    if (!response.ok) {
+      // Show the server's reason (e.g. "Submitter ID must be 2–15 letters or digits").
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to save ${vendorType} settings`);
+    }
     return response.json();
   },
   toggleVendorIntegration: async (vendorType, isEnabled) => {
@@ -2392,7 +2424,10 @@ const api = {
       method: 'PATCH',
       body: JSON.stringify({ is_enabled: isEnabled })
     });
-    if (!response.ok) throw new Error(`Failed to toggle ${vendorType}`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to toggle ${vendorType}`);
+    }
     return response.json();
   },
   deleteVendorIntegrationSettings: async (vendorType) => {
@@ -3119,7 +3154,48 @@ const api = {
     if (!response.ok) throw new Error('Failed to update invoice');
     return response.json();
   },
+  // Self-service account deletion (staff). The portal twin is portalGetAccountDeletion / portalDeleteAccount.
+  // (deleteAccount, further down, is the chart-of-accounts call.)
+  getAccountDeletion: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account/deletion`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Failed to load the deletion summary');
+    return body;
+  },
+  deleteMyAccount: async (data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw Object.assign(new Error(body.error || 'Failed to delete the account'), { status: response.status, field: body.field, blockers: body.blockers });
+    }
+    return body;
+  },
   // Card payment link for what is owed (Stripe Checkout on the practice's own connected account).
+  // Cash / cheque / bank-transfer payments on an invoice (card payments come from Stripe).
+  getInvoicePayments: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to load the payments'), { status: response.status });
+    return body;
+  },
+  recordInvoicePayment: async (id, data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to record the payment'), { status: response.status, field: body.field, code: body.code });
+    return body;
+  },
+  voidInvoicePayment: async (id, paymentId, reason) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments/${paymentId}/void`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to void the payment'), { status: response.status, code: body.code });
+    return body;
+  },
   createInvoicePayLink: async (id) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/pay-link`, { method: 'POST' });
     const body = await response.json().catch(() => ({}));

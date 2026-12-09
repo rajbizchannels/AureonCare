@@ -422,7 +422,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                     setMeetingError(null);
                     setCurrentModule && setCurrentModule('admin');
                   }}
-                  className="flex-1 px-6 py-3 rounded-lg font-medium text-white transition-colors bg-yellow-500 hover:bg-yellow-600"
+                  className="flex-1 px-6 py-3 rounded-lg font-medium text-white transition-colors bg-yellow-700 hover:bg-yellow-800"
                 >
                   <div className="flex items-center justify-center gap-2">
                     <Settings className="w-4 h-4" />
@@ -443,14 +443,14 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
             <button
               onClick={handleLaunchInstantMeeting}
               disabled={launchingMeeting}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg text-white font-medium transition-all shadow-sm disabled:opacity-60"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 rounded-lg text-white font-medium transition-all shadow-sm disabled:opacity-60"
             >
               <Zap className="w-4 h-4" />
               {launchingMeeting ? 'Launching...' : `Instant ${providerLabel(activeProvider.provider_type)}`}
             </button>
             <button
               onClick={() => setShowNewSessionForm(!showNewSessionForm)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-white font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg text-white font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
               {t.newSession || 'New Session'}
@@ -615,7 +615,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                       </div>
                       <button
                         onClick={() => handleCreateSession(appointment.id, appointment.patient_id, appointment.provider_id)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700"
                       >
                         <Video className="w-4 h-4" />
                         {t.createSession || 'Create Session'}
@@ -695,7 +695,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                   </span>
                   <button
                     onClick={() => handleJoinSession(session.id)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-blue-500 hover:bg-blue-600"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-blue-600 hover:bg-blue-700"
                   >
                     <Play className="w-4 h-4" />
                     {session.provider_type === 'zoom' ? 'Launch Zoom' : (t.join || 'Join')}
@@ -767,7 +767,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 <button
                   onClick={handleLaunchInstantMeeting}
                   disabled={launchingMeeting}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg font-medium transition-all text-white shadow-sm disabled:opacity-60"
+                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 rounded-lg font-medium transition-all text-white shadow-sm disabled:opacity-60"
                 >
                   <div className="flex items-center gap-2">
                     <Zap className="w-4 h-4" />
@@ -776,7 +776,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 </button>
                 <button
                   onClick={() => setShowNewSessionForm(true)}
-                  className="px-6 py-3 bg-green-500 hover:bg-green-600 rounded-lg font-medium transition-colors text-white"
+                  className="px-6 py-3 bg-green-700 hover:bg-green-800 rounded-lg font-medium transition-colors text-white"
                 >
                   {t.createFirstSession || 'Create First Session'}
                 </button>

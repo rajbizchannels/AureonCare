@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CreditCard, ExternalLink, Loader2, CheckCircle, AlertTriangle, RefreshCw } from 'lucide-react';
 import { apiFetch } from '../../api/apiService';
+import InfoTip from '../common/InfoTip';
+import { getSetupTip } from '../../constants/integrationSetupTips';
 import { countryOptions } from '../../utils/practiceRegion';
 
 /**
@@ -60,7 +62,8 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
   return (
     <div className="space-y-4 max-w-3xl" data-testid="card-payments">
       <div>
-        <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><CreditCard className="w-5 h-5" /> Card payments</h2>
+        <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><CreditCard className="w-5 h-5" /> Card payments
+          <InfoTip theme={theme} label="How to set up Stripe card payments" tip={getSetupTip('stripe_connect')} /></h2>
         <p className={`mt-1 text-sm ${muted}`}>
           Patients pay invoices by card on a secure Stripe page — from a link you send or from their patient portal.
           The payment is made to <strong>your own Stripe account</strong>: your practice name is on the patient’s card statement,

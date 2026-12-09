@@ -212,7 +212,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               onClick={() => setActiveTab('search')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'search'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -225,7 +225,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               onClick={() => setActiveTab('context')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'context'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -238,7 +238,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               onClick={() => setActiveTab('browse')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'browse'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -422,7 +422,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors ${
               theme === 'dark'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                : 'bg-blue-500 hover:bg-blue-600 text-white'
+                : 'bg-blue-600 hover:bg-blue-700 text-white'
             }`}
           >
             <MessageCircle className="w-5 h-5" />
@@ -483,7 +483,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                         theme === 'dark'
                           ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                          : 'bg-blue-500 hover:bg-blue-600 text-white'
+                          : 'bg-blue-600 hover:bg-blue-700 text-white'
                       }`}
                     >
                       <Book className="w-4 h-4" />

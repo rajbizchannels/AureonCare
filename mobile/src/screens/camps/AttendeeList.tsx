@@ -6,7 +6,8 @@ import { useLayout } from '@/lib/device';
 import { useResource, formatDate } from '@/lib/useResource';
 import { canWorkCampDesk } from '@/lib/permissions';
 import { Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Camp } from '@/lib/api';
 
 /**
@@ -28,6 +29,8 @@ const STATUS_TONE: Record<string, 'neutral' | 'accent' | 'success' | 'warning'> 
 };
 
 export const AttendeeList: React.FC<{ camp: Camp }> = ({ camp }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, role } = useSession();
   const { gutter } = useLayout();
   const [query, setQuery] = useState('');
@@ -62,12 +65,12 @@ export const AttendeeList: React.FC<{ camp: Camp }> = ({ camp }) => {
   return (
     <View style={styles.fill}>
       <View style={[styles.searchRow, { marginHorizontal: gutter }]}>
-        <Search size={15} color={palette.textMuted} />
+        <Search size={15} color={colors.textMuted} />
         <TextInput
           value={query}
           onChangeText={setQuery}
           placeholder="Name, phone or token"
-          placeholderTextColor={palette.textMuted}
+          placeholderTextColor={colors.textMuted}
           autoCapitalize="none"
           returnKeyType="search"
           style={styles.searchInput}
@@ -92,12 +95,12 @@ export const AttendeeList: React.FC<{ camp: Camp }> = ({ camp }) => {
             <RefreshControl
               refreshing={attendees.refreshing}
               onRefresh={attendees.refresh}
-              tintColor={palette.accent}
+              tintColor={colors.accent}
             />
           }
           ListEmptyComponent={
             <EmptyState
-              icon={<Users size={36} color={palette.textFaint} />}
+              icon={<Users size={36} color={colors.textFaint} />}
               title={query ? 'Nobody matches' : 'Nobody registered yet'}
               hint={query ? 'Try a different name or token.' : 'Attendees appear here as the desk takes them.'}
             />
@@ -129,7 +132,7 @@ export const AttendeeList: React.FC<{ camp: Camp }> = ({ camp }) => {
 
               {item.consentGivenAt ? (
                 <View style={styles.consented}>
-                  <ShieldCheck size={16} color={palette.success} />
+                  <ShieldCheck size={16} color={colors.success} />
                 </View>
               ) : mayWork ? (
                 <Pressable
@@ -153,8 +156,8 @@ export const AttendeeList: React.FC<{ camp: Camp }> = ({ camp }) => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -163,10 +166,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.borderStrong,
+    backgroundColor: c.raised,
   },
-  searchInput: { flex: 1, minHeight: 42, color: palette.text, ...type.base },
+  searchInput: { flex: 1, minHeight: 42, color: c.text, ...type.base },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: {
     flexDirection: 'row',
@@ -175,21 +178,21 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
   token: {
     width: 42,
     height: 42,
     borderRadius: radius.md,
-    backgroundColor: palette.raised,
+    backgroundColor: c.raised,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tokenNo: { ...type.md, color: palette.textStrong, fontWeight: '700' },
+  tokenNo: { ...type.md, color: c.textStrong, fontWeight: '700' },
   body: { flex: 1, gap: 3, alignItems: 'flex-start' },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.xs, color: palette.textSecondary },
+  name: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.xs, color: c.textSecondary },
   chips: { flexDirection: 'row', gap: space.xs, flexWrap: 'wrap' },
   consented: { width: 44, alignItems: 'center' },
   consentButton: {
@@ -198,9 +201,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.border,
+    backgroundColor: c.raised,
   },
-  consentLabel: { ...type.xs, color: palette.textStrong, fontWeight: '600' },
+  consentLabel: { ...type.xs, color: c.textStrong, fontWeight: '600' },
   pressed: { opacity: 0.7 },
-});
+}));

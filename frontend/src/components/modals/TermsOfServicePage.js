@@ -449,7 +449,7 @@ const TermsOfServicePage = ({ theme, onClose }) => {
           </p>
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back

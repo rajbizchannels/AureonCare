@@ -4,11 +4,13 @@ import { CreditCard, Receipt } from 'lucide-react-native';
 import * as WebBrowser from 'expo-web-browser';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, PrimaryButton, Skeleton } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { balanceOf, formatMoney, totalOutstanding } from '@/lib/agenda';
 import { isPastDue } from '@/lib/format';
 import { useLayout } from '@/lib/device';
-import { palette, space, tint, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { PatientInvoice, PatientInvoices } from '@/lib/api';
 
 /**
@@ -22,10 +24,13 @@ import type { PatientInvoice, PatientInvoices } from '@/lib/api';
  * whether the payment went through.
  */
 export const PatientBillingScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, account, actorIsPortal } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [paying, setPaying] = useState<string | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
+  const [docError, setDocError] = useState<string | null>(null);
   const patientId = account?.id;
 
   const billing = useResource<PatientInvoices>(
@@ -63,7 +68,7 @@ export const PatientBillingScreen: React.FC = () => {
   if (!actorIsPortal) {
     return (
       <EmptyState
-        icon={<Receipt size={34} color={palette.textFaint} />}
+        icon={<Receipt size={34} color={colors.textFaint} />}
         title="Billing is in the patient portal"
         hint="Sign in with your patient portal account to see and pay invoices."
       />
@@ -83,8 +88,20 @@ export const PatientBillingScreen: React.FC = () => {
           </Text>
         ) : null}
       </Card>
+      {patientId && !billing.error ? (
+        <Card style={styles.docCard}>
+          <Text style={styles.docTitle}>Statement</Text>
+          <Text style={styles.meta}>Everything billed and paid this year, as a PDF.</Text>
+          <DocumentActions
+            doc={{ kind: 'statement', patientId }}
+            label="Statement for this year"
+            onError={setDocError}
+          />
+        </Card>
+      ) : null}
       {billing.error ? <ErrorNote message={billing.error} onRetry={() => void billing.retry()} /> : null}
       {payError ? <ErrorNote message={payError} /> : null}
+      {docError ? <ErrorNote message={docError} /> : null}
     </View>
   );
 
@@ -107,14 +124,14 @@ export const PatientBillingScreen: React.FC = () => {
         { paddingHorizontal: gutter, maxWidth: maxContentWidth, alignSelf: 'center', width: '100%' },
       ]}
       refreshControl={
-        <RefreshControl refreshing={billing.refreshing} onRefresh={billing.refresh} tintColor={palette.accent} />
+        <RefreshControl refreshing={billing.refreshing} onRefresh={billing.refresh} tintColor={colors.accent} />
       }
       initialNumToRender={10}
       windowSize={7}
       ListEmptyComponent={
         billing.error ? null : (
           <EmptyState
-            icon={<Receipt size={34} color={palette.textFaint} />}
+            icon={<Receipt size={34} color={colors.textFaint} />}
             title="No invoices"
             hint="Invoices from your practice will appear here."
           />
@@ -151,7 +168,7 @@ export const PatientBillingScreen: React.FC = () => {
               {open && billing.data?.cardPayments ? (
                 <PrimaryButton
                   label="Pay"
-                  icon={<CreditCard size={16} color={palette.text} />}
+                  icon={<CreditCard size={16} color={colors.onAccent} />}
                   busy={paying === item.id}
                   disabled={paying !== null && paying !== item.id}
                   onPress={() => void pay(item)}
@@ -159,6 +176,12 @@ export const PatientBillingScreen: React.FC = () => {
                 />
               ) : null}
             </View>
+            <DocumentActions
+              doc={{ kind: 'superbill', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
+              label="Superbill (for your insurer)"
+              onError={setDocError}
+              style={styles.docRow}
+            />
           </Card>
         );
       }}
@@ -166,20 +189,23 @@ export const PatientBillingScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.lg, gap: space.sm, flexGrow: 1 },
   header: { gap: space.md, marginBottom: space.sm },
-  dueCard: { backgroundColor: tint.warningSoft, borderColor: tint.warningBorder },
-  dueLabel: { ...type.xs, color: palette.textSecondary, fontWeight: '700', letterSpacing: 0.6 },
-  dueAmount: { ...type.display, fontSize: 28, lineHeight: 34, color: palette.text, fontWeight: '700', marginTop: 4 },
-  dueHint: { ...type.sm, color: palette.textSecondary, marginTop: space.sm },
+  dueCard: { backgroundColor: t.warningSoft, borderColor: t.warningBorder },
+  dueLabel: { ...type.xs, color: c.textSecondary, fontWeight: '700', letterSpacing: 0.6 },
+  dueAmount: { ...type.display, fontSize: 28, lineHeight: 34, color: c.text, fontWeight: '700', marginTop: 4 },
+  dueHint: { ...type.sm, color: c.textSecondary, marginTop: space.sm },
   row: { gap: space.md, padding: space.md },
   rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md },
   rowBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   grow: { flex: 1, minWidth: 0 },
-  number: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, fontWeight: '400' },
-  amount: { ...type.lg, color: palette.text, fontWeight: '600', flexShrink: 1 },
+  number: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, fontWeight: '400' },
+  amount: { ...type.lg, color: c.text, fontWeight: '600', flexShrink: 1 },
   payBtn: { minWidth: 96 },
-});
+  docCard: { gap: space.xs },
+  docTitle: { ...type.md, color: c.text, fontWeight: '600' },
+  docRow: { borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.xs },
+}));

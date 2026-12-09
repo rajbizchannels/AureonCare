@@ -114,7 +114,7 @@ const ProviderListingPanel = ({ theme = 'light', api, addNotification }) => {
               return (
                 <button key={s.code} type="button" aria-pressed={on}
                         onClick={() => setForm((f) => ({ ...f, specialty_codes: on ? f.specialty_codes.filter((c) => c !== s.code) : [...f.specialty_codes, s.code] }))}
-                        className={`px-2 py-0.5 rounded-full text-xs border ${on ? 'bg-teal-600 border-teal-600 text-white' : dark ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>
+                        className={`px-2 py-0.5 rounded-full text-xs border ${on ? 'bg-teal-700 border-teal-600 text-white' : dark ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>
                   {s.name}
                 </button>
               );
@@ -150,7 +150,7 @@ const ProviderListingPanel = ({ theme = 'light', api, addNotification }) => {
       {error && <p role="alert" className="text-sm text-red-500 mt-2">{error}</p>}
       <div className="flex justify-end mt-3">
         <button type="button" onClick={() => save()} disabled={busy}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium disabled:opacity-60">
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium disabled:opacity-60">
           {busy && <Loader2 className="w-4 h-4 animate-spin" />} {t.providerListingSave || 'Save listing'}
         </button>
       </div>

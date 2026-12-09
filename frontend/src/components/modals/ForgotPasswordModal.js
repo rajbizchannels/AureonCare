@@ -158,7 +158,7 @@ const ForgotPasswordModal = ({ theme, api, onClose }) => {
             </div>
             <button
               type="submit"
-              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white"
+              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg font-medium transition-colors text-white"
             >
               {t.forgotPwSendLink || 'Send Reset Link'}
             </button>
@@ -220,7 +220,7 @@ const ForgotPasswordModal = ({ theme, api, onClose }) => {
             </div>
             <button
               type="submit"
-              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white"
+              className="w-full px-4 py-3 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg font-medium transition-colors text-white"
             >
               {t.forgotPwResetTitle || 'Reset Password'}
             </button>

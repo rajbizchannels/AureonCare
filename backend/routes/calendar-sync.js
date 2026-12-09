@@ -404,4 +404,62 @@ router.put('/auto-sync/:patientId', authenticate, authorizePatientAccess, async 
   }
 });
 
+/**
+ * After an appointment moves: move the event the patient synced to their Google Calendar
+ * (its id is kept in the appointment's notes by /sync-appointment). Best-effort and silent: no
+ * Google client, no connection or no synced event means there is nothing to move, and a failure
+ * must never undo the move itself. `db` is the tenant-scoped handle.
+ */
+async function moveSyncedEvent(db, appointment) {
+  try {
+    if (!isConfigured() || !appointment || !appointment.patient_id) return { moved: false, reason: 'not_configured' };
+    const m = /Google Calendar Event ID: (\S+)/.exec(String(appointment.notes || ''));
+    if (!m) return { moved: false, reason: 'not_synced' };
+    const { rows: [auth] } = await db.query(
+      `SELECT access_token, refresh_token FROM social_auth WHERE patient_id = $1 AND provider = 'google_calendar'`, [appointment.patient_id]);
+    if (!auth) return { moved: false, reason: 'not_connected' };
+    const oauth2Client = getOAuth2Client();
+    oauth2Client.setCredentials({ access_token: open(auth.access_token), refresh_token: open(auth.refresh_token) });
+    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+    const tz = appointment.timezone || 'America/New_York';
+    await calendar.events.patch({
+      calendarId: 'primary',
+      eventId: m[1],
+      requestBody: {
+        start: { dateTime: new Date(appointment.start_time).toISOString(), timeZone: tz },
+        end: { dateTime: new Date(appointment.end_time).toISOString(), timeZone: tz },
+      },
+    });
+    return { moved: true };
+  } catch (e) {
+    console.warn('[calendar-sync] could not move the synced event:', e.message);
+    return { moved: false, reason: 'error' };
+  }
+}
+
+/**
+ * After an appointment is cancelled: remove the event the patient synced to their Google
+ * Calendar. Best-effort and silent, like moveSyncedEvent.
+ */
+async function removeSyncedEvent(db, appointment) {
+  try {
+    if (!isConfigured() || !appointment || !appointment.patient_id) return { removed: false, reason: 'not_configured' };
+    const m = /Google Calendar Event ID: (\S+)/.exec(String(appointment.notes || ''));
+    if (!m) return { removed: false, reason: 'not_synced' };
+    const { rows: [auth] } = await db.query(
+      `SELECT access_token, refresh_token FROM social_auth WHERE patient_id = $1 AND provider = 'google_calendar'`, [appointment.patient_id]);
+    if (!auth) return { removed: false, reason: 'not_connected' };
+    const oauth2Client = getOAuth2Client();
+    oauth2Client.setCredentials({ access_token: open(auth.access_token), refresh_token: open(auth.refresh_token) });
+    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+    await calendar.events.delete({ calendarId: 'primary', eventId: m[1] });
+    return { removed: true };
+  } catch (e) {
+    console.warn('[calendar-sync] could not remove the synced event:', e.message);
+    return { removed: false, reason: 'error' };
+  }
+}
+
 module.exports = router;
+module.exports.moveSyncedEvent = moveSyncedEvent;
+module.exports.removeSyncedEvent = removeSyncedEvent;

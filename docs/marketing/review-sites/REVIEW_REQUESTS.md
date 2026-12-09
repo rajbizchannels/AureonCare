@@ -1,8 +1,12 @@
 # Asking for reviews
 
-Replace `{G2_LINK}` and `{CAPTERRA_LINK}` with the review links from each vendor portal (G2: my.G2 →
-Reviews → "Share link"; Capterra: vendor portal → Reviews → "Collect reviews"). One Capterra review is
-shown on Capterra, Software Advice and GetApp, so ask for it once.
+Profiles:
+- **G2:** https://www.g2.com/products/aureoncare/reviews
+- **Capterra** (one review also shows on Software Advice and GetApp): https://www.capterra.com/p/10304023/AureonCare/
+
+These are the public profile pages; each has a "Write a review" button. Each vendor portal also offers a
+direct review-form link (G2: my.G2 → Reviews → "Share link"; Capterra: vendor portal → Reviews → "Collect
+reviews") that skips a click and credits the review to your campaign; swap it in when you have it.
 
 ## Rules that keep reviews (and the listing) safe
 
@@ -37,8 +41,8 @@ Hi {first_name},
 Other independent practices choose software by reading what people like you say about it. If you have
 five minutes, would you write an honest review: what works, what doesn't, and who you'd recommend it to?
 
-- G2: {G2_LINK}
-- Capterra (also shown on Software Advice and GetApp): {CAPTERRA_LINK}
+- G2: https://www.g2.com/products/aureoncare/reviews
+- Capterra (also shown on Software Advice and GetApp): https://www.capterra.com/p/10304023/AureonCare/
 
 One is plenty. Both sites check that reviewers are real users, so they may ask you to confirm your work
 email or show a screenshot of the app.
@@ -57,7 +61,7 @@ Hi {first_name},
 Thanks for your patience while we sorted out {issue_summary}. If you'd like to tell other practices what
 using AureonCare is really like, good and bad, an honest review helps them a lot:
 
-{CAPTERRA_LINK}
+https://www.capterra.com/p/10304023/AureonCare/
 
 No need if you're busy. And if anything else comes up, just reply.
 
@@ -67,8 +71,8 @@ No need if you're busy. And if anything else comes up, just reply.
 
 **Subject:** Re: How AureonCare is working for {practice_name}
 
-Hi {first_name}, a quick nudge in case this got buried. An honest review on {G2_LINK} or
-{CAPTERRA_LINK} takes about five minutes. If now isn't a good time, no problem at all.
+Hi {first_name}, a quick nudge in case this got buried. An honest review on https://www.g2.com/products/aureoncare/reviews or
+https://www.capterra.com/p/10304023/AureonCare/ takes about five minutes. If now isn't a good time, no problem at all.
 
 {sender_name}
 

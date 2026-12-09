@@ -162,7 +162,7 @@ const DataImportTab = ({ theme, addNotification }) => {
             <strong>This workspace includes sample data</strong> so you can explore:{' '}
             {Object.entries(samples.counts).filter(([, n]) => n > 0).map(([k, n]) => `${n} ${k}`).join(', ')}, and their appointments. Remove it before you import your own.
           </p>
-          <button type="button" onClick={removeSamples} disabled={removingSamples} className={`${btn} bg-amber-600 hover:bg-amber-700 text-white`}>
+          <button type="button" onClick={removeSamples} disabled={removingSamples} className={`${btn} bg-amber-700 hover:bg-amber-800 text-white`}>
             {removingSamples ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />} Remove sample data
           </button>
         </div>
@@ -175,7 +175,7 @@ const DataImportTab = ({ theme, addNotification }) => {
           {order.map((k, i) => (
             <button key={k} type="button" role="tab" aria-selected={kind === k}
               onClick={() => { setKind(k); setFile(null); setResult(null); }}
-              className={`${btn} ${kind === k ? 'bg-cyan-600 text-white' : dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-700'}`}>
+              className={`${btn} ${kind === k ? 'bg-cyan-700 text-white' : dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-700'}`}>
               <span className="opacity-70">{i + 1}.</span> {label(k)}
             </button>
           ))}
@@ -212,7 +212,7 @@ const DataImportTab = ({ theme, addNotification }) => {
       <div className={card}>
         <p className={`text-xs font-semibold uppercase tracking-wide mb-2 ${muted}`}>3 · Upload and import</p>
         <div className="flex flex-wrap items-center gap-3">
-          <label className={`${btn} bg-cyan-600 hover:bg-cyan-700 text-white cursor-pointer`}>
+          <label className={`${btn} bg-cyan-700 hover:bg-cyan-800 text-white cursor-pointer`}>
             <Upload className="w-4 h-4" /> Choose file (CSV or Excel)
             <input type="file" accept=".csv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
               className="hidden" onChange={(e) => { chooseFile(e.target.files[0]); e.target.value = ''; }} />
@@ -248,7 +248,7 @@ const DataImportTab = ({ theme, addNotification }) => {
               <div className={`rounded-md p-3 ${dark ? 'bg-cyan-500/10 text-cyan-100' : 'bg-cyan-50 text-cyan-900'}`}>
                 <p className="text-sm"><strong>{file && file.name}</strong>{file && file.sheet && isSpreadsheetName(file.name) ? ` (sheet "${file.sheet}")` : ''} is ready: {result.created} to add, {result.updated} to update, {result.unchanged} unchanged.</p>
                 {result.ignoredColumns && result.ignoredColumns.length ? <p className="text-xs mt-1">Columns not recognised, ignored: {result.ignoredColumns.join(', ')}.</p> : null}
-                <button type="button" onClick={() => send(false)} disabled={busy || !file || result.created + result.updated === 0} className={`${btn} mt-3 bg-cyan-600 hover:bg-cyan-700 text-white`}>
+                <button type="button" onClick={() => send(false)} disabled={busy || !file || result.created + result.updated === 0} className={`${btn} mt-3 bg-cyan-700 hover:bg-cyan-800 text-white`}>
                   <Upload className="w-4 h-4" /> Import {result.created + result.updated} {label(kind).toLowerCase()}
                 </button>
               </div>
@@ -288,7 +288,7 @@ const DataImportTab = ({ theme, addNotification }) => {
             <div className="flex flex-wrap gap-2 mt-4">
               <input value={newKeyName} onChange={(e) => setNewKeyName(e.target.value)} placeholder="Key name, e.g. Nightly sync from old system" maxLength={100}
                 className={`flex-1 min-w-[220px] px-3 py-2 rounded-lg border text-sm ${dark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300'}`} />
-              <button type="button" onClick={createKey} disabled={!newKeyName.trim()} className={`${btn} bg-cyan-600 hover:bg-cyan-700 text-white`}><Plus className="w-4 h-4" /> Create key</button>
+              <button type="button" onClick={createKey} disabled={!newKeyName.trim()} className={`${btn} bg-cyan-700 hover:bg-cyan-800 text-white`}><Plus className="w-4 h-4" /> Create key</button>
             </div>
             {newKey ? (
               <div className={`mt-3 rounded-md p-3 ${dark ? 'bg-amber-500/10 text-amber-100' : 'bg-amber-50 text-amber-900'}`} role="status">

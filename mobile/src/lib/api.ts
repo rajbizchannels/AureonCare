@@ -4,6 +4,10 @@ import type { DirectoryAnswer } from './directory';
 import type { PortalProfile } from './profile';
 import type { SickNote, SickNoteRequest } from './sickNotes';
 import type { FormField } from './forms';
+import { documentPath, type DocRef } from './documents';
+import type { StaffWaitlistEntry } from './waitlist';
+import type { DiaryEntry, DiaryPage, FoodHit } from './foodDiary';
+import type { CancellationFee } from './agenda';
 
 /**
  * Client for the AureonCare API.
@@ -27,6 +31,21 @@ export type Credential =
  * holding the phone, so the sign-in screen is told which one happened.
  */
 export type UnauthorizedReason = 'rejected' | 'timed-out';
+
+/** A free time from `GET /patient-portal/:pid/appointment-slots` (practice wall clock, no zone). */
+export interface RescheduleSlot {
+  startTime: string;
+  endTime: string;
+  available: boolean;
+}
+
+/** Thrown by API functions whose backend route is not confirmed yet. */
+export class PendingRouteError extends Error {
+  constructor(what: string) {
+    super(`${what} is not available in this version of the app yet.`);
+    this.name = 'PendingRouteError';
+  }
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -202,6 +221,8 @@ export interface Appointment {
   reason: string | null;
   notes: string | null;
   meeting_url?: string | null;
+  /** The site; null means the practice's primary site. */
+  location_id?: string | null;
   provider?: ProviderRef | null;
   /** Joined in by GET /appointments — absent from the portal's own list. */
   patient?: string | null;
@@ -688,6 +709,26 @@ export class ApiClient {
     return response.blob();
   }
 
+  // ── Files (downloaded by the viewer, not parsed here) ───────────────────
+
+  /**
+   * A URL and headers for a file download with this session's credential,
+   * for expo-file-system to fetch straight to disk (src/lib/viewer.ts).
+   */
+  fileSource(path: string): { url: string; headers: Record<string, string> } {
+    const headers = this.headers();
+    delete headers['Content-Type'];
+    return { url: `${this.baseUrl}/api${path}`, headers };
+  }
+
+  /**
+   * Where to download a document (PDF or filed attachment). A portal session
+   * goes through /patient-portal; a staff JWT through the staff routes.
+   */
+  documentSource(doc: DocRef, patientId?: string | null): { url: string; headers: Record<string, string> } {
+    return this.fileSource(documentPath(doc, { portal: this.credential?.kind === 'portal', patientId }));
+  }
+
   // ── Auth ──────────────────────────────────────────────────────────────────
 
   /**
@@ -1149,9 +1190,62 @@ export class ApiClient {
     });
   }
 
-  cancelAppointment(patientId: string, appointmentId: string): Promise<unknown> {
-    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}`, {
-      method: 'DELETE',
+  /**
+   * Free times on one day for moving `appointmentId` (its own length; it never
+   * clashes with itself). Future times only, on the practice's wall clock.
+   */
+  listRescheduleSlots(
+    patientId: string,
+    appointmentId: string,
+    providerId: string,
+    date: string,
+  ): Promise<RescheduleSlot[]> {
+    const qs = new URLSearchParams({ provider_id: providerId, date, appointment_id: appointmentId });
+    return this.request(`/patient-portal/${patientId}/appointment-slots?${qs}`);
+  }
+
+  /**
+   * Move a visit. `startTime` is "YYYY-MM-DD HH:MM:SS" on the practice clock.
+   * Refusals (notice period, clash, not movable) come back as ApiError with
+   * the server's own wording, which the screen shows as-is. The answer is the
+   * moved row plus `previous_start_time`.
+   */
+  rescheduleAppointment(
+    patientId: string,
+    appointmentId: string,
+    input: { startTime: string; providerId?: string | null; reason?: string | null },
+  ): Promise<Appointment & { previous_start_time?: string | null }> {
+    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify({
+        start_time: input.startTime,
+        ...(input.providerId ? { provider_id: input.providerId } : {}),
+        ...(input.reason ? { reason: input.reason } : {}),
+      }),
+    });
+  }
+
+  // TODO(account-deletion): the self-service deletion route is still being
+  // built on the backend. Fill in path, confirmation fields and response from
+  // the confirmed route (not a guess); More → About keeps the email request.
+  deleteOwnAccount(_input: { confirm: string }): Promise<never> {
+    return Promise.reject(new PendingRouteError('Deleting your account from the app'));
+  }
+
+  /**
+   * Cancel a visit (`POST …/appointments/:id/cancel`). The row is kept as
+   * cancelled, held to the practice's rules: refusals (`not_allowed`,
+   * `notice_period`, `past`, `already_cancelled`) come back as ApiError with
+   * the server's wording, and a late cancellation answers with `fee`.
+   */
+  cancelAppointment(
+    patientId: string,
+    appointmentId: string,
+    reason?: string | null,
+  ): Promise<{ appointment: Appointment; fee?: CancellationFee }> {
+    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
     });
   }
 
@@ -1224,6 +1318,32 @@ export class ApiClient {
     return this.request(`/patient-portal/${patientId}/meal-plans`);
   }
 
+  // ── Food diary (portal; gate on portalFeatures().foodDiary) ──────────────
+
+  /** Entries, the active shared meal plan's targets and shared reviews for a range (at most 3 months). */
+  getFoodDiary(patientId: string, from: string, to: string): Promise<DiaryPage> {
+    return this.request(`/patient-portal/${patientId}/food-diary?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  }
+
+  searchDiaryFoods(patientId: string, q: string): Promise<FoodHit[]> {
+    return this.request(`/patient-portal/${patientId}/food-diary/foods?q=${encodeURIComponent(q)}`);
+  }
+
+  /** Log a line. `photoBase64` is a JPEG already shrunk on the phone; the server re-encodes and encrypts it. */
+  addDiaryEntry(patientId: string, body: Record<string, unknown>): Promise<DiaryEntry> {
+    return this.request(`/patient-portal/${patientId}/food-diary`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  deleteDiaryEntry(patientId: string, entryId: string): Promise<{ success: boolean }> {
+    return this.request(`/patient-portal/${patientId}/food-diary/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
+  }
+
+  /** The entry's photo, as an image source with this session's credential. */
+  diaryPhotoSource(patientId: string, entryId: string): { uri: string; headers: Record<string, string> } {
+    const { url, headers } = this.fileSource(`/patient-portal/${patientId}/food-diary/${encodeURIComponent(entryId)}/photo`);
+    return { uri: url, headers };
+  }
+
   // ── Patient billing ───────────────────────────────────────────────────────
 
   /**
@@ -1270,6 +1390,44 @@ export class ApiClient {
   /** What the patient is currently taking, from their own portal session. */
   listActivePrescriptions(patientId: string): Promise<Prescription[]> {
     return this.request(`/patient-portal/${patientId}/prescriptions/active`);
+  }
+
+  // ── Waitlist, staff side (admin and receptionist; see lib/waitlist.ts) ────
+
+  listStaffWaitlist(filters: { status?: string; date?: string; providerId?: string } = {}): Promise<StaffWaitlistEntry[]> {
+    const q = new URLSearchParams();
+    if (filters.status && filters.status !== 'all') q.set('status', filters.status);
+    if (filters.date) q.set('date', filters.date);
+    if (filters.providerId) q.set('providerId', filters.providerId);
+    const suffix = q.toString() ? `?${q}` : '';
+    return this.request(`/waitlist/admin/all${suffix}`);
+  }
+
+  /**
+   * A slot opened: mark the next waiting person for that date (and clinician)
+   * as offered, for 24 hours. The server picks who (priority, then longest
+   * waiting) and does not contact them; the answer says whom to call.
+   */
+  offerWaitlistSlot(input: { date: string; providerId?: string | number | null }): Promise<{
+    success: boolean;
+    message?: string;
+    patient: { id: string; name: string; email: string | null; waitlistId: string | number; expiresAt: string };
+    waitlistEntry: StaffWaitlistEntry;
+  }> {
+    return this.request('/waitlist/admin/notify-next', {
+      method: 'POST',
+      body: JSON.stringify({ date: input.date, providerId: input.providerId ?? undefined }),
+    });
+  }
+
+  /** The patient has been booked: take them off the active list. */
+  markWaitlistBooked(id: string | number): Promise<{ success: boolean; waitlistEntry: StaffWaitlistEntry }> {
+    return this.request(`/waitlist/admin/${encodeURIComponent(String(id))}/scheduled`, { method: 'POST', body: '{}' });
+  }
+
+  /** Remove an entry (admin only; the route marks it cancelled). */
+  removeWaitlistEntry(id: string | number): Promise<{ success: boolean }> {
+    return this.request(`/waitlist/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
   }
 
   // ── Tasks and notifications ───────────────────────────────────────────────
@@ -1345,12 +1503,7 @@ export class ApiClient {
 
   /** Where to download a sick note's locked PDF, with this session's credential. */
   sickNotePdfSource(noteId: string, patientId?: string): { url: string; headers: Record<string, string> } {
-    const path = this.credential?.kind === 'portal' && patientId
-      ? `/patient-portal/${patientId}/sick-notes/${encodeURIComponent(noteId)}/pdf`
-      : `/sick-notes/${encodeURIComponent(noteId)}/pdf`;
-    const headers = this.headers();
-    delete headers['Content-Type'];
-    return { url: `${this.baseUrl}/api${path}`, headers };
+    return this.documentSource({ kind: 'sickNote', noteId }, patientId);
   }
 
   getSickNoteDocument(noteId: string): Promise<{ html: string; reference: string }> {

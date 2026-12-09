@@ -54,7 +54,7 @@ const ClaimCheckDialog = ({
           ) : null}
           {!blocked ? (
             <button type="button" disabled={loading || busy || !scrub} onClick={() => go(onConfirm)}
-              className="px-5 py-2.5 rounded-lg font-medium bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white disabled:opacity-50">
+              className="px-5 py-2.5 rounded-lg font-medium bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white disabled:opacity-50">
               {busy ? 'Working…' : confirmLabel}
             </button>
           ) : null}

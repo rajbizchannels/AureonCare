@@ -116,7 +116,7 @@ const ThreadList = ({ theme, threads, selectedId, onSelect, loading, emptyHint }
 
               <div className="mt-2 flex items-center gap-2 flex-wrap">
                 {unread && (
-                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-cyan-700 to-blue-600 text-white">
                     {thread.unreadCount} new
                   </span>
                 )}

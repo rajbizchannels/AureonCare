@@ -212,7 +212,7 @@ const CampDashboardPanel = ({ theme, t = {}, api, camp, user, addNotification })
               </div>
 
               <button onClick={downloadSponsor}
-                className="px-3 py-2 rounded-lg text-sm text-white bg-green-600 hover:bg-green-700 flex items-center gap-2">
+                className="px-3 py-2 rounded-lg text-sm text-white bg-green-700 hover:bg-green-800 flex items-center gap-2">
                 <Download className="w-4 h-4" />{t.campDownloadSponsorReport || 'Download for the sponsor'}
               </button>
             </>

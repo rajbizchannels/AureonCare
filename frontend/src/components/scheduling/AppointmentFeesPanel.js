@@ -60,7 +60,7 @@ const AppointmentFeesPanel = ({ theme, addNotification }) => {
                   <td><input aria-label={`${r.name} late cancellation fee`} type="number" min="0" step="0.01" className={input} value={val(r, 'late_cancel_fee')} onChange={(e) => set(r, 'late_cancel_fee', e.target.value)} /></td>
                   <td><input aria-label={`${r.name} notice hours`} type="number" min="0" max="336" step="1" className={input} value={val(r, 'late_cancel_hours')} onChange={(e) => set(r, 'late_cancel_hours', e.target.value)} /></td>
                   <td className="text-right">
-                    <button type="button" disabled={!edits[r.id] || saving === r.id} onClick={() => save(r)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-cyan-600 text-white disabled:opacity-40">
+                    <button type="button" disabled={!edits[r.id] || saving === r.id} onClick={() => save(r)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-cyan-700 text-white disabled:opacity-40">
                       {saving === r.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save
                     </button>
                   </td>

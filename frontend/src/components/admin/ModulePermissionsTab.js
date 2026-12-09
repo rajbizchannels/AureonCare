@@ -266,7 +266,7 @@ const ModulePermissionsTab = ({ theme, api, addNotification, canManage }) => {
                                     disabled={locked || Boolean(working)}
                                     onClick={() => toggle(mod.key, role, resource, action)}
                                     className={`${CELL_SIZE} rounded flex items-center justify-center mx-auto transition-colors ${
-                                      on ? 'bg-orange-500 text-white'
+                                      on ? 'bg-orange-700 text-white'
                                         : dark ? 'bg-slate-700 text-slate-500' : 'bg-gray-100 text-gray-400'
                                     } ${locked ? 'opacity-50 cursor-not-allowed'
                                       : working ? 'cursor-wait' : 'hover:opacity-80 cursor-pointer'}`}

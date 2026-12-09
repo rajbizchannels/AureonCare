@@ -5,7 +5,8 @@ import { Card, ErrorNote, Field, Loading, PrimaryButton, SectionLabel } from '@/
 import { formatDate, fullName, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { changes, formFrom, formProblem, type PortalProfile, type ProfileForm } from '@/lib/profile';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles } from '@/theme';
 
 /**
  * The patient's own profile. Contact details, emergency contact and the health details
@@ -14,6 +15,7 @@ import { palette, space, type } from '@/theme/tokens';
  * Only changed fields are sent (src/lib/profile.ts).
  */
 export const PatientProfileScreen: React.FC = () => {
+  const styles = useStyles();
   const { api, account } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const profile = useResource<PortalProfile | null>(
@@ -86,20 +88,23 @@ export const PatientProfileScreen: React.FC = () => {
   );
 };
 
-const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => (
-  <View style={styles.row}>
-    <Text style={styles.rowLabel}>{label}</Text>
-    <Text style={styles.rowValue}>{value}</Text>
-  </View>
-);
+const Row: React.FC<{ label: string; value: string }> = ({ label, value }) => {
+  const styles = useStyles();
+  return (
+    <View style={styles.row}>
+      <Text style={styles.rowLabel}>{label}</Text>
+      <Text style={styles.rowValue}>{value}</Text>
+    </View>
+  );
+};
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   content: { paddingVertical: space.lg, gap: space.md, width: '100%', alignSelf: 'center', paddingBottom: space.xl * 2 },
   card: { gap: space.sm },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
-  rowLabel: { ...type.sm, color: palette.textSecondary },
-  rowValue: { ...type.sm, color: palette.text, flexShrink: 1, textAlign: 'right' },
-  note: { ...type.xs, color: palette.textMuted },
-  saved: { ...type.sm, color: palette.successText },
-});
+  rowLabel: { ...type.sm, color: c.textSecondary },
+  rowValue: { ...type.sm, color: c.text, flexShrink: 1, textAlign: 'right' },
+  note: { ...type.xs, color: c.textMuted },
+  saved: { ...type.sm, color: c.successText },
+}));

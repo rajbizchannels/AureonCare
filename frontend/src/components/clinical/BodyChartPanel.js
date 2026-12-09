@@ -133,7 +133,7 @@ const BodyChartPanel = ({ patientId, theme, addNotification }) => {
             <label className="text-sm">Notes<input className={input} value={draft.notes} onChange={(e) => setDraft({ ...draft, notes: e.target.value })} /></label>
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={save} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm">Add finding</button>
+            <button type="button" onClick={save} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm">Add finding</button>
             <button type="button" onClick={() => setDraft(null)} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
           </div>
         </div>

@@ -25,6 +25,8 @@ import InviteStaffPanel from '../components/InviteStaffPanel';
 import TeamAccessPanel from '../components/TeamAccessPanel';
 import SubscriptionPlansPanel from '../components/SubscriptionPlansPanel';
 import CredentialModal from '../components/modals/CredentialModal';
+import InfoTip from '../components/common/InfoTip';
+import { getSetupTip } from '../constants/integrationSetupTips';
 import BackupDestinationModal from '../components/modals/BackupDestinationModal';
 import { useAudit } from '../hooks/useAudit';
 import AuditLogsTab from '../components/admin/AuditLogsTab';
@@ -2771,7 +2773,7 @@ const AdminPanelView = ({
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
+                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
                 disabled={isUserFormSubmitting}
               >
                 {isUserFormSubmitting ? (t.saving || 'Saving...') : (editingUser ? (t.update || 'Update') : (t.create || 'Create'))}
@@ -2809,7 +2811,7 @@ const AdminPanelView = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleApproveUser(user.id)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium transition-colors"
                   >
                     <CheckCircle className="w-5 h-5" />
                     Approve
@@ -2929,7 +2931,7 @@ const AdminPanelView = ({
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => handleToggleUserStatus(user.id, user.status)}
-                    className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium transition-colors"
                   >
                     <Unlock className="w-5 h-5" />
                     Unblock
@@ -3056,8 +3058,9 @@ const AdminPanelView = ({
                 <Video className={`w-6 h-6 ${cfg.iconColor}`} />
               </div>
               <div>
-                <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h3 className={`text-lg font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   {cfg.displayName}
+                  <InfoTip theme={theme} tip={getSetupTip(cfg.key)} label={`How to set up ${cfg.displayName}`} />
                 </h3>
                 <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                   {cfg.description}
@@ -3119,7 +3122,7 @@ const AdminPanelView = ({
                 onClick={() => handleTestTelehealthConnection(cfg.key)}
                 disabled={isTesting}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-60 flex items-center gap-2 ${
-                  theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-500 hover:bg-blue-600 text-white'
+                  theme === 'dark' ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'
                 }`}
               >
                 {isTesting ? (
@@ -3266,7 +3269,7 @@ const AdminPanelView = ({
             disabled={!canManageRoles}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
               canManageRoles
-                ? 'bg-purple-500 hover:bg-purple-600 text-white'
+                ? 'bg-purple-600 hover:bg-purple-700 text-white'
                 : 'bg-gray-400 cursor-not-allowed text-gray-200'
             }`}
             title={!canManageRoles ? 'Only administrators can create custom roles' : 'Create Custom Role'}
@@ -3334,7 +3337,7 @@ const AdminPanelView = ({
                 onClick={handleSubmitCustomRole}
                 busyLabel="Creating…"
                 disabled={!customRoleName.trim()}
-                className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
               >
                 Create role
               </BusyButton>
@@ -3480,7 +3483,7 @@ const AdminPanelView = ({
       <div className="flex justify-end">
         <button
           onClick={handleSaveWorkingHoursClick}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
         >
           <Save className="w-5 h-5" />
           Save Working Hours
@@ -3580,7 +3583,7 @@ const AdminPanelView = ({
       <div className="flex justify-end">
         <button
           onClick={handleSaveAppointmentSettingsClick}
-          className="flex items-center gap-2 px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors"
+          className="flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
         >
           <Save className="w-5 h-5" />
           Save Settings
@@ -3624,7 +3627,7 @@ const AdminPanelView = ({
             <button
               onClick={handleLocalBackup}
               disabled={backupLoading.local}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
             >
               {backupLoading.local ? (
                 <>
@@ -3645,8 +3648,9 @@ const AdminPanelView = ({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <Cloud className={`w-6 h-6 ${theme === 'dark' ? 'text-green-400' : 'text-green-500'}`} />
-                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h4 className={`font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   Google Drive
+                  <InfoTip theme={theme} tip={getSetupTip('google_drive')} label="How to set up Google Drive backups" />
                 </h4>
               </div>
               <button
@@ -3674,7 +3678,7 @@ const AdminPanelView = ({
             <button
               onClick={handleGoogleDriveBackup}
               disabled={backupLoading.googleDrive || !backupConfig.googleDrive.configured}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
             >
               {backupLoading.googleDrive ? (
                 <>
@@ -3695,8 +3699,9 @@ const AdminPanelView = ({
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <Cloud className={`w-6 h-6 ${theme === 'dark' ? 'text-purple-400' : 'text-purple-500'}`} />
-                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                <h4 className={`font-semibold flex items-center gap-1.5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                   OneDrive
+                  <InfoTip theme={theme} tip={getSetupTip('onedrive')} label="How to set up OneDrive backups" />
                 </h4>
               </div>
               <button
@@ -3724,7 +3729,7 @@ const AdminPanelView = ({
             <button
               onClick={handleOneDriveBackup}
               disabled={backupLoading.oneDrive || !backupConfig.oneDrive.configured}
-              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-gray-400 text-white rounded-lg font-medium transition-colors"
             >
               {backupLoading.oneDrive ? (
                 <>
@@ -3765,8 +3770,8 @@ const AdminPanelView = ({
                 disabled={restoreLoading}
                 className={`px-4 py-2 rounded-lg font-medium transition-colors disabled:opacity-60 ${
                   theme === 'dark'
-                    ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
-                    : 'bg-cyan-500 hover:bg-cyan-600 text-white'
+                    ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
+                    : 'bg-cyan-700 hover:bg-cyan-800 text-white'
                 }`}
               >
                 Restore from {cloudProviders.length === 1 ? cloudProviders[0].label : 'cloud backup'}

@@ -228,7 +228,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
         <div className="flex items-center justify-end mb-4">
           <button
             onClick={() => handleAddDiagnosis()}
-            className="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all flex items-center gap-2 font-medium shadow-lg"
+            className="px-6 py-3 bg-gradient-to-r from-green-700 to-teal-700 text-white rounded-lg hover:from-green-800 hover:to-teal-800 transition-all flex items-center gap-2 font-medium shadow-lg"
           >
             <Plus className="w-5 h-5" />
             New Diagnosis
@@ -334,7 +334,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
           {!searchTerm && filterStatus === 'all' && filterPatient === 'all' && (
             <button
               onClick={() => handleAddDiagnosis()}
-              className="px-6 py-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all inline-flex items-center gap-2"
+              className="px-6 py-2 bg-gradient-to-r from-green-700 to-teal-700 text-white rounded-lg hover:from-green-800 hover:to-teal-800 transition-all inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Add First Diagnosis

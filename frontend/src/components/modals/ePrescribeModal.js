@@ -837,9 +837,9 @@ const EPrescribeModal = ({
               {!prescription && (
                 <div className="flex gap-2" role="group" aria-label="How to add the medicine">
                   <button type="button" onClick={() => setManualMode(false)} aria-pressed={!manualMode}
-                    className={`px-3 py-1.5 rounded-lg text-sm ${!manualMode ? 'bg-blue-500 text-white' : theme === 'dark' ? 'bg-slate-800 text-slate-300' : 'bg-gray-100 text-gray-700'}`}>Search the drug list</button>
+                    className={`px-3 py-1.5 rounded-lg text-sm ${!manualMode ? 'bg-blue-600 text-white' : theme === 'dark' ? 'bg-slate-800 text-slate-300' : 'bg-gray-100 text-gray-700'}`}>Search the drug list</button>
                   <button type="button" onClick={() => { setManualMode(true); setCurrentMedication(null); setSearchQuery(''); setSearchResults([]); }} aria-pressed={manualMode}
-                    className={`px-3 py-1.5 rounded-lg text-sm ${manualMode ? 'bg-blue-500 text-white' : theme === 'dark' ? 'bg-slate-800 text-slate-300' : 'bg-gray-100 text-gray-700'}`}>Type it in</button>
+                    className={`px-3 py-1.5 rounded-lg text-sm ${manualMode ? 'bg-blue-600 text-white' : theme === 'dark' ? 'bg-slate-800 text-slate-300' : 'bg-gray-100 text-gray-700'}`}>Type it in</button>
                 </div>
               )}
               {manualMode && (
@@ -1110,7 +1110,7 @@ const EPrescribeModal = ({
                   <button
                     onClick={handleAddMedication}
                     disabled={!currentDetails.dosage || !currentDetails.frequency || !currentDetails.duration}
-                    className="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                    className="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
                     Add to Prescription
@@ -1265,7 +1265,7 @@ const EPrescribeModal = ({
                   <input type="text" aria-label="Note" value={emailForm.note} onChange={(e) => setEmailForm({ ...emailForm, note: e.target.value })} placeholder="Note (optional) — no clinical details in the email body"
                     className={`w-full mt-2 px-3 py-2 border rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
                   <div className="flex gap-2 mt-3">
-                    <button type="button" onClick={handleEmailPrescriptions} disabled={loading} className="px-4 py-2 rounded-lg text-sm bg-blue-500 text-white disabled:opacity-50 inline-flex items-center gap-1"><Send className="w-4 h-4" /> Send email</button>
+                    <button type="button" onClick={handleEmailPrescriptions} disabled={loading} className="px-4 py-2 rounded-lg text-sm bg-blue-600 text-white disabled:opacity-50 inline-flex items-center gap-1"><Send className="w-4 h-4" /> Send email</button>
                     <button type="button" onClick={() => setEmailForm(null)} className={`px-4 py-2 rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-700 text-white' : 'bg-gray-200 text-gray-900'}`}>Cancel</button>
                   </div>
                 </div>
@@ -1293,7 +1293,7 @@ const EPrescribeModal = ({
                 <button
                   onClick={handleSubmitPrescriptions}
                   disabled={loading}
-                  className="flex-1 px-6 py-2 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="flex-1 px-6 py-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-lg flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   <Send className="w-5 h-5" />
                   {prescription ? (

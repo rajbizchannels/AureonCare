@@ -52,14 +52,38 @@ export const isJoinable = (item: AgendaItem, now = Date.now()): boolean => {
 };
 
 /**
- * Whether the patient may cancel from the app. The portal route deletes the
- * appointment, so it is offered only for a future visit that is still open —
- * never one that has started, and never a closed one.
+ * Whether the patient may cancel from the app: only a future visit that is
+ * still open, never one that has started or a closed one. The server applies
+ * the practice's own rules (notice period, online cancellation) on top.
  */
 export const canPatientCancel = (item: AgendaItem, now = Date.now()): boolean => {
   if (isClosed(item.status) || /^in[_-]progress$/i.test(String(item.status ?? ''))) return false;
   const start = timeOf(item.start_time);
   return !Number.isNaN(start) && start > now;
+};
+
+/** Said in the confirmation before a patient cancels; the server decides whether a fee applies. */
+export const CANCEL_FEE_WARNING =
+  'If it is inside your practice’s notice period, a late-cancellation fee may be added to your account.';
+
+/** The fee part of `POST …/appointments/:id/cancel`'s answer. */
+export interface CancellationFee {
+  amount: number | string;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
+  currency?: string | null;
+}
+
+/**
+ * What to tell the patient after a cancellation: that it is done, and when the
+ * server raised a late-cancellation fee, how much and where to pay it.
+ */
+export const cancelledMessage = (fee: CancellationFee | null | undefined, currency?: string | null): string => {
+  const amount = Number(fee?.amount);
+  if (!fee || !Number.isFinite(amount) || amount <= 0) return 'Appointment cancelled.';
+  const money = formatMoney(amount, fee.currency ?? currency);
+  const invoice = fee.invoiceNumber ? ` (invoice ${fee.invoiceNumber})` : '';
+  return `Appointment cancelled. A late-cancellation fee of ${money} was added to your account${invoice}. You can pay it in More → Billing.`;
 };
 
 /** "in 40 minutes" reads better than a timestamp for something imminent. */

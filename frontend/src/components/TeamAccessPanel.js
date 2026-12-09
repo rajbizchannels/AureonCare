@@ -185,7 +185,7 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                 <button
                   onClick={() => decide(r.id, 'approve')}
                   disabled={busy === `decide:${r.id}`}
-                  className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
+                  className="px-3 py-1.5 rounded-lg bg-green-700 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <UserCheck className="w-4 h-4" /> Approve
                 </button>

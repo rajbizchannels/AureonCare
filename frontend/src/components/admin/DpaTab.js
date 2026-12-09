@@ -75,7 +75,7 @@ const DpaTab = ({ theme, addNotification }) => {
           <label className="sm:col-span-2 flex items-start gap-2"><input id="dpa-confirm" type="checkbox" className="mt-1" checked={form.confirm} onChange={set('confirm')} />
             <span>I have read the Data Processing Agreement (version {state.dpaVersion}) and I am authorised to accept it on behalf of the practice named above.</span></label>
         </div>
-        <button type="button" onClick={accept} disabled={busy || !form.confirm} className="mt-3 px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">
+        <button type="button" onClick={accept} disabled={busy || !form.confirm} className="mt-3 px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">
           {busy ? 'Saving…' : state.current ? 'Accept again with these details' : 'Accept the agreement'}
         </button>
       </div>

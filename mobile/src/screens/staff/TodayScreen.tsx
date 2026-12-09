@@ -12,7 +12,8 @@ import { useLayout } from '@/lib/device';
 import { canUseCamps } from '@/lib/permissions';
 import { formatTime, fullName, humanStatus, isPastDue, isToday } from '@/lib/useResource';
 import { hasLiveBoard } from '@/lib/camps';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import { timeOf } from '@/lib/time';
 
 /** What this screen needs from the navigator it is mounted in. */
@@ -39,6 +40,8 @@ interface Nav {
  * board, the task count opens Tasks.
  */
 export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation }) => {
+  const { colors, tint } = useTheme();
+  const styles = useStyles();
   const { api, account, role, can } = useSession();
   const { setPatient } = useActivePatient();
   const { gutter, isTablet } = useLayout();
@@ -204,7 +207,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
             setRefreshing(true);
             void load();
           }}
-          tintColor={palette.accent}
+          tintColor={colors.accent}
         />
       }
     >
@@ -264,7 +267,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
               {isJoinable(upNext) ? (
                 <PrimaryButton
                   label="Join video"
-                  icon={<Video size={16} color={palette.text} />}
+                  icon={<Video size={16} color={colors.onAccent} />}
                   onPress={() => void Linking.openURL(upNext.meeting_url as string).catch(() => undefined)}
                   style={styles.fill}
                 />
@@ -300,7 +303,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
           <Card style={styles.campCard}>
             <View style={styles.rowHeader}>
               <View style={[styles.icon, { backgroundColor: tint.successSoft }]}>
-                <Tent size={17} color={palette.success} />
+                <Tent size={17} color={colors.success} />
               </View>
               <View style={styles.fill}>
                 <Text style={styles.queueTitle}>
@@ -312,7 +315,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
                     : 'Tap to run a desk or watch a board'}
                 </Text>
               </View>
-              <ChevronRight size={18} color={palette.textFaint} />
+              <ChevronRight size={18} color={colors.textFaint} />
             </View>
           </Card>
         </Pressable>
@@ -322,7 +325,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
         <Card style={styles.queueCard}>
           <View style={styles.rowHeader}>
             <View style={[styles.icon, { backgroundColor: tint.warningSoft }]}>
-              <FileWarning size={18} color={palette.warningText} />
+              <FileWarning size={18} color={colors.warningText} />
             </View>
             <View style={styles.fill}>
               <Text style={styles.queueTitle}>Patient uploads awaiting review</Text>
@@ -366,10 +369,10 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
                     style={styles.accept}
                   >
                     {busyId === record.id ? (
-                      <ActivityIndicator color={palette.text} size="small" />
+                      <ActivityIndicator color={colors.onAccent} size="small" />
                     ) : (
                       <>
-                        <Check size={13} color={palette.text} />
+                        <Check size={13} color={colors.onAccent} />
                         <Text style={styles.acceptLabel}>Accept</Text>
                       </>
                     )}
@@ -381,7 +384,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
                     accessibilityLabel={`Reject ${record.title}`}
                     style={styles.reject}
                   >
-                    <X size={14} color={palette.textSecondary} />
+                    <X size={14} color={colors.textSecondary} />
                   </Pressable>
                 </View>
               </View>
@@ -450,7 +453,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
         >
           <Card style={styles.rowHeader}>
             <View style={[styles.icon, { backgroundColor: tint.accentSoft }]}>
-              <ListTodo size={17} color={palette.accent} />
+              <ListTodo size={17} color={colors.accent} />
             </View>
             <View style={styles.fill}>
               <Text style={styles.queueTitle}>
@@ -460,7 +463,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
                 {overdue > 0 ? `${overdue} overdue` : 'None overdue'}
               </Text>
             </View>
-            <ChevronRight size={18} color={palette.textFaint} />
+            <ChevronRight size={18} color={colors.textFaint} />
           </Card>
         </Pressable>
       )}
@@ -468,41 +471,44 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
   );
 };
 
-const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => (
-  <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
-    <Text style={styles.statValue}>{value}</Text>
-    <Text style={styles.statLabel} numberOfLines={2}>
-      {label}
-    </Text>
-  </View>
-);
+const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => {
+  const styles = useStyles();
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel} numberOfLines={2}>
+        {label}
+      </Text>
+    </View>
+  );
+};
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c, t) => StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
   stats: { flexDirection: 'row', gap: space.sm },
   stat: {
     flex: 1,
-    backgroundColor: palette.surface,
+    backgroundColor: c.surface,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
+    borderColor: c.border,
     paddingVertical: space.md,
     paddingHorizontal: space.md,
   },
-  statValue: { ...type.display, color: palette.text, fontWeight: '700' },
-  statLabel: { ...type.xs, color: palette.textSecondary, marginTop: 2 },
-  nowCard: { backgroundColor: tint.accentSoft, gap: space.sm },
+  statValue: { ...type.display, color: c.text, fontWeight: '700' },
+  statLabel: { ...type.xs, color: c.textSecondary, marginTop: 2 },
+  nowCard: { backgroundColor: t.accentSoft, gap: space.sm },
   nowHeader: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  nowLabel: { ...type.xs, color: palette.accent, fontWeight: '700', letterSpacing: 0.6 },
-  nowWhen: { ...type.xs, color: palette.textMuted },
-  nowPatient: { ...type.lg, color: palette.text, fontWeight: '600' },
+  nowLabel: { ...type.xs, color: c.accent, fontWeight: '700', letterSpacing: 0.6 },
+  nowWhen: { ...type.xs, color: c.textMuted },
+  nowPatient: { ...type.lg, color: c.text, fontWeight: '600' },
   nowActions: { flexDirection: 'row', gap: space.sm, marginTop: space.xs, flexWrap: 'wrap' },
-  content: { paddingVertical: space.lg, gap: space.lg, backgroundColor: palette.bg },
-  greeting: { ...type.display, color: palette.text, fontWeight: '700', letterSpacing: -0.3 },
-  date: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
-  error: { ...type.sm, color: palette.danger },
-  campCard: { borderColor: palette.success },
-  queueCard: { borderColor: tint.warningBorder },
+  content: { paddingVertical: space.lg, gap: space.lg, backgroundColor: c.bg },
+  greeting: { ...type.display, color: c.text, fontWeight: '700', letterSpacing: -0.3 },
+  date: { ...type.sm, color: c.textSecondary, marginTop: 2 },
+  error: { ...type.sm, color: c.danger },
+  campCard: { borderColor: c.success },
+  queueCard: { borderColor: t.warningBorder },
   rowHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   icon: {
     width: 34,
@@ -511,35 +517,35 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  queueTitle: { ...type.base, color: palette.text, fontWeight: '600' },
-  queueHint: { ...type.xs, color: palette.textSecondary, marginTop: 2 },
+  queueTitle: { ...type.base, color: c.text, fontWeight: '600' },
+  queueHint: { ...type.xs, color: c.textSecondary, marginTop: 2 },
   queueRows: { gap: space.sm, marginTop: space.md },
   queueRow: {
-    backgroundColor: 'rgba(30,41,59,0.55)',
+    backgroundColor: t.tileFill,
     borderRadius: radius.sm,
     padding: space.md,
     gap: space.sm,
   },
   // Phones stack the row; tablets have the width to put actions inline.
   queueRowWide: { flexDirection: 'row', alignItems: 'center' },
-  fileName: { ...type.sm, color: palette.text, fontWeight: '600' },
-  fileMeta: { ...type.xs, color: palette.textSecondary, marginTop: 2 },
+  fileName: { ...type.sm, color: c.text, fontWeight: '600' },
+  fileMeta: { ...type.xs, color: c.textSecondary, marginTop: 2 },
   queueActions: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   accept: {
     minHeight: 44,
     paddingHorizontal: space.md,
     borderRadius: radius.sm,
-    backgroundColor: palette.accentFrom,
+    backgroundColor: c.accentFrom,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
   },
-  acceptLabel: { ...type.xs, color: palette.text, fontWeight: '600' },
+  acceptLabel: { ...type.xs, color: c.onAccent, fontWeight: '600' },
   reject: {
     width: 44,
     height: 44,
     borderRadius: radius.sm,
-    backgroundColor: tint.neutralSoft,
+    backgroundColor: t.neutralSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -552,9 +558,9 @@ const styles = StyleSheet.create({
     gap: space.md,
     paddingVertical: space.sm,
   },
-  apptRowDivided: { borderTopWidth: 1, borderTopColor: palette.hairline },
-  apptTime: { ...type.sm, color: palette.accent, fontWeight: '700', minWidth: 72 },
-  apptTitle: { ...type.base, color: palette.text, fontWeight: '500' },
-  placeholder: { ...type.base, color: palette.textSecondary },
-  more: { ...type.xs, color: palette.textMuted },
-});
+  apptRowDivided: { borderTopWidth: 1, borderTopColor: c.hairline },
+  apptTime: { ...type.sm, color: c.accent, fontWeight: '700', minWidth: 72 },
+  apptTitle: { ...type.base, color: c.text, fontWeight: '500' },
+  placeholder: { ...type.base, color: c.textSecondary },
+  more: { ...type.xs, color: c.textMuted },
+}));

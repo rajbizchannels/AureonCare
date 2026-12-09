@@ -583,7 +583,7 @@ const NewAppointmentForm = ({ theme, api, patients, users, patient, user, onClos
                         return (
                           <button key={d} type="button" aria-pressed={on}
                             onClick={() => setFormData({ ...formData, weekdays: on ? formData.weekdays.filter((x) => x !== i) : [...formData.weekdays, i].sort() })}
-                            className={`px-2.5 py-1 rounded-md text-xs border ${on ? 'bg-cyan-600 border-cyan-600 text-white' : theme === 'dark' ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>{d}</button>
+                            className={`px-2.5 py-1 rounded-md text-xs border ${on ? 'bg-cyan-700 border-cyan-600 text-white' : theme === 'dark' ? 'border-slate-600 text-slate-300' : 'border-gray-300 text-gray-700'}`}>{d}</button>
                         );
                       })}
                       <span className={`text-xs self-center ml-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>none chosen = the first session's day</span>

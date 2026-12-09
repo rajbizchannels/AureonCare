@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  canPatientCancel, daySummary, formatMoney, greetingFor, isJoinable, nextStatusStep, nextVisit,
+  canPatientCancel, cancelledMessage, daySummary, formatMoney, greetingFor, isJoinable, nextStatusStep, nextVisit,
   relativeTo, totalOutstanding, unpaidInvoices,
 } from '../src/lib/agenda.ts';
 import { wallClock } from '../src/lib/time.ts';
@@ -99,4 +99,13 @@ test('money falls back to two decimals without a currency', () => {
   assert.equal(formatMoney(12.5, null), '12.50');
   assert.match(formatMoney(12.5, 'USD'), /12\.50/);
   assert.equal(formatMoney(3, 'NOT-A-CODE'), '3.00');
+});
+
+test('cancelledMessage mentions a late-cancellation fee and where to pay it', () => {
+  assert.equal(cancelledMessage(undefined), 'Appointment cancelled.');
+  assert.equal(cancelledMessage({ amount: 0 }), 'Appointment cancelled.');
+  const msg = cancelledMessage({ amount: '25.00', invoiceNumber: 'INV-0042' }, null);
+  assert.match(msg, /late-cancellation fee of 25\.00/);
+  assert.match(msg, /INV-0042/);
+  assert.match(msg, /Billing/);
 });

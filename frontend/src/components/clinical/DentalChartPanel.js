@@ -23,11 +23,11 @@ const Guidance = ({ code, muted }) => {
 
 // Colour of a tooth by what is charted on it.
 const STATE_STYLE = {
-  caries: 'bg-red-500 text-white', fracture: 'bg-red-400 text-white', periapical_lesion: 'bg-red-400 text-white',
-  missing: 'bg-gray-400 text-white line-through', extraction: 'bg-gray-500 text-white',
-  filling: 'bg-blue-500 text-white', crown: 'bg-indigo-500 text-white', root_canal: 'bg-purple-500 text-white',
-  implant: 'bg-teal-600 text-white', bridge_pontic: 'bg-indigo-400 text-white', bridge_abutment: 'bg-indigo-400 text-white',
-  veneer: 'bg-sky-500 text-white', sealant: 'bg-emerald-500 text-white',
+  caries: 'bg-red-600 text-white', fracture: 'bg-red-600 text-white', periapical_lesion: 'bg-red-600 text-white',
+  missing: 'bg-gray-500 text-white line-through', extraction: 'bg-gray-500 text-white',
+  filling: 'bg-blue-600 text-white', crown: 'bg-indigo-600 text-white', root_canal: 'bg-purple-600 text-white',
+  implant: 'bg-teal-700 text-white', bridge_pontic: 'bg-indigo-600 text-white', bridge_abutment: 'bg-indigo-600 text-white',
+  veneer: 'bg-sky-700 text-white', sealant: 'bg-emerald-700 text-white',
 };
 const UPPER = ['18', '17', '16', '15', '14', '13', '12', '11', '21', '22', '23', '24', '25', '26', '27', '28'];
 const LOWER = ['48', '47', '46', '45', '44', '43', '42', '41', '31', '32', '33', '34', '35', '36', '37', '38'];
@@ -107,7 +107,7 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
   const Tooth = ({ fdi }) => {
     const s = state[fdi]?.state;
     const planned = (state[fdi]?.planned || []).length;
-    const cls = s ? (STATE_STYLE[s.condition] || 'bg-blue-400 text-white') : dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800';
+    const cls = s ? (STATE_STYLE[s.condition] || 'bg-blue-600 text-white') : dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800';
     return (
       <button type="button" onClick={() => setTooth(fdi)} aria-pressed={tooth === fdi}
         title={`Tooth ${fdi} (Universal ${universal[fdi] || '?'})${s ? ` — ${meta?.conditions[s.condition] || s.condition}` : ''}${planned ? ` · ${planned} planned` : ''}`}
@@ -164,7 +164,7 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
                 {meta.surfaces.map((s) => {
                   const on = form.surfaces.includes(s);
                   return <button key={s} type="button" aria-pressed={on} onClick={() => setForm({ ...form, surfaces: on ? form.surfaces.filter((x) => x !== s) : [...form.surfaces, s] })}
-                    className={`w-8 h-8 rounded border text-xs ${on ? 'bg-cyan-600 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>{s}</button>;
+                    className={`w-8 h-8 rounded border text-xs ${on ? 'bg-cyan-700 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>{s}</button>;
                 })}
               </div>
               <span className={`text-xs ${muted}`}>Mesial, Occlusal, Distal, Buccal, Lingual, Incisal</span>
@@ -210,7 +210,7 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
             <label className="text-sm">Notes<input className={`${input} w-full mt-1`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></label>
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={save} disabled={busy} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Add to chart'}</button>
+            <button type="button" onClick={save} disabled={busy} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-60">{busy ? 'Saving…' : 'Add to chart'}</button>
             <button type="button" onClick={() => setTooth(null)} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Close</button>
           </div>
           <ul className="mt-4 divide-y divide-gray-200/30 text-sm">

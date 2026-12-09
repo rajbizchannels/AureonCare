@@ -556,7 +556,7 @@ const NewDenialForm = ({ theme, api, patients, claims, insurancePayers, onClose,
           <button
             type="submit"
             disabled={processing}
-            className="flex-1 bg-red-500 hover:bg-red-600 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Save size={20} />
             {processing ? 'Creating...' : 'Create Denial'}

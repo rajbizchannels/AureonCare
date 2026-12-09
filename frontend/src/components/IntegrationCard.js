@@ -153,7 +153,7 @@ const IntegrationCard = ({
             className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${
               theme === 'dark'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white disabled:bg-slate-700'
-                : 'bg-blue-500 hover:bg-blue-600 text-white disabled:bg-gray-300'
+                : 'bg-blue-600 hover:bg-blue-700 text-white disabled:bg-gray-300'
             }`}
           >
             {isTesting ? 'Testing...' : testLabel}

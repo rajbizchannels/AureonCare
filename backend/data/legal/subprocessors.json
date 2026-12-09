@@ -1,11 +1,15 @@
 {
-  "version": "2026-12-01",
+  "version": "2026-12-08",
   "dpaVersion": "1.0",
   "dpaEffective": "2026-12-01",
   "changes": [
     {
       "date": "2026-12-01",
       "change": "First published list."
+    },
+    {
+      "date": "2026-12-08",
+      "change": "Added Availity, LLC and The SSI Group, LLC as optional clearinghouses for US practices (insurance eligibility and claims)."
     }
   ],
   "core": [
@@ -54,6 +58,22 @@
       "location": "Twilio's data centres (US and EU).",
       "safeguard": "Twilio's DPA with Standard Contractual Clauses / EU–US Data Privacy Framework.",
       "when": "Only if AureonCare switches WhatsApp delivery to Twilio. Not in use at the date of this list."
+    },
+    {
+      "name": "Availity, LLC",
+      "service": "Insurance clearinghouse for US practices: real-time eligibility checks (X12 270/271) and claim status (276/277). Claim files (837) are uploaded to Availity by the practice.",
+      "data": "Patient name, date of birth, gender, insurance member ID and payer; the practice's name and NPI; service date and type. Claim files the practice uploads also carry diagnosis and procedure codes and charges (health data).",
+      "location": "United States.",
+      "safeguard": "HIPAA Business Associate Agreement and Availity's API terms, under the practice's own Availity account and enrolment.",
+      "when": "Only for a US practice that selects Availity as its clearinghouse (Settings → Integrations → Clearinghouse). Not offered in the EU."
+    },
+    {
+      "name": "The SSI Group, LLC",
+      "service": "Claims clearinghouse for US practices. AureonCare stores the practice's SSI account details and produces 837 claim files, which the practice uploads to SSI; AureonCare sends nothing to SSI directly.",
+      "data": "Claim files the practice uploads: patient identity, insurance details, diagnosis and procedure codes and charges (health data).",
+      "location": "United States.",
+      "safeguard": "HIPAA Business Associate Agreement under the practice's enrolment agreement with SSI.",
+      "when": "Only for a US practice that selects SSI Group as its clearinghouse (Settings → Integrations → Clearinghouse). Not offered in the EU."
     }
   ],
   "customerConnected": [

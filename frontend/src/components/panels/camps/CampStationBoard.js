@@ -167,7 +167,7 @@ const CampStationBoard = ({ theme, t = {}, api, camp, addNotification }) => {
                         <option value="no_show">{t.campOutcomeNoShow || 'No show'}</option>
                       </ThemedSelect>
                       <button onClick={() => complete(v)}
-                        className="px-3 py-1.5 rounded-lg text-sm text-white bg-green-600 hover:bg-green-700 flex items-center gap-2">
+                        className="px-3 py-1.5 rounded-lg text-sm text-white bg-green-700 hover:bg-green-800 flex items-center gap-2">
                         <Check className="w-4 h-4" />{t.campComplete || 'Done'}
                       </button>
                     </>

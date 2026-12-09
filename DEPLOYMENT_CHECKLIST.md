@@ -1661,3 +1661,37 @@ Time zones: every country picker now narrows the time zone list to that country 
 Practice settings, Admin ▸ Users, Admin ▸ Locations, and sign-up).
 
 Tests: `npm run test:new-tenant-accounts` (19 checks), plus `frontend/src/utils/timezones.test.js`.
+
+## Migration 131 — rescheduling, cash/cheque payments, account deletion, cancel fix; Availity and SSI Group
+
+1. Paste `backend/migrations/131_reschedule_payments_account_deletion.sql` (re-runnable). It adds the
+   reschedule history columns to appointments, who recorded / voided a payment, allows payment method
+   `bank_transfer` and status `voided`, and adds `users.deleted_at` with status `deleted`.
+2. Deploy the app. Nothing new is needed in the environment.
+
+What changes for people:
+- **Patients reschedule** from the portal and the mobile app, held to the same clash checks as booking and
+  the practice's notice period (Settings ▸ appointment settings, or per provider). Turning online
+  rescheduling off is per provider.
+- **Patient cancel** now goes through `POST /api/patient-portal/:pid/appointments/:aid/cancel`, which applies
+  the cancellation notice period and raises the appointment type's late-cancellation fee. The old portal
+  DELETE now cancels instead of deleting the appointment.
+- **Security:** `/api/scheduling/cancel/:id` and `/api/scheduling/reschedule/:id` needed no sign-in at all;
+  they now need a session and the right role. `POST/PUT/DELETE /api/billing/payments` now need Accounts ▸
+  Payments permission.
+- **Payments at the desk:** each invoice has a Payments panel to record cash, cheque (cheque number required),
+  bank transfer or other, and to void a manual payment (admins). Card payments still come from Stripe.
+- **Delete my account** (web and mobile, staff and patients): type DELETE MY ACCOUNT and the password (or a
+  fresh Google / Microsoft sign-in). The practice keeps the chart, appointments and bills. The last admin of a
+  practice and a subscription owner are blocked until someone else takes over.
+- **Clearinghouse:** Admin ▸ Integrations has one clearinghouse setting with Optum, Availity or SSI Group.
+  Availity needs a client ID and secret from the Availity developer portal (sandbox first); SSI Group needs
+  the submitter ID and account details SSI issues, and claims are exported as a file for upload. See
+  `docs/integrations/AVAILITY_SETUP.md` and `SSI_GROUP_SETUP.md`. Pre-authorisation still goes through
+  Optum only.
+
+Known: the "Cancel Appointment" button in reminder emails links to a POST-only route, so it never worked;
+it needs pointing at the portal (and `email/branding.test.js` updated).
+
+Tests: `test:portal-reschedule` (44), `test:manual-payments` (28), `test:account-deletion` (33),
+`test:appointment-cancel` (39), `test:clearinghouse-vendors` (37).

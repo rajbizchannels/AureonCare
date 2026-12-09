@@ -676,7 +676,7 @@ const PatientIntakeView = ({
               setEditingIntakeForm(null);
               setShowIntakeFormForm(!showIntakeFormForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
             New Intake Form
@@ -688,7 +688,7 @@ const PatientIntakeView = ({
               setEditingFlow(null);
               setShowFlowForm(!showFlowForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <GitBranch className="w-4 h-4" />
             New Intake Flow
@@ -700,7 +700,7 @@ const PatientIntakeView = ({
               setEditingConsent(null);
               setShowConsentForm(!showConsentForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
             New Consent Form

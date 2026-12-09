@@ -8,6 +8,7 @@ import {
   type Action, type AdminGrants, type Module, type Role, type Shell,
 } from '@/lib/permissions';
 import { credentials, prefs } from '@/lib/storage';
+import { clearDocumentCache } from '@/lib/viewer';
 import { DEFAULT_SERVER_URL, loadServerUrl, saveServerUrl } from '@/lib/server';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
@@ -237,6 +238,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const endSession = useCallback(async (reason: UnauthorizedReason | null) => {
     await credentials.clear();
     await prefs.set('account', null);
+    // Downloaded PDFs and documents are health information: none survive the session.
+    await clearDocumentCache();
     setCredential(null);
     setAccount(null);
     setEndedReason(reason);

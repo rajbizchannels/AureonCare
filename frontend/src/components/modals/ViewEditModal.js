@@ -888,7 +888,7 @@ const ViewEditModal = ({
                       href={editData.meeting_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white rounded-lg text-sm font-medium transition-all shadow-sm"
+                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white rounded-lg text-sm font-medium transition-all shadow-sm"
                     >
                       <Video className="w-4 h-4" />
                       Join Meeting
@@ -2251,7 +2251,7 @@ const ViewEditModal = ({
             {isView && type === 'patient' && (
               <button
                 onClick={() => setShowEPrescribe(true)}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-white"
+                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-white"
               >
                 <Pill className="w-5 h-5" />
                 ePrescribe
@@ -2316,7 +2316,7 @@ const ViewEditModal = ({
                 {!editingPrescription && (
                   <button
                     onClick={() => setEditingPrescription({...selectedPrescription})}
-                    className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors"
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
                   >
                     Edit
                   </button>
@@ -2416,7 +2416,7 @@ const ViewEditModal = ({
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                      className="px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium transition-colors"
                     >
                       Save Changes
                     </button>

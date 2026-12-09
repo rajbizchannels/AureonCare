@@ -7,8 +7,8 @@
  *   latestFor(db, patientId, { payerId?, serviceDate? })   the most recent check that applies
  *   history(db, patientId)
  *
- * The request goes to the practice's clearinghouse (the Optum connection under Settings →
- * Integrations) as an X12 270 in JSON; the 271 is summarised and stored in eligibility_checks.
+ * The request goes to the practice's selected clearinghouse (Optum or Availity, under Settings →
+ * Integrations → Clearinghouse) as an X12 270 in JSON; the 271 is summarised and stored in eligibility_checks.
  * Everything the payer needs (member ID, payer's electronic ID, date of birth, the practice's NPI)
  * is checked first and reported by name, so the desk knows exactly what to fix.
  */
@@ -70,13 +70,19 @@ async function runCheck(req, opts) {
   }
 
   const vendors = await vendorsFor(req);
-  if (!vendors.isVendorEnabled('optum')) {
-    return { status: 409, error: 'Eligibility checks need your clearinghouse connection. An admin can switch it on under Settings → Integrations → Optum.' };
+  const ch = vendors.clearinghouse();
+  if (!ch) {
+    return { status: 409, error: 'Eligibility checks need your clearinghouse connection. An admin can switch it on under Settings → Integrations → Clearinghouse.' };
   }
-  const result = await vendors.getOptum().checkEligibility(body);
+  if (!ch.capabilities.eligibility || typeof ch.client.checkEligibility !== 'function') {
+    return { status: 409, error: `Your clearinghouse (${ch.name}) is connected for claim files only; it does not offer real-time eligibility checks in AureonCare. Settings → Integrations → Clearinghouse.` };
+  }
+  const result = await ch.client.checkEligibility(body);
   let parsed;
   if (!result.success) {
     parsed = { status: 'error', coverage: {}, message: `The clearinghouse could not be reached: ${result.error || 'unknown error'}` };
+  } else if (typeof ch.client.parseEligibility === 'function') {
+    parsed = ch.client.parseEligibility(result.data, { serviceType });
   } else {
     parsed = parseResponse(result.data, { serviceType });
   }
@@ -89,7 +95,7 @@ async function runCheck(req, opts) {
      parsed.status, JSON.stringify(parsed.coverage || {}), parsed.message, parsed.controlNumber || body.controlNumber, req.user && req.user.id]);
 
   try {
-    await vendors.logTransaction('optum', 'eligibility_check', {
+    await vendors.logTransaction(ch.type, 'eligibility_check', {
       request: { controlNumber: body.controlNumber, payer: body.tradingPartnerServiceId, serviceDate, serviceType },
       response: { status: parsed.status }, status: result.success ? 'success' : 'failed',
       error: result.success ? null : result.error, internalReferenceId: check.id, patientId: patient.id,

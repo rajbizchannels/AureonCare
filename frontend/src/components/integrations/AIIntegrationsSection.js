@@ -7,6 +7,8 @@ import api from '../../api/apiService';
 import Toggle from '../Toggle';
 import { invalidateAIFeatureCache } from './AIAssistButton';
 import { MarkdownView } from './markdown';
+import InfoTip from '../common/InfoTip';
+import { getSetupTip } from '../../constants/integrationSetupTips';
 
 // AI section of the Integrations page.
 //
@@ -55,7 +57,7 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
   const muted = `text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`;
   const strong = dark ? 'text-white' : 'text-gray-900';
   const btn = 'px-3 py-2 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
-  const btnPrimary = `${btn} bg-indigo-500 hover:bg-indigo-600 text-white`;
+  const btnPrimary = `${btn} bg-indigo-600 hover:bg-indigo-700 text-white`;
   const btnSecondary = `${btn} ${dark ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`;
 
   const flash = (msg) => { setNotice(msg); setTimeout(() => setNotice(null), 4000); };
@@ -159,7 +161,9 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
               {tr(`aiProvider_${p.provider}`, p.label)}
               {open ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
-            <div className="flex items-center gap-2">
+            <InfoTip theme={theme} tip={getSetupTip(p.provider)}
+              label={`How to set up ${tr(`aiProvider_${p.provider}`, p.label)}`} />
+            <div className="flex items-center gap-2 ml-auto">
               {p.requires_baa && p.baa_confirmed && (
                 <span className="px-2 py-1 rounded text-xs bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <ShieldCheck className="w-3 h-3" />{tr('aiBaaBadge', 'BAA/DPA')}
@@ -449,7 +453,7 @@ const AIIntegrationsSection = ({ theme, t = {}, isAdmin }) => {
 const TabButton = ({ active, onClick, dark, icon: Icon, children }) => (
   <button type="button" role="tab" aria-selected={active} onClick={onClick}
     className={`px-3 py-2 rounded-lg text-sm flex items-center gap-2 ${active
-      ? 'bg-indigo-500 text-white'
+      ? 'bg-indigo-600 text-white'
       : dark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-white text-gray-700 hover:bg-gray-100'}`}>
     <Icon className="w-4 h-4" />{children}
   </button>
@@ -606,7 +610,7 @@ const AIReviewQueue = ({ theme, tr, featureName, features, styles }) => {
                   {[['formatted', tr('aiViewFormatted', 'Formatted')], ['edit', tr('aiViewEdit', 'Edit')]].map(([v, lbl]) => (
                     <button key={v} type="button" role="tab" aria-selected={(viewMode[item.id] || 'formatted') === v}
                       onClick={() => setViewMode((m) => ({ ...m, [item.id]: v }))}
-                      className={`px-2.5 py-1 ${(viewMode[item.id] || 'formatted') === v ? 'bg-indigo-500 text-white' : ''}`}>{lbl}</button>
+                      className={`px-2.5 py-1 ${(viewMode[item.id] || 'formatted') === v ? 'bg-indigo-600 text-white' : ''}`}>{lbl}</button>
                   ))}
                 </div>
               </div>

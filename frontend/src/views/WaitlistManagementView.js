@@ -132,7 +132,7 @@ const WaitlistManagementView = ({
         <div className="flex items-center justify-end flex-wrap gap-4">
           <button
             onClick={loadWaitlist}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-lg hover:from-cyan-600 hover:to-blue-600 transition-all"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 text-white rounded-lg hover:from-cyan-800 hover:to-blue-700 transition-all"
           >
             <RefreshCw className="w-4 h-4" />
             Refresh
@@ -254,7 +254,7 @@ const WaitlistManagementView = ({
                       <>
                         <button
                           onClick={() => handleConfirmAppointment(entry)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                           title="Confirm & Schedule"
                         >
                           <CheckCircle className="w-4 h-4" />
@@ -265,7 +265,7 @@ const WaitlistManagementView = ({
                           className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                             theme === 'dark'
                               ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                              : 'bg-blue-500 hover:bg-blue-600 text-white'
+                              : 'bg-blue-600 hover:bg-blue-700 text-white'
                           }`}
                           title="Notify Patient"
                         >
@@ -277,7 +277,7 @@ const WaitlistManagementView = ({
                     {entry.status === 'notified' && (
                       <button
                         onClick={() => handleConfirmAppointment(entry)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                         title="Confirm & Schedule"
                       >
                         <CheckCircle className="w-4 h-4" />

@@ -844,7 +844,7 @@ const FormManagementView = ({
                         <>
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'approved' }).then(loadData)}
-                            className="px-3 py-1.5 text-xs rounded-lg bg-green-600 hover:bg-green-700 text-white"
+                            className="px-3 py-1.5 text-xs rounded-lg bg-green-700 hover:bg-green-800 text-white"
                           >Approve</button>
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'rejected' }).then(loadData)}

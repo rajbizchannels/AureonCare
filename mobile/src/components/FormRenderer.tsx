@@ -15,6 +15,8 @@ const MedicationListInput: React.FC<{
   value: unknown; onChange: (list: string[]) => void; label: string; readOnly: boolean; invalid: boolean;
   search?: (q: string) => Promise<MedicationRow[]>;
 }> = ({ value, onChange, label, readOnly, invalid, search }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const list = medicationList(value);
   const [text, setText] = useState('');
   const [found, setFound] = useState<string[]>([]);
@@ -44,11 +46,11 @@ const MedicationListInput: React.FC<{
       <View style={styles.chips}>
         {list.map((m) => (
           <View key={m} style={styles.chip}>
-            <Pill size={12} color={palette.accent} />
+            <Pill size={12} color={colors.accent} />
             <Text style={styles.chipText} numberOfLines={1}>{m}</Text>
             {!readOnly ? (
               <Pressable onPress={() => onChange(list.filter((x) => x !== m))} accessibilityRole="button" accessibilityLabel={`Remove ${m}`} hitSlop={8}>
-                <X size={14} color={palette.textSecondary} />
+                <X size={14} color={colors.textSecondary} />
               </Pressable>
             ) : null}
           </View>
@@ -63,18 +65,18 @@ const MedicationListInput: React.FC<{
               onChangeText={setText}
               onSubmitEditing={() => add(text)}
               placeholder="Search or type a medicine"
-              placeholderTextColor={palette.textMuted}
+              placeholderTextColor={colors.textMuted}
               accessibilityLabel={label}
               returnKeyType="done"
               style={[styles.input, styles.addInput, invalid && styles.inputError]}
             />
             <Pressable onPress={() => add(text)} disabled={!text.trim()} accessibilityRole="button" accessibilityLabel="Add medicine" style={styles.addBtn}>
-              <Plus size={18} color={text.trim() ? palette.accent : palette.textMuted} />
+              <Plus size={18} color={text.trim() ? colors.accent : colors.textMuted} />
             </Pressable>
           </View>
           {found.map((n) => (
             <Pressable key={n} onPress={() => add(n)} accessibilityRole="button" style={styles.option}>
-              <Pill size={16} color={palette.accent} />
+              <Pill size={16} color={colors.accent} />
               <Text style={styles.optionText}>{n}</Text>
             </Pressable>
           ))}
@@ -89,6 +91,8 @@ const PayerInput: React.FC<{
   value: unknown; onChange: (name: string) => void; label: string; readOnly: boolean; invalid: boolean;
   loadPayers?: () => Promise<Payer[]>;
 }> = ({ value, onChange, label, readOnly, invalid, loadPayers }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const text = value == null ? '' : String(value);
   const [payers, setPayers] = useState<Payer[]>([]);
   const [open, setOpen] = useState(false);
@@ -110,13 +114,13 @@ const PayerInput: React.FC<{
         onFocus={() => setOpen(true)}
         editable={!readOnly}
         placeholder="Choose a payer or type one"
-        placeholderTextColor={palette.textMuted}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}
         style={[styles.input, invalid && styles.inputError]}
       />
       {open && !readOnly && !exact ? shown.map((p) => (
         <Pressable key={p.id} onPress={() => { onChange(p.name); setOpen(false); }} accessibilityRole="button" style={styles.option}>
-          <Shield size={16} color={palette.accent} />
+          <Shield size={16} color={colors.accent} />
           <Text style={styles.optionText}>{p.name}</Text>
         </Pressable>
       )) : null}
@@ -124,7 +128,8 @@ const PayerInput: React.FC<{
     </View>
   );
 };
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Draws a form template on a phone or tablet — every field type the web renderer supports
@@ -146,6 +151,8 @@ export const FormRenderer: React.FC<{
   /** payer: the practice's payers. Without it, typed names only. */
   loadPayers?: () => Promise<Payer[]>;
 }> = ({ fields, data, onChange, role, errors = {}, language = 'en', readOnly = false, onDrawing, searchMedications, loadPayers }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const set = (id: string, v: unknown) => { if (!readOnly) onChange({ ...data, [id]: v }); };
 
   const field = (f: FormField) => {
@@ -154,7 +161,7 @@ export const FormRenderer: React.FC<{
     if (!isSupported(f)) {
       return (
         <View key={f.id} style={styles.unsupported}>
-          <AlertTriangle size={16} color={palette.warningText} />
+          <AlertTriangle size={16} color={colors.warningText} />
           <Text style={styles.unsupportedText}>
             “{label}” cannot be answered here: this form asks for a “{String(f.type)}” field, which this version does not support. Please ask your practice to update the form.
           </Text>
@@ -180,7 +187,7 @@ export const FormRenderer: React.FC<{
         onChangeText={(t) => set(f.id, t)}
         editable={!readOnly}
         placeholder={f.placeholder ?? ''}
-        placeholderTextColor={palette.textMuted}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={label}
         style={[styles.input, err && styles.inputError]}
         {...extra}
@@ -210,7 +217,7 @@ export const FormRenderer: React.FC<{
               return (
                 <Pressable key={ov} onPress={() => set(f.id, ov)} disabled={readOnly} accessibilityRole="radio" accessibilityState={{ checked: on }}
                   style={[styles.option, on && styles.optionOn]}>
-                  <Icon size={18} color={on ? palette.accent : palette.textSecondary} />
+                  <Icon size={18} color={on ? colors.accent : colors.textSecondary} />
                   <Text style={styles.optionText}>{optionLabel(o)}</Text>
                 </Pressable>
               );
@@ -236,7 +243,7 @@ export const FormRenderer: React.FC<{
                 <Pressable key={ov} disabled={readOnly} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
                   onPress={() => set(f.id, on ? arr.filter((x) => x !== ov) : [...arr, ov])}
                   style={[styles.option, on && styles.optionOn]}>
-                  <Icon size={18} color={on ? palette.accent : palette.textSecondary} />
+                  <Icon size={18} color={on ? colors.accent : colors.textSecondary} />
                   <Text style={styles.optionText}>{optionLabel(o)}</Text>
                 </Pressable>
               );
@@ -251,7 +258,7 @@ export const FormRenderer: React.FC<{
               return (
                 <Pressable key={n} onPress={() => set(f.id, n)} disabled={readOnly} accessibilityRole="button" accessibilityLabel={`${label} ${n}`}
                   accessibilityState={{ selected: on }} style={[styles.scaleBtn, on && styles.scaleOn]}>
-                  {on ? <Check size={12} color={palette.text} /> : null}
+                  {on ? <Check size={12} color={colors.onAccent} /> : null}
                   <Text style={[styles.scaleText, on && styles.scaleTextOn]}>{n}</Text>
                 </Pressable>
               );
@@ -289,39 +296,39 @@ export const FormRenderer: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   wrap: { gap: space.md },
-  section: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: palette.border },
-  sectionTitle: { ...type.md, color: palette.text, fontWeight: '700' },
-  heading: { paddingTop: space.sm, borderBottomWidth: 1, borderBottomColor: palette.border, paddingBottom: space.xs },
-  headingText: { ...type.md, color: palette.text, fontWeight: '600' },
-  paragraph: { ...type.sm, color: palette.textSecondary, backgroundColor: palette.raised, padding: space.md, borderRadius: radius.md },
+  section: { gap: space.sm, padding: space.md, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border },
+  sectionTitle: { ...type.md, color: c.text, fontWeight: '700' },
+  heading: { paddingTop: space.sm, borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: space.xs },
+  headingText: { ...type.md, color: c.text, fontWeight: '600' },
+  paragraph: { ...type.sm, color: c.textSecondary, backgroundColor: c.raised, padding: space.md, borderRadius: radius.md },
   field: { gap: space.xs },
-  label: { ...type.sm, color: palette.textStrong },
-  req: { color: palette.danger },
-  help: { ...type.xs, color: palette.textMuted },
-  input: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.raised, paddingHorizontal: space.md, color: palette.text, ...type.md },
+  label: { ...type.sm, color: c.textStrong },
+  req: { color: c.danger },
+  help: { ...type.xs, color: c.textMuted },
+  input: { minHeight: 46, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.raised, paddingHorizontal: space.md, color: c.text, ...type.md },
   textarea: { minHeight: 96, paddingTop: space.sm, textAlignVertical: 'top' },
-  inputError: { borderColor: palette.danger },
+  inputError: { borderColor: c.danger },
   options: { gap: space.xs },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border },
-  optionOn: { borderColor: palette.accent },
-  optionText: { ...type.sm, color: palette.text, flex: 1 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.border },
+  optionOn: { borderColor: c.accent },
+  optionText: { ...type.sm, color: c.text, flex: 1 },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
-  checkLabel: { ...type.sm, color: palette.text, flex: 1 },
+  checkLabel: { ...type.sm, color: c.text, flex: 1 },
   scale: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  scaleBtn: { minWidth: 44, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 2 },
-  scaleOn: { backgroundColor: palette.accentFrom, borderColor: palette.accentFrom },
-  scaleText: { ...type.sm, color: palette.textSecondary, fontWeight: '600' },
-  scaleTextOn: { color: palette.text },
-  error: { ...type.xs, color: palette.danger },
+  scaleBtn: { minWidth: 44, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 2 },
+  scaleOn: { backgroundColor: c.accentFrom, borderColor: c.accentFrom },
+  scaleText: { ...type.sm, color: c.textSecondary, fontWeight: '600' },
+  scaleTextOn: { color: c.onAccent },
+  error: { ...type.xs, color: c.danger },
   medWrap: { gap: space.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.xs },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', paddingHorizontal: space.sm, minHeight: 32, borderRadius: radius.md, borderWidth: 1, borderColor: palette.accent, backgroundColor: palette.raised },
-  chipText: { ...type.xs, color: palette.text, flexShrink: 1 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', paddingHorizontal: space.sm, minHeight: 32, borderRadius: radius.md, borderWidth: 1, borderColor: c.accent, backgroundColor: c.raised },
+  chipText: { ...type.xs, color: c.text, flexShrink: 1 },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   addInput: { flex: 1 },
-  addBtn: { minWidth: 44, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, alignItems: 'center', justifyContent: 'center' },
-  unsupported: { flexDirection: 'row', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: palette.raised, alignItems: 'flex-start' },
-  unsupportedText: { ...type.xs, color: palette.warningText, flex: 1 },
-});
+  addBtn: { minWidth: 44, minHeight: 44, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
+  unsupported: { flexDirection: 'row', gap: space.sm, padding: space.md, borderRadius: radius.md, backgroundColor: c.raised, alignItems: 'flex-start' },
+  unsupportedText: { ...type.xs, color: c.warningText, flex: 1 },
+}));

@@ -6,22 +6,33 @@
     "orientation": "portrait",
     "scheme": "aureoncare",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#020617",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#020617"
+      "backgroundColor": "#f9fafb"
     },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "tech.aureoncare.app",
       "buildNumber": "1",
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#f9fafb",
+        "dark": {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#020617"
+        }
+      },
       "infoPlist": {
         "NSCameraUsageDescription": "Take a photo to send to your care team or add to your records.",
         "NSPhotoLibraryUsageDescription": "Attach an existing photo to a message or record.",
         "NSFaceIDUsageDescription": "Unlock AureonCare without re-entering your password.",
+        "NSCalendarsUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+        "NSCalendarsFullAccessUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
         "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
@@ -54,9 +65,20 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#020617"
       },
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#f9fafb",
+        "dark": {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#020617"
+        }
+      },
       "permissions": [
         "CAMERA",
-        "USE_BIOMETRIC"
+        "USE_BIOMETRIC",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
       ],
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
@@ -80,6 +102,13 @@
           "photosPermission": "Attach an existing photo to a message or record.",
           "cameraPermission": "Take a photo to send to your care team or add to your records.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+          "remindersPermission": false
         }
       ]
     ],

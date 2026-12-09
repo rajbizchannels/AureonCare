@@ -15,7 +15,7 @@ export function useImageUrl(id) {
   return src;
 }
 
-const btn = (dark, on) => `inline-flex items-center gap-1 px-2 py-1 rounded text-xs border ${on ? 'bg-cyan-600 text-white border-cyan-600' : dark ? 'border-slate-600 text-slate-200' : 'border-gray-300 text-gray-700'}`;
+const btn = (dark, on) => `inline-flex items-center gap-1 px-2 py-1 rounded text-xs border ${on ? 'bg-cyan-700 text-white border-cyan-600' : dark ? 'border-slate-600 text-slate-200' : 'border-gray-300 text-gray-700'}`;
 
 /**
  * Viewer for one image: zoom (buttons or wheel), pan (drag), rotate, brightness, contrast, invert

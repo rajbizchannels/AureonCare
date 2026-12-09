@@ -7,13 +7,16 @@ import { useActivePatient } from '@/context/ActivePatientContext';
 import { Card, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { fullName, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 
 /**
  * Staff: choose a form to fill in for the patient selected in Patients — e.g. a consent or
  * intake handed to the patient on a tablet at the desk.
  */
 export const FormTemplatesScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { patient } = useActivePatient();
   const navigation = useNavigation();
@@ -26,7 +29,7 @@ export const FormTemplatesScreen: React.FC = () => {
     return s ? all.filter((t) => `${t.name} ${t.category_name ?? ''}`.toLowerCase().includes(s)) : all;
   }, [templates.data, q]);
 
-  if (!patient) return <EmptyState icon={<ClipboardList size={34} color={palette.textFaint} />} title="No patient selected" hint="Choose someone in Patients first." />;
+  if (!patient) return <EmptyState icon={<ClipboardList size={34} color={colors.textFaint} />} title="No patient selected" hint="Choose someone in Patients first." />;
   if (templates.loading) return <Loading />;
 
   return (
@@ -34,8 +37,8 @@ export const FormTemplatesScreen: React.FC = () => {
       <View style={[styles.top, { paddingHorizontal: gutter }]}>
         <Text style={styles.meta}>For {fullName(patient.first_name, patient.last_name)}</Text>
         <View style={styles.search}>
-          <Search size={16} color={palette.textMuted} />
-          <TextInput value={q} onChangeText={setQ} placeholder="Search forms" placeholderTextColor={palette.textMuted} style={styles.input} accessibilityLabel="Search forms" />
+          <Search size={16} color={colors.textMuted} />
+          <TextInput value={q} onChangeText={setQ} placeholder="Search forms" placeholderTextColor={colors.textMuted} style={styles.input} accessibilityLabel="Search forms" />
         </View>
         {templates.error ? <ErrorNote message={templates.error} /> : null}
       </View>
@@ -51,7 +54,7 @@ export const FormTemplatesScreen: React.FC = () => {
                 <Text style={styles.name}>{item.name}</Text>
                 {item.category_name ? <Text style={styles.meta}>{item.category_name}</Text> : null}
               </View>
-              <ChevronRight size={18} color={palette.textSecondary} />
+              <ChevronRight size={18} color={colors.textSecondary} />
             </Card>
           </Pressable>
         )}
@@ -60,14 +63,14 @@ export const FormTemplatesScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   top: { paddingTop: space.md, gap: space.sm },
-  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.raised },
-  input: { flex: 1, minHeight: 44, color: palette.text, ...type.md },
+  search: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: c.borderStrong, backgroundColor: c.raised },
+  input: { flex: 1, minHeight: 44, color: c.text, ...type.md },
   list: { paddingVertical: space.md, gap: space.sm },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   grow: { flex: 1, gap: 2 },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary },
-});
+  name: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary },
+}));

@@ -388,7 +388,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
           <div className="p-6 rounded-xl">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-2xl">
+                <div className="w-20 h-20 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-2xl">
                   {patientData.first_name?.charAt(0)}{patientData.last_name?.charAt(0)}
                 </div>
                 <div>
@@ -411,7 +411,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               </div>
               <button
                 onClick={() => setShowHealthMetricsForm(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
               >
                 <Edit className="w-4 h-4" />
                 Edit Patient Chart
@@ -667,7 +667,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         </h3>
         <button
           onClick={() => setShowRecordUploadForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
           Upload Record
@@ -723,7 +723,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     <button
                       type="button"
                       onClick={() => handleReviewDocument(record, 'accepted')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-700 to-blue-600 text-white hover:from-cyan-800 hover:to-blue-700"
                     >
                       Accept
                     </button>
@@ -794,7 +794,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             setEditingDiagnosis(null);
             setShowDiagnosisForm(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-teal-700 hover:from-green-800 hover:to-teal-800 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Diagnosis
@@ -907,7 +907,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             setEditingPrescription(null);
             setShowPrescriptionForm(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           New ePrescription
@@ -1190,7 +1190,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
                 laboratories.length === 0
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white'
+                  : 'bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white'
               }`}
               title={laboratories.length === 0 ? 'No laboratories available. Add a laboratory first from Laboratory Management.' : 'Create new lab order'}
             >
@@ -1436,7 +1436,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         <button
           onClick={() => setShowAppointmentForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
           New Appointment
@@ -1556,7 +1556,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                 <button
                   onClick={() => handleStartTelehealth()}
                   disabled={telehealthLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
                   title="Start Telehealth Session"
                 >
                   {telehealthLoading ? (

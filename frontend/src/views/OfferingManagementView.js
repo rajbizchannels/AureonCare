@@ -474,7 +474,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               onClick={() => setShowActiveOnly(!showActiveOnly)}
               className={`px-4 py-2 border rounded-lg flex items-center gap-2 ${
                 showActiveOnly
-                  ? 'bg-blue-500 text-white border-blue-500'
+                  ? 'bg-blue-600 text-white border-blue-500'
                   : theme === 'dark'
                   ? 'bg-gray-800 border-gray-700 text-white'
                   : 'bg-white border-gray-300 text-gray-900'
@@ -489,7 +489,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'offerings' && (
               <button
                 onClick={() => openModal('offering')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Service
@@ -499,7 +499,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               <button
                 onClick={() => setMembershipForm({ ...EMPTY_PLAN })}
                 data-testid="new-membership"
-                className="ml-2 inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg transition-colors"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg transition-colors"
               >
                 <Award className="w-4 h-4" />
                 New Membership Plan
@@ -508,7 +508,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'packages' && (
               <button
                 onClick={() => openModal('package')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Package
@@ -517,7 +517,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'categories' && (
               <button
                 onClick={() => openModal('category')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Category
@@ -526,7 +526,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'promotions' && (
               <button
                 onClick={() => openModal('promotion')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Promotion
@@ -1103,7 +1103,7 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
         </button>
         <button
           onClick={onSave}
-          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           Save
         </button>

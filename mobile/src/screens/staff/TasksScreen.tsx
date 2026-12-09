@@ -5,7 +5,8 @@ import { useSession } from '@/context/SessionContext';
 import { useLayout } from '@/lib/device';
 import { useResource, formatDate, isDueToday, isPastDue } from '@/lib/useResource';
 import { Chip, EmptyState, ErrorNote, Loading, Segmented } from '@/components/ui';
-import { palette, radius, space, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Task } from '@/lib/api';
 
 /**
@@ -38,6 +39,8 @@ const isOverdue = (task: Task): boolean => !isDone(task) && isPastDue(task.dueDa
 const dueToday = (task: Task): boolean => !isDone(task) && isDueToday(task.dueDate);
 
 export const TasksScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
   const [filter, setFilter] = useState<Filter>('open');
@@ -101,12 +104,12 @@ export const TasksScreen: React.FC = () => {
           <RefreshControl
             refreshing={tasks.refreshing}
             onRefresh={tasks.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<ListTodo size={36} color={palette.textFaint} />}
+            icon={<ListTodo size={36} color={colors.textFaint} />}
             title={filter === 'open' ? 'Nothing open' : 'No tasks'}
             hint="Tasks for the practice appear here."
           />
@@ -127,7 +130,7 @@ export const TasksScreen: React.FC = () => {
                   (pressed || working === item.id) && styles.pressed,
                 ]}
               >
-                {done ? <CircleCheck size={16} color={palette.success} /> : <Check size={14} color={palette.textFaint} />}
+                {done ? <CircleCheck size={16} color={colors.success} /> : <Check size={14} color={colors.textFaint} />}
               </Pressable>
 
               <View style={styles.body}>
@@ -168,13 +171,13 @@ export const TasksScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   header: {
     paddingVertical: space.md,
     borderBottomWidth: 1,
-    borderBottomColor: palette.hairline,
-    backgroundColor: palette.surface,
+    borderBottomColor: c.hairline,
+    backgroundColor: c.surface,
   },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   row: {
@@ -183,29 +186,29 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  rowOverdue: { borderColor: palette.danger },
+  rowOverdue: { borderColor: c.danger },
   box: {
     width: 26,
     height: 26,
     borderRadius: 7,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.raised,
+    borderColor: c.border,
+    backgroundColor: c.raised,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
   },
-  boxDone: { borderColor: palette.success, backgroundColor: 'transparent' },
+  boxDone: { borderColor: c.success, backgroundColor: 'transparent' },
   pressed: { opacity: 0.7 },
   body: { flex: 1, gap: 3, alignItems: 'flex-start' },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  titleDone: { color: palette.textMuted, textDecorationLine: 'line-through' },
-  meta: { ...type.xs, color: palette.textSecondary },
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  titleDone: { color: c.textMuted, textDecorationLine: 'line-through' },
+  meta: { ...type.xs, color: c.textSecondary },
   chips: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  due: { ...type.xs, color: palette.textMuted },
-  dueOverdue: { color: palette.danger, fontWeight: '600' },
-  dueToday: { color: palette.warningText, fontWeight: '600' },
-});
+  due: { ...type.xs, color: c.textMuted },
+  dueOverdue: { color: c.danger, fontWeight: '600' },
+  dueToday: { color: c.warningText, fontWeight: '600' },
+}));

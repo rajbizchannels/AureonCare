@@ -112,7 +112,7 @@ const FindingPhotos = ({ finding, theme, addNotification }) => {
       <div className="flex flex-wrap items-end gap-2">
         <label className={`text-xs ${muted}`}>Taken on<input type="date" className={`${input} block mt-1`} value={takenOn} onChange={(e) => setTakenOn(e.target.value)} /></label>
         <label className={`text-xs ${muted} flex-1 min-w-[10rem]`}>Caption<input className={`${input} block mt-1 w-full`} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="e.g. dermatoscope, 10×" /></label>
-        <label className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm cursor-pointer bg-cyan-600 text-white ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
+        <label className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm cursor-pointer bg-cyan-700 text-white ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />} Add photo
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/*" capture="environment" className="hidden" aria-label="Add photo" onChange={(e) => upload(e.target.files && e.target.files[0])} />
         </label>
@@ -130,8 +130,8 @@ const FindingPhotos = ({ finding, theme, addNotification }) => {
           {chosen.length === 2 ? (
             <div className="mt-3">
               <div className="flex gap-2 mb-2">
-                <button type="button" onClick={() => setMode('side')} aria-pressed={mode === 'side'} className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${mode === 'side' ? 'bg-cyan-600 text-white' : muted}`}><Columns className="w-3.5 h-3.5" /> Side by side</button>
-                <button type="button" onClick={() => setMode('overlay')} aria-pressed={mode === 'overlay'} className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${mode === 'overlay' ? 'bg-cyan-600 text-white' : muted}`}><Layers className="w-3.5 h-3.5" /> Overlay</button>
+                <button type="button" onClick={() => setMode('side')} aria-pressed={mode === 'side'} className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${mode === 'side' ? 'bg-cyan-700 text-white' : muted}`}><Columns className="w-3.5 h-3.5" /> Side by side</button>
+                <button type="button" onClick={() => setMode('overlay')} aria-pressed={mode === 'overlay'} className={`inline-flex items-center gap-1 px-2 py-1 rounded text-xs ${mode === 'overlay' ? 'bg-cyan-700 text-white' : muted}`}><Layers className="w-3.5 h-3.5" /> Overlay</button>
                 <span className={`text-xs self-center ${muted}`}>Tap two thumbnails to choose what to compare.</span>
               </div>
               {mode === 'side' ? (

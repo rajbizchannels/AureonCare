@@ -5,9 +5,12 @@ import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Loading, PrimaryButton } from '@/components/ui';
 import { formatTime, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
-import type { Appointment } from '@/lib/api';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
+import type { Appointment, Location } from '@/lib/api';
 import { localDay, timeOf, toDate } from '@/lib/time';
+import { calendarEligible } from '@/lib/calendarEvents';
+import { CalendarButton } from '@/components/CalendarButton';
 
 // The device's calendar day — toISOString() gave UTC's, filing late-evening/early-morning visits under the wrong day.
 const dayKey = (d: Date | null): string => (d ? localDay(d) : '');
@@ -21,11 +24,21 @@ const addDays = (d: Date, n: number): Date => new Date(d.getTime() + n * 8640000
  * useful thing the extra width buys here.
  */
 export const StaffScheduleScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter, isTablet } = useLayout();
   const [anchor, setAnchor] = useState(() => new Date());
 
   const appointments = useResource<Appointment[]>(() => api.listAppointments(), [api]);
+  // Site names for the calendar event's location; optional, so a failure is just "no name".
+  const locations = useResource<Location[]>(() => api.listLocations().catch(() => []), [api]);
+  const [calendarNote, setCalendarNote] = useState<{ text: string; isError: boolean } | null>(null);
+  const siteFor = (id: string | null | undefined): string | null => {
+    const all = locations.data ?? [];
+    const site = id ? all.find((l) => l.id === id) : all.find((l) => l.isPrimary);
+    return site?.name ?? null;
+  };
 
   const week = useMemo(() => {
     // Monday-first week containing the anchor.
@@ -53,13 +66,13 @@ export const StaffScheduleScreen: React.FC = () => {
       <View style={styles.weekBar}>
         <View style={[styles.weekHeader, { paddingHorizontal: gutter }]}>
           <Pressable onPress={() => setAnchor(addDays(anchor, -7))} accessibilityLabel="Previous week" style={styles.arrow}>
-            <ChevronLeft size={18} color={palette.textSecondary} />
+            <ChevronLeft size={18} color={colors.textSecondary} />
           </Pressable>
           <Text style={styles.monthLabel}>
             {anchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
           </Text>
           <Pressable onPress={() => setAnchor(addDays(anchor, 7))} accessibilityLabel="Next week" style={styles.arrow}>
-            <ChevronRight size={18} color={palette.textSecondary} />
+            <ChevronRight size={18} color={colors.textSecondary} />
           </Pressable>
         </View>
 
@@ -97,6 +110,17 @@ export const StaffScheduleScreen: React.FC = () => {
           <ErrorNote message={appointments.error} />
         </View>
       ) : null}
+      {calendarNote ? (
+        <View style={{ paddingHorizontal: gutter, paddingTop: space.md }}>
+          {calendarNote.isError ? (
+            <ErrorNote message={calendarNote.text} />
+          ) : (
+            <Text style={styles.note} accessibilityLiveRegion="polite">
+              {calendarNote.text} The event shows the patient's initials only.
+            </Text>
+          )}
+        </View>
+      ) : null}
 
       <FlatList
         data={rows}
@@ -106,12 +130,12 @@ export const StaffScheduleScreen: React.FC = () => {
           <RefreshControl
             refreshing={appointments.refreshing}
             onRefresh={appointments.refresh}
-            tintColor={palette.accent}
+            tintColor={colors.accent}
           />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<CalendarDays size={34} color={palette.textFaint} />}
+            icon={<CalendarDays size={34} color={colors.textFaint} />}
             title="Nothing scheduled"
             hint={anchor.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}
           />
@@ -136,10 +160,20 @@ export const StaffScheduleScreen: React.FC = () => {
                 ) : null}
               </View>
 
+              {calendarEligible(item) ? (
+                <CalendarButton
+                  appointment={item}
+                  audience="staff"
+                  place={siteFor(item.location_id)}
+                  onMessage={(m, isError) => setCalendarNote(m ? { text: m, isError: Boolean(isError) } : null)}
+                  compact
+                />
+              ) : null}
+
               {item.meeting_url ? (
                 <PrimaryButton
                   label="Start visit"
-                  icon={<Video size={16} color={palette.text} />}
+                  icon={<Video size={16} color={colors.onAccent} />}
                   onPress={() => void Linking.openURL(item.meeting_url as string).catch(() => undefined)}
                   style={styles.startBtn}
                 />
@@ -152,28 +186,29 @@ export const StaffScheduleScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
-  weekBar: { backgroundColor: palette.surface, borderBottomWidth: 1, borderBottomColor: palette.hairline },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
+  weekBar: { backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.hairline },
   weekHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: space.md },
   arrow: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  monthLabel: { ...type.base, color: palette.text, fontWeight: '600' },
+  monthLabel: { ...type.base, color: c.text, fontWeight: '600' },
   week: { flexDirection: 'row', paddingBottom: space.md },
   dayCell: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderRadius: 9, gap: 4 },
-  dayCellOn: { backgroundColor: palette.accentFrom },
-  dow: { ...type.xs, color: palette.textMuted },
-  dayNum: { ...type.base, color: palette.textStrong, fontWeight: '600' },
-  dayOn: { color: palette.text },
-  dayCount: { ...type.xs, color: palette.textMuted },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: palette.accent },
-  dotOn: { backgroundColor: palette.text },
+  dayCellOn: { backgroundColor: c.accentFrom },
+  dow: { ...type.xs, color: c.textMuted },
+  dayNum: { ...type.base, color: c.textStrong, fontWeight: '600' },
+  dayOn: { color: c.onAccent },
+  dayCount: { ...type.xs, color: c.textMuted },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: c.accent },
+  dotOn: { backgroundColor: c.onAccent },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   agendaRow: { flexDirection: 'row', gap: space.md },
-  agendaTime: { ...type.sm, color: palette.textMuted, width: 46, paddingTop: space.md, fontWeight: '600' },
+  agendaTime: { ...type.sm, color: c.textMuted, width: 46, paddingTop: space.md, fontWeight: '600' },
   agendaCard: { flex: 1, padding: space.md },
   agendaTop: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   grow: { flex: 1, minWidth: 0 },
-  agendaTitle: { ...type.base, color: palette.text, fontWeight: '600' },
-  agendaMeta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
+  agendaTitle: { ...type.base, color: c.text, fontWeight: '600' },
+  agendaMeta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   startBtn: { marginTop: space.md },
-});
+  note: { ...type.sm, color: c.successText },
+}));

@@ -678,7 +678,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
               </button>
               <button
                 onClick={() => handleNoClearinghouseAction('print')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Printer className="w-4 h-4" />
                 Print & Save

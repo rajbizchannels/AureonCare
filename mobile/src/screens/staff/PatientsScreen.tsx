@@ -6,13 +6,17 @@ import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
 import { SplitView } from '@/components/SplitView';
 import { Card, Chip, EmptyState, ErrorNote, Loading, SectionLabel } from '@/components/ui';
+import { DocumentActions } from '@/components/DocumentActions';
 import { formatDate, fullName, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, radius, space, tint, type } from '@/theme/tokens';
+import { radius, space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Diagnosis, MedicalRecord, PatientRow, Prescription } from '@/lib/api';
 
 /** The roster, and one patient's summary. Two panes on a tablet, one on a phone. */
 export const StaffPatientsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   // Selection is shared so the Chart tab opens on whoever is chosen here,
   // rather than making the clinician pick the same person twice.
@@ -37,12 +41,12 @@ export const StaffPatientsScreen: React.FC = () => {
     <View style={styles.fill}>
       <View style={[styles.searchWrap, { paddingHorizontal: gutter }]}>
         <View style={styles.search}>
-          <Search size={18} color={palette.textMuted} />
+          <Search size={18} color={colors.textMuted} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search patients"
-            placeholderTextColor={palette.textMuted}
+            placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
             style={styles.searchInput}
           />
@@ -61,11 +65,11 @@ export const StaffPatientsScreen: React.FC = () => {
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
         keyboardShouldPersistTaps="handled"
         refreshControl={
-          <RefreshControl refreshing={patients.refreshing} onRefresh={patients.refresh} tintColor={palette.accent} />
+          <RefreshControl refreshing={patients.refreshing} onRefresh={patients.refresh} tintColor={colors.accent} />
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<Users size={34} color={palette.textFaint} />}
+            icon={<Users size={34} color={colors.textFaint} />}
             title={query ? 'No matches' : 'No patients'}
           />
         }
@@ -93,7 +97,7 @@ export const StaffPatientsScreen: React.FC = () => {
                   {[item.mrn, formatDate(item.dob ?? item.date_of_birth)].filter(Boolean).join(' · ')}
                 </Text>
               </View>
-              {item.allergies ? <AlertTriangle size={16} color={palette.danger} /> : null}
+              {item.allergies ? <AlertTriangle size={16} color={colors.danger} /> : null}
             </Pressable>
           );
         }}
@@ -115,6 +119,8 @@ export const StaffPatientsScreen: React.FC = () => {
 
 /** Allergies, active medications, recent diagnoses and documents — read-only. */
 const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({ patient, onBack }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api, can } = useSession();
   const { gutter, isSplit } = useLayout();
 
@@ -125,6 +131,7 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
     [api, patient.id]
   );
 
+  const [docError, setDocError] = useState<string | null>(null);
   const name = fullName(patient.first_name, patient.last_name);
   const navigation = useNavigation();
   const canClinical = can('ehr');
@@ -133,7 +140,7 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
     <ScrollView contentContainerStyle={[styles.detail, { paddingHorizontal: gutter }]}>
       {!isSplit && (
         <Pressable onPress={onBack} accessibilityRole="button" style={styles.back}>
-          <ArrowLeft size={18} color={palette.accent} />
+          <ArrowLeft size={18} color={colors.accent} />
           <Text style={styles.backLabel}>All patients</Text>
         </Pressable>
       )}
@@ -144,13 +151,13 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
           {/* Sick notes for this patient (clinical access only; on a phone Chart is not a tab). */}
           <Pressable onPress={() => navigation.navigate('FormTemplates' as never)} accessibilityRole="button"
                      accessibilityLabel="Fill a form" style={styles.sickNotes}>
-            <ClipboardList size={14} color={palette.accent} />
+            <ClipboardList size={14} color={colors.accent} />
             <Text style={styles.sickNotesText}>Fill a form</Text>
           </Pressable>
           {canClinical ? (
             <Pressable onPress={() => navigation.navigate('ChartSickNotes' as never)} accessibilityRole="button"
                        accessibilityLabel="Sick notes" style={styles.sickNotes}>
-              <FileText size={14} color={palette.accent} />
+              <FileText size={14} color={colors.accent} />
               <Text style={styles.sickNotesText}>Sick notes</Text>
             </Pressable>
           ) : null}
@@ -165,7 +172,7 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
       {/* Allergies lead, and are the one thing styled to be impossible to miss. */}
       <Card style={patient.allergies ? styles.allergyCard : undefined}>
         <View style={styles.allergyRow}>
-          {patient.allergies ? <AlertTriangle size={18} color={palette.danger} /> : null}
+          {patient.allergies ? <AlertTriangle size={18} color={colors.danger} /> : null}
           <View style={styles.grow}>
             <Text style={[styles.allergyLabel, !patient.allergies && styles.mutedLabel]}>ALLERGIES</Text>
             <Text style={styles.allergyValue}>{patient.allergies || 'None recorded'}</Text>
@@ -223,24 +230,37 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
           {(records.data ?? []).length === 0 ? (
             <Text style={styles.muted}>{records.loading ? 'Loading…' : 'None on file'}</Text>
           ) : (
-            (records.data ?? []).slice(0, 6).map((r) => (
-              <View key={r.id} style={styles.listRow}>
-                <View style={styles.grow}>
-                  <Text style={styles.listTitle}>{r.title ?? r.record_type}</Text>
-                  <Text style={styles.meta}>{formatDate(r.record_date)}</Text>
+            (records.data ?? []).slice(0, 6).map((r) => {
+              const file = (r.attachments ?? []).find((a) => a?.messageAttachmentId);
+              return (
+                <View key={r.id} style={styles.docItem}>
+                  <View style={styles.listRow}>
+                    <View style={styles.grow}>
+                      <Text style={styles.listTitle}>{r.title ?? r.record_type}</Text>
+                      <Text style={styles.meta}>{formatDate(r.record_date)}</Text>
+                    </View>
+                    {r.review_status === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
+                  </View>
+                  {file?.messageAttachmentId ? (
+                    <DocumentActions
+                      doc={{ kind: 'record', recordId: r.id, attachmentId: file.messageAttachmentId, name: file.originalName }}
+                      label={file.originalName ?? 'Document'}
+                      onError={setDocError}
+                    />
+                  ) : null}
                 </View>
-                {r.review_status === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
-              </View>
-            ))
+              );
+            })
           )}
         </Card>
+        {docError ? <ErrorNote message={docError} /> : null}
       </View>
     </ScrollView>
   );
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   searchWrap: { paddingTop: space.md, paddingBottom: space.sm },
   search: {
     minHeight: 44,
@@ -250,10 +270,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.md,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.borderStrong,
+    backgroundColor: c.surface,
   },
-  searchInput: { flex: 1, color: palette.text, ...type.md },
+  searchInput: { flex: 1, color: c.text, ...type.md },
   list: { paddingBottom: space.lg, gap: space.sm, flexGrow: 1 },
   row: {
     flexDirection: 'row',
@@ -262,38 +282,39 @@ const styles = StyleSheet.create({
     padding: space.md,
     borderRadius: radius.lg,
     borderWidth: 1,
-    borderColor: palette.border,
-    backgroundColor: palette.surface,
+    borderColor: c.border,
+    backgroundColor: c.surface,
   },
-  rowSelected: { borderColor: palette.accentFrom, backgroundColor: palette.raised },
+  rowSelected: { borderColor: c.accentFrom, backgroundColor: c.raised },
   pressed: { opacity: 0.7 },
   avatar: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: palette.accentTo,
+    backgroundColor: c.accentTo,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarText: { ...type.base, color: palette.text, fontWeight: '700' },
+  avatarText: { ...type.base, color: c.onAccent, fontWeight: '700' },
   grow: { flex: 1, minWidth: 0 },
-  name: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
+  name: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
   detail: { paddingVertical: space.lg, gap: space.lg },
   back: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40 },
-  backLabel: { ...type.base, color: palette.accent },
-  detailName: { ...type.xl, color: palette.text, fontWeight: '700' },
-  allergyCard: { backgroundColor: tint.dangerSoft, borderColor: tint.dangerBorder },
+  backLabel: { ...type.base, color: c.accent },
+  detailName: { ...type.xl, color: c.text, fontWeight: '700' },
+  allergyCard: { backgroundColor: t.dangerSoft, borderColor: t.dangerBorder },
   allergyRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  allergyLabel: { ...type.xs, color: palette.danger, fontWeight: '700', letterSpacing: 0.6 },
+  allergyLabel: { ...type.xs, color: c.danger, fontWeight: '700', letterSpacing: 0.6 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexWrap: 'wrap' },
   sickNotes: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 36, paddingHorizontal: space.sm },
-  sickNotesText: { ...type.sm, color: palette.accent, fontWeight: '600' },
-  mutedLabel: { color: palette.textMuted },
-  allergyValue: { ...type.base, color: palette.text, fontWeight: '600', marginTop: 2 },
+  sickNotesText: { ...type.sm, color: c.accent, fontWeight: '600' },
+  mutedLabel: { color: c.textMuted },
+  allergyValue: { ...type.base, color: c.text, fontWeight: '600', marginTop: 2 },
   section: { gap: space.sm },
   listCard: { padding: space.md, gap: space.sm },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  listTitle: { ...type.base, color: palette.text, fontWeight: '500' },
-  muted: { ...type.base, color: palette.textSecondary },
-});
+  docItem: { gap: 2 },
+  listTitle: { ...type.base, color: c.text, fontWeight: '500' },
+  muted: { ...type.base, color: c.textSecondary },
+}));

@@ -611,7 +611,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
           <button
             type="submit"
             disabled={processing}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Save size={20} />
             {processing ? 'Creating...' : 'Create Payment Posting'}

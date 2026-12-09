@@ -11,6 +11,7 @@ import NewQuoteForm from '../components/forms/NewQuoteForm';
 import NewInvoiceForm from '../components/forms/NewInvoiceForm';
 import NewCouponForm from '../components/forms/NewCouponForm';
 import NewBillingPaymentForm from '../components/forms/NewBillingPaymentForm';
+import InvoicePaymentsPanel from '../components/billing/InvoicePaymentsPanel';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { useAudit } from '../hooks/useAudit';
 import ClaimCheckDialog from '../components/rcm/ClaimCheckDialog';
@@ -48,6 +49,10 @@ const RCMView = ({
   // Claim check before submission (services/claimScrubber.js on the server, which also enforces it).
   const [claimCheck, setClaimCheck] = useState(null); // { claim, scrub, loading }
   const canOverrideScrub = ['admin', 'billing_manager'].includes(user && user.role);
+  // Recording / voiding payments: Accounts → Payments (admin and billing manager by default; the
+  // server decides — this only hides the buttons from roles that would be refused).
+  const canRecordPayments = ['admin', 'billing_manager'].includes(user && user.role);
+  const [paymentsInvoice, setPaymentsInvoice] = useState(null);
   const startSubmit = async (claim) => {
     setClaimCheck({ claim, scrub: null, loading: true });
     try {
@@ -1374,6 +1379,10 @@ const RCMView = ({
                   <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(invoice.status)}`}>{invoice.status?.replace('_', ' ')}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
+                      <button onClick={() => setPaymentsInvoice(invoice)}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Payments (record cash, cheque, bank transfer)" data-testid="invoice-payments">
+                        <DollarSign className={`w-4 h-4 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} />
+                      </button>
                       {parseFloat(invoice.balanceDue) > 0 && !['draft', 'paid', 'cancelled', 'void'].includes(invoice.status) ? (
                         <button onClick={async () => {
                           try {
@@ -1420,6 +1429,15 @@ const RCMView = ({
           </table>
         </div>
       </div>
+      {paymentsInvoice && (
+        <InvoicePaymentsPanel
+          theme={theme} api={api} invoice={paymentsInvoice} currency={currency} canRecord={canRecordPayments}
+          addNotification={addNotification}
+          onClose={() => setPaymentsInvoice(null)}
+          onChanged={(inv) => setBillingInvoices(prev => prev.map(i => (i.id === inv.id
+            ? { ...i, status: inv.status, amountPaid: inv.amountPaid, balanceDue: inv.balanceDue } : i)))}
+        />
+      )}
     </div>
   );
 
@@ -1717,25 +1735,25 @@ const RCMView = ({
       <div className="flex justify-end mb-4">
         {billingSubTab === 'quotes' && (
           <button onClick={() => { setEditingQuote(null); setShowQuoteForm(!showQuoteForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
             <Plus className="w-4 h-4" /> New Quote
           </button>
         )}
         {billingSubTab === 'invoices' && (
           <button onClick={() => { setEditingInvoice(null); setShowInvoiceForm(!showInvoiceForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
             <Receipt className="w-4 h-4" /> New Invoice
           </button>
         )}
         {billingSubTab === 'coupons' && (
           <button onClick={() => { setEditingCoupon(null); setShowCouponForm(!showCouponForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-lg transition-colors">
             <Tag className="w-4 h-4" /> New Coupon
           </button>
         )}
         {billingSubTab === 'billing-payments' && (
           <button onClick={() => { setEditingBillingPayment(null); setShowBillingPaymentForm(!showBillingPaymentForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors">
             <CreditCard className="w-4 h-4" /> Record Payment
           </button>
         )}
@@ -1799,7 +1817,7 @@ const RCMView = ({
         {activeTab === 'claims' && (
           <button
             onClick={() => setShowClaimForm(!showClaimForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-yellow-700 hover:bg-yellow-800 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
             New Claim
@@ -1808,7 +1826,7 @@ const RCMView = ({
         {activeTab === 'preapprovals' && (
           <button
             onClick={() => setShowPreapprovalForm(!showPreapprovalForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
             Request Pre-Authorization
@@ -1817,7 +1835,7 @@ const RCMView = ({
         {activeTab === 'payments' && (
           <button
             onClick={() => setShowPaymentForm(!showPaymentForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <CreditCard className="w-4 h-4" />
             Process Payment
@@ -1826,7 +1844,7 @@ const RCMView = ({
         {activeTab === 'payment-postings' && (
           <button
             onClick={() => setShowPaymentPostingForm(!showPaymentPostingForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg transition-colors`}
           >
             <TrendingUp className="w-4 h-4" />
             Post Payment
@@ -1835,7 +1853,7 @@ const RCMView = ({
         {activeTab === 'denials' && (
           <button
             onClick={() => setShowDenialForm(!showDenialForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors`}
           >
             <AlertCircle className="w-4 h-4" />
             Record Denial
@@ -1847,7 +1865,7 @@ const RCMView = ({
               setEditingPayer(null);
               setShowInsurancePayerForm(!showInsurancePayerForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors`}
           >
             <Shield className="w-4 h-4" />
             Add Insurance Payer
