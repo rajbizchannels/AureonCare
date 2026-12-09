@@ -71,14 +71,14 @@ why.
 | Patient summary / chart | Common | Yes (read-only) | Yes | Chart is promoted to a tab on tablets |
 | Secure messaging inbox | Common | Yes (reply only) | **Added** new conversations | Composer: staff search colleagues and patients |
 | Quick clinical / progress note | Common *(verify per product)* | No | Deferred | The note editor is template-driven on the web; a partial mobile editor risks incomplete notes. Candidate for the next phase |
-| Take a card payment in the app | Some *(verify)* | No | Deferred | No staff card-present endpoint. Patients can now pay their own invoices (below) |
+| Take a card payment in the app | Some *(verify)* | Yes | Built | Stripe Terminal smart readers on the practice's account, driven by the server; Tap to Pay on the phone is deferred (native SDK and Apple entitlement) |
 | Tasks | Some | Yes | Yes | |
 | Recalls (patients due back) | Common in dental / therapy tools *(verify per product)* | No | **Added** | More → Recalls due: call from the row and record the outcome, or send the email reminder (`/api/recalls`, appointments module) |
 | Waitlist (staff side) | Jane, others | No | **Added** | More → Waitlist, admin and receptionist only (as `/api/waitlist/admin/*` is). Filter by status and wanted date; each row shows the time window, clinician and visit type asked for, with Call and Email (a non-clinical message) via the phone's apps. "Offer" marks the next person for a day as offered for 24 h (`notify-next`; the server does not contact them), "Mark booked" closes the entry, and an admin can remove one. Booking the slot itself stays in Schedule or on the web |
 | Record a payment (cash, cheque) | Common | No | **Added** | More → **Invoices and payments** (staff with Accounts → Payments view): invoices with a balance or all, search by number or patient; an invoice's payments, its superbill, **Record payment** (cash, cheque with its number, bank transfer, other; amount defaults to the balance, date received not in the future) for admin and billing manager, and **Void** with a reason for an admin, manual payments only. `GET/POST /billing/invoices/:id/payments`, `POST …/payments/:pid/void`. The practice can change the grants; a 403 is shown as written |
 | Sick notes and forms | Rare | Yes | Yes | |
 | Document review queue | Rare | Yes | Yes | Accept or reject patient uploads from Today |
-| Push notifications (new message, booking) | Common | No | Deferred | No device-token endpoint in the backend; `expo-notifications` was removed until there is one (see Follow-ups) |
+| Push notifications (new message, booking) | Common | Yes | Built | `POST /api/push/devices`; messages, appointments, prescriptions, lab results, video visits, payments; taps open the thread or appointment |
 | Biometric unlock | Common | No (preference key only) | **Added** | More → Security |
 | Two-factor sign-in and enrolment | Common | Yes | Yes | |
 | Multiple practices | Rare | Yes | Yes | Practice switcher |
@@ -96,10 +96,10 @@ why.
 | Intake / consent forms, signature | Common | Yes | Yes | `FormRenderer` and `SignaturePad` |
 | Secure messages, photo attachment | Common | Yes (reply only) | **Added** new conversations | Patients pick from their own care team (`/messages/care-team`), never the staff directory |
 | Invoices and pay | Common | No | **Added** | `GET /invoices`, `POST /invoices/:id/pay` opens the practice's hosted Stripe checkout in the system browser sheet. The card never touches the app |
-| Saved card / autopay | Some *(verify)* | No | Deferred | No portal endpoint |
+| Saved card / autopay | Some *(verify)* | Yes (saved card) | Built | Cards stay at Stripe on the practice's account; pay in a tap, 3-D Secure falls back to the hosted page. Autopay is not built |
 | Superbill / statement PDF | SimplePractice *(verify)* | No | **Added** | Billing: a superbill per invoice and a statement for the year, each with View and Share. The portal has no plain invoice PDF; the superbill is the per-invoice document. PDFs are downloaded with the session's credential into the cache (`lib/viewer.ts`), opened in the system viewer (Android intent; iOS print preview) or the share sheet, and the cache is emptied on sign-out. Meal plan, sick notes and filed documents (patient Records, staff Patients) use the same viewer |
 | Documents / records | Common | Yes | Yes | |
-| Appointment reminders (push) | Common | No | Deferred | Email, SMS and WhatsApp reminders come from the backend; native push needs a device-token endpoint |
+| Appointment reminders (push) | Common | Partly | Built | Pushes on booking, change and cancellation; the scheduled 24-hour reminder still goes by email, SMS or WhatsApp |
 | Add to device calendar | Some | No | **Added** | Patient upcoming visits and staff Schedule: **Add to calendar** (`expo-calendar`; permission asked on the tap). Title, time, location (site or "Video visit") and the video link. Staff events carry the patient's initials only and nothing clinical; patient events never include the reason. The event id is kept per appointment on the device, so a second tap does not duplicate it, a changed time reads **Update calendar** and rewrites the same event, and a cancelled visit's event is removed |
 | Biometric unlock | Common | No | **Added** | |
 | Classes (group sessions) | Common for groups *(verify per product)* | No | **Added** | More → Classes: book a place, join the waitlist, give a place up. Shown only when `/patient-portal/:id/features` reports `groupClasses` |
@@ -130,14 +130,12 @@ icon and fill pairing against WCAG AA in both schemes.
 
 ## Follow-ups (in value order)
 
-1. **Push notifications**: a backend `POST /api/devices` (Expo push token,
-   platform, actor) plus sending from `notificationService` for new messages,
-   booking changes and reminders. Then re-add `expo-notifications`, the iOS
-   `aps-environment` entitlement and Android `POST_NOTIFICATIONS`, and deep-link
-   message pushes to the thread.
+1. ~~**Push notifications**.~~ Done: `POST /api/push/devices`, sending from
+   `notificationService` and new messages, taps deep-link to the thread.
 2. ~~**Reschedule** once the portal `PUT` checks provider clashes.~~ Done:
    the dedicated reschedule route checks clashes, notice and practice rules.
-3. **Quick note** for clinicians (a short free-text note on today's visit).
+3. ~~**Quick note** for clinicians.~~ Done: free text or SOAP, from the
+   patient list and the chart.
 4. ~~**PDF viewing** (superbill, statement, documents) with `expo-sharing`.~~
    Done: `lib/viewer.ts` with `expo-sharing` and `expo-intent-launcher`.
 5. **OTA updates** with `expo-updates` (`runtimeVersion` policy `appVersion`).

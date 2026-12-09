@@ -1690,8 +1690,59 @@ What changes for people:
   `docs/integrations/AVAILITY_SETUP.md` and `SSI_GROUP_SETUP.md`. Pre-authorisation still goes through
   Optum only.
 
-Known: the "Cancel Appointment" button in reminder emails links to a POST-only route, so it never worked;
-it needs pointing at the portal (and `email/branding.test.js` updated).
+Fixed in the next section: the reminder emails' "Cancel Appointment" button now opens the portal.
 
 Tests: `test:portal-reschedule` (44), `test:manual-payments` (28), `test:account-deletion` (33),
 `test:appointment-cancel` (39), `test:clearinghouse-vendors` (37).
+
+## Migrations 132–134 — renamed types, pack medication pickers, push notifications, saved cards; card readers, Availity pre-auth, SSI upload
+
+1. Paste, in order (each is re-runnable):
+   - `backend/migrations/132_type_renames.sql` adds `appointment_types.previous_names`, and switches the "current
+     medicines" question of specialty-pack forms the practice has not customised to the medication picker.
+   - `backend/migrations/133_push_devices.sql` creates `public.push_devices` (one row per phone; RLS on).
+   - `backend/migrations/134_saved_cards.sql` adds `patients.stripe_customer_id` in every practice schema.
+2. Run `npm run packs:load` against production once, so the packs themselves carry the medication picker
+   (new practices and pack refreshes).
+3. **Stripe Connect webhook:** in the platform's Stripe dashboard, add `payment_intent.succeeded` to the
+   events of the Connect webhook endpoint (`/api/stripe-connect-webhook`). It records card-reader and
+   saved-card payments if the app is closed before it sees them.
+4. **Push notifications (mobile):**
+   - `cd mobile && eas init` once, so `app.json` has `extra.eas.projectId`; push tokens need it. Commit it.
+   - Upload the APNs key (`eas credentials`, iOS) and the FCM V1 service-account key (Android) to Expo.
+   - Optional server settings: `AC_EXPO_ACCESS_TOKEN` (if "enhanced push security" is on in Expo) and
+     `AC_PUSH_ENABLED=false` to stop sending without a deploy. Devices still register while it is off.
+5. **Card readers (optional, per practice):** the practice registers Stripe Terminal smart readers (Stripe
+   Reader S700 or BBPOS WisePOS E) in its own Stripe dashboard under Terminal ▸ Readers. Nothing to set up in
+   AureonCare; readers appear in the mobile app's invoice sheet under "Take card payment".
+6. **SSI Group (if used):** enter the receiver ID SSI confirms (the claim file still says `SSIGROUP` until
+   then) and, for automatic upload, the SFTP host and folder. Without an SFTP host, claims are still exported
+   as a file.
+7. Deploy the app. Then build and submit the mobile app (`docs/mobile/PUBLISHING.md`).
+
+What changes for people:
+- **Renamed appointment types:** older appointments show "Old name (renamed to New name)".
+- **Medication picker** on all specialty-pack intake forms (32 packs), not only the standard intake form.
+- **Partially paid** badge stays on one line; required-field asterisks and the Subscription Plans card text
+  pass contrast.
+- **Group Sessions** (staff) shows only for the specialties that use classes, as the patient tab already did.
+- **Reminder emails:** View, Reschedule and Cancel buttons open the patient portal on that appointment.
+- **Availity:** eligibility now shows copay, coinsurance, deductible (total and remaining) and out-of-pocket;
+  pre-authorisation is submitted to Availity's service-review API when Availity is the clearinghouse.
+  Paths and response shapes still need confirming against a live Availity account.
+- **SSI Group:** claims upload over SFTP when a host is set.
+- **Mobile, patients:** push notifications (messages, appointments, prescriptions, lab results, video
+  visits, payments), a Notifications switch in More, and saved cards: add a card on Stripe's page, pay an
+  invoice in a tap, remove a card. If the bank asks for a 3-D Secure check, the app opens the hosted page.
+- **Mobile, staff:** push notifications, quick clinical notes (free text or SOAP) from the patient list and
+  chart, and card-present payments on the practice's readers, alongside cash, cheque and transfer.
+
+Known:
+- Optum pre-authorisation is still a stand-in (it runs an eligibility check and marks the request
+  submitted); Optum claim submission is also simulated. Both need Optum's real endpoints and a contract.
+- Tap to Pay on the phone itself (no reader) needs Stripe's native SDK and Apple's Tap to Pay entitlement.
+- Saved cards are in the mobile app only; the web portal still pays through the hosted page each time.
+
+Tests: `test:push` (21), `card-payments` (73), `clearinghouse-vendors` (51), `catalogue-history` (35),
+`clinical-features` (69), `email/branding` (405), `appointment-cancel` (42), `open-items` (38),
+`vendor-tenancy` (26); mobile `npm test` (206).

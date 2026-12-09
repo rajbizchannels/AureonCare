@@ -120,11 +120,19 @@ these):
 | Face ID (`NSFaceIDUsageDescription`, `USE_BIOMETRIC`, plus `USE_FINGERPRINT` from the plugin for Android 7–8) | both | Optional biometric unlock |
 | Calendar (`NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription`, `READ_CALENDAR`, `WRITE_CALENDAR`; `expo-calendar` plugin with reminders off) | both | **Add to calendar** on a patient's upcoming visit or a staff appointment. Asked only when that button is tapped, never at launch. Full access (not write-only) is needed so the app can update the event it added when a visit moves, and remove it when the patient cancels |
 
+| Notifications (`expo-notifications` plugin; iOS push capability / `aps-environment`; Android 13+ `POST_NOTIFICATIONS`) | both | Asked once after sign-in. New secure messages, appointment changes, prescriptions, lab results, video visits and payments. Can be switched off in More → Notifications |
+
 The microphone is **not** requested: video visits open in the provider's own
-app (Zoom, Teams, Meet, Webex) or the browser. Notifications are **not**
-requested yet (there is no push backend). If push is added later, add
-`expo-notifications`, the iOS push capability and `POST_NOTIFICATIONS`, and
-update the privacy answers below.
+app (Zoom, Teams, Meet, Webex) or the browser.
+
+**Push setup before the first store build:** run `eas init` (the push token
+needs `extra.eas.projectId`), then in `eas credentials` let Expo create the
+iOS push key and upload the Android FCM V1 service-account JSON. Push does not
+work in Expo Go on Android or in the iOS simulator; test on real phones.
+
+Push text never names a diagnosis, medicine or test: titles are generic ("New
+secure message", "Appointment changed") and the details open in the app after
+sign-in, because lock screens are visible to others.
 
 ---
 
@@ -283,12 +291,12 @@ third-party analytics or crash SDK in the app today; re-check if one is added.
 | Contact info → Name, Email address, Phone number | Yes | App functionality (account, profile) |
 | Contact info → Physical address | Yes, if the practice or patient enters it in the profile | App functionality |
 | Health & fitness → Health | Yes: appointments, records, forms, diagnoses and medications shown from the practice | App functionality |
-| Financial info → Payment info | **No** (cards are entered on Stripe's hosted page, not in the app) | — |
+| Financial info → Payment info | **No**. Cards are typed on Stripe's hosted page, never in the app. Saved cards are kept by Stripe on the practice's account; the app only receives brand, last four digits and expiry to label them. Card-reader payments happen on the reader | — |
 | Financial info → Other financial info / purchase history | Yes: invoices and balances | App functionality |
 | User content → Photos | Yes: photos attached to messages and records, and meal photos in the food diary | App functionality |
 | User content → Emails or text messages / Other user content | Yes: secure messages, form answers, signatures | App functionality |
 | Identifiers → User ID | Yes: account ID | App functionality |
-| Identifiers → Device ID | No | — |
+| Identifiers → Device ID | **Yes**: the Expo push token for this phone, so the server can send notifications. Removed at sign-out and account deletion | App functionality |
 | Usage data, Diagnostics, Location, Contacts, Browsing history | No | — |
 | Calendar events (not an Apple data type; no "collected" answer) | **No**: the app writes an event to the phone's calendar and keeps its id on the device. Nothing is read from the calendar or sent to the server | — |
 
@@ -302,9 +310,11 @@ Play Console → App content → Data safety. The same facts as above:
 - **Data collected** (all *required* for the app to work, not optional; all
   *processed*, not shared for advertising):
   - Personal info: name, email address, phone number, (address); user IDs.
+  - Device or other IDs: the push notification token.
   - **Health and fitness: health info.**
   - Financial info: purchase history (invoices). Payment card data is
-    collected by Stripe, not by this app.
+    collected by Stripe, not by this app (saved cards stay at Stripe; the app
+    shows only brand and last four digits).
   - Photos and videos: photos (attachments, food-diary meal photos).
   - Messages: other in-app messages.
   - Files and docs: documents and form submissions.
