@@ -48,6 +48,38 @@ const INACTIVE = new Set(['6', '7', '8']);
 const isoDay = (v) => (v && /^\d{4}-\d{2}-\d{2}/.test(String(v)) ? String(v).slice(0, 10) : null);
 const ymdToIso = (v) => (v && /^\d{8}$/.test(v) ? `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}` : isoDay(v));
 
+// ── benefit amounts ────────────────────────────────────────────────────────────────
+const money = (v) => {
+  if (v === undefined || v === null || v === '') return null;
+  const n = Number(String(v).replace(/[^0-9.-]/g, ''));
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+};
+/** Coinsurance as a whole percent: "20", "20%" and 0.2 all give 20. */
+const percent = (v) => {
+  const n = money(v);
+  if (n === null) return null;
+  return n > 0 && n <= 1 ? Math.round(n * 100) : Math.round(n);
+};
+/** The benefit for this service type, else health plan coverage (30), else the first with amounts. */
+function pickBenefit(plan, serviceType) {
+  const list = Array.isArray(plan && plan.benefits) ? plan.benefits : [];
+  const code = (b) => String(b.type || b.serviceTypeCode || b.code || '');
+  return list.find((b) => serviceType && code(b) === String(serviceType) && b.amounts)
+    || list.find((b) => code(b) === '30' && b.amounts)
+    || list.find((b) => b.amounts) || null;
+}
+/** One amount group ({ inNetwork: [...], outOfNetwork: [...] } or a bare array) → the in-network, Individual entry. */
+function amountEntry(group) {
+  if (!group) return null;
+  const rows = Array.isArray(group) ? group
+    : (Array.isArray(group.inNetwork) && group.inNetwork.length ? group.inNetwork
+      : Array.isArray(group.notApplicableNetwork) && group.notApplicableNetwork.length ? group.notApplicableNetwork
+        : Array.isArray(group.outOfNetwork) ? group.outOfNetwork : []);
+  if (!rows.length) return null;
+  const individual = rows.find((x) => /individual/i.test(String(x.level || x.coverageLevel || '')));
+  return individual || rows[0];
+}
+
 class AvailityService {
   constructor(config = {}) {
     this.config = config;
@@ -153,6 +185,7 @@ class AvailityService {
       asOfDate: ymdToIso(enc.dateOfService) || '',
     };
     if (sub.gender) form.patientGender = sub.gender;
+    this._lastServiceType = form.serviceType;
     try {
       let { data } = await this._request('POST', AVAILITY_COVERAGES_PATH, { form });
       for (let i = 0; data && data.id && AVAILITY_IN_PROGRESS.has(String(data.statusCode)) && i < POLL_ATTEMPTS; i += 1) {
@@ -187,18 +220,26 @@ class AvailityService {
     else if (msgs.length) status = 'error';
     else if (r.statusCode && !AVAILITY_IN_PROGRESS.has(String(r.statusCode)) && String(r.statusCode) !== '4') status = 'error';
 
-    // Plan, group, dates and payer are mapped; benefit amounts (copay, deductible…) are not —
-    // Availity nests them per benefit and network, and that mapping has not been verified.
+    // Benefit amounts: Availity nests them per benefit (service type) and network —
+    // plans[].benefits[].amounts.{coPayment, coInsurance, deductibles, outOfPocket}.{inNetwork, outOfNetwork}[]
+    // — each entry with amount / remaining and a level (Individual, Family). We take the benefit for
+    // the service type asked about (else 30, health plan coverage), in-network, Individual first.
+    const benefit = pickBenefit(plan, this._lastServiceType);
+    const am = (benefit && benefit.amounts) || {};
+    const copay = amountEntry(am.coPayment || am.copayment || am.coPay);
+    const coins = amountEntry(am.coInsurance || am.coinsurance);
+    const ded = amountEntry(am.deductibles || am.deductible);
+    const oop = amountEntry(am.outOfPocket || am.outOfPockets || am.outOfPocketMaximum);
     const coverage = {
       payerName: (r.payer && r.payer.name) || null,
       planName: plan.groupName || plan.planName || plan.insuranceType || null,
       groupNumber: plan.groupNumber || null,
       coverageStart: isoDay(plan.coverageStartDate || plan.eligibilityStartDate || plan.planStartDate),
       coverageEnd: isoDay(plan.coverageEndDate || plan.eligibilityEndDate || plan.planEndDate),
-      copay: null,
-      coinsurancePercent: null,
-      deductible: null,
-      outOfPocket: null,
+      copay: copay ? money(copay.amount) : null,
+      coinsurancePercent: coins ? percent(coins.amount !== undefined ? coins.amount : coins.percent) : null,
+      deductible: ded ? { total: money(ded.amount !== undefined ? ded.amount : ded.totalAmount), remaining: money(ded.remaining !== undefined ? ded.remaining : ded.remainingAmount) } : null,
+      outOfPocket: oop ? { total: money(oop.amount !== undefined ? oop.amount : oop.totalAmount), remaining: money(oop.remaining !== undefined ? oop.remaining : oop.remainingAmount) } : null,
     };
     const errorText = msgs.join('; ');
     const message = status === 'active' ? 'Coverage is active.'

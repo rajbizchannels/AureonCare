@@ -92,7 +92,12 @@ axios.request = async (cfg) => {
       if (req.url === '/availity/v1/token') return res.end(JSON.stringify({ access_token: 'av-tok', expires_in: 300 }));
       if (req.headers.authorization !== 'Bearer av-tok') { res.statusCode = 401; return res.end('{}'); }
       const active = { id: 'cov-1', statusCode: '4', status: 'Complete', payer: { name: 'Stub Health' },
-        plans: [{ statusCode: '1', status: 'Active Coverage', groupNumber: 'AV-GRP', groupName: 'Availity Gold', coverageStartDate: '2026-01-01T00:00:00.000+0000' }] };
+        plans: [{ statusCode: '1', status: 'Active Coverage', groupNumber: 'AV-GRP', groupName: 'Availity Gold', coverageStartDate: '2026-01-01T00:00:00.000+0000',
+          benefits: [{ type: '30', name: 'Health Benefit Plan Coverage', amounts: {
+            coPayment: { inNetwork: [{ amount: '25.00', level: 'Individual' }] },
+            coInsurance: { inNetwork: [{ amount: '20' }] },
+            deductibles: { inNetwork: [{ amount: '3000.00', remaining: '2500.00', level: 'Family' }, { amount: '1000.00', remaining: '750.00', level: 'Individual' }] },
+            outOfPocket: { inNetwork: [{ amount: '5000.00', remaining: '4200.00', level: 'Individual' }] } } }] }] };
       if (req.method === 'POST' && req.url === '/availity/development-partner/v1/coverages') {
         if (body.memberId === 'POLL1') return res.end(JSON.stringify({ id: 'cov-2', statusCode: '0', status: 'In Progress' }));
         return res.end(JSON.stringify(active));
@@ -193,6 +198,9 @@ axios.request = async (cfg) => {
     && cov.body.patientLastName === 'Lopez' && cov.body.patientBirthDate === '1985-04-12' && cov.body.serviceType === '98' && cov.body.asOfDate === '2026-11-25');
   check("Availity's reply is summarised: active, group, plan, start date", c2.status === 'active' && c2.coverage.groupNumber === 'AV-GRP'
     && c2.coverage.planName === 'Availity Gold' && c2.coverage.coverageStart === '2026-01-01');
+  check(`Availity benefit amounts are mapped: copay, coinsurance, individual deductible and out-of-pocket (got ${JSON.stringify({ c: c2.coverage.copay, i: c2.coverage.coinsurancePercent, d: c2.coverage.deductible, o: c2.coverage.outOfPocket })})`,
+    c2.coverage.copay === 25 && c2.coverage.coinsurancePercent === 20 && c2.coverage.deductible && c2.coverage.deductible.total === 1000
+    && c2.coverage.deductible.remaining === 750 && c2.coverage.outOfPocket && c2.coverage.outOfPocket.remaining === 4200);
   const { rows: logs } = await pool.query(`SELECT vendor_type FROM ${T}.vendor_transaction_log WHERE transaction_type = 'eligibility_check' ORDER BY created_at`);
   check('transactions are logged under the vendor that handled them', logs.map((l) => l.vendor_type).join(',') === 'optum,availity');
   const poll = await mkPatient('POLL1', 'Pia');
