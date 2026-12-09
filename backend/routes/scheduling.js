@@ -33,6 +33,58 @@ async function claimBookingSlug(req, res, slug, providerId) {
     return true;
 }
 
+/**
+ * Who may change an appointment through /cancel and /reschedule. These routes used to take no
+ * credentials at all, so anyone who had (or guessed) an appointment id could cancel or move it.
+ *
+ *   - a staff session (optionalAuth has run) whose role may edit appointments, or
+ *   - a portal session (Bearer token or the ac_portal cookie) — the appointment must be that
+ *     patient's own, which the route checks against `actor.patientId`.
+ *
+ * Sends 401 / 403 and returns null when neither applies. Otherwise sets req.db / req.tenant for a
+ * portal caller and returns { kind: 'staff', id, role } or { kind: 'patient', patientId }.
+ */
+async function appointmentActor(req, res) {
+    const base = req.app.locals.pool;
+    if (req.user) {
+        const role = req.user.role || req.user.activeRole;
+        if (role === 'patient') {
+            // A patient signed in with an account token: only their own appointments.
+            return { kind: 'patient', patientId: String(req.user.id) };
+        }
+        const allowed = await require('../middleware/modulePermissions')
+            .can(req.db || base, { role, module: 'appointments', resource: 'appointments', action: 'edit' });
+        if (!allowed) {
+            res.status(403).json({
+                error: 'Access denied',
+                message: `Your role (${role}) is not allowed to edit appointments.`,
+                required: { module: 'appointments', resource: 'appointments', action: 'edit' },
+            });
+            return null;
+        }
+        return { kind: 'staff', id: req.user.id, role };
+    }
+    const header = req.headers['authorization'];
+    const token = (header && header.startsWith('Bearer ')) ? header.slice(7) : getPortalCookie(req);
+    if (token) {
+        let actor = null;
+        try { actor = await resolvePatientActor(base, token); } catch (_) { actor = null; }
+        if (actor && actor.schemaName) {
+            const { makeTenantDb } = require('../db/requestTenantDb');
+            let practiceId = null;
+            try {
+                const { rows } = await base.query('SELECT practice_id FROM control.tenants WHERE id = $1', [actor.tenantId]);
+                practiceId = (rows[0] && rows[0].practice_id) || null;
+            } catch (_) { /* fee pay-links simply go without */ }
+            req.tenant = { practiceId, tenantId: actor.tenantId, schemaName: actor.schemaName };
+            req.db = makeTenantDb(base, actor.schemaName, res);
+            return { kind: 'patient', patientId: String(actor.id) };
+        }
+    }
+    res.status(401).json({ error: 'Sign in to change this appointment.' });
+    return null;
+}
+
 // ============================================================================
 // DOCTOR AVAILABILITY ROUTES
 // ============================================================================
@@ -1260,83 +1312,48 @@ router.post('/book', optionalAuth, publicBookingTenant, async (req, res) => {
 
 /**
  * POST /api/scheduling/cancel/:appointmentId
- * Cancel an appointment
- * Body: { cancellationReason, cancelledBy (optional) }
+ * Cancel an appointment. Body: { cancellationReason }.
+ *
+ * Needs a staff session whose role may edit appointments, or the portal session of the
+ * appointment's own patient (401 / 403 otherwise). A patient is held to the practice's rules
+ * (403 code 'not_allowed' / 'notice_period'); a late cancellation raises the fee. The canceller
+ * recorded is the signed-in person, never an id from the body.
  */
-router.post('/cancel/:appointmentId', async (req, res) => {
+router.post('/cancel/:appointmentId', optionalAuth, async (req, res) => {
     try {
-        const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+        const actor = await appointmentActor(req, res);
+        if (!actor) return;
+        const C = require('../services/appointmentCancellation');
         const { appointmentId } = req.params;
-        const { cancellationReason, cancelledBy } = req.body;
+        const { cancellationReason, reason } = req.body || {};
 
-        // Get appointment
-        const appointmentResult = await pool.query(
-            'SELECT * FROM appointments WHERE id = $1',
-            [appointmentId]
-        );
-
-        if (appointmentResult.rows.length === 0) {
-            return res.status(404).json({ error: 'Appointment not found' });
-        }
-
-        const appointment = appointmentResult.rows[0];
-
-        if (appointment.status === 'cancelled') {
-            return res.status(400).json({ error: 'Appointment is already cancelled' });
-        }
-
-        // Get booking config to check cancellation policy
-        const configResult = await pool.query(
-            'SELECT * FROM provider_booking_config WHERE provider_id = $1',
-            [appointment.provider_id]
-        );
-
-        const config = configResult.rows[0];
-
-        if (config && !config.allow_cancellation) {
-            return res.status(403).json({ error: 'Cancellation is not allowed for this provider' });
-        }
-
-        // Check cancellation deadline
-        if (config && config.cancellation_hours_before) {
-            const appointmentTime = new Date(appointment.start_time);
-            const now = new Date();
-            const hoursUntilAppointment = (appointmentTime - now) / (1000 * 60 * 60);
-
-            if (hoursUntilAppointment < config.cancellation_hours_before) {
-                return res.status(403).json({
-                    error: `Cancellation must be done at least ${config.cancellation_hours_before} hours before the appointment`
-                });
+        if (actor.kind === 'patient') {
+            const appt = await C.load(req.db, appointmentId);
+            if (!appt) return res.status(404).json({ error: 'Appointment not found' });
+            if (String(appt.patient_id) !== actor.patientId) {
+                return res.status(403).json({ error: 'You can only cancel your own appointments.' });
             }
         }
-
-        // Cancel appointment
-        const result = await pool.query(
-            `UPDATE appointments
-             SET status = 'cancelled',
-                 cancelled_at = CURRENT_TIMESTAMP,
-                 cancelled_by = $1,
-                 cancellation_reason = $2,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $3
-             RETURNING *`,
-            [cancelledBy || null, cancellationReason || '', appointmentId]
-        );
-
-        // Cancel pending reminders
-        await pool.query(
-            `UPDATE appointment_reminders
-             SET delivery_status = 'cancelled'
-             WHERE appointment_id = $1 AND delivery_status = 'pending'`,
-            [appointmentId]
-        );
-
-        res.json({
-            success: true,
-            appointment: result.rows[0],
-            message: 'Appointment cancelled successfully'
+        const out = await C.cancelAppointment(req.app.locals.pool, req.db, {
+            appointmentId,
+            patientId: actor.kind === 'patient' ? actor.patientId : null,
+            practiceId: req.tenant && req.tenant.practiceId,
+            schemaName: req.tenant && req.tenant.schemaName,
+            actorId: actor.kind === 'patient' ? actor.patientId : actor.id,
+            actorRole: actor.kind === 'patient' ? 'patient' : actor.role,
+            reason: cancellationReason != null ? cancellationReason : reason,
+            source: actor.kind === 'patient' ? 'scheduling_cancel_patient' : 'scheduling_cancel_staff',
+            ip: req.ip, userAgent: req.get('user-agent') || null,
         });
+        const body = { success: true, appointment: out.appointment, message: 'Appointment cancelled successfully' };
+        if (out.fee) body.fee = out.fee;
+        res.json(body);
     } catch (error) {
+        if (error.statusCode) {
+            // This route has always answered 400 for an appointment that is already cancelled.
+            const code = error.body && error.body.code === 'already_cancelled' ? 400 : error.statusCode;
+            return res.status(code).json(error.body || { error: error.message });
+        }
         console.error('Error cancelling appointment:', error);
         // A constraint the request broke is the caller's to fix, not a server fault.
         if (sendDbError(res, error, 'Failed to cancel appointment')) return;
@@ -1348,8 +1365,20 @@ router.post('/cancel/:appointmentId', async (req, res) => {
  * POST /api/scheduling/reschedule/:appointmentId
  * Reschedule an appointment
  * Body: { newStartTime, reason }
+ *
+ * Same credentials as /cancel: a staff session that may edit appointments, or the portal session
+ * of the appointment's own patient. (Portal clients use /api/patient-portal/:pid/appointments/:aid/
+ * reschedule, which applies the full slot rules.)
  */
-router.post('/reschedule/:appointmentId', async (req, res) => {
+router.post('/reschedule/:appointmentId', optionalAuth, async (req, res) => {
+    let actor;
+    try {
+        actor = await appointmentActor(req, res);
+    } catch (e) {
+        console.error('Error resolving the caller:', e.message);
+        return res.status(500).json({ error: 'Failed to reschedule appointment' });
+    }
+    if (!actor) return;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const client = await req.app.locals.pool.connect();
     try {
@@ -1375,6 +1404,11 @@ router.post('/reschedule/:appointmentId', async (req, res) => {
         }
 
         const appointment = appointmentResult.rows[0];
+
+        if (actor.kind === 'patient' && String(appointment.patient_id) !== actor.patientId) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: 'You can only reschedule your own appointments.' });
+        }
 
         // Get booking config to check rescheduling policy
         const configResult = await client.query(

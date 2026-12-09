@@ -877,28 +877,17 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     if (!appointmentToCancel) return;
 
     try {
-      const response = await apiFetch(`/scheduling/cancel/${appointmentToCancel.id}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          cancellationReason: cancellationReason || 'Patient cancelled',
-          cancelledBy: user.id
-        })
+      const result = await api.portalCancelAppointment(user.id, appointmentToCancel.id, {
+        reason: cancellationReason || 'Patient cancelled',
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to cancel appointment');
-      }
+      addNotification('success', 'Appointment cancelled successfully');
 
-      const result = await response.json();
-
-      addNotification('success', result.message || 'Appointment cancelled successfully');
-
-      // Show success confirmation
-      setConfirmationMessage('Your appointment has been cancelled successfully!');
+      // Show success confirmation. A late cancellation carries the practice's fee.
+      const fee = result && result.fee;
+      setConfirmationMessage(fee && Number(fee.amount) > 0
+        ? `Your appointment has been cancelled. A late-cancellation fee of ${Number(fee.amount).toFixed(2)} applies; you will find it under Bills.`
+        : 'Your appointment has been cancelled successfully!');
       setShowConfirmation(true);
 
       // Reset state and refresh data
