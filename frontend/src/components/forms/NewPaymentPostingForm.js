@@ -222,7 +222,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Patient <span className="text-red-500">*</span>
+              Patient <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -242,7 +242,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Claim <span className="text-red-500">*</span>
+              Claim <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -319,7 +319,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Posting Date <span className="text-red-500">*</span>
+              Posting Date <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
               type="date"
@@ -358,7 +358,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Payment Amount <span className="text-red-500">*</span>
+              Payment Amount <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>

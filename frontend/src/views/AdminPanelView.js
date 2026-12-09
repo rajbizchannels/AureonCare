@@ -2344,7 +2344,7 @@ const AdminPanelView = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.firstName || 'First Name'} <span className="text-red-500">*</span>
+                  {t.firstName || 'First Name'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <div className="relative">
                   <User className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
@@ -2363,7 +2363,7 @@ const AdminPanelView = ({
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.lastName || 'Last Name'} <span className="text-red-500">*</span>
+                  {t.lastName || 'Last Name'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -2381,7 +2381,7 @@ const AdminPanelView = ({
             {/* Email */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.email || 'Email'} <span className="text-red-500">*</span>
+                {t.email || 'Email'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <div className="relative">
                 <Mail className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
@@ -2678,7 +2678,7 @@ const AdminPanelView = ({
             {/* Role */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.role || 'Role'} <span className="text-red-500">*</span>
+                {t.role || 'Role'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <div className="relative">
                 <Shield className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
@@ -2718,7 +2718,7 @@ const AdminPanelView = ({
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.password || 'Password'} {!editingUser && <span className="text-red-500">*</span>}
+                  {t.password || 'Password'} {!editingUser && <span className="text-red-600 dark:text-red-400">*</span>}
                   {editingUser && <span className={`text-sm font-normal ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}> (leave blank to keep current)</span>}
                 </label>
                 <div className="relative">
@@ -2739,7 +2739,7 @@ const AdminPanelView = ({
               {(!editingUser || userFormData.password) && (
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.confirmPassword || 'Confirm Password'} <span className="text-red-500">*</span>
+                    {t.confirmPassword || 'Confirm Password'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <div className="relative">
                     <Lock className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
@@ -3304,7 +3304,7 @@ const AdminPanelView = ({
                 htmlFor="new-role-name"
                 className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}
               >
-                Role name <span className="text-red-500">*</span>
+                Role name <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 id="new-role-name"

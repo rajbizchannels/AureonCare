@@ -122,7 +122,7 @@ const SignatureCapture = ({
     <div className={`rounded-xl border p-4 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
       <div className="flex items-center justify-between mb-3">
         <span className={`text-sm font-medium ${dark ? 'text-slate-200' : 'text-gray-700'}`}>
-          {label}{required && <span className="text-red-500 ml-1">*</span>}
+          {label}{required && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
         </span>
         <div className={`flex rounded-lg overflow-hidden border ${dark ? 'border-slate-600' : 'border-gray-200'}`}>
           <button

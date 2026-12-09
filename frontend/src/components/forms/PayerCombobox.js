@@ -94,7 +94,7 @@ const PayerCombobox = ({
       {label && (
         <label htmlFor={id} className={`block text-sm font-medium mb-2 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
+          {required && <span className="text-red-600 dark:text-red-400 ml-1">*</span>}
         </label>
       )}
       <div className="relative">

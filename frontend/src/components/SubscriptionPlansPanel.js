@@ -106,7 +106,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
 
   const card = dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
   const text = dark ? 'text-white' : 'text-gray-900';
-  const muted = dark ? 'text-slate-400' : 'text-gray-500';
+  const muted = dark ? 'text-slate-400' : 'text-gray-600';
   const money = (v, cur) => {
     if (v == null) return '—';
     try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: String(cur || 'eur').toUpperCase() }).format(Number(v)); }
@@ -265,7 +265,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                   disabled={isCurrent || busy || !plan.purchasable}
                   className={`mt-5 w-full py-2 rounded-lg font-medium ${
                     isCurrent
-                      ? (dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-500')
+                      ? (dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-600')
                       : 'bg-blue-600 text-white disabled:opacity-60'
                   }`}
                 >
