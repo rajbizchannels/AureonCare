@@ -355,8 +355,20 @@ before upload, like the web portal. Entries the practice added cannot be
 deleted from the app. Totals and the request body are in `src/lib/foodDiary.ts`
 (pure, unit tested).
 
+**Reschedule (patients)** — Visits → **Reschedule** on a future visit with a
+named clinician opens a sheet: pick a day (four weeks ahead), then one of the
+free times the server offers for that clinician
+(`GET /patient-portal/:id/appointment-slots?provider_id&date&appointment_id`,
+practice wall clock; the visit's own length, and it never clashes with
+itself). The move is `POST …/appointments/:id/reschedule` with
+`start_time` "YYYY-MM-DD HH:MM:SS". The server owns every rule (notice
+period, whether the practice allows online moves, clashes) and its message is
+shown as-is. If the patient added the visit to their phone's calendar, that
+event is moved too, without a permission prompt (`refreshCalendarEvent`).
+Helpers in `src/lib/reschedule.ts` (pure, unit tested).
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
-was removed) and reschedule (the portal `PUT` does not check clashes).
+was removed).
 
 ## Theming
 

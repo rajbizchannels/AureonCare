@@ -90,7 +90,7 @@ why.
 | Home: next visit, what needs doing | Common | Partial (next visit, unread) | **Added** | Balance due, forms to complete, unread messages, each opening the right screen |
 | Book an appointment | Common (Jane is the reference) | Yes | Yes | Client-generated slots; the server refuses clashes with 409 |
 | Cancel | Common | No (API method unused) | **Added** | Home and Visits, with confirmation. The portal route deletes the visit |
-| Reschedule | Common | No | Deferred | The portal `PUT` route does not check provider clashes. Cancel and rebook covers it safely until the route checks clashes |
+| Reschedule | Common | No | **Added** | Visits → **Reschedule**: a day strip and the free times from `GET /patient-portal/:id/appointment-slots` (same clinician, the visit's own length), then `POST …/appointments/:id/reschedule`. The server enforces the notice period, the practice's online-moves setting and clashes; its refusal is shown as written. A calendar event the patient added is moved too |
 | Waitlist | Jane, others | Yes | Yes | |
 | Join video visit | Common | Yes (any time) | **Improved** | Join only inside the join window, with a hint before it opens |
 | Intake / consent forms, signature | Common | Yes | Yes | `FormRenderer` and `SignaturePad` |
@@ -135,7 +135,8 @@ icon and fill pairing against WCAG AA in both schemes.
    booking changes and reminders. Then re-add `expo-notifications`, the iOS
    `aps-environment` entitlement and Android `POST_NOTIFICATIONS`, and deep-link
    message pushes to the thread.
-2. **Reschedule** once the portal `PUT` checks provider clashes, as `POST` does.
+2. ~~**Reschedule** once the portal `PUT` checks provider clashes.~~ Done:
+   the dedicated reschedule route checks clashes, notice and practice rules.
 3. **Quick note** for clinicians (a short free-text note on today's visit).
 4. ~~**PDF viewing** (superbill, statement, documents) with `expo-sharing`.~~
    Done: `lib/viewer.ts` with `expo-sharing` and `expo-intent-launcher`.

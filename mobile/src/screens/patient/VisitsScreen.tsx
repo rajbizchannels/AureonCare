@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { CalendarDays, Video } from 'lucide-react-native';
+import { CalendarClock, CalendarDays, Video } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Skeleton } from '@/components/ui';
 import { canPatientCancel, isJoinable } from '@/lib/agenda';
@@ -12,8 +12,10 @@ import { makeStyles, useTheme } from '@/theme';
 import type { Appointment } from '@/lib/api';
 import { timeOf, toDate } from '@/lib/time';
 import { calendarEligible } from '@/lib/calendarEvents';
-import { removeCalendarEvent } from '@/lib/deviceCalendar';
+import { refreshCalendarEvent, removeCalendarEvent } from '@/lib/deviceCalendar';
 import { CalendarButton, useCalendarScope } from '@/components/CalendarButton';
+import { RescheduleSheet } from '@/components/RescheduleSheet';
+import { canPatientReschedule } from '@/lib/reschedule';
 
 /** Upcoming and past, split by a segmented control rather than two screens. */
 export const PatientVisitsScreen: React.FC = () => {
@@ -26,6 +28,7 @@ export const PatientVisitsScreen: React.FC = () => {
   const [actionError, setActionError] = useState<string | null>(null);
   const [calendarNote, setCalendarNote] = useState<string | null>(null);
   const calendarScope = useCalendarScope();
+  const [moving, setMoving] = useState<Appointment | null>(null);
 
   const visits = useResource<Appointment[]>(
     () => (account ? api.listPatientAppointments(account.id) : Promise.resolve([])),
@@ -79,6 +82,26 @@ export const PatientVisitsScreen: React.FC = () => {
       );
     },
     [api, account, visits, calendarScope]
+  );
+
+  /**
+   * After a move: say where it went, rewrite the phone's calendar event if the
+   * patient added one (never prompts), and reload the list.
+   */
+  const onMoved = useCallback(
+    (moved: Appointment) => {
+      setMoving(null);
+      setActionError(null);
+      const when = `${formatDate(moved.start_time)} at ${formatTime(moved.start_time)}`;
+      setCalendarNote(`Moved to ${when}.`);
+      void refreshCalendarEvent(moved, { scope: calendarScope, audience: 'patient' })
+        .then((r) => {
+          if (r === 'updated') setCalendarNote(`Moved to ${when}. Your calendar is updated.`);
+        })
+        .catch(() => undefined);
+      void visits.reload();
+    },
+    [calendarScope, visits]
   );
 
   const onCalendarMessage = useCallback((message: string | null, isError?: boolean) => {
@@ -166,9 +189,22 @@ export const PatientVisitsScreen: React.FC = () => {
                     />
                   ) : null}
                 </View>
-                {segment === 'upcoming' && calendarEligible(item) ? (
-                  <CalendarButton appointment={item} audience="patient" onMessage={onCalendarMessage} compact />
-                ) : null}
+                <View style={styles.actions}>
+                  {segment === 'upcoming' && calendarEligible(item) ? (
+                    <CalendarButton appointment={item} audience="patient" onMessage={onCalendarMessage} compact />
+                  ) : null}
+                  {segment === 'upcoming' && actorIsPortal && canPatientReschedule(item) ? (
+                    <Pressable
+                      onPress={() => setMoving(item)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Reschedule the appointment on ${formatDate(item.start_time)}`}
+                      style={({ pressed }) => [styles.moveBtn, pressed && { opacity: 0.6 }]}
+                    >
+                      <CalendarClock size={16} color={colors.accent} />
+                      <Text style={styles.moveLabel}>Reschedule</Text>
+                    </Pressable>
+                  ) : null}
+                </View>
               </View>
 
               {isJoinable(item) ? (
@@ -197,6 +233,7 @@ export const PatientVisitsScreen: React.FC = () => {
         }}
       />
       )}
+      <RescheduleSheet appointment={moving} onClose={() => setMoving(null)} onMoved={onMoved} />
     </View>
   );
 };
@@ -229,6 +266,9 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   title: { ...type.md, color: c.text, fontWeight: '600' },
   meta: { ...type.sm, color: c.textSecondary, marginTop: 3 },
   chips: { flexDirection: 'row', gap: 6, marginTop: space.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg, alignItems: 'center' },
+  moveBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, marginTop: space.xs, paddingHorizontal: 2 },
+  moveLabel: { ...type.sm, fontWeight: '600', color: c.accent },
   cancelBtn: {
     minHeight: 44,
     minWidth: 64,

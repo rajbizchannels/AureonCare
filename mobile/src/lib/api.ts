@@ -31,6 +31,21 @@ export type Credential =
  */
 export type UnauthorizedReason = 'rejected' | 'timed-out';
 
+/** A free time from `GET /patient-portal/:pid/appointment-slots` (practice wall clock, no zone). */
+export interface RescheduleSlot {
+  startTime: string;
+  endTime: string;
+  available: boolean;
+}
+
+/** Thrown by API functions whose backend route is not confirmed yet. */
+export class PendingRouteError extends Error {
+  constructor(what: string) {
+    super(`${what} is not available in this version of the app yet.`);
+    this.name = 'PendingRouteError';
+  }
+}
+
 export class ApiError extends Error {
   readonly status: number;
   /**
@@ -1172,6 +1187,54 @@ export class ApiClient {
       method: 'POST',
       body: JSON.stringify(input),
     });
+  }
+
+  /**
+   * Free times on one day for moving `appointmentId` (its own length; it never
+   * clashes with itself). Future times only, on the practice's wall clock.
+   */
+  listRescheduleSlots(
+    patientId: string,
+    appointmentId: string,
+    providerId: string,
+    date: string,
+  ): Promise<RescheduleSlot[]> {
+    const qs = new URLSearchParams({ provider_id: providerId, date, appointment_id: appointmentId });
+    return this.request(`/patient-portal/${patientId}/appointment-slots?${qs}`);
+  }
+
+  /**
+   * Move a visit. `startTime` is "YYYY-MM-DD HH:MM:SS" on the practice clock.
+   * Refusals (notice period, clash, not movable) come back as ApiError with
+   * the server's own wording, which the screen shows as-is. The answer is the
+   * moved row plus `previous_start_time`.
+   */
+  rescheduleAppointment(
+    patientId: string,
+    appointmentId: string,
+    input: { startTime: string; providerId?: string | null; reason?: string | null },
+  ): Promise<Appointment & { previous_start_time?: string | null }> {
+    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}/reschedule`, {
+      method: 'POST',
+      body: JSON.stringify({
+        start_time: input.startTime,
+        ...(input.providerId ? { provider_id: input.providerId } : {}),
+        ...(input.reason ? { reason: input.reason } : {}),
+      }),
+    });
+  }
+
+  // TODO(account-deletion): the self-service deletion route is still being
+  // built on the backend. Fill in path, confirmation fields and response from
+  // the confirmed route (not a guess); More → About keeps the email request.
+  deleteOwnAccount(_input: { confirm: string }): Promise<never> {
+    return Promise.reject(new PendingRouteError('Deleting your account from the app'));
+  }
+
+  // TODO(portal-cancel): the new portal cancel route (still being built)
+  // replaces the hard DELETE in cancelAppointment below.
+  cancelAppointmentViaPortal(_patientId: string, _appointmentId: string, _reason?: string): Promise<never> {
+    return Promise.reject(new PendingRouteError('Cancelling through the new route'));
   }
 
   cancelAppointment(patientId: string, appointmentId: string): Promise<unknown> {
