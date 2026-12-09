@@ -113,6 +113,13 @@ axios.request = async (cfg) => {
         return res.end(JSON.stringify(active));
       }
       if (req.method === 'GET' && req.url === '/availity/development-partner/v1/coverages/cov-2') return res.end(JSON.stringify({ ...active, id: 'cov-2' }));
+      if (req.method === 'POST' && req.url === '/availity/development-partner/v1/service-reviews') {
+        if (/DENYME/.test(JSON.stringify(body))) { res.statusCode = 400; return res.end(JSON.stringify({ validationMessages: [{ errorMessage: 'Procedure code is not valid for this payer' }] })); }
+        return res.end(JSON.stringify({ id: 'sr-1', statusCode: '0', status: 'In Progress' }));
+      }
+      if (req.method === 'GET' && req.url === '/availity/development-partner/v1/service-reviews/sr-1') {
+        return res.end(JSON.stringify({ id: 'sr-1', statusCode: '4', status: 'Certified', certificationActionCode: 'A1', certificationNumber: 'AUTH777' }));
+      }
       res.statusCode = 404; return res.end('{}');
     });
   });
@@ -217,6 +224,21 @@ axios.request = async (cfg) => {
   const e3 = await api('POST', '/eligibility/check', R, { patientId: poll, serviceDate: '2026-11-25' });
   check('an in-progress coverage is polled until complete', obj(obj(e3.body).check).status === 'active'
     && seen.some((s) => s.method === 'GET' && s.url.endsWith('/coverages/cov-2')));
+
+  // ── prior authorisation through Availity (278 service review) ──
+  seen.length = 0;
+  const PA = users.billing_manager.token;
+  const pa1 = await api('POST', '/preapprovals', PA, { patient_id: pat, insurance_payer_id: payer.id, requested_service: 'MRI lumbar spine',
+    service_start_date: '2026-12-15', diagnosis_codes: ['M54.50'], procedure_codes: [{ code: '72148', quantity: 1 }], submitToClearinghouse: true });
+  const sr = seen.find((x) => x.method === 'POST' && x.url === '/availity/development-partner/v1/service-reviews');
+  check(`PRE-AUTH GOES TO AVAILITY AS A SERVICE REVIEW (got ${pa1.status} ${JSON.stringify(pa1.body).slice(0, 160)})`, pa1.status === 201 && Boolean(sr) && !seen.some((x) => /medicalnetwork/.test(x.url)));
+  check('the review carries payer, member, dates, diagnosis and procedure', sr && sr.body.payer.id === '87726' && sr.body.subscriber.memberId === 'ACT123'
+    && sr.body.fromDate === '2026-12-15' && sr.body.diagnoses[0].code === 'M5450' && sr.body.procedures[0].code === '72148');
+  check(`Availity's certification comes back on the pre-approval: approved, with the authorisation number (got ${obj(pa1.body).status} / ${obj(pa1.body).authorization_number})`,
+    obj(pa1.body).status === 'Approved' && obj(pa1.body).authorization_number === 'AUTH777' && obj(pa1.body).clearinghouse_status === 'approved');
+  const pa2 = await api('POST', '/preapprovals', PA, { patient_id: pat, insurance_payer_id: payer.id, requested_service: 'Bad code',
+    service_start_date: '2026-12-15', procedure_codes: ['DENYME'], submitToClearinghouse: true });
+  check(`a refused review keeps the pre-approval and says why (got ${pa2.status} ${obj(pa2.body).clearinghouse_error})`, pa2.status === 201 && /not valid/.test(obj(pa2.body).clearinghouse_error || '') && obj(pa2.body).status !== 'Approved');
 
   // ── SSI Group ──
   const v1 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { submitter_id: 'bad id!' } });

@@ -1,6 +1,7 @@
 /**
- * Availity clearinghouse: real-time eligibility (Coverages API, X12 270/271 as JSON) and claim
- * status (Claim Statuses API, X12 276/277 as JSON), per practice.
+ * Availity clearinghouse: real-time eligibility (Coverages API, X12 270/271 as JSON), prior
+ * authorisation (Service Reviews API, X12 278 as JSON) and claim status (Claim Statuses API,
+ * X12 276/277 as JSON), per practice.
  *
  * Credentials: an OAuth2 client-credentials app registered at developer.availity.com (client ID
  * + client secret, stored in vendor_integration_settings.client_id / client_secret — the secret
@@ -36,6 +37,8 @@ const AVAILITY_API_PREFIX = {
 };
 /** Coverages (eligibility 270/271): POST form-encoded to start, GET /coverages/{id} to poll. */
 const AVAILITY_COVERAGES_PATH = '/coverages';
+/** Service reviews (prior authorisation, X12 278 as JSON): POST JSON to start, GET /service-reviews/{id} to poll. */
+const AVAILITY_SERVICE_REVIEWS_PATH = '/service-reviews';
 /** Claim statuses (276/277): GET /claim-statuses/{id}. */
 const AVAILITY_CLAIM_STATUSES_PATH = '/claim-statuses';
 /** Coverage statusCode meaning "still in progress" — poll again. */
@@ -248,6 +251,61 @@ class AvailityService {
     return { status, coverage, message, controlNumber: r.controlNumber || r.id || null };
   }
 
+  /**
+   * Prior authorisation (278 service review). `pa` is the preapproval as routes/preapprovals.js
+   * builds it (patient, provider, payer, dates, diagnosis and procedure codes). Polls while
+   * Availity is still working on it. Returns { success, requestId, status, authorizationNumber,
+   * decision, response } or { success: false, error, response }.
+   */
+  async submitServiceReview(pa) {
+    if (!this.isEnabled) return { success: false, error: 'Availity integration is not enabled' };
+    const p = pa || {}; const pt = p.patient || {}; const pr = p.provider || {}; const payer = p.payer || {};
+    const day = (v) => (v ? isoDay(v instanceof Date ? v.toISOString() : String(v)) : null);
+    const body = {
+      requestTypeCode: 'HS',                                  // health services review
+      serviceTypeCode: p.service_type_code || '3',             // consultation
+      placeOfServiceCode: p.place_of_service || '11',          // office
+      fromDate: day(p.service_start_date), toDate: day(p.service_end_date || p.service_start_date),
+      payer: { id: payer.electronic_payer_id || payer.payer_id || payer.payerId || '', name: payer.name || undefined },
+      requestingProvider: { npi: pr.npi || p.practice_npi || '', lastName: pr.last_name || pr.lastName || '', firstName: pr.first_name || pr.firstName || '' },
+      subscriber: { memberId: pt.insurance_id || (pt.insurance_info && (pt.insurance_info.member_id || pt.insurance_info.memberId)) || p.member_id || '', lastName: pt.last_name || '', firstName: pt.first_name || '' },
+      patient: { lastName: pt.last_name || '', firstName: pt.first_name || '', birthDate: day(pt.date_of_birth), subscriberRelationshipCode: '18' },
+      diagnoses: (p.diagnosis_codes || []).filter((d) => d && d.code).map((d, i) => ({ qualifierCode: i === 0 ? 'ABK' : 'ABF', code: String(d.code).replace('.', '') })),
+      procedures: (p.procedure_codes || []).filter((x) => x && x.code).map((x) => ({
+        qualifierCode: 'HC', code: x.code, quantity: String(x.quantity || 1), quantityTypeCode: 'UN',
+        fromDate: day(p.service_start_date), toDate: day(p.service_end_date || p.service_start_date),
+      })),
+      notes: p.clinical_notes ? String(p.clinical_notes).slice(0, 264) : undefined,
+    };
+    try {
+      let { data } = await this._request('POST', AVAILITY_SERVICE_REVIEWS_PATH, { data: body });
+      for (let i = 0; data && data.id && AVAILITY_IN_PROGRESS.has(String(data.statusCode)) && i < POLL_ATTEMPTS; i += 1) {
+        await new Promise((r) => setTimeout(r, this.pollDelayMs));
+        ({ data } = await this._request('GET', `${AVAILITY_SERVICE_REVIEWS_PATH}/${encodeURIComponent(data.id)}`));
+      }
+      return { success: true, ...this.parseServiceReview(data), response: data };
+    } catch (error) {
+      const data = error.response && error.response.data;
+      const msgs = data && [...(data.validationMessages || []), ...(data.errors || [])]
+        .map((m) => m && (m.errorMessage || m.message || m.description)).filter(Boolean);
+      return { success: false, error: (msgs && msgs.length ? msgs.join('; ') : error.message), response: data || null };
+    }
+  }
+
+  /** Availity's service review → { requestId, status, decision, authorizationNumber }. */
+  parseServiceReview(json) {
+    const r = json || {};
+    const certCode = String(r.certificationActionCode || r.actionCode || (r.certification && r.certification.actionCode) || '');
+    const decision = { A1: 'approved', A2: 'approved', A3: 'denied', A4: 'pended', A6: 'modified', C: 'cancelled', CT: 'contact payer', NA: 'no action required' }[certCode]
+      || (/approved|certified/i.test(r.status || '') ? 'approved' : /denied|not certified/i.test(r.status || '') ? 'denied' : 'pended');
+    return {
+      requestId: r.id || r.referenceNumber || null,
+      status: r.status || null,
+      decision,
+      authorizationNumber: r.certificationNumber || r.authorizationNumber || (r.certification && r.certification.number) || null,
+    };
+  }
+
   /** Claim status (276/277) by Availity's claim-status id. Same result shape as OptumService. */
   async getClaimStatus(claimStatusId) {
     if (!this.isEnabled) return { success: false, error: 'Availity integration is not enabled' };
@@ -266,11 +324,11 @@ class AvailityService {
   }
 }
 
-AvailityService.CAPABILITIES = { eligibility: true, claimStatus: true, claimSubmission: 'file' };
+AvailityService.CAPABILITIES = { eligibility: true, claimStatus: true, claimSubmission: 'file', priorAuth: true };
 AvailityService.DISPLAY_NAME = 'Availity';
 AvailityService.ENDPOINTS = {
   AVAILITY_HOST, AVAILITY_TOKEN_PATH, AVAILITY_TOKEN_SCOPE, AVAILITY_API_PREFIX,
-  AVAILITY_COVERAGES_PATH, AVAILITY_CLAIM_STATUSES_PATH,
+  AVAILITY_COVERAGES_PATH, AVAILITY_CLAIM_STATUSES_PATH, AVAILITY_SERVICE_REVIEWS_PATH,
 };
 
 module.exports = AvailityService;
