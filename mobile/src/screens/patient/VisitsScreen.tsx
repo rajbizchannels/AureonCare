@@ -3,7 +3,7 @@ import { Alert, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, 
 import { CalendarClock, CalendarDays, Video } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Skeleton } from '@/components/ui';
-import { canPatientCancel, isJoinable } from '@/lib/agenda';
+import { CANCEL_FEE_WARNING, canPatientCancel, cancelledMessage, isJoinable } from '@/lib/agenda';
 import { formatDate } from '@/lib/format';
 import { formatTime, fullName, humanStatus, isUpcoming, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
@@ -49,16 +49,16 @@ export const PatientVisitsScreen: React.FC = () => {
   );
 
   /**
-   * Cancel, after a confirmation that names the visit. The portal route
-   * removes the appointment, so there is no undo; the alert is the undo.
+   * Cancel, after a confirmation that names the visit and warns about a
+   * late-cancellation fee. There is no undo; the alert is the undo. When the
+   * server raised a fee, the note says how much and where to pay it.
    */
   const confirmCancel = useCallback(
     (item: Appointment) => {
       if (!account) return;
       Alert.alert(
         'Cancel this appointment?',
-        `${formatDate(item.start_time)} at ${formatTime(item.start_time)}. ` +
-          "Check your practice's cancellation policy if it is less than a day away.",
+        `${formatDate(item.start_time)} at ${formatTime(item.start_time)}. ${CANCEL_FEE_WARNING}`,
         [
           { text: 'Keep it', style: 'cancel' },
           {
@@ -67,10 +67,14 @@ export const PatientVisitsScreen: React.FC = () => {
             onPress: () => {
               setCancelling(item.id);
               setActionError(null);
+              setCalendarNote(null);
               api
                 .cancelAppointment(account.id, item.id)
-                // Take the visit out of the phone's calendar too, if it was added there.
-                .then(() => removeCalendarEvent(calendarScope, item.id).catch(() => false))
+                .then((out) => {
+                  setCalendarNote(cancelledMessage(out?.fee));
+                  // Take the visit out of the phone's calendar too, if it was added there.
+                  return removeCalendarEvent(calendarScope, item.id).catch(() => false);
+                })
                 .then(() => visits.reload())
                 .catch((e: unknown) =>
                   setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')

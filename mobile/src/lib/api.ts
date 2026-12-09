@@ -7,6 +7,7 @@ import type { FormField } from './forms';
 import { documentPath, type DocRef } from './documents';
 import type { StaffWaitlistEntry } from './waitlist';
 import type { DiaryEntry, DiaryPage, FoodHit } from './foodDiary';
+import type { CancellationFee } from './agenda';
 
 /**
  * Client for the AureonCare API.
@@ -1231,15 +1232,20 @@ export class ApiClient {
     return Promise.reject(new PendingRouteError('Deleting your account from the app'));
   }
 
-  // TODO(portal-cancel): the new portal cancel route (still being built)
-  // replaces the hard DELETE in cancelAppointment below.
-  cancelAppointmentViaPortal(_patientId: string, _appointmentId: string, _reason?: string): Promise<never> {
-    return Promise.reject(new PendingRouteError('Cancelling through the new route'));
-  }
-
-  cancelAppointment(patientId: string, appointmentId: string): Promise<unknown> {
-    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}`, {
-      method: 'DELETE',
+  /**
+   * Cancel a visit (`POST …/appointments/:id/cancel`). The row is kept as
+   * cancelled, held to the practice's rules: refusals (`not_allowed`,
+   * `notice_period`, `past`, `already_cancelled`) come back as ApiError with
+   * the server's wording, and a late cancellation answers with `fee`.
+   */
+  cancelAppointment(
+    patientId: string,
+    appointmentId: string,
+    reason?: string | null,
+  ): Promise<{ appointment: Appointment; fee?: CancellationFee }> {
+    return this.request(`/patient-portal/${patientId}/appointments/${appointmentId}/cancel`, {
+      method: 'POST',
+      body: JSON.stringify(reason ? { reason } : {}),
     });
   }
 
