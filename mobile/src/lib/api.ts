@@ -1,4 +1,5 @@
 import { credentials } from './storage';
+import type { SavedCard } from './savedCards';
 import type { RedeemResponse } from './socialSignIn';
 import type { DirectoryAnswer } from './directory';
 import type { PortalProfile } from './profile';
@@ -1434,6 +1435,35 @@ export class ApiClient {
     return this.request(`/patient-portal/${patientId}/invoices/${encodeURIComponent(invoiceId)}/pay`, {
       method: 'POST',
       body: '{}',
+    });
+  }
+
+  /** Cards the patient keeps with the practice (Stripe, on the practice's account). */
+  listSavedCards(patientId: string): Promise<{ enabled: boolean; cards: SavedCard[] }> {
+    return this.request(`/patient-portal/${patientId}/cards`);
+  }
+
+  /** A Stripe-hosted page where the patient adds a card; the card never touches this app. */
+  startCardSetup(patientId: string): Promise<{ url: string }> {
+    return this.request(`/patient-portal/${patientId}/cards/setup`, { method: 'POST', body: '{}' });
+  }
+
+  removeSavedCard(patientId: string, cardId: string): Promise<{ removed: boolean }> {
+    return this.request(`/patient-portal/${patientId}/cards/${encodeURIComponent(cardId)}`, { method: 'DELETE' });
+  }
+
+  /**
+   * Pay what is owed with a saved card. 'requires_action' means the bank wants the
+   * patient to confirm: nothing was charged, and the hosted pay link should be used.
+   */
+  payWithSavedCard(
+    patientId: string,
+    invoiceId: string,
+    cardId: string
+  ): Promise<{ status: 'paid' | 'requires_action'; amount?: number; currency?: string }> {
+    return this.request(`/patient-portal/${patientId}/invoices/${encodeURIComponent(invoiceId)}/pay-saved`, {
+      method: 'POST',
+      body: JSON.stringify({ paymentMethodId: cardId }),
     });
   }
 
