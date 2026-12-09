@@ -59,6 +59,10 @@ router.post('/', async (req, res) => {
           await require('../services/giftVouchers').onSalePaid(pool, ((event.data.object || {}).metadata || {}).practice_id, result.invoiceId);
         }
         break;
+      // Saved-card and card-reader charges (recorded by the app too; idempotent on the intent).
+      case 'payment_intent.succeeded':
+        result = await require('../services/cardPresent').recordIntentSucceeded(pool, event);
+        break;
       // Card-billed patient memberships (Stripe subscriptions on the practice's account).
       case 'invoice.paid':
         result = await require('../services/memberships').onInvoicePaid(pool, event);

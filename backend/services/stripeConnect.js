@@ -495,4 +495,4 @@ async function payWithSavedCard(pool, db, practiceId, patientId, invoiceId, paym
   return { status: 'paid', amount: fromMinor(amount, currency), currency, paymentId: rec.paymentId };
 }
 
-module.exports = { listCards, startCardSetup, removeCard, payWithSavedCard, ensureCustomer, applyCardPayment, recordRefund, fetchAndSave, accountState, status, startOnboarding, refresh, disconnect, createPayLink, recordCheckoutPayment, saveAccount, toMinor, fromMinor, feeBps };
+module.exports = { payableInvoice, chargeablePractice, tenantSchema, listCards, startCardSetup, removeCard, payWithSavedCard, ensureCustomer, applyCardPayment, recordRefund, fetchAndSave, accountState, status, startOnboarding, refresh, disconnect, createPayLink, recordCheckoutPayment, saveAccount, toMinor, fromMinor, feeBps };

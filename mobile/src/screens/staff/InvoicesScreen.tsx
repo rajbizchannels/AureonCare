@@ -3,13 +3,14 @@ import {
   Alert, FlatList, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Banknote, Receipt, Search, X } from 'lucide-react-native';
+import { Banknote, CreditCard, Receipt, Search, X } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import {
   Card, Chip, EmptyState, ErrorNote, Field, PrimaryButton, SecondaryButton, SectionLabel, Segmented, Skeleton,
 } from '@/components/ui';
 import type { ChipTone } from '@/components/ui';
 import { DocumentActions } from '@/components/DocumentActions';
+import { CardReaderPanel } from '@/components/CardReaderPanel';
 import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { localDay } from '@/lib/time';
@@ -147,6 +148,7 @@ const PaymentsSheet: React.FC<{
   const [busy, setBusy] = useState(false);
   const [voiding, setVoiding] = useState<{ id: string; reason: string } | null>(null);
   const [docError, setDocError] = useState<string | null>(null);
+  const [reading, setReading] = useState(false);
 
   const loaded = useResource<InvoicePayments | null>(
     () => (invoice ? api.getInvoicePayments(invoice.id) : Promise.resolve(null)),
@@ -166,6 +168,7 @@ const PaymentsSheet: React.FC<{
     setNotice(null);
     setVoiding(null);
     setDocError(null);
+    setReading(false);
     onClose();
   }, [onClose]);
 
@@ -215,6 +218,19 @@ const PaymentsSheet: React.FC<{
     }
   }, [api, invoice, voiding, applied]);
 
+  // A reader payment is recorded by the server; re-read the invoice and its payments.
+  const readerPaid = useCallback(async () => {
+    if (!invoice) return;
+    try {
+      const fresh = await api.getInvoicePayments(invoice.id);
+      setData(fresh);
+      onChanged(invoice.id, fresh.invoice);
+      setNotice('Card payment taken on the reader and recorded.');
+    } catch {
+      void loaded.reload();
+    }
+  }, [api, invoice, onChanged, loaded]);
+
   const set = (patch: Partial<PaymentDraft>) => setDraft((d) => (d ? { ...d, ...patch } : d));
   const fieldError = (f: string) => (problem?.field === f ? problem.message : undefined);
 
@@ -252,7 +268,15 @@ const PaymentsSheet: React.FC<{
             {notice ? <Text style={styles.notice} accessibilityLiveRegion="polite">{notice}</Text> : null}
             {problem && !draft ? <ErrorNote message={problem.message} /> : null}
 
-            {draft ? (
+            {reading ? (
+              <CardReaderPanel
+                invoiceId={invoice.id}
+                balanceDue={inv.balanceDue}
+                money={(v) => money(v)}
+                onPaid={() => void readerPaid()}
+                onClose={() => setReading(false)}
+              />
+            ) : draft ? (
               <Card style={styles.form}>
                 <Text style={styles.formTitle}>Record a payment</Text>
                 <View style={styles.methods}>
@@ -305,15 +329,26 @@ const PaymentsSheet: React.FC<{
                 <SecondaryButton label="Cancel" onPress={() => { setDraft(null); setProblem(null); }} />
               </Card>
             ) : canRecordPayments(role) && !closed ? (
-              <PrimaryButton
-                label="Record payment"
-                icon={<Banknote size={18} color={colors.onAccent} />}
-                onPress={() => {
-                  setNotice(null);
-                  setProblem(null);
-                  setDraft(blankPaymentDraft(inv.balanceDue, today));
-                }}
-              />
+              <View style={styles.actions}>
+                <PrimaryButton
+                  label="Take card payment"
+                  icon={<CreditCard size={18} color={colors.onAccent} />}
+                  onPress={() => {
+                    setNotice(null);
+                    setProblem(null);
+                    setReading(true);
+                  }}
+                />
+                <SecondaryButton
+                  label="Record cash, cheque or transfer"
+                  icon={<Banknote size={18} color={colors.accent} />}
+                  onPress={() => {
+                    setNotice(null);
+                    setProblem(null);
+                    setDraft(blankPaymentDraft(inv.balanceDue, today));
+                  }}
+                />
+              </View>
             ) : null}
 
             <SectionLabel>Payments</SectionLabel>
@@ -474,4 +509,5 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   voidForm: { gap: space.sm },
   voidActions: { flexDirection: 'row', gap: space.sm },
   hint: { ...type.xs, color: c.textMuted },
+  actions: { gap: space.sm },
 }));
