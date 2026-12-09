@@ -204,6 +204,8 @@ export interface Appointment {
   reason: string | null;
   notes: string | null;
   meeting_url?: string | null;
+  /** The site; null means the practice's primary site. */
+  location_id?: string | null;
   provider?: ProviderRef | null;
   /** Joined in by GET /appointments — absent from the portal's own list. */
   patient?: string | null;

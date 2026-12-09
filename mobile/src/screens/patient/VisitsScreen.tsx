@@ -11,6 +11,9 @@ import { radius, space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 import type { Appointment } from '@/lib/api';
 import { timeOf, toDate } from '@/lib/time';
+import { calendarEligible } from '@/lib/calendarEvents';
+import { removeCalendarEvent } from '@/lib/deviceCalendar';
+import { CalendarButton, useCalendarScope } from '@/components/CalendarButton';
 
 /** Upcoming and past, split by a segmented control rather than two screens. */
 export const PatientVisitsScreen: React.FC = () => {
@@ -21,6 +24,8 @@ export const PatientVisitsScreen: React.FC = () => {
   const [segment, setSegment] = useState<'upcoming' | 'past'>('upcoming');
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [calendarNote, setCalendarNote] = useState<string | null>(null);
+  const calendarScope = useCalendarScope();
 
   const visits = useResource<Appointment[]>(
     () => (account ? api.listPatientAppointments(account.id) : Promise.resolve([])),
@@ -61,6 +66,8 @@ export const PatientVisitsScreen: React.FC = () => {
               setActionError(null);
               api
                 .cancelAppointment(account.id, item.id)
+                // Take the visit out of the phone's calendar too, if it was added there.
+                .then(() => removeCalendarEvent(calendarScope, item.id).catch(() => false))
                 .then(() => visits.reload())
                 .catch((e: unknown) =>
                   setActionError(e instanceof Error ? e.message : 'Could not cancel. Try again.')
@@ -71,8 +78,13 @@ export const PatientVisitsScreen: React.FC = () => {
         ]
       );
     },
-    [api, account, visits]
+    [api, account, visits, calendarScope]
   );
+
+  const onCalendarMessage = useCallback((message: string | null, isError?: boolean) => {
+    setCalendarNote(message && !isError ? message : null);
+    setActionError(message && isError ? message : null);
+  }, []);
 
   return (
     <View style={styles.fill}>
@@ -101,6 +113,9 @@ export const PatientVisitsScreen: React.FC = () => {
             onRetry={visits.error ? () => void visits.retry() : undefined}
           />
         </View>
+      ) : null}
+      {calendarNote ? (
+        <Text style={[styles.note, { paddingHorizontal: gutter }]} accessibilityLiveRegion="polite">{calendarNote}</Text>
       ) : null}
 
       {visits.loading ? (
@@ -151,6 +166,9 @@ export const PatientVisitsScreen: React.FC = () => {
                     />
                   ) : null}
                 </View>
+                {segment === 'upcoming' && calendarEligible(item) ? (
+                  <CalendarButton appointment={item} audience="patient" onMessage={onCalendarMessage} compact />
+                ) : null}
               </View>
 
               {isJoinable(item) ? (
@@ -201,6 +219,7 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   segmentLabel: { ...type.sm, color: c.textMuted },
   segmentLabelOn: { color: c.text, fontWeight: '600' },
   list: { paddingVertical: space.sm, gap: space.sm, flexGrow: 1 },
+  note: { ...type.sm, color: c.successText, paddingBottom: space.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   dateCol: { width: 46, alignItems: 'center' },
   month: { ...type.xs, color: c.textMuted, letterSpacing: 0.5 },

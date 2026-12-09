@@ -118,6 +118,7 @@ these):
 | Camera (`NSCameraUsageDescription`, `CAMERA`) | both | Taking a photo to attach to a secure message or record |
 | Photo library (`NSPhotoLibraryUsageDescription`) | iOS | Attaching an existing photo |
 | Face ID (`NSFaceIDUsageDescription`, `USE_BIOMETRIC`, plus `USE_FINGERPRINT` from the plugin for Android 7–8) | both | Optional biometric unlock |
+| Calendar (`NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription`, `READ_CALENDAR`, `WRITE_CALENDAR`; `expo-calendar` plugin with reminders off) | both | **Add to calendar** on a patient's upcoming visit or a staff appointment. Asked only when that button is tapped, never at launch. Full access (not write-only) is needed so the app can update the event it added when a visit moves, and remove it when the patient cancels |
 
 The microphone is **not** requested: video visits open in the provider's own
 app (Zoom, Teams, Meet, Webex) or the browser. Notifications are **not**
@@ -289,6 +290,7 @@ third-party analytics or crash SDK in the app today; re-check if one is added.
 | Identifiers → User ID | Yes: account ID | App functionality |
 | Identifiers → Device ID | No | — |
 | Usage data, Diagnostics, Location, Contacts, Browsing history | No | — |
+| Calendar events (not an Apple data type; no "collected" answer) | **No**: the app writes an event to the phone's calendar and keeps its id on the device. Nothing is read from the calendar or sent to the server | — |
 
 Also add the **privacy policy URL** and, under App Information, set the
 **age rating** (section 6.6) and **category: Medical**.
@@ -306,6 +308,12 @@ Play Console → App content → Data safety. The same facts as above:
   - Photos and videos: photos (attachments).
   - Messages: other in-app messages.
   - Files and docs: documents and form submissions.
+  - **Calendar events: not collected.** The calendar permission is used on
+    the device only: the app adds or updates an appointment in the phone's
+    calendar and sends nothing from the calendar to any server, which is not
+    "collection" under Google's definition. Answer *No* for Calendar, and
+    justify `READ_CALENDAR`/`WRITE_CALENDAR` (if asked) as "adds the user's
+    appointments to their calendar on request".
 - **Data shared**: answer "No" for transfers to third parties *by the app*.
   Data goes to the practice's own AureonCare service. Have legal confirm how
   subprocessors (listed at aureoncare.tech/subprocessors.html) should be
@@ -437,6 +445,10 @@ and keep it working:
    - "Account deletion: More → About → Delete my account."
    - "Video visits open in the provider's own app or the browser."
    - "Biometric unlock is optional: More → Security."
+   - "Calendar access is requested only when the user taps Add to calendar on
+     an appointment. Staff calendar events show the patient's initials only
+     and no clinical details, because device calendars sync to other
+     accounts."
    - "Call and Email on the staff Waitlist open the phone's dialler and mail
      app; nothing is sent from the app itself."
 5. Check before every submission that the demo accounts still sign in, and
