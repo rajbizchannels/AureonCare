@@ -11,6 +11,7 @@ import NewQuoteForm from '../components/forms/NewQuoteForm';
 import NewInvoiceForm from '../components/forms/NewInvoiceForm';
 import NewCouponForm from '../components/forms/NewCouponForm';
 import NewBillingPaymentForm from '../components/forms/NewBillingPaymentForm';
+import InvoicePaymentsPanel from '../components/billing/InvoicePaymentsPanel';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { useAudit } from '../hooks/useAudit';
 import ClaimCheckDialog from '../components/rcm/ClaimCheckDialog';
@@ -48,6 +49,10 @@ const RCMView = ({
   // Claim check before submission (services/claimScrubber.js on the server, which also enforces it).
   const [claimCheck, setClaimCheck] = useState(null); // { claim, scrub, loading }
   const canOverrideScrub = ['admin', 'billing_manager'].includes(user && user.role);
+  // Recording / voiding payments: Accounts → Payments (admin and billing manager by default; the
+  // server decides — this only hides the buttons from roles that would be refused).
+  const canRecordPayments = ['admin', 'billing_manager'].includes(user && user.role);
+  const [paymentsInvoice, setPaymentsInvoice] = useState(null);
   const startSubmit = async (claim) => {
     setClaimCheck({ claim, scrub: null, loading: true });
     try {
@@ -1374,6 +1379,10 @@ const RCMView = ({
                   <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(invoice.status)}`}>{invoice.status?.replace('_', ' ')}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
+                      <button onClick={() => setPaymentsInvoice(invoice)}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Payments (record cash, cheque, bank transfer)" data-testid="invoice-payments">
+                        <DollarSign className={`w-4 h-4 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} />
+                      </button>
                       {parseFloat(invoice.balanceDue) > 0 && !['draft', 'paid', 'cancelled', 'void'].includes(invoice.status) ? (
                         <button onClick={async () => {
                           try {
@@ -1420,6 +1429,15 @@ const RCMView = ({
           </table>
         </div>
       </div>
+      {paymentsInvoice && (
+        <InvoicePaymentsPanel
+          theme={theme} api={api} invoice={paymentsInvoice} currency={currency} canRecord={canRecordPayments}
+          addNotification={addNotification}
+          onClose={() => setPaymentsInvoice(null)}
+          onChanged={(inv) => setBillingInvoices(prev => prev.map(i => (i.id === inv.id
+            ? { ...i, status: inv.status, amountPaid: inv.amountPaid, balanceDue: inv.balanceDue } : i)))}
+        />
+      )}
     </div>
   );
 

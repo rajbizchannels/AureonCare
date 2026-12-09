@@ -1,7 +1,15 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
 const { sendDbError } = require('../utils/dbErrors');
+const { requireModulePermission } = require('../middleware/modulePermissions');
 const router = express.Router();
+
+// Payments follow Accounts → Payments in Roles & Permissions: by default admin and billing_manager
+// record and void, other staff may only look.
+const canViewPayments = requireModulePermission('accounts', 'payments', 'view');
+const canRecordPayments = requireModulePermission('accounts', 'payments', 'create');
+const canEditPayments = requireModulePermission('accounts', 'payments', 'edit');
+const canVoidPayments = requireModulePermission('accounts', 'payments', 'delete');
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 
@@ -443,6 +451,43 @@ router.post('/invoices/:id/pay-link', async (req, res) => {
   } catch (e) { fail(res, e, 'create the pay link'); }
 });
 
+// ── Payments taken at the desk or by bank (cash, cheque, bank transfer, other) ──────────────
+// services/manualPayments.js. Card payments come from Stripe and are refunded there.
+const MP = require('../services/manualPayments');
+const paymentFail = (res, e, what) => {
+  if (e.statusCode) {
+    return res.status(e.statusCode).json({ error: e.message, ...(e.field ? { field: e.field } : {}), ...(e.code ? { code: e.code } : {}),
+      ...(e.balanceDue != null ? { balanceDue: e.balanceDue } : {}) });
+  }
+  console.error(`[billing] ${what}:`, e.message);
+  if (sendDbError(res, e, `Failed to ${what}`)) return;
+  return res.status(500).json({ error: `Failed to ${what}` });
+};
+const actorOf = (req) => ({ id: req.user && req.user.id, email: req.user && req.user.email, role: req.user && req.user.role, ip: req.ip });
+async function practiceZone(req) {
+  try {
+    const { rows: [p] } = await req.db.query('SELECT timezone FROM public.practices WHERE id::text = $1::text', [req.tenant && req.tenant.practiceId]);
+    return p && p.timezone;
+  } catch (_) { return null; }
+}
+
+router.get('/invoices/:id/payments', canViewPayments, async (req, res) => {
+  try { res.json(await MP.list(req.db, req.params.id)); } catch (e) { paymentFail(res, e, 'load the payments'); }
+});
+router.post('/invoices/:id/payments', canRecordPayments, async (req, res) => {
+  try {
+    res.status(201).json(await MP.record(req.db, req.params.id, req.body, actorOf(req), { tz: await practiceZone(req) }));
+  } catch (e) { paymentFail(res, e, 'record the payment'); }
+});
+const voidHandler = async (req, res) => {
+  try {
+    const reason = (req.body && req.body.reason) || req.query.reason;
+    res.json(await MP.voidPayment(req.db, req.params.id, req.params.paymentId, reason, actorOf(req)));
+  } catch (e) { paymentFail(res, e, 'void the payment'); }
+};
+router.post('/invoices/:id/payments/:paymentId/void', canVoidPayments, voidHandler);
+router.delete('/invoices/:id/payments/:paymentId', canVoidPayments, voidHandler);
+
 // Superbill for one invoice (self-pay / out-of-network reimbursement). ?format=json for the data.
 router.get('/invoices/:id/superbill', async (req, res) => {
   try {
@@ -753,7 +798,8 @@ router.get('/payments', async (req, res) => {
 });
 
 // Create billing payment
-router.post('/payments', async (req, res) => {
+// Gated like the invoice payment routes: any signed-in staff member could record a payment here.
+router.post('/payments', canRecordPayments, async (req, res) => {
   const { invoiceId, patientId, amount, paymentMethod, paymentDate, status, transactionId, referenceNumber, notes } = req.body;
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const client = await req.app.locals.pool.connect();
@@ -806,7 +852,7 @@ router.post('/payments', async (req, res) => {
 });
 
 // Update billing payment
-router.put('/payments/:id', async (req, res) => {
+router.put('/payments/:id', canEditPayments, async (req, res) => {
   const { amount, paymentMethod, paymentDate, status, transactionId, referenceNumber, notes } = req.body;
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -836,7 +882,7 @@ router.put('/payments/:id', async (req, res) => {
 });
 
 // Delete billing payment
-router.delete('/payments/:id', async (req, res) => {
+router.delete('/payments/:id', canVoidPayments, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query('DELETE FROM billing_payments WHERE id = $1 RETURNING *', [req.params.id]);

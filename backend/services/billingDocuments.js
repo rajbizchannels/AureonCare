@@ -78,7 +78,7 @@ async function statementData(pool, db, practiceId, patientId, { from, to } = {})
   for (const p of pays) {
     const net = Number(p.amount);
     if (before(p.payment_date)) { opening -= net - Number(p.refunded); continue; }
-    lines.push({ date: iso(p.payment_date), kind: 'payment', reference: p.payment_number, description: `Payment${p.invoice_number ? ` — ${p.invoice_number}` : ''} (${String(p.payment_method || '').replace('_', ' ')})`, amount: -net });
+    lines.push({ date: iso(p.payment_date), kind: 'payment', reference: p.payment_number, description: `Payment${p.invoice_number ? ` — ${p.invoice_number}` : ''} (${p.payment_method === 'check' ? 'cheque' : String(p.payment_method || '').replace(/_/g, ' ')})`, amount: -net });
     if (Number(p.refunded) > 0) lines.push({ date: iso(p.payment_date), kind: 'refund', reference: p.payment_number, description: `Refund — ${p.payment_number}`, amount: Number(p.refunded) });
   }
   lines.sort((a, b) => a.date.localeCompare(b.date) || (a.kind === 'charge' ? -1 : 1));
