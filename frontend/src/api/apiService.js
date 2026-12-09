@@ -3140,6 +3140,29 @@ const api = {
     return response.json();
   },
   // Card payment link for what is owed (Stripe Checkout on the practice's own connected account).
+  // Cash / cheque / bank-transfer payments on an invoice (card payments come from Stripe).
+  getInvoicePayments: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to load the payments'), { status: response.status });
+    return body;
+  },
+  recordInvoicePayment: async (id, data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to record the payment'), { status: response.status, field: body.field, code: body.code });
+    return body;
+  },
+  voidInvoicePayment: async (id, paymentId, reason) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments/${paymentId}/void`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to void the payment'), { status: response.status, code: body.code });
+    return body;
+  },
   createInvoicePayLink: async (id) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/pay-link`, { method: 'POST' });
     const body = await response.json().catch(() => ({}));
