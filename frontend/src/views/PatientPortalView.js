@@ -6,7 +6,7 @@ import PortalMealPlanPanel from '../components/portal/PortalMealPlanPanel';
 import PortalFoodDiaryPanel from '../components/portal/PortalFoodDiaryPanel';
 import { usePortalFeatures } from '../components/portal/portalApi';
 import { openPdf } from '../utils/openPdf';
-import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple } from 'lucide-react';
+import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple, CalendarClock } from 'lucide-react';
 import DynamicFormRenderer from '../components/forms/DynamicFormRenderer';
 import { FORM_TEMPLATES } from '../data/formTemplates';
 import { formatDate, formatTime, toLocalDateString } from '../utils/formatters';
@@ -125,6 +125,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   });
   const [editAvailableSlots, setEditAvailableSlots] = useState([]);
   const [loadingEditSlots, setLoadingEditSlots] = useState(false);
+  // Reschedule mode: the edit form shows only the slot picker and confirms the move.
+  const [rescheduleMode, setRescheduleMode] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
   const [appointmentToCancel, setAppointmentToCancel] = useState(null);
   const [waitlistConfirmation, setWaitlistConfirmation] = useState(null);
@@ -565,14 +567,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     setLoadingSlots(true);
     try {
-      const response = await apiFetch(`/scheduling/slots/${providerId}?date=${date}`);
-      if (response.ok) {
-        const slots = await response.json();
-        setAvailableSlots(slots);
-      } else {
-        console.error('Failed to fetch available slots');
-        setAvailableSlots([]);
-      }
+      // The portal's own slot list: the same rules the booking itself is checked against.
+      const slots = await api.portalGetAppointmentSlots(user.id, { providerId, date, appointmentType: bookingData.type });
+      setAvailableSlots(Array.isArray(slots) ? slots : []);
     } catch (error) {
       console.error('Error fetching available slots:', error);
       setAvailableSlots([]);
@@ -588,7 +585,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     } else {
       setAvailableSlots([]);
     }
-  }, [bookingData.providerId, bookingData.date]);
+    // The appointment type sets the slot length. fetchAvailableSlots is recreated each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookingData.providerId, bookingData.date, bookingData.type]);
 
   const fetchEditAvailableSlots = async (providerId, date) => {
     if (!providerId || !date) {
@@ -598,14 +597,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     setLoadingEditSlots(true);
     try {
-      const response = await apiFetch(`/scheduling/slots/${providerId}?date=${date}`);
-      if (response.ok) {
-        const slots = await response.json();
-        setEditAvailableSlots(slots);
-      } else {
-        console.error('Failed to fetch available slots for editing');
-        setEditAvailableSlots([]);
-      }
+      // appointment_id: the slots keep this appointment's length and it never blocks its own time.
+      const slots = await api.portalGetAppointmentSlots(user.id, { providerId, date, appointmentId: editingAppointment && editingAppointment.id });
+      setEditAvailableSlots(Array.isArray(slots) ? slots : []);
     } catch (error) {
       console.error('Error fetching available slots for editing:', error);
       setEditAvailableSlots([]);
@@ -621,6 +615,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     } else {
       setEditAvailableSlots([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editAppointmentData.providerId, editAppointmentData.date, editingAppointment]);
 
   const handleAddPreferredPharmacy = async () => {
@@ -669,12 +664,18 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       const timeStr = bookingData.time; // HH:MM
       const startTimeStr = `${dateStr} ${timeStr}:00`; // YYYY-MM-DD HH:MM:SS
 
-      // Calculate end time (30 minutes later) without timezone conversion
+      // The chosen slot carries its end (the appointment type's length); 30 minutes otherwise.
+      const chosen = availableSlots.find(sl => String(sl.startTime || '').slice(0, 16) === `${dateStr}T${timeStr}`);
       const [hours, minutes] = timeStr.split(':').map(Number);
       const endMinutes = minutes + 30;
       const endHours = hours + Math.floor(endMinutes / 60);
       const endMins = endMinutes % 60;
-      const endTimeStr = `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
+      const endTimeStr = chosen && chosen.endTime
+        ? String(chosen.endTime).replace('T', ' ')
+        : `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
+      const durationMinutes = chosen && chosen.endTime
+        ? Math.round((new Date(chosen.endTime) - new Date(chosen.startTime)) / 60000)
+        : 30;
 
       const appointmentData = {
         // Send the user's id as both patient_id and user_id for backend to resolve
@@ -683,7 +684,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         provider_id: bookingData.providerId || null,
         start_time: startTimeStr,
         end_time: endTimeStr,
-        duration_minutes: 30,
+        duration_minutes: durationMinutes,
         appointment_type: bookingData.type,
         reason: bookingData.reason,
         status: 'Scheduled'
@@ -718,7 +719,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     }
   };
 
-  const handleEditAppointment = (appointment) => {
+  const handleEditAppointment = (appointment, { reschedule = false } = {}) => {
     // Prevent editing canceled or completed appointments
     if (appointment.status === 'cancelled' || appointment.status === 'canceled') {
       addNotification('alert', 'Cannot edit a cancelled appointment');
@@ -734,6 +735,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     const date = toLocalDateString(startTime);
     const time = startTime.toTimeString().slice(0, 5);
 
+    setRescheduleMode(reschedule);
     setEditingAppointment(appointment);
     setEditAppointmentData({
       date: date,
@@ -744,46 +746,50 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     });
   };
 
+  const closeAppointmentEditor = () => {
+    setEditingAppointment(null);
+    setRescheduleMode(false);
+    setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
+    setEditAvailableSlots([]);
+  };
+
+  // A new time or provider is a reschedule (the server checks the slot, the notice period and the
+  // practice's rules, and keeps any deposit on the same appointment); otherwise only the reason changes.
   const handleUpdateAppointment = async (e) => {
     e.preventDefault();
+    if (!editingAppointment) return;
+    const dateStr = (editAppointmentData.date || '').split('T')[0]; // YYYY-MM-DD
+    const timeStr = editAppointmentData.time; // HH:MM
+    const startTimeStr = dateStr && timeStr ? `${dateStr} ${timeStr}:00` : null; // practice clock time
+    const current = new Date(editingAppointment.start_time);
+    const currentStr = `${toLocalDateString(current)} ${current.toTimeString().slice(0, 5)}:00`;
+    const providerChanged = Boolean(editAppointmentData.providerId)
+      && String(editAppointmentData.providerId) !== String(editingAppointment.provider_id || '');
+    const moving = Boolean(startTimeStr && (startTimeStr !== currentStr || providerChanged));
     try {
-      // Format date and time without timezone conversion
-      // User selects local time, we should send exactly what they selected
-      const dateStr = editAppointmentData.date.split('T')[0]; // YYYY-MM-DD
-      const timeStr = editAppointmentData.time; // HH:MM
-      const startTimeStr = `${dateStr} ${timeStr}:00`; // YYYY-MM-DD HH:MM:SS
-
-      // Calculate end time (30 minutes later) without timezone conversion
-      const [hours, minutes] = timeStr.split(':').map(Number);
-      const endMinutes = minutes + 30;
-      const endHours = hours + Math.floor(endMinutes / 60);
-      const endMins = endMinutes % 60;
-      const endTimeStr = `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
-
-      const appointmentData = {
-        startTime: startTimeStr,
-        endTime: endTimeStr,
-        appointmentType: editAppointmentData.type,
-        providerId: editAppointmentData.providerId || null,
-        reason: editAppointmentData.reason
-      };
-
-      await api.updatePatientAppointment(user.id, editingAppointment.id, appointmentData);
-
-      addNotification('success', t.appointmentUpdatedSuccessfully || 'Appointment updated successfully');
-
-      // Show success confirmation
-      setConfirmationMessage('Your appointment has been updated successfully!');
+      if (moving) {
+        const moved = await api.portalRescheduleAppointment(user.id, editingAppointment.id, {
+          start_time: startTimeStr,
+          ...(providerChanged ? { provider_id: editAppointmentData.providerId } : {}),
+          ...(!rescheduleMode && editAppointmentData.reason ? { reason: editAppointmentData.reason } : {}),
+        });
+        const depositNote = moved && moved.deposit && moved.deposit.carriedOver
+          ? ' Your deposit stays with this appointment.' : '';
+        addNotification('success', t.appointmentRescheduled || 'Appointment rescheduled');
+        setConfirmationMessage(`Your appointment has been moved to ${formatDate(startTimeStr.replace(' ', 'T'))} at ${formatTime(startTimeStr.replace(' ', 'T'))}.${depositNote}`);
+      } else {
+        await api.updatePatientAppointment(user.id, editingAppointment.id, { reason: editAppointmentData.reason });
+        addNotification('success', t.appointmentUpdatedSuccessfully || 'Appointment updated successfully');
+        setConfirmationMessage('Your appointment has been updated successfully!');
+      }
       setShowConfirmation(true);
-
-      // Reset editing state and refresh data
-      setEditingAppointment(null);
-      setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
-      setEditAvailableSlots([]);
+      closeAppointmentEditor();
       fetchPatientData();
     } catch (error) {
-      console.error('Error updating appointment:', error);
-      addNotification('alert', t.failedToUpdateAppointment || 'Failed to update appointment');
+      console.error('Error updating appointment:', error.message);
+      // The server says why (taken, outside hours, too close to the appointment, not allowed online).
+      addNotification('alert', error.message || t.failedToUpdateAppointment || 'Failed to update appointment');
+      if (error.conflictType) fetchEditAvailableSlots(editAppointmentData.providerId, editAppointmentData.date);
     }
   };
 
@@ -1110,6 +1116,16 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               {editingAppointment?.id === apt.id ? (
                 // Edit mode
                 <form onSubmit={handleUpdateAppointment} className="space-y-4">
+                  {rescheduleMode && (
+                    <div>
+                      <h3 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {t.rescheduleAppointment || 'Reschedule appointment'}
+                      </h3>
+                      <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                        {t.currentlyBookedFor || 'Currently'}: {formatDate(apt.start_time)} at {formatTime(apt.start_time)}
+                      </p>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1118,12 +1134,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       <input
                         type="date"
                         value={editAppointmentData.date}
-                        onChange={(e) => setEditAppointmentData({...editAppointmentData, date: e.target.value, providerId: '', time: ''})}
+                        onChange={(e) => setEditAppointmentData({...editAppointmentData, date: e.target.value, providerId: rescheduleMode ? editAppointmentData.providerId : '', time: ''})}
                         required
                         min={new Date().toISOString().split('T')[0]}
                         className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                       />
                     </div>
+                    {!rescheduleMode && (
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                         {t.appointmentTypeRequired}
@@ -1146,6 +1163,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ))}
                       </ThemedSelect>
                     </div>
+                    )}
                   </div>
 
                   {/* Provider Selection - shown after date */}
@@ -1222,6 +1240,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   )}
 
                   {/* Reason for Visit */}
+                  {!rescheduleMode && (
                   <div>
                     <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                       {t.reasonForVisit}
@@ -1234,21 +1253,29 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                     />
                   </div>
+                  )}
+                  {/* Confirm step: says plainly what will change before the move is made. */}
+                  {rescheduleMode && editAppointmentData.date && editAppointmentData.time && (
+                    <div className={`p-3 rounded-lg text-sm ${theme === 'dark' ? 'bg-blue-900/30 text-blue-200' : 'bg-blue-50 text-blue-800'}`}>
+                      {t.moveAppointmentFrom || 'Move your appointment from'} {formatDate(apt.start_time)} {formatTime(apt.start_time)} {t.to || 'to'}{' '}
+                      {formatDate(`${editAppointmentData.date}T${editAppointmentData.time}:00`)} {formatTime(`${editAppointmentData.date}T${editAppointmentData.time}:00`)}?
+                      {apt.deposit_status && apt.deposit_status !== 'none' && (
+                        <span className="block mt-1">{t.depositCarriedOver || 'Your deposit stays with this appointment.'}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+                      disabled={rescheduleMode && !editAppointmentData.time}
+                      className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 disabled:opacity-50 rounded-lg text-white font-medium transition-colors"
                     >
                       <Check className="w-4 h-4" />
-                      {t.saveChanges}
+                      {rescheduleMode ? (t.confirmNewTime || 'Confirm new time') : t.saveChanges}
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditingAppointment(null);
-                        setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
-                        setEditAvailableSlots([]);
-                      }}
+                      onClick={closeAppointmentEditor}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                     >
                       <X className="w-4 h-4" />
@@ -1300,6 +1327,16 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                        apt.status}
                     </span>
                     <div className="flex gap-2 mt-2">
+                      {['scheduled', 'confirmed', 'pending'].includes(apt.status) && new Date(apt.start_time) > new Date() && (
+                        <button
+                          onClick={() => handleEditAppointment(apt, { reschedule: true })}
+                          className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-blue-300' : 'bg-gray-200 hover:bg-gray-300 text-blue-700'}`}
+                          title={t.reschedule || 'Reschedule'}
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                          {t.reschedule || 'Reschedule'}
+                        </button>
+                      )}
                       {apt.status !== 'cancelled' && apt.status !== 'completed' && (
                         <button
                           onClick={() => handleEditAppointment(apt)}

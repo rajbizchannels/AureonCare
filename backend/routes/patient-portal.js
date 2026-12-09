@@ -468,37 +468,126 @@ router.get('/:patientId/appointments', async (req, res) => {
   }
 });
 
-// Update patient appointment
-router.put('/:patientId/appointments/:appointmentId', async (req, res) => {
+// A portal audit entry, written in the practice's own audit log. Best-effort: an audit failure is
+// logged and never undoes what the patient did.
+async function portalAudit(req, { action, resourceType = 'appointment', resourceId = null, description, appointmentId = null, oldValues = null, newValues = null }) {
   try {
-    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped on /:patientId routes
-    const { patientId, appointmentId } = req.params;
-    const { startTime, endTime, reason, notes, appointmentType, providerId } = req.body;
+    await req.db.query(
+      `INSERT INTO audit_logs (user_id, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                               action_description, module, old_values, new_values, patient_id, appointment_id, status, metadata)
+       VALUES ($1, 'patient', $2, $3, $4, $5, $6, $7, $8, 'Patient portal', $9, $10, $1, $11, 'success', '{"source":"patient_portal"}'::jsonb)`,
+      [req.params.patientId, req.ip, req.get('user-agent') || null, action, resourceType,
+       resourceType === 'appointment' ? 'Appointment' : resourceType, resourceId, description,
+       oldValues ? JSON.stringify(oldValues) : null, newValues ? JSON.stringify(newValues) : null, appointmentId]);
+  } catch (e) { console.error('[portal] audit write failed:', e.message); }
+}
 
-    const result = await pool.query(`
-      UPDATE appointments
-      SET
-        start_time = COALESCE($1, start_time),
-        end_time = COALESCE($2, end_time),
-        reason = COALESCE($3, reason),
-        notes = COALESCE($4, notes),
-        appointment_type = COALESCE($5, appointment_type),
-        provider_id = COALESCE($6, provider_id),
-        updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7 AND patient_id = $8
-      RETURNING *
-    `, [startTime, endTime, reason, notes, appointmentType, providerId, appointmentId, patientId]);
+const Avail = require('../services/appointmentAvailability');
 
-    if (result.rows.length === 0) {
-      return res.status(404).json({ error: 'Appointment not found' });
+// Moves one of this patient's appointments (shared by POST …/reschedule and PUT). Sends the response.
+async function rescheduleAndRespond(req, res, { startTime, providerId, reason }) {
+  const { patientId, appointmentId } = req.params;
+  try {
+    const out = await Avail.reschedule(req.db, {
+      patientId, appointmentId, practiceId: req.tenant && req.tenant.practiceId,
+      startTime, providerId, reason, actorId: patientId,
+    });
+    const appt = out.appointment;
+    await portalAudit(req, {
+      action: 'update', resourceId: appt.id, appointmentId: appt.id,
+      description: `Patient rescheduled the appointment from ${out.previousStartTime} to ${out.newStartTime}`,
+      oldValues: { start_time: out.previousStartTime }, newValues: { start_time: out.newStartTime, provider_id: appt.provider_id },
+    });
+    require('../services/notificationService')
+      .dispatch(req.db, 'appointment.rescheduled', { appointment: appt, previousStartTime: out.previousStartTime }).catch(() => {});
+    require('./calendar-sync').moveSyncedEvent(req.db, appt).catch(() => {});
+    const body = { ...appt, previous_start_time: appt.previous_start_time };
+    if (out.deposit) body.deposit = out.deposit;
+    return res.json(body);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json(e.body || { error: e.message });
+    console.error('[portal] reschedule:', e.message);
+    if (sendDbError(res, e, 'Failed to reschedule appointment')) return;
+    return res.status(500).json({ error: 'Failed to reschedule appointment' });
+  }
+}
+
+// Move an appointment to a new time (and optionally another provider at the practice). Body:
+// { start_time: 'YYYY-MM-DD HH:MM:SS' (practice clock; an ISO instant is converted), provider_id?, reason? }.
+// The appointment keeps its id, so a deposit stays on its invoice and is never asked for again.
+router.post('/:patientId/appointments/:appointmentId/reschedule', async (req, res) => {
+  const b = req.body || {};
+  const startTime = b.start_time || b.startTime;
+  if (!startTime) return res.status(400).json({ error: 'start_time is required', field: 'start_time' });
+  return rescheduleAndRespond(req, res, { startTime, providerId: b.provider_id || b.providerId || null, reason: b.reason || null });
+});
+
+// Update patient appointment. A change of time or provider is a reschedule and gets every check
+// that has; anything else changes only the reason for the visit.
+router.put('/:patientId/appointments/:appointmentId', async (req, res) => {
+  const { patientId, appointmentId } = req.params;
+  const b = req.body || {};
+  const startTime = b.start_time || b.startTime || null;
+  const providerId = b.provider_id || b.providerId || null;
+  try {
+    const { rows: [cur] } = await req.db.query(
+      `SELECT id, provider_id, to_char(start_time, 'YYYY-MM-DD HH24:MI:SS') AS s FROM appointments WHERE id::text = $1::text AND patient_id::text = $2::text`,
+      [appointmentId, patientId]);
+    if (!cur) return res.status(404).json({ error: 'Appointment not found' });
+    const zones = await Avail.zonesFor(req.db, patientId, req.tenant && req.tenant.practiceId);
+    const wanted = startTime ? Avail.normalizeStart(startTime, zones.inputTz) : null;
+    if (startTime && !wanted) return res.status(400).json({ error: 'start_time must be a date and time (YYYY-MM-DD HH:MM:SS).', field: 'start_time' });
+    const timeChanged = Boolean(wanted && wanted !== cur.s);
+    const providerChanged = Boolean(providerId && String(providerId) !== String(cur.provider_id || ''));
+    if (timeChanged || providerChanged) {
+      return rescheduleAndRespond(req, res, { startTime: wanted || cur.s, providerId, reason: b.reason || null });
     }
-
-    res.json(result.rows[0]);
+    const { rows: [updated] } = await req.db.query(
+      `UPDATE appointments SET reason = COALESCE($3, reason), updated_at = CURRENT_TIMESTAMP
+        WHERE id::text = $1::text AND patient_id::text = $2::text RETURNING *`,
+      [appointmentId, patientId, b.reason != null ? String(b.reason).slice(0, 1000) : null]);
+    res.json(updated);
   } catch (error) {
-    console.error('Error updating appointment:', error);
+    console.error('Error updating appointment:', error.message);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to update appointment')) return;
     res.status(500).json({ error: 'Failed to update appointment' });
+  }
+});
+
+// Free times on one day, by the same rules as booking and rescheduling. Query: provider_id, date
+// (YYYY-MM-DD), appointment_id when rescheduling (that appointment's length, and it never clashes
+// with itself), appointment_type for a new booking's length. Practice-local clock times.
+router.get('/:patientId/appointment-slots', async (req, res) => {
+  const { patientId } = req.params;
+  const providerId = req.query.provider_id || req.query.providerId;
+  const date = String(req.query.date || '');
+  const appointmentId = req.query.appointment_id || req.query.appointmentId || null;
+  if (!providerId) return res.status(400).json({ error: 'provider_id is required', field: 'provider_id' });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ error: 'date must be YYYY-MM-DD', field: 'date' });
+  try {
+    const practiceId = req.tenant && req.tenant.practiceId;
+    if (!(await Avail.providerAtPractice(req.db, providerId, practiceId))) {
+      return res.status(400).json({ error: 'That provider is not available at this practice.', field: 'provider_id' });
+    }
+    let duration = null;
+    if (appointmentId) {
+      const { rows: [a] } = await req.db.query(
+        `SELECT duration_minutes, EXTRACT(EPOCH FROM (end_time - start_time)) / 60 AS mins FROM appointments
+          WHERE id::text = $1::text AND patient_id::text = $2::text`, [appointmentId, patientId]);
+      if (!a) return res.status(404).json({ error: 'Appointment not found' });
+      duration = Number(a.duration_minutes) > 0 ? Number(a.duration_minutes) : Math.round(Number(a.mins)) || null;
+    }
+    if (!duration) duration = await Avail.typeDuration(req.db, req.query.appointment_type || req.query.appointmentType);
+    const zones = await Avail.zonesFor(req.db, patientId, practiceId);
+    const slots = await Avail.slotsFor(req.db, {
+      providerId, patientId, date, durationMinutes: duration || 30, excludeAppointmentId: appointmentId, tz: zones.clinicTz,
+    });
+    if (!slots) return res.status(400).json({ error: 'date must be YYYY-MM-DD', field: 'date' });
+    res.json(slots);
+  } catch (error) {
+    console.error('[portal] appointment slots:', error.message);
+    res.status(500).json({ error: 'Failed to load available times' });
   }
 });
 
@@ -1393,22 +1482,20 @@ router.post('/:patientId/appointments', async (req, res) => {
       end_time = toWallClock(end_time, tz);
     }
     let providerId = provider_id || null;
-    if (providerId) {
-      const ok = await req.app.locals.pool.query(
-        `SELECT 1 FROM providers p JOIN public.users u ON u.id = p.id WHERE p.id::text = $1::text AND EXISTS (SELECT 1 FROM public.memberships mem WHERE mem.user_id = u.id AND mem.practice_id = $2 AND mem.status = 'active')`,
-        [providerId, req.tenant.practiceId]);
-      if (!ok.rows.length) return res.status(400).json({ error: 'That provider is not available at this practice.' });
-      const busy = await db.query(
-        `SELECT 1 FROM appointments WHERE provider_id::text = $1::text
-           AND status NOT IN ('cancelled','canceled','completed') AND start_time < $3 AND end_time > $2 LIMIT 1`,
-        [providerId, start_time, end_time]);
-      if (busy.rows.length) return res.status(409).json({ error: 'That time is no longer available. Please choose another.', conflictType: 'provider' });
+    if (providerId && !(await Avail.providerAtPractice(db, providerId, req.tenant.practiceId))) {
+      return res.status(400).json({ error: 'That provider is not available at this practice.' });
     }
-    const mine = await db.query(
-      `SELECT 1 FROM appointments WHERE patient_id::text = $1::text
-         AND status NOT IN ('cancelled','canceled','completed') AND start_time < $3 AND end_time > $2 LIMIT 1`,
-      [patientId, start_time, end_time]);
-    if (mine.rows.length) return res.status(409).json({ error: 'You already have an appointment at that time.', conflictType: 'patient' });
+    // The same rules as rescheduling and the slot list (services/appointmentAvailability.js): the
+    // provider's other appointments and group sessions, their working hours where configured and
+    // time off, and the patient's own appointments.
+    const startWall = Avail.normalizeStart(start_time, null);
+    const endWall = Avail.normalizeStart(end_time, null);
+    if (!startWall || !endWall || endWall <= startWall) return res.status(400).json({ error: 'start_time and end_time must be valid times, end after start' });
+    const clash = await Avail.checkSlot(db, { providerId, patientId, start: startWall, end: endWall });
+    if (clash) {
+      const msg = clash.conflictType === 'provider' ? 'That time is no longer available. Please choose another.' : clash.error;
+      return res.status(409).json({ error: msg, conflictType: clash.conflictType });
+    }
     const { rows } = await db.query(
       `INSERT INTO appointments (patient_id, provider_id, practice_id, appointment_type, start_time, end_time,
                                  duration_minutes, reason, status, offering_id, created_at, updated_at)

@@ -1165,7 +1165,14 @@ const api = {
       headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to update appointment');
+    if (!response.ok) {
+      const d = await response.json().catch(() => ({}));
+      const err = new Error(d.error || 'Failed to update appointment');
+      err.status = response.status;
+      if (d.code) err.code = d.code;
+      if (d.conflictType) err.conflictType = d.conflictType;
+      throw err;
+    }
     return response.json();
   },
   deletePatientAppointment: async (patientId, appointmentId) => {
@@ -1234,6 +1241,8 @@ const api = {
       const data = await response.json().catch(() => ({}));
       const err = new Error(data.message || data.error || fail);
       err.status = response.status;
+      if (data.code) err.code = data.code;                         // e.g. notice_period, not_allowed
+      if (data.conflictType) err.conflictType = data.conflictType; // provider | patient | hours
       if (data.fieldErrors) err.fieldErrors = data.fieldErrors;   // a form's per-question problems
       throw err;
     }
@@ -1266,6 +1275,17 @@ const api = {
     api._portalCall(patientId, `/offerings${featured ? '?featured=true' : ''}`, { fail: 'Failed to load services' }),
   portalBookAppointment: (patientId, data) =>
     api._portalCall(patientId, '/appointments', { method: 'POST', body: data, fail: 'Failed to book appointment' }),
+  // Free times on one day, by the same rules as booking and rescheduling (practice clock time).
+  // appointmentId when rescheduling: that appointment's length, and it never blocks its own time.
+  portalGetAppointmentSlots: (patientId, { providerId, date, appointmentId, appointmentType } = {}) => {
+    const q = new URLSearchParams({ provider_id: providerId, date });
+    if (appointmentId) q.set('appointment_id', appointmentId);
+    if (appointmentType) q.set('appointment_type', appointmentType);
+    return api._portalCall(patientId, `/appointment-slots?${q.toString()}`, { fail: 'Failed to load available times' });
+  },
+  // Move an appointment: { start_time: 'YYYY-MM-DD HH:MM:SS', provider_id?, reason? }.
+  portalRescheduleAppointment: (patientId, appointmentId, data) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/reschedule`, { method: 'POST', body: data, fail: 'Failed to reschedule appointment' }),
   portalGetWaitlist: (patientId) => api._portalCall(patientId, '/waitlist', { fail: 'Failed to load waitlist' }),
   portalAddToWaitlist: (patientId, data) =>
     api._portalCall(patientId, '/waitlist', { method: 'POST', body: data, fail: 'Failed to add to waitlist' }),

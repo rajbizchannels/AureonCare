@@ -460,7 +460,9 @@ async function notifyAll(pool, { patient_id, provider_id }, buildMsg) {
     // Notification settings). Patients and the practice contact address are unaffected.
     let staff = null;
     if (role === 'doctor' && person.id && eventType) {
-      staff = await require('./staffNotifications').channelsFor(pool, { userId: person.id, role: 'doctor', eventKey: eventType });
+      // A move by the patient is "one of my appointments is changed" in the doctor's settings.
+      const settingsKey = eventType === 'appointment.rescheduled' ? 'appointment.updated' : eventType;
+      staff = await require('./staffNotifications').channelsFor(pool, { userId: person.id, role: 'doctor', eventKey: settingsKey });
       if (staff.in_app) {
         try {
           await pool.query('INSERT INTO notifications (user_id, type, message, read, created_at) VALUES ($1, $2, $3, false, NOW())',
@@ -538,6 +540,31 @@ const EVENTS = {
       const html = buildEmailHtml('Appointment Updated', '#F59E0B', escapeHtml(greeting), escapeHtml(intro), rows, null);
       const waText = `*Appointment Updated*\n\n${greeting}\n\n${intro}\n\nPatient: ${patient?.first_name} ${patient?.last_name}\nDoctor: Dr. ${provider?.first_name} ${provider?.last_name}\nNew Date: ${formatDate(appointment.start_time)}\nNew Time: ${formatTime(appointment.start_time)}${appointment.status ? `\nStatus: ${appointment.status}` : ''}`;
       return { subject: `Appointment Updated – ${formatDate(appointment.start_time)}`, html, whatsapp: waText, whatsappTemplate: apptTemplate('appointment_updated', role, person, { patient, provider }, appointment) };
+    });
+  },
+
+  // A patient moved their own appointment (portal / app). Same people as a booking: the patient,
+  // the provider (by their own notification settings) and the practice contact.
+  'appointment.rescheduled': async (pool, data) => {
+    const { appointment, previousStartTime } = data;
+    await notifyAll(pool, {
+      patient_id: appointment.patient_id,
+      provider_id: appointment.provider_id,
+    }, (role, person, { patient, provider }) => {
+      const greeting = `Dear ${person.first_name},`;
+      const intro = role === 'patient' ? 'Your appointment has been moved to a new time.'
+        : 'An appointment has been moved to a new time by the patient.';
+      const rows = [
+        detailRow('Patient', patient ? `${patient.first_name} ${patient.last_name}` : 'N/A'),
+        detailRow('Doctor', provider ? `Dr. ${provider.first_name} ${provider.last_name}` : 'N/A'),
+        detailRow('Was', previousStartTime ? `${formatDate(previousStartTime)} ${formatTime(previousStartTime)}` : null),
+        detailRow('New Date', formatDate(appointment.start_time)),
+        detailRow('New Time', formatTime(appointment.start_time)),
+        detailRow('Type', appointment.appointment_type),
+      ].join('');
+      const html = buildEmailHtml('Appointment Rescheduled', '#F59E0B', escapeHtml(greeting), escapeHtml(intro), rows, null);
+      const waText = `*Appointment Rescheduled*\n\n${greeting}\n\n${intro}\n\nPatient: ${patient?.first_name} ${patient?.last_name}\nDoctor: Dr. ${provider?.first_name} ${provider?.last_name}${previousStartTime ? `\nWas: ${formatDate(previousStartTime)} ${formatTime(previousStartTime)}` : ''}\nNew Date: ${formatDate(appointment.start_time)}\nNew Time: ${formatTime(appointment.start_time)}`;
+      return { subject: `Appointment Rescheduled – ${formatDate(appointment.start_time)}`, html, whatsapp: waText, whatsappTemplate: apptTemplate('appointment_updated', role, person, { patient, provider }, appointment) };
     });
   },
 
