@@ -755,7 +755,7 @@ const ViewEditModal = ({
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {editData.type}
-                      {editData.type === editingItem?.data?.appointment_type && statusSuffix(editData.appointment_type_status, t)}
+                      {editData.type === editingItem?.data?.appointment_type && statusSuffix(editData.appointment_type_status, t, editData.appointment_type_current_name)}
                     </p>
                   ) : (
                     <ThemedSelect
@@ -772,7 +772,7 @@ const ViewEditModal = ({
                         && (editingItem.data.appointment_type_status || appointmentTypes.length > 0)
                         && !appointmentTypes.some(type => type.name === editingItem.data.appointment_type) && (
                         <option value={editingItem.data.appointment_type}>
-                          {editingItem.data.appointment_type}{statusSuffix(editingItem.data.appointment_type_status || 'inactive', t)}
+                          {editingItem.data.appointment_type}{statusSuffix(editingItem.data.appointment_type_status || 'inactive', t, editingItem.data.appointment_type_current_name)}
                         </option>
                       )}
                       {appointmentTypes.map(type => (

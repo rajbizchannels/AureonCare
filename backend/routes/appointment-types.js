@@ -144,6 +144,12 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
         -- A user edit makes this row the practice's own; a specialty-pack upgrade must
         -- never overwrite it afterwards (tenant/007, services/specialtyPack.js).
         is_customised = true,
+        -- A rename keeps the old name: appointments store their type by name, so older ones
+        -- still match this type through previous_names (routes/appointments.js).
+        previous_names = CASE WHEN $1::text IS NOT NULL AND lower($1::text) <> lower(name)
+                                AND NOT (name = ANY(previous_names))
+                              THEN array_append(array_remove(previous_names, $1::text), name)
+                              ELSE array_remove(previous_names, COALESCE($1::text, '')) END,
         name = COALESCE($1, name),
         description = COALESCE($2, description),
         duration_minutes = COALESCE($3, duration_minutes),

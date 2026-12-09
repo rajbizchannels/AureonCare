@@ -17,10 +17,21 @@ const { sendDbError } = require('../utils/dbErrors');
 // Whether the type and service this appointment was booked with have since been turned off or
 // deleted ('inactive' / 'deleted', null while live or when the type is free text), so screens can
 // mark them. The appointment itself keeps its type name and service either way.
+//
+// A type renamed since the booking is matched through its previous_names: the status is then
+// 'renamed' and appointment_type_current_name carries what it is called now.
 const CATALOGUE_STATUS = `
-             (SELECT CASE WHEN t.deleted_at IS NOT NULL THEN 'deleted' WHEN t.is_active = false THEN 'inactive' END
-                FROM appointment_types t WHERE lower(t.name) = lower(a.appointment_type)
-               ORDER BY (t.deleted_at IS NULL) DESC, t.is_active DESC LIMIT 1) AS appointment_type_status,
+             (SELECT CASE WHEN lower(t.name) <> lower(a.appointment_type) THEN 'renamed'
+                          WHEN t.deleted_at IS NOT NULL THEN 'deleted' WHEN t.is_active = false THEN 'inactive' END
+                FROM appointment_types t
+               WHERE lower(t.name) = lower(a.appointment_type)
+                  OR lower(a.appointment_type) = ANY(SELECT lower(x) FROM unnest(t.previous_names) x)
+               ORDER BY (lower(t.name) = lower(a.appointment_type)) DESC, (t.deleted_at IS NULL) DESC, t.is_active DESC LIMIT 1) AS appointment_type_status,
+             (SELECT t.name FROM appointment_types t
+               WHERE lower(t.name) <> lower(a.appointment_type)
+                 AND lower(a.appointment_type) = ANY(SELECT lower(x) FROM unnest(t.previous_names) x)
+                 AND NOT EXISTS (SELECT 1 FROM appointment_types t2 WHERE lower(t2.name) = lower(a.appointment_type))
+               ORDER BY (t.deleted_at IS NULL) DESC LIMIT 1) AS appointment_type_current_name,
              (SELECT ho.name FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_name,
              (SELECT CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END
                 FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_status`;
