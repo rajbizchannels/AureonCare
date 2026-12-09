@@ -67,10 +67,11 @@ official pages are silent. The portals enforce the real limits, so trust the for
   (`src/build-grid-svg.py`): five shapes with fitted gradients. It is crisp at Grid sizes (32–160 px); at
   poster size a few edges are slightly uneven and the soft highlights of the 3D original are simplified. If the
   original artwork exists as a vector file, export that instead.
-- **Demo video (optional, recommended).** Both sites accept a YouTube or Vimeo link. The scripts in
-  `docs/demo/` (`VIDEO_STORYBOARD.md`, `VOICEOVER_SCRIPT.md`) describe a two-minute overview.
-- **Review links: done.** G2 https://www.g2.com/products/aureoncare/reviews and Capterra https://www.capterra.com/p/10304023/AureonCare/ are in `REVIEW_REQUESTS.md`. Swap in each
-  portal's direct review-form link if you want reviews credited to a campaign.
+- **Demo videos: done.** The videos are on https://www.youtube.com/@aureoncare. Add the channel (or the
+  overview video's own link) in each portal's media/video field; both G2 and Capterra accept YouTube links.
+- **Review links: done.** G2 review form https://www.g2.com/products/aureoncare/take_survey?entry_point=new_review_page&source_brand=g2&source_type=organic and the Capterra profile
+  https://www.capterra.com/p/10304023/AureonCare/ are in `REVIEW_REQUESTS.md`. If Capterra's vendor portal
+  gives you a direct review-form link, swap it in there.
 
 ## Refreshing the screenshots
 

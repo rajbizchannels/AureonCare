@@ -25,6 +25,7 @@ counts are measured (spaces included).
 | Vendor / company | RAJ Technologies |
 | Website | https://aureoncare.tech |
 | Sign-up / trial URL | https://app.aureoncare.tech |
+| Demo videos | https://www.youtube.com/@aureoncare (G2 and Capterra both take YouTube links in the media section) |
 | Deployment | Cloud, SaaS, web-based. On-premises or customer cloud by quote. |
 | Devices | Web browser (Windows, Mac, Linux, Chromebook); native companion app for iOS and Android (patients and clinicians) in development, not yet in the app stores |
 | Languages (interface) | English, German, French, Spanish, Arabic |
