@@ -179,7 +179,8 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const { rows: [dx] } = await pool.query(`INSERT INTO ${S}.diagnosis (patient_id, provider_id, diagnosis_code, diagnosis_name, status, diagnosed_date) VALUES ($1,$2,'F32.1','Moderate depressive episode','active',CURRENT_DATE) RETURNING id`, [P, doc.id]);
   const inv = await call('POST', '/api/billing/invoices', doc.token, { patientId: P, providerId: doc.id, status: 'sent', issueDate: day(-40), dueDate: day(-35), subtotal: 150, totalAmount: 150, diagnosisIds: [dx.id],
     items: [{ description: 'Psychotherapy, 53 minutes', quantity: 1, unitPrice: 150, total: 150, cptCode: '90837', icdCode: 'F32.1' }] });
-  await call('POST', '/api/billing/payments', doc.token, { invoiceId: inv.body.id, patientId: P, amount: 100, paymentMethod: 'credit_card', paymentDate: day(-30) });
+  // Recording a payment needs payment permission (front desk / billing / admin), not a clinician's.
+  await call('POST', '/api/billing/payments', admin.token, { invoiceId: inv.body.id, patientId: P, amount: 100, paymentMethod: 'credit_card', paymentDate: day(-30) });
   const sb = await call('GET', `/api/billing/invoices/${inv.body.id}/superbill?format=json`, doc.token);
   check(`a superbill carries the practice and provider identifiers, codes and payments (got ${sb.status})`, sb.status === 200
     && sb.body.practice.npi === '1234567893' && sb.body.practice.tax_id === 'IE1234567T' && sb.body.provider.npi === '1245319599'
