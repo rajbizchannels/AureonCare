@@ -38,6 +38,8 @@ import { PatientProfileScreen } from '@/screens/patient/ProfileScreen';
 import { PatientBillingScreen } from '@/screens/patient/BillingScreen';
 import { PatientClassesScreen } from '@/screens/patient/ClassesScreen';
 import { RecallsScreen } from '@/screens/staff/RecallsScreen';
+import { StaffWaitlistScreen } from '@/screens/staff/WaitlistScreen';
+import { canManageWaitlist } from '@/lib/waitlist';
 import { PatientMealPlanScreen } from '@/screens/patient/MealPlanScreen';
 import { NO_PORTAL_FEATURES, type PortalFeatures } from '@/lib/api';
 import { ChartSickNotesScreen } from '@/screens/staff/ChartSickNotesScreen';
@@ -379,6 +381,13 @@ const MORE_ROWS: {
     // The route is gated on the appointments module; staff only.
     requires: (c) => c.role !== 'patient' && c.can('appointments'),
   },
+  {
+    key: 'waitlist',
+    label: 'Waitlist',
+    screen: 'Waitlist',
+    // /api/waitlist/admin/* authorises admin and receptionist only.
+    requires: (c) => canManageWaitlist(c.role),
+  },
   { key: 'notifications', label: 'Notifications', screen: 'Notifications' },
   {
     key: 'forms',
@@ -482,6 +491,7 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Billing', title: 'Billing and payments', component: PatientBillingScreen },
   { name: 'Classes', title: 'Classes', component: PatientClassesScreen },
   { name: 'Recalls', title: 'Recalls due', component: RecallsScreen },
+  { name: 'Waitlist', title: 'Waitlist', component: StaffWaitlistScreen },
   { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
   { name: 'FindPractice', title: 'Find a practice', component: FindPracticeScreen },

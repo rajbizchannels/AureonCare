@@ -5,6 +5,7 @@ import type { PortalProfile } from './profile';
 import type { SickNote, SickNoteRequest } from './sickNotes';
 import type { FormField } from './forms';
 import { documentPath, type DocRef } from './documents';
+import type { StaffWaitlistEntry } from './waitlist';
 
 /**
  * Client for the AureonCare API.
@@ -1291,6 +1292,44 @@ export class ApiClient {
   /** What the patient is currently taking, from their own portal session. */
   listActivePrescriptions(patientId: string): Promise<Prescription[]> {
     return this.request(`/patient-portal/${patientId}/prescriptions/active`);
+  }
+
+  // ── Waitlist, staff side (admin and receptionist; see lib/waitlist.ts) ────
+
+  listStaffWaitlist(filters: { status?: string; date?: string; providerId?: string } = {}): Promise<StaffWaitlistEntry[]> {
+    const q = new URLSearchParams();
+    if (filters.status && filters.status !== 'all') q.set('status', filters.status);
+    if (filters.date) q.set('date', filters.date);
+    if (filters.providerId) q.set('providerId', filters.providerId);
+    const suffix = q.toString() ? `?${q}` : '';
+    return this.request(`/waitlist/admin/all${suffix}`);
+  }
+
+  /**
+   * A slot opened: mark the next waiting person for that date (and clinician)
+   * as offered, for 24 hours. The server picks who (priority, then longest
+   * waiting) and does not contact them; the answer says whom to call.
+   */
+  offerWaitlistSlot(input: { date: string; providerId?: string | number | null }): Promise<{
+    success: boolean;
+    message?: string;
+    patient: { id: string; name: string; email: string | null; waitlistId: string | number; expiresAt: string };
+    waitlistEntry: StaffWaitlistEntry;
+  }> {
+    return this.request('/waitlist/admin/notify-next', {
+      method: 'POST',
+      body: JSON.stringify({ date: input.date, providerId: input.providerId ?? undefined }),
+    });
+  }
+
+  /** The patient has been booked: take them off the active list. */
+  markWaitlistBooked(id: string | number): Promise<{ success: boolean; waitlistEntry: StaffWaitlistEntry }> {
+    return this.request(`/waitlist/admin/${encodeURIComponent(String(id))}/scheduled`, { method: 'POST', body: '{}' });
+  }
+
+  /** Remove an entry (admin only; the route marks it cancelled). */
+  removeWaitlistEntry(id: string | number): Promise<{ success: boolean }> {
+    return this.request(`/waitlist/${encodeURIComponent(String(id))}`, { method: 'DELETE' });
   }
 
   // ── Tasks and notifications ───────────────────────────────────────────────

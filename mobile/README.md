@@ -320,6 +320,15 @@ app handles the type) or, on iOS, the print preview for a PDF. Share is the
 system share sheet (`expo-sharing`). The folder is deleted on sign-out, since
 the files are health information.
 
+**Waitlist (front desk)** — More → Waitlist, for `admin` and `receptionist`
+only, because `/api/waitlist/admin/*` authorises exactly those
+(`canManageWaitlist` in `src/lib/waitlist.ts`). Filter by status and wanted
+date; Call and Email open the phone's dialler and mail app (the email says
+nothing clinical); **Offer** marks the next person for a day as offered for
+24 hours (the server picks by priority, then wait, and does not contact them,
+so the screen says whom to call); **Mark booked**; and **Remove** for an admin
+(`DELETE /waitlist/:id` refuses a receptionist).
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
 was removed), reschedule (the portal `PUT` does not check clashes) and food
 diary.
