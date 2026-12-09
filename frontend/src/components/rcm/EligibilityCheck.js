@@ -77,7 +77,7 @@ const EligibilityCheck = ({ theme, api, patientId, payerId = null, serviceDate =
           {check ? <span className={`text-xs ${muted}`}>{check.payerName} · {check.serviceDate} · checked {new Date(check.checkedAt).toLocaleString()}</span> : null}
         </div>
         <button type="button" onClick={run} disabled={running}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-600 hover:bg-cyan-700 text-white disabled:opacity-60">
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 hover:bg-cyan-800 text-white disabled:opacity-60">
           {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
           {check ? 'Check again' : 'Check eligibility'}
         </button>

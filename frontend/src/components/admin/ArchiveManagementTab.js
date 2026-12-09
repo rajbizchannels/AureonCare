@@ -1206,7 +1206,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                           <h4 className="font-semibold text-lg">{rule.rule_name}</h4>
                           <span className={`px-2 py-1 rounded text-xs ${
                             rule.enabled
-                              ? 'bg-green-600 text-white'
+                              ? 'bg-green-700 text-white'
                               : 'bg-gray-600 text-white'
                           }`}>
                             {rule.enabled ? (t.enabled || 'Enabled') : (t.disabled || 'Disabled')}
@@ -1217,7 +1217,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                                 ? 'bg-blue-600 text-white'
                                 : rule.last_run_status === 'failed'
                                 ? 'bg-red-600 text-white'
-                                : 'bg-orange-600 text-white'
+                                : 'bg-orange-700 text-white'
                             }`}>
                               {RUN_STATUS_LABELS[rule.last_run_status] || rule.last_run_status}
                             </span>
@@ -1284,7 +1284,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                           className={`p-2 rounded-lg transition-colors ${
                             rule.enabled
                               ? 'bg-gray-600 hover:bg-gray-700 text-white'
-                              : 'bg-green-600 hover:bg-green-700 text-white'
+                              : 'bg-green-700 hover:bg-green-800 text-white'
                           }`}
                           title={rule.enabled ? (t.aiDisable || 'Disable') : (t.aiEnable || 'Enable')}
                         >
@@ -1360,9 +1360,9 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                         <h4 className="font-semibold text-lg">{archive.archive_name}</h4>
                         <span className={`px-2 py-1 rounded text-xs ${
                           archive.status === 'active'
-                            ? 'bg-green-600 text-white'
+                            ? 'bg-green-700 text-white'
                             : archive.status === 'restored'
-                            ? 'bg-orange-600 text-white'
+                            ? 'bg-orange-700 text-white'
                             : 'bg-gray-600 text-white'
                         }`}>
                           {ARCHIVE_STATUS_LABELS[archive.status] || archive.status}
@@ -1460,7 +1460,7 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
                       <button
                         onClick={() => handleRestoreArchive(archive.id, archive.archive_name)}
                         disabled={restoring}
-                        className="p-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors disabled:opacity-50"
+                        className="p-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors disabled:opacity-50"
                         title={t.archiveRestoreTitleMerge || 'Restore Archive (Merge with existing data)'}
                       >
                         <Upload className="w-4 h-4" />

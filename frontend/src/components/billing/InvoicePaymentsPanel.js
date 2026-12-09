@@ -112,7 +112,7 @@ const InvoicePaymentsPanel = ({ theme, api, invoice, currency, canRecord, onClos
 
         {canRecord && !closed && !showForm && (
           <button onClick={openForm} data-testid="record-payment"
-            className="mb-4 flex items-center gap-2 px-4 py-2 rounded-lg bg-green-600 hover:bg-green-700 text-white text-sm font-medium">
+            className="mb-4 flex items-center gap-2 px-4 py-2 rounded-lg bg-green-700 hover:bg-green-800 text-white text-sm font-medium">
             <Plus className="w-4 h-4" /> Record payment
           </button>
         )}

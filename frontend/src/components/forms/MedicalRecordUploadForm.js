@@ -437,7 +437,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
             className={`flex-1 py-2 px-4 rounded-lg font-medium transition-colors ${
               uploading || !formData.file
                 ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                : 'bg-cyan-500 hover:bg-cyan-600 text-white'
+                : 'bg-cyan-700 hover:bg-cyan-800 text-white'
             }`}
           >
             {uploading ? 'Uploading...' : 'Upload Record'}

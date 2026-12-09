@@ -560,7 +560,7 @@ const LoadError = ({ onRetry, theme }) => {
   <div className="flex flex-col items-center justify-center py-16 gap-3">
     <AlertTriangle className="w-10 h-10 text-red-400" />
     <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}>{t.reportsViewFailedToLoadReportData || 'Failed to load report data'}</p>
-    <button onClick={onRetry} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">{t.reportsViewRetry || 'Retry'}</button>
+    <button onClick={onRetry} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">{t.reportsViewRetry || 'Retry'}</button>
   </div>
   );
 };
@@ -596,7 +596,7 @@ const DrillDownModal = ({ record, onClose, theme }) => {
           ))}
         </div>
         <div className={`p-4 border-t flex justify-end ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
-          <button onClick={onClose} className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">{t.close || 'Close'}</button>
+          <button onClick={onClose} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">{t.close || 'Close'}</button>
         </div>
       </div>
     </div>
@@ -719,7 +719,7 @@ const GraphBuilderModal = ({ onClose, onSave, theme, reportData, currentChart })
         <div className={`p-4 border-t flex justify-end gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
           <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>{t.cancel || 'Cancel'}</button>
           <button onClick={() => onSave({ type: chartType, labelField, valueField, color: chartColor, title: chartTitle })}
-            className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2">
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm flex items-center gap-2">
             <Save className="w-4 h-4" /> {t.reportsViewApplyChart || 'Apply Chart'}
           </button>
         </div>
@@ -901,7 +901,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
         <div className={`p-4 border-t flex justify-end gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
           <button onClick={onClose} className={`px-4 py-2 rounded-lg text-sm border ${theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>{t.cancel || 'Cancel'}</button>
           <button onClick={handleRun} disabled={selectedFields.length === 0}
-            className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm flex items-center gap-2 disabled:opacity-50">
+            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm flex items-center gap-2 disabled:opacity-50">
             <Play className="w-4 h-4" /> {t.reportsViewRunReport || 'Run Report'}
           </button>
         </div>
@@ -1029,7 +1029,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
               return (
                 <button key={pg} onClick={() => setPage(pg)}
                   className={`px-3 py-1 rounded-lg text-xs border transition-colors ${
-                    page === pg ? 'bg-blue-500 border-blue-500 text-white' :
+                    page === pg ? 'bg-blue-600 border-blue-500 text-white' :
                     theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'
                   }`}>{pg}</button>
               );
@@ -1483,7 +1483,7 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
           <button onClick={exportToExcel} className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm ${theme === 'dark' ? 'border-slate-700 text-slate-300 hover:bg-slate-800' : 'border-gray-300 text-gray-700 hover:bg-gray-50'}`}>
             <Download className="w-4 h-4" /> Excel
           </button>
-          <button onClick={exportToPDF} className="flex items-center gap-2 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
+          <button onClick={exportToPDF} className="flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
             <Download className="w-4 h-4" /> PDF
           </button>
         </div>
@@ -1701,7 +1701,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
             <h2 className={`text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.reportsViewReports || 'Reports'}</h2>
           </div>
           <button onClick={() => setShowCustomBuilder(true)}
-            className="w-full flex items-center gap-2 px-3 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm transition-colors">
+            className="w-full flex items-center gap-2 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm transition-colors">
             <PlusCircle className="w-4 h-4" /> {t.customReport || 'Custom Report'}
           </button>
         </div>
@@ -1809,7 +1809,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                   <Download className="w-3.5 h-3.5" /> Excel
                 </button>
                 <button onClick={exportToPDF}
-                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg text-sm">
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">
                   <Download className="w-3.5 h-3.5" /> PDF
                 </button>
               </>

@@ -42,7 +42,7 @@ const GiftVoucherOnlineSettings = ({ theme, addNotification }) => {
         <label className={`text-xs ${muted} sm:col-span-2`}>Terms shown to buyers<input className={`${input} w-full mt-1`} value={s.terms || ''} onChange={(e) => setS({ ...s, terms: e.target.value })} placeholder="Non-refundable. Not exchangeable for cash." /></label>
       </div>
       <div className="flex flex-wrap items-center gap-3 mt-3">
-        <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-600 text-white disabled:opacity-50">Save</button>
+        <button type="button" disabled={busy} onClick={save} className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-700 text-white disabled:opacity-50">Save</button>
         {s.publicUrl && s.enabled && <a href={`${origin}${s.publicUrl}`} target="_blank" rel="noopener noreferrer" className={`text-sm ${dark ? 'text-cyan-400' : 'text-cyan-700'} inline-flex items-center gap-1`}>Open the voucher page <ExternalLink className="w-4 h-4" /></a>}
       </div>
     </div>

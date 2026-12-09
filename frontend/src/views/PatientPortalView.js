@@ -1086,7 +1086,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         </h2>
         <button
           onClick={() => setCurrentView('bookAppointment')}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           {t.bookAppointmentTab || 'Book Appointment'}
@@ -1259,7 +1259,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     <button
                       type="submit"
                       disabled={rescheduleMode && !editAppointmentData.time}
-                      className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 disabled:opacity-50 rounded-lg text-white font-medium transition-colors"
+                      className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-50 rounded-lg text-white font-medium transition-colors"
                     >
                       <Check className="w-4 h-4" />
                       {rescheduleMode ? (t.confirmNewTime || 'Confirm new time') : t.saveChanges}
@@ -1548,7 +1548,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         {!showUploadForm && (
           <button
             onClick={() => setShowUploadForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 rounded-lg text-white font-medium transition-colors"
           >
             <Upload className="w-4 h-4" />
             Upload Record
@@ -1637,7 +1637,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
-          <div className={`w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold text-white`}>
+          <div className={`w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-xl font-bold text-white`}>
             {user?.avatar || `${user?.first_name?.charAt(0) || ''}${user?.last_name?.charAt(0) || ''}`.toUpperCase()}
           </div>
           <div>
@@ -1650,7 +1650,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         {!editingProfile && (
           <button
             onClick={() => setEditingProfile(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 rounded-lg text-white font-medium transition-colors"
           >
             <Edit className="w-4 h-4" />
             {t.editProfile}
@@ -1674,7 +1674,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           </div>
           <button
             onClick={() => setCurrentView('forms')}
-            className="flex items-center gap-1 px-3 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
+            className="flex items-center gap-1 px-3 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
           >
             Fill Now <ChevronRight className="w-4 h-4" />
           </button>
@@ -2176,7 +2176,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 <button
                   type="button"
                   onClick={handleChangePassword}
-                  className="w-full px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
                 >
                   <Lock className="w-4 h-4" />
                   {t.updatePassword || 'Update Password'}
@@ -2188,7 +2188,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           <div className="flex gap-3 mt-6">
             <button
               type="submit"
-              className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 rounded-lg text-white font-medium transition-colors"
             >
               <Check className="w-4 h-4" />
               {t.saveChanges}
@@ -2405,7 +2405,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   type="button"
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedPharmacyId
-                      ? 'bg-cyan-500 hover:bg-cyan-600 text-white'
+                      ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
@@ -2988,7 +2988,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <button
                     type="button"
                     onClick={handleJoinWaitlist}
-                    className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'}`}
+                    className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-orange-700 hover:bg-orange-800 text-white' : 'bg-orange-700 hover:bg-orange-800 text-white'}`}
                   >
                     Join Waitlist - Get notified when a slot opens
                   </button>
@@ -3031,7 +3031,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         <div className="flex gap-3 mt-6">
           <button
             type="submit"
-            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 rounded-lg text-white font-medium transition-colors"
           >
             <Check className="w-4 h-4" />
             {t.bookAppointmentTab}
@@ -3197,7 +3197,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                             </button>
                             <button
                               onClick={() => handleAcknowledgeDocument(submission)}
-                              className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
+                              className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors"
                             >
                               {submission.document_action === 'sign' ? 'Sign' : 'Confirm'}
                               <Check className="w-4 h-4" />
@@ -3206,7 +3206,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ) : (
                           <button
                             onClick={() => handleOpenForm(submission)}
-                            className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
+                            className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors"
                           >
                             Fill Now <ChevronRight className="w-4 h-4" />
                           </button>
@@ -3289,7 +3289,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 <button
                   onClick={handleSubmitForm}
                   disabled={submittingForm}
-                  className="flex items-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
                 >
                   {submittingForm ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> : <Check className="w-4 h-4" />}
                   {submittingForm ? 'Submitting...' : 'Submit Form'}
@@ -3427,7 +3427,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <div className="flex gap-3 pt-4">
                 <button
                   type="submit"
-                  className="flex-1 py-2 px-4 rounded-lg font-medium transition-colors bg-cyan-500 hover:bg-cyan-600 text-white"
+                  className="flex-1 py-2 px-4 rounded-lg font-medium transition-colors bg-cyan-700 hover:bg-cyan-800 text-white"
                 >
                   Save Changes
                 </button>
@@ -3486,7 +3486,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <div className={`p-6 border-t flex gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
               <button
                 onClick={handleCancelAppointment}
-                className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-colors"
+                className="flex-1 px-4 py-2 bg-orange-700 hover:bg-orange-800 text-white rounded-lg font-medium transition-colors"
               >
                 Cancel Appointment
               </button>
@@ -3549,7 +3549,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             {tab.count !== null && (
               <span className={`ml-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                 tab.highlight && currentView !== tab.id
-                  ? 'bg-teal-500 text-white'
+                  ? 'bg-teal-700 text-white'
                   : currentView === tab.id
                     ? `${theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-100'}`
                     : `${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`

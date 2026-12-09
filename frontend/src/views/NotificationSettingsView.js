@@ -96,7 +96,7 @@ const NotificationSettingsView = ({ theme, t = {}, api, addNotification }) => {
     return (
       <div className={`rounded-xl border p-6 ${card}`}>
         <p className="text-red-500">{error}</p>
-        <button type="button" onClick={load} className="mt-3 px-4 py-2 rounded-lg bg-cyan-600 text-white">Try again</button>
+        <button type="button" onClick={load} className="mt-3 px-4 py-2 rounded-lg bg-cyan-700 text-white">Try again</button>
       </div>
     );
   }

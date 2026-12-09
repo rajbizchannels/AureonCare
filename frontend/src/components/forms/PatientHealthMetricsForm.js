@@ -350,7 +350,7 @@ const PatientHealthMetricsForm = ({
 
   const sectionButtonClass = (section) => `px-4 py-2 rounded-lg font-medium text-sm transition-all ${
     activeSection === section
-      ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white shadow-md'
+      ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md'
       : theme === 'dark'
         ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
         : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -965,7 +965,7 @@ const PatientHealthMetricsForm = ({
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg font-medium transition-all shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Save className="w-4 h-4" />
             {saving ? 'Saving...' : 'Save Changes'}

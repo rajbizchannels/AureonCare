@@ -27,7 +27,7 @@ const MembershipsView = ({ theme, addNotification, currency }) => {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold flex items-center gap-2"><BadgeCheck className="w-6 h-6" /> Memberships</h1>
         <button type="button" onClick={() => setForm({ ...EMPTY_PLAN })}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-600 text-white text-sm"><Plus className="w-4 h-4" /> New plan</button>
+          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-700 text-white text-sm"><Plus className="w-4 h-4" /> New plan</button>
       </div>
       <p className={`text-sm ${muted}`}>Recurring plans — monthly, quarterly or yearly — with sessions included each period and a discount on other services. Billed by an invoice each period, or by card automatically through your Stripe account (Settings → Card payments). Enrol patients from their chart. Each plan is also a service in Services &amp; Offerings (category Memberships): switching that offering off or deleting it stops new sign-ups.</p>
 

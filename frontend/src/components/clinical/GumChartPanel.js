@@ -10,7 +10,7 @@ import { cj } from './clinicalApi';
 const UPPER = ['18', '17', '16', '15', '14', '13', '12', '11', '21', '22', '23', '24', '25', '26', '27', '28'];
 const LOWER = ['48', '47', '46', '45', '44', '43', '42', '41', '31', '32', '33', '34', '35', '36', '37', '38'];
 const blankTooth = () => ({ missing: false, pd: Array(6).fill(null), rec: Array(6).fill(null), bop: Array(6).fill(false), plaque: Array(6).fill(false), supp: Array(6).fill(false), mobility: null, furcation: null });
-const pdColour = (v) => (v == null ? '' : v >= 6 ? 'bg-red-500/80 text-white' : v >= 4 ? 'bg-amber-400/80 text-gray-900' : '');
+const pdColour = (v) => (v == null ? '' : v >= 6 ? 'bg-red-600/80 text-white' : v >= 4 ? 'bg-amber-400/80 text-gray-900' : '');
 
 function Delta({ v, unit = '', goodWhenDown = true }) {
   if (v == null || v === 0) return null;
@@ -118,7 +118,7 @@ const GumChartPanel = ({ patientId, theme, addNotification }) => {
     <div className="space-y-4" data-testid="gum-chart">
       <div className="flex flex-wrap justify-between items-center gap-2">
         <h3 className={`font-semibold ${text}`}>Gum chart <span className={`text-sm font-normal ${muted}`}>six sites per tooth · depths in mm</span></h3>
-        <button type="button" onClick={startNew} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-cyan-600 text-white"><Plus className="w-4 h-4" /> New gum chart</button>
+        <button type="button" onClick={startNew} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm bg-cyan-700 text-white"><Plus className="w-4 h-4" /> New gum chart</button>
       </div>
       {error ? <p className="text-sm text-red-500">{error}</p> : null}
 
@@ -157,7 +157,7 @@ const GumChartPanel = ({ patientId, theme, addNotification }) => {
           <label className={`block text-xs mt-3 ${muted}`}>Notes
             <textarea className={`block w-full mt-1 px-2 py-1 text-sm border rounded ${dark ? 'bg-slate-700 border-slate-600 text-white' : 'border-gray-300'}`} rows={2} value={open.notes || ''} onChange={(e) => setOpen({ ...open, notes: e.target.value })} />
           </label>
-          <button type="button" onClick={save} disabled={busy} className="mt-3 inline-flex items-center gap-1 px-4 py-2 rounded-lg text-sm bg-cyan-600 text-white disabled:opacity-50">
+          <button type="button" onClick={save} disabled={busy} className="mt-3 inline-flex items-center gap-1 px-4 py-2 rounded-lg text-sm bg-cyan-700 text-white disabled:opacity-50">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save gum chart
           </button>
         </div>

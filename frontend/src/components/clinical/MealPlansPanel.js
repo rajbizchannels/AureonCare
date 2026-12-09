@@ -90,7 +90,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
         </div>
         {plan.days > 1 && (
           <div className="flex gap-1 flex-wrap">{Array.from({ length: plan.days }, (_, i) => i + 1).map((n) => (
-            <button key={n} type="button" onClick={() => setDay(n)} className={`px-3 py-1.5 rounded-lg text-sm border ${day === n ? 'bg-cyan-600 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>Day {n}</button>
+            <button key={n} type="button" onClick={() => setDay(n)} className={`px-3 py-1.5 rounded-lg text-sm border ${day === n ? 'bg-cyan-700 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>Day {n}</button>
           ))}</div>
         )}
         <div className={card}>
@@ -163,7 +163,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
                 <label key={k}>{l}<input className={`${input} w-full mt-1`} value={newFood[k]} onChange={(e) => setNewFood({ ...newFood, [k]: e.target.value })} /></label>
               ))}
             </div>
-            <div className="mt-2 flex gap-2"><button type="button" disabled={!newFood.name} onClick={saveFood} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Save food</button>
+            <div className="mt-2 flex gap-2"><button type="button" disabled={!newFood.name} onClick={saveFood} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Save food</button>
               <button type="button" onClick={() => setNewFood(null)} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button></div>
           </div>
         )}
@@ -174,7 +174,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
   return (
     <div className="space-y-4" data-testid="meal-plans">
       <div className="flex justify-end">
-        <button type="button" onClick={() => setNewPlan({ title: '', goal: '', days: 7, target_kcal: '', target_protein_g: '', target_carbs_g: '', target_fat_g: '' })} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-600 text-white text-sm"><Plus className="w-4 h-4" /> New meal plan</button>
+        <button type="button" onClick={() => setNewPlan({ title: '', goal: '', days: 7, target_kcal: '', target_protein_g: '', target_carbs_g: '', target_fat_g: '' })} className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-700 text-white text-sm"><Plus className="w-4 h-4" /> New meal plan</button>
       </div>
       {newPlan && (
         <div className={card}>
@@ -186,7 +186,7 @@ const MealPlansPanel = ({ patientId, theme, addNotification }) => {
             <label>Protein g<input type="number" min="0" className={`${input} w-full mt-1`} value={newPlan.target_protein_g} onChange={(e) => setNewPlan({ ...newPlan, target_protein_g: e.target.value })} /></label>
             <label>Carbohydrate g<input type="number" min="0" className={`${input} w-full mt-1`} value={newPlan.target_carbs_g} onChange={(e) => setNewPlan({ ...newPlan, target_carbs_g: e.target.value })} /></label>
           </div>
-          <div className="mt-2 flex gap-2"><button type="button" disabled={!newPlan.title} onClick={create} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Create</button>
+          <div className="mt-2 flex gap-2"><button type="button" disabled={!newPlan.title} onClick={create} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Create</button>
             <button type="button" onClick={() => setNewPlan(null)} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button></div>
         </div>
       )}

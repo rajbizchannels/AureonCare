@@ -59,7 +59,7 @@ const EHRView = ({
       <div className="flex items-center justify-end flex-wrap gap-4">
         <button
           onClick={() => setShowForm('patient')}
-          className="flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors text-white font-medium"
         >
           <Plus className="w-4 h-4" />
           New Patient
@@ -171,7 +171,7 @@ const EHRView = ({
                       {/* Patient Name with Avatar */}
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                          <div className="w-10 h-10 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                             {initials}
                           </div>
                           <div>

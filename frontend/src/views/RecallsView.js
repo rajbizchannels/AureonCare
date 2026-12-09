@@ -9,7 +9,7 @@ import AIAssistButton from '../components/integrations/AIAssistButton';
  */
 const WINDOWS = [['overdue', 'Overdue'], ['30', 'Due in 30 days'], ['60', 'Due in 60 days'], ['all', 'All due']];
 const STATUSES = [['due', 'Due'], ['booked', 'Booked'], ['done', 'Done'], ['dismissed', 'Dismissed'], ['all', 'All']];
-const LEVEL = { high: 'bg-red-600 text-white', medium: 'bg-amber-500 text-white', low: 'bg-slate-500 text-white' };
+const LEVEL = { high: 'bg-red-600 text-white', medium: 'bg-amber-700 text-white', low: 'bg-slate-500 text-white' };
 const REBOOK = { likely: 'likely to rebook', uncertain: 'may need a nudge', unlikely: 'unlikely to rebook' };
 const CHANNELS = [['phone', 'Phone'], ['whatsapp', 'WhatsApp'], ['email', 'Email'], ['sms', 'SMS'], ['letter', 'Letter'], ['in_person', 'In person']];
 const OUTCOMES = [['booked', 'Booked an appointment'], ['call_back', 'Call back later'], ['left_message', 'Left a message'], ['no_answer', 'No answer'], ['declined', 'Declined (dismiss recall)'], ['wrong_number', 'Wrong number'], ['sent', 'Message sent']];
@@ -70,7 +70,7 @@ const RecallsView = ({ theme, addNotification, user }) => {
           <h1 className={`text-2xl font-bold flex items-center gap-2 ${text}`}><BellRing className="w-6 h-6 text-teal-500" /> Recalls</h1>
           <p className={`text-sm mt-1 ${muted}`}>Patients due back. A recall is created when a visit that matches a rule is completed, marked booked when they book, and reminded by email before it falls due.</p>
         </div>
-        <button type="button" disabled={busy} onClick={remindAll} className={`${btn} bg-cyan-600 text-white`}><Mail className="w-4 h-4" /> Send due reminders</button>
+        <button type="button" disabled={busy} onClick={remindAll} className={`${btn} bg-cyan-700 text-white`}><Mail className="w-4 h-4" /> Send due reminders</button>
       </div>
       {error ? <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 p-3 text-sm">{error}</div> : null}
 
@@ -116,7 +116,7 @@ const RecallsView = ({ theme, addNotification, user }) => {
                         <label className={`text-xs ${muted}`}>Outcome<select className={`${input} block mt-1`} value={contact.outcome} onChange={(e) => setContact({ ...contact, outcome: e.target.value })}>{OUTCOMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                         {contact.outcome === 'call_back' && <label className={`text-xs ${muted}`}>Call back on<input type="date" className={`${input} block mt-1`} value={contact.call_back_on} onChange={(e) => setContact({ ...contact, call_back_on: e.target.value })} /></label>}
                         <label className={`text-xs ${muted} flex-1 min-w-[12rem]`}>Note<input className={`${input} block mt-1 w-full`} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} placeholder="e.g. prefers mornings" /></label>
-                        <button type="button" disabled={busy} onClick={() => saveContact(r)} className={`${btn} bg-cyan-600 text-white`}>Save</button>
+                        <button type="button" disabled={busy} onClick={() => saveContact(r)} className={`${btn} bg-cyan-700 text-white`}>Save</button>
                         <AIAssistButton featureKey="recall_outreach" theme={theme} patientId={r.patient_id} entityType="recall" entityId={r.id}
                           label="AI outreach suggestion" getInput={() => r.ai_summary || r.label}
                           applyLabel="Use as note" onApply={(text) => setContact((c) => ({ ...c, note: String(text).slice(0, 2000) }))} />
@@ -155,7 +155,7 @@ const RecallsView = ({ theme, addNotification, user }) => {
             </div>
             <label className={`text-xs ${muted}`}>Remind (days before due)<input type="number" min="0" max="120" className={`${input} w-24 mt-1 block`} value={rule.remind_days_before} onChange={(e) => setRule({ ...rule, remind_days_before: e.target.value })} /></label>
             <label className={`flex items-center gap-2 text-sm ${text}`}><input type="checkbox" checked={rule.notify_patient} onChange={(e) => setRule({ ...rule, notify_patient: e.target.checked })} /> Email the patient automatically</label>
-            <button type="submit" disabled={busy} className={`${btn} bg-cyan-600 text-white justify-center`}>Save rule</button>
+            <button type="submit" disabled={busy} className={`${btn} bg-cyan-700 text-white justify-center`}>Save rule</button>
           </form>
         )}
         <ul className="mt-3 space-y-1">

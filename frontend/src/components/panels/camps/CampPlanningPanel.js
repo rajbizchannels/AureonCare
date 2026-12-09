@@ -245,7 +245,7 @@ const CampPlanningPanel = ({ theme, t = {}, api, camp, addNotification, onChange
                   ))}
                 </ul>
                 <button onClick={() => addStaff(true)}
-                  className="px-3 py-1.5 rounded-lg text-xs text-white bg-amber-600 hover:bg-amber-700">
+                  className="px-3 py-1.5 rounded-lg text-xs text-white bg-amber-700 hover:bg-amber-800">
                   {t.campRosterAnyway || 'Roster anyway'}
                 </button>
               </div>

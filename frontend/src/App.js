@@ -1308,7 +1308,7 @@ function App() {
       {!showAIAssistant && (
         <button
           onClick={() => setShowAIAssistant(true)}
-          className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center justify-center text-white z-40"
+          className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-cyan-700 to-blue-600 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center justify-center text-white z-40"
         >
           <Bot className="w-6 h-6" />
         </button>

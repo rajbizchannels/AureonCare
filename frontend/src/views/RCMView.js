@@ -1735,25 +1735,25 @@ const RCMView = ({
       <div className="flex justify-end mb-4">
         {billingSubTab === 'quotes' && (
           <button onClick={() => { setEditingQuote(null); setShowQuoteForm(!showQuoteForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
             <Plus className="w-4 h-4" /> New Quote
           </button>
         )}
         {billingSubTab === 'invoices' && (
           <button onClick={() => { setEditingInvoice(null); setShowInvoiceForm(!showInvoiceForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
             <Receipt className="w-4 h-4" /> New Invoice
           </button>
         )}
         {billingSubTab === 'coupons' && (
           <button onClick={() => { setEditingCoupon(null); setShowCouponForm(!showCouponForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-lg transition-colors">
             <Tag className="w-4 h-4" /> New Coupon
           </button>
         )}
         {billingSubTab === 'billing-payments' && (
           <button onClick={() => { setEditingBillingPayment(null); setShowBillingPaymentForm(!showBillingPaymentForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors">
             <CreditCard className="w-4 h-4" /> Record Payment
           </button>
         )}
@@ -1817,7 +1817,7 @@ const RCMView = ({
         {activeTab === 'claims' && (
           <button
             onClick={() => setShowClaimForm(!showClaimForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-yellow-700 hover:bg-yellow-800 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
             New Claim
@@ -1826,7 +1826,7 @@ const RCMView = ({
         {activeTab === 'preapprovals' && (
           <button
             onClick={() => setShowPreapprovalForm(!showPreapprovalForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
             Request Pre-Authorization
@@ -1835,7 +1835,7 @@ const RCMView = ({
         {activeTab === 'payments' && (
           <button
             onClick={() => setShowPaymentForm(!showPaymentForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <CreditCard className="w-4 h-4" />
             Process Payment
@@ -1844,7 +1844,7 @@ const RCMView = ({
         {activeTab === 'payment-postings' && (
           <button
             onClick={() => setShowPaymentPostingForm(!showPaymentPostingForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg transition-colors`}
           >
             <TrendingUp className="w-4 h-4" />
             Post Payment
@@ -1853,7 +1853,7 @@ const RCMView = ({
         {activeTab === 'denials' && (
           <button
             onClick={() => setShowDenialForm(!showDenialForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors`}
           >
             <AlertCircle className="w-4 h-4" />
             Record Denial
@@ -1865,7 +1865,7 @@ const RCMView = ({
               setEditingPayer(null);
               setShowInsurancePayerForm(!showInsurancePayerForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors`}
           >
             <Shield className="w-4 h-4" />
             Add Insurance Payer

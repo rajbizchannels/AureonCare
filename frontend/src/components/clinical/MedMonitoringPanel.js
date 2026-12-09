@@ -7,7 +7,7 @@ const LEVEL = {
   amber: 'border-amber-400 bg-amber-50 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200',
   info: 'border-sky-300 bg-sky-50 text-sky-800 dark:bg-sky-900/30 dark:text-sky-200',
 };
-const FLAG = { red: 'bg-red-600 text-white', amber: 'bg-amber-500 text-white', normal: 'bg-emerald-600 text-white' };
+const FLAG = { red: 'bg-red-600 text-white', amber: 'bg-amber-700 text-white', normal: 'bg-emerald-700 text-white' };
 const STATE = { overdue: 'text-red-600 font-semibold', due_soon: 'text-amber-600', ok: '' };
 
 /** Alerts across the patient's plans, for the top of the chart. Renders nothing when there are none. */
@@ -75,7 +75,7 @@ function TestRow({ t, plan, dark, input, onSaved, addNotification }) {
             <div className="flex flex-wrap gap-1 items-center">
               <input className={`${input} w-24`} value={val} onChange={(e) => setVal(e.target.value)} placeholder={t.text ? 'result' : t.unit || 'value'} aria-label={`${t.label} result`} inputMode={t.text ? 'text' : 'decimal'} />
               <input type="date" className={`${input} w-36`} value={date} onChange={(e) => setDate(e.target.value)} aria-label={`${t.label} date`} />
-              <button type="button" onClick={save} disabled={!String(val).trim()} className="px-2 py-1 rounded bg-cyan-600 text-white text-xs disabled:opacity-50">Add</button>
+              <button type="button" onClick={save} disabled={!String(val).trim()} className="px-2 py-1 rounded bg-cyan-700 text-white text-xs disabled:opacity-50">Add</button>
               {!t.text && <button type="button" onClick={() => setEdit((v) => !v)} className="opacity-70" aria-label={`Bands for ${t.label}`}><Settings2 className="w-4 h-4" /></button>}
             </div>
           )}
@@ -87,7 +87,7 @@ function TestRow({ t, plan, dark, input, onSaved, addNotification }) {
             {[['redLow', 'Red below'], ['amberLow', 'Amber below'], ['amberHigh', 'Amber above'], ['redHigh', 'Red at or above']].map(([k, l]) => (
               <label key={k}>{l}<input className={`${input} w-20 block mt-0.5`} value={bands[k] ?? ''} onChange={(e) => setBands({ ...bands, [k]: e.target.value === '' ? null : e.target.value })} /></label>
             ))}
-            <button type="button" onClick={saveBands} className="px-2 py-1 rounded bg-cyan-600 text-white">Save bands for this patient</button>
+            <button type="button" onClick={saveBands} className="px-2 py-1 rounded bg-cyan-700 text-white">Save bands for this patient</button>
           </div>
         </td></tr>
       )}
@@ -131,7 +131,7 @@ const MedMonitoringPanel = ({ patientId, theme, addNotification }) => {
         <div className="flex gap-2 items-center">
           <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={showStopped} onChange={(e) => setShowStopped(e.target.checked)} /> show stopped</label>
           <button type="button" onClick={() => setStart({ protocol: protocols[0] ? protocols[0].code : 'lithium', medication_name: '', started_on: new Date().toISOString().slice(0, 10) })}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-sm"><Plus className="w-4 h-4" /> Start monitoring</button>
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-700 text-white text-sm"><Plus className="w-4 h-4" /> Start monitoring</button>
         </div>
       </div>
       {start && (
@@ -141,7 +141,7 @@ const MedMonitoringPanel = ({ patientId, theme, addNotification }) => {
               {protocols.map((p) => <option key={p.code} value={p.code}>{p.label}</option>)}</select></label>
             <label>Medicine<input className={`${input} block mt-1`} value={start.medication_name} onChange={(e) => setStart({ ...start, medication_name: e.target.value })} placeholder="e.g. Lithium carbonate 400 mg" /></label>
             <label>Started on<input type="date" className={`${input} block mt-1`} value={start.started_on} onChange={(e) => setStart({ ...start, started_on: e.target.value })} /></label>
-            <button type="button" onClick={startPlan} className="px-3 py-1.5 rounded-lg bg-cyan-600 text-white">Start</button>
+            <button type="button" onClick={startPlan} className="px-3 py-1.5 rounded-lg bg-cyan-700 text-white">Start</button>
             <button type="button" onClick={() => setStart(null)} className={`px-3 py-1.5 rounded-lg border ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
           </div>
           <p className={`text-xs mt-2 ${muted}`}>{(protocols.find((p) => p.code === start.protocol) || {}).summary}</p>

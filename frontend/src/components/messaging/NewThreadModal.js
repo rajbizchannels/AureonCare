@@ -262,7 +262,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
                     onClick={() => setPriority(level)}
                     className={`px-3 py-1.5 rounded-lg text-sm capitalize transition-colors ${
                       priority === level
-                        ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                        ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                         : dark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
@@ -316,7 +316,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white disabled:opacity-50"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white disabled:opacity-50"
           >
             {submitting ? 'Sending…' : 'Send'}
           </button>

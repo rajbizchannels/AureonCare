@@ -105,7 +105,7 @@ const VitalsPanel = ({ patientId, theme, addNotification }) => {
             {RANGES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
           <button type="button" onClick={() => { setOpen(!open); if (!open && !form.measured_at) setForm({ ...form, measured_at: nowLocal() }); }}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-600 text-white"><Plus className="w-4 h-4" /> Record</button>
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm font-medium bg-cyan-700 text-white"><Plus className="w-4 h-4" /> Record</button>
         </div>
       </div>
       {error ? <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 p-3 text-sm">{error}</div> : null}
@@ -137,7 +137,7 @@ const VitalsPanel = ({ patientId, theme, addNotification }) => {
             <input className={`${input} mt-1`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
           </label>
           <div className="mt-3 flex gap-2">
-            <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-600 text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
+            <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-700 text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
             <button type="button" onClick={() => setOpen(false)} className={`px-4 py-2 rounded-lg text-sm ${dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800'}`}>Cancel</button>
           </div>
         </form>

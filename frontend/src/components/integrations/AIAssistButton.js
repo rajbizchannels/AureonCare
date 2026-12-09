@@ -269,7 +269,7 @@ const AIAssistButton = ({
   const panel = `w-full px-3 py-2 rounded-lg border max-h-[40vh] overflow-y-auto ${dark ? 'bg-slate-900 border-slate-700' : 'bg-gray-50 border-gray-300'}`;
   const muted = `text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`;
   const btn = 'px-3 py-2 rounded-lg text-sm flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed';
-  const btnPrimary = `${btn} bg-indigo-500 hover:bg-indigo-600 text-white`;
+  const btnPrimary = `${btn} bg-indigo-600 hover:bg-indigo-700 text-white`;
   const btnSecondary = `${btn} ${dark ? 'bg-slate-700 hover:bg-slate-600 text-slate-200' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`;
 
   const openDialog = () => {
@@ -377,7 +377,7 @@ const AIAssistButton = ({
       {[['formatted', Eye, tr('aiViewFormatted', 'Formatted')], ['edit', Pencil, tr('aiViewEdit', 'Edit')]].map(([v, Icon, lbl]) => (
         <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)}
           disabled={v === 'edit' && !canEdit}
-          className={`px-2.5 py-1 flex items-center gap-1 disabled:opacity-40 ${view === v ? 'bg-indigo-500 text-white' : ''}`}>
+          className={`px-2.5 py-1 flex items-center gap-1 disabled:opacity-40 ${view === v ? 'bg-indigo-600 text-white' : ''}`}>
           <Icon className="w-3.5 h-3.5" />{lbl}
         </button>
       ))}

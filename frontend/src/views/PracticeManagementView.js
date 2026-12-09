@@ -407,7 +407,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('list')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'list'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -418,7 +418,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('calendar')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'calendar'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -429,7 +429,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('waitlist')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'waitlist'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -445,7 +445,7 @@ const PracticeManagementView = ({
                 onClick={() => setCalendarViewType('day')}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
                   calendarViewType === 'day'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-purple-600 text-white'
                     : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -455,7 +455,7 @@ const PracticeManagementView = ({
                 onClick={() => setCalendarViewType('week')}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
                   calendarViewType === 'week'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-purple-600 text-white'
                     : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -484,7 +484,7 @@ const PracticeManagementView = ({
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
               showFilters
-                ? 'bg-purple-500 text-white'
+                ? 'bg-purple-600 text-white'
                 : theme === 'dark'
                   ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -1156,7 +1156,7 @@ const PracticeManagementView = ({
                         <>
                           <button
                             onClick={() => handleConfirmAppointment(entry)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                             title="Confirm & Schedule"
                           >
                             <CheckCircle className="w-4 h-4" />
@@ -1167,7 +1167,7 @@ const PracticeManagementView = ({
                             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                               theme === 'dark'
                                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                                : 'bg-blue-500 hover:bg-blue-600 text-white'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white'
                             }`}
                             title="Notify Patient"
                           >
@@ -1179,7 +1179,7 @@ const PracticeManagementView = ({
                       {entry.status === 'notified' && (
                         <button
                           onClick={() => handleConfirmAppointment(entry)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                           title="Confirm & Schedule"
                         >
                           <CheckCircle className="w-4 h-4" />

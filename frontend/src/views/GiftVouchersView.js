@@ -87,7 +87,7 @@ const GiftVouchersView = ({ theme, addNotification, currency }) => {
           <h1 className={`text-2xl font-bold flex items-center gap-2 ${text}`}><Gift className="w-6 h-6 text-pink-500" /> Gift vouchers</h1>
           <p className={`mt-1 text-sm ${muted}`}>Sell vouchers at the desk or on an invoice, and take them as payment on any invoice. A voucher sold on an invoice can be used once that invoice is paid.</p>
         </div>
-        <button type="button" onClick={() => setShowSell(!showSell)} className={`${btn} bg-cyan-600 text-white`}><Plus className="w-4 h-4" /> Sell a voucher</button>
+        <button type="button" onClick={() => setShowSell(!showSell)} className={`${btn} bg-cyan-700 text-white`}><Plus className="w-4 h-4" /> Sell a voucher</button>
       </div>
       {error ? <div className="rounded-lg border border-red-300 bg-red-50 text-red-800 p-3 text-sm">{error}</div> : null}
 
@@ -107,14 +107,14 @@ const GiftVouchersView = ({ theme, addNotification, currency }) => {
               {DESK.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
             </select>
           </label>
-          <button type="submit" disabled={busy} className={`${btn} mt-3 bg-cyan-600 text-white`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Issue voucher</button>
+          <button type="submit" disabled={busy} className={`${btn} mt-3 bg-cyan-700 text-white`}>{busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Issue voucher</button>
         </form>
       )}
 
       {sold && (
         <div className={`${card} border-green-400`}>
           <p className={`text-sm ${text}`}>Voucher <strong className="font-mono text-lg">{sold.voucher.code}</strong> for {money(sold.voucher.initial_amount)} — {STATUS[sold.voucher.status]}. Sale invoice {sold.invoiceNumber}.</p>
-          {sold.payUrl ? <a href={sold.payUrl} target="_blank" rel="noopener noreferrer" className={`${btn} mt-2 bg-green-600 text-white`}>Card payment link <ExternalLink className="w-4 h-4" /></a> : null}
+          {sold.payUrl ? <a href={sold.payUrl} target="_blank" rel="noopener noreferrer" className={`${btn} mt-2 bg-green-700 text-white`}>Card payment link <ExternalLink className="w-4 h-4" /></a> : null}
         </div>
       )}
 
@@ -136,7 +136,7 @@ const GiftVouchersView = ({ theme, addNotification, currency }) => {
                   </select>
                 </label>
                 <label className={`text-xs ${muted}`}>Amount (blank = all it covers)<input type="number" min="0.01" step="0.01" className={`${input} mt-1`} value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
-                <button type="button" disabled={busy || !invoiceId} onClick={redeem} className={`${btn} bg-green-600 text-white`}>Pay with voucher</button>
+                <button type="button" disabled={busy || !invoiceId} onClick={redeem} className={`${btn} bg-green-700 text-white`}>Pay with voucher</button>
               </div>
             ) : null}
           </div>

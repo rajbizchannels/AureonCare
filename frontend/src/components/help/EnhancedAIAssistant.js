@@ -363,7 +363,7 @@ const EnhancedAIAssistant = ({
             disabled={!inputMessage.trim()}
             className={`px-4 py-2 rounded-lg transition-colors ${
               inputMessage.trim()
-                ? 'bg-blue-500 hover:bg-blue-600 text-white'
+                ? 'bg-blue-600 hover:bg-blue-700 text-white'
                 : theme === 'dark'
                 ? 'bg-slate-800 text-slate-600 cursor-not-allowed'
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -424,7 +424,7 @@ const EnhancedAIAssistant = ({
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg ${
                       theme === 'dark'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                        : 'bg-blue-500 hover:bg-blue-600 text-white'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
                     }`}
                   >
                     <Book className="w-4 h-4" />

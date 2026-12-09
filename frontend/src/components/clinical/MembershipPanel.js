@@ -67,7 +67,7 @@ const MembershipPanel = ({ patientId, theme, addNotification }) => {
               <option value="invoice">Invoice each period</option><option value="card">Card, automatic (Stripe)</option>
             </select>
             {pick.billing_method === 'invoice' && <input type="date" className={input} value={pick.start_date} onChange={(e) => setPick({ ...pick, start_date: e.target.value })} aria-label="Start date" />}
-            <button type="button" disabled={!pick.plan_id} onClick={enrol} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Enrol</button>
+            <button type="button" disabled={!pick.plan_id} onClick={enrol} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Enrol</button>
           </div>
         ) : <p className={`text-sm ${muted}`}>No membership plans yet — create them under Billing → Memberships.</p>}
         {link && <a href={link} target="_blank" rel="noreferrer" className={`mt-2 inline-flex items-center gap-1 text-sm ${dark ? 'text-cyan-400' : 'text-cyan-700'} break-all`}>{link} <ExternalLink className="w-3 h-3" /></a>}

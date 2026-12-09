@@ -303,7 +303,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
               disabled={loading}
             >
               {loading ? (

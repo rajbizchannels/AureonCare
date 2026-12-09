@@ -137,7 +137,7 @@ const PracticeProfileTab = ({ theme = 'light', api, addNotification }) => {
   const input = `w-full px-3 py-2 rounded-lg border text-sm ${dark ? 'bg-slate-900 border-slate-600 text-slate-100' : 'bg-white border-gray-300 text-gray-900'} focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:opacity-60`;
   const label = `block text-sm font-medium mb-1 ${dark ? 'text-slate-300' : 'text-gray-700'}`;
   const chip = (on) => `px-3 py-1 rounded-full text-sm border transition-colors ${on
-    ? 'bg-teal-600 border-teal-600 text-white' : dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`;
+    ? 'bg-teal-700 border-teal-600 text-white' : dark ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`;
   const small = `inline-flex items-center gap-1 px-2 py-1 rounded text-xs border ${dark ? 'border-slate-600 text-slate-200 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`;
 
   if (loading) return <div className={`flex items-center gap-2 ${muted}`}><Loader2 className="w-4 h-4 animate-spin" /> {t.pubProfileLoading || 'Loading practice profile…'}</div>;
@@ -371,7 +371,7 @@ const PracticeProfileTab = ({ theme = 'light', api, addNotification }) => {
       {canEdit && (
         <div className="flex justify-end">
           <button type="button" onClick={() => save()} disabled={saving}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-medium disabled:opacity-60">
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-medium disabled:opacity-60">
             {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {t.pubProfileSaveProfile || 'Save profile'}
           </button>
         </div>

@@ -278,7 +278,7 @@ const AuditLogsTab = ({ theme, api, addNotification }) => {
             className={`px-4 py-2 rounded-lg font-medium transition-colors flex items-center gap-2 ${
               theme === 'dark'
                 ? 'bg-blue-600 text-white hover:bg-blue-700'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
+                : 'bg-blue-600 text-white hover:bg-blue-700'
             } ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />

@@ -123,7 +123,7 @@ const TopBar = ({
           }`}
           title={`${fullName} (${user?.role || 'user'})`}
         >
-          <div className="w-8 h-8 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
+          <div className="w-8 h-8 bg-gradient-to-br from-cyan-700 to-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
             {initials}
           </div>
           <div className="hidden md:block text-left">

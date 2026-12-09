@@ -18,7 +18,7 @@ const MedMonitoringView = ({ theme, addNotification, onOpenPatient }) => {
         <h1 className="text-2xl font-bold flex items-center gap-2"><BellRing className="w-6 h-6" /> Medication monitoring</h1>
         <div className="flex gap-1 text-sm">
           {[['all', 'All'], ['red', 'Red'], ['amber', 'Amber'], ['info', 'Due soon']].map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setLevel(k)} className={`px-3 py-1.5 rounded-lg border ${level === k ? 'bg-cyan-600 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>{l}</button>
+            <button key={k} type="button" onClick={() => setLevel(k)} className={`px-3 py-1.5 rounded-lg border ${level === k ? 'bg-cyan-700 text-white border-cyan-600' : dark ? 'border-slate-600' : 'border-gray-300'}`}>{l}</button>
           ))}
         </div>
       </div>

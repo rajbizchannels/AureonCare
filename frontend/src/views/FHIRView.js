@@ -104,7 +104,7 @@ const FHIRView = ({ theme, api, patients, addNotification, setCurrentModule, act
         <button
           onClick={fetchFhirResources}
           disabled={loading}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-white font-medium transition-colors disabled:opacity-50"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg text-white font-medium transition-colors disabled:opacity-50"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
@@ -249,7 +249,7 @@ const FHIRView = ({ theme, api, patients, addNotification, setCurrentModule, act
               onClick={() => setSelectedResourceType(type)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedResourceType === type
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'

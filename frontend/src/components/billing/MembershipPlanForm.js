@@ -40,7 +40,7 @@ const MembershipPlanForm = ({ plan, theme, onSaved, onCancel, addNotification })
         <label className="text-sm md:col-span-3">Description<input className={input} value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
       </div>
       <div className="mt-3 flex gap-2">
-        <button type="button" disabled={busy || !form.name || form.price === ''} onClick={save} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Save plan</button>
+        <button type="button" disabled={busy || !form.name || form.price === ''} onClick={save} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Save plan</button>
         <button type="button" onClick={onCancel} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
       </div>
       <p className={`mt-2 text-xs ${muted}`}>The plan is listed in Services &amp; Offerings under Memberships; patients can join it while that offering is active.

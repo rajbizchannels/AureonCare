@@ -269,7 +269,7 @@ const MessageThreadPanel = ({
                 <div
                   className={`rounded-xl px-4 py-2.5 border ${
                     mine
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-transparent'
+                      ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white border-transparent'
                       : dark
                         ? 'bg-slate-800 border-slate-700 text-slate-100'
                         : 'bg-white border-gray-300 text-gray-800'
@@ -371,7 +371,7 @@ const MessageThreadPanel = ({
                           )}
                           className={`flex items-center gap-1 px-2 py-1 transition-colors ${
                             (attachment.disposition || 'records') === option.id
-                              ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                              ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                               : dark ? 'text-slate-400 hover:bg-slate-700' : 'text-gray-600 hover:bg-gray-200'
                           }`}
                         >
@@ -446,7 +446,7 @@ const MessageThreadPanel = ({
             <button
               type="submit"
               disabled={!draft.trim() || sending}
-              className="p-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-2.5 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Send message"
             >
               {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}

@@ -196,7 +196,7 @@ function VendorConnectionPanel({ groupKey, group, rows, onChanged, theme, notify
             <button key={lbl} type="button" aria-pressed={form.sandbox_mode === val}
               onClick={() => setForm((p) => ({ ...p, sandbox_mode: val }))}
               className={`px-3 py-1.5 text-sm ${form.sandbox_mode === val
-                ? 'bg-indigo-500 text-white'
+                ? 'bg-indigo-600 text-white'
                 : dark ? 'bg-slate-900 text-slate-300 hover:bg-slate-700' : 'bg-white text-gray-700 hover:bg-gray-100'}`}>
               {lbl}
             </button>
@@ -206,7 +206,7 @@ function VendorConnectionPanel({ groupKey, group, rows, onChanged, theme, notify
 
       <div className="mt-4 flex flex-wrap gap-2">
         <button type="button" onClick={save} disabled={Boolean(busy)}
-          className="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 text-white disabled:opacity-50">
+          className="px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-50">
           <Save className="w-4 h-4" />{busy === 'save' ? 'Saving...' : 'Save'}
         </button>
         <button type="button" onClick={test} disabled={Boolean(busy) || !row} className={btn2}

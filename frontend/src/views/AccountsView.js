@@ -144,11 +144,11 @@ const Btn = ({ variant = 'primary', size = 'sm', icon: Icon, children, className
   const base = 'inline-flex items-center gap-1.5 font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-1';
   const sizes = { xs: 'px-2 py-1 text-xs', sm: 'px-3 py-1.5 text-sm', md: 'px-4 py-2 text-sm' };
   const variants = {
-    primary: 'bg-emerald-600 text-white hover:bg-emerald-700 focus:ring-emerald-500',
+    primary: 'bg-emerald-700 text-white hover:bg-emerald-800 focus:ring-emerald-500',
     secondary: 'bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600 focus:ring-gray-400',
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-    success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
-    warning: 'bg-yellow-500 text-white hover:bg-yellow-600 focus:ring-yellow-400',
+    success: 'bg-green-700 text-white hover:bg-green-800 focus:ring-green-500',
+    warning: 'bg-yellow-700 text-white hover:bg-yellow-800 focus:ring-yellow-400',
     ghost: 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-700 focus:ring-gray-300',
   };
   return (
@@ -1364,7 +1364,7 @@ export default function AccountsView({ theme, api, user, addNotification, setCur
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-emerald-500 text-white shadow-sm'
+                  ? 'bg-emerald-700 text-white shadow-sm'
                   : theme === 'dark'
                     ? 'text-slate-400 hover:text-white'
                     : 'text-gray-600 hover:text-gray-900'

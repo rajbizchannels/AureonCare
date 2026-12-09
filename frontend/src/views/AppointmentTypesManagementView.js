@@ -114,7 +114,7 @@ const AppointmentTypesManagementView = ({
               setEditingAppointmentTypeLocal(null);
               setShowFormLocal(true);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors text-white`}
           >
             <Plus className="w-4 h-4" />
             {t.createAppointmentType || 'Create Appointment Type'}
@@ -173,7 +173,7 @@ const AppointmentTypesManagementView = ({
                   setEditingAppointmentTypeLocal(null);
                   setShowFormLocal(true);
                 }}
-                className="flex items-center gap-2 px-6 py-3 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white font-medium"
+                className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors text-white font-medium"
               >
                 <Plus className="w-5 h-5" />
                 {t.createFirstAppointmentType || 'Create Your First Appointment Type'}

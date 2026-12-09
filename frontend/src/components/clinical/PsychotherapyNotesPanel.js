@@ -42,7 +42,7 @@ const PsychotherapyNotesPanel = ({ patientId, theme, addNotification }) => {
         </div>
         <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} className={input} placeholder="Process notes…" aria-label="Psychotherapy note" />
         <div className="mt-2 flex gap-2">
-          <button type="button" disabled={!text.trim()} onClick={save} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">{editing ? 'Save changes' : 'Add note'}</button>
+          <button type="button" disabled={!text.trim()} onClick={save} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">{editing ? 'Save changes' : 'Add note'}</button>
           {editing && <button type="button" onClick={() => { setEditing(null); setText(''); }} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>}
         </div>
       </div>

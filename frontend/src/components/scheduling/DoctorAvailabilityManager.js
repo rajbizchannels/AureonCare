@@ -331,7 +331,7 @@ const DoctorAvailabilityManager = ({ providerId, theme = 'dark', onClose }) => {
                                     disabled={loading}
                                     className={`flex items-center gap-2 px-6 py-2 rounded disabled:opacity-50 transition-colors ${
                                         theme === 'dark'
-                                            ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
+                                            ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                                             : 'bg-blue-600 hover:bg-blue-700 text-white'
                                     }`}
                                 >
@@ -344,7 +344,7 @@ const DoctorAvailabilityManager = ({ providerId, theme = 'dark', onClose }) => {
                                 onClick={() => setEditMode(true)}
                                 className={`px-6 py-2 rounded transition-colors ${
                                     theme === 'dark'
-                                        ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
+                                        ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                                         : 'bg-blue-600 hover:bg-blue-700 text-white'
                                 }`}
                             >

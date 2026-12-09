@@ -152,7 +152,7 @@ const FoodDiaryPanel = ({ patientId, theme, addNotification }) => {
         <div className="flex flex-wrap gap-2 items-center mt-1">
           <input className={`${input} flex-1 min-w-[200px]`} value={comment.text} onChange={(e) => setComment({ ...comment, text: e.target.value })} placeholder="Comment on this week…" aria-label="Comment on the diary" />
           <label className="text-xs flex items-center gap-1"><input type="checkbox" checked={comment.share} onChange={(e) => setComment({ ...comment, share: e.target.checked })} /> show to the patient</label>
-          <button type="button" disabled={!comment.text.trim()} onClick={addReview} className="px-3 py-1 rounded bg-cyan-600 text-white text-sm disabled:opacity-50">Save</button>
+          <button type="button" disabled={!comment.text.trim()} onClick={addReview} className="px-3 py-1 rounded bg-cyan-700 text-white text-sm disabled:opacity-50">Save</button>
         </div>
       </div>
     </div>

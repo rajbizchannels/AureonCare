@@ -196,7 +196,7 @@ const DashboardView = ({
                 onClick={() => setShowQuickActions(!showQuickActions)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   showQuickActions
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-blue-600 text-white'
                     : theme === 'dark'
                       ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -669,7 +669,7 @@ const DashboardView = ({
                     type="button"
                     disabled={reviewingId === record.id}
                     onClick={() => handleReviewDocument(record, 'accepted')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50"
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-700 to-blue-600 text-white hover:from-cyan-800 hover:to-blue-700 disabled:opacity-50"
                   >
                     {reviewingId === record.id
                       ? <Loader2 className="w-3.5 h-3.5 animate-spin" />

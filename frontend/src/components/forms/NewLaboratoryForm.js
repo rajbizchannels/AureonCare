@@ -461,7 +461,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg font-medium hover:from-blue-600 hover:to-cyan-600 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white rounded-lg font-medium hover:from-blue-700 hover:to-cyan-800 transition-all flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4" />
                   Add Laboratory

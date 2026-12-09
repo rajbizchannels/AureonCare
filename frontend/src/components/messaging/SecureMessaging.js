@@ -189,7 +189,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
               onClick={() => setStatusFilter(option.id)}
               className={`flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
                 statusFilter === option.id
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                  ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                   : dark ? 'text-slate-300 hover:bg-slate-800' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
@@ -211,7 +211,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
         <button
           type="button"
           onClick={() => setShowCompose(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white"
         >
           <MessageSquarePlus className="w-4 h-4" />
           <span className="hidden sm:inline">New message</span>

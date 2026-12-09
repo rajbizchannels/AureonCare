@@ -43,7 +43,7 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold flex items-center gap-2"><Users className="w-6 h-6" /> Group sessions</h1>
         <button type="button" onClick={() => setForm({ title: '', provider_id: '', date: '', time: '18:00', duration: 60, capacity: 8, allow_waitlist: true, bookable_online: false, repeat: false, occurrences: 6 })}
-          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-600 text-white text-sm"><Plus className="w-4 h-4" /> New session</button>
+          className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-cyan-700 text-white text-sm"><Plus className="w-4 h-4" /> New session</button>
       </div>
 
       {form && (
@@ -65,7 +65,7 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
             {form.repeat && <label className="text-sm">Sessions<input type="number" min="2" max="104" className={input} value={form.occurrences} onChange={(e) => setForm({ ...form, occurrences: e.target.value })} /></label>}
           </div>
           <div className="mt-3 flex gap-2">
-            <button type="button" disabled={!form.title || !form.date} onClick={create} className="px-4 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Create</button>
+            <button type="button" disabled={!form.title || !form.date} onClick={create} className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Create</button>
             <button type="button" onClick={() => setForm(null)} className={`px-4 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
           </div>
         </div>
@@ -108,7 +108,7 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
                   </select>
                 </label>
                 <button type="button" disabled={!addPatient} onClick={() => act(() => cj(`/group-sessions/${S.id}/attendees`, { method: 'POST', body: { patient_id: addPatient } }), (r) => (r.attendee.status === 'waitlisted' ? `Full — added to the waitlist (#${r.attendee.waitlist_position}).` : 'Booked.'))}
-                  className="px-3 py-2 rounded-lg bg-cyan-600 text-white text-sm disabled:opacity-50">Add</button>
+                  className="px-3 py-2 rounded-lg bg-cyan-700 text-white text-sm disabled:opacity-50">Add</button>
                 <label className="text-sm w-24">Places
                   <input type="number" min="1" className={input} defaultValue={S.capacity} onBlur={(e) => Number(e.target.value) !== S.capacity && act(() => cj(`/group-sessions/${S.id}`, { method: 'PUT', body: { capacity: Number(e.target.value) } }), (r) => `Capacity ${r.session.capacity}${r.promoted.length ? ` — ${r.promoted.length} booked from the waitlist` : ''}.`)} />
                 </label>
@@ -123,8 +123,8 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
                   {['booked', 'attended', 'no_show', 'waitlisted'].includes(r.status) && S.status !== 'cancelled' && (
                     <span className="flex gap-1">
                       {r.status !== 'waitlisted' && <>
-                        <button type="button" title="Attended" onClick={() => act(() => cj(`/group-sessions/attendees/${r.id}`, { method: 'PUT', body: { status: 'attended' } }))} className={`p-1.5 rounded ${r.status === 'attended' ? 'bg-emerald-600 text-white' : 'hover:bg-emerald-500/10'}`}><Check className="w-4 h-4" /></button>
-                        <button type="button" title="No-show" onClick={() => act(() => cj(`/group-sessions/attendees/${r.id}`, { method: 'PUT', body: { status: 'no_show' } }))} className={`px-1.5 rounded text-xs ${r.status === 'no_show' ? 'bg-amber-600 text-white' : 'hover:bg-amber-500/10'}`}>DNA</button>
+                        <button type="button" title="Attended" onClick={() => act(() => cj(`/group-sessions/attendees/${r.id}`, { method: 'PUT', body: { status: 'attended' } }))} className={`p-1.5 rounded ${r.status === 'attended' ? 'bg-emerald-700 text-white' : 'hover:bg-emerald-500/10'}`}><Check className="w-4 h-4" /></button>
+                        <button type="button" title="No-show" onClick={() => act(() => cj(`/group-sessions/attendees/${r.id}`, { method: 'PUT', body: { status: 'no_show' } }))} className={`px-1.5 rounded text-xs ${r.status === 'no_show' ? 'bg-amber-700 text-white' : 'hover:bg-amber-500/10'}`}>DNA</button>
                       </>}
                       <button type="button" title="Remove" onClick={() => act(() => cj(`/group-sessions/${S.id}/attendees/${r.patient_id}/cancel`, { method: 'POST', body: {} }), (o) => (o.promoted.length ? 'Removed — the next on the waitlist is booked.' : 'Removed.'))} className="p-1.5 rounded hover:bg-red-500/10"><UserMinus className="w-4 h-4 text-red-500" /></button>
                     </span>

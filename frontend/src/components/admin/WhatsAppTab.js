@@ -158,7 +158,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
                 <input id="wa-lang" className={`${input} mt-1`} placeholder="en" value={tpl.templateLanguage} onChange={(e) => setTpl({ ...tpl, templateLanguage: e.target.value })} />
               </div>
             </div>
-            <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-600 text-white`} onClick={() => save(tpl, 'Template saved.')}>Save template</button>
+            <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white`} onClick={() => save(tpl, 'Template saved.')}>Save template</button>
           </div>
 
           <button type="button" disabled={!!busy} className={`${btn} ${dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800'}`} onClick={disconnect}>Disconnect number</button>
@@ -171,7 +171,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
               <p className={`mt-1 text-sm ${muted}`}>Sign in with Facebook, choose or create your WhatsApp Business account and number, and you are done. Use a number that is not already in the WhatsApp app on a phone.</p>
               <label className={`mt-3 block text-sm ${text}`} htmlFor="wa-pin">Choose a 6-digit two-step verification PIN for the number (needed for new numbers)</label>
               <input id="wa-pin" inputMode="numeric" maxLength={6} className={`${input} mt-1 max-w-[10rem]`} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
-              <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-green-600 text-white`} onClick={connectEmbedded}>
+              <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-green-700 text-white`} onClick={connectEmbedded}>
                 {busy === 'embedded' ? <Loader2 className="w-4 h-4 inline animate-spin" /> : null} Connect WhatsApp
               </button>
             </div>
@@ -198,7 +198,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
                 <p className={`mt-1 text-xs ${muted}`}>Your app → App settings → Basic. Needed so AureonCare can trust the replies your app forwards (phone verification, STOP). After connecting you get the webhook address and verify token to enter in your app.</p>
               </div>
             </div>
-            <button type="submit" disabled={!!busy} className={`${btn} mt-3 bg-cyan-600 text-white`}>
+            <button type="submit" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white`}>
               {busy === 'manual' ? <Loader2 className="w-4 h-4 inline animate-spin" /> : null} Connect
             </button>
           </form>
