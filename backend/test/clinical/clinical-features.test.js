@@ -131,6 +131,8 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('reception cannot open the dental chart (clinical records)', (await call('GET', `/api/dental-chart/patients/${P}`, desk.token)).status === 403);
 
   // ── 3. psychotherapy notes ───────────────────────────────────────────────────────
+  { const gs = await call('GET', '/api/group-sessions', admin.token);
+    check(`staff Group Sessions are off for a dental/dermatology/GP practice (got ${gs.status})`, gs.status === 403 && gs.body.code === 'feature_not_enabled'); }
   check('psychotherapy notes are off for a practice not set up for mental health', (await call('GET', `/api/psychotherapy-notes/patients/${P}`, doc.token)).status === 403);
   const applied = await call('POST', '/api/practice-setup/apply', admin.token, { specialtyCodes: ['behavioral_health'], mode: 'seed', acknowledgeUnreviewed: true });
   check(`the practice is set up for behavioural health (got ${applied.status})`, applied.status === 200);
