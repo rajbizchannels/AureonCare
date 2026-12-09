@@ -327,6 +327,10 @@ router.post('/', async (req, res) => {
       attachments
     } = req.body;
 
+    if (!patientId) return res.status(400).json({ error: 'patientId is required' });
+    // A note written in the app names no provider: it is signed by whoever is saving it.
+    const signedBy = providerId || (req.user && req.user.role !== 'patient' ? req.user.id : null);
+
     const result = await pool.query(`
       INSERT INTO medical_records (
         patient_id,
@@ -344,9 +348,9 @@ router.post('/', async (req, res) => {
       RETURNING *
     `, [
       patientId,
-      providerId,
+      signedBy,
       recordType,
-      recordDate,
+      recordDate || new Date().toISOString(),
       title,
       description,
       diagnosis,

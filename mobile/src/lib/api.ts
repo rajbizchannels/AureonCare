@@ -841,6 +841,17 @@ export class ApiClient {
       : this.request(`/medical-records?patientId=${encodeURIComponent(patientId)}`);
   }
 
+  /** Staff: a quick clinical note on the patient's record (lib/quickNote.ts). */
+  createClinicalNote(patientId: string, note: { title: string; description: string; appointmentId?: string | null }): Promise<MedicalRecord> {
+    return this.request('/medical-records', {
+      method: 'POST',
+      body: JSON.stringify({
+        patientId, recordType: 'clinical_note', title: note.title, description: note.description,
+        recordDate: new Date().toISOString(), appointmentId: note.appointmentId ?? undefined,
+      }),
+    });
+  }
+
   /** Staff-only: patient uploads nobody has verified yet, oldest first. */
   listPendingReviews(limit = 25): Promise<PendingReview[]> {
     return this.request(`/medical-records/pending-review?limit=${limit}`);

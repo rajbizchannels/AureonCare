@@ -175,6 +175,11 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('GAD-7 scored (9, Mild)', gad.latest && gad.latest.total === 9 && gad.latest.severity === 'Mild');
   check('reception cannot see outcome measures', (await call('GET', `/api/outcome-measures/patients/${P}`, desk.token)).status === 403);
 
+  // ── quick clinical note from the phone app: signed by whoever saves it ──
+  { const qn = await call('POST', '/api/medical-records', doc.token, { patientId: P, recordType: 'clinical_note', title: 'SOAP note', description: 'Subjective:\nBetter today' });
+    check(`a quick clinical note is saved, signed by the clinician (got ${qn.status})`, qn.status === 201 && qn.body.provider_id === doc.id && qn.body.record_type === 'clinical_note' && Boolean(qn.body.record_date));
+    check('a note with no patient is refused', (await call('POST', '/api/medical-records', doc.token, { recordType: 'clinical_note', description: 'x' })).status === 400); }
+
   // ── 4. superbill + statement ─────────────────────────────────────────────────────
   const { rows: [dx] } = await pool.query(`INSERT INTO ${S}.diagnosis (patient_id, provider_id, diagnosis_code, diagnosis_name, status, diagnosed_date) VALUES ($1,$2,'F32.1','Moderate depressive episode','active',CURRENT_DATE) RETURNING id`, [P, doc.id]);
   const inv = await call('POST', '/api/billing/invoices', doc.token, { patientId: P, providerId: doc.id, status: 'sent', issueDate: day(-40), dueDate: day(-35), subtotal: 150, totalAmount: 150, diagnosisIds: [dx.id],
