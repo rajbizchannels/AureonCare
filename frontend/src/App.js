@@ -339,6 +339,21 @@ function App() {
 
   const canMessage = isPatient || hasModuleAccess('messages');
 
+  // An appointment link from an email (`/?type=patient&appointment=<id>&action=cancel`):
+  // once the patient is signed in, open their Appointments tab on that visit, with the
+  // cancel dialog when asked. The link itself does nothing without a session.
+  React.useEffect(() => {
+    if (!isAuthenticated || !isPatient) return;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const appointmentId = params.get('appointment');
+      if (!appointmentId) return;
+      const action = params.get('action') === 'cancel' ? 'cancel' : params.get('action') === 'reschedule' ? 'reschedule' : null;
+      setPortalTabRequest({ tab: 'appointments', appointmentId, action, nonce: Date.now() });
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } catch { /* no URL */ }
+  }, [isAuthenticated, isPatient]);
+
   // Back from Stripe's Card payments onboarding: open that settings screen (it re-reads the status).
   React.useEffect(() => {
     if (!isAuthenticated || isPatient) return;
