@@ -135,7 +135,7 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
     check(`staff Group Sessions are off for a dental/dermatology/GP practice (got ${gs.status})`, gs.status === 403 && gs.body.code === 'feature_not_enabled'); }
   check('psychotherapy notes are off for a practice not set up for mental health', (await call('GET', `/api/psychotherapy-notes/patients/${P}`, doc.token)).status === 403);
   const applied = await call('POST', '/api/practice-setup/apply', admin.token, { specialtyCodes: ['behavioral_health'], mode: 'seed', acknowledgeUnreviewed: true });
-  check(`the practice is set up for behavioural health (got ${applied.status})`, applied.status === 200);
+  check(`the practice is set up for behavioural health (got ${applied.status} ${applied.status !== 200 ? JSON.stringify(applied.body).slice(0, 300) : ""})`, applied.status === 200);
   await call('PUT', '/api/practice-setup/state', admin.token, { specialtyCodes: ['behavioral_health', ...SPECIALTIES] });
   const SECRET = `Explored the patient's relationship with their father ${RUN}`;
   const note = await call('POST', `/api/psychotherapy-notes/patients/${P}`, doc.token, { body: SECRET, session_date: day(0) });

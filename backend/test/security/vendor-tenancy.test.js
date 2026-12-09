@@ -56,7 +56,17 @@ const fakeReq = (schema) => ({ tenant: { schemaName: schema }, db: makeTenantDb(
       const r = await call('POST', '/api/auth/login', null, { email, password: 'A-Strong-Passphrase!23' });
       return { id: u.id, token: r.body.token };
     };
-    return { schema: t.tenant.schema_name, admin: await mk('admin'), patient: await mk('patient') };
+    // Patients sign in through the portal, not /api/auth/login: give this one a portal password.
+    const mkPatient = async () => {
+      const id = crypto.randomUUID(); const email = `patient_${label.toLowerCase()}_${RUN}@example.com`;
+      const hash = await bcrypt.hash('A-Strong-Passphrase!23', 12);
+      await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,practice_id,created_at) VALUES ($1,$2,'A',$3,'patient','active',$4,NOW())`, [id, email, label, t.practiceId]);
+      await pool.query(`INSERT INTO ${t.tenant.schema_name}.patients (id, first_name, last_name, status, mrn, date_of_birth, email, portal_password_hash, portal_enabled)
+        VALUES ($1,'A',$2,'Active',$3,'1980-01-01',$4,$5,true)`, [id, label, `MRN-${label}-${RUN}`, email, hash]);
+      const r = await call('POST', '/api/patient-portal/login', null, { email, password: 'A-Strong-Passphrase!23' });
+      return { id, token: r.body && r.body.sessionToken };
+    };
+    return { schema: t.tenant.schema_name, admin: await mk('admin'), patient: await mkPatient() };
   };
   const A = await practice('Alpha'); const B = await practice('Beta');
   check('two practices, each with an admin', A.admin.token && B.admin.token);
@@ -135,7 +145,8 @@ const fakeReq = (schema) => ({ tenant: { schemaName: schema }, db: makeTenantDb(
   const histP = await call('GET', `/api/vendor-integration-settings/transactions/${REF}`, A.patient.token);
   check('Alpha staff see Alpha\'s vendor transactions', Array.isArray(histA.body) && histA.body.length === 1);
   check("Beta staff cannot see Alpha's", Array.isArray(histB.body) && histB.body.length === 0);
-  check('A PATIENT CANNOT READ VENDOR TRANSACTION PAYLOADS (403)', histP.status === 403);
+  // Staff routes do not accept a portal session at all (401); a patient JWT would meet staffOnly (403).
+  check(`A PATIENT CANNOT READ VENDOR TRANSACTION PAYLOADS (refused; got ${histP.status})`, Boolean(A.patient.token) && [401, 403].includes(histP.status) && !Array.isArray(histP.body));
 
   report();
 })().catch(report);
