@@ -11,10 +11,11 @@ export const LEGAL_LINKS: readonly { label: string; url: string }[] = [
 ];
 
 /**
- * Account deletion request. The backend has no self-service deletion route,
- * and a clinical record cannot simply be erased (retention law), so the
- * request goes to the privacy office named in the privacy policy, which
- * deletes the login and explains what the practice must keep.
+ * Account deletion by email, the fallback to the in-app deletion (More →
+ * About → Delete my account): for an account that signs in only with Google
+ * or Microsoft, for one blocked by a practice it administers, or for anyone
+ * who would rather ask a person. The privacy office deletes the login and
+ * explains what the practice must keep.
  */
 export const accountDeletionMailto = (email: string | null | undefined): string => {
   const subject = encodeURIComponent('Account deletion request (AureonCare app)');

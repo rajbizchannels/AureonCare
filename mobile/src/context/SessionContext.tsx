@@ -40,6 +40,10 @@ export type SignInOutcome =
   | { kind: 'mfa-required'; message: string }
   | { kind: 'mfa-enrolment-required'; message: string };
 
+
+/** Why the last session ended on its own: the server's reasons, or the account was deleted. */
+export type EndedReason = UnauthorizedReason | 'deleted';
+
 interface SessionValue {
   status: Status;
   account: Account | null;
@@ -61,7 +65,7 @@ interface SessionValue {
    */
   restoredSession: boolean;
   /** Set when the last session ended by itself, so sign-in can say why. */
-  endedReason: UnauthorizedReason | null;
+  endedReason: EndedReason | null;
   can(module: Module, action?: Action): boolean;
   canAdmin(key: keyof AdminGrants): boolean;
   signInWithPassword(email: string, password: string, mfaCode?: string): Promise<SignInOutcome>;
@@ -71,6 +75,13 @@ interface SessionValue {
    */
   signInWithProvider(provider: Provider): Promise<'signed-in' | 'cancelled'>;
   signOut(): Promise<void>;
+  /**
+   * After the server deleted the account: forget everything this device holds
+   * for it (tokens, cached account, unlock setting, calendar links, documents)
+   * and land on sign-in with a note. No logout call: the server has already
+   * ended every session.
+   */
+  accountDeleted(): Promise<void>;
   changeServer(origin: string): Promise<void>;
   /** Re-read the account, so a role change lands without a sign-out. */
   refreshAccount(): Promise<void>;
@@ -91,7 +102,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [account, setAccount] = useState<Account | null>(null);
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
   const [credential, setCredential] = useState<Credential | null>(null);
-  const [endedReason, setEndedReason] = useState<UnauthorizedReason | null>(null);
+  const [endedReason, setEndedReason] = useState<EndedReason | null>(null);
   const [restoredSession, setRestoredSession] = useState(false);
 
   // One client instance per (server, credential) pair rather than one per call,
@@ -235,7 +246,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [serverUrl, establish]
   );
 
-  const endSession = useCallback(async (reason: UnauthorizedReason | null) => {
+  const endSession = useCallback(async (reason: EndedReason | null) => {
     await credentials.clear();
     await prefs.set('account', null);
     // Downloaded PDFs and documents are health information: none survive the session.
@@ -262,6 +273,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (credential) await api.signOut();
     await endSession(null);
   }, [api, credential, endSession]);
+
+  const accountDeleted = useCallback(async () => {
+    await Promise.all([
+      prefs.set('biometrics', null),
+      prefs.set('calendarLinks', null),
+    ]);
+    await endSession('deleted');
+  }, [endSession]);
 
   /**
    * A rejected credential ends the session rather than leaving the app in a
@@ -344,13 +363,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       signInWithPassword,
       signInWithProvider,
       signOut,
+      accountDeleted,
       changeServer,
       refreshAccount,
       switchPractice,
     }),
     [
       status, account, role, serverUrl, api, endedReason, credential, restoredSession,
-      signInWithPassword, signInWithProvider, signOut, changeServer, refreshAccount,
+      signInWithPassword, signInWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
       switchPractice,
     ]
   );
