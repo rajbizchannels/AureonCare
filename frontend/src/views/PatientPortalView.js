@@ -23,6 +23,7 @@ import { useCalendarSync } from '../components/calendar/useCalendarSync';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import SecureMessaging from '../components/messaging/SecureMessaging';
 import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
+import DeleteAccountDialog from '../components/account/DeleteAccountDialog';
 
 // A provider record carries its specialty as `specialization` (providers table)
 // or `specialty` (users table), depending on which query filled it in.
@@ -127,6 +128,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const [loadingEditSlots, setLoadingEditSlots] = useState(false);
   // Reschedule mode: the edit form shows only the slot picker and confirms the move.
   const [rescheduleMode, setRescheduleMode] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
   const [appointmentToCancel, setAppointmentToCancel] = useState(null);
   const [waitlistConfirmation, setWaitlistConfirmation] = useState(null);
@@ -2424,6 +2426,37 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             )}
           </div>
         </div>
+      )}
+
+      {!editingProfile && (
+        <div className={`mt-6 rounded-xl p-4 border ${theme === 'dark' ? 'border-red-900/60 bg-red-950/20' : 'border-red-200 bg-red-50'}`}>
+          <h3 className={`font-semibold ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>Delete my account</h3>
+          <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+            Closes your portal sign-in. Your practice keeps your medical record, appointments and invoices, as the law requires.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowDeleteAccount(true)}
+            className="mt-3 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white"
+          >
+            Delete my account
+          </button>
+        </div>
+      )}
+      {showDeleteAccount && (
+        <DeleteAccountDialog
+          theme={theme}
+          api={api}
+          mode="patient"
+          patientId={user.id}
+          addNotification={addNotification}
+          onClose={() => setShowDeleteAccount(false)}
+          onDeleted={async () => {
+            try { await api.logout(); } catch (e) { /* signed out locally anyway */ }
+            api.clearToken();
+            window.location.assign('/');
+          }}
+        />
       )}
     </div>
   );

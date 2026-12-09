@@ -279,6 +279,7 @@ app.use('/api/whatsapp/me', require('./routes/whatsapp').me);              // a 
 app.use('/api/whatsapp/connection', require('./routes/whatsapp').admin);  // the practice's own WhatsApp number
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/account', require('./routes/account'));               // self-service account deletion (staff)
 app.use('/api/providers', require('./routes/providers'));
 app.use('/api/roles', require('./routes/roles'));
 app.use('/api/plans', require('./routes/plans'));
