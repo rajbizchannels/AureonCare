@@ -1243,6 +1243,8 @@ const api = {
       err.status = response.status;
       if (data.code) err.code = data.code;                         // e.g. notice_period, not_allowed
       if (data.conflictType) err.conflictType = data.conflictType; // provider | patient | hours
+      if (data.field) err.field = data.field;                      // which input to fix
+      if (data.blockers) err.blockers = data.blockers;             // account deletion: why not yet
       if (data.fieldErrors) err.fieldErrors = data.fieldErrors;   // a form's per-question problems
       throw err;
     }
@@ -1283,6 +1285,9 @@ const api = {
     if (appointmentType) q.set('appointment_type', appointmentType);
     return api._portalCall(patientId, `/appointment-slots?${q.toString()}`, { fail: 'Failed to load available times' });
   },
+  portalGetAccountDeletion: (patientId) => api._portalCall(patientId, '/account/deletion', { fail: 'Failed to load the deletion summary' }),
+  portalDeleteAccount: (patientId, data) =>
+    api._portalCall(patientId, '/account/delete', { method: 'POST', body: data, fail: 'Failed to delete the account' }),
   // Move an appointment: { start_time: 'YYYY-MM-DD HH:MM:SS', provider_id?, reason? }.
   portalRescheduleAppointment: (patientId, appointmentId, data) =>
     api._portalCall(patientId, `/appointments/${appointmentId}/reschedule`, { method: 'POST', body: data, fail: 'Failed to reschedule appointment' }),
@@ -3138,6 +3143,24 @@ const api = {
     });
     if (!response.ok) throw new Error('Failed to update invoice');
     return response.json();
+  },
+  // Self-service account deletion (staff). The portal twin is portalGetAccountDeletion / portalDeleteAccount.
+  // (deleteAccount, further down, is the chart-of-accounts call.)
+  getAccountDeletion: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account/deletion`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Failed to load the deletion summary');
+    return body;
+  },
+  deleteMyAccount: async (data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw Object.assign(new Error(body.error || 'Failed to delete the account'), { status: response.status, field: body.field, blockers: body.blockers });
+    }
+    return body;
   },
   // Card payment link for what is owed (Stripe Checkout on the practice's own connected account).
   // Cash / cheque / bank-transfer payments on an invoice (card payments come from Stripe).

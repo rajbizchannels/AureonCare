@@ -1526,6 +1526,45 @@ router.post('/:patientId/appointments', async (req, res) => {
   }
 });
 
+// ── Self-service account deletion (services/accountDeletion.js) ───────────────────────
+// The patient confirms with the phrase and their portal password, their account password, or a
+// fresh Google / Microsoft sign-in. The chart, appointments and bills stay with the practice.
+router.get('/:patientId/account/deletion', async (req, res) => {
+  try {
+    res.json(await require('../services/accountDeletion').preview(req.app.locals.pool, req.params.patientId));
+  } catch (e) {
+    console.error('[portal] deletion preview:', e.message);
+    res.status(500).json({ error: 'Failed to load the deletion summary' });
+  }
+});
+router.post('/:patientId/account/delete', async (req, res) => {
+  const AD = require('../services/accountDeletion');
+  const base = req.app.locals.pool; // shared identity tables; the practice rows go through req.db / withTenant
+  const pid = req.params.patientId;
+  try {
+    const { rows: [pt] } = await req.db.query('SELECT id, email, first_name, portal_password_hash FROM patients WHERE id::text = $1::text', [pid]);
+    if (!pt) return res.status(404).json({ error: 'Patient not found' });
+    const account = await AD.accountOf(base, pid);
+    const email = (account && account.email) || pt.email;
+    await AD.verify(base, req.body, {
+      email, scope: 'portal', personId: pid,
+      hashes: [pt.portal_password_hash, account && account.password_hash],
+    });
+    const blockers = await AD.blockersFor(base, pid);
+    if (blockers.length) return res.status(409).json({ error: 'This account cannot be deleted yet.', blockers });
+    const out = await AD.performDeletion(base, pid, {
+      kind: 'patient', ip: req.ip, oldEmail: email, firstName: pt.first_name,
+      extraPracticeIds: [req.tenant && req.tenant.practiceId],
+    });
+    clearPortalCookie(res);
+    res.json(out);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json(e.body || { error: e.message });
+    console.error('[portal] account deletion:', e.message);
+    res.status(500).json({ error: 'Failed to delete the account' });
+  }
+});
+
 // The patient's own waitlist entries.
 router.get('/:patientId/waitlist', async (req, res) => {
   try {
