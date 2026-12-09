@@ -101,21 +101,50 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending items only (1 December 2026, after imaging, food diary and monitoring)
+## 4. Tracker — pending and deferred items only (9 December 2026)
+
+Production has migrations up to 131. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
-Already done on production (1 December 2026): migrations up to 118, 45 specialty packs, email and cron settings.
-
 | # | Item | Status |
 |---|---|---|
-| 1 | Merge `claude/security-audit-impact-vEc4g` into `main` | Pending: imaging, food database and diary, medication monitoring, features by specialty |
-| 2 | Paste migration 119, then 120 | Pending |
-| 3 | Each practice has chosen its specialties in Practice Setup | Checked: the one live practice is set to dentistry, so it keeps the dental and gum charts and gains imaging. The body chart, outcome measures, meal plans, food diary and monitoring stay off unless more specialties are chosen. |
-| 4 | Set `FDC_API_KEY` in Vercel (free key from api.data.gov) | Optional: without it USDA FoodData Central searches are limited to a few an hour |
-| 5 | Finish the practice's Stripe onboarding | Pending: card payments, deposits, fees by card and online vouchers depend on it |
-| 6 | Meta WhatsApp setup | Optional (docs/integrations/WHATSAPP_SETUP.md) |
-| 7 | Paste migration 121 (DPA acceptances); have counsel review `/dpa.html` and `/subprocessors.html`; confirm the email provider (`AC_SM_H`) | Pending: the DPA and subprocessor list are published with the next deploy |
+| 1 | Paste migrations 132, 133, 134; run `npm run packs:load` once | Pending |
+| 2 | Add `payment_intent.succeeded` to the Stripe Connect webhook's events | Pending |
+| 3 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
+| 4 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, card readers, deposits and online vouchers depend on it |
+| 5 | Mobile: `eas init`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
+| 6 | Test on real phones: PDF viewer and share sheet, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps, saved-card 3-D Secure fallback, a card reader | Pending: the web preview cannot run these |
+| 7 | Counsel reviews `/dpa.html` and `/subprocessors.html` | Pending |
+| 8 | Meta WhatsApp setup; `FDC_API_KEY` | Optional |
+
+### Integrations
+
+| Item | Notes |
+|---|---|
+| Availity: confirm against a live account | Eligibility benefits mapping and the service-review (pre-auth) request and response shapes are built from the documentation; not yet run against Availity |
+| SSI Group: receiver ID | SSI confirms it; the claim file says `SSIGROUP` until it is entered. SFTP upload is built and waits on SSI's host details |
+| Optum: real pre-auth and claim submission | Pre-auth runs an eligibility check as a stand-in and marks the request submitted; claim submission is simulated. Needs Optum's endpoints and a contract |
+| Surescripts, Optum, Labcorp | Built; need contracts and credentials before going live |
+
+### Web app
+
+| Item | Notes |
+|---|---|
+| Saved cards in the web portal | Mobile only today; the web portal pays through the hosted page each time |
+| Plain invoice PDF for patients | The portal and app offer the superbill; there is no plain invoice PDF route |
+
+### Mobile app
+
+| Item | Notes |
+|---|---|
+| Tap to Pay on the phone (no reader) | Needs Stripe's native Terminal SDK and Apple's Tap to Pay entitlement |
+| Autopay | Saved cards are built; automatic charging of new invoices is not |
+| Scheduled 24-hour reminder by push | Pushes go on booking, change and cancellation; the 24-hour reminder still goes by email or WhatsApp |
+| Nurses and Invoices | Hidden because nurses have no Accounts access by default; shows if a practice grants it |
+| Google/Microsoft-only accounts deleting in the app | They are sent to the web or email route |
+| Barcode scanning in the food diary | Not built |
+| Over-the-air updates (`expo-updates`) | Not set up |
 
 ### Product
 
@@ -123,16 +152,31 @@ Already done on production (1 December 2026): migrations up to 118, 45 specialty
 |---|---|---|
 | Clinical review of the specialty content | Everyone | All packs are labelled drafts until a clinician approves them |
 | SMS reminders | Everyone | Email and WhatsApp only today |
-| Laboratory results into monitoring | Psychiatrists | Monitoring results are entered by hand; lab results are not imported |
-| Imaging: direct sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | Images are uploaded one at a time as JPEG, PNG or uncompressed DICOM |
-| Food diary in the mobile app; barcode scanning | Dietitians, nutritionists | The diary is in the web portal |
-| Dermatoscope import; biopsy result tracking | Dermatologists | Photos are uploaded as JPEG/PNG; results filed as documents |
-| Homeopathic remedy library / repertory | Homeopaths | Remedies are typed on the case-taking form |
-| National e-prescribing in Europe | Psychiatrists and other prescribers | Later; prescriptions are printed or emailed today |
-| In-person card terminal | Self-pay practices | Later |
-| US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | Later |
+| Laboratory results into monitoring | Psychiatrists | Entered by hand |
+| Imaging: direct sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
+| Dermatoscope import; biopsy result tracking | Dermatologists | |
+| Homeopathic remedy library / repertory | Homeopaths | |
+| National e-prescribing in Europe | Prescribers | Prescriptions are printed or emailed |
+| US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
+
+### Marketing and listings
+
+| Item | Notes |
+|---|---|
+| Capterra's direct review-form link | Only the profile link is set; the G2 survey link is used as the review form |
+| Brochure photos | Placeholders removed; the covers are text-only until real photos exist |
+| Vector master of the logo | Optional; the traced SVG is in use for G2 |
+
+### Done since 1 December 2026
+
+Renamed appointment types, medication pickers on all pack forms, the partially-paid badge, Group Sessions by
+specialty, the reminder-email cancel link, the vendor and older test suites, Availity benefits and pre-auth,
+SSI upload, the contrast leftovers, darker buttons, patient rescheduling, cash/cheque/transfer payments,
+account deletion, Availity and SSI Group, setup tips; mobile light mode, PDF viewer, staff waitlist, device
+calendar, food diary, push notifications, quick notes, saved cards, card readers; G2 and Capterra links,
+YouTube demo videos, brochure placeholders removed.
 
 ## 5. Readiness by audience (after steps 1–3)
 
