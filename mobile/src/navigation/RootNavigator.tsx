@@ -41,6 +41,7 @@ import { RecallsScreen } from '@/screens/staff/RecallsScreen';
 import { StaffWaitlistScreen } from '@/screens/staff/WaitlistScreen';
 import { canManageWaitlist } from '@/lib/waitlist';
 import { PatientMealPlanScreen } from '@/screens/patient/MealPlanScreen';
+import { PatientFoodDiaryScreen } from '@/screens/patient/FoodDiaryScreen';
 import { NO_PORTAL_FEATURES, type PortalFeatures } from '@/lib/api';
 import { ChartSickNotesScreen } from '@/screens/staff/ChartSickNotesScreen';
 import { FormFillScreen } from '@/screens/forms/FormFillScreen';
@@ -371,6 +372,7 @@ const MORE_ROWS: {
   { key: 'billing', label: 'Billing and payments', screen: 'Billing', requires: (c) => c.role === 'patient' },
   { key: 'classes', label: 'Classes', screen: 'Classes', requires: (c) => c.role === 'patient' && c.features.groupClasses },
   { key: 'mealPlan', label: 'Meal plan', screen: 'MealPlan', requires: (c) => c.role === 'patient' && c.features.mealPlans },
+  { key: 'foodDiary', label: 'Food diary', screen: 'FoodDiary', requires: (c) => c.role === 'patient' && c.features.foodDiary },
   { key: 'profile', label: 'My profile', screen: 'Profile', requires: (c) => c.role === 'patient' },
   { key: 'sickNotes', label: 'Sick notes', screen: 'SickNotes', requires: (c) => c.role === 'patient' },
   { key: 'findPractice', label: 'Find a practice', screen: 'FindPractice', requires: (c) => c.role === 'patient' },
@@ -493,6 +495,7 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Recalls', title: 'Recalls due', component: RecallsScreen },
   { name: 'Waitlist', title: 'Waitlist', component: StaffWaitlistScreen },
   { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
+  { name: 'FoodDiary', title: 'Food diary', component: PatientFoodDiaryScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
   { name: 'FindPractice', title: 'Find a practice', component: FindPracticeScreen },
   { name: 'ChartSickNotes', title: 'Sick notes', component: ChartSickNotesScreen },

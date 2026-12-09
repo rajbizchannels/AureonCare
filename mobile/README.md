@@ -343,9 +343,20 @@ same event, an event the person deleted is created again, and cancelling a
 visit removes its event (without prompting). Permission strings are in
 `app.json` (`expo-calendar` plugin, reminders off).
 
+**Food diary (patients)** — More → Food diary, shown only when
+`/patient-portal/:id/features` reports `foodDiary` (nutrition practices; an
+error counts as off, like Classes and Meal plan). One day at a time (no future
+days): totals against the active meal plan's targets when the server returns
+them, the practitioner's latest review, and entries grouped by meal. **Add**
+searches the practice's food list (servings or grams) or saves free text; an
+optional photo from the camera or library is resized to 1280 px on the long
+side and re-encoded as JPEG (`expo-image-manipulator`, `src/lib/mealPhoto.ts`)
+before upload, like the web portal. Entries the practice added cannot be
+deleted from the app. Totals and the request body are in `src/lib/foodDiary.ts`
+(pure, unit tested).
+
 Not started: push notifications (no device-token endpoint; `expo-notifications`
-was removed), reschedule (the portal `PUT` does not check clashes) and food
-diary.
+was removed) and reschedule (the portal `PUT` does not check clashes).
 
 ## Theming
 

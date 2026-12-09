@@ -6,6 +6,7 @@ import type { SickNote, SickNoteRequest } from './sickNotes';
 import type { FormField } from './forms';
 import { documentPath, type DocRef } from './documents';
 import type { StaffWaitlistEntry } from './waitlist';
+import type { DiaryEntry, DiaryPage, FoodHit } from './foodDiary';
 
 /**
  * Client for the AureonCare API.
@@ -1246,6 +1247,32 @@ export class ApiClient {
   /** Active meal plans the practitioner has shared with this patient. */
   listMealPlans(patientId: string): Promise<SharedMealPlan[]> {
     return this.request(`/patient-portal/${patientId}/meal-plans`);
+  }
+
+  // ── Food diary (portal; gate on portalFeatures().foodDiary) ──────────────
+
+  /** Entries, the active shared meal plan's targets and shared reviews for a range (at most 3 months). */
+  getFoodDiary(patientId: string, from: string, to: string): Promise<DiaryPage> {
+    return this.request(`/patient-portal/${patientId}/food-diary?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  }
+
+  searchDiaryFoods(patientId: string, q: string): Promise<FoodHit[]> {
+    return this.request(`/patient-portal/${patientId}/food-diary/foods?q=${encodeURIComponent(q)}`);
+  }
+
+  /** Log a line. `photoBase64` is a JPEG already shrunk on the phone; the server re-encodes and encrypts it. */
+  addDiaryEntry(patientId: string, body: Record<string, unknown>): Promise<DiaryEntry> {
+    return this.request(`/patient-portal/${patientId}/food-diary`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  deleteDiaryEntry(patientId: string, entryId: string): Promise<{ success: boolean }> {
+    return this.request(`/patient-portal/${patientId}/food-diary/${encodeURIComponent(entryId)}`, { method: 'DELETE' });
+  }
+
+  /** The entry's photo, as an image source with this session's credential. */
+  diaryPhotoSource(patientId: string, entryId: string): { uri: string; headers: Record<string, string> } {
+    const { url, headers } = this.fileSource(`/patient-portal/${patientId}/food-diary/${encodeURIComponent(entryId)}/photo`);
+    return { uri: url, headers };
   }
 
   // ── Patient billing ───────────────────────────────────────────────────────
