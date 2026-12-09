@@ -53,10 +53,10 @@ const TIPS = {
     title: 'SSI Group (clearinghouse)',
     steps: [
       'Contact SSI Group and sign its enrolment agreement. Enrol with each payer through SSI as it directs.',
-      'SSI issues a submitter (customer) ID, plus a username and password for its portal or SFTP. If you upload by SFTP, ask SSI for the SFTP host and port.',
+      'SSI issues a submitter (customer) ID and a username and password. Ask SSI for the receiver ID its companion guide puts in the 837 envelope, and, to upload directly, the SFTP host, port and upload folder.',
       'Enter them here, choose Test or Production to match your SSI account, and click Save.',
-      'Test connection only checks that the details are complete. AureonCare does not connect to SSI.',
-      'To submit a claim, download its 837 file (it carries your submitter ID) and upload it to SSI.',
+      'With an SFTP host, Test connection signs in and checks the upload folder, and Submit sends each claim\'s 837 file to SSI.',
+      'Without an SFTP host, download each claim\'s 837 file (it carries your submitter and receiver IDs) and upload it to SSI yourself.',
     ],
     note: 'Real-time eligibility is not available through SSI Group in AureonCare.',
   }),

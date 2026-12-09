@@ -266,13 +266,15 @@ export const VENDOR_GROUPS = {
       },
       ssi_group: {
         label: 'SSI Group',
-        summary: 'To submit a claim, download its 837 file and upload it to SSI. Eligibility checks are not available.',
+        summary: 'Claims go to SSI by SFTP when an SFTP host is set; otherwise download each 837 file and upload it to SSI. Eligibility checks are not available.',
         fields: [
           { name: 'submitter_id', label: 'Submitter ID', kind: 'text', where: 'settings', placeholder: 'Issued by SSI' },
+          { name: 'receiver_id', label: 'Receiver ID', kind: 'text', where: 'settings', optional: true, placeholder: "From SSI's companion guide" },
           { name: 'username', label: 'Username', kind: 'text', where: 'column' },
           { name: 'password', label: 'Password', kind: 'secret', where: 'column' },
           { name: 'sftp_host', label: 'SFTP host', kind: 'text', where: 'settings', optional: true, placeholder: 'sftp.example.com' },
           { name: 'sftp_port', label: 'SFTP port', kind: 'number', where: 'settings', optional: true, placeholder: '22' },
+          { name: 'sftp_dir', label: 'Upload folder', kind: 'text', where: 'settings', optional: true, placeholder: '/inbound' },
         ],
         envLabels: ['Test', 'Production'],
       },

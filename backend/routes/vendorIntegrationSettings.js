@@ -130,7 +130,7 @@ router.post('/:vendorType', adminOnly, knownVendor, async (req, res) => {
     // checked by the connection test (a partial save is allowed).
     if (vendorType === 'ssi_group') {
       const s = settings || {};
-      const problems = validateSsiFields({ submitterId: s.submitter_id, sftpHost: s.sftp_host, sftpPort: s.sftp_port });
+      const problems = validateSsiFields({ submitterId: s.submitter_id, receiverId: s.receiver_id, sftpHost: s.sftp_host, sftpPort: s.sftp_port, sftpDir: s.sftp_dir });
       if (problems.length) return res.status(400).json({ error: problems.join(' '), problems });
     }
 

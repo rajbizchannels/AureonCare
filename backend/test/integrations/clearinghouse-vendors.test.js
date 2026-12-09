@@ -32,6 +32,16 @@ const { provisionTenant } = require(path.join(BACKEND, 'services/tenantProvision
 const { makeTenantDb } = require(path.join(BACKEND, 'db/requestTenantDb.js'));
 const { vendorsFor } = require(path.join(BACKEND, 'services/vendorIntegrations'));
 require(path.join(BACKEND, 'server.js'));
+// A fake SFTP server for SSI Group: records sign-ins and files, and can be told to refuse.
+const SsiGroupService = require(path.join(BACKEND, 'services/vendorIntegrations/ssiGroupService.js'));
+const sftpLog = { connects: [], files: {}, refuse: false };
+SsiGroupService._SftpClient = class {
+  async connect(o) { sftpLog.connects.push({ host: o.host, port: o.port, username: o.username, password: o.password }); if (sftpLog.refuse) throw new Error('All configured authentication methods failed'); }
+  async list(dir) { return [{ name: 'x', dir }]; }
+  async put(buf, p) { sftpLog.files[p] = buf.toString('utf8'); }
+  async rename(a, b) { sftpLog.files[b] = sftpLog.files[a]; delete sftpLog.files[a]; }
+  async end() {}
+};
 
 const results = [];
 const check = (n, c) => results.push([n, !!c]);
@@ -224,8 +234,17 @@ axios.request = async (cfg) => {
   const ssiRow = await raw('ssi_group');
   check('SSI password is sealed at rest', /^enc:v1:/.test(ssiRow.password) && !ssiRow.password.includes(SSI_PW));
   check('SSI settings were merged, not replaced', ssiRow.settings.submitter_id === 'SUB123' && ssiRow.settings.sftp_host === 'sftp.ssigroup.example');
+  const v5 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { receiver_id: 'bad id!' } });
+  check('SSI: a malformed receiver ID is refused', v5.status === 400 && /Receiver ID/.test(obj(v5.body).error));
+  const v6 = await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { sftp_dir: '../etc' } });
+  check('SSI: an upload folder that climbs out is refused', v6.status === 400 && /Upload folder/.test(obj(v6.body).error));
+  sftpLog.refuse = true;
+  const t2x = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
+  check('SSI test with an SFTP host: a refused sign-in is reported', obj(t2x.body).success === false && /SFTP/.test(obj(t2x.body).message));
+  sftpLog.refuse = false;
   const t2 = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
-  check('SSI test with complete fields: succeeds as a field check (no network)', obj(t2.body).success === true && obj(t2.body).fieldCheckOnly === true);
+  check(`SSI test with an SFTP host: signs in with the sealed password and reaches the folder (got ${JSON.stringify(t2.body).slice(0, 120)})`, obj(t2.body).success === true
+    && sftpLog.connects.slice(-1)[0].host === 'sftp.ssigroup.example' && sftpLog.connects.slice(-1)[0].password === SSI_PW);
 
   await api('PATCH', '/vendor-integration-settings/ssi_group/toggle', A, { is_enabled: true });
   check('switching to SSI Group switches Availity off', (await raw('availity')).is_enabled === false && (await raw('ssi_group')).is_enabled === true);
@@ -238,8 +257,23 @@ axios.request = async (cfg) => {
   check(`the 837 export carries SSI's submitter ID (got ${gen.status})`, gen.status === 200 && /\*SUB123\s*\*/.test(obj(gen.body).ediContent || ''));
   // Mark the claim checked (the claim-scrub gate is covered by its own tests).
   await pool.query(`UPDATE ${T}.claims SET scrub_status = 'passed', scrubbed_at = NOW() + interval '1 minute' WHERE id = $1`, [claim.id]);
+  // With an SFTP host but no receiver ID: refused, nothing uploaded.
+  const sub0 = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
+  check(`837 submit to SSI without a receiver ID is refused (got ${sub0.status})`, sub0.status === 400 && /receiver ID/.test(obj(sub0.body).error) && Object.keys(sftpLog.files).length === 0);
+  await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { receiver_id: 'SSIRCV01', sftp_dir: '/inbound' } });
+  const sub1 = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
+  const upPath = Object.keys(sftpLog.files).find((k) => k.startsWith('/inbound/837_'));
+  check(`837 submit with SSI SFTP: uploaded to the folder (got ${sub1.status} ${JSON.stringify(sub1.body).slice(0, 120)})`, sub1.status === 200 && obj(sub1.body).status === 'submitted' && Boolean(upPath));
+  check('...the uploaded file carries SSI\'s submitter and receiver IDs', upPath && /\*SUB123\s*\*/.test(sftpLog.files[upPath]) && /SSIRCV01/.test(sftpLog.files[upPath]));
+  check('...no half-written .part file is left', !Object.keys(sftpLog.files).some((k) => k.endsWith('.part')));
+  check('...and the claim is marked submitted', (await pool.query(`SELECT status FROM ${T}.claims WHERE id = $1`, [claim.id])).rows[0].status === 'Submitted');
+  await pool.query(`UPDATE ${T}.claims SET status = 'pending' WHERE id = $1`, [claim.id]);
+  // Without an SFTP host, SSI still takes files by hand.
+  await api('POST', '/vendor-integration-settings/ssi_group', A, { settings: { sftp_host: '' } });
+  const t3 = await api('POST', '/vendor-integration-settings/ssi_group/test', A);
+  check('SSI test with no SFTP host: a field check only (no network)', obj(t3.body).success === true && obj(t3.body).fieldCheckOnly === true);
   const sub = await api('POST', `/edi/837/submit/${claim.id}`, users.billing_manager.token, {});
-  check(`837 submit with SSI: not sent, "export the file for upload" (got ${sub.status} ${JSON.stringify(sub.body).slice(0, 100)})`,
+  check(`837 submit with SSI and no SFTP host: not sent, "export the file for upload" (got ${sub.status} ${JSON.stringify(sub.body).slice(0, 100)})`,
     sub.status === 409 && obj(sub.body).exportRequired === true && obj(sub.body).downloadAvailable === true && /upload/.test(obj(sub.body).message));
   check('...and the claim is NOT marked submitted', (await pool.query(`SELECT status FROM ${T}.claims WHERE id = $1`, [claim.id])).rows[0].status === 'pending');
 
