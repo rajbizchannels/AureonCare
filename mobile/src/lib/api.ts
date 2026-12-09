@@ -997,6 +997,16 @@ export class ApiClient {
     await this.request(path, { method: 'POST' }).catch(() => undefined);
   }
 
+  /** Push notifications: this phone's Expo token for the signed-in account (staff or patient). */
+  registerPushDevice(body: { token: string; platform: string; appVersion?: string | null }): Promise<{ id: string }> {
+    return this.request('/push/devices', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  /** Stop pushing to this phone. Never blocks sign-out. */
+  async unregisterPushDevice(token: string): Promise<void> {
+    await this.request('/push/devices', { method: 'DELETE', body: JSON.stringify({ token }) }).catch(() => undefined);
+  }
+
   mfaStatus(): Promise<MfaStatus> {
     return this.request('/auth/mfa/status');
   }

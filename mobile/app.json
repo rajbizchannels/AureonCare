@@ -110,6 +110,12 @@
           "calendarPermission": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
           "remindersPermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#00B0A0"
+        }
       ]
     ],
     "extra": {
