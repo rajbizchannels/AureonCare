@@ -124,6 +124,13 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
                     You were signed out after a period of inactivity. Sign in to carry on.
                   </Text>
                 </View>
+              ) : endedReason === 'deleted' ? (
+                <View style={styles.notice} accessibilityLiveRegion="polite">
+                  <Text style={styles.noticeText}>
+                    Your account was deleted and you have been signed out everywhere. A confirmation
+                    email is on its way.
+                  </Text>
+                </View>
               ) : null}
 
               <View style={styles.field}>

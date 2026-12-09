@@ -40,6 +40,9 @@ import { PatientClassesScreen } from '@/screens/patient/ClassesScreen';
 import { RecallsScreen } from '@/screens/staff/RecallsScreen';
 import { StaffWaitlistScreen } from '@/screens/staff/WaitlistScreen';
 import { canManageWaitlist } from '@/lib/waitlist';
+import { StaffInvoicesScreen } from '@/screens/staff/InvoicesScreen';
+import { canViewPayments } from '@/lib/payments';
+import { DeleteAccountScreen } from '@/screens/DeleteAccountScreen';
 import { PatientMealPlanScreen } from '@/screens/patient/MealPlanScreen';
 import { PatientFoodDiaryScreen } from '@/screens/patient/FoodDiaryScreen';
 import { NO_PORTAL_FEATURES, type PortalFeatures } from '@/lib/api';
@@ -390,6 +393,13 @@ const MORE_ROWS: {
     // /api/waitlist/admin/* authorises admin and receptionist only.
     requires: (c) => canManageWaitlist(c.role),
   },
+  {
+    key: 'invoices',
+    label: 'Invoices and payments',
+    screen: 'Invoices',
+    // Accounts → Payments (view). Recording and voiding are gated again inside.
+    requires: (c) => c.role !== 'patient' && canViewPayments(c.role),
+  },
   { key: 'notifications', label: 'Notifications', screen: 'Notifications' },
   {
     key: 'forms',
@@ -469,7 +479,9 @@ const RoleTabs: React.FC<{ openServer: () => void; navigate: (screen: string) =>
         name="More"
         options={{ tabBarIcon: ({ color, size }) => <MoreHorizontal color={color} size={size} /> }}
       >
-        {() => <MoreScreen rows={moreRows} onOpenServer={openServer} />}
+        {() => (
+          <MoreScreen rows={moreRows} onOpenServer={openServer} onDeleteAccount={() => navigate('DeleteAccount')} />
+        )}
       </Tabs.Screen>
     </Tabs.Navigator>
   );
@@ -494,6 +506,8 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Classes', title: 'Classes', component: PatientClassesScreen },
   { name: 'Recalls', title: 'Recalls due', component: RecallsScreen },
   { name: 'Waitlist', title: 'Waitlist', component: StaffWaitlistScreen },
+  { name: 'Invoices', title: 'Invoices and payments', component: StaffInvoicesScreen },
+  { name: 'DeleteAccount', title: 'Delete my account', component: DeleteAccountScreen },
   { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
   { name: 'FoodDiary', title: 'Food diary', component: PatientFoodDiaryScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
