@@ -1866,6 +1866,20 @@ router.delete('/:patientId/cards/:paymentMethodId', async (req, res) => {
   try { res.json(await require('../services/stripeConnect').removeCard(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId, req.params.paymentMethodId)); }
   catch (e) { fail(res, e, 'remove the card'); }
 });
+// Autopay with a saved card (services/autopay.js): opt-in, consent stored, one card.
+router.put('/:patientId/autopay', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try {
+    const b = req.body || {};
+    res.json(await require('../services/autopay').enableAutopay(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId,
+      { paymentMethodId: b.paymentMethodId, consent: b.consent === true }));
+  } catch (e) { fail(res, e, 'turn on automatic payment'); }
+});
+router.delete('/:patientId/autopay', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try { res.json(await require('../services/autopay').disableAutopay(portalDb(req), req.params.patientId)); }
+  catch (e) { fail(res, e, 'turn off automatic payment'); }
+});
 router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
   const { fail } = require('./cardPayments');
   try {

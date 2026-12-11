@@ -1523,13 +1523,25 @@ export class ApiClient {
   }
 
   /** Cards the patient keeps with the practice (Stripe, on the practice's account). */
-  listSavedCards(patientId: string): Promise<{ enabled: boolean; cards: SavedCard[] }> {
+  listSavedCards(patientId: string): Promise<{ enabled: boolean; cards: SavedCard[]; autopayCardId?: string | null; practiceName?: string | null }> {
     return this.request(`/patient-portal/${patientId}/cards`);
   }
 
   /** A Stripe-hosted page where the patient adds a card; the card never touches this app. */
   startCardSetup(patientId: string): Promise<{ url: string }> {
     return this.request(`/patient-portal/${patientId}/cards/setup`, { method: 'POST', body: '{}' });
+  }
+
+  /** Autopay: the practice charges this card for new invoices once due. Needs the patient's consent. */
+  enableAutopay(patientId: string, cardId: string): Promise<{ enabled: boolean; cardId: string }> {
+    return this.request(`/patient-portal/${patientId}/autopay`, {
+      method: 'PUT',
+      body: JSON.stringify({ paymentMethodId: cardId, consent: true }),
+    });
+  }
+
+  disableAutopay(patientId: string): Promise<{ enabled: boolean }> {
+    return this.request(`/patient-portal/${patientId}/autopay`, { method: 'DELETE' });
   }
 
   removeSavedCard(patientId: string, cardId: string): Promise<{ removed: boolean }> {

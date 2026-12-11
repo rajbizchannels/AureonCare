@@ -52,3 +52,12 @@ export function isExpired(card: SavedCard, now: Date = new Date()): boolean {
 export function usableCards(cards: SavedCard[] | null | undefined, now: Date = new Date()): SavedCard[] {
   return (cards ?? []).filter((c) => !isExpired(c, now));
 }
+
+/**
+ * The words the patient agrees to when turning autopay on. Kept identical to the server's
+ * (services/autopay.js), which stores its own copy with the time of consent.
+ */
+export function autopayConsent(practiceName: string | null | undefined, card: SavedCard): string {
+  const label = card.last4 ? `my card ending ${card.last4}` : 'my saved card';
+  return `I authorise ${practiceName || 'my practice'} to charge ${label} for invoices they send me, on or after each invoice's due date, until I turn automatic payment off.`;
+}

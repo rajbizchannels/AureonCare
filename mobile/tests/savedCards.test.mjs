@@ -33,3 +33,13 @@ test('only unexpired cards are offered for a payment, in order', () => {
   assert.deepEqual(usableCards(cards, now).map((c) => c.id), ['a', 'b']);
   assert.deepEqual(usableCards(null, now), []);
 });
+
+import { autopayConsent } from '../src/lib/savedCards.ts';
+
+test('the autopay consent names the practice and the card, as the server stores it', () => {
+  assert.equal(
+    autopayConsent('Riverside Clinic', { id: 'pm_1', brand: 'visa', last4: '4242' }),
+    "I authorise Riverside Clinic to charge my card ending 4242 for invoices they send me, on or after each invoice's due date, until I turn automatic payment off."
+  );
+  assert.match(autopayConsent(null, { id: 'pm_1', brand: 'visa', last4: '' }), /^I authorise my practice to charge my saved card/);
+});
