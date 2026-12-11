@@ -4,10 +4,12 @@
  * Who gets what, and on which channel — always each person's own choice, never "everything":
  *   PATIENT   before each appointment, on the channels they chose in the patient portal
  *             (notification_preferences): email unless they switched it off; WhatsApp only if they
- *             switched it on. The provider's booking settings decide how many hours before
+ *             switched it on; a push to the AureonCare app on their phone when they have it (they
+ *             turn it off in the app, or with a 'push' preference set to off). The provider's booking settings decide how many hours before
  *             (reminder_hours_before, default 24) and can turn patient reminders off.
  *   PROVIDER  before each of their appointments — "A reminder before each of my appointments"
- *             under My notifications (default: in the app only).
+ *             under My notifications (default: in the app only). "In the app" also pushes to
+ *             their phone when they use the mobile app.
  *   STAFF     one summary of tomorrow's appointments a day — "Tomorrow's appointments in the
  *             practice" under My notifications (front desk, nurses, admins; default: in the app).
  *
@@ -41,6 +43,21 @@ async function claim(db, { kind, appointmentId = null, recipientId, channel, for
   return rows[0] ? rows[0].id : null;
 }
 const release = (db, id) => db.query('DELETE FROM reminder_deliveries WHERE id = $1', [id]).catch(() => {});
+
+/**
+ * A push to the person's phones (public.push_devices). Generic on purpose: lock screens are
+ * seen by others, so no names, reasons or appointment types — only when. False when the
+ * person has no phone registered (nothing is claimed then, so a phone added later still gets it).
+ */
+async function pushTo(db, userId, { title, body, appointmentId }) {
+  const { rows: [d] } = await db.query(
+    'SELECT 1 FROM public.push_devices WHERE user_id::text = $1::text AND disabled_at IS NULL LIMIT 1', [userId]).catch(() => ({ rows: [] }));
+  if (!d) return false;
+  const out = await require('./pushNotifications').notifyUsers(db, [userId], {
+    title, body, data: { type: 'appointment', event: 'appointment.reminder', appointmentId },
+  });
+  return Boolean(out && out.sent > 0);
+}
 
 /** Send one message on one channel, claimed first. → true when sent */
 async function deliver(db, key, send) {
@@ -103,6 +120,14 @@ async function remindPatient(db, a, ctx) {
     if (ok) ctx.sent.patient += 1; else if (ok === null) ctx.failed += 1;
   }
 
+  // Push: on when the patient has the app on a phone, unless they turned it off.
+  const pushPref = pref('push');
+  if (!(pushPref && pushPref.is_enabled === false)) {
+    const ok = await deliver(db, { kind: 'patient', appointmentId: a.id, recipientId: p.id, channel: 'push' },
+      () => pushTo(db, p.id, { title: 'Appointment reminder', body: `Your appointment is on ${when.label}.`, appointmentId: a.id }));
+    if (ok) ctx.sent.patient += 1; else if (ok === null) ctx.failed += 1;
+  }
+
   // WhatsApp: only when the patient switched it on.
   const wa = pref('whatsapp');
   const phone = wa && wa.is_enabled ? (wa.contact_info || p.phone) : null;
@@ -157,6 +182,12 @@ async function remindProvider(db, a, ctx) {
   for (const [ch, on] of Object.entries(channels)) {
     if (!on) continue;
     const ok = await deliver(db, { kind: 'provider', appointmentId: a.id, recipientId: u.id, channel: ch }, sends[ch]);
+    if (ok) ctx.sent.provider += 1; else if (ok === null) ctx.failed += 1;
+  }
+  // "In the app" includes the app on their phone.
+  if (channels.in_app) {
+    const ok = await deliver(db, { kind: 'provider', appointmentId: a.id, recipientId: u.id, channel: 'push' },
+      () => pushTo(db, u.id, { title: 'Appointment reminder', body: `You have an appointment on ${when.label}.`, appointmentId: a.id }));
     if (ok) ctx.sent.provider += 1; else if (ok === null) ctx.failed += 1;
   }
 }
