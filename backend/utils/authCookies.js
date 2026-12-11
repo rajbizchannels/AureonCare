@@ -80,8 +80,22 @@ function getCsrfCookie(req) {
  * the client must echo it in a header for the double-submit check).
  * @returns {string} the CSRF token, so callers can also return it in the response body
  */
+/**
+ * The AureonCare mobile app: it sends `X-AureonCare-Client: mobile` on every request and
+ * authenticates with a Bearer token, never a cookie. Cookies are not issued to it: the phone's
+ * network stack keeps them in a jar the app cannot clear, so a session cookie outlived the
+ * app's own sign-out and the next sign-in carried it without a CSRF token (403). A cross-site
+ * page cannot send this header (it is not CORS-safelisted, so it needs a preflight, which only
+ * the app's own origins pass), which is also why verifyCsrf may trust it.
+ */
+function isNativeClient(req) {
+  const v = req && req.headers && req.headers['x-aureoncare-client'];
+  return String(v || '').toLowerCase() === 'mobile';
+}
+
 function issueAuthCookies(res, token, { maxAgeMs = 24 * 60 * 60 * 1000 } = {}) {
   const csrfToken = crypto.randomBytes(32).toString('hex');
+  if (isNativeClient(res.req)) return csrfToken;
   res.cookie(SESSION_COOKIE, token, { ...baseOptions(maxAgeMs), httpOnly: true });
   res.cookie(CSRF_COOKIE, csrfToken, { ...baseOptions(maxAgeMs), httpOnly: false });
   return csrfToken;
@@ -113,6 +127,7 @@ function issuePortalCookies(res, token, { expiresAt, csrfToken } = {}) {
   const maxAgeMs = expiresAt
     ? Math.max(0, new Date(expiresAt).getTime() - Date.now())
     : 24 * 60 * 60 * 1000;
+  if (isNativeClient(res.req)) return csrfToken || crypto.randomBytes(32).toString('hex');
   res.cookie(PORTAL_COOKIE, token, { ...baseOptions(maxAgeMs), path: '/api', httpOnly: true });
   if (csrfToken) return csrfToken;
   const fresh = crypto.randomBytes(32).toString('hex');
@@ -165,7 +180,7 @@ function clearPlatformCookies(res) {
 
 module.exports = {
   SESSION_COOKIE, CSRF_COOKIE, PLATFORM_COOKIE, PLATFORM_CSRF_COOKIE, PORTAL_COOKIE,
-  parseCookies, getSessionCookie, getCsrfCookie,
+  parseCookies, getSessionCookie, getCsrfCookie, isNativeClient,
   getPortalCookie, issuePortalCookies, clearPortalCookie,
   getPlatformCookie, getPlatformCsrfCookie,
   issueAuthCookies, clearAuthCookies,

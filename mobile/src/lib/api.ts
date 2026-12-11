@@ -643,7 +643,9 @@ export class ApiClient {
   }
 
   private headers(extra?: Record<string, string>): Record<string, string> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json', ...extra };
+    // X-AureonCare-Client: the server issues this app no cookies and does not apply the
+    // browser CSRF check to it (it authenticates with the Bearer token below).
+    const headers: Record<string, string> = { 'Content-Type': 'application/json', 'X-AureonCare-Client': 'mobile', ...extra };
     if (this.credential) headers['Authorization'] = `Bearer ${this.credential.token}`;
     return headers;
   }
@@ -660,7 +662,9 @@ export class ApiClient {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-      return await fetch(`${this.baseUrl}/api${path}`, { ...init, signal: controller.signal });
+      // No cookies: the Bearer token is the session. A cookie left in the phone's jar
+      // outlived sign-out and made the next sign-in fail its CSRF check.
+      return await fetch(`${this.baseUrl}/api${path}`, { credentials: 'omit', ...init, signal: controller.signal });
     } catch {
       throw new ApiError(
         0,
@@ -1040,8 +1044,53 @@ export class ApiClient {
    * network failure must still get the person off this device.
    */
   async signOut(): Promise<void> {
-    const path = this.credential?.kind === 'portal' ? '/patient-portal/logout' : '/auth/logout';
-    await this.request(path, { method: 'POST' }).catch(() => undefined);
+    if (this.credential?.kind === 'portal') {
+      // The portal deletes the session named in the body (or the cookie, for a browser).
+      // Without the token in the body the session row outlived sign-out.
+      await this.request('/patient-portal/logout', {
+        method: 'POST',
+        body: JSON.stringify({ sessionToken: this.credential.token }),
+      }).catch(() => undefined);
+    } else {
+      await this.request('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    }
+    await this.clearServerCookies();
+  }
+
+  /**
+   * Remove any session cookies older builds let the phone keep (POST /auth/session/end
+   * only clears the caller's own cookies). Sent with cookies on purpose, so the server can
+   * expire them; never blocks sign-out.
+   */
+  async clearServerCookies(): Promise<void> {
+    try {
+      await fetch(`${this.baseUrl}/api/auth/session/end`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-AureonCare-Client': 'mobile' },
+        body: '{}',
+      });
+    } catch {
+      /* offline: nothing to clear that matters */
+    }
+  }
+
+  /**
+   * Is this session still accepted? Asked before signing someone out on a 401, because a
+   * 401 can also mean "this route is not for your kind of account" (a patient session on a
+   * staff route), and that used to sign people out mid-task. Offline counts as alive.
+   */
+  async sessionAlive(): Promise<boolean> {
+    if (!this.credential) return false;
+    const path = this.credential.kind === 'portal'
+      ? `/patient-portal/${encodeURIComponent(this.credential.patientId)}/features`
+      : '/auth/me';
+    try {
+      const r = await this.send(path, { headers: this.headers() });
+      return r.status !== 401;
+    } catch {
+      return true;
+    }
   }
 
   /** Push notifications: this phone's Expo token for the signed-in account (staff or patient). */
@@ -1573,12 +1622,22 @@ export class ApiClient {
     return this.request(`/tasks/${id}`, { method: 'PUT', body: JSON.stringify(patch) });
   }
 
+  /** The signed-in person's notifications: staff through /notifications, patients through the portal. */
   listNotifications(userId?: string): Promise<Notification[]> {
+    if (this.credential?.kind === 'portal') {
+      return this.request(`/patient-portal/${encodeURIComponent(this.credential.patientId)}/notifications`);
+    }
     const suffix = userId ? `?userId=${encodeURIComponent(userId)}` : '';
     return this.request(`/notifications${suffix}`);
   }
 
   markNotificationRead(id: string): Promise<Notification> {
+    if (this.credential?.kind === 'portal') {
+      return this.request(
+        `/patient-portal/${encodeURIComponent(this.credential.patientId)}/notifications/${encodeURIComponent(id)}/read`,
+        { method: 'PUT' }
+      );
+    }
     return this.request(`/notifications/${id}/read`, { method: 'PUT' });
   }
 

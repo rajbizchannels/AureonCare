@@ -1878,6 +1878,31 @@ router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
   } catch (e) { fail(res, e, 'take the payment'); }
 });
 
+// The patient's in-app notifications (the staff /api/notifications needs a staff session).
+router.get('/:patientId/notifications', async (req, res) => {
+  try {
+    const { rows } = await portalDb(req).query(
+      'SELECT id, type, message, read, created_at FROM notifications WHERE user_id::text = $1::text ORDER BY created_at DESC LIMIT 50', [req.params.patientId]);
+    res.json(rows);
+  } catch (error) {
+    if (error.code === '42P01') return res.json([]);
+    console.error('[portal] notifications:', error.message);
+    res.status(500).json({ error: 'Failed to load notifications' });
+  }
+});
+router.put('/:patientId/notifications/:notificationId/read', async (req, res) => {
+  try {
+    const { rows: [n] } = await portalDb(req).query(
+      'UPDATE notifications SET read = true WHERE id::text = $1::text AND user_id::text = $2::text RETURNING id, type, message, read, created_at',
+      [req.params.notificationId, req.params.patientId]);
+    if (!n) return res.status(404).json({ error: 'Notification not found' });
+    res.json(n);
+  } catch (error) {
+    console.error('[portal] notification read:', error.message);
+    res.status(500).json({ error: 'Failed to update the notification' });
+  }
+});
+
 // Notification channel preferences (email / sms / whatsapp).
 router.get('/:patientId/notification-preferences', async (req, res) => {
   try {
@@ -1994,7 +2019,9 @@ router.post('/:patientId/change-password', async (req, res) => {
     if (!pw.valid) return res.status(400).json({ error: pw.message });
     await db.query('UPDATE patients SET portal_password_hash = $1, updated_at = NOW() WHERE id = $2',
       [await bcrypt.hash(String(newPassword), BCRYPT_COST), req.params.patientId]);
-    const current = getPortalCookie(req) || ((req.headers.authorization || '').startsWith('Bearer ') ? req.headers.authorization.slice(7) : null);
+    // The token this request authenticated with (header wins, as in router.param), so the
+    // session in use is the one kept.
+    const current = ((req.headers.authorization || '').startsWith('Bearer ') ? req.headers.authorization.slice(7) : null) || getPortalCookie(req);
     await db.query('DELETE FROM patient_portal_sessions WHERE patient_id = $1 AND session_token <> $2',
       [req.params.patientId, current ? hashToken(current) : '']);
     res.json({ success: true });
