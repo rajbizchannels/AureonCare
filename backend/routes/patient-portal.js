@@ -1820,6 +1820,23 @@ router.get('/:patientId/invoices/:invoiceId/superbill', async (req, res) => {
     res.status(500).json({ error: 'Failed to build the superbill' });
   }
 });
+// The patient's own invoice as a plain PDF (no insurer codes; see the superbill for those).
+router.get('/:patientId/invoices/:invoiceId/pdf', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query('SELECT id FROM billing_invoices WHERE id::text = $1 AND patient_id = $2', [req.params.invoiceId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Invoice not found' });
+    const D = require('../services/billingDocuments');
+    const data = await D.invoiceData(req.app.locals.pool, db, req.tenant.practiceId, own.id);
+    const pdf = await D.renderInvoice(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="invoice-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message.replace('A superbill is made from', 'An invoice PDF is made from') });
+    console.error('[portal] invoice pdf:', e.message);
+    res.status(500).json({ error: 'Failed to build the invoice' });
+  }
+});
 router.get('/:patientId/statement', async (req, res) => {
   try {
     const D = require('../services/billingDocuments');

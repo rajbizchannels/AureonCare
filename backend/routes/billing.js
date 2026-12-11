@@ -506,6 +506,22 @@ router.post('/invoices/:id/card-present/:intentId/cancel', canRecordPayments, as
 });
 router.delete('/invoices/:id/payments/:paymentId', canVoidPayments, voidHandler);
 
+// The invoice as a plain PDF, to give or send to the patient.
+router.get('/invoices/:id/pdf', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.invoiceData(req.app.locals.pool, req.db, practiceId, req.params.id);
+    const pdf = await D.renderInvoice(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="invoice-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message.replace('A superbill is made from', 'An invoice PDF is made from') });
+    console.error('[billing] invoice pdf:', e.message);
+    res.status(500).json({ error: 'Failed to build the invoice' });
+  }
+});
+
 // Superbill for one invoice (self-pay / out-of-network reimbursement). ?format=json for the data.
 router.get('/invoices/:id/superbill', async (req, res) => {
   try {

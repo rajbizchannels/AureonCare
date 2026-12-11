@@ -207,6 +207,15 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   check('the patient downloads their own superbill and statement from the portal',
     (await call('GET', `/api/patient-portal/${P}/invoices/${inv.body.id}/superbill`, raw)).raw.slice(0, 4).toString() === '%PDF'
     && (await call('GET', `/api/patient-portal/${P}/statement`, raw)).raw.slice(0, 4).toString() === '%PDF');
+  const invPdf = await call('GET', `/api/billing/invoices/${inv.body.id}/pdf`, doc.token);
+  check(`staff download the plain invoice as a PDF (got ${invPdf.status})`, invPdf.status === 200 && /pdf/.test(invPdf.type) && invPdf.raw.slice(0, 4).toString() === '%PDF');
+  check('...but not for a draft', (await call('GET', `/api/billing/invoices/${draft.body.id}/pdf`, doc.token)).status === 409);
+  check('the patient downloads their own plain invoice from the portal',
+    (await call('GET', `/api/patient-portal/${P}/invoices/${inv.body.id}/pdf`, raw)).raw.slice(0, 4).toString() === '%PDF');
+  const otherPt = crypto.randomUUID();
+  await pool.query(`INSERT INTO ${S}.patients (id, first_name, last_name, mrn, date_of_birth) VALUES ($1,'Oth','Er',$2,'1970-01-01')`, [otherPt, `MRN-OI-${crypto.randomBytes(3).toString('hex')}`]);
+  const otherInv = await call('POST', '/api/billing/invoices', admin.token, { patientId: otherPt, status: 'sent', totalAmount: 10 });
+  check("...but not another patient's", (await call('GET', `/api/patient-portal/${P}/invoices/${otherInv.body.id}/pdf`, raw)).status === 404);
   check('the portal never shows psychotherapy notes', !JSON.stringify((await call('GET', `/api/patient-portal/${P}/medical-records`, raw)).body).includes('father'));
 
   // ── 6. specialty packs ───────────────────────────────────────────────────────────

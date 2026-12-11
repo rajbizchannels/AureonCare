@@ -10,6 +10,8 @@ const staff = { portal: false };
 test('a portal session downloads through /patient-portal, staff through the staff routes', () => {
   assert.equal(documentPath({ kind: 'superbill', invoiceId: 'inv 9' }, portal), '/patient-portal/pat-1/invoices/inv%209/superbill');
   assert.equal(documentPath({ kind: 'superbill', invoiceId: 'inv9' }, staff), '/billing/invoices/inv9/superbill');
+  assert.equal(documentPath({ kind: 'invoice', invoiceId: 'inv 9' }, portal), '/patient-portal/pat-1/invoices/inv%209/pdf');
+  assert.equal(documentPath({ kind: 'invoice', invoiceId: 'inv9' }, staff), '/billing/invoices/inv9/pdf');
   assert.equal(documentPath({ kind: 'mealPlan', planId: 'mp1' }, portal), '/patient-portal/pat-1/meal-plans/mp1/pdf');
   assert.equal(documentPath({ kind: 'mealPlan', planId: 'mp1' }, staff), '/meal-plans/mp1/pdf');
   assert.equal(documentPath({ kind: 'sickNote', noteId: 'n1' }, portal), '/patient-portal/pat-1/sick-notes/n1/pdf');

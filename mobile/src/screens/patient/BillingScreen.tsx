@@ -374,6 +374,12 @@ export const PatientBillingScreen: React.FC = () => {
               ) : null}
             </View>
             <DocumentActions
+              doc={{ kind: 'invoice', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
+              label="Invoice"
+              onError={setDocError}
+              style={styles.docRow}
+            />
+            <DocumentActions
               doc={{ kind: 'superbill', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
               label="Superbill (for your insurer)"
               onError={setDocError}
