@@ -1193,11 +1193,36 @@ const api = {
     if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the superbill'); }
     return response.blob();
   },
+  portalInvoicePdf: async (patientId, invoiceId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pdf`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the invoice'); }
+    return response.blob();
+  },
   portalStatement: async (patientId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/statement`, { headers: { ...api._getPortalAuthHeader() } });
     if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the statement'); }
     return response.blob();
   },
+  // Saved cards and autopay (cards stay at Stripe, on the practice's own account).
+  portalListCards: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/cards`, { headers: { ...api._getPortalAuthHeader() } });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load your saved cards');
+    return body;
+  },
+  _portalCardCall: async (path, method, payload, fallback) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${path}`, {
+      method, headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() }, body: JSON.stringify(payload || {}),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || fallback);
+    return body;
+  },
+  portalStartCardSetup: (patientId) => api._portalCardCall(`${patientId}/cards/setup`, 'POST', {}, 'Could not start adding a card'),
+  portalRemoveCard: (patientId, cardId) => api._portalCardCall(`${patientId}/cards/${encodeURIComponent(cardId)}`, 'DELETE', {}, 'Could not remove the card'),
+  portalPayWithSavedCard: (patientId, invoiceId, cardId) => api._portalCardCall(`${patientId}/invoices/${invoiceId}/pay-saved`, 'POST', { paymentMethodId: cardId }, 'Could not take the payment'),
+  portalEnableAutopay: (patientId, cardId) => api._portalCardCall(`${patientId}/autopay`, 'PUT', { paymentMethodId: cardId, consent: true }, 'Could not turn on automatic payment'),
+  portalDisableAutopay: (patientId) => api._portalCardCall(`${patientId}/autopay`, 'DELETE', {}, 'Could not turn off automatic payment'),
   portalPayInvoice: async (patientId, invoiceId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pay`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },

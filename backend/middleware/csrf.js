@@ -16,7 +16,7 @@
 // This keeps the existing token-based frontend working unchanged during the migration.
 
 const crypto = require('crypto');
-const { getCsrfCookie, getSessionCookie, getPlatformCookie, getPlatformCsrfCookie, getPortalCookie } = require('../utils/authCookies');
+const { getCsrfCookie, getSessionCookie, getPlatformCookie, getPlatformCsrfCookie, getPortalCookie, isNativeClient } = require('../utils/authCookies');
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -79,6 +79,14 @@ function verifyCsrf(req, res, next) {
   // Bearer-authenticated requests cannot be forged cross-site — no cookie involved.
   const authHeader = req.headers['authorization'];
   if (authHeader && authHeader.startsWith('Bearer ')) return next();
+
+  // The mobile app (X-AureonCare-Client: mobile). It authenticates with Bearer tokens and is
+  // issued no cookies, but a phone can still hold cookies from before that change, and its
+  // sign-in requests carry no token yet — so a stale cookie turned "sign in again" into
+  // "CSRF validation failed". A page on another site cannot set this header: it is not
+  // CORS-safelisted, so the browser preflights it and the CORS policy admits only the app's
+  // own origins. This is OWASP's custom-request-header defence.
+  if (isNativeClient(req)) return next();
 
   // The platform console authenticates with its own cookie pair, which must be checked
   // here too — otherwise an operator's cookie would be usable cross-site unprotected.

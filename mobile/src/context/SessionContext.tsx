@@ -255,6 +255,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const endSession = useCallback(async (reason: EndedReason | null) => {
+    // Cookies older builds let the phone keep would otherwise ride along with the next sign-in.
+    void new ApiClient(serverUrl, null).clearServerCookies();
     await credentials.clear();
     await prefs.set('account', null);
     // Downloaded PDFs and documents are health information: none survive the session.
@@ -263,7 +265,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setAccount(null);
     setEndedReason(reason);
     setStatus('signed-out');
-  }, []);
+  }, [serverUrl]);
 
   /**
    * Signing out tells the server first.
@@ -302,10 +304,32 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
    * after 15 minutes of inactivity" instead of silently reappearing.
    */
   useEffect(() => {
+    // One check at a time: coming back to the app reloads every open screen at once.
+    let checking = false;
+    let alive = true;
     api.setUnauthorizedHandler((reason) => {
-      void endSession(reason);
+      // An idle timeout is the server saying the session is over: no need to ask again.
+      if (reason === 'timed-out') {
+        void endSession(reason);
+        return;
+      }
+      // A 401 can also be one route refusing this kind of account. Sign out only when the
+      // session itself is refused, or a refresh on returning from the share sheet ended it.
+      if (checking) return;
+      checking = true;
+      void api
+        .sessionAlive()
+        .then((ok) => {
+          if (alive && !ok) void endSession(reason);
+        })
+        .finally(() => {
+          checking = false;
+        });
     });
-    return () => api.setUnauthorizedHandler(null);
+    return () => {
+      alive = false;
+      api.setUnauthorizedHandler(null);
+    };
   }, [api, endSession]);
 
   /**

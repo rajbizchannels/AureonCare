@@ -1820,6 +1820,23 @@ router.get('/:patientId/invoices/:invoiceId/superbill', async (req, res) => {
     res.status(500).json({ error: 'Failed to build the superbill' });
   }
 });
+// The patient's own invoice as a plain PDF (no insurer codes; see the superbill for those).
+router.get('/:patientId/invoices/:invoiceId/pdf', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [own] } = await db.query('SELECT id FROM billing_invoices WHERE id::text = $1 AND patient_id = $2', [req.params.invoiceId, req.params.patientId]);
+    if (!own) return res.status(404).json({ error: 'Invoice not found' });
+    const D = require('../services/billingDocuments');
+    const data = await D.invoiceData(req.app.locals.pool, db, req.tenant.practiceId, own.id);
+    const pdf = await D.renderInvoice(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="invoice-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message.replace('A superbill is made from', 'An invoice PDF is made from') });
+    console.error('[portal] invoice pdf:', e.message);
+    res.status(500).json({ error: 'Failed to build the invoice' });
+  }
+});
 router.get('/:patientId/statement', async (req, res) => {
   try {
     const D = require('../services/billingDocuments');
@@ -1866,6 +1883,20 @@ router.delete('/:patientId/cards/:paymentMethodId', async (req, res) => {
   try { res.json(await require('../services/stripeConnect').removeCard(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId, req.params.paymentMethodId)); }
   catch (e) { fail(res, e, 'remove the card'); }
 });
+// Autopay with a saved card (services/autopay.js): opt-in, consent stored, one card.
+router.put('/:patientId/autopay', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try {
+    const b = req.body || {};
+    res.json(await require('../services/autopay').enableAutopay(req.app.locals.pool, portalDb(req), req.tenant.practiceId, req.params.patientId,
+      { paymentMethodId: b.paymentMethodId, consent: b.consent === true }));
+  } catch (e) { fail(res, e, 'turn on automatic payment'); }
+});
+router.delete('/:patientId/autopay', async (req, res) => {
+  const { fail } = require('./cardPayments');
+  try { res.json(await require('../services/autopay').disableAutopay(portalDb(req), req.params.patientId)); }
+  catch (e) { fail(res, e, 'turn off automatic payment'); }
+});
 router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
   const { fail } = require('./cardPayments');
   try {
@@ -1876,6 +1907,31 @@ router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
       own.id, (req.body || {}).paymentMethodId);
     res.json(out);
   } catch (e) { fail(res, e, 'take the payment'); }
+});
+
+// The patient's in-app notifications (the staff /api/notifications needs a staff session).
+router.get('/:patientId/notifications', async (req, res) => {
+  try {
+    const { rows } = await portalDb(req).query(
+      'SELECT id, type, message, read, created_at FROM notifications WHERE user_id::text = $1::text ORDER BY created_at DESC LIMIT 50', [req.params.patientId]);
+    res.json(rows);
+  } catch (error) {
+    if (error.code === '42P01') return res.json([]);
+    console.error('[portal] notifications:', error.message);
+    res.status(500).json({ error: 'Failed to load notifications' });
+  }
+});
+router.put('/:patientId/notifications/:notificationId/read', async (req, res) => {
+  try {
+    const { rows: [n] } = await portalDb(req).query(
+      'UPDATE notifications SET read = true WHERE id::text = $1::text AND user_id::text = $2::text RETURNING id, type, message, read, created_at',
+      [req.params.notificationId, req.params.patientId]);
+    if (!n) return res.status(404).json({ error: 'Notification not found' });
+    res.json(n);
+  } catch (error) {
+    console.error('[portal] notification read:', error.message);
+    res.status(500).json({ error: 'Failed to update the notification' });
+  }
 });
 
 // Notification channel preferences (email / sms / whatsapp).
@@ -1994,7 +2050,9 @@ router.post('/:patientId/change-password', async (req, res) => {
     if (!pw.valid) return res.status(400).json({ error: pw.message });
     await db.query('UPDATE patients SET portal_password_hash = $1, updated_at = NOW() WHERE id = $2',
       [await bcrypt.hash(String(newPassword), BCRYPT_COST), req.params.patientId]);
-    const current = getPortalCookie(req) || ((req.headers.authorization || '').startsWith('Bearer ') ? req.headers.authorization.slice(7) : null);
+    // The token this request authenticated with (header wins, as in router.param), so the
+    // session in use is the one kept.
+    const current = ((req.headers.authorization || '').startsWith('Bearer ') ? req.headers.authorization.slice(7) : null) || getPortalCookie(req);
     await db.query('DELETE FROM patient_portal_sessions WHERE patient_id = $1 AND session_token <> $2',
       [req.params.patientId, current ? hashToken(current) : '']);
     res.json({ success: true });

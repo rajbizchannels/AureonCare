@@ -12,7 +12,7 @@ import { useLayout } from '@/lib/device';
 import { space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 import type { PatientInvoice, PatientInvoices } from '@/lib/api';
-import { cardLabel, expiryLabel, isExpired, usableCards, type SavedCard } from '@/lib/savedCards';
+import { autopayConsent, cardLabel, expiryLabel, isExpired, usableCards, type SavedCard } from '@/lib/savedCards';
 
 /**
  * The patient's invoices and a way to pay them.
@@ -46,7 +46,7 @@ export const PatientBillingScreen: React.FC = () => {
     [api, patientId, actorIsPortal]
   );
 
-  const cards = useResource<{ enabled: boolean; cards: SavedCard[] }>(
+  const cards = useResource<{ enabled: boolean; cards: SavedCard[]; autopayCardId?: string | null; practiceName?: string | null }>(
     () =>
       patientId && actorIsPortal
         ? api.listSavedCards(patientId).catch(() => ({ enabled: false, cards: [] }))
@@ -55,6 +55,7 @@ export const PatientBillingScreen: React.FC = () => {
   );
   const [cardBusy, setCardBusy] = useState<string | null>(null);
   const savedCards = cards.data?.cards ?? [];
+  const autopayCardId = cards.data?.autopayCardId ?? null;
 
   const invoices = billing.data?.invoices ?? [];
   const currency = billing.data?.currency ?? null;
@@ -137,6 +138,45 @@ export const PatientBillingScreen: React.FC = () => {
     }
   }, [api, patientId, cards]);
 
+  const chooseAutopay = useCallback(
+    (card: SavedCard) => {
+      if (!patientId) return;
+      Alert.alert('Pay invoices automatically?', autopayConsent(cards.data?.practiceName, card), [
+        { text: 'Not now', style: 'cancel' },
+        {
+          text: 'I agree',
+          onPress: async () => {
+            setCardBusy(card.id);
+            setPayError(null);
+            try {
+              await api.enableAutopay(patientId, card.id);
+              await cards.reload();
+            } catch (e) {
+              setPayError(e instanceof Error ? e.message : 'Could not turn on automatic payment.');
+            } finally {
+              setCardBusy(null);
+            }
+          },
+        },
+      ]);
+    },
+    [api, patientId, cards]
+  );
+
+  const stopAutopay = useCallback(async () => {
+    if (!patientId) return;
+    setCardBusy('autopay');
+    setPayError(null);
+    try {
+      await api.disableAutopay(patientId);
+      await cards.reload();
+    } catch (e) {
+      setPayError(e instanceof Error ? e.message : 'Could not turn off automatic payment.');
+    } finally {
+      setCardBusy(null);
+    }
+  }, [api, patientId, cards]);
+
   const removeCard = useCallback(
     (card: SavedCard) => {
       if (!patientId) return;
@@ -191,6 +231,7 @@ export const PatientBillingScreen: React.FC = () => {
           <Text style={styles.docTitle}>Saved cards</Text>
           <Text style={styles.meta}>
             Kept securely by Stripe for your practice. Only the last four digits are shown here.
+            {autopayCardId ? ' New invoices are paid automatically on their due date; you are told each time.' : ''}
           </Text>
           {savedCards.map((c) => {
             const expired = isExpired(c);
@@ -202,6 +243,26 @@ export const PatientBillingScreen: React.FC = () => {
                   <Text style={[styles.meta, expired ? styles.expired : null]}>
                     {expired ? 'Expired' : expiryLabel(c)}
                   </Text>
+                  {autopayCardId === c.id ? (
+                    <View style={styles.autopayRow}>
+                      <Chip label="Autopay on" tone="success" />
+                      <SecondaryButton
+                        label="Turn off"
+                        busy={cardBusy === 'autopay'}
+                        disabled={cardBusy !== null && cardBusy !== 'autopay'}
+                        onPress={() => void stopAutopay()}
+                      />
+                    </View>
+                  ) : !expired ? (
+                    <SecondaryButton
+                      label="Use for autopay"
+                      busy={cardBusy === c.id}
+                      disabled={cardBusy !== null && cardBusy !== c.id}
+                      onPress={() => chooseAutopay(c)}
+                      style={styles.autopayBtn}
+                      accessibilityHint="Lets your practice charge this card for new invoices when they are due"
+                    />
+                  ) : null}
                 </View>
                 <SecondaryButton
                   label="Remove"
@@ -313,6 +374,12 @@ export const PatientBillingScreen: React.FC = () => {
               ) : null}
             </View>
             <DocumentActions
+              doc={{ kind: 'invoice', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
+              label="Invoice"
+              onError={setDocError}
+              style={styles.docRow}
+            />
+            <DocumentActions
               doc={{ kind: 'superbill', invoiceId: item.id, invoiceNumber: item.invoiceNumber }}
               label="Superbill (for your insurer)"
               onError={setDocError}
@@ -347,5 +414,7 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   cardName: { ...type.md, color: c.text, fontWeight: '500' },
   expired: { color: c.danger },
   addCard: { alignSelf: 'flex-start', marginTop: space.xs },
+  autopayRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.xs },
+  autopayBtn: { alignSelf: 'flex-start', marginTop: space.xs },
   docRow: { borderTopWidth: 1, borderTopColor: c.hairline, paddingTop: space.xs },
 }));

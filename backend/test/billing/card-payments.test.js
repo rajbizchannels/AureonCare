@@ -77,6 +77,8 @@ Module.prototype.require = function (id) {
             const id = 'pi_' + crypto.randomBytes(5).toString('hex');
             const card = pms[p.payment_method] && pms[p.payment_method].card.last4;
             if (card === '0002') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; throw e; }
+            // Off-session, a card whose bank wants 3-D Secure fails outright (as Stripe does).
+            if (card === '3184' && p.off_session) { const e = new Error('This payment requires authentication.'); e.type = 'StripeCardError'; e.code = 'authentication_required'; throw e; }
             if (p.payment_method_types && p.payment_method_types[0] === 'card_present') {
               intents[id] = { id, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
               return intents[id];
@@ -343,6 +345,47 @@ const report = (err) => {
   check('the card routes need a portal session', (await call('GET', `/api/patient-portal/${A.patient}/cards`, null)).status === 401);
   check('only the customer id is stored, never card details', !(await pool.query(
     `SELECT 1 FROM information_schema.columns WHERE table_schema = $1 AND table_name = 'patients' AND column_name ~ '(card|last4|pan)'`, [A.schema])).rowCount);
+
+  // ── autopay (migration 135) ─────────────────────────────────────────────────────
+  const { runAutopay } = require(path.join(BACKEND, 'services/autopay.js'));
+  check('autopay needs the patient to agree', (await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: good })).status === 400);
+  check("...and one of their own cards", (await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: strangers, consent: true })).status === 404);
+  const on = await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: good, consent: true });
+  const stored = (await pool.query(`SELECT autopay_payment_method_id, autopay_consented_at, autopay_consent_text FROM ${A.schema}.patients WHERE id = $1`, [A.patient])).rows[0];
+  check(`a patient turns autopay on with a saved card; the consent is stored (got ${on.status})`, on.status === 200 && on.body.enabled === true
+    && stored.autopay_payment_method_id === good && stored.autopay_consented_at && /ending 4242/.test(stored.autopay_consent_text));
+  check('the card list says which card autopay uses', (await call('GET', `/api/patient-portal/${A.patient}/cards`, raw)).body.autopayCardId === good);
+  const later = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 30, dueDate: new Date(Date.now() + 5 * 864e5).toISOString().slice(0, 10) });
+  const dueNow = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 25 });
+  const piBefore = calls.filter((c) => c[0] === 'pi.create').length;
+  const run1 = await runAutopay(pool, { practiceId: A.practiceId });
+  const apc = calls.filter((c) => c[0] === 'pi.create').slice(piBefore);
+  const apSt = async (id) => (await pool.query(`SELECT status, autopay_status, autopay_error, autopay_attempted_at FROM ${A.schema}.billing_invoices WHERE id = $1`, [id])).rows[0];
+  check(`the daily run charges a due invoice off-session on the practice's account, once (got ${JSON.stringify(run1)})`, run1.paid >= 1
+    && apc.some((c) => c[1].off_session === true && c[1].amount === 2500 && c[1].payment_method === good && c[2].stripeAccount === sc[2].stripeAccount && c[2].idempotencyKey === `ac-autopay-${dueNow.body.id}`)
+    && (await apSt(dueNow.body.id)).status === 'paid' && (await apSt(dueNow.body.id)).autopay_status === 'paid');
+  check('...but not an invoice that is not due yet', (await apSt(later.body.id)).autopay_attempted_at === null && !apc.some((c) => c[1].metadata.invoice_id === String(later.body.id)));
+  check('...and tells the patient in the app, once per invoice paid', (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.notifications WHERE user_id::text = $1 AND type = 'billing.autopay_paid'`, [A.patient])).rows[0].n === run1.paid
+    && (await pool.query(`SELECT 1 FROM ${A.schema}.notifications WHERE user_id::text = $1 AND type = 'billing.autopay_paid' AND message LIKE $2`, [A.patient, `%${dueNow.body.invoiceNumber}%`])).rowCount === 1);
+  const piMid = calls.filter((c) => c[0] === 'pi.create').length;
+  await runAutopay(pool, { practiceId: A.practiceId });
+  check('running again charges nothing twice', calls.filter((c) => c[0] === 'pi.create').length === piMid);
+  await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: challenged, consent: true });
+  const needs = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 15 });
+  const run2 = await runAutopay(pool, { practiceId: A.practiceId });
+  const nf = await apSt(needs.body.id);
+  check(`a card whose bank wants a check fails cleanly; the invoice stays open and the patient is asked to pay (got ${JSON.stringify(run2)})`, run2.failed >= 1
+    && nf.status === 'sent' && nf.autopay_status === 'failed' && /confirm/.test(nf.autopay_error)
+    && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.notifications WHERE user_id::text = $1 AND type = 'billing.autopay_failed'`, [A.patient])).rows[0].n === 1);
+  const piAfter = calls.filter((c) => c[0] === 'pi.create').length;
+  await runAutopay(pool, { practiceId: A.practiceId });
+  check('...and is not retried', calls.filter((c) => c[0] === 'pi.create').length === piAfter);
+  await call('DELETE', `/api/patient-portal/${A.patient}/cards/${challenged}`, raw);
+  check('removing the card autopay uses turns autopay off', (await pool.query(`SELECT autopay_payment_method_id FROM ${A.schema}.patients WHERE id = $1`, [A.patient])).rows[0].autopay_payment_method_id === null);
+  await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: good, consent: true });
+  const apOff = await call('DELETE', `/api/patient-portal/${A.patient}/autopay`, raw);
+  check('a patient turns autopay off', apOff.status === 200 && apOff.body.enabled === false
+    && (await call('GET', `/api/patient-portal/${A.patient}/cards`, raw)).body.autopayCardId === null);
 
   // ── card-present: Stripe Terminal readers ──────────────────────────────────────
   const rd = await call('GET', '/api/billing/card-readers', A.token);

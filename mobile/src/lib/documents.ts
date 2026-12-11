@@ -1,13 +1,15 @@
 /**
  * Which file to download for a document, and what to call it on the phone.
  *
- * The server sends PDFs (superbill, statement, meal plan, sick note) and
+ * The server sends PDFs (invoice, superbill, statement, meal plan, sick note) and
  * filed attachments from a different route for a portal session than for a
  * staff JWT, so the path depends on who is asking. Pure and unit tested
  * (tests/documents.test.mjs); the download and the viewer are in viewer.ts.
  */
 
 export type DocRef =
+  /** One invoice as a plain PDF: what is owed, line by line, to keep or pay. */
+  | { kind: 'invoice'; invoiceId: string; invoiceNumber?: string | null }
   /** One invoice's superbill: the per-invoice PDF a patient gives their insurer. */
   | { kind: 'superbill'; invoiceId: string; invoiceNumber?: string | null }
   /** The patient's statement over a period (the server defaults to this year). */
@@ -32,6 +34,10 @@ export function documentPath(doc: DocRef, actor: DocActor): string {
   const pid = actor.patientId ? enc(actor.patientId) : '';
   if (actor.portal && !pid) throw new Error('A patient is required to download this document.');
   switch (doc.kind) {
+    case 'invoice':
+      return actor.portal
+        ? `/patient-portal/${pid}/invoices/${enc(doc.invoiceId)}/pdf`
+        : `/billing/invoices/${enc(doc.invoiceId)}/pdf`;
     case 'superbill':
       return actor.portal
         ? `/patient-portal/${pid}/invoices/${enc(doc.invoiceId)}/superbill`
@@ -83,6 +89,8 @@ export function safeFilename(name: string | null | undefined, fallback = 'docume
 /** The file name a document is saved and shared under. */
 export function documentFilename(doc: DocRef): string {
   switch (doc.kind) {
+    case 'invoice':
+      return safeFilename(`invoice-${doc.invoiceNumber || doc.invoiceId}`);
     case 'superbill':
       return safeFilename(`superbill-${doc.invoiceNumber || doc.invoiceId}`);
     case 'statement':

@@ -257,11 +257,16 @@ const PaymentsSheet: React.FC<{
               <View style={styles.summaryFoot}>
                 <Chip label={humanStatus(inv.status)} tone={statusTone(inv.status)} />
                 <DocumentActions
-                  doc={{ kind: 'superbill', invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber }}
+                  doc={{ kind: 'invoice', invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber }}
                   label=""
                   onError={setDocError}
                 />
               </View>
+              <DocumentActions
+                doc={{ kind: 'superbill', invoiceId: invoice.id, invoiceNumber: invoice.invoiceNumber }}
+                label="Superbill (for the patient's insurer)"
+                onError={setDocError}
+              />
               {docError ? <Text style={styles.errorText}>{docError}</Text> : null}
             </Card>
 

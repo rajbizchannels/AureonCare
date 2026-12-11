@@ -414,11 +414,14 @@ async function ensureCustomer(pool, db, practiceId, patientId) {
 async function listCards(pool, db, practiceId, patientId) {
   const p = await loadPractice(pool, practiceId);
   if (!p.stripe_account_id || !p.stripe_charges_enabled) return { enabled: false, cards: [] };
-  const { rows: [pt] } = await db.query('SELECT stripe_customer_id FROM patients WHERE id = $1', [patientId]);
-  if (!pt || !pt.stripe_customer_id) return { enabled: true, cards: [] };
+  const { rows: [pt] } = await db.query('SELECT * FROM patients WHERE id = $1', [patientId]);
+  if (!pt || !pt.stripe_customer_id) return { enabled: true, cards: [], autopayCardId: null };
   const stripe = platformBilling.stripe();
   const list = await stripe.customers.listPaymentMethods(pt.stripe_customer_id, { type: 'card', limit: 20 }, { stripeAccount: p.stripe_account_id });
-  return { enabled: true, cards: ((list && list.data) || []).map(cardView) };
+  const cards = ((list && list.data) || []).map(cardView);
+  // Autopay only counts while its card is still saved.
+  const autopay = pt.autopay_payment_method_id && cards.some((c) => c.id === pt.autopay_payment_method_id) ? pt.autopay_payment_method_id : null;
+  return { enabled: true, cards, autopayCardId: autopay, practiceName: p.name };
 }
 
 /** A Stripe-hosted page (Checkout, setup mode) where the patient adds a card. */
@@ -449,6 +452,9 @@ async function removeCard(pool, db, practiceId, patientId, paymentMethodId) {
   const pm = await stripe.paymentMethods.retrieve(paymentMethodId, {}, onAccount).catch(() => null);
   if (!pm || (typeof pm.customer === 'string' ? pm.customer : pm.customer && pm.customer.id) !== pt.stripe_customer_id) throw err(404, 'Card not found');
   await stripe.paymentMethods.detach(paymentMethodId, {}, onAccount);
+  // Removing the card autopay uses turns autopay off.
+  await db.query(`UPDATE patients SET autopay_payment_method_id = NULL WHERE id = $1 AND autopay_payment_method_id = $2`, [patientId, paymentMethodId])
+    .catch((e) => { if (e.code !== '42703') throw e; });
   return { removed: true };
 }
 

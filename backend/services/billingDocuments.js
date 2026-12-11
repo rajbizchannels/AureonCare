@@ -230,4 +230,58 @@ async function renderStatement(d) {
   return done;
 }
 
-module.exports = { superbillData, statementData, renderSuperbill, renderStatement };
+/**
+ * A plain invoice for the patient: who is billed, each line with quantity and price, the totals,
+ * what has been paid and how to pay the rest. Unlike the superbill it carries no codes or
+ * provider identifiers for an insurer. Uses the same data as the superbill.
+ */
+async function renderInvoice(d) {
+  const inv = d.invoice;
+  const { doc, done } = newDoc(`Invoice ${inv.invoice_number}`, d.practice.name);
+  const { left, W } = letterhead(doc, d.practice, 'Invoice', `Invoice ${inv.invoice_number}`);
+  const status = String(inv.status || '').replace(/_/g, ' ');
+  kv(doc, left, W, [
+    ['Bill to', fullName(d.patient)], ['Invoice number', inv.invoice_number],
+    ['Address', patientAddress(d.patient)], ['Issue date', iso(inv.issue_date || inv.created_at)],
+    ['Account (MRN)', d.patient.mrn], ['Due date', inv.due_date ? iso(inv.due_date) : 'On receipt'],
+    ['Provider', d.provider ? fullName(d.provider) : ''], ['Status', status ? status.charAt(0).toUpperCase() + status.slice(1) : ''],
+  ]);
+  const rows = d.items.length ? d.items.map((it) => ({
+    description: it.description || 'Service', qty: Number(it.quantity || 1),
+    unit: money(it.unit_price != null ? it.unit_price : Number(it.total || 0) / Number(it.quantity || 1), d.currency),
+    amount: money(it.total != null ? it.total : Number(it.unit_price || 0) * Number(it.quantity || 1), d.currency),
+  })) : [{ description: inv.notes || 'Services', qty: 1, unit: money(inv.subtotal != null ? inv.subtotal : inv.total_amount, d.currency), amount: money(inv.subtotal != null ? inv.subtotal : inv.total_amount, d.currency) }];
+  table(doc, left, W, [
+    { key: 'description', label: 'Description', w: 0.52 }, { key: 'qty', label: 'Qty', w: 0.1, align: 'right' },
+    { key: 'unit', label: 'Unit price', w: 0.19, align: 'right' }, { key: 'amount', label: 'Amount', w: 0.19, align: 'right' },
+  ], rows);
+  const lines = [['Subtotal', money(inv.subtotal != null ? inv.subtotal : inv.total_amount, d.currency)]];
+  if (Number(inv.discount_amount) > 0) lines.push(['Discount', `-${money(inv.discount_amount, d.currency)}`]);
+  if (Number(inv.tax_amount) > 0) lines.push(['Tax', money(inv.tax_amount, d.currency)]);
+  lines.push(['Total', money(inv.total_amount, d.currency)], ['Paid', money(d.paid, d.currency)], ['Balance due', money(inv.balance_due, d.currency)]);
+  for (const [k, v] of lines) {
+    const y = doc.y; const strong = k === 'Balance due' || k === 'Total';
+    doc.font(strong ? 'Helvetica-Bold' : 'Helvetica').fontSize(10).fillColor('#111').text(k, left + W * 0.55, y, { width: W * 0.25 });
+    doc.text(v, left + W * 0.8, y, { width: W * 0.2, align: 'right' });
+    doc.moveDown(0.2);
+  }
+  if (d.payments.length) {
+    doc.moveDown(0.8);
+    doc.font('Helvetica-Bold').fontSize(10).fillColor('#111').text('Payments received', left); doc.moveDown(0.3);
+    const METHOD = { credit_card: 'Card', cash: 'Cash', cheque: 'Cheque', check: 'Cheque', bank_transfer: 'Bank transfer' };
+    table(doc, left, W, [
+      { key: 'date', label: 'Date', w: 0.25 }, { key: 'method', label: 'Method', w: 0.45 }, { key: 'amount', label: 'Amount', w: 0.3, align: 'right' },
+    ], d.payments.map((p) => ({ date: iso(p.payment_date), method: METHOD[p.payment_method] || String(p.payment_method || '').replace(/_/g, ' '),
+      amount: money(Number(p.amount) - Number(p.refunded || 0), d.currency) })));
+  }
+  doc.moveDown(1);
+  const owed = Number(inv.balance_due) > 0.004;
+  doc.font('Helvetica').fontSize(8.5).fillColor('#444').text(
+    (owed ? `Please pay ${money(inv.balance_due, d.currency)}${inv.due_date ? ` by ${iso(inv.due_date)}` : ''}. You can pay online in your patient portal or the AureonCare app`
+      + `${d.practice.phone ? `, or call us on ${d.practice.phone}` : ''}. ` : 'Thank you: this invoice is paid in full. ')
+    + (inv.terms ? `\n${inv.terms}` : ''), left, doc.y, { width: W });
+  doc.end();
+  return done;
+}
+
+module.exports = { superbillData, statementData, renderSuperbill, renderStatement, renderInvoice, invoiceData: superbillData };

@@ -62,7 +62,7 @@ test('saving SSI sends account fields, environment and settings; never a blank s
   await waitFor(() => expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled());
   const [type, body] = api.saveVendorIntegrationSettings.mock.calls[0];
   expect(type).toBe('ssi_group');
-  expect(body).toEqual({ sandbox_mode: false, username: 'ssi-user', settings: { submitter_id: 'SUB123', sftp_host: '', sftp_port: 22 } });
+  expect(body).toEqual({ sandbox_mode: false, username: 'ssi-user', settings: { submitter_id: 'SUB123', receiver_id: '', sftp_host: '', sftp_port: 22, sftp_dir: '' } });
 });
 
 test('"Use as clearinghouse" is disabled until the vendor is configured', () => {

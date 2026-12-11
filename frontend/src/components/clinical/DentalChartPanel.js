@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { Loader2, Receipt, Trash2, Check } from 'lucide-react';
+import { Loader2, Receipt, Trash2, Check, FileText } from 'lucide-react';
 import { cj } from './clinicalApi';
 import MedicalCodeMultiSelect from '../forms/MedicalCodeMultiSelect';
 
@@ -101,6 +101,19 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
       const out = await cj(`/dental-chart/patients/${patientId}/invoice`, { method: 'POST', body: { entry_ids: pick } });
       setPick([]);
       addNotification?.('success', `Draft invoice ${out.invoiceNumber} created — review and send it under Billing → Invoices.`);
+    } catch (e) { addNotification?.('alert', e.message); }
+  };
+
+  // Dental claim (837D): saved as a claim under Billing → Claims, and the file is downloaded
+  // for upload to the clearinghouse. Missing practice/patient/payer details come back as a list.
+  const claim = async () => {
+    try {
+      const out = await cj(`/dental-chart/patients/${patientId}/claim-837d`, { method: 'POST', body: { entry_ids: pick } });
+      const url = URL.createObjectURL(new Blob([out.ediContent], { type: 'text/plain' }));
+      const a = document.createElement('a'); a.href = url; a.download = out.fileName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setPick([]);
+      addNotification?.('success', `Dental claim ${out.claimNumber} created and its 837D file downloaded — upload it to your clearinghouse. It is listed under Billing → Claims.`);
     } catch (e) { addNotification?.('alert', e.message); }
   };
 
@@ -254,6 +267,8 @@ const DentalChartPanel = ({ patientId, theme, addNotification }) => {
               ))}
             </ul>
             <button type="button" disabled={!pick.length} onClick={invoice} className="mt-3 inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-blue-600 text-white text-sm disabled:opacity-50"><Receipt className="w-4 h-4" /> Invoice selected</button>
+            <button type="button" disabled={!pick.length} onClick={claim} data-testid="dental-claim-837d" title="Insurance claim file (X12 837D) for the selected procedures"
+              className={`mt-3 ml-2 inline-flex items-center gap-1 px-3 py-2 rounded-lg border text-sm disabled:opacity-50 ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}><FileText className="w-4 h-4" /> Dental claim (837D)</button>
           </>
         ) : <p className={`text-sm ${muted}`}>No procedures recorded yet.</p>}
       </div>

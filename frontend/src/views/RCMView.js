@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Link2 } from 'lucide-react';
+import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Link2, Download } from 'lucide-react';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import NewPaymentForm from '../components/forms/NewPaymentForm';
 import NewClaimForm from '../components/forms/NewClaimForm';
@@ -1396,12 +1396,16 @@ const RCMView = ({
                           <Link2 className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
                         </button>
                       ) : null}
-                      {!['draft', 'cancelled', 'void'].includes(invoice.status) && (
+                      {!['draft', 'cancelled', 'void'].includes(invoice.status) && (<>
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/invoices/${invoice.id}/pdf`), `invoice-${invoice.invoiceNumber}.pdf`).catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Invoice (PDF)" data-testid="invoice-pdf">
+                          <Download className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
                         <button onClick={() => openPdf(() => pdfBlob(`/billing/invoices/${invoice.id}/superbill`), `superbill-${invoice.invoiceNumber}.pdf`).catch((err) => addNotification('alert', err.message))}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Superbill (for the patient's insurer)" data-testid="invoice-superbill">
                           <FileText className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
                         </button>
-                      )}
+                      </>)}
                       {invoice.patientId && (
                         <button onClick={() => openPdf(() => pdfBlob(`/billing/patients/${invoice.patientId}/statement`), 'statement.pdf').catch((err) => addNotification('alert', err.message))}
                           className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Patient statement (this year)" data-testid="invoice-statement">

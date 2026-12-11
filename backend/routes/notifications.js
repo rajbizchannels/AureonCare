@@ -9,18 +9,12 @@ router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SE
 router.get('/', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const { userId } = req.query;
-
-    let query = 'SELECT * FROM notifications';
-    const params = [];
-
-    // Filter by user_id if provided
-    if (userId) {
-      query += ' WHERE user_id = $1';
-      params.push(userId);
-    }
-
-    query += ' ORDER BY created_at DESC LIMIT 50';
+    // A person reads their own notifications. ?userId= for someone else is honoured for an
+    // admin only; it used to return anyone's (or, without it, everyone's) to any staff member.
+    const asked = req.query.userId;
+    const userId = asked && String(asked) !== String(req.user.id) && req.user.role === 'admin' ? asked : req.user.id;
+    const query = 'SELECT * FROM notifications WHERE user_id::text = $1::text ORDER BY created_at DESC LIMIT 50';
+    const params = [userId];
 
     const result = await pool.query(query, params);
     res.json(result.rows);
@@ -60,8 +54,8 @@ router.put('/:id/read', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(
-      'UPDATE notifications SET read = true WHERE id = $1 RETURNING *',
-      [req.params.id]
+      'UPDATE notifications SET read = true WHERE id = $1 AND (user_id::text = $2::text OR $3) RETURNING *',
+      [req.params.id, req.user.id, req.user.role === 'admin']
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Notification not found' });
@@ -80,8 +74,8 @@ router.delete('/:id', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(
-      'DELETE FROM notifications WHERE id = $1 RETURNING *',
-      [req.params.id]
+      'DELETE FROM notifications WHERE id = $1 AND (user_id::text = $2::text OR $3) RETURNING *',
+      [req.params.id, req.user.id, req.user.role === 'admin']
     );
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Notification not found' });
@@ -99,18 +93,11 @@ router.delete('/:id', async (req, res) => {
 router.delete('/', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const { userId } = req.query;
-
-    let query = 'DELETE FROM notifications';
-    const params = [];
-
-    // Filter by user_id if provided
-    if (userId) {
-      query += ' WHERE user_id = $1';
-      params.push(userId);
-    }
-
-    await pool.query(query, params);
+    // "Clear all" clears the caller's own notifications. It used to delete every notification
+    // in the practice, for every user. An admin may clear another user's with ?userId=.
+    const asked = req.query.userId;
+    const userId = asked && String(asked) !== String(req.user.id) && req.user.role === 'admin' ? asked : req.user.id;
+    await pool.query('DELETE FROM notifications WHERE user_id::text = $1::text', [userId]);
     res.json({ message: 'Notifications cleared successfully' });
   } catch (error) {
     console.error('Error clearing notifications:', error);

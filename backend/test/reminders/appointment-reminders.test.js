@@ -22,6 +22,11 @@ const outbox = []; const whatsapps = [];
 const notify = require(path.join(BACKEND, 'services/notificationService.js'));
 notify.sendEmail = async (to, subject, html) => { outbox.push({ to, subject, html }); return { sent: true }; };
 notify.sendWhatsAppTo = async (phone, text, tpl) => { whatsapps.push({ phone, text, tpl }); return { sent: true }; };
+const pushes = [];
+require(path.join(BACKEND, 'services/pushNotifications.js'))._setSender(async (messages) => {
+  pushes.push(...messages);
+  return { data: messages.map(() => ({ status: 'ok' })) };
+});
 
 const pool = require(path.join(BACKEND, 'db.js'));
 const bcrypt = require(path.join(BACKEND, '..', 'node_modules', 'bcryptjs'));
@@ -92,6 +97,12 @@ const report = (err) => {
   await pool.query("UPDATE control.subscriptions SET status = 'canceled' WHERE practice_id = $1", [B.practiceId]);
   require(path.join(BACKEND, 'services/entitlements.js')).invalidateEntitlements();
 
+  // Phones: the email patient and the provider use the app; the WhatsApp patient turned push off.
+  const phone = async (userId, tag) => pool.query(
+    `INSERT INTO public.push_devices (user_id, practice_id, token, platform) VALUES ($1, $2, $3, 'ios')`, [userId, A.practiceId, `ExponentPushToken[${tag}-${RUN}]`]);
+  await phone(pEmail, 'pe'); await phone(pWa, 'pw'); await phone(doc.id, 'doc');
+  await pool.query(`INSERT INTO ${SA}.notification_preferences (patient_id, channel_type, is_enabled) VALUES ($1,'push',false)`, [pWa]);
+
   const out = await runReminders(pool, { practiceId: A.practiceId });
   check(`the job ran for the practice (${JSON.stringify(out)})`, out.practices === 1 && out.failed === 0);
 
@@ -118,12 +129,24 @@ const report = (err) => {
   check('admin who chose email: the summary by email, without patient names', adminMail && !/N-|Patient/.test(adminMail.html));
   check('providers do not get the staff summary', (await digestTo(doc)) === 0);
 
+  // Push
+  const toPatient = pushes.filter((m) => m.to === `ExponentPushToken[pe-${RUN}]`);
+  check(`a patient with the app gets the reminder on their phone, once, saying only when (got ${toPatient.length})`, toPatient.length === 1
+    && toPatient[0].title === 'Appointment reminder' && /^Your appointment is on /.test(toPatient[0].body) && !/Follow-up|Patient|E-/.test(toPatient[0].body)
+    && toPatient[0].data.appointmentId === aEmail && toPatient[0].data.event === 'appointment.reminder');
+  check('a patient who turned push off gets none', !pushes.some((m) => m.to === `ExponentPushToken[pw-${RUN}]`));
+  const toDoc = pushes.filter((m) => m.to === `ExponentPushToken[doc-${RUN}]`);
+  check(`a provider with the app gets one push per due appointment, without patient names (got ${toDoc.length})`, toDoc.length === 3
+    && toDoc.every((m) => /^You have an appointment on /.test(m.body) && !/E-|W-|N-/.test(m.body)));
+  check('a patient without the app gets no push and nothing is logged for one',
+    (await pool.query(`SELECT count(*)::int AS n FROM ${SA}.reminder_deliveries WHERE recipient_id = $1 AND channel = 'push'`, [pNone])).rows[0].n === 0);
+
   // Exactly once
-  const before = { mails: outbox.length, wa: whatsapps.length };
+  const before = { mails: outbox.length, wa: whatsapps.length, push: pushes.length };
   const again = await runReminders(pool, { practiceId: A.practiceId });
   check(`running again sends nothing new (${JSON.stringify(again.sent)})`, again.sent.patient === 0 && again.sent.provider === 0 && again.sent.digest === 0
-    && outbox.length === before.mails && whatsapps.length === before.wa);
-  check('every reminder is logged once', (await pool.query(`SELECT count(*)::int AS n FROM ${SA}.reminder_deliveries WHERE appointment_id = $1`, [aEmail])).rows[0].n === 2);
+    && outbox.length === before.mails && whatsapps.length === before.wa && pushes.length === before.push);
+  check('every reminder is logged once', (await pool.query(`SELECT count(*)::int AS n FROM ${SA}.reminder_deliveries WHERE appointment_id = $1`, [aEmail])).rows[0].n === 4);
   check('...WhatsApp reminder logged', (await pool.query(`SELECT count(*)::int AS n FROM ${SA}.reminder_deliveries WHERE appointment_id = $1 AND channel = 'whatsapp'`, [aWa])).rows[0].n === 1);
 
   // Read-only practice

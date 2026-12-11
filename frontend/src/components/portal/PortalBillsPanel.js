@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Receipt, Loader2, CreditCard, FileText, Download } from 'lucide-react';
 import { openPdf } from '../../utils/openPdf';
 import PortalMembershipSection from './PortalMembershipSection';
+import PortalSavedCards, { cardLabel, isExpired } from './PortalSavedCards';
 import { formatCurrency, formatDate } from '../../utils/formatters';
 
 /**
@@ -15,9 +16,39 @@ const PortalBillsPanel = ({ theme, api, patientId, addNotification }) => {
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(null);
 
-  useEffect(() => {
-    api.portalGetInvoices(patientId).then(setData).catch(() => setData({ invoices: [], cardPayments: false }));
-  }, [api, patientId]);
+  const [cards, setCards] = useState(null);
+  const loadInvoices = React.useCallback(
+    () => api.portalGetInvoices(patientId).then(setData).catch(() => setData({ invoices: [], cardPayments: false })),
+    [api, patientId]);
+  const loadCards = React.useCallback(
+    () => (api.portalListCards ? api.portalListCards(patientId).then(setCards).catch(() => setCards(null)) : Promise.resolve()),
+    [api, patientId]);
+  useEffect(() => { loadInvoices(); }, [loadInvoices]);
+  useEffect(() => { if (data?.cardPayments) loadCards(); }, [data?.cardPayments, loadCards]);
+
+  // The card a one-click payment uses: the autopay card if set, else the first one still in date.
+  const usable = (cards?.enabled !== false ? cards?.cards || [] : []).filter((c) => !isExpired(c));
+  const quickCard = usable.find((c) => c.id === cards?.autopayCardId) || usable[0] || null;
+
+  const payWithSaved = async (inv) => {
+    if (!window.confirm(`Pay ${formatCurrency(inv.balanceDue, data.currency || undefined)} with ${cardLabel(quickCard)}?`)) return;
+    setBusy(inv.id);
+    try {
+      const out = await api.portalPayWithSavedCard(patientId, inv.id, quickCard.id);
+      if (out.status === 'paid') {
+        addNotification?.('success', 'Paid — thank you. A receipt is on its way by email.');
+        await loadInvoices();
+        setBusy(null);
+      } else {
+        addNotification?.('info', 'Your bank needs you to confirm this payment. Nothing was charged; opening the secure payment page.');
+        const { url } = await api.portalPayInvoice(patientId, inv.id);
+        window.location.assign(url);
+      }
+    } catch (e) {
+      addNotification?.('alert', e.message);
+      setBusy(null);
+    }
+  };
 
   const pay = async (inv) => {
     setBusy(inv.id);
@@ -62,20 +93,34 @@ const PortalBillsPanel = ({ theme, api, patientId, addNotification }) => {
               <span className={`text-sm ${Number(i.balanceDue) > 0 ? 'text-red-500' : 'text-green-500'}`}>
                 {Number(i.balanceDue) > 0 ? `${formatCurrency(i.balanceDue, cur)} due` : `${formatCurrency(i.totalAmount, cur)} paid`}
               </span>
+              <button type="button" title="Invoice (PDF)" data-testid="portal-invoice-pdf"
+                onClick={() => openPdf(() => api.portalInvoicePdf(patientId, i.id), `invoice-${i.invoiceNumber}.pdf`).catch((e) => addNotification?.('alert', e.message))}
+                className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}>
+                <Download className="w-3.5 h-3.5" /> Invoice
+              </button>
               <button type="button" title="Superbill — send it to your insurer for reimbursement"
                 onClick={() => openPdf(() => api.portalSuperbill(patientId, i.id), `superbill-${i.invoiceNumber}.pdf`).catch((e) => addNotification?.('alert', e.message))}
                 className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}>
                 <FileText className="w-3.5 h-3.5" /> Superbill
               </button>
+              {data.cardPayments && quickCard && Number(i.balanceDue) > 0 && i.status !== 'paid' ? (
+                <button type="button" onClick={() => payWithSaved(i)} disabled={!!busy} data-testid="pay-saved"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-60">
+                  {busy === i.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Pay with •••• {quickCard.last4}
+                </button>
+              ) : null}
               {data.cardPayments && Number(i.balanceDue) > 0 && i.status !== 'paid' ? (
-                <button type="button" onClick={() => pay(i)} disabled={!!busy} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-60">
-                  {busy === i.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} Pay now
+                <button type="button" onClick={() => pay(i)} disabled={!!busy} className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg ${quickCard ? (dark ? 'border border-slate-600 text-white' : 'border border-gray-300 text-gray-800') : 'bg-blue-600 text-white'} text-sm font-medium disabled:opacity-60`}>
+                  {busy === i.id && !quickCard ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />} {quickCard ? 'Pay with another card' : 'Pay now'}
                 </button>
               ) : null}
             </div>
           </div>
         ))}
       </div>
+      {data.cardPayments && cards && cards.enabled !== false ? (
+        <PortalSavedCards theme={theme} api={api} patientId={patientId} addNotification={addNotification} cards={cards} onChange={loadCards} />
+      ) : null}
       <PortalMembershipSection theme={theme} api={api} patientId={patientId} addNotification={addNotification} />
     </div>
   );
