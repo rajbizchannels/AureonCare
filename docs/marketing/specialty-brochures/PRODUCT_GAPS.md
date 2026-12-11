@@ -101,20 +101,20 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending and deferred items only (9 December 2026)
+## 4. Tracker — pending and deferred items only (11 December 2026)
 
-Production has migrations up to 131. Everything below is open; finished work is listed at the end.
+Production has migrations up to 131; 132–135 are waiting to be pasted. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 132, 133, 134; run `npm run packs:load` once | Pending |
+| 1 | Paste migrations 132, 133, 134, 135; run `npm run packs:load` once | Pending |
 | 2 | Add `payment_intent.succeeded` to the Stripe Connect webhook's events | Pending |
 | 3 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 4 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, card readers, deposits and online vouchers depend on it |
 | 5 | Mobile: `eas init`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
-| 6 | Test on real phones: PDF viewer and share sheet, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps, saved-card 3-D Secure fallback, a card reader | Pending: the web preview cannot run these |
+| 6 | Test on real phones: PDF viewer and share sheet (incl. staying signed in after sharing), sign out and back in, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour push reminder, saved-card 3-D Secure fallback, autopay, a card reader | Pending: the web preview cannot run these |
 | 7 | Counsel reviews `/dpa.html` and `/subprocessors.html` | Pending |
 | 8 | Meta WhatsApp setup; `FDC_API_KEY` | Optional |
 
@@ -126,21 +126,20 @@ Production has migrations up to 131. Everything below is open; finished work is 
 | SSI Group: receiver ID | SSI confirms it; the claim file says `SSIGROUP` until it is entered. SFTP upload is built and waits on SSI's host details |
 | Optum: real pre-auth and claim submission | Pre-auth runs an eligibility check as a stand-in and marks the request submitted; claim submission is simulated. Needs Optum's endpoints and a contract |
 | Surescripts, Optum, Labcorp | Built; need contracts and credentials before going live |
+| 837D: first test file through a live clearinghouse | Built to 005010X224A2 and tested locally; not yet accepted by a clearinghouse |
+| 837D: secondary insurance, dependants, prior-auth numbers, attachments; ADA paper form | Not built |
 
 ### Web app
 
 | Item | Notes |
 |---|---|
-| Saved cards in the web portal | Mobile only today; the web portal pays through the hosted page each time |
-| Plain invoice PDF for patients | The portal and app offer the superbill; there is no plain invoice PDF route |
+| Autopay retries | A failed autopay charge is recorded and the patient told; it is not retried |
 
 ### Mobile app
 
 | Item | Notes |
 |---|---|
 | Tap to Pay on the phone (no reader) | Needs Stripe's native Terminal SDK and Apple's Tap to Pay entitlement |
-| Autopay | Saved cards are built; automatic charging of new invoices is not |
-| Scheduled 24-hour reminder by push | Pushes go on booking, change and cancellation; the 24-hour reminder still goes by email or WhatsApp |
 | Nurses and Invoices | Hidden because nurses have no Accounts access by default; shows if a practice grants it |
 | Google/Microsoft-only accounts deleting in the app | They are sent to the web or email route |
 | Barcode scanning in the food diary | Not built |
@@ -157,7 +156,7 @@ Production has migrations up to 131. Everything below is open; finished work is 
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | Homeopathic remedy library / repertory | Homeopaths | |
 | National e-prescribing in Europe | Prescribers | Prescriptions are printed or emailed |
-| US-only: 837D dental claims, 42 CFR Part 2 | US dental / addiction | |
+| US-only: 42 CFR Part 2 | US addiction | |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
@@ -176,13 +175,14 @@ specialty, the reminder-email cancel link, the vendor and older test suites, Ava
 SSI upload, the contrast leftovers, darker buttons, patient rescheduling, cash/cheque/transfer payments,
 account deletion, Availity and SSI Group, setup tips; mobile light mode, PDF viewer, staff waitlist, device
 calendar, food diary, push notifications, quick notes, saved cards, card readers; G2 and Capterra links,
-YouTube demo videos, brochure placeholders removed.
+YouTube demo videos, brochure placeholders removed; mobile sign-out after sharing and the CSRF error on signing in
+again, the 24-hour reminder by push, autopay, saved cards in the web portal, the plain invoice PDF, 837D dental claims.
 
 ## 5. Readiness by audience (after steps 1–3)
 
 | Audience | Verdict | Strong today | Main gaps |
 |---|---|---|---|
-| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; US insurance claims (837D) |
+| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; 837D not yet run through a live clearinghouse |
 | Dermatologists | Ready to pilot | Body chart with size and severity, dated photos on each finding with side-by-side and overlay compare, dermatology services, aesthetics billing, recalls | No dermatoscope import; no biopsy-result tracking list |
 | Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, medication monitoring with alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics), ePrescribe with checks, printed or emailed prescriptions, vitals | No controlled-drug e-prescribing (deliberate); lab results entered by hand; no EU e-prescribing |
 | Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | No barcode scanning; diary not in the mobile app |

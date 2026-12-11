@@ -1746,3 +1746,47 @@ Known:
 Tests: `test:push` (21), `card-payments` (73), `clearinghouse-vendors` (51), `catalogue-history` (35),
 `clinical-features` (69), `email/branding` (405), `appointment-cancel` (42), `open-items` (38),
 `vendor-tenancy` (26); mobile `npm test` (206).
+
+## Migration 135 — mobile sign-in fixes, push reminders, autopay, invoice PDF, web saved cards, 837D
+
+1. Paste `backend/migrations/135_push_reminders_autopay.sql` into the Supabase SQL editor (safe to re-run). It adds
+   `push` to the reminder delivery channels, the autopay columns on `patients` (card, consent time, consent wording)
+   and the autopay attempt columns on `billing_invoices`.
+2. Deploy the server and web app, then build the mobile app again (the sign-in fixes need both sides).
+3. Nothing new to schedule: autopay runs inside the existing daily `/api/internal/cron/memberships` job.
+   `/api/internal/cron/autopay` runs it on its own if wanted.
+4. Dental practices billing US insurers: fill in the practice NPI, the 9-digit tax ID (EIN) and the primary
+   location's street, city, state and ZIP+4; each dentist's NPI (Admin → Users); and the patient's insurance member
+   ID and payer with its electronic payer ID. The 837D button lists whatever is missing.
+
+What changes for people:
+- **Mobile sign-out after sharing:** fixed. The patient app's Notifications called a staff-only route; the 401 it
+  returned signed the patient out when the screen reloaded after the share sheet. Patients now have their own
+  notifications routes, and a stray 401 is checked before the app signs anyone out.
+- **"CSRF validation failed" on signing in again:** fixed. The app no longer stores or sends web cookies; it
+  identifies itself with an `X-AureonCare-Client: mobile` header and is exempt from the cookie CSRF check, like
+  bearer-token requests. Sign-out also clears any old cookies on the server.
+- **Notifications (web, staff):** "Clear all" and delete now act on your own notifications only; before, "Clear all"
+  removed every notification in the practice.
+- **24-hour reminder by push:** patients with the app get the reminder as a push as well (unless they turned push
+  off); the clinician gets one when in-app reminders are on.
+- **Autopay (app and web portal):** a patient picks a saved card and ticks the consent wording; invoices are then
+  charged on or after their due date. A failed charge is recorded and the patient is told; there is no automatic
+  retry. Removing the card turns autopay off.
+- **Saved cards in the web portal:** Bills → Saved cards: add a card on Stripe's page, remove it, pay a bill in one
+  click (if the bank asks for confirmation, the portal opens the hosted page), and autopay.
+- **Plain invoice PDF:** patients (portal and app) and staff (Billing → Invoices, the app) can download the invoice
+  itself, separate from the superbill. Draft invoices have none.
+- **837D dental claims:** Dental chart → completed procedures → "Dental claim (837D)" saves a claim with the CDT
+  codes and downloads the X12 5010 file for the clearinghouse (teeth sent as Universal numbers, surfaces included).
+  It needs claims permission (admins and billing by default). Resending the claim from Billing → Claims uses the
+  same 837D.
+
+Known:
+- The 837D has been checked against the 005010X224A2 layout in tests, not yet accepted by a live clearinghouse.
+  Send a test file (`test_mode`) through yours first. No ADA paper claim form.
+- Coordination of benefits (secondary insurance), dependants (patient ≠ subscriber), prior-authorisation numbers
+  and attachments (X-rays, perio charts) are not in the 837D yet.
+
+Tests: `mobile-session` (16), `appointment-reminders` (26), `card-payments` (85), `clinical-features` (84),
+`claim-scrubbing` (36), `clearinghouse-vendors` (51), `parser-fuzz` (10); frontend (247); mobile `npm test` (207).
