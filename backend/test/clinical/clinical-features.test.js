@@ -128,6 +128,44 @@ const nextWeekday = (wd, minDays = 3) => { for (let i = minDays; i < minDays + 8
   const dinv = await call('POST', `/api/dental-chart/patients/${P}/invoice`, doc.token, { entry_ids: [plan.body.id] });
   const { rows: [ditem] } = await pool.query(`SELECT * FROM ${S}.billing_invoice_items WHERE invoice_id = $1`, [dinv.body.invoiceId]);
   check(`completed procedures become a draft invoice with the CDT code on the line (got ${dinv.status})`, dinv.status === 201 && Number(dinv.body.total) === 120 && ditem.cpt_code === 'D2392');
+  // 837D dental claim from the completed procedure.
+  { const D = require(path.join(BACKEND, 'utils/edi837dGenerator.js'));
+    check('837D tooth numbers: FDI 16→3, 11→8, 48→32, 55→A, 85→T; buccal on a front tooth is facial',
+      D.universalTooth('16') === '3' && D.universalTooth('11') === '8' && D.universalTooth('48') === '32' && D.universalTooth('55') === 'A' && D.universalTooth('85') === 'T'
+      && D.surfaceCodes('11', ['B', 'M']).join('') === 'FM' && D.surfaceCodes('16', ['B']).join('') === 'B');
+    const first = await call('POST', `/api/dental-chart/patients/${P}/claim-837d`, admin.token, { entry_ids: [plan.body.id] });
+    check(`a dental claim with details missing lists them and saves nothing (got ${first.status} ${JSON.stringify(first.body.missing || first.body).slice(0, 200)})`,
+      first.status === 422 && first.body.missing.some((m) => /tax ID/.test(m)) && first.body.missing.some((m) => /member ID/.test(m))
+      && first.body.missing.some((m) => /Payer/.test(m)) && !first.body.missing.some((m) => /NPI/.test(m) && /dentist/.test(m)));
+    const { rows: [before] } = await pool.query('SELECT tax_id, address FROM public.practices WHERE id::text = $1', [t.practiceId]);
+    await pool.query(`UPDATE public.practices SET tax_id = '12-3456789', address = $2 WHERE id::text = $1`,
+      [t.practiceId, JSON.stringify({ street: '1 Smile Way', city: 'Austin', state: 'TX', zip: '78701-1234' })]);
+    await pool.query(`UPDATE ${S}.patients SET insurance = 'Delta Test Dental', insurance_id = 'DDX123', insurance_info = '{"payer_id":"94276","group_number":"G-77"}',
+      address = '5 Oak St', city = 'Austin', state = 'TX', zip = '78702', date_of_birth = '1990-04-02', gender = 'female' WHERE id = $1`, [P]);
+    const ok = await call('POST', `/api/dental-chart/patients/${P}/claim-837d`, admin.token, { entry_ids: [plan.body.id], test_mode: true });
+    const edi = String(ok.body.ediContent || '');
+    const segs = edi.split('~').filter(Boolean);
+    const seg = (id) => segs.find((x) => x.startsWith(`${id}*`)) || '';
+    check(`...once filled in, the 837D is built (got ${ok.status} ${ok.status !== 201 ? JSON.stringify(ok.body).slice(0, 200) : ''})`, ok.status === 201 && /^CLM/.test(ok.body.claimNumber));
+    check('837D envelope: 5010 dental (005010X224A2), test flag, segment count matches',
+      seg('GS').endsWith('*005010X224A2') && seg('ST') === 'ST*837*0001*005010X224A2' && seg('ISA').split('*')[15] === 'T'
+      && Number(seg('SE').split('*')[1]) === segs.indexOf(seg('SE')) - segs.indexOf(seg('ST')) + 1);
+    check('837D billing provider: NPI, EIN, ZIP+4; dentist NPI on the rendering provider',
+      segs.includes('REF*EI*123456789') && /^NM1\*85\*2\*.+\*XX\*1234567893$/.test(seg('NM1*85')) && segs.includes('N4*AUSTIN*TX*787011234')
+      && /\*XX\*1245319599$/.test(seg('NM1*82')));
+    check('837D patient, member ID, group and payer ID', segs.includes('SBR*P*18*G-77******CI') && /^NM1\*IL\*1\*.+\*MI\*DDX123$/.test(seg('NM1*IL'))
+      && segs.includes('DMG*D8*19900402*F') && seg('NM1*PR') === 'NM1*PR*2*DELTA TEST DENTAL*****PI*94276');
+    check('837D line: CDT D2392 $120, tooth 3 (FDI 16), surfaces M:O, service date',
+      seg('CLM').startsWith(`CLM*${ok.body.claimNumber}*120***11:B:1*`) && segs.includes('SV3*AD:D2392*120****1')
+      && segs.includes('TOO*JP*3*M:O') && /^DTP\*472\*D8\*\d{8}$/.test(seg('DTP*472')));
+    const { rows: [cl] } = await pool.query(`SELECT procedure_codes, amount FROM ${S}.claims WHERE id = $1`, [ok.body.claimId]);
+    const { rows: [sub] } = await pool.query(`SELECT submission_type, notes FROM ${S}.claim_submissions WHERE claim_id = $1`, [ok.body.claimId]);
+    check('...saved as a claim with the CDT codes and the file kept', cl && cl.procedure_codes.join() === 'D2392' && Number(cl.amount) === 120 && sub && sub.notes === '837D dental');
+    check('a clinician without claims permission cannot build one', (await call('POST', `/api/dental-chart/patients/${P}/claim-837d`, doc.token, { entry_ids: [plan.body.id] })).status === 403);
+    check('a planned (not completed) procedure cannot be claimed', (await call('POST', `/api/dental-chart/patients/${P}/claim-837d`, admin.token, { entry_ids: [caries.body.id] })).status === 400);
+    check('reception cannot build a dental claim', (await call('POST', `/api/dental-chart/patients/${P}/claim-837d`, desk.token, { entry_ids: [plan.body.id] })).status === 403);
+    await pool.query('UPDATE public.practices SET tax_id = $2, address = $3 WHERE id::text = $1', [t.practiceId, before.tax_id, before.address == null ? null : JSON.stringify(before.address)]);
+  }
   check('reception cannot open the dental chart (clinical records)', (await call('GET', `/api/dental-chart/patients/${P}`, desk.token)).status === 403);
 
   // ── 3. psychotherapy notes ───────────────────────────────────────────────────────

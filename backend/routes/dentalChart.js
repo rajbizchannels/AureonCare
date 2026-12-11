@@ -155,6 +155,22 @@ router.post('/patients/:patientId/invoice', async (req, res) => {
   } finally { client.release(); }
 });
 
+// Dental claim (837D, X12 5010) from completed procedures: saved as a claim, file returned for
+// download or upload to the clearinghouse. Missing practice/patient/payer details → 422 with a list.
+router.post('/patients/:patientId/claim-837d', require('../middleware/modulePermissions').requireModuleAccess('rcm', 'claims'), async (req, res) => {
+  const ids = Array.isArray(req.body && req.body.entry_ids) ? req.body.entry_ids.map(String) : [];
+  if (!ids.length) return res.status(400).json({ error: 'Choose the completed procedures to claim.' });
+  try {
+    const out = await require('../services/dentalClaims').createDentalClaim(req, { patientId: req.params.patientId, entryIds: ids });
+    if (out.missing) return res.status(422).json({ error: `Before this claim can be sent, fill in: ${out.missing.join('; ')}.`, missing: out.missing });
+    res.status(201).json({ claimId: out.claimId, claimNumber: out.claimNumber, total: out.total, fileName: out.fileName, ediContent: out.content });
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ error: e.message });
+    console.error('[dental] 837D:', e.message);
+    res.status(500).json({ error: 'Failed to build the dental claim' });
+  }
+});
+
 // ── Gum (periodontal) charting (services/perioChart.js) ─────────────────────────────────────────
 //   GET    /patients/:patientId/perio     examinations, newest first, with summary and change
 //   POST   /patients/:patientId/perio     { exam_date, teeth: { "16": { pd[6], rec[6], bop[6], plaque[6], supp[6], mobility, furcation, missing } }, notes }

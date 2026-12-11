@@ -203,6 +203,13 @@ async function build837(req, claimId) {
 
     const claim = claimQuery.rows[0];
 
+    // A dental claim keeps the 837D it was built with (services/dentalClaims.js): resend that, not an 837P.
+    try {
+      const { rows: [d] } = await pool.query(
+        `SELECT edi_content FROM claim_submissions WHERE claim_id::text = $1::text AND notes = '837D dental' ORDER BY created_at DESC LIMIT 1`, [claimId]);
+      if (d && d.edi_content) return { claim, edi837Content: d.edi_content, dental: true };
+    } catch (e) { if (e.code !== '42P01') throw e; }
+
     // Get provider information (using a default for now)
     const providerInfo = {
       npi: '1234567890',
