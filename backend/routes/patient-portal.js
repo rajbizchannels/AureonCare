@@ -1909,6 +1909,37 @@ router.post('/:patientId/invoices/:invoiceId/pay-saved', async (req, res) => {
   } catch (e) { fail(res, e, 'take the payment'); }
 });
 
+// 42 CFR Part 2: the patient's own consents and the list of disclosures (accounting, 42 CFR 2.24),
+// and revoking a consent (2.31(a)(6)). Only shown when the practice marked the patient as Part 2.
+router.get('/:patientId/part2', async (req, res) => {
+  const P2 = require('../services/part2');
+  try {
+    const db = portalDb(req);
+    if (!(await P2.isProtected(db, req.params.patientId))) return res.json({ protected: false, consents: [], disclosures: [] });
+    const { rows: disclosures } = await db.query(
+      `SELECT id, basis, purpose, recipient, description, disclosed_at FROM part2_disclosures WHERE patient_id::text = $1::text ORDER BY disclosed_at DESC LIMIT 200`,
+      [req.params.patientId]);
+    const consents = (await P2.consents(db, req.params.patientId)).map((c) => ({
+      id: c.id, consentType: c.consent_type, recipient: c.recipient, purpose: c.purpose, informationScope: c.information_scope,
+      expiresOn: c.expires_on, expiryEvent: c.expiry_event, signedAt: c.signed_at, revokedAt: c.revoked_at, active: c.active }));
+    res.json({ protected: true, consents, disclosures });
+  } catch (e) {
+    if (e.code === '42P01') return res.json({ protected: false, consents: [], disclosures: [] });
+    console.error('[portal] part2:', e.message); res.status(500).json({ error: 'Failed to load your consents' });
+  }
+});
+router.post('/:patientId/part2/consents/:consentId/revoke', async (req, res) => {
+  try {
+    const db = portalDb(req);
+    const { rows: [c] } = await db.query(
+      `UPDATE part2_consents SET revoked_at = now(), revoked_by = NULL, revocation_note = 'Revoked by the patient in the portal'
+        WHERE id::text = $1::text AND patient_id::text = $2::text AND revoked_at IS NULL RETURNING id, revoked_at`,
+      [req.params.consentId, req.params.patientId]);
+    if (!c) return res.status(404).json({ error: 'Consent not found or already revoked' });
+    res.json({ id: c.id, revokedAt: c.revoked_at, active: false });
+  } catch (e) { console.error('[portal] part2 revoke:', e.message); res.status(500).json({ error: 'Failed to revoke the consent' }); }
+});
+
 // The patient's in-app notifications (the staff /api/notifications needs a staff session).
 router.get('/:patientId/notifications', async (req, res) => {
   try {

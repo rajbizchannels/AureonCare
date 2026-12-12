@@ -145,6 +145,10 @@ router.post('/', async (req, res) => {
       result_recipients,
       send_to_vendor
     } = req.body;
+    if (send_to_vendor) {
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'treatment', recipient: 'Laboratory (Labcorp)', description: `Lab order${test_codes ? ` (${[].concat(test_codes).join(', ')})` : ''} with diagnosis codes` }); }
+      catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+    }
 
     // Numbered as LAB-YYYY-NNNNNN by insertNumbered below. It used to be
     // LO-<epoch ms>-<random>: unique, but not a number anyone can read out to a lab.

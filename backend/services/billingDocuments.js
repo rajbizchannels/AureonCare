@@ -50,6 +50,7 @@ async function superbillData(pool, db, practiceId, invoiceId) {
     invoice: inv, items, patient: patient || {}, provider: provider || null, diagnoses: dx.slice(0, 12),
     payments: pays, paid: Math.round(paid * 100) / 100,
     placeOfService: '11', // office; telehealth (02) when the line says so
+    part2Notice: await require('./part2').noticeFor(db, inv.patient_id),
   };
 }
 
@@ -94,7 +95,9 @@ async function statementData(pool, db, practiceId, patientId, { from, to } = {})
     ageing[days <= 30 ? 'current' : days <= 60 ? 'days30' : days <= 90 ? 'days60' : 'days90'] += owed;
   }
   for (const k of Object.keys(ageing)) ageing[k] = Math.round(ageing[k] * 100) / 100;
+  const part2Notice = await require('./part2').noticeFor(db, patient.id);
   return {
+    part2Notice,
     practice: await practiceOf(pool, practiceId), currency: (await practiceCurrency(pool, practiceId)) || 'eur',
     patient, from: start, to: end, openingBalance: Math.round(opening * 100) / 100, lines,
     closingBalance: running, amountDue: Math.round(Object.values(ageing).reduce((a, b) => a + b, 0) * 100) / 100, ageing,
@@ -108,6 +111,14 @@ function newDoc(title, author) {
   const chunks = [];
   const done = new Promise((resolve, reject) => { doc.on('data', (c) => chunks.push(c)); doc.on('end', () => resolve(Buffer.concat(chunks))); doc.on('error', reject); });
   return { doc, done };
+}
+/** 42 CFR 2.32 redisclosure notice, for a patient whose records are Part 2 protected. */
+function part2Footer(doc, d) {
+  if (!d.part2Notice) return;
+  const left = 48; const W = doc.page.width - 96;
+  if (doc.y > doc.page.height - 110) doc.addPage();
+  doc.moveDown(1);
+  doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#111').text(d.part2Notice, left, doc.y, { width: W });
 }
 function letterhead(doc, practice, title, subtitle) {
   const left = 48; const W = doc.page.width - 96;
@@ -199,6 +210,7 @@ async function renderSuperbill(d) {
   doc.moveDown(2);
   doc.moveTo(left, doc.y).lineTo(left + 220, doc.y).lineWidth(0.6).strokeColor('#333').stroke();
   doc.font('Helvetica').fontSize(8).fillColor('#555').text(`Provider signature${pr ? ` — ${fullName(pr)}` : ''}            Date`, left, doc.y + 3);
+  part2Footer(doc, d);
   doc.end();
   return done;
 }
@@ -226,6 +238,7 @@ async function renderStatement(d) {
   doc.font('Helvetica').fontSize(8.5).fillColor('#444').text(
     `Please pay the amount due${d.practice.phone ? ` or call us on ${d.practice.phone}` : ''}. You can see your bills and pay online in your patient portal. `
     + 'For reimbursement from your insurer, ask us for a superbill for each visit.', left, doc.y + 6, { width: W });
+  part2Footer(doc, d);
   doc.end();
   return done;
 }
@@ -280,6 +293,7 @@ async function renderInvoice(d) {
     (owed ? `Please pay ${money(inv.balance_due, d.currency)}${inv.due_date ? ` by ${iso(inv.due_date)}` : ''}. You can pay online in your patient portal or the AureonCare app`
       + `${d.practice.phone ? `, or call us on ${d.practice.phone}` : ''}. ` : 'Thank you: this invoice is paid in full. ')
     + (inv.terms ? `\n${inv.terms}` : ''), left, doc.y, { width: W });
+  part2Footer(doc, d);
   doc.end();
   return done;
 }

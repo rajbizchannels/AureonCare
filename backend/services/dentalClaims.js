@@ -110,6 +110,7 @@ async function createDentalClaim(req, { patientId, entryIds }) {
   const { claim } = await gather(req, { patientId, entryIds });
   const missing = missingFor(claim);
   if (missing.length) return { missing };
+  await require('./part2').authorizeDisclosure(req, { patientId, purpose: 'payment', recipient: claim.payer.name, description: `837D dental claim (${claim.lines.map((l) => l.cdtCode).join(', ')})` });
   const total = claim.lines.reduce((n, l) => n + l.fee, 0);
   const serviceDate = claim.lines.map((l) => l.serviceDate).filter(Boolean).sort()[0];
   const { insertNumbered } = require('../utils/recordNumbers');

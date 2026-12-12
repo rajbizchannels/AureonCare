@@ -205,7 +205,8 @@ async function routeChecks(stub) {
   const rxNoNdc = await mkRx({ ndc: null });
   const before = stub.seen.length;
   const miss = await call('POST', `/api/prescriptions/${rxNoNdc}/send-erx`, token, { pharmacyId: ph.id });
-  check(`missing NDC → 422 naming it (got ${miss.status})`, miss.status === 422 && Array.isArray(miss.body.missing) && miss.body.missing.some((m) => /NDC/.test(m)));
+  // No NDC means the prescription was typed in by hand (not from the drug list): it is printed, not sent.
+  check(`missing NDC → 422, print it instead (got ${miss.status})`, miss.status === 422 && miss.body.code === 'typed_prescription');
   check('...nothing posted to the network and it is not marked sent',
     stub.seen.length === before && (await pool.query(`SELECT erx_status FROM ${S}.prescriptions WHERE id=$1`, [rxNoNdc])).rows[0].erx_status === 'draft');
 

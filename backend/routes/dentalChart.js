@@ -165,6 +165,7 @@ router.post('/patients/:patientId/claim-837d', require('../middleware/modulePerm
     if (out.missing) return res.status(422).json({ error: `Before this claim can be sent, fill in: ${out.missing.join('; ')}.`, missing: out.missing });
     res.status(201).json({ claimId: out.claimId, claimNumber: out.claimNumber, total: out.total, fileName: out.fileName, ediContent: out.content });
   } catch (e) {
+    if (require('../services/part2').respondPart2(res, e)) return;
     if (e.status) return res.status(e.status).json({ error: e.message });
     console.error('[dental] 837D:', e.message);
     res.status(500).json({ error: 'Failed to build the dental claim' });

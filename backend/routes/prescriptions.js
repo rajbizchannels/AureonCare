@@ -183,6 +183,10 @@ router.post('/email', async (req, res) => {
     const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
     const P = require('../services/prescriptionPdf');
     const ctx = await P.load(req.app.locals.pool, pool, practiceId, ids);
+    if (recipient === 'pharmacy' && ctx.patient && ctx.patient.id) {
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId: ctx.patient.id, purpose: 'treatment', recipient: `Pharmacy (${to})`, description: 'Prescription PDF emailed' }); }
+      catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+    }
     const buf = await P.render(ctx);
     const N = require('../services/notificationService');
     const practice = ctx.practice.name || 'Your practice';
@@ -261,6 +265,10 @@ router.post('/', async (req, res) => {
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    if (req.body.sendToVendor) {
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${medicationName || 'a medication'}` }); }
+      catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+    }
     await ensureDiagnosisIdColumn(pool);
     const result = await pool.query(
       `INSERT INTO prescriptions (
@@ -606,6 +614,8 @@ router.post('/:id/send-erx', async (req, res) => {
     }
 
     const prescription = prescriptionResult.rows[0];
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId: prescription.patient_id, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${prescription.medication_name || 'a medication'}` }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     // A prescription typed in by hand (not from the drug list, e.g. a herbal formula) has no NDC and
     // cannot go over the e-prescribing network: it is printed instead.
