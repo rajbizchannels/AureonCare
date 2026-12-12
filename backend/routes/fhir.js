@@ -241,6 +241,12 @@ router.get('/patient/:patientId', async (req, res) => {
     const fhirPatient = {
       resourceType: 'Patient',
       id: p.id,
+      // 42 CFR Part 2: HL7 security labels so the receiving system keeps the record restricted.
+      ...(p.part2_protected ? { meta: { security: [
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-Confidentiality', code: 'R', display: 'restricted' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: '42CFRPart2', display: '42 CFR Part2' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'NORDSCLCD', display: 'no redisclosure without consent directive' },
+      ] } } : {}),
       identifier: [
         {
           use: 'official',
@@ -292,6 +298,9 @@ router.post('/sync/patient/:patientId', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId } = req.params;
+    // 42 CFR Part 2: a protected patient's record leaves the practice only with consent (services/part2.js).
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'External FHIR server', description: 'Patient record synchronised over FHIR' }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     // Get patient data
     const patient = await pool.query(
@@ -309,6 +318,12 @@ router.post('/sync/patient/:patientId', async (req, res) => {
     const fhirPatient = {
       resourceType: 'Patient',
       id: p.id,
+      // 42 CFR Part 2: HL7 security labels so the receiving system keeps the record restricted.
+      ...(p.part2_protected ? { meta: { security: [
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-Confidentiality', code: 'R', display: 'restricted' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: '42CFRPart2', display: '42 CFR Part2' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'NORDSCLCD', display: 'no redisclosure without consent directive' },
+      ] } } : {}),
       identifier: [{ use: 'official', value: p.mrn }],
       active: p.status === 'active',
       name: [{ use: 'official', family: p.last_name, given: [p.first_name] }],
@@ -355,6 +370,8 @@ router.get('/bundle/:patientId', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId } = req.params;
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: req.query.purpose || 'treatment', recipient: req.query.recipient || 'FHIR bundle export', description: 'FHIR bundle of the patient record exported' }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     const resources = await pool.query(
       'SELECT * FROM fhir_resources WHERE patient_id = $1 ORDER BY last_updated DESC',

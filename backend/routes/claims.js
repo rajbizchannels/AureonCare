@@ -163,6 +163,8 @@ router.post('/', async (req, res) => {
     }
     if (clearinghouse && clearinghouse.capabilities.claimSubmission === 'api') {
       try {
+        // 42 CFR Part 2: claims for a protected patient need a TPO consent (services/part2.js).
+        await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'payment', recipient: `${clearinghouse.name} / ${payer || 'payer'}`, description: `Claim ${claim.claim_number}` });
         // Get patient, provider, and payer details
         // The chart is in `patients` (users holds staff logins) — reading users sent the claim
         // without the patient's details.

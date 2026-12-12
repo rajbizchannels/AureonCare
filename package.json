@@ -10,6 +10,8 @@
     "migrate:core": "node backend/run-migrations.js",
     "migrate:tenants": "node backend/run-tenant-migrations.js",
     "packs:load": "node backend/scripts/load-specialty-packs.js",
+    "packs:sql": "node backend/scripts/packs-to-sql.js",
+    "test:part2": "node backend/test/legal/part2.test.js",
     "platform:operator": "node backend/scripts/create-platform-operator.js",
     "check:tenant-scoping": "node backend/scripts/check-tenant-scoping.js",
     "check:db-role": "node backend/scripts/check-db-role.js",

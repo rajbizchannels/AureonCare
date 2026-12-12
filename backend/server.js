@@ -249,6 +249,7 @@ app.use('/api/body-chart', require('./routes/bodyChart'));
 app.use('/api/vitals', require('./routes/vitals'));
 app.use('/api/outcome-measures', require('./routes/outcomeMeasures'));
 app.use('/api/psychotherapy-notes', require('./routes/psychotherapyNotes'));
+app.use('/api/part2', require('./routes/part2'));                    // 42 CFR Part 2: SUD consents and disclosure log
 // Nutrition, group sessions, memberships (migration 113).
 app.use('/api/meal-plans', require('./routes/mealPlans'));
 app.use('/api/group-sessions', require('./routes/groupSessions'));

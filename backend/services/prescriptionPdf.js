@@ -27,11 +27,13 @@ async function load(pool, db, practiceId, ids) {
   const { rows: [prescriber] } = rows[0].provider_id
     ? await pool.query('SELECT first_name, last_name FROM public.providers WHERE id::text = $1::text', [rows[0].provider_id]).catch(() => ({ rows: [] }))
     : { rows: [] };
-  return { rows, patient: patient || {}, practice: practice || {}, prescriber: prescriber || null };
+  const part2Notice = await require('./part2').noticeFor(db, rows[0].patient_id);
+  return { rows, patient: patient || {}, practice: practice || {}, prescriber: prescriber || null, part2Notice };
 }
 
 /** @returns {Promise<Buffer>} */
-function render({ rows, patient, practice, prescriber }) {
+function render(ctx) {
+  const { rows, patient, practice, prescriber } = ctx;
   return new Promise((resolve, reject) => {
     const doc = new PDFDocument({
       size: 'A4', margin: 56, pdfVersion: '1.7ext3', ownerPassword: crypto.randomBytes(24).toString('hex'),
@@ -80,6 +82,7 @@ function render({ rows, patient, practice, prescriber }) {
     doc.font('Helvetica').fontSize(10.5).fillColor('#111').text(`Prescriber: ${name || '________________________'}`, left);
     doc.moveDown(1.6);
     doc.text('Signature: ________________________        Date: ____________', left);
+    if (ctx.part2Notice) doc.font('Helvetica-Bold').fontSize(8.5).fillColor('#111').text(ctx.part2Notice, left, doc.page.height - 100, { width: W, align: 'center' });
     doc.font('Helvetica').fontSize(8).fillColor('#666').text('Prepared with AureonCare. For the named patient only. Not valid for controlled drugs.', left, doc.page.height - 80, { width: W, align: 'center' });
     doc.end();
   });

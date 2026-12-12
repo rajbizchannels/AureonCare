@@ -1,0 +1,125 @@
+/**
+ * 42 CFR Part 2 — confidentiality of substance use disorder (SUD) patient records
+ * (as amended by the 2024 final rule; compliance date 16 February 2026).
+ *
+ * A patient marked part2_protected has records from a Part 2 program. Inside the practice they are
+ * used like any chart (role permissions and audit apply). They may LEAVE the practice — FHIR
+ * export/sync, claims, lab orders, e-prescriptions, documents sent to third parties — only when:
+ *   - an active written consent covers it (2.31): a single TPO consent covers treatment, payment and
+ *     health care operations; a "specific" consent covers its named recipient and purpose, chosen by
+ *     the user at the time; or
+ *   - a bona fide medical emergency (2.51): the user records why, and the disclosure is logged.
+ * Every disclosure is logged in part2_disclosures (the patient's accounting, 2.24) and the audit
+ * trail, and disclosed documents carry the redisclosure notice (2.32).
+ *
+ * Patients' own access to their records is not a disclosure and is not restricted here.
+ */
+
+/** 42 CFR 2.32(a)(2): the short-form notice that must accompany each disclosure made with consent. */
+const REDISCLOSURE_NOTICE = '42 CFR part 2 prohibits unauthorized use or disclosure of these records.';
+
+/** 42 CFR 2.32(a)(1): the full statement, for documents with room for it. */
+const REDISCLOSURE_STATEMENT = 'This record which has been disclosed to you is protected by Federal confidentiality rules (42 CFR part 2). '
+  + 'These rules prohibit you from using or disclosing this record, or testimony that describes the information contained in this record, '
+  + 'in any civil, criminal, administrative, or legislative proceedings by any Federal, State, or local authority, against the patient, '
+  + 'unless authorized by the consent of the patient, except as provided at 42 CFR 2.12(c)(5) or as authorized by a court in accordance '
+  + 'with 42 CFR 2.64 or 2.65. In addition, the Federal rules prohibit you from making any other use or disclosure of this record unless '
+  + 'at least one of the following applies: (1) Further use or disclosure is expressly permitted by the written consent of the individual '
+  + 'whose information is being disclosed in this record or as otherwise permitted by 42 CFR part 2. (2) You are a covered entity or '
+  + 'business associate and have received the record for treatment, payment, or health care operations, or (3) You have received the '
+  + 'record from a covered entity or business associate as permitted by 45 CFR part 164, subparts A and E. A general authorization for the '
+  + 'release of medical or other information is NOT sufficient to meet the required elements of written consent to further use or '
+  + 'redisclose the record (see 42 CFR 2.31).';
+
+const TPO = ['treatment', 'payment', 'operations'];
+const PURPOSES = [...TPO, 'other'];
+
+const isActive = (c, now = new Date()) => !c.revoked_at
+  && (!c.expires_on || new Date(`${String(c.expires_on instanceof Date ? c.expires_on.toISOString() : c.expires_on).slice(0, 10)}T23:59:59Z`) >= now);
+
+async function isProtected(db, patientId) {
+  try {
+    const { rows: [p] } = await db.query('SELECT part2_protected FROM patients WHERE id::text = $1::text', [patientId]);
+    return !!(p && p.part2_protected);
+  } catch (e) {
+    if (e.code === '42703') return false; // migration 136 not applied yet: nothing is marked
+    throw e;
+  }
+}
+
+async function consents(db, patientId) {
+  const { rows } = await db.query('SELECT * FROM part2_consents WHERE patient_id::text = $1::text ORDER BY signed_at DESC', [patientId]);
+  return rows.map((c) => ({ ...c, active: isActive(c) }));
+}
+
+async function audit(req, patientId, description, metadata) {
+  try {
+    await req.db.query(
+      `INSERT INTO audit_logs (user_id, user_email, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                               action_description, module, patient_id, status, metadata)
+       VALUES ($1, $2, $3, $4, $5, 'disclose', 'part2_record', '42 CFR Part 2 record', $6, $7, 'Part 2', $8, 'success', $9::jsonb)`,
+      [req.user && req.user.id, req.user && req.user.email, req.user && req.user.role, req.ip, req.get ? req.get('user-agent') : null,
+        String(patientId), description, patientId, JSON.stringify(metadata || {})]);
+  } catch (e) { console.error('[part2] audit write failed:', e.message); }
+}
+
+class Part2Error extends Error {
+  constructor(message, extra = {}) { super(message); this.status = 403; this.code = 'part2_consent_required'; Object.assign(this, extra); }
+}
+
+/**
+ * Decide and log one disclosure. Returns { protected: false } for an unprotected patient (nothing
+ * logged), or { protected: true, basis, consentId, notice } after logging. Throws Part2Error (403)
+ * when nothing permits it.
+ *
+ * @param {object} req  express request (req.db, req.user, req.body.part2_emergency_reason, req.body.part2_consent_id)
+ * @param {object} d    { patientId, purpose: treatment|payment|operations|other, recipient, description }
+ */
+async function authorizeDisclosure(req, { patientId, purpose, recipient, description }) {
+  if (!(await isProtected(req.db, patientId))) return { protected: false };
+  const p = PURPOSES.includes(purpose) ? purpose : 'other';
+  const body = req.body || {};
+  const list = (await consents(req.db, patientId)).filter((c) => c.active);
+  let consent = null;
+  if (body.part2_consent_id) {
+    consent = list.find((c) => String(c.id) === String(body.part2_consent_id)) || null;
+    if (!consent) throw new Part2Error('That Part 2 consent is not active for this patient (revoked, expired or not theirs).');
+  } else if (TPO.includes(p)) {
+    consent = list.find((c) => c.consent_type === 'tpo') || null;
+  }
+  let basis = consent ? 'consent' : null;
+  const emergency = String(body.part2_emergency_reason || '').trim();
+  if (!basis && emergency && p === 'treatment') basis = 'medical_emergency';
+  if (!basis) {
+    throw new Part2Error(
+      'This patient\'s records are protected by 42 CFR Part 2 (substance use disorder treatment). They can leave the practice only with the patient\'s '
+      + `written Part 2 consent${TPO.includes(p) ? ' for treatment, payment and operations' : ' naming this recipient and purpose'}`
+      + `${p === 'treatment' ? ', or in a medical emergency (give the reason)' : ''}. Record the consent in the patient's chart → Part 2.`,
+      { purpose: p, specificConsents: list.filter((c) => c.consent_type === 'specific').map((c) => ({ id: c.id, recipient: c.recipient, purpose: c.purpose })) });
+  }
+  await req.db.query(
+    `INSERT INTO part2_disclosures (patient_id, consent_id, basis, purpose, recipient, description, emergency_reason, disclosed_by)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+    [patientId, consent ? consent.id : null, basis, p, String(recipient || 'Unknown recipient').slice(0, 500),
+      String(description || '').slice(0, 1000), basis === 'medical_emergency' ? emergency.slice(0, 1000) : null, req.user && req.user.id]);
+  await audit(req, patientId, `Part 2 disclosure to ${recipient} (${basis}${consent ? `, consent ${consent.id}` : ''}): ${description}`,
+    { basis, purpose: p, recipient, consentId: consent ? consent.id : null });
+  return { protected: true, basis, consentId: consent ? consent.id : null, notice: REDISCLOSURE_NOTICE };
+}
+
+/** Express handler wrapper: answer the Part2Error itself, pass anything else on. */
+function respondPart2(res, e) {
+  if (!(e instanceof Part2Error)) return false;
+  res.status(403).json({ error: e.message, code: e.code, purpose: e.purpose, specificConsents: e.specificConsents });
+  return true;
+}
+
+/** Whether a document about this patient needs the redisclosure notice. */
+async function noticeFor(db, patientId) {
+  return (await isProtected(db, patientId)) ? REDISCLOSURE_NOTICE : null;
+}
+
+module.exports = {
+  REDISCLOSURE_NOTICE, REDISCLOSURE_STATEMENT, TPO, PURPOSES,
+  isActive, isProtected, consents, authorizeDisclosure, respondPart2, noticeFor, Part2Error,
+};

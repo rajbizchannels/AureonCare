@@ -202,6 +202,8 @@ async function build837(req, claimId) {
     }
 
     const claim = claimQuery.rows[0];
+    // 42 CFR Part 2: the claim file is a disclosure to the payer (services/part2.js); throws Part2Error.
+    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}` });
 
     // A dental claim keeps the 837D it was built with (services/dentalClaims.js): resend that, not an 837P.
     try {
@@ -336,6 +338,7 @@ router.post('/837/generate/:claimId', async (req, res) => {
       fileName: `837_${claim.claim_number}_${Date.now()}.txt`
     });
   } catch (error) {
+    if (require('../services/part2').respondPart2(res, error)) return;
     console.error('Error generating 837 file:', error);
     console.error('Error stack:', error.stack);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -444,6 +447,7 @@ router.post('/837/submit/:claimId', async (req, res) => {
       status: 'submitted'
     });
   } catch (error) {
+    if (require('../services/part2').respondPart2(res, error)) return;
     console.error('Error submitting 837 to clearinghouse:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to submit claim to clearinghouse')) return;
