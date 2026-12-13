@@ -117,8 +117,8 @@
     "test:code-import": "node backend/test/platform/code-import.test.js",
     "test:claim-files": "node backend/test/rcm/claim-files.test.js",
     "test:whatsapp-us": "node backend/test/security/whatsapp-us.test.js",
-    "test:baa": "node backend/test/legal/baa.test.js"
-    "test:homeopathy": "node backend/test/clinical/homeopathy.test.js",
+    "test:baa": "node backend/test/legal/baa.test.js",
+    "test:homeopathy": "node backend/test/clinical/homeopathy.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",
