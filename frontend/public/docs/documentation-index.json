@@ -1,6 +1,6 @@
 {
   "version": "1.6",
-  "lastUpdated": "2026-11-20",
+  "lastUpdated": "2026-12-13",
   "sections": [
     {
       "id": "getting-started",
@@ -577,6 +577,24 @@
             "admin",
             "billing_manager"
           ]
+        },
+        {
+          "id": "autopay",
+          "title": "Autopay and Failed-Charge Retries",
+          "path": "/docs/guides/payments.html#autopay",
+          "url": "/docs/guides/payments.html#autopay",
+          "keywords": [
+            "autopay",
+            "automatic payment",
+            "saved card",
+            "retry",
+            "declined",
+            "failed charge",
+            "insufficient funds",
+            "card"
+          ],
+          "summary": "Patients' saved cards are charged on the due date; soft declines are retried after 1, 3 and 7 days",
+          "content": "**Autopay:** a patient saves a card in the portal or app and opts in. Each sent invoice with a balance is charged on its due date.\n\n**Retry schedule (the same for every practice):**\n1. First try on the due date\n2. Retry 1 day later\n3. Retry 3 days after that\n4. Last retry 7 days after that\n\nThe patient is told after each failed attempt, with the next try date. After the last retry the invoice stays open to pay by hand.\n\n**Not retried:** lost, stolen, expired or blocked cards, suspected fraud, or when the bank asks the patient to confirm (3-D Secure); the patient pays from the portal or app.\n\n**Retries stop** when the invoice is paid another way or the patient turns autopay off or removes the card."
         }
       ]
     },
@@ -1234,16 +1252,22 @@
           "url": "/docs/guides/account-security.html",
           "keywords": [
             "2fa",
-            "mfa",
-            "two factor",
-            "totp",
             "authenticator",
-            "recovery code",
+            "mandatory",
+            "mfa",
+            "new practice",
             "qr code",
-            "security"
+            "recovery code",
+            "recovery codes",
+            "required",
+            "security",
+            "set up at sign-in",
+            "totp",
+            "two factor",
+            "two-factor"
           ],
-          "summary": "Add a second factor to your sign-in\n\nEnrol with an authenticator app, save ten recovery codes, and keep your account safe.",
-          "content": "**Two-Factor Authentication (2FA)**\n\n2FA asks for a 6-digit code from your phone in addition to your password.\n\n**Enrolling**\n1. Open User Profile > Security\n2. Click Enable Two-Factor Authentication\n3. Scan the QR code with an authenticator app, or type the setup key shown beneath it\n4. Enter the 6-digit code your app displays\n5. Click Verify\n6. Save your ten recovery codes - they are shown only once\n\n2FA switches on only after a code verifies, so an abandoned setup cannot lock you out.\n\nSupported apps: Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, or any TOTP app.\n\n**Recovery codes**\nTen codes are issued at enrolment. Each works once. Use one in place of an authenticator code if you lose your phone. They are stored hashed and cannot be shown again.\n\nTo regenerate: User Profile > Security > Regenerate Recovery Codes, then enter a current authenticator code. The old set stops working immediately.\n\n**Turning 2FA off**\nRequires BOTH your password and a current authenticator code. Being signed in is deliberately not enough - that is exactly what someone holding a stolen session would try.\n\n**Requiring 2FA for the whole practice**\nSettings > Access > Team Access > Require two-factor authentication.\n\nThe setting is refused while any administrator still lacks a second factor, and the error names them. Have every administrator enrol first, then switch the requirement on, then give staff a deadline.\n\n**Lost your phone and your recovery codes?**\nAn administrator must reset your access.",
+          "summary": "Required for every new practice; set up an authenticator app the first time you sign in",
+          "content": "**Two-Factor Authentication (2FA)**\n\n2FA asks for a 6-digit code from your phone in addition to your password.\n\n**Enrolling**\n1. Open User Profile > Security\n2. Click Enable Two-Factor Authentication\n3. Scan the QR code with an authenticator app, or type the setup key shown beneath it\n4. Enter the 6-digit code your app displays\n5. Click Verify\n6. Save your ten recovery codes - they are shown only once\n\n2FA switches on only after a code verifies, so an abandoned setup cannot lock you out.\n\nSupported apps: Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, or any TOTP app.\n\n**Recovery codes**\nTen codes are issued at enrolment. Each works once. Use one in place of an authenticator code if you lose your phone. They are stored hashed and cannot be shown again.\n\nTo regenerate: User Profile > Security > Regenerate Recovery Codes, then enter a current authenticator code. The old set stops working immediately.\n\n**Turning 2FA off**\nRequires BOTH your password and a current authenticator code. Being signed in is deliberately not enough - that is exactly what someone holding a stolen session would try.\n\n**Requiring 2FA for the whole practice**\nSettings > Access > Team Access > Require two-factor authentication.\n\nThe setting is refused while any administrator still lacks a second factor, and the error names them. Have every administrator enrol first, then switch the requirement on, then give staff a deadline.\n\n**Lost your phone and your recovery codes?**\nAn administrator must reset your access.\n\n**2FA is required for every new practice.** Staff without it set it up the first time they sign in: enter your password, scan the QR code with an authenticator app, enter the 6-digit code, then save your recovery codes. The requirement cannot be switched off. Older practices switch it on in Settings → Access → Team Access; once on, it stays on.",
           "roles": [
             "all"
           ]
