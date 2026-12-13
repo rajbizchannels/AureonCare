@@ -1881,3 +1881,34 @@ What changes for people:
 
 Tests: `card-payments` (101), `imaging-diary-monitoring` (69), `mobile-oauth` (58), `account-deletion` (33),
 `part2` (36); mobile typecheck and 221 tests; web and Android bundles export.
+
+## Migrations 139–141: practice BAA, no WhatsApp for US practices, Homeopathy and its remedy library, European e-prescribing
+
+1. Paste into the Supabase SQL editor, in order, after 138 (each is safe to re-run):
+   - `backend/migrations/139_baa_acceptances.sql`: the Business Associate Agreement acceptances.
+   - `backend/migrations/140_homeopathy.sql`: the Homeopathy specialty, practice remedies and remedies given.
+   - `backend/migrations/141_eu_eprescribing.sql`: patient national number, prescriber registration number and
+     the national-service reference on prescriptions.
+2. Paste `backend/data/specialty-packs-sql/part-01.sql` (the SQL version of `npm run packs:load`). It adds the
+   Homeopathy pack; packs a clinician has approved are left alone. Translations ship with the code.
+3. `AC_DB_CA` in Vercel: Supabase → Project Settings → Database → SSL Configuration → *Download certificate*
+   (`prod-ca-2021.crt`). Paste the whole PEM as the value (real line breaks, or `\n`). The `sslmode` in
+   `AC_PG_URI` no longer matters: the server strips it and always checks the certificate when `AC_DB_CA` is set.
+   If the logs then show "self-signed certificate" or a host-name error, remove `AC_DB_CA` and report it.
+4. Deploy the server and web app.
+
+What changes for people:
+- **US sign-up asks for the BAA** (signer, title, legal address, Part 2 checkbox). Existing US practices sign it
+  in Settings → *Business Associate Agreement*. The text is at `/baa.html`.
+- **No WhatsApp for US practices:** every WhatsApp option is hidden and the server refuses to send.
+- **Homeopathy:** practices that are homeopaths add the *Homeopathy* specialty in Practice Setup (homeopaths now
+  under Complementary medicine do not get it automatically). Then *Clinical → Remedy library* and the chart's
+  *Remedies* tab appear.
+- **European e-prescribing** (EU, EEA and Swiss practices): Settings → *E-prescribing (Europe)*. Pick the country,
+  enter what the national service or gateway issued, test, switch on. Sandbox without a URL simulates sends. The
+  prescription form then shows "Send to E-Rezept" (or the country's service); the patient's national number and
+  the prescriber's registration number are asked once. Printouts carry the prescription number and a QR code.
+
+Tests: `test:baa` (12), `test:whatsapp-us` (11), `test:homeopathy` (30), `test:eu-erx` (39), `clinical-features`
+(84), specialty packs (130 + 84), `practice-extras` (54), `ncpdp-script` (52), `clearinghouse-vendors` (51);
+frontend (255).

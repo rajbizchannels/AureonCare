@@ -56,7 +56,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 - **PHQ-9 / GAD-7 forms ship only in the behavioural-health pack.** A psychiatry-only practice gets the scoring but not the questionnaires. Add both forms to the psychiatry pack. *XS — do first*
 - **X5 more measures** (e.g. AUDIT; MADRS or YMRS where licensed).
 - **Monitoring alerts**: clozapine and lithium monitoring exist as services but are not driven by results. Add monitoring schedules with due-lab reminders. *M*
-- **Europe e-prescribing**: the prescribing connector is Surescripts (US). National e-prescription services in Europe are not integrated. Assess per target country; NHS EPS is likely first for the UK. *L*
+- ~~**Europe e-prescribing**~~ Built (December 2026): Germany, France, Italy, Spain, Portugal, Sweden and a generic FHIR gateway; each needs national onboarding. NHS EPS (UK) is not included. *L*
 
 ### Therapists & counsellors
 - **X5 measures** (CORE-10, PCL-5).
@@ -64,7 +64,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 - **42 CFR Part 2** (US substance-use records): built (consent-gated disclosure, emergency access, redisclosure notice, accounting).
 
 ### Naturopathy, homeopathy, osteopathy & TCM
-- **No homeopathy records**: remedy, potency and repetition. Add a remedy record and history on the chart. *S*
+- ~~**No homeopathy records**~~ Built (December 2026): Homeopathy specialty, remedy library (127 remedies plus the practice's own) and a Remedies chart tab with potency, dose and response. *S*
 - **No TCM forms**: pattern differentiation, tongue and pulse. Add TCM intake and follow-up form templates, plus a tongue/pulse section. *S*
 - **No herbal formula dispensing**: no formula builder or herb stock. Add a formula builder that draws on inventory (herbs as stock items) and prints labels. *M*
 - **No osteopathy pack**: osteopathy has no dedicated starter set. Add an osteopathy pack (services, forms, body chart regions) with a reviewing osteopath (X1). *S*
@@ -103,14 +103,14 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 136; 137 and 138 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 136; 137–141 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 137 and 138 | Pending |
-| 2 | Set `AC_DB_CA` in Vercel; deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
+| 1 | Paste migrations 137–141, then `backend/data/specialty-packs-sql/part-01.sql` (adds the Homeopathy pack) | Pending |
+| 2 | Set `AC_DB_CA` in Vercel (Supabase's `prod-ca-2021.crt`); deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
 | 4a | Apple Tap to Pay on iPhone entitlement; then add it to `app.json` and rebuild | Pending: request now, Apple reviews it (guide section 10) |
@@ -126,9 +126,7 @@ Production has migrations up to 136; 137 and 138 are new. Everything below is op
 | Vercel BAA | Required; available on paid plans |
 | Google Workspace BAA | Accept it in the Admin console |
 | Twilio BAA | Only if SMS/calls carry PHI |
-| WhatsApp | Meta signs no BAA: no PHI for US patients over WhatsApp |
 | Risk analysis, security/privacy officers, policies, training, incident response, backup-restore test | Not evidenced in the repository |
-| BAA template for practices (AureonCare as their business associate) | The DPA covers GDPR only |
 | Turn on "Require MFA" in both production practices | Recommended; both have it off |
 | Then build with `REACT_APP_HIPAA_BAAS_SIGNED=true` | The badge changes to "HIPAA compliant" |
 
@@ -143,6 +141,9 @@ Production has migrations up to 136; 137 and 138 are new. Everything below is op
 | 837D: first test file through a live clearinghouse | Built to 005010X224A2, tested locally |
 | 837P/837D: first files with real practice NPI/EIN | Check each US practice's NPI, tax ID and ZIP+4 before the first claim |
 | ADA claim form | A numbered data sheet; the official J430 form is the ADA's own |
+| European e-prescribing: onboarding per country | Germany: SMC-B, eHBA and a TI gateway contract; France: CNDA-homologated gateway and Pro Santé Connect; Italy: Sistema TS credentials; Spain: community or private platform and a qualified certificate; Portugal: SPMS accreditation; Sweden: E-hälsomyndigheten agreement and SITHS |
+| European e-prescribing: first live prescription per country | Built and tested against stubbed services and in sandbox; each national service's exact message profile is confirmed at onboarding |
+| National drug databases (PZN, CIP13, AIC, CN, CNPEM, NPL) | Not integrated; European prescriptions go by active ingredient, strength and form (Sweden usually wants the NPL product) |
 
 ### Web app
 
@@ -154,9 +155,9 @@ Production has migrations up to 136; 137 and 138 are new. Everything below is op
 
 | Item | Notes |
 |---|---|
-| Nurses and Invoices | Hidden unless a practice grants nurses Accounts access (deliberate) |
 | Part 2 single-entry marking | Staff mark entries on the web; the app shows the patient's own consents |
-| Barcode scanning | Only packaged foods in FoodData Central's branded list (mostly US products) |
+| Barcode scanning | Only packaged foods in FoodData Central's branded list (mostly US products); Open Food Facts (free, no key, strong in Europe) could be added as a second source |
+| European e-prescribing in the app | Send from the web; the app does not send to national services yet |
 
 ### Product
 
@@ -167,8 +168,7 @@ Production has migrations up to 136; 137 and 138 are new. Everything below is op
 | Laboratory results into monitoring | Psychiatrists | Entered by hand |
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
-| Homeopathic remedy library / repertory | Homeopaths | |
-| National e-prescribing in Europe | Prescribers | Printed or emailed |
+| Homeopathic repertory (rubric search) | Homeopaths | The remedy library and remedies-given record are built; no repertory |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
@@ -192,7 +192,9 @@ the HIPAA review, 30-minute default sign-out, verified database TLS, the HIPAA b
 and 837D (dependants, secondary insurance, prior auth, attachments, real practice details), the ADA claim form
 sheet, autopay retries, Part 2 on single entries, patients signing Part 2 consents in the portal; mobile Privacy
 screen, Google/Microsoft account deletion in the app, food-diary barcode scanning, over-the-air updates, Tap to
-Pay on the phone.
+Pay on the phone; the practice BAA signed at sign-up and in Settings; no WhatsApp for US practices; the
+database certificate check; the Homeopathy specialty with its remedy library and Remedies chart tab; European
+e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gateway).
 
 ## 5. Readiness by audience (after steps 1–3)
 
@@ -204,4 +206,4 @@ Pay on the phone.
 | Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | No barcode scanning; diary not in the mobile app |
 | Chiropractors | Ready to pilot | Spine body chart, X-rays with viewer and ruler, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Licensed measures (Oswestry) excluded; no CT/MRI series viewer |
 | Osteopaths | Ready to pilot | Starter content, body chart, imaging, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath |
-| Homeopaths | Basic pilot | Case-taking and follow-up forms with remedy and potency, typed prescriptions printed or emailed, memberships, online booking and vouchers | No remedy library or repertory; no dispensing |
+| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | No repertory; no dispensing from stock |
