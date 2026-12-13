@@ -30,6 +30,13 @@ FDC._setFetch(async (url) => {
   const nut = (num, value) => ({ nutrientNumber: String(num), value });
   const skyr = { fdcId: 2345678, description: 'SKYR, PLAIN', dataType: 'Branded', gtinUpc: '5000159484695', brandOwner: 'Nordic Dairy', foodCategory: 'Yogurt', servingSize: 150, servingSizeUnit: 'g', householdServingFullText: '1 pot',
     foodNutrients: [nut(208, 63), nut(203, 11), nut(205, 4), nut(269, 4), nut(291, 0), nut(204, 0.2), nut(606, 0.1), nut(307, 40)] };
+  if (u.hostname === 'world.openfoodfacts.org') {
+    if (u.pathname.endsWith('/4008400402222.json')) return { ok: true, status: 200, json: async () => ({ status: 1, product: { code: '4008400402222', product_name: 'Haferflocken Zart', brands: 'Kölln,Peter Kölln', serving_size: '40 g', serving_quantity: 40,
+      allergens_tags: ['en:gluten'], categories_tags: ['en:breakfast-cereals'], nutriments: { 'energy-kcal_100g': 372, proteins_100g: 13.5, carbohydrates_100g: 58.7, sugars_100g: 0.7, fiber_100g: 10, fat_100g: 7, 'saturated-fat_100g': 1.3, salt_100g: 0.02 } } }) };
+    return { ok: true, status: 200, json: async () => ({ status: 0 }) };
+  }
+  if (u.pathname.endsWith('/foods/search') && u.searchParams.get('query') === '4008400402222') return { ok: true, status: 200, json: async () => ({ foods: [] }) };
+  if (u.pathname.endsWith('/foods/search') && u.searchParams.get('query') === '96385074') return { ok: true, status: 200, json: async () => ({ foods: [] }) };
   if (u.pathname.endsWith('/foods/search')) return { ok: true, status: 200, json: async () => ({ foods: [skyr] }) };
   if (u.pathname.endsWith('/food/2345678')) return { ok: true, status: 200, json: async () => skyr };
   return { ok: false, status: 404, json: async () => ({}) };
@@ -179,7 +186,12 @@ function png(w, h) {
   const again = await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/05000159484695`, tok);
   check('...the same barcode again (any length) is answered from the practice\'s foods, without asking FDC', again.status === 200 && again.body.id === scan.body.id && fdcCalls.length === before);
   check('a barcode with a wrong check digit is refused', (await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/5000159484696`, tok)).status === 400);
-  check('a product FDC does not know says so (404)', (await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/96385074`, tok)).status === 404);
+  const offScan = await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/4008400402222`, tok);
+  check(`not in FDC: found in Open Food Facts (got ${offScan.status})`, offScan.status === 200 && /Haferflocken/.test(offScan.body.name) && Number(offScan.body.default_serving_g) === 40);
+  const { rows: [offRow] } = await pool.query(`SELECT source, brand, allergens, sodium_mg, gtin, notes FROM ${Nu.schema}.practice_foods WHERE gtin = '04008400402222'`);
+  check('...stored with source, brand, gluten, sodium from salt, and the ODbL attribution', offRow && offRow.source === 'open_food_facts' && offRow.brand === 'Kölln' && offRow.allergens.includes('gluten') && Number(offRow.sodium_mg) === 8 && /ODbL/.test(offRow.notes));
+  check('...and the user agent names the app', fdcCalls.some((x) => /openfoodfacts/.test(x)));
+  check('a product neither database knows says so (404)', (await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/96385074`, tok)).status === 404);
   const e4 = await call('POST', `/api/patient-portal/${Nu.patient}/food-diary`, tok, { entry_date: daysAgo(0), meal: 'afternoon_snack', food_source: scan.body.source, food_id: scan.body.id, servings: 1 });
   check(`...and the scanned food is logged like any other (got ${e4.status} ${JSON.stringify(e4.body).slice(0, 160)})`, e4.status === 201 && Number(e4.body.quantity_g) === 150);
   await call('DELETE', `/api/patient-portal/${Nu.patient}/food-diary/${e4.body.id}`, tok);

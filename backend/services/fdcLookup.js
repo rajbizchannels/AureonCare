@@ -8,6 +8,9 @@
  *
  * Carbohydrate: FDC reports carbohydrate "by difference", which includes fibre. AureonCare follows the
  * EU / UK convention (carbohydrate excludes fibre), so fibre is subtracted when both are known.
+ *
+ * Barcodes not in FoodData Central fall back to Open Food Facts (free, no key, ODbL; strongest for
+ * European products).
  */
 const BASE = 'https://api.nal.usda.gov/fdc/v1';
 const DATA_TYPES = ['Foundation', 'SR Legacy', 'Survey (FNDDS)', 'Branded'];
@@ -120,12 +123,83 @@ async function lookupBarcode(db, code, userId) {
   const have = await db.query("SELECT * FROM practice_foods WHERE gtin = $1 AND COALESCE(is_active, true) LIMIT 1", [gtin])
     .then((r) => r.rows[0]).catch(() => null);
   if (have) return { food: have, created: false };
-  const data = await call('/foods/search', { query: gtin.replace(/^0+/, ''), pageSize: '10', dataType: 'Branded' });
-  const hit = (data.foods || []).find((f) => normaliseGtin(f.gtinUpc) === gtin || String(f.gtinUpc || '').replace(/\D/g, '').padStart(14, '0') === gtin);
-  if (!hit) throw err(404, 'That product is not in the food database yet. Search by name, or add it by hand.');
-  const out = await importFood(db, hit.fdcId, userId);
-  await db.query('UPDATE practice_foods SET gtin = $2 WHERE id = $1 AND gtin IS NULL', [out.food.id, gtin]).catch(() => {});
+  // 1. USDA FoodData Central (branded foods, mostly US products).
+  let fdcError = null; let hit = null;
+  try {
+    const data = await call('/foods/search', { query: gtin.replace(/^0+/, ''), pageSize: '10', dataType: 'Branded' });
+    hit = (data.foods || []).find((f) => normaliseGtin(f.gtinUpc) === gtin || String(f.gtinUpc || '').replace(/\D/g, '').padStart(14, '0') === gtin);
+  } catch (e) { fdcError = e; }
+  if (hit) {
+    const out = await importFood(db, hit.fdcId, userId);
+    await db.query('UPDATE practice_foods SET gtin = $2 WHERE id = $1 AND gtin IS NULL', [out.food.id, gtin]).catch(() => {});
+    return out;
+  }
+  // 2. Open Food Facts (worldwide, strongest in Europe), when FDC does not know it or cannot be reached.
+  const off = await offProduct(gtin);
+  if (off) return importOffFood(db, gtin, off, userId);
+  if (fdcError && fdcError.statusCode !== 404) throw fdcError;
+  throw err(404, 'That product is not in the food databases yet. Search by name, or add it by hand.');
+}
+
+// ── Open Food Facts ──────────────────────────────────────────────────────────────────────────
+// Free, no key; data under the Open Database Licence (ODbL), so each imported food names its source.
+// Their API asks for an identifying User-Agent.
+const OFF_BASE = 'https://world.openfoodfacts.org/api/v2/product';
+const OFF_UA = 'AureonCare/1.0 (practice management; https://aureoncare.tech)';
+const OFF_ALLERGENS = {
+  'en:gluten': 'gluten', 'en:milk': 'milk', 'en:eggs': 'egg', 'en:nuts': 'nuts', 'en:peanuts': 'peanuts', 'en:sesame-seeds': 'sesame',
+  'en:soybeans': 'soya', 'en:celery': 'celery', 'en:mustard': 'mustard', 'en:lupin': 'lupin', 'en:fish': 'fish',
+  'en:crustaceans': 'crustaceans', 'en:molluscs': 'molluscs', 'en:sulphur-dioxide-and-sulphites': 'sulphites',
+};
+
+/** The Open Food Facts product for a GTIN (tried as EAN-13, UPC-A and EAN-8), or null. */
+async function offProduct(gtin) {
+  const forms = [...new Set([gtin.slice(1), gtin.slice(2), gtin.replace(/^0+/, '').padStart(8, '0')].filter((c) => [8, 12, 13].includes(c.length)))];
+  const fields = 'code,product_name,product_name_en,generic_name,brands,nutriments,serving_size,serving_quantity,allergens_tags,categories_tags';
+  for (const c of forms) {
+    let res;
+    try {
+      res = await fetcher(`${OFF_BASE}/${c}.json?fields=${fields}`, { headers: { Accept: 'application/json', 'User-Agent': OFF_UA }, signal: AbortSignal.timeout ? AbortSignal.timeout(10000) : undefined });
+    } catch (_) { return null; }
+    if (!res.ok) continue;
+    const j = await res.json().catch(() => null);
+    if (j && j.status === 1 && j.product) return j.product;
+  }
+  return null;
+}
+
+function offNutrients(p) {
+  const n = p.nutriments || {};
+  const g = (k) => (n[k] == null || n[k] === '' ? null : Number(n[k]));
+  let kcal = g('energy-kcal_100g');
+  if (kcal == null && g('energy-kj_100g') != null) kcal = g('energy-kj_100g') / 4.184;
+  const sodium = g('sodium_100g') != null ? g('sodium_100g') * 1000 : (g('salt_100g') != null ? (g('salt_100g') / 2.5) * 1000 : null);
+  // Carbohydrate on EU labels already excludes fibre.
+  const out = { kcal, protein_g: g('proteins_100g'), carbs_g: g('carbohydrates_100g'), sugar_g: g('sugars_100g'), fibre_g: g('fiber_100g'),
+    fat_g: g('fat_100g'), sat_fat_g: g('saturated-fat_100g'), sodium_mg: sodium };
+  for (const k of Object.keys(out)) out[k] = r1(out[k]);
   return out;
+}
+
+async function importOffFood(db, gtin, p, userId) {
+  const n = offNutrients(p);
+  if (n.kcal == null && n.protein_g == null && n.fat_g == null) throw err(422, 'That product has no nutrient values in Open Food Facts yet. Add it by hand.');
+  const name = String(p.product_name || p.product_name_en || p.generic_name || 'Packaged food').trim().slice(0, 160);
+  const brand = String(p.brands || '').split(',')[0].trim().slice(0, 120) || null;
+  const q = Number(p.serving_quantity);
+  const servingG = Number.isFinite(q) && q > 0 && q < 2000 ? r1(q) : 100;
+  const label = (p.serving_size ? String(p.serving_size) : `${servingG} g`).slice(0, 60);
+  const allergens = [...new Set((p.allergens_tags || []).map((t) => OFF_ALLERGENS[t]).filter(Boolean))];
+  const cat = (p.categories_tags || []).find((t) => t.startsWith('en:'));
+  const category = cat ? cat.slice(3).replace(/-/g, ' ').replace(/^\w/, (c) => c.toUpperCase()).slice(0, 60) : 'Open Food Facts';
+  const { rows: [food] } = await db.query(
+    `INSERT INTO practice_foods (name, brand, category, kcal, protein_g, carbs_g, sugar_g, fibre_g, fat_g, sat_fat_g, sodium_mg,
+                                 default_serving_g, serving_label, allergens, notes, created_by, gtin, source)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, 'open_food_facts')
+     RETURNING *`,
+    [name, brand, category, n.kcal, n.protein_g, n.carbs_g, n.sugar_g, n.fibre_g, n.fat_g, n.sat_fat_g, n.sodium_mg, servingG, label, allergens,
+      `From Open Food Facts (openfoodfacts.org, ODbL), barcode ${gtin.replace(/^0+/, '')}. Community data: check the label.`, userId || null, gtin]);
+  return { food, created: true };
 }
 
 module.exports = { search, importFood, lookupBarcode, normaliseGtin, nutrients, _setFetch };
