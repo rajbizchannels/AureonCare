@@ -134,6 +134,13 @@ router.post('/:vendorType', adminOnly, knownVendor, async (req, res) => {
       const problems = validateSsiFields({ submitterId: s.submitter_id, receiverId: s.receiver_id, sftpHost: s.sftp_host, sftpPort: s.sftp_port, sftpDir: s.sftp_dir });
       if (problems.length) return res.status(400).json({ error: problems.join(' '), problems });
     }
+    // ERA mailbox (services/era): the folder 835s are read from, and for Availity an optional SFTP host/port.
+    if (vendorType === 'ssi_group' || vendorType === 'availity') {
+      const s = settings || {};
+      const problems = validateSsiFields({ sftpDir: s.era_dir, sftpHost: vendorType === 'availity' ? s.sftp_host : undefined, sftpPort: vendorType === 'availity' ? s.sftp_port : undefined })
+        .map((m) => m.replace('Upload folder', 'ERA folder'));
+      if (problems.length) return res.status(400).json({ error: problems.join(' '), problems });
+    }
 
     // Check if vendor settings already exist
     const existing = await pool.query(

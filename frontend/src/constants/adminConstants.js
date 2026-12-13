@@ -264,13 +264,18 @@ export const VENDOR_GROUPS = {
       },
       availity: {
         label: 'Availity',
-        summary: 'Real-time eligibility and pre-authorisation through the API. To submit a claim, download its 837 file and upload it in Availity.',
-        fields: OAUTH_FIELDS,
+        summary: 'Real-time eligibility and pre-authorisation through the API. To submit a claim, download its 837 file and upload it in Availity. Add your EDI (SFTP) sign-in to fetch ERAs automatically.',
+        fields: [
+          ...OAUTH_FIELDS,
+          { name: 'username', label: 'EDI (SFTP) username — for ERAs', kind: 'text', where: 'column', optional: true },
+          { name: 'password', label: 'EDI (SFTP) password — for ERAs', kind: 'secret', where: 'column', optional: true },
+          { name: 'era_dir', label: 'ERA folder', kind: 'text', where: 'settings', optional: true, placeholder: 'ReceiveFiles' },
+        ],
         envLabels: ['Sandbox', 'Production'],
       },
       ssi_group: {
         label: 'SSI Group',
-        summary: 'Claims go to SSI by SFTP when an SFTP host is set; otherwise download each 837 file and upload it to SSI. Eligibility checks are not available.',
+        summary: 'Claims go to SSI by SFTP when an SFTP host is set, and ERAs are fetched from it nightly; otherwise download each 837 file and upload it to SSI. Eligibility checks are not available.',
         fields: [
           { name: 'submitter_id', label: 'Submitter ID', kind: 'text', where: 'settings', placeholder: 'Issued by SSI' },
           { name: 'receiver_id', label: 'Receiver ID', kind: 'text', where: 'settings', optional: true, placeholder: "From SSI's companion guide" },
@@ -279,6 +284,7 @@ export const VENDOR_GROUPS = {
           { name: 'sftp_host', label: 'SFTP host', kind: 'text', where: 'settings', optional: true, placeholder: 'sftp.example.com' },
           { name: 'sftp_port', label: 'SFTP port', kind: 'number', where: 'settings', optional: true, placeholder: '22' },
           { name: 'sftp_dir', label: 'Upload folder', kind: 'text', where: 'settings', optional: true, placeholder: '/inbound' },
+          { name: 'era_dir', label: 'ERA (835) folder', kind: 'text', where: 'settings', optional: true, placeholder: '/outbound' },
         ],
         envLabels: ['Test', 'Production'],
       },
