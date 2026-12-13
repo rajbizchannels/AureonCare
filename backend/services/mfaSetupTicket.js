@@ -10,21 +10,25 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 
 const TTL_SECONDS = 10 * 60;
-const AUDIENCE = 'mfa-setup-at-sign-in';
+// 'setup': set 2FA up during sign-in. 'verify': enter the code after Google/Microsoft sign-in,
+// whose one-time provider code cannot be sent twice. Each kind is refused where the other is expected.
+const AUDIENCES = { setup: 'mfa-setup-at-sign-in', verify: 'mfa-code-at-sign-in' };
 const key = () => crypto.createHmac('sha256', String(process.env.AC_TK_S || '')).update('mfa-setup-ticket/v1').digest();
 
-function issue(user) {
+function issue(user, kind = 'setup') {
   return jwt.sign({ sub: String(user.id), tv: user.token_version ?? 0 }, key(),
-    { expiresIn: TTL_SECONDS, audience: AUDIENCE, algorithm: 'HS256' });
+    { expiresIn: TTL_SECONDS, audience: AUDIENCES[kind], algorithm: 'HS256' });
 }
 
-/** The user row for a valid ticket, or null. */
-async function redeem(pool, ticket) {
-  if (!ticket || typeof ticket !== 'string') return null;
+/** The user row for a valid ticket of this kind, or null. */
+async function redeem(pool, ticket, kind = 'setup') {
+  if (!ticket || typeof ticket !== 'string' || !AUDIENCES[kind]) return null;
   let payload;
-  try { payload = jwt.verify(ticket, key(), { audience: AUDIENCE, algorithms: ['HS256'] }); } catch { return null; }
+  try { payload = jwt.verify(ticket, key(), { audience: AUDIENCES[kind], algorithms: ['HS256'] }); } catch { return null; }
   const { rows: [user] } = await pool.query("SELECT * FROM users WHERE id::text = $1 AND status = 'active'", [payload.sub]);
-  if (!user || user.mfa_enabled) return null;
+  if (!user) return null;
+  // A set-up ticket is spent once 2FA is on; a code ticket needs 2FA on.
+  if (kind === 'setup' ? user.mfa_enabled : !user.mfa_enabled) return null;
   if ((user.token_version ?? 0) !== payload.tv) return null;
   return user;
 }
