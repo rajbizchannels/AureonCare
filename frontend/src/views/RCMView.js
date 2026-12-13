@@ -3,6 +3,7 @@ import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Sea
 import { formatCurrency, formatDate } from '../utils/formatters';
 import NewPaymentForm from '../components/forms/NewPaymentForm';
 import NewClaimForm from '../components/forms/NewClaimForm';
+import ClaimPayerStatus, { needsFollowUp } from '../components/rcm/ClaimPayerStatus';
 import NewInsurancePayerForm from '../components/forms/NewInsurancePayerForm';
 import NewPreapprovalForm from '../components/forms/NewPreapprovalForm';
 import NewPaymentPostingForm from '../components/forms/NewPaymentPostingForm';
@@ -255,7 +256,10 @@ const RCMView = ({
   }, [fetchRCMData]);
 
   // Filter functions
+  const [followUpOnly, setFollowUpOnly] = useState(false);
+  const followUpCount = claims.filter((c) => needsFollowUp(c)).length;
   const filteredClaims = claims.filter(claim => {
+    if (followUpOnly && !needsFollowUp(claim)) return false;
     if (!claimSearch) return true;
     const searchLower = claimSearch.toLowerCase();
     const patient = patients.find(p => p.id === claim.patient_id);
@@ -345,6 +349,12 @@ const RCMView = ({
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
           />
         </div>
+        <button type="button" onClick={() => setFollowUpOnly((v) => !v)} aria-pressed={followUpOnly}
+          className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm ${followUpOnly
+            ? 'bg-red-600 border-red-600 text-white'
+            : theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}>
+          Needs follow-up ({followUpCount})
+        </button>
       </div>
 
       {/* Inline New Claim Form - Between Search and List */}
@@ -409,6 +419,10 @@ const RCMView = ({
                         }`}>
                           {claim.status}
                         </span>
+                        <div className="mt-1">
+                          <ClaimPayerStatus claim={claim} theme={theme} addNotification={addNotification}
+                            onUpdated={(c) => setClaims((prev) => prev.map((x) => (x.id === c.id ? { ...x, ...c } : x)))} />
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2">

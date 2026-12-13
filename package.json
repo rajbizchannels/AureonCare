@@ -87,6 +87,7 @@
     "test:clinic-settings": "node backend/test/security/clinic-settings-isolation.test.js",
     "test:eligibility": "node backend/test/rcm/eligibility.test.js",
     "test:eligibility-batch": "node backend/test/rcm/eligibility-batch.test.js",
+    "test:claim-status": "node backend/test/rcm/claim-status.test.js",
     "test:clearinghouse-vendors": "node backend/test/integrations/clearinghouse-vendors.test.js",
     "test:claim-scrubbing": "node backend/test/rcm/claim-scrubbing.test.js",
     "test:audit-access": "node backend/test/security/audit-access.test.js",

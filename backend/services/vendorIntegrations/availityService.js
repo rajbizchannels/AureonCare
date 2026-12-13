@@ -308,6 +308,51 @@ class AvailityService {
     };
   }
 
+  /**
+   * Claim status search (276/277): the same body the Optum call takes (services/claimStatus),
+   * sent as Availity's query parameters; polls while Availity is still asking the payer.
+   */
+  async checkClaimStatus(body) {
+    if (!this.isEnabled) return { success: false, error: 'Availity integration is not enabled' };
+    const b = body || {};
+    const sub = b.subscriber || {};
+    const enc = b.encounter || {};
+    const prov = (b.providers && b.providers[0]) || {};
+    const dep = b.dependent || null;
+    const params = {
+      'payer.id': b.tradingPartnerServiceId || '',
+      'providers.npi': prov.npi || '',
+      'providers.lastName': prov.organizationName || '',
+      ...(prov.taxId ? { 'providers.taxId': prov.taxId } : {}),
+      'subscriber.memberId': sub.memberId || '',
+      'subscriber.lastName': sub.lastName || '',
+      'subscriber.firstName': sub.firstName || '',
+      'patient.lastName': (dep || sub).lastName || '',
+      'patient.firstName': (dep || sub).firstName || '',
+      'patient.birthDate': ymdToIso((dep || sub).dateOfBirth) || '',
+      fromDate: ymdToIso(enc.beginningDateOfService) || '',
+      toDate: ymdToIso(enc.endDateOfService || enc.beginningDateOfService) || '',
+      ...(enc.submittedAmount ? { claimAmount: enc.submittedAmount } : {}),
+      ...(enc.patientAccountNumber ? { patientControlNumber: enc.patientAccountNumber } : {}),
+    };
+    try {
+      let { data } = await this._request('GET', AVAILITY_CLAIM_STATUSES_PATH, { params });
+      for (let i = 0; data && data.id && AVAILITY_IN_PROGRESS.has(String(data.statusCode)) && i < POLL_ATTEMPTS; i += 1) {
+        await new Promise((r) => setTimeout(r, this.pollDelayMs));
+        ({ data } = await this._request('GET', `${AVAILITY_CLAIM_STATUSES_PATH}/${encodeURIComponent(data.id)}`));
+      }
+      return { success: true, data };
+    } catch (error) {
+      const data = error.response && error.response.data;
+      if (data && typeof data === 'object' && (Array.isArray(data.validationMessages) || Array.isArray(data.errors))) {
+        return { success: true, data, httpStatus: error.response.status };
+      }
+      return { success: false, error: error.message, response: data || null };
+    }
+  }
+
+  parseClaimStatus(json) { return require('../claimStatus').parseAvaility(json); }
+
   /** Claim status (276/277) by Availity's claim-status id. Same result shape as OptumService. */
   async getClaimStatus(claimStatusId) {
     if (!this.isEnabled) return { success: false, error: 'Availity integration is not enabled' };

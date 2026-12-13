@@ -115,6 +115,30 @@ router.get('/:id/ada-form.pdf', async (req, res) => {
   }
 });
 
+// Claim status (X12 276/277) through the practice's clearinghouse — services/claimStatus.
+//   POST /:id/status-check   ask the payer now → 200 { check } | 422 { error, missing } | 409 (no clearinghouse)
+//   GET  /:id/status-history  the payer's answers, newest first
+const CS = require('../services/claimStatus');
+router.post('/:id/status-check', async (req, res) => {
+  try {
+    const r = await CS.runCheck(req, req.params.id, { trigger: 'manual' });
+    if (r.status !== 200) return res.status(r.status).json({ error: r.error, missing: r.missing, check: r.check });
+    res.json({ check: r.check });
+  } catch (e) {
+    if (e.code === '42P01') return res.status(503).json({ error: 'Claim status checks need migration 145.' });
+    if (e.status === 404) return res.status(404).json({ error: e.message });
+    console.error('[claims] status check failed:', e.message);
+    res.status(500).json({ error: 'The claim status check failed.' });
+  }
+});
+router.get('/:id/status-history', async (req, res) => {
+  try { res.json(await CS.history(req.db, req.params.id)); } catch (e) {
+    if (e.code === '42P01') return res.json([]);
+    console.error('[claims] status history failed:', e.message);
+    res.status(500).json({ error: 'Could not read the claim status history.' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
