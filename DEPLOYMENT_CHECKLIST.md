@@ -1987,3 +1987,28 @@ What changes for people:
   *Patient withdrew consent* stops and clears it.
 
 Tests: `test:eligibility-batch` (25), `test:claim-status` (19), `claim-files` (29), `test:visit-recording` (26).
+
+## Migration 147: two-factor sign-in required for new practices; mobile visit recording
+
+1. Paste `backend/migrations/147_mandatory_mfa.sql` into the Supabase SQL editor (safe to re-run). New practices
+   are created requiring 2FA; existing practices are unchanged.
+2. Deploy the web app and server.
+3. Existing practices: an administrator switches on **Settings → Access → Team Access → Require two-factor
+   authentication**. It is now safe to do so at any time: anyone without 2FA sets it up while signing in. Once on,
+   it cannot be switched off.
+4. Mobile: the app now records visits, so it needs a **new store build** (native microphone module and
+   permission), not an over-the-air update. Update App Privacy (Audio data) and Play Data safety (Audio) as in
+   `docs/mobile/PUBLISHING.md` section 6.
+
+What changes for people:
+- **Sign-up** shows that two-factor authentication is required; the "workspace ready" page and email notice say
+  to have a phone ready.
+- **First sign-in** (new admin or invited colleague): after the password, a set-up screen shows a QR code (web) or
+  an *Add to authenticator app* button (phone), asks for a code, then shows recovery codes to save.
+- **Mobile quick note:** *Record visit*, consent first, transcript labelled Clinician / Patient, *Draft SOAP note
+  with AI*, and a review confirmation before saving.
+- **Help:** Account Security (2FA required, set-up at sign-in) and Payment Processing (autopay retry schedule: 1,
+  3 and 7 days).
+
+Local tests: set `AC_TEST_PROVISION_MFA=off` (ignored in production) so suites that sign in with a password alone
+start from a practice without the requirement. `test:mfa` (57) covers the real default.
