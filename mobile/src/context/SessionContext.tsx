@@ -39,7 +39,7 @@ type Status = 'loading' | 'signed-out' | 'signed-in';
 export type SignInOutcome =
   | { kind: 'signed-in' }
   | { kind: 'mfa-required'; message: string }
-  | { kind: 'mfa-enrolment-required'; message: string };
+  | { kind: 'mfa-enrolment-required'; message: string; enrolmentToken: string | null };
 
 
 /** Why the last session ended on its own: the server's reasons, or the account was deleted. */
@@ -70,6 +70,13 @@ interface SessionValue {
   can(module: Module, action?: Action): boolean;
   canAdmin(key: keyof AdminGrants): boolean;
   signInWithPassword(email: string, password: string, mfaCode?: string): Promise<SignInOutcome>;
+  /** 2FA set-up during sign-in (the practice requires it): start with the ticket the sign-in returned. */
+  startMfaSetup(enrolmentToken: string): Promise<{ base32: string; otpauthUrl: string; qrDataUrl: string | null }>;
+  /**
+   * Finish it with a code from the new authenticator. Returns the recovery codes to show once,
+   * and `enter`, which opens the app — called after the person confirms they saved them.
+   */
+  finishMfaSetup(enrolmentToken: string, code: string): Promise<{ backupCodes: string[]; enter: () => Promise<void> }>;
   /**
    * Google / Microsoft in the system browser, brokered by the server. Resolves 'cancelled'
    * when the person closed the browser or declined; throws with a message to show otherwise.
@@ -182,6 +189,19 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
    * be both pointless and a wasted rate-limit slot — and the person would be
    * told "invalid email or password" about a password that was right.
    */
+  const startMfaSetup = useCallback(
+    (enrolmentToken: string) => new ApiClient(serverUrl, null).mfaSetupAtSignIn(enrolmentToken),
+    [serverUrl]
+  );
+
+  const finishMfaSetup = useCallback(
+    async (enrolmentToken: string, code: string) => {
+      const { token, user, backupCodes } = await new ApiClient(serverUrl, null).mfaFinishSetupAtSignIn(enrolmentToken, code);
+      return { backupCodes: backupCodes || [], enter: () => establish({ kind: 'staff', token }, user) };
+    },
+    [serverUrl, establish]
+  );
+
   const signInWithPassword = useCallback(
     async (email: string, password: string, mfaCode?: string): Promise<SignInOutcome> => {
       const client = new ApiClient(serverUrl, null);
@@ -195,7 +215,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
           return { kind: 'mfa-required', message: error.message };
         }
         if (error instanceof ApiError && error.mfaEnrolmentRequired) {
-          return { kind: 'mfa-enrolment-required', message: error.message };
+          return { kind: 'mfa-enrolment-required', message: error.message, enrolmentToken: error.enrolmentToken };
         }
         // 403 `patientAccount` is not a refusal to act on — it is the staff
         // endpoint saying "right password, wrong door". Without it in this
@@ -419,6 +439,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       can: (module, action = 'view') => canDo(role, module, action),
       canAdmin: (key) => canDoAdmin(role, key),
       signInWithPassword,
+      startMfaSetup,
+      finishMfaSetup,
       signInWithProvider,
       confirmWithProvider,
       signOut,
@@ -429,7 +451,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }),
     [
       status, account, role, serverUrl, api, endedReason, credential, restoredSession,
-      signInWithPassword, signInWithProvider, confirmWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
+      signInWithPassword, startMfaSetup, finishMfaSetup, signInWithProvider, confirmWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
       switchPractice,
     ]
   );

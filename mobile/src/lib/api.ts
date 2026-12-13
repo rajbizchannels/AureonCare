@@ -81,6 +81,11 @@ export class ApiError extends Error {
     return this.flag('mfaEnrolmentRequired');
   }
 
+  /** With mfaEnrolmentRequired: a 10-minute ticket that can only set up 2FA for this account. */
+  get enrolmentToken(): string | null {
+    return typeof this.body.enrolmentToken === 'string' ? this.body.enrolmentToken : null;
+  }
+
   /** Signed out for inactivity, not because the credential was revoked. */
   get sessionTimedOut(): boolean {
     return this.flag('sessionTimedOut');
@@ -746,6 +751,16 @@ export class ApiClient {
    * Staff sign-in. The response's `user.role` is what decides which shell the
    * app renders — the app never asks the person which kind of user they are.
    */
+  /** 2FA set-up during sign-in: the ticket from the refused sign-in, not a session. */
+  async mfaSetupAtSignIn(enrolmentToken: string): Promise<{ base32: string; otpauthUrl: string; qrDataUrl: string | null }> {
+    return this.request('/auth/mfa/setup-at-sign-in', { method: 'POST', body: JSON.stringify({ enrolmentToken }) });
+  }
+
+  /** Finish 2FA set-up at sign-in: returns the session and the recovery codes (shown once). */
+  async mfaFinishSetupAtSignIn(enrolmentToken: string, code: string): Promise<{ token: string; user: Account; backupCodes: string[] }> {
+    return this.request('/auth/mfa/setup-at-sign-in/verify', { method: 'POST', body: JSON.stringify({ enrolmentToken, code }) });
+  }
+
   async signInStaff(
     email: string,
     password: string,
