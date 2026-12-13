@@ -120,6 +120,40 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
   check('archived remedy gone from library', (await call('GET', '/api/homeopathy/remedies/Lac-h.', D)).status === 404);
   check('history keeps the archived remedy name', (await call('GET', `/api/homeopathy/patients/${P}`, D)).body.some((r) => r.remedy_name === 'Lac humanum'));
 
+  // ── Repertory ─────────────────────────────────────────────────────────────────
+  const rep = await call('GET', '/api/homeopathy/repertory', D);
+  check('repertory: chapters and size', rep.status === 200 && rep.body.chapters.includes('Mind') && rep.body.size > 200 && /not evidence/.test(rep.body.note));
+  const grief = await call('GET', '/api/homeopathy/repertory/rubrics?q=grief', D);
+  check('rubric search "grief"', grief.status === 200 && grief.body.rubrics.some((r) => /Grief, complaints from/.test(r.rubric)));
+  const mindOnly = await call('GET', '/api/homeopathy/repertory/rubrics?chapter=Mind&q=fear alone', D);
+  check('search by chapter and two words', mindOnly.body.rubrics.length >= 1 && mindOnly.body.rubrics.every((r) => r.chapter === 'Mind'));
+  const byRem = await call('GET', '/api/homeopathy/repertory/rubrics?remedy=Puls.&limit=200', D);
+  check('rubrics containing a remedy', byRem.body.total > 10 && byRem.body.rubrics.every((r) => r.remedies.some((x) => x.abbr === 'Puls.')));
+  const find = async (q) => (await call('GET', `/api/homeopathy/repertory/rubrics?q=${encodeURIComponent(q)}`, D)).body.rubrics[0];
+  const r1 = await find('consolation ameliorates'); const r2 = await find('thirstless'); const r3 = await find('weeping easily'); const r4 = await find('better open air');
+  const an = await call('POST', '/api/homeopathy/repertory/analyse', D, { rubrics: [{ id: r1.id }, { id: r2.id }, { id: r3.id }, { id: r4.id }] });
+  check(`totality: Pulsatilla first for a classic picture (got ${an.body.results && an.body.results[0] && an.body.results[0].abbr})`, an.status === 200 && an.body.results[0].abbr === 'Puls.' && an.body.results[0].covered === 4 && an.body.results[0].score === 12);
+  const elim = await call('POST', '/api/homeopathy/repertory/analyse', D, { rubrics: [{ id: r2.id, eliminate: true }, { id: r3.id }], method: 'coverage' });
+  check('eliminating rubric keeps only its remedies', elim.body.results.every((x) => x.grades[r2.id]));
+  const weighted = await call('POST', '/api/homeopathy/repertory/analyse', D, { rubrics: [{ id: r1.id, weight: 3 }] });
+  check('weight multiplies the grade', weighted.body.results.find((x) => x.abbr === 'Puls.').score === 9);
+  check('bad weight refused', (await call('POST', '/api/homeopathy/repertory/analyse', D, { rubrics: [{ id: r1.id, weight: 5 }] })).status === 400);
+  check('unknown rubric refused', (await call('POST', '/api/homeopathy/repertory/analyse', D, { rubrics: [{ id: 'nope' }] })).status === 400);
+  check('receptionist cannot analyse', (await call('POST', '/api/homeopathy/repertory/analyse', Cm.receptionist.token, { rubrics: [{ id: r1.id }] })).status === 403);
+  check('another specialty cannot analyse', (await call('POST', '/api/homeopathy/repertory/analyse', Cx.doctor.token, { rubrics: [{ id: r1.id }] })).status === 403);
+  const badRub = await call('POST', '/api/homeopathy/repertory/rubrics', D, { chapter: 'Mind', rubric: 'Fear, of dogs', remedies: [{ abbr: 'Zzz', grade: 2 }] });
+  check('practice rubric with unknown remedy refused', badRub.status === 400);
+  const pr = await call('POST', '/api/homeopathy/repertory/rubrics', D, { chapter: 'Mind', rubric: 'Fear, of dogs', remedies: [{ abbr: 'bell.', grade: 2 }, { abbr: 'Stram.', grade: 3 }] });
+  check('add a practice rubric', pr.status === 201 && pr.body.id.startsWith('p:') && pr.body.remedies[0].abbr === 'Bell.');
+  check('practice rubric is searchable', (await call('GET', '/api/homeopathy/repertory/rubrics?q=dogs', D)).body.rubrics.some((r) => r.id === pr.body.id));
+  check('...but not by another practice', (await call('GET', '/api/homeopathy/repertory/rubrics?q=dogs', Cm2.doctor.token)).body.total === 0);
+  const sv = await call('POST', `/api/homeopathy/patients/${P}/repertorisations`, D, { rubrics: [{ id: r1.id }, { id: pr.body.id, weight: 2 }], notes: 'First consultation' });
+  check('save a repertorisation to the patient', sv.status === 201 && sv.body.rubrics.length === 2 && sv.body.results.length > 0);
+  const lst = await call('GET', `/api/homeopathy/patients/${P}/repertorisations`, D);
+  check('patient repertorisations listed', lst.body.length === 1 && lst.body[0].notes === 'First consultation');
+  check('remove a repertorisation', (await call('DELETE', `/api/homeopathy/repertorisations/${sv.body.id}`, D)).status === 200 && (await call('GET', `/api/homeopathy/patients/${P}/repertorisations`, D)).body.length === 0);
+  check('archive the practice rubric', (await call('DELETE', `/api/homeopathy/repertory/rubrics/${pr.body.id}`, D)).status === 200);
+
   // ── Feature map ────────────────────────────────────────────────────────────────
   const st = await call('GET', '/api/practice-setup/state', Cm.admin.token);
   check('practice setup reports the Homeopathy specialty', st.status === 200 && (st.body.specialtyCodes || []).includes('homeopathy'));

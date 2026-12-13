@@ -1,11 +1,12 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
-const { requireModuleAccess } = require('../middleware/modulePermissions');
+const { requireModuleAccess, requireModulePermission } = require('../middleware/modulePermissions');
 const { requireFeature } = require('../services/clinicalFeatures');
 const H = require('../services/homeopathy');
+const R = require('../services/repertory');
 
 /**
- * /api/homeopathy — remedy library and remedies given (complementary medicine practices).
+ * /api/homeopathy — remedy library, remedies given and the repertory (Homeopathy specialty).
  *   GET    /library                       kingdoms, potency scales, response options, the note on keynotes
  *   GET    /remedies?q=&kingdom=          built-in and practice remedies, best match first
  *   GET    /remedies/:abbr                one remedy
@@ -15,15 +16,27 @@ const H = require('../services/homeopathy');
  *   POST   /patients/:patientId           { remedy_abbr, potency, dose, frequency, duration, instructions, given_on }
  *   PUT    /prescriptions/:id             change dose details, or record the response at follow-up
  *   DELETE /prescriptions/:id             void, with an optional { reason }
+ * Repertory:
+ *   GET    /repertory                     chapters and the note on the starter repertory
+ *   GET    /repertory/rubrics?q=&chapter=&remedy=   rubric search
+ *   POST   /repertory/rubrics             { chapter, rubric, remedies: [{abbr, grade}] } add a practice rubric
+ *   DELETE /repertory/rubrics/:id         archive a practice rubric (id "p:<uuid>")
+ *   POST   /repertory/analyse             { rubrics: [{id, weight, eliminate}], method } ranked remedies
+ *   GET    /patients/:patientId/repertorisations
+ *   POST   /patients/:patientId/repertorisations   { rubrics, method, notes } save one
+ *   DELETE /repertorisations/:id
  */
 const router = express.Router();
 router.use(authenticate);
-router.use(requireModuleAccess('clinical', 'homeopathy'));
-router.use(requireFeature('homeopathy', 'The remedy library is for complementary medicine practices (Practice Setup → complementary medicine).'));
+// Analysing rubrics changes nothing, so POST /repertory/analyse needs view rights only.
+const viewOnly = requireModulePermission('clinical', 'homeopathy', 'view');
+const byMethod = requireModuleAccess('clinical', 'homeopathy');
+router.use((req, res, next) => (req.method === 'POST' && req.path === '/repertory/analyse' ? viewOnly : byMethod)(req, res, next));
+router.use(requireFeature('homeopathy', 'The remedy library and repertory are for homeopathy practices (Practice Setup → Homeopathy).'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling);
 
 const fail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ error: e.message })
-  : e.code === '42P01' ? res.status(503).json({ error: 'The remedy library is not set up on this server yet (database migration 140).' })
+  : e.code === '42P01' ? res.status(503).json({ error: 'The remedy library is not set up on this server yet (database migration 140 or 142).' })
     : e.code === '22P02' ? res.status(400).json({ error: 'Invalid id.' })
       : (console.error(`[homeopathy] ${what}:`, e.message), res.status(500).json({ error: `Failed to ${what}` })));
 
@@ -64,6 +77,36 @@ router.put('/prescriptions/:id', async (req, res) => {
 
 router.delete('/prescriptions/:id', async (req, res) => {
   try { await H.voidEntry(req.db, req.params.id, req.user.id, (req.body || {}).reason); res.json({ ok: true }); } catch (e) { fail(res, e, 'void the entry'); }
+});
+
+router.get('/repertory', (req, res) => res.json({ name: R.REP.name, version: R.REP.version, note: R.REP.note, chapters: R.REP.chapters, size: R.REP.rubrics.length }));
+
+router.get('/repertory/rubrics', async (req, res) => {
+  try { res.json(await R.search(req.db, { q: req.query.q, chapter: req.query.chapter, remedy: req.query.remedy, limit: req.query.limit })); } catch (e) { fail(res, e, 'search rubrics'); }
+});
+
+router.post('/repertory/rubrics', async (req, res) => {
+  try { res.status(201).json(await R.addRubric(req.db, req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'add the rubric'); }
+});
+
+router.delete('/repertory/rubrics/:id', async (req, res) => {
+  try { await R.archiveRubric(req.db, req.params.id); res.json({ ok: true }); } catch (e) { fail(res, e, 'remove the rubric'); }
+});
+
+router.post('/repertory/analyse', async (req, res) => {
+  try { res.json(await R.repertorise(req.db, (req.body || {}).rubrics, (req.body || {}).method)); } catch (e) { fail(res, e, 'repertorise'); }
+});
+
+router.get('/patients/:patientId/repertorisations', async (req, res) => {
+  try { res.json(await R.forPatient(req.db, req.params.patientId)); } catch (e) { fail(res, e, 'load repertorisations'); }
+});
+
+router.post('/patients/:patientId/repertorisations', async (req, res) => {
+  try { res.status(201).json(await R.save(req.db, req.params.patientId, req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'save the repertorisation'); }
+});
+
+router.delete('/repertorisations/:id', async (req, res) => {
+  try { await R.voidOne(req.db, req.params.id); res.json({ ok: true }); } catch (e) { fail(res, e, 'remove the repertorisation'); }
 });
 
 module.exports = router;
