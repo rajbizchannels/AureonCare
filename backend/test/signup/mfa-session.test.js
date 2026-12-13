@@ -49,7 +49,16 @@ const codeFor = (secret) => speakeasy.totp({ secret, encoding: 'base32' });
   console.log('\nTwo-factor authentication and session idle timeout\n');
 
   const RUN = crypto.randomBytes(4).toString('hex');
-  const { practiceId } = await provisionTenant(pool, { name: `MFA Clinic ${RUN}` });
+  const { practiceId } = await provisionTenant(pool, { name: `MFA Clinic ${RUN}`, requireMfa: true });
+  const { rows: [fresh] } = await pool.query('SELECT require_mfa FROM public.practices WHERE id = $1', [practiceId]);
+  check('a new practice requires 2FA from the start', fresh && fresh.require_mfa === true);
+  const savedFlag = process.env.AC_TEST_PROVISION_MFA; delete process.env.AC_TEST_PROVISION_MFA;
+  const { practiceId: plainId } = await provisionTenant(pool, { name: `MFA Default ${RUN}` });
+  if (savedFlag !== undefined) process.env.AC_TEST_PROVISION_MFA = savedFlag;
+  const { rows: [plain] } = await pool.query('SELECT require_mfa FROM public.practices WHERE id = $1', [plainId]);
+  check('provisioning defaults to requiring 2FA', plain && plain.require_mfa === true);
+  // The checks below start from a practice that has not switched it on yet (an existing one).
+  await pool.query('UPDATE public.practices SET require_mfa = false WHERE id = $1', [practiceId]);
   const hash = await bcrypt.hash(PW, 12);
 
   const mkUser = async (label, role) => {
@@ -160,22 +169,11 @@ const codeFor = (secret) => speakeasy.totp({ secret, encoding: 'base32' });
   const adminLogin = await login(admin.email);
   const adminToken = adminLogin.body.token;
 
-  const lockout = await api('PATCH', '/api/team-access/security-policy',
-    { requireMfa: true }, auth(adminToken));
-  check('requiring 2FA is refused while an admin has none', lockout.status === 409);
-  check('and it names the administrators who would be locked out',
-    Array.isArray(lockout.body.administratorsWithout)
-    && lockout.body.administratorsWithout.includes(admin.email));
-
-  // Enrol the admin, then the policy may be enabled.
-  const aEnrol = await api('POST', '/api/auth/mfa/enroll', {}, auth(adminToken));
-  await api('POST', '/api/auth/mfa/verify', { code: codeFor(aEnrol.body.base32) }, auth(adminToken));
-  const adminAfter = await login(admin.email, { mfaCode: codeFor(aEnrol.body.base32) });
-  const adminToken2 = adminAfter.body.token;
-
+  // Switching it on is safe even though the admin has no 2FA yet: they set it up at sign-in.
   const required = await api('PATCH', '/api/team-access/security-policy',
-    { requireMfa: true }, auth(adminToken2));
-  check('requiring 2FA succeeds once administrators are covered', required.status === 200);
+    { requireMfa: true }, auth(adminToken));
+  check('requiring 2FA no longer needs every admin enrolled first', required.status === 200);
+  const adminToken2 = adminToken;
 
   const cantDisable = await api('POST', '/api/auth/mfa/disable',
     { password: PW, code: codeFor(secret) }, auth(docToken));
@@ -187,8 +185,30 @@ const codeFor = (secret) => speakeasy.totp({ secret, encoding: 'base32' });
   check('an account without 2FA is refused when the practice requires it', bareLogin.status === 403);
   check('and is told to enrol rather than left guessing',
     bareLogin.body && bareLogin.body.mfaEnrolmentRequired === true);
+  check('with a set-up ticket instead of a session',
+    typeof bareLogin.body.enrolmentToken === 'string' && !bareLogin.body.token);
+  const ticket = bareLogin.body.enrolmentToken;
+  const ticketAsSession = await api('GET', '/api/auth/mfa/status', undefined, auth(ticket));
+  check('the set-up ticket is not accepted as a session', ticketAsSession.status === 401);
+  const badTicket = await api('POST', '/api/auth/mfa/setup-at-sign-in', { enrolmentToken: ticket + 'x' });
+  check('a tampered ticket is refused', badTicket.status === 401);
+  const setup = await api('POST', '/api/auth/mfa/setup-at-sign-in', { enrolmentToken: ticket });
+  check('the ticket starts 2FA set-up', setup.status === 200 && Boolean(setup.body.base32 && setup.body.qrDataUrl));
+  const wrongSetup = await api('POST', '/api/auth/mfa/setup-at-sign-in/verify', { enrolmentToken: ticket, code: '000000' });
+  check('a wrong code does not finish set-up', wrongSetup.status === 400 && !wrongSetup.body.token);
+  const doneSetup = await api('POST', '/api/auth/mfa/setup-at-sign-in/verify',
+    { enrolmentToken: ticket, code: codeFor(setup.body.base32) });
+  check('a correct code finishes set-up and signs in', doneSetup.status === 200 && Boolean(doneSetup.body.token));
+  check('and hands back recovery codes once', Array.isArray(doneSetup.body.backupCodes) && doneSetup.body.backupCodes.length > 0);
+  const reuse = await api('POST', '/api/auth/mfa/setup-at-sign-in', { enrolmentToken: ticket });
+  check('the ticket is void once 2FA is on', reuse.status === 401);
+  const bareAgain = await login(bare.email, { mfaCode: codeFor(setup.body.base32) });
+  check('next time the code is asked for as usual', bareAgain.status === 200);
 
-  await api('PATCH', '/api/team-access/security-policy', { requireMfa: false }, auth(adminToken2));
+  const off = await api('PATCH', '/api/team-access/security-policy', { requireMfa: false }, auth(adminToken2));
+  check('a practice cannot switch the requirement off', off.status === 409);
+  // The idle-timeout checks below sign in without codes, so lift it directly.
+  await pool.query('UPDATE public.practices SET require_mfa = false WHERE id = $1', [practiceId]);
 
   // ── Session idle timeout ───────────────────────────────────────────────────
   const badTimeout = await api('PATCH', '/api/team-access/security-policy',

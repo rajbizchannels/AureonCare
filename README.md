@@ -171,7 +171,7 @@ Details and rules: [`backend/migrations/README.md`](backend/migrations/README.md
 55 API suites plus the React tests, each run on its own:
 
 ```bash
-export AC_DB_H=localhost AC_DB_P=5432 AC_DB_N=<test db> AC_DB_U=<user> AC_DB_W=<password> AC_RL_TEST_BYPASS=1
+export AC_DB_H=localhost AC_DB_P=5432 AC_DB_N=<test db> AC_DB_U=<user> AC_DB_W=<password> AC_RL_TEST_BYPASS=1 AC_TEST_PROVISION_MFA=off
 npm run test:claim-scrubbing     # any suite: npm run | grep test:
 npm run test:frontend            # React (163 tests)
 (cd mobile && npm test && npx tsc --noEmit)

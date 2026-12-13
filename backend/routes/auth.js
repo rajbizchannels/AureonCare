@@ -22,6 +22,7 @@ const { sendDbError } = require('../utils/dbErrors');
 const {
   beginEnrolment, verifyTotp, verifySecondFactor, generateBackupCodes,
 } = require('../services/userMfa');
+const mfaSetupTicket = require('../services/mfaSetupTicket');
 
 /**
  * Does this account's practice mandate a second factor?
@@ -183,6 +184,50 @@ const toCamelCase = (obj) => {
 };
 
 // Login endpoint
+/**
+ * Issue the staff session after every factor is proven: JWT (body + HttpOnly cookie), CSRF
+ * token, cleared lockouts and, for a patient account, a portal session. Shared by password
+ * sign-in and by finishing 2FA set-up at sign-in.
+ */
+async function finishSignIn(req, res, pool, user, email) {
+  // Don't send password_hash back to client
+  const { password_hash, reset_token, reset_token_expires, mfa_secret, mfa_backup_codes,
+    ...userData } = user;
+
+  const token = signToken(user);
+  // Start the idle clock at sign-in; without this the first request after login would be
+  // measured against a null last_activity_at.
+  await pool.query('UPDATE users SET last_activity_at = now() WHERE id = $1', [user.id]);
+
+  // SEC-15: also deliver the session as an HttpOnly cookie so a browser client never
+  // has to keep it in JS-readable storage. `token` stays in the body for existing
+  // clients; the frontend migrates to the cookie and stops storing it.
+  const csrfToken = issueAuthCookies(res, token);
+  await lockout.clear(pool, 'staff', email);   // a successful sign-in wipes earlier wrong tries
+  await lockout.clear(pool, 'portal', email);
+
+  // A patient signing in here lands in the portal, whose routes accept only a portal
+  // session token — the JWT above is not one. Null for every non-patient, and for a
+  // patient whose portal access is off.
+  const portalSession = await issuePortalSession(pool, user, {
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
+
+  // SEC-15: the portal session travels in its own HttpOnly cookie, sharing this CSRF token.
+  if (portalSession) issuePortalCookies(res, portalSession.sessionToken, { expiresAt: portalSession.expiresAt, csrfToken });
+
+  res.json({
+    message: 'Login successful',
+    token,
+    csrfToken,
+    user: toCamelCase(userData),
+    ...(portalSession ? { portalSessionToken: portalSession.sessionToken } : {}),
+    // Only when 2FA was just set up at sign-in: shown once, never again.
+    ...(res.locals.backupCodes ? { backupCodes: res.locals.backupCodes } : {}),
+  });
+}
+
 router.post('/login', async (req, res) => {
   try {
     const { email, password, mfaCode } = req.body || {};
@@ -264,47 +309,18 @@ router.post('/login', async (req, res) => {
       // than waved through — but told plainly what to do, since the fix is self-service.
       // (Phase 1: someone who also works at a practice WITHOUT that rule signs in there
       // instead; switching into this one then asks for 2FA.)
+      // The password is proven, so hand back a short-lived set-up ticket: it can only start and
+      // finish two-factor enrolment for this account, and the session is issued only once a code
+      // from the new authenticator verifies. Without it a new practice's first admin (and every
+      // invited colleague) would be locked out of the very screen that sets 2FA up.
       return res.status(403).json({
         mfaEnrolmentRequired: true,
-        error: 'Your practice requires two-factor authentication. Sign in on a device where '
-          + 'you can set it up, or ask an administrator for help.',
+        enrolmentToken: mfaSetupTicket.issue(user),
+        error: 'Your practice requires two-factor authentication. Set it up now to finish signing in.',
       });
     }
 
-    // Don't send password_hash back to client
-    const { password_hash, reset_token, reset_token_expires, mfa_secret, mfa_backup_codes,
-      ...userData } = user;
-
-    const token = signToken(user);
-    // Start the idle clock at sign-in; without this the first request after login would be
-    // measured against a null last_activity_at.
-    await pool.query('UPDATE users SET last_activity_at = now() WHERE id = $1', [user.id]);
-
-    // SEC-15: also deliver the session as an HttpOnly cookie so a browser client never
-    // has to keep it in JS-readable storage. `token` stays in the body for existing
-    // clients; the frontend migrates to the cookie and stops storing it.
-    const csrfToken = issueAuthCookies(res, token);
-    await lockout.clear(pool, 'staff', email);   // a successful sign-in wipes earlier wrong tries
-    await lockout.clear(pool, 'portal', email);
-
-    // A patient signing in here lands in the portal, whose routes accept only a portal
-    // session token — the JWT above is not one. Null for every non-patient, and for a
-    // patient whose portal access is off.
-    const portalSession = await issuePortalSession(pool, user, {
-      ip: req.ip,
-      userAgent: req.get('user-agent'),
-    });
-
-    // SEC-15: the portal session travels in its own HttpOnly cookie, sharing this CSRF token.
-    if (portalSession) issuePortalCookies(res, portalSession.sessionToken, { expiresAt: portalSession.expiresAt, csrfToken });
-
-    res.json({
-      message: 'Login successful',
-      token,
-      csrfToken,
-      user: toCamelCase(userData),
-      ...(portalSession ? { portalSessionToken: portalSession.sessionToken } : {})
-    });
+    return finishSignIn(req, res, pool, user, email);
   } catch (error) {
     console.error('Error during login:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -697,6 +713,49 @@ router.get('/tenant-status', authenticate, async (req, res) => {
 // ── Two-factor authentication ────────────────────────────────────────────────
 
 /** Where this account stands: enrolled, required by policy, codes remaining. */
+/**
+ * 2FA set-up during sign-in, for a practice that requires it. Both steps take the ticket from
+ * the refused sign-in instead of a session: the ticket is signed with its own key, so it can
+ * never pass as a session token, lasts 10 minutes, and is void once 2FA is on.
+ */
+router.post('/mfa/setup-at-sign-in', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const user = await mfaSetupTicket.redeem(pool, (req.body || {}).enrolmentToken);
+    if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
+    const enrolment = await beginEnrolment(user.email);
+    await pool.query('UPDATE users SET mfa_secret = $1 WHERE id = $2', [enrolment.base32, user.id]);
+    res.json({ ...enrolment, note: 'Scan the QR code, or type the key by hand. Then enter a code to finish signing in.' });
+  } catch (err) {
+    console.error('[mfa] setup at sign-in error:', err);
+    res.status(500).json({ error: 'Failed to start two-factor set-up' });
+  }
+});
+
+router.post('/mfa/setup-at-sign-in/verify', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const { enrolmentToken, code } = req.body || {};
+    const user = await mfaSetupTicket.redeem(pool, enrolmentToken);
+    if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
+    if (!user.mfa_secret) return res.status(400).json({ error: 'Start set-up first.' });
+    if (!verifyTotp(user.mfa_secret, code)) {
+      return res.status(400).json({ error: 'That code is not valid. Check your device clock and try again.' });
+    }
+    const { codes, hashes } = generateBackupCodes();
+    const { rows: [fresh] } = await pool.query(
+      `UPDATE users SET mfa_enabled = true, mfa_enrolled_at = now(), mfa_backup_codes = $2
+        WHERE id = $1 AND NOT mfa_enabled RETURNING *`, [user.id, hashes]);
+    if (!fresh) return res.status(409).json({ error: 'Two-factor authentication is already on. Sign in again.' });
+    res.locals.backupCodes = codes;
+    return finishSignIn(req, res, pool, fresh, fresh.email);
+  } catch (err) {
+    console.error('[mfa] setup at sign-in verify error:', err);
+    if (sendDbError(res, err, 'Failed to enable two-factor authentication')) return;
+    res.status(500).json({ error: 'Failed to enable two-factor authentication' });
+  }
+});
+
 router.get('/mfa/status', authenticate, async (req, res) => {
   try {
     const pool = req.app.locals.pool;
