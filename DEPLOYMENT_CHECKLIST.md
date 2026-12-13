@@ -1790,3 +1790,33 @@ Known:
 
 Tests: `mobile-session` (16), `appointment-reminders` (26), `card-payments` (85), `clinical-features` (84),
 `claim-scrubbing` (36), `clearinghouse-vendors` (51), `parser-fuzz` (10); frontend (247); mobile `npm test` (207).
+
+## Migration 136 — 42 CFR Part 2; HIPAA review; specialty packs by SQL
+
+1. Paste `backend/migrations/136_part2.sql` into the Supabase SQL editor (safe to re-run).
+2. Paste `backend/data/specialty-packs-sql/part-01.sql` (the SQL version of `npm run packs:load`; regenerate
+   with `npm run packs:sql` after editing a pack). Production's packs date from 1 December, so this brings in
+   the medication pickers. Approved versions are never overwritten.
+3. Vercel environment:
+   - `AC_DB_CA`: Supabase's SSL certificate (Project Settings → Database → SSL configuration → download), pasted
+     as one value with `\n` for line breaks. The server then verifies the database's certificate.
+   - Optional `AC_DEFAULT_IDLE_MINUTES` (default 30; `0` turns the default off). Practices can still set their own.
+   - `REACT_APP_HIPAA_BAAS_SIGNED=true` **only** after the BAAs in `docs/compliance/HIPAA_ASSESSMENT.md` section 3
+     are signed. Until then the dashboard badge reads "HIPAA safeguards".
+4. Deploy.
+
+What changes for people:
+- **42 CFR Part 2:** patient chart → *42 CFR Part 2*. Clinicians mark a patient; staff record consents (single
+  TPO consent or a named recipient and purpose) and log disclosures made outside the system. For a marked
+  patient, FHIR sync/export, claims (837, 837D, clearinghouse), Labcorp orders, e-prescriptions and
+  prescriptions emailed to a pharmacy are refused without a consent; emergencies are allowed for treatment
+  with a recorded reason. Documents carry the 2.32 notice; FHIR carries the Part 2 security labels. Patients
+  see consents and every disclosure in the portal's *Privacy* tab and can revoke there.
+- **Signed out after 30 minutes idle** by default (previously never, unless the practice set it).
+- **HIPAA badge** on the dashboard links to the new `/hipaa.html`; the privacy policy no longer says BAAs are
+  signed with all hosting providers, and gains a Part 2 section.
+
+Tests: `test:part2` (20), `mfa-session` (47), `session-policy` (11), `clinical-features` (84),
+`claim-scrubbing` (36), `clearinghouse-vendors` (51), `portal-data` (63), `billing-extras` (36),
+`practice-extras` (54), `imaging-diary-monitoring` (64), `ncpdp-script` (52), `vendor-tenancy` (26);
+frontend (250).

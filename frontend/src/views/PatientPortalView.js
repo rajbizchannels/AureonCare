@@ -4,6 +4,7 @@ import PortalBillsPanel from '../components/portal/PortalBillsPanel';
 import PortalClassesPanel from '../components/portal/PortalClassesPanel';
 import PortalMealPlanPanel from '../components/portal/PortalMealPlanPanel';
 import PortalFoodDiaryPanel from '../components/portal/PortalFoodDiaryPanel';
+import PortalPart2Panel from '../components/portal/PortalPart2Panel';
 import { usePortalFeatures } from '../components/portal/portalApi';
 import { openPdf } from '../utils/openPdf';
 import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple, CalendarClock } from 'lucide-react';
@@ -53,6 +54,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // Specialty features of the patient's practice: Classes, Meal plan and Food diary appear only where
   // the practice's specialties use them (services/clinicalFeatures.js).
   const portalFeatures = usePortalFeatures(api, user?.id);
+  // 42 CFR Part 2: the Privacy tab appears only for a patient the practice marked as Part 2.
+  const [part2, setPart2] = React.useState(null);
+  React.useEffect(() => {
+    if (!user?.id || !api.portalGetPart2) return;
+    api.portalGetPart2(user.id).then(setPart2).catch(() => setPart2(null));
+  }, [api, user?.id]);
   const foodDiaryOn = portalFeatures.foodDiary;
 
   // Data states
@@ -3548,6 +3555,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           { id: 'records', label: t.recordsTab || 'Records', icon: FileText, count: medicalRecords.length },
           { id: 'sickNotes', label: t.sickNotes || 'Sick Notes', icon: FileText, count: sickNotes.length || null },
           { id: 'bills', label: t.billsTab || 'Bills', icon: Receipt, count: null },
+          ...(part2?.protected ? [{ id: 'part2', label: t.privacyTab || 'Privacy', icon: Lock, count: null }] : []),
           ...(portalFeatures.groupClasses ? [{ id: 'classes', label: t.classesTab || 'Classes', icon: Users, count: null }] : []),
           ...(portalFeatures.mealPlans ? [{ id: 'mealPlan', label: t.mealPlanTab || 'Meal plan', icon: Apple, count: null }] : []),
           ...(foodDiaryOn ? [{ id: 'foodDiary', label: t.foodDiaryTab || 'Food diary', icon: Apple, count: null }] : []),
@@ -3593,6 +3601,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {currentView === 'classes' && portalFeatures.groupClasses && <PortalClassesPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'mealPlan' && portalFeatures.mealPlans && <PortalMealPlanPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'foodDiary' && foodDiaryOn && <PortalFoodDiaryPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'part2' && part2?.protected && <PortalPart2Panel theme={theme} api={api} patientId={user.id} addNotification={addNotification} data={part2} onChange={setPart2} />}
       {currentView === 'bills' && <PortalBillsPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'messages' && (
         <SecureMessaging

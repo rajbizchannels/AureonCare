@@ -1193,6 +1193,13 @@ const api = {
     if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the superbill'); }
     return response.blob();
   },
+  portalGetPart2: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/part2`, { headers: { ...api._getPortalAuthHeader() } });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load your consents');
+    return body;
+  },
+  portalRevokePart2Consent: (patientId, consentId) => api._portalCardCall(`${patientId}/part2/consents/${consentId}/revoke`, 'POST', {}, 'Could not revoke the consent'),
   portalInvoicePdf: async (patientId, invoiceId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pdf`, { headers: { ...api._getPortalAuthHeader() } });
     if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the invoice'); }

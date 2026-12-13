@@ -184,7 +184,7 @@ const authenticate = async (req, res, next) => {
     // the policy is about inactivity: a clinician working continuously should not be thrown
     // out mid-note, and one who walked away from an unlocked workstation should be. The
     // check is server-side because a client-side timer protects nobody holding the token.
-    const idleLimit = user.session_idle_minutes;
+    const idleLimit = require('../utils/sessionPolicy').effectiveIdleMinutes(user.session_idle_minutes);
     if (idleLimit && user.last_activity_at) {
       const idleMs = Date.now() - new Date(user.last_activity_at).getTime();
       if (idleMs > idleLimit * 60 * 1000) {
