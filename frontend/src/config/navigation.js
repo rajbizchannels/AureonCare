@@ -36,6 +36,7 @@ import {
   BellRing,
   Leaf,
   ShieldCheck,
+  Mic,
   FileSignature,
   BookOpen,
   ArrowLeftRight,
@@ -1020,6 +1021,15 @@ export const getNavigation = (t = {}) => [
             icon: MessageSquare,
             module: 'admin',
             tab: ADMIN_TABS.SMS,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.speechToText',
+            label: 'Speech-to-text',
+            description: 'Visit recording for the AI scribe (Deepgram or Whisper)',
+            icon: Mic,
+            module: 'admin',
+            tab: ADMIN_TABS.SPEECH_TO_TEXT,
             access: 'adminPanel',
           },
           {

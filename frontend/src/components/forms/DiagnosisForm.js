@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import AIAssistButton from '../integrations/AIAssistButton';
+import VisitRecorder from '../clinical/VisitRecorder';
 import { extractSoap, toPlainText } from '../integrations/markdown';
 
 import { Activity, X, Save, FileText, Pill, Microscope, Plus, Trash2, ClipboardList, ChevronDown, ChevronUp } from 'lucide-react';
@@ -33,6 +34,7 @@ const DiagnosisForm = ({
   editDiagnosis = null, // If provided, we're editing an existing diagnosis
   allowPatientSelection = false // If true, show patient dropdown; if false, show patient name as label
 }) => {
+  const [visitTranscript, setVisitTranscript] = useState('');
   const [formData, setFormData] = useState({
     patientId: patient?.id || '',
     providerId: user?.id || '', // Default to logged-in user
@@ -667,7 +669,10 @@ const DiagnosisForm = ({
                   {/* AI drafts a SOAP note from the visit text; only on click, inserted only after review */}
                   <AIAssistButton featureKey="ambient_scribe" theme={theme} t={t}
                     patientId={formData.patientId || null} entityType="diagnosis" entityId={editDiagnosis?.id || null}
-                    getInput={() => formData.soapNotes || ''}
+                    getInput={() => [
+                      visitTranscript && `Visit transcript (clinician and patient):\n${visitTranscript}`,
+                      formData.soapNotes && `Clinician's notes:\n${formData.soapNotes}`,
+                    ].filter(Boolean).join('\n\n')}
                     applyTransform={(md) => toPlainText(extractSoap(md) || md)}
                     applyLabelKey="aiUpdateSoap" applyLabel="Update SOAP text"
                     onApply={(text) => setFormData((prev) => ({ ...prev, soapNotes: text }))}
@@ -696,6 +701,15 @@ const DiagnosisForm = ({
                         })),
                       ],
                     }))} />
+                </div>
+                <div className="mb-2">
+                  <VisitRecorder patientId={formData.patientId || null} appointmentId={formData.appointmentId || null}
+                    theme={theme} addNotification={addNotification} onTranscript={setVisitTranscript} />
+                  {visitTranscript ? (
+                    <textarea value={visitTranscript} onChange={(e) => setVisitTranscript(e.target.value)} rows={5}
+                      aria-label="Visit transcript"
+                      className={`mt-2 w-full px-3 py-2 border rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                  ) : null}
                 </div>
                 <textarea
                   value={formData.soapNotes}

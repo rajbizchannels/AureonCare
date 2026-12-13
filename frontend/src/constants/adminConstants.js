@@ -206,6 +206,7 @@ export const ADMIN_TABS = {
   BAA: 'baa',
   EU_ERX: 'euErx',
   SMS: 'sms',
+  SPEECH_TO_TEXT: 'speechToText',
   TELEHEALTH: 'telehealth',
   HOURS: 'hours',
   APPOINTMENTS: 'appointments',
