@@ -8,6 +8,8 @@ import { useActivePatient } from '@/context/ActivePatientContext';
 import { useNavigation } from '@react-navigation/native';
 import { Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { QuickNoteSheet } from '@/components/QuickNoteSheet';
+import { EntryActionsSheet, type EntryTarget } from '@/components/EntryActionsSheet';
+import { canMarkPart2, canSendEuErx, entryKey, protectedSet, rawId, tableFor, type EuErxStatus } from '@/lib/entryActions';
 import { formatDate, fullName, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
@@ -42,9 +44,10 @@ export const StaffChartScreen: React.FC = () => {
   const kindMeta = useKindMeta();
   const { colors } = useTheme();
   const styles = useStyles();
-  const { api, can } = useSession();
+  const { api, can, role } = useSession();
   const { patient } = useActivePatient();
   const [noteOpen, setNoteOpen] = useState(false);
+  const [target, setTarget] = useState<EntryTarget | null>(null);
   const navigation = useNavigation();
   const { gutter } = useLayout();
   const [filter, setFilter] = useState<ChartKind | 'all'>('all');
@@ -62,8 +65,27 @@ export const StaffChartScreen: React.FC = () => {
       api.listLabOrders(id).catch(() => [] as LabOrder[]),
       (api.listRecords(id) as Promise<MedicalRecord[]>).catch(() => [] as MedicalRecord[]),
     ]);
-    return { visits, diagnoses, medications, labs, documents };
+    // Part 2 flags and e-prescribing are extras: the chart still opens without them.
+    const [part2, erx] = await Promise.all([
+      api.part2Entries(id).catch(() => null),
+      api.euErxStatus().catch(() => null as EuErxStatus | null),
+    ]);
+    return { visits, diagnoses, medications, labs, documents, part2: protectedSet(part2), erx };
   }, [api, id]);
+
+  const mayAct = (kind: ChartKind) =>
+    tableFor(kind) !== null && (canMarkPart2(role) || (kind === 'medication' && canSendEuErx(chart.data?.erx)));
+  const isMarked = (kind: ChartKind, entryId: string) => {
+    const t = tableFor(kind);
+    return !!t && !!chart.data?.part2.has(entryKey(t, rawId(entryId)));
+  };
+  const open = (kind: ChartKind, entryId: string, title: string, subtitle: string) => {
+    const t = tableFor(kind);
+    if (!t) return;
+    const id2 = rawId(entryId);
+    const rx = kind === 'medication' ? chart.data?.medications.find((m) => String(m.id) === id2) : undefined;
+    setTarget({ table: t, id: id2, title, subtitle, erxReference: rx?.erx_reference ?? null });
+  };
 
   const entries = useMemo(
     () => (chart.data ? buildTimeline(chart.data, filter) : []),
@@ -150,6 +172,14 @@ export const StaffChartScreen: React.FC = () => {
         onSaved={() => chart.refresh()}
       />
 
+      <EntryActionsSheet
+        target={target}
+        isProtected={target ? !!chart.data?.part2.has(entryKey(target.table, target.id)) : false}
+        erx={chart.data?.erx ?? null}
+        onClose={() => setTarget(null)}
+        onChanged={() => chart.refresh()}
+      />
+
       <FlatList
         data={entries}
         keyExtractor={(e) => e.id}
@@ -161,8 +191,15 @@ export const StaffChartScreen: React.FC = () => {
         renderItem={({ item }) => {
           const meta = kindMeta[item.kind];
           const Icon = meta.Icon;
+          const actionable = mayAct(item.kind);
           return (
-            <View style={styles.entry}>
+            <Pressable
+              style={styles.entry}
+              disabled={!actionable}
+              onPress={() => open(item.kind, item.id, item.title, formatDate(item.at === -Infinity ? null : new Date(item.at).toISOString()))}
+              accessibilityRole={actionable ? 'button' : undefined}
+              accessibilityHint={actionable ? 'Part 2 and e-prescription actions' : undefined}
+            >
               {/* A continuous rail makes the chronology readable as one thread
                   rather than five interleaved lists. */}
               <View style={styles.rail}>
@@ -178,6 +215,7 @@ export const StaffChartScreen: React.FC = () => {
                   </Text>
                   {item.status ? <Chip label={humanStatus(item.status)} tone="neutral" /> : null}
                   {item.flag === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
+                  {isMarked(item.kind, item.id) ? <Chip label="Part 2" tone="danger" /> : null}
                 </View>
                 <Text style={styles.entryTitle}>{item.title}</Text>
                 {item.detail ? (
@@ -186,7 +224,7 @@ export const StaffChartScreen: React.FC = () => {
                   </Text>
                 ) : null}
               </View>
-            </View>
+            </Pressable>
           );
         }}
       />

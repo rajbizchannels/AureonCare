@@ -1,5 +1,6 @@
 import { credentials } from './storage';
 import type { Part2Consent, Part2ConsentDraft, Part2Overview } from './part2';
+import type { EuErxSendBody, EuErxSent, EuErxStatus, Part2EntryRows, Part2Table } from './entryActions';
 import type { SavedCard } from './savedCards';
 import type { CardReader, ReaderPaymentStatus } from './cardReader';
 import type { RedeemResponse } from './socialSignIn';
@@ -269,6 +270,9 @@ export interface Prescription {
   prescribed_date: string | null;
   refills: number | null;
   provider_name?: string | null;
+  /** Set once sent to a European national e-prescription service. */
+  erx_reference?: string | null;
+  erx_status?: string | null;
 }
 
 export interface Diagnosis {
@@ -1710,6 +1714,29 @@ export class ApiClient {
 
   revokePart2Consent(patientId: string, consentId: string): Promise<{ id: string; active: boolean }> {
     return this.request(`/patient-portal/${patientId}/part2/consents/${encodeURIComponent(consentId)}/revoke`, { method: 'POST', body: '{}' });
+  }
+
+  /** Staff: every entry that can be marked Part 2 on its own, with its current flag. */
+  part2Entries(patientId: string): Promise<Part2EntryRows> {
+    return this.request(`/part2/patients/${encodeURIComponent(patientId)}/entries`);
+  }
+
+  /** Staff (clinicians and admins): mark or unmark one entry as 42 CFR Part 2. */
+  setPart2Entry(table: Part2Table, id: string, on: boolean): Promise<{ id: string; table: Part2Table; protected: boolean }> {
+    return this.request(`/part2/entries/${table}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ protected: on }) });
+  }
+
+  /** Whether this practice can send prescriptions to a European national service, and which one. */
+  euErxStatus(): Promise<EuErxStatus> {
+    return this.request('/eu-erx/status');
+  }
+
+  sendEuErx(prescriptionId: string, body: EuErxSendBody): Promise<EuErxSent> {
+    return this.request(`/eu-erx/prescriptions/${encodeURIComponent(prescriptionId)}/send`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  euErxPrescription(prescriptionId: string): Promise<{ status: string | null; network: string | null; reference: string | null; sentAt: string | null; error: string | null; simulated: boolean; accessCode?: string; optionCode?: string; patientCode?: string }> {
+    return this.request(`/eu-erx/prescriptions/${encodeURIComponent(prescriptionId)}`);
   }
 
   listMySickNotes(patientId: string): Promise<SickNote[]> {
