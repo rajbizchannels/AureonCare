@@ -14,7 +14,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 | # | Gap | Evidence in the code | Why it matters | Action | Size |
 |---|---|---|---|---|---|
 | X1 | **Specialty starter content has not had clinical review.** | `specialtyPack.js` refuses to apply a pack whose `clinical_review_status` is not `approved` unless `acknowledgeUnreviewed` is sent. All 41 packs are unreviewed. | Brochures can only call it "a draft you review". A reviewed set is a selling point and lowers clinical risk. | Recruit one reviewing clinician per specialty (paid or advisory). Review services, codes, forms and terminology. Record `reviewed_by` and mark the pack approved. Start with the eight brochure specialties. | M, mostly outside code |
-| X2 | **No SMS channel.** | Reminders and alerts go by email and WhatsApp only. There is no SMS sender in `services/`. | Many older patients, and some markets, expect SMS. | Add SMS through the existing Twilio provider. Use the same notification preferences, with opt-out by STOP. | S–M |
+| X2 | ~~**No SMS channel.**~~ Done (December 2026): SMS reminders through Twilio or Vonage, opt-in, STOP honoured. | Reminders and alerts go by email and WhatsApp only. There is no SMS sender in `services/`. | Many older patients, and some markets, expect SMS. | Add SMS through the existing Twilio provider. Use the same notification preferences, with opt-out by STOP. | S–M |
 | X3 | **No deposits or no-show / late-cancellation fees.** | No deposit or fee capture at booking. | Self-pay, dental, aesthetic and therapy practices lose revenue to no-shows. | Add an optional deposit per appointment type, taken by Stripe Checkout at online booking. Add a no-show fee charged by pay link. | M |
 | X4 | **No vitals / body-measure screen.** | `routes/vitals.js` records values and returns trends, but no frontend component uses it. | Dietitians, GPs and psychiatrists (weight on antipsychotics) need to see trends. | Add a Vitals panel on the patient chart with entry and trend charts for weight, BMI, waist and blood pressure. | S |
 | X5 | **Outcome measures limited to PHQ-9 and GAD-7.** | `services/outcomeMeasures.js` defines two measures. | Mental-health, psychiatry and chiropractic buyers expect more. | Generalise the scorer into a measures registry. Add CORE-10, PCL-5, AUDIT, PHQ-A, Oswestry Disability Index, Neck Disability Index and a 0–10 pain scale. Check each measure's licence before adding it (some are free; others need permission). | M |
@@ -164,11 +164,11 @@ Production has migrations up to 136; 137–141 are new. Everything below is open
 | Item | Who it matters to | Notes |
 |---|---|---|
 | Clinical review of the specialty content | Everyone | Packs are drafts until a clinician approves them |
-| SMS reminders | Everyone | Email, WhatsApp and push today |
+| ~~SMS reminders~~ | Everyone | Done (December 2026): Twilio or Vonage, patient opt-in, STOP honoured |
 | Laboratory results into monitoring | Psychiatrists | Entered by hand |
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
-| ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. A full licensed repertory (Kent, Synthesis) is not included |
+| ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
@@ -206,4 +206,4 @@ e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gat
 | Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | Barcode lookup covers US (FoodData Central) and Europe (Open Food Facts) |
 | Chiropractors | Ready to pilot | Spine body chart, X-rays with viewer and ruler, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Licensed measures (Oswestry) excluded; no CT/MRI series viewer |
 | Osteopaths | Ready to pilot | Starter content, body chart, imaging, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath |
-| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | Starter repertory only (no licensed Kent or Synthesis); no dispensing from stock |
+| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | Full Kent-based repertory (English) and Kent (German); no Synthesis or Complete; no dispensing from stock |

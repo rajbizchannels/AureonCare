@@ -1935,3 +1935,26 @@ What changes for people:
   e-prescription service; the app asks for any missing number, as the web does.
 
 Tests: `homeopathy` (49), `eu-erx` (49), `imaging-diary-monitoring` (72); frontend (256); mobile typecheck and 228.
+
+## Migration 143: SMS reminders; full repertories
+
+1. Paste `backend/migrations/143_sms_reminders.sql` into the Supabase SQL editor (safe to re-run): the reminder log
+   accepts SMS, and a patient's STOP is recorded.
+2. Deploy. `vercel.json` now ships `backend/data/homeopathy/repertories/**` with the server; no database change
+   for the repertories.
+3. Optional platform SMS account (used by practices that have not connected their own): set `AC_SMS_TWILIO_SID`,
+   `AC_SMS_TWILIO_TOKEN` and `AC_SMS_TWILIO_FROM` (a +E.164 number or an `MG…` Messaging Service SID) in Vercel.
+   For US patients, sign Twilio's HIPAA BAA first and register A2P 10DLC.
+4. Ship the mobile app's new "Text me before appointments" switch in the next OTA update or store build.
+
+What changes for people:
+- **SMS reminders:** Settings → *SMS reminders*: choose Twilio or Vonage, enter that provider's fields (the "i"
+  shows where to find them), switch on, send a test. Patients switch texts on in the portal (Profile → SMS
+  alerts) or the app (Profile → Reminders). Texts say practice, clinician and time only, and end with "Reply STOP
+  to opt out"; a STOP switches that patient's texts off. Same lead time as email reminders.
+- **Repertory:** *Clinical → Repertory* and the chart's *Repertorise* now search Repertorium Publicum (English,
+  built on Kent, 74,481 rubrics) by default, with Kent in German and the starter set in the picker. The data is
+  GPL v3 (`backend/data/homeopathy/repertories/LICENSE.md`).
+
+Tests: `test:sms-reminders` (32), `test:reminders` (26), `homeopathy` (60), `dpa` (16); frontend (259);
+mobile typecheck and 228.
