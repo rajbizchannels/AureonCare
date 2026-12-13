@@ -991,6 +991,27 @@ const api = {
   // never enters JavaScript.
   // `inviteToken` binds the new account to the inviting practice. Without it an OAuth
   // signup has no practice and lands in an empty workspace.
+  // A refused Google/Microsoft sign-in, keeping the 2FA step the server asked for: a code
+  // (mfaTicket) or set-up (enrolmentToken). The provider's one-time code cannot be sent again.
+  _socialSignInError: (status, e, fallback) => {
+    const err = new Error((e.error || fallback) + (e.providerError ? ` [${e.providerError}]` : ''));
+    err.status = status;
+    err.mfaRequired = Boolean(e.mfaRequired);
+    err.mfaTicket = e.mfaTicket || null;
+    err.mfaEnrolmentRequired = Boolean(e.mfaEnrolmentRequired);
+    err.enrolmentToken = e.enrolmentToken || null;
+    return err;
+  },
+  /** The code step after a Google/Microsoft sign-in, for an account with 2FA on. */
+  mfaCodeAtSignIn: async (mfaTicket, code) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/code-at-sign-in`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mfaTicket, code }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'That code is not valid'); e.status = r.status; e.locked = Boolean(data.locked); throw e; }
+    return api._storePortalSessionToken(data);
+  },
   exchangeGoogleCode: async (code, redirectUri, inviteToken) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/auth/oauth/google/exchange`, {
       method: 'POST',
@@ -1000,8 +1021,7 @@ const api = {
       const e = await response.json().catch(() => ({}));
       // providerError is the short OAuth/AADSTS code. Showing it turns an unactionable
       // "try again" into something whoever configured the app can look up.
-      throw new Error((e.error || 'Google sign-in failed')
-        + (e.providerError ? ` [${e.providerError}]` : ''));
+      throw api._socialSignInError(response.status, e, 'Google sign-in failed');
     }
     return api._storePortalSessionToken(await response.json());
   },
@@ -1014,8 +1034,7 @@ const api = {
       const e = await response.json().catch(() => ({}));
       // providerError is the short OAuth/AADSTS code. Showing it turns an unactionable
       // "try again" into something whoever configured the app can look up.
-      throw new Error((e.error || 'Microsoft sign-in failed')
-        + (e.providerError ? ` [${e.providerError}]` : ''));
+      throw api._socialSignInError(response.status, e, 'Microsoft sign-in failed');
     }
     return api._storePortalSessionToken(await response.json());
   },

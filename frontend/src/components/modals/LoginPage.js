@@ -8,6 +8,7 @@ import { microsoftOAuthConfig } from '../../config/oauthConfig';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
 import MfaSetupAtSignIn from './MfaSetupAtSignIn';
+import MfaCodeAtSignIn from './MfaCodeAtSignIn';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -19,6 +20,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
   const [needsMfa, setNeedsMfa] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
   const [enrolmentToken, setEnrolmentToken] = useState(null);
+  const [codeStep, setCodeStep] = useState(null); // { ticket, provider } after Google/Microsoft
   // Signing in had NO busy state at all: you clicked Sign In and the page sat there until
   // the response arrived. On a slow connection that is indistinguishable from a click that
   // missed, so people click again — and this is the first button anyone ever presses.
@@ -45,13 +47,20 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     await addNotification('success', t.loginWelcomePortal || 'Welcome to your patient portal');
   };
 
-  const completeSignIn = async (response) => {
+  const completeSignIn = async (response, message) => {
     api.storeToken(response.token);
     requestPracticeChoice();   // people at several practices pick one next
     setUser(response.user);
     setIsAuthenticated(true);
     routeUserByRole(response.user);
-    await addNotification('success', t.loginSuccessful || 'Login successful');
+    await addNotification('success', message || t.loginSuccessful || 'Login successful');
+  };
+
+  // Google/Microsoft refused with a 2FA step: the code, or setting 2FA up. True when handled.
+  const socialSecondStep = (error, provider) => {
+    if (error && error.mfaTicket) { setCodeStep({ ticket: error.mfaTicket, provider }); return true; }
+    if (error && error.mfaEnrolmentRequired && error.enrolmentToken) { setEnrolmentToken(error.enrolmentToken); return true; }
+    return false;
   };
 
   const handleLogin = async (e) => {
@@ -109,16 +118,9 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         const response = await api.exchangeGoogleCode(codeResponse.code, 'postmessage');
         if (response.portal) { await enterPortal(response); return; }   // a patient account
 
-        api.storeToken(response.token);
-      requestPracticeChoice();   // people at several practices pick one next
-        setUser(response.user);
-        setIsAuthenticated(true);
-
-        // Route user based on their role
-        routeUserByRole(response.user);
-
-        await addNotification('success', t.loginLoggedInGoogle || 'Logged in with Google');
+        await completeSignIn(response, t.loginLoggedInGoogle || 'Logged in with Google');
       } catch (error) {
+        if (socialSecondStep(error, 'Google')) return;
         setLoginError(error.message || t.loginGoogleFailed || 'Google login failed');
       }
     },
@@ -141,16 +143,9 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
       const response = await api.exchangeMicrosoftCode(code, redirectUri, codeVerifier);
       if (response.portal) { await enterPortal(response); return; }   // a patient account
 
-      api.storeToken(response.token);
-      requestPracticeChoice();   // people at several practices pick one next
-      setUser(response.user);
-      setIsAuthenticated(true);
-
-      // Route user based on their role
-      routeUserByRole(response.user);
-
-      await addNotification('success', t.loginLoggedInMicrosoft || 'Logged in with Microsoft');
+      await completeSignIn(response, t.loginLoggedInMicrosoft || 'Logged in with Microsoft');
     } catch (error) {
+      if (socialSecondStep(error, 'Microsoft')) return;
       setLoginError(error.message || t.loginMicrosoftFailed || 'Microsoft login failed');
       console.error('Microsoft login error:', error);
     }
@@ -162,6 +157,11 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
       <MfaSetupAtSignIn theme={theme} api={api} enrolmentToken={enrolmentToken}
         onSignedIn={async (r) => { setEnrolmentToken(null); await completeSignIn(r); }}
         onCancel={() => { setEnrolmentToken(null); setPassword(''); }} />
+    ) : null}
+    {codeStep ? (
+      <MfaCodeAtSignIn theme={theme} api={api} mfaTicket={codeStep.ticket} providerLabel={codeStep.provider}
+        onSignedIn={async (r) => { setCodeStep(null); await completeSignIn(r); }}
+        onCancel={() => setCodeStep(null)} />
     ) : null}
     <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950' : 'bg-gradient-to-br from-gray-100 via-white to-gray-100'}`}>
       <div className={`max-w-md w-full mx-4 rounded-xl border p-8 ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
