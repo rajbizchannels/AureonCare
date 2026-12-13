@@ -493,8 +493,22 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(options)
     });
-    if (!response.ok) throw new Error('Failed to generate 837 file');
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      // 422: details the claim file needs (practice NPI/EIN, member ID, per-line charges...).
+      const err = new Error(body.missing && body.missing.length ? `The claim is missing: ${body.missing.join('; ')}` : (body.error || 'Failed to generate 837 file'));
+      err.missing = body.missing || [];
+      throw err;
+    }
     return response.json();
+  },
+  downloadAdaClaimForm: async (claimId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/claims/${claimId}/ada-form.pdf`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || 'Failed to build the ADA claim form');
+    }
+    return response.blob();
   },
   submit837ToClearinghouse: async (claimId, options = {}) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/edi/837/submit/${claimId}`, {

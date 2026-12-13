@@ -78,6 +78,8 @@ const report = (err) => {
   const mark = await call('PUT', `/api/part2/patients/${pid}/protection`, { token: doctor, body: { protected: true } });
   check(`a clinician marks the patient as Part 2 (got ${mark.status})`, mark.status === 200 && mark.body.protected === true);
 
+  await require('../claimReady')(pool, { schema: S, practiceId: t.practiceId, patientId: pid, payer: 'Test Health Plan' });
+
   // ── without consent, records do not leave ────────────────────────────────────────
   const blocked = await call('GET', `/api/fhir/bundle/${pid}`, { token: admin });
   check(`FHIR export is refused without a Part 2 consent (got ${blocked.status})`, blocked.status === 403 && blocked.body.code === 'part2_consent_required' && /42 CFR Part 2/.test(blocked.body.error));

@@ -107,7 +107,7 @@ const RCMView = ({
 
               addNotification('success', 'EDI 837 file downloaded successfully');
             } catch (err) {
-              addNotification('error', 'Failed to generate EDI 837 file');
+              addNotification('error', err.message || 'Failed to generate EDI 837 file');
             }
             setConfirmModal({ ...confirmModal, isOpen: false });
           }
@@ -433,6 +433,20 @@ const RCMView = ({
                           >
                             <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                           </button>
+                          {(Array.isArray(claim.procedure_codes) ? claim.procedure_codes : []).some((c) => /^D\d{4}$/.test(String(c && c.code ? c.code : c))) && (
+                            <button
+                              onClick={async () => {
+                                try {
+                                  await openPdf(() => api.downloadAdaClaimForm(claim.id), `ADA_${claim.claim_number}.pdf`);
+                                } catch (err) { addNotification('error', err.message || 'Failed to build the ADA claim form'); }
+                              }}
+                              className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
+                              title="ADA claim form (PDF)"
+                              aria-label="ADA claim form (PDF)"
+                            >
+                              <Download className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
+                            </button>
+                          )}
                           <button
                             onClick={() => startSubmit(claim)}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}

@@ -1820,3 +1820,26 @@ Tests: `test:part2` (20), `mfa-session` (47), `session-policy` (11), `clinical-f
 `claim-scrubbing` (36), `clearinghouse-vendors` (51), `portal-data` (63), `billing-extras` (36),
 `practice-extras` (54), `imaging-diary-monitoring` (64), `ncpdp-script` (52), `vendor-tenancy` (26);
 frontend (250).
+
+## Migration 137: complete 837P/837D claims, autopay retries, Part 2 on single entries
+
+1. Paste `backend/migrations/137_claims_autopay_part2_entries.sql` into the Supabase SQL editor (safe to re-run).
+2. Deploy.
+
+What changes for people:
+- **837P no longer uses placeholder details.** It was sending a fake NPI (1234567890), "AureonCare Medical Center"
+  and made-up patient addresses. It now uses the practice's NPI, EIN and primary location (ZIP+4), the patient's
+  own details, and the payer's electronic payer ID. A claim missing any of these is refused with a list of what
+  to fill in (Practice Setup, patient record, the claim). **Before the first claim after this deploy, check each
+  US practice's NPI, tax ID and primary location ZIP+4.**
+- **New claim form:** a charge, units and modifiers for each procedure; prior authorisation number; bill to the
+  primary or the secondary (with what the primary paid and when); attachments sent separately (type, how sent,
+  control number).
+- **Patient chart → Insurance:** group number and electronic payer ID, the policyholder when the patient is a
+  dependant, and a secondary plan. Used by both the 837P and the 837D (2000C patient loop, 2320/2330 other payer).
+- **Dental claims (837D)** carry the same: dependants, secondary plan, prior auth and attachments.
+- **ADA claim form:** a download button on dental claims (RCM → Claims) prints the claim's data numbered as on the
+  ADA Dental Claim Form (J430). The official form itself is the ADA's; copy onto it, or send the sheet where a
+  payer accepts it.
+- "Submit to clearinghouse" used to call the export over the network without the user's session; it now builds
+  the file directly.

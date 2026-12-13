@@ -114,7 +114,8 @@
     "test:clinical": "node backend/test/clinical/clinical-features.test.js",
     "test:wellness": "node backend/test/clinical/nutrition-groups-memberships.test.js",
     "codes:import": "node backend/scripts/import-medical-codes.js",
-    "test:code-import": "node backend/test/platform/code-import.test.js"
+    "test:code-import": "node backend/test/platform/code-import.test.js",
+    "test:claim-files": "node backend/test/rcm/claim-files.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.6.0",

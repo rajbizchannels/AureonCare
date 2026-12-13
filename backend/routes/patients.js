@@ -165,6 +165,57 @@ router.post('/', enforcePatientQuota, async (req, res) => {
   }
 });
 
+/**
+ * Insurance details for claim files (services/claimFiles.js): group number, the policyholder when the
+ * patient is a dependant, and a secondary plan for coordination of benefits. Stored in
+ * patients.insurance_info; the primary payer and member ID stay in insurance / insurance_id.
+ */
+const REL = ['self', 'spouse', 'child', 'other'];
+function cleanInsurance(b) {
+  const t = (v, n = 80) => (v == null ? '' : String(v).trim().slice(0, n));
+  const d = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '').slice(0, 10)) ? String(v).slice(0, 10) : null);
+  const person = (p) => {
+    const x = p && typeof p === 'object' ? p : {};
+    const relationship = REL.includes(x.relationship) ? x.relationship : 'self';
+    if (relationship === 'self') return { relationship };
+    return { relationship, first_name: t(x.first_name), last_name: t(x.last_name), date_of_birth: d(x.date_of_birth),
+      gender: t(x.gender, 10), member_id: t(x.member_id, 50), address: t(x.address, 120), city: t(x.city, 60), state: t(x.state, 30), zip: t(x.zip, 15) };
+  };
+  const out = { group_number: t(b.group_number, 50), payer_id: t(b.payer_id, 30), subscriber: person(b.subscriber) };
+  const sec = b.secondary && typeof b.secondary === 'object' ? b.secondary : null;
+  if (sec && (sec.payer_name || sec.insurance_payer_id || sec.member_id)) {
+    out.secondary = { payer_name: t(sec.payer_name, 120), payer_id: t(sec.payer_id, 30), insurance_payer_id: sec.insurance_payer_id || null,
+      member_id: t(sec.member_id, 50), group_number: t(sec.group_number, 50), subscriber: person(sec.subscriber) };
+  }
+  return out;
+}
+const STAFF_ONLY = (req, res) => {
+  if (req.user && req.user.role === 'patient') { res.status(403).json({ error: 'Staff only' }); return false; }
+  return true;
+};
+router.get('/:id/insurance-details', async (req, res) => {
+  if (!STAFF_ONLY(req, res)) return;
+  try {
+    const { rows: [p] } = await req.db.query('SELECT insurance, insurance_id, insurance_payer_id, insurance_info FROM patients WHERE id::text = $1::text', [req.params.id]);
+    if (!p) return res.status(404).json({ error: 'Patient not found' });
+    const info = p.insurance_info && typeof p.insurance_info === 'object' ? p.insurance_info : {};
+    res.json({ insurance: p.insurance, insurance_id: p.insurance_id, insurance_payer_id: p.insurance_payer_id,
+      group_number: info.group_number || '', payer_id: info.payer_id || '', subscriber: info.subscriber || { relationship: 'self' }, secondary: info.secondary || null });
+  } catch (e) { console.error('insurance details', e); res.status(500).json({ error: 'Failed to load insurance details' }); }
+});
+router.put('/:id/insurance-details', async (req, res) => {
+  if (!STAFF_ONLY(req, res)) return;
+  try {
+    const clean = cleanInsurance(req.body || {});
+    // Merge so other keys (eligibility results and the like) are kept; secondary is replaced or removed.
+    const { rows: [p] } = await req.db.query(
+      `UPDATE patients SET insurance_info = (COALESCE(insurance_info, '{}'::jsonb) - 'secondary') || $1::jsonb, updated_at = NOW()
+        WHERE id::text = $2::text RETURNING insurance_info`, [JSON.stringify(clean), req.params.id]);
+    if (!p) return res.status(404).json({ error: 'Patient not found' });
+    res.json({ ok: true, ...clean, secondary: clean.secondary || null });
+  } catch (e) { console.error('insurance details', e); if (sendDbError(res, e, 'Failed to save insurance details')) return; res.status(500).json({ error: 'Failed to save insurance details' }); }
+});
+
 // Update patient
 router.put('/:id', async (req, res) => {
   const {
