@@ -484,7 +484,7 @@ async function notifyAll(pool, { patient_id, provider_id }, buildMsg) {
       waPhone = person.phone;
     }
 
-    if (waPhone && msg.whatsapp && (!staff || staff.whatsapp)) {
+    if (waPhone && msg.whatsapp && (!staff || staff.whatsapp) && await require('./whatsappPolicy').whatsappAllowed(pool)) {
       await sendWhatsApp(waPhone, msg.whatsapp, msg.whatsappTemplate || null);
     }
 
@@ -865,6 +865,8 @@ const EVENTS = {
 
 /** WhatsApp to one number, initialising the provider first (for senders outside dispatch). */
 async function sendWhatsAppTo(phone, message, template = null, pool = null) {
+  // US practices: never over WhatsApp (no BAA with Meta). Senders pass the practice's connection.
+  if (pool && !(await require('./whatsappPolicy').whatsappAllowed(pool))) return { skipped: 'us_practice' };
   if (pool) await initWhatsApp(pool);
   return sendWhatsApp(phone, message, template);
 }

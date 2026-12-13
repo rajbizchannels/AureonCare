@@ -973,6 +973,7 @@ export const getNavigation = (t = {}) => [
             module: 'admin',
             tab: ADMIN_TABS.WHATSAPP,
             access: 'adminPanel',
+            whatsapp: true, // hidden for US practices
           },
           {
             id: 'settings.telehealthSetup',

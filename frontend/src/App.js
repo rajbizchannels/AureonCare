@@ -1,4 +1,5 @@
 import React from 'react';
+import useWhatsAppAvailable, { whatsappKey } from './hooks/useWhatsAppAvailable';
 import { Bot, X, AlertCircle } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MsalProvider } from '@azure/msal-react';
@@ -311,9 +312,12 @@ function App() {
   const isPatient = user?.role === 'patient';
   // Specialty-specific items (item.feature) show only when the practice's specialties switch them on.
   const clinicalFeatures = useClinicalFeatures(Boolean(user) && !isPatient);
+  // US practices: no WhatsApp anywhere (no BAA with Meta).
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const allowedNavigation = filterNavigation(
     isPatient ? getPatientNavigation(t) : getNavigation(t),
     (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
+      && (!item || !item.whatsapp || whatsappAvailable)
   );
   // The free Listing plan shows only its own screens (the server refuses the rest).
   const navigation = planTier === 'listing' && !isPatient ? pruneNavigation(allowedNavigation, LISTING_NAV) : allowedNavigation;

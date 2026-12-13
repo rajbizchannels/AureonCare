@@ -21,9 +21,17 @@ const fail = (res, e, what) => {
 };
 
 // ── admins: the practice's connection ───────────────────────────────────────────────────────────
+
+// US practices: no WhatsApp (Meta signs no BAA). Reads say so; changes are refused.
+const notForUS = async (req, res, next) => {
+  if (await require('../services/whatsappPolicy').whatsappAllowedForPractice(req.app.locals.pool, practiceOf(req))) return next();
+  if (req.method === 'GET') return res.json({ available: false, usPractice: true, reason: 'WhatsApp is not available for practices in the United States.' });
+  return res.status(403).json({ error: 'WhatsApp is not available for practices in the United States.', code: 'whatsapp_us' });
+};
 const admin = express.Router();
 admin.use(authenticate);
 admin.use(requireAdmin);
+admin.use(notForUS);
 
 admin.get('/', async (req, res) => {
   try {
@@ -72,6 +80,7 @@ admin.delete('/', async (req, res) => {
 // ── everyone: their own phone ───────────────────────────────────────────────────────────────────
 const me = express.Router();
 me.use(resolveActor);
+me.use(notForUS);
 
 const actorContext = async (req) => {
   if (!req.db || !req.tenant) throw new wa.WhatsAppError('Your practice could not be found for this session.', 409, 'no_practice');

@@ -34,6 +34,9 @@ router.post('/:patientId', async (req, res) => {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId } = req.params;
     const { channel_type, is_enabled, contact_info } = req.body;
+    if (channel_type === 'whatsapp' && is_enabled && !(await require('../services/whatsappPolicy').whatsappAllowed(req.db || req.app.locals.pool))) {
+      return res.status(403).json({ error: 'WhatsApp is not available for practices in the United States.', code: 'whatsapp_us' });
+    }
 
     // Check if preference already exists
     const existing = await pool.query(

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
 import SickNoteRequestPanel from '../components/patients/SickNoteRequestPanel';
 import PortalBillsPanel from '../components/portal/PortalBillsPanel';
 import PortalClassesPanel from '../components/portal/PortalClassesPanel';
@@ -42,6 +43,7 @@ const isFormOutstanding = (f) => !FORM_DONE.includes(String(f.status || '').toLo
 const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shellTab, onTabChange, requestedTab = null }) => {
   const { language, setLanguage } = useApp();
   const t = getTranslations(language);
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // profile (overview), appointments, diagnoses, prescriptions, records,
   // forms, bookAppointment — listed in the shell's secondary pane when the
   // portal is rendered inside it.
@@ -2081,7 +2083,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </div>
 
               {/* WhatsApp Notifications Toggle */}
-              <div className="space-y-3">
+              {whatsappAvailable && (<div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <MessageCircle className="w-4 h-4 text-green-500" />
@@ -2119,7 +2121,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     />
                   </div>
                 )}
-              </div>
+              </div>)}
             </div>
           </div>
 

@@ -117,6 +117,8 @@ async function channelsFor(db, { userId, role, eventKey, fallback = false }) {
 /** The settings page: notifications this person may receive, with their current choices. */
 async function settingsFor(db, user) {
   const saved = await savedPrefs(db, [user.id]);
+  const waOk = await require('./whatsappPolicy').whatsappAllowed(db);
+  const keys = waOk ? CHANNEL_KEYS : CHANNEL_KEYS.filter((k) => k !== 'whatsapp');
   const events = [];
   for (const event of CATALOG) {
     if (!(await isEligible(db, event, user.role))) continue;
@@ -130,7 +132,7 @@ async function settingsFor(db, user) {
       }).catch(() => true));
     }
     const channels = {};
-    for (const ch of CHANNEL_KEYS) {
+    for (const ch of keys) {
       if (!channelsOf(event).includes(ch)) { channels[ch] = { offered: false }; continue; }
       const row = saved.find((r) => r.event_key === event.key && r.channel === ch);
       channels[ch] = {
@@ -148,7 +150,7 @@ async function settingsFor(db, user) {
     }
     events.push({ key: event.key, group: event.group, label: event.label, channels, note });
   }
-  return { channels: CHANNELS, events };
+  return { channels: waOk ? CHANNELS : CHANNELS.filter((c) => c.key !== 'whatsapp'), events };
 }
 
 class SettingsError extends Error {
@@ -248,9 +250,9 @@ async function notifyEligible(db, practiceId, eventKey, message, { excludeUserId
         if (res && res.sent) done.channels.push('email');
       }
       if (r.channels.whatsapp && r.phone && message.whatsappText) {
-        await sendWhatsAppTo(r.phone, message.whatsappText,
+        const out = await sendWhatsAppTo(r.phone, message.whatsappText,
           { key: 'general_update', vars: [r.first_name || 'there', message.whatsappSummary || message.inApp] }, db);
-        done.channels.push('whatsapp');
+        if (!(out && out.skipped)) done.channels.push('whatsapp');
       }
       sent.push(done);
     }

@@ -127,7 +127,7 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
       <div className={card}>
         <h3 className={`font-semibold ${text}`}>How patients pay</h3>
         <ul className={`mt-2 text-sm list-disc pl-5 space-y-1 ${muted}`}>
-          <li>Under Billing → Invoices, choose <em>Pay link</em> on a sent invoice and send the link to the patient (email, WhatsApp or SMS).</li>
+          <li>Under Billing → Invoices, choose <em>Pay link</em> on a sent invoice and send the link to the patient (by email or text message).</li>
           <li>Patients signed in to the portal see what they owe and can pay there.</li>
           <li>The Stripe page shows only “Invoice INV-…” and the amount — never the care given.</li>
         </ul>

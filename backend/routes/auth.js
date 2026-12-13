@@ -455,6 +455,8 @@ router.get('/me', authenticate, async (req, res) => {
     const me = toCamelCase(rows[0]);
     me.role = req.user.role;
     me.practiceId = req.user.practiceId || me.practiceId || null;
+    // US practices get no WhatsApp anywhere (services/whatsappPolicy.js); the apps hide it.
+    me.whatsappAvailable = await require('../services/whatsappPolicy').whatsappAllowedForPractice(req.app.locals.pool, me.practiceId);
     res.json(me);
   } catch (error) {
     console.error('Error fetching current user:', error);
