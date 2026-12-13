@@ -2003,6 +2003,8 @@ Tests: `test:eligibility-batch` (25), `test:claim-status` (19), `claim-files` (2
 What changes for people:
 - **Sign-up** shows that two-factor authentication is required; the "workspace ready" page and email notice say
   to have a phone ready.
+- **Google and Microsoft sign-in** follow the same rules: an account with 2FA is asked for its code straight after
+  choosing the account; one without it, in a practice that requires it, sets it up first (web, app and invite page).
 - **First sign-in** (new admin or invited colleague): after the password, a set-up screen shows a QR code (web) or
   an *Add to authenticator app* button (phone), asks for a code, then shows recovery codes to save.
 - **Mobile quick note:** *Record visit*, consent first, transcript labelled Clinician / Patient, *Draft SOAP note
@@ -2011,4 +2013,5 @@ What changes for people:
   3 and 7 days).
 
 Local tests: set `AC_TEST_PROVISION_MFA=off` (ignored in production) so suites that sign in with a password alone
-start from a practice without the requirement. `test:mfa` (57) covers the real default.
+start from a practice without the requirement. `test:mfa` (57) covers the real default; `test:mobile-oauth` (67)
+covers 2FA after Google and Microsoft sign-in.
