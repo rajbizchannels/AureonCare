@@ -1672,7 +1672,9 @@ router.get('/:patientId/meal-plans/:planId/pdf', async (req, res) => {
 router.get('/:patientId/features', async (req, res) => {
   try {
     const f = await require('../services/clinicalFeatures').practiceFeatures(req.app.locals.pool, req.tenant && req.tenant.practiceId);
-    res.json({ groupClasses: !!f.groupClasses, mealPlans: !!f.mealPlans, foodDiary: !!f.foodDiary });
+    // part2: the patient has 42 CFR Part 2 records, so the app shows the Privacy (consents) screen.
+    const part2 = await require('../services/part2').isProtected(portalDb(req), req.params.patientId).catch(() => false);
+    res.json({ groupClasses: !!f.groupClasses, mealPlans: !!f.mealPlans, foodDiary: !!f.foodDiary, part2 });
   } catch (e) { console.error('[portal] features:', e.message); res.status(500).json({ error: 'Failed to load features' }); }
 });
 
