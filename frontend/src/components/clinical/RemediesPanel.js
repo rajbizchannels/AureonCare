@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Leaf, Loader2, Plus, Trash2 } from 'lucide-react';
 import { cj } from './clinicalApi';
+import Repertoriser from './Repertoriser';
 
 const RESPONSE_LABEL = {
   better: 'Better', partly_better: 'Partly better', no_change: 'No change',
@@ -55,6 +56,10 @@ export default function RemediesPanel({ patientId, theme, addNotification }) {
   const [form, setForm] = useState(blank);
   const [saving, setSaving] = useState(false);
   const [pickerKey, setPickerKey] = useState(0);
+  const [showRep, setShowRep] = useState(false);
+  const giveRemedy = async (x) => {
+    try { const r = await cj(`/homeopathy/remedies/${encodeURIComponent(x.abbr)}`); setForm((f) => ({ ...f, remedy: r })); setPickerKey((k) => k + 1); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } catch (e) { addNotification?.('alert', e.message); }
+  };
 
   const load = useCallback(() => cj(`/homeopathy/patients/${patientId}`).then(setRows).catch((e) => { setRows([]); addNotification?.('alert', e.message); }), [patientId, addNotification]);
   useEffect(() => { load(); cj('/homeopathy/library').then(setLib).catch(() => setLib(null)); }, [load]);
@@ -84,6 +89,12 @@ export default function RemediesPanel({ patientId, theme, addNotification }) {
 
   return (
     <div className={`space-y-4 ${dark ? 'text-white' : 'text-gray-900'}`} data-testid="remedies-panel">
+      <div className="flex justify-end">
+        <button type="button" onClick={() => setShowRep((v) => !v)} className={`px-3 py-1.5 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`} aria-expanded={showRep}>
+          {showRep ? 'Hide repertory' : 'Repertorise'}
+        </button>
+      </div>
+      {showRep && <Repertoriser theme={theme} addNotification={addNotification} patientId={patientId} onUseRemedy={giveRemedy} />}
       <div className={card}>
         <h3 className="font-semibold flex items-center gap-2 mb-3"><Leaf className="w-4 h-4" /> Give a remedy</h3>
         <div className="grid gap-2 md:grid-cols-2">

@@ -433,6 +433,15 @@ export const getNavigation = (t = {}) => [
             access: 'ehr',
             feature: 'homeopathy',
           },
+          {
+            id: 'clinical.repertory',
+            label: 'Repertory',
+            description: 'Rubric search and repertorisation',
+            icon: BookOpen,
+            module: 'repertory',
+            access: 'ehr',
+            feature: 'homeopathy',
+          },
         ],
       },
       {
