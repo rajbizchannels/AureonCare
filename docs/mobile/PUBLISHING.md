@@ -155,13 +155,8 @@ sign-in, because lock screens are visible to others.
   (Expo also supports `appVersionSource: "remote"`, where EAS keeps the counter
   server-side. Switch only if you prefer that, and check Expo's "App version
   management" docs.)
-- **Over-the-air updates** are *not* configured: `expo-updates` is not
-  installed. To add them later: `npx expo install expo-updates`, then
-  `eas update:configure`. Set `runtimeVersion` to `{ "policy": "appVersion" }`,
-  add a `channel` to each build profile, and rebuild. OTA can ship JavaScript
-  and asset fixes only. Native or permission changes, and anything that
-  changes what the app does in a way review would care about, still go
-  through store review.
+- **Over-the-air updates** are configured (section 9). An update only reaches
+  builds with the same `expo.version`, so bump it whenever native code changes.
 
 ---
 
