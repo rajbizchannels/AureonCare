@@ -108,6 +108,9 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
   check('prescription marked sent; access code sealed', rrow.erx_status === 'sent' && rrow.erx_reference === s4.body.reference && rrow.erx_simulated && !rrow.erx_access_code.includes(s4.body.accessCode));
   const stx = await call('GET', `/api/eu-erx/prescriptions/${r1}`, De.doctor.token);
   check('status returns the code for the patient', stx.body.status === 'sent' && stx.body.accessCode === s4.body.accessCode);
+  const pdfR = await fetch(`${BASE}/api/prescriptions/print?ids=${r1}`, { headers: { Authorization: `Bearer ${De.doctor.token}` } });
+  const pdfB = Buffer.from(await pdfR.arrayBuffer());
+  check('printout: PDF with the QR image', pdfR.status === 200 && pdfB.slice(0, 4).toString() === '%PDF' && pdfB.includes(Buffer.from('/Subtype /Image')));
   check('second send refused (409)', (await call('POST', `/api/eu-erx/prescriptions/${r1}/send`, De.doctor.token, {})).status === 409);
   const r2 = await De.rx();
   check('next prescription uses the saved KVNR and LANR', (await call('POST', `/api/eu-erx/prescriptions/${r2}/send`, De.doctor.token, {})).status === 200);

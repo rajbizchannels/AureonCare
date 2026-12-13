@@ -1,5 +1,6 @@
 import React from 'react';
 import useWhatsAppAvailable, { whatsappKey } from './hooks/useWhatsAppAvailable';
+import useEuErx from './hooks/useEuErx';
 import { Bot, X, AlertCircle } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MsalProvider } from '@azure/msal-react';
@@ -315,10 +316,13 @@ function App() {
   const clinicalFeatures = useClinicalFeatures(Boolean(user) && !isPatient);
   // US practices: no WhatsApp anywhere (no BAA with Meta).
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
+  // European e-prescribing settings: EU/EEA/CH practices only.
+  const euErx = useEuErx(user && !isPatient ? whatsappKey(user) : null);
   const allowedNavigation = filterNavigation(
     isPatient ? getPatientNavigation(t) : getNavigation(t),
     (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
       && (!item || !item.whatsapp || whatsappAvailable)
+      && (!item || !item.europe || euErx.available)
   );
   // The free Listing plan shows only its own screens (the server refuses the rest).
   const navigation = planTier === 'listing' && !isPatient ? pruneNavigation(allowedNavigation, LISTING_NAV) : allowedNavigation;

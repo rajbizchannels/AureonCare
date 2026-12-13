@@ -188,6 +188,7 @@ router.post('/email', async (req, res) => {
         scope: { entries: ids.map((id) => ({ table: 'prescriptions', id })), diagnosisCodes: ctx.rows.map((r) => r.diagnosis_code).filter(Boolean) } }); }
       catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
     }
+    ctx.erx = await P.erxCodes(ctx.rows);
     const buf = await P.render(ctx);
     const N = require('../services/notificationService');
     const practice = ctx.practice.name || 'Your practice';

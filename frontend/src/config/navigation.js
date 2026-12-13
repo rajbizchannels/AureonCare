@@ -424,7 +424,7 @@ export const getNavigation = (t = {}) => [
             feature: 'medicationMonitoring',
           },
           {
-            // Complementary medicine: homeopathic materia medica and the practice's own remedies.
+            // Homeopathy specialty: homeopathic materia medica and the practice's own remedies.
             id: 'clinical.remedyLibrary',
             label: 'Remedy library',
             description: 'Homeopathic remedies, keynotes and potencies',
@@ -994,6 +994,16 @@ export const getNavigation = (t = {}) => [
             tab: ADMIN_TABS.WHATSAPP,
             access: 'adminPanel',
             whatsapp: true, // hidden for US practices
+          },
+          {
+            id: 'settings.euErx',
+            label: 'E-prescribing (Europe)',
+            description: 'E-Rezept, ordonnance numérique and other national services',
+            icon: Pill,
+            module: 'admin',
+            tab: ADMIN_TABS.EU_ERX,
+            access: 'adminPanel',
+            europe: true, // only for practices in the EU, EEA or Switzerland
           },
           {
             id: 'settings.telehealthSetup',

@@ -18,6 +18,7 @@
 
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
+import useEuErx from '../hooks/useEuErx';
 import PropTypes from 'prop-types';
 import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Check, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Edit2, Bell, BookOpen, Package, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -38,6 +39,7 @@ import DataImportTab from '../components/admin/DataImportTab';
 import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
+import EuErxTab from '../components/admin/EuErxTab';
 import DpaTab from '../components/admin/DpaTab';
 import ModulePermissionsTab from '../components/admin/ModulePermissionsTab';
 import BusyButton from '../components/common/BusyButton';
@@ -288,6 +290,7 @@ const AdminPanelView = ({
   // ==================== CONTEXT ====================
   const { updateUserPreferences, user } = useApp();
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
+  const euErxAvailable = useEuErx(whatsappKey(user)).available;
 
   // ==================== STATE ====================
   const [activeTab, setActiveTab, tabsInShell] = useShellTab(shellTab, onTabChange, ADMIN_TABS.CLINIC);
@@ -457,6 +460,7 @@ const AdminPanelView = ({
       ...(isAdmin(user) && whatsappAvailable ? [{ id: ADMIN_TABS.WHATSAPP, label: 'WhatsApp', icon: MessageCircle }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.DPA, label: 'Data processing agreement', icon: Shield }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.BAA, label: 'Business Associate Agreement', icon: Shield }] : []),
+      ...(isAdmin(user) && euErxAvailable ? [{ id: ADMIN_TABS.EU_ERX, label: 'E-prescribing (Europe)', icon: Shield }] : []),
       { id: ADMIN_TABS.TELEHEALTH, label: t.telehealthSetup || 'Telehealth Setup', icon: Video },
       { id: ADMIN_TABS.HOURS, label: t.workingHours || 'Working Hours', icon: Clock },
       { id: ADMIN_TABS.APPOINTMENTS, label: t.appointmentSettings || 'Appointment Settings', icon: Settings },
@@ -466,7 +470,7 @@ const AdminPanelView = ({
       { id: ADMIN_TABS.ARCHIVE, label: 'Archive Management', icon: Archive },
       { id: ADMIN_TABS.AUDIT, label: 'Audit Logs', icon: FileText },
     ],
-    [t, user, whatsappAvailable]
+    [t, user, whatsappAvailable, euErxAvailable]
   );
 
   // rolePermissionEntries memoised the rows of the coarse module x role matrix. That
@@ -4055,6 +4059,9 @@ const AdminPanelView = ({
           {activeTab === ADMIN_TABS.WHATSAPP && (isAdmin(user)
             ? <WhatsAppTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can connect WhatsApp.</p>)}
+          {activeTab === ADMIN_TABS.EU_ERX && (isAdmin(user)
+            ? <EuErxTab theme={theme} addNotification={addNotification} />
+            : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can set up e-prescribing.</p>)}
           {activeTab === ADMIN_TABS.BAA && (isAdmin(user)
             ? <BaaTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can sign the Business Associate Agreement.</p>)}
