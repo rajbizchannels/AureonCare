@@ -980,6 +980,22 @@ export class ApiClient {
     });
   }
 
+  /** Tap to Pay: a Stripe Terminal connection token for the practice's account, and its location. */
+  terminalConnectionToken(): Promise<{ secret: string; locationId: string; merchantDisplayName?: string }> {
+    return this.request('/billing/terminal/connection-token', { method: 'POST', body: '{}' });
+  }
+
+  /** Tap to Pay: a card-present PaymentIntent for the balance (or `amount`) that the phone collects against. */
+  startTapToPay(
+    invoiceId: string,
+    amount?: number
+  ): Promise<{ intentId: string; clientSecret: string; amount: number; currency: string; status: ReaderPaymentStatus }> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/tap-to-pay`, {
+      method: 'POST',
+      body: JSON.stringify(amount === undefined ? {} : { amount }),
+    });
+  }
+
   readerPaymentStatus(
     invoiceId: string,
     intentId: string,

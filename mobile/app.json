@@ -113,6 +113,17 @@
         }
       ],
       [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "tapToPayCheck": true,
+          "bluetoothBackgroundMode": false,
+          "locationWhenInUsePermission": "Stripe uses your location to confirm card payments taken in person are made at the practice.",
+          "bluetoothPeripheralPermission": "Bluetooth is used only to connect to a card reader.",
+          "bluetoothAlwaysUsagePermission": "Bluetooth is used only to connect to a card reader.",
+          "localNetworkUsagePermission": "The local network is used only to connect to a card reader."
+        }
+      ],
+      [
         "expo-camera",
         {
           "cameraPermission": "Scan the barcode on packaged food to add it to your food diary.",
