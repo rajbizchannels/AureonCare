@@ -244,6 +244,8 @@ class AvailityService {
       deductible: ded ? { total: money(ded.amount !== undefined ? ded.amount : ded.totalAmount), remaining: money(ded.remaining !== undefined ? ded.remaining : ded.remainingAmount) } : null,
       outOfPocket: oop ? { total: money(oop.amount !== undefined ? oop.amount : oop.totalAmount), remaining: money(oop.remaining !== undefined ? oop.remaining : oop.remainingAmount) } : null,
     };
+    const dental = require('../eligibility/dentalBenefits').fromAvaility(plan);
+    if (dental) coverage.dental = dental;
     const errorText = msgs.join('; ');
     const message = status === 'active' ? 'Coverage is active.'
       : status === 'inactive' ? 'Coverage is not active for this date of service.'

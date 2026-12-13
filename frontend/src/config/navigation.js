@@ -167,6 +167,15 @@ export const getNavigation = (t = {}) => [
             module: 'recalls',
             access: 'practiceManagement',
           },
+          {
+            id: 'scheduling.eligibility',
+            label: 'Insurance checks',
+            description: 'Eligibility for the next day’s appointments, checked overnight',
+            icon: ShieldCheck,
+            module: 'eligibilityWorklist',
+            access: 'practiceManagement',
+            usOnly: true,
+          },
         ],
       },
       {

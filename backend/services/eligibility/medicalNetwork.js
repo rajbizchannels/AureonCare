@@ -117,6 +117,9 @@ function parseResponse(json, { serviceType = '30' } = {}) {
     deductible: dedTotal || dedLeft ? { total: dedTotal ? money(dedTotal.benefitAmount) : null, remaining: dedLeft ? money(dedLeft.benefitAmount) : null } : null,
     outOfPocket: oopTotal || oopLeft ? { total: oopTotal ? money(oopTotal.benefitAmount) : null, remaining: oopLeft ? money(oopLeft.benefitAmount) : null } : null,
   };
+  // Dental plans: annual maximum, coverage by category, frequency limits (services/eligibility/dentalBenefits.js).
+  const dental = require('./dentalBenefits').fromMedicalNetwork(r);
+  if (dental) coverage.dental = dental;
 
   const errorText = errors.map((e) => [e.description, e.followupAction].filter(Boolean).join(' — ')).filter(Boolean).join('; ');
   const message = status === 'active' ? 'Coverage is active.'
