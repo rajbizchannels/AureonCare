@@ -1856,3 +1856,28 @@ What changes for people:
 
 Tests: `test:claim-files` (20), `test:part2` (36), `card-payments` (93), `clearinghouse-vendors` (51),
 `clinical-features` (84), `ncpdp-script` (52); frontend (253).
+
+## Migration 138: food barcodes; mobile Part 2, social-account deletion, barcode scanning, OTA updates, Tap to Pay
+
+1. Paste `backend/migrations/138_food_barcodes.sql` into the Supabase SQL editor after 137 (safe to re-run). It adds
+   `practice_foods.gtin` in every practice schema.
+2. Deploy the server and web app.
+3. Mobile: these need a new store build (native modules were added: `expo-camera`, `expo-updates`, Stripe Terminal).
+   Follow `docs/mobile/PUBLISHING.md`: run `eas update:configure` once after `eas init` (section 0.3), and see
+   sections 9 (OTA) and 10 (Tap to Pay).
+
+What changes for people:
+- **Mobile → More → Privacy (patients):** their 42 CFR Part 2 status, consents and disclosures; sign a consent (the
+  same 2.31 elements as the portal) or revoke one. Shown only when the practice has Part 2 on.
+- **Delete my account in the app for Google or Microsoft sign-ins:** confirm with the same provider instead of a
+  password.
+- **Food diary → Scan a barcode:** the camera reads EAN/UPC barcodes; the food is looked up in FoodData Central's
+  branded foods (needs `FDC_API_KEY`, already set) and kept in the practice's foods for next time.
+- **Over-the-air updates:** JavaScript fixes reach installed apps without a store review; a "Restart now" banner
+  appears when one is downloaded.
+- **Tap to Pay on the phone (staff):** Invoices → Card payment → *Tap to Pay on this phone*. Needs Apple's Tap to
+  Pay entitlement for iPhone (request it now; Apple takes a while), the practice address in Settings, and a
+  store build. Test-mode practices use Stripe's simulated reader.
+
+Tests: `card-payments` (101), `imaging-diary-monitoring` (69), `mobile-oauth` (58), `account-deletion` (33),
+`part2` (36); mobile typecheck and 221 tests; web and Android bundles export.

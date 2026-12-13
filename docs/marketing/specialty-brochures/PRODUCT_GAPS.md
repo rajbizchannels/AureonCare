@@ -103,17 +103,18 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 135. Everything below is open; finished work is listed at the end.
+Production has migrations up to 136; 137 and 138 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migration 136 and `backend/data/specialty-packs-sql/part-01.sql` | Pending |
+| 1 | Paste migrations 137 and 138 | Pending |
 | 2 | Set `AC_DB_CA` in Vercel; deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
-| 4 | Mobile: `eas init`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
-| 5 | Test on real phones: staying signed in after sharing, sign out and in, PDF viewer, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour reminder, 3-D Secure fallback, autopay, a card reader | Pending: the web preview cannot run these |
+| 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
+| 4a | Apple Tap to Pay on iPhone entitlement; then add it to `app.json` and rebuild | Pending: request now, Apple reviews it (guide section 10) |
+| 5 | Test on real phones: staying signed in after sharing, sign out and in, PDF viewer, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour reminder, 3-D Secure fallback, autopay, a card reader, Tap to Pay (iPhone XS+ and an NFC Android), barcode scanning, an OTA update, the Privacy screen, deleting a Google/Microsoft account | Pending: the web preview cannot run these |
 | 6 | Counsel reviews `/dpa.html`, `/subprocessors.html`, `/hipaa.html` and the privacy policy's Part 2 section | Pending |
 | 7 | Meta WhatsApp setup | Optional |
 
@@ -140,27 +141,22 @@ Production has migrations up to 135. Everything below is open; finished work is 
 | Optum: real pre-auth and claim submission | Stand-ins until Optum's endpoints and a contract |
 | Surescripts, Optum, Labcorp | Built; need contracts and credentials |
 | 837D: first test file through a live clearinghouse | Built to 005010X224A2, tested locally |
-| 837D: secondary insurance, dependants, prior-auth numbers, attachments; ADA paper form | Not built |
-| 837P generator still uses placeholder provider details | Pre-existing; the 837D uses the practice's real NPI, EIN and address |
+| 837P/837D: first files with real practice NPI/EIN | Check each US practice's NPI, tax ID and ZIP+4 before the first claim |
+| ADA claim form | A numbered data sheet; the official J430 form is the ADA's own |
 
 ### Web app
 
 | Item | Notes |
 |---|---|
-| Autopay retries | A failed charge is recorded and the patient told; not retried |
-| Part 2: protecting single entries rather than the whole patient | Today the whole patient is protected |
-| Part 2: patient signs the consent in the portal | Consents are recorded by staff (paper or electronic) |
+| Autopay retry schedule | Fixed at 1, 3 and 7 days; not configurable per practice |
 
 ### Mobile app
 
 | Item | Notes |
 |---|---|
-| Part 2 consents and disclosures in the app | Shown in the web portal only |
-| Tap to Pay on the phone (no reader) | Needs Stripe's native Terminal SDK and Apple's entitlement |
-| Nurses and Invoices | Hidden unless a practice grants nurses Accounts access |
-| Google/Microsoft-only accounts deleting in the app | Sent to the web or email route |
-| Barcode scanning in the food diary | Not built |
-| Over-the-air updates (`expo-updates`) | Not set up |
+| Nurses and Invoices | Hidden unless a practice grants nurses Accounts access (deliberate) |
+| Part 2 single-entry marking | Staff mark entries on the web; the app shows the patient's own consents |
+| Barcode scanning | Only packaged foods in FoodData Central's branded list (mostly US products) |
 
 ### Product
 
@@ -192,7 +188,11 @@ calendar, food diary, push notifications, quick notes, saved cards, card readers
 YouTube demo videos, brochures without photo placeholders; mobile sign-out after sharing and the CSRF error,
 the 24-hour push reminder, autopay, web saved cards, the plain invoice PDF, 837D dental claims; migrations
 132–135, the Stripe `payment_intent.succeeded` event, `FDC_API_KEY`; the packs SQL file; 42 CFR Part 2;
-the HIPAA review, 30-minute default sign-out, verified database TLS, the HIPAA badge and page.
+the HIPAA review, 30-minute default sign-out, verified database TLS, the HIPAA badge and page; complete 837P
+and 837D (dependants, secondary insurance, prior auth, attachments, real practice details), the ADA claim form
+sheet, autopay retries, Part 2 on single entries, patients signing Part 2 consents in the portal; mobile Privacy
+screen, Google/Microsoft account deletion in the app, food-diary barcode scanning, over-the-air updates, Tap to
+Pay on the phone.
 
 ## 5. Readiness by audience (after steps 1–3)
 
