@@ -95,6 +95,34 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Printing onto pre-printed ADA forms: the practice's alignment offset and a test page.
+//   GET /ada-print/settings  → { offsetXmm, offsetYmm, edition }
+//   PUT /ada-print/settings  { offsetXmm, offsetYmm }  (admin, billing manager)
+//   GET /ada-print/alignment.pdf
+router.get('/ada-print/settings', async (req, res) => {
+  try { res.json(await require('../services/adaFormPrint').offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId)); } catch (e) {
+    console.error('[claims] ADA print settings failed:', e.message); res.status(500).json({ error: 'Could not read the ADA print settings.' });
+  }
+});
+router.put('/ada-print/settings', require('../middleware/auth').authorize('admin', 'billing_manager'), async (req, res) => {
+  try { res.json(await require('../services/adaFormPrint').saveOffsets(req.app.locals.pool, req.tenant && req.tenant.practiceId, req.body || {})); } catch (e) {
+    if (e.status === 400) return res.status(400).json({ error: e.message });
+    console.error('[claims] ADA print settings save failed:', e.message); res.status(500).json({ error: 'Could not save the ADA print settings.' });
+  }
+});
+router.get('/ada-print/alignment.pdf', async (req, res) => {
+  try {
+    const P = require('../services/adaFormPrint');
+    const offsets = await P.offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="ADA_alignment.pdf"');
+    P.renderAlignment(res, offsets);
+  } catch (e) {
+    console.error('[claims] ADA alignment page failed:', e.message);
+    if (!res.headersSent) res.status(500).json({ error: 'Could not build the alignment page.' });
+  }
+});
+
 // Get single claim
 // ADA Dental Claim Form data sheet (services/adaClaimForm.js): the form's numbered fields for a dental claim.
 router.get('/:id/ada-form.pdf', async (req, res) => {
@@ -106,6 +134,13 @@ router.get('/:id/ada-form.pdf', async (req, res) => {
     await require('../services/part2').authorizeDisclosure(req, { patientId: d.c.patient_id, purpose: 'payment', recipient: d.p.payer.name || 'Payer', description: `ADA claim form for claim ${d.c.claim_number}`,
       scope: { entries: [{ table: 'claims', id: d.c.id }], diagnosisCodes: require('../services/claimFiles').arr(d.c.diagnosis_codes) } });
     res.setHeader('Content-Type', 'application/pdf');
+    if (req.query.print === 'form') {
+      // Data only, placed to print onto the pre-printed red ADA form (services/adaFormPrint.js).
+      const P = require('../services/adaFormPrint');
+      const offsets = await P.offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+      res.setHeader('Content-Disposition', `attachment; filename="ADA_print_${d.c.claim_number}.pdf"`);
+      return P.renderOnForm(d, res, offsets);
+    }
     res.setHeader('Content-Disposition', `attachment; filename="ADA_${d.c.claim_number}.pdf"`);
     ada.render(d, res);
   } catch (e) {
