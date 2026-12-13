@@ -1,4 +1,8 @@
--- Migration 140: homeopathic remedy library (complementary medicine practices).
+-- Migration 140: Homeopathy specialty and its remedy library.
+--
+-- public.specialties gains 'homeopathy' (NUCC taxonomy 175L00000X, Homeopath). The remedy library
+-- and the chart's Remedies tab are only for practices with this specialty. Then run the specialty
+-- pack load (npm run packs:load, or paste the output of npm run packs:sql) to add its pack.
 --
 -- Per practice schema (template + every tenant):
 --   practice_remedies           remedies a practice adds to the built-in library
@@ -8,6 +12,10 @@
 -- Tenant-runner twin: tenant/042_homeopathy.sql.
 
 SET search_path TO public;
+
+INSERT INTO public.specialties (code, name, taxonomy_code, is_active, sort_order)
+VALUES ('homeopathy', 'Homeopathy', '175L00000X', true, 0)
+ON CONFLICT (code) DO NOTHING;
 
 INSERT INTO control.tenant_tables (table_name, sort_order) VALUES ('practice_remedies', 710), ('homeopathic_prescriptions', 711)
 ON CONFLICT (table_name) DO NOTHING;

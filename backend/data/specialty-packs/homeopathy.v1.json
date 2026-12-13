@@ -1,0 +1,337 @@
+{
+  "code": "homeopathy",
+  "version": 1,
+  "label": "Homeopathy",
+  "description": "Starting configuration for classical homeopathy practices: first case-taking consultation, follow-ups and acute consultations, with homeopathic case-taking and follow-up forms. Switches on the remedy library and the Remedies tab in the patient chart.",
+  "modules": {
+    "hide": [
+      "camps",
+      "rcm"
+    ]
+  },
+  "terminology": {
+    "provider": "Homeopath",
+    "providers": "Homeopaths",
+    "appointment": "Consultation",
+    "appointments": "Consultations"
+  },
+  "appointmentTypes": [
+    {
+      "name": "Homeopathic Case-taking",
+      "durationMinutes": 90,
+      "color": "#7C3AED",
+      "displayOrder": 10
+    },
+    {
+      "name": "Homeopathic Follow-up",
+      "durationMinutes": 30,
+      "color": "#2563EB",
+      "displayOrder": 20
+    },
+    {
+      "name": "Acute Consultation",
+      "durationMinutes": 20,
+      "color": "#DC2626",
+      "displayOrder": 30
+    },
+    {
+      "name": "Child Case-taking",
+      "durationMinutes": 60,
+      "color": "#059669",
+      "displayOrder": 40
+    }
+  ],
+  "serviceCategories": [
+    {
+      "name": "Consultations",
+      "icon": "clipboard-list",
+      "displayOrder": 10
+    },
+    {
+      "name": "Remedies",
+      "icon": "leaf",
+      "displayOrder": 20
+    }
+  ],
+  "offerings": [
+    {
+      "name": "Homeopathic Case-taking (first consultation)",
+      "categoryName": "Consultations",
+      "durationMinutes": 90
+    },
+    {
+      "name": "Homeopathic Follow-up",
+      "categoryName": "Consultations",
+      "durationMinutes": 30
+    },
+    {
+      "name": "Acute Consultation",
+      "categoryName": "Consultations",
+      "durationMinutes": 20
+    },
+    {
+      "name": "Child Case-taking",
+      "categoryName": "Consultations",
+      "durationMinutes": 60
+    },
+    {
+      "name": "Remedy Dispensed",
+      "categoryName": "Remedies",
+      "durationMinutes": 5
+    }
+  ],
+  "formTemplates": [
+    {
+      "slug": "homeopathic-case-taking",
+      "name": "Homeopathic Case-taking",
+      "description": "First homeopathic consultation: presenting complaint, modalities, generals, mind and emotions, and the remedy given.",
+      "templateType": "clinical",
+      "categorySlug": "complementary_medicine",
+      "version": "1.0",
+      "subcategory": "Homeopathic Case-taking",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "complementary"
+      ],
+      "complianceTags": [],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "session_date",
+          "type": "date",
+          "label": "Session date",
+          "required": true
+        },
+        {
+          "id": "presenting_complaint",
+          "type": "textarea",
+          "label": "Presenting complaint, in the client’s own words",
+          "required": true
+        },
+        {
+          "id": "onset",
+          "type": "textarea",
+          "label": "Onset and what preceded it"
+        },
+        {
+          "id": "modalities_better",
+          "type": "textarea",
+          "label": "Better for (time, temperature, position, motion, food…)"
+        },
+        {
+          "id": "modalities_worse",
+          "type": "textarea",
+          "label": "Worse for"
+        },
+        {
+          "id": "heading_generals",
+          "type": "heading",
+          "label": "Generals"
+        },
+        {
+          "id": "thermal",
+          "type": "select",
+          "label": "Thermal state",
+          "options": [
+            "Chilly",
+            "Warm-blooded",
+            "Variable"
+          ]
+        },
+        {
+          "id": "food_desires",
+          "type": "textarea",
+          "label": "Food desires and aversions"
+        },
+        {
+          "id": "thirst",
+          "type": "select",
+          "label": "Thirst",
+          "options": [
+            "Thirsty, large amounts",
+            "Thirsty, small sips",
+            "Thirstless"
+          ]
+        },
+        {
+          "id": "sleep_dreams",
+          "type": "textarea",
+          "label": "Sleep, position and dreams"
+        },
+        {
+          "id": "mind_emotions",
+          "type": "textarea",
+          "label": "Mind and emotions"
+        },
+        {
+          "id": "heading_prescription",
+          "type": "heading",
+          "label": "Remedy"
+        },
+        {
+          "id": "remedy",
+          "type": "text",
+          "label": "Remedy",
+          "required": true
+        },
+        {
+          "id": "potency",
+          "type": "select",
+          "label": "Potency",
+          "required": true,
+          "options": [
+            "6C",
+            "12C",
+            "30C",
+            "200C",
+            "1M",
+            "10M",
+            "LM1",
+            "LM2",
+            "LM3",
+            "Other"
+          ]
+        },
+        {
+          "id": "dosing",
+          "type": "text",
+          "label": "Dosing and repetition"
+        },
+        {
+          "id": "rationale",
+          "type": "textarea",
+          "label": "Reasoning for the prescription"
+        },
+        {
+          "id": "conventional_care",
+          "type": "paragraph",
+          "label": "Remind the client not to stop prescribed medicines and to see their doctor for anything new, severe or worsening."
+        },
+        {
+          "id": "practitioner_signature",
+          "type": "signature",
+          "label": "Practitioner signature",
+          "required": true
+        }
+      ]
+    },
+    {
+      "slug": "homeopathic-follow-up",
+      "name": "Homeopathic Follow-up",
+      "description": "Homeopathic follow-up: response to the remedy and the next prescription.",
+      "templateType": "clinical",
+      "categorySlug": "complementary_medicine",
+      "version": "1.0",
+      "subcategory": "Homeopathic Follow-up",
+      "languages": [
+        "en"
+      ],
+      "tags": [
+        "complementary"
+      ],
+      "complianceTags": [],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "patient_name",
+          "type": "text",
+          "label": "Patient Name",
+          "required": true
+        },
+        {
+          "id": "session_date",
+          "type": "date",
+          "label": "Session date",
+          "required": true
+        },
+        {
+          "id": "previous_remedy",
+          "type": "text",
+          "label": "Remedy and potency last given"
+        },
+        {
+          "id": "response",
+          "type": "select",
+          "label": "Response",
+          "required": true,
+          "options": [
+            "Improved",
+            "Initial aggravation, then improved",
+            "No change",
+            "Worse",
+            "New symptoms appeared"
+          ]
+        },
+        {
+          "id": "response_notes",
+          "type": "textarea",
+          "label": "What changed"
+        },
+        {
+          "id": "decision",
+          "type": "select",
+          "label": "Decision",
+          "options": [
+            "Wait and watch",
+            "Repeat the remedy",
+            "Change potency",
+            "Change remedy",
+            "Refer to doctor"
+          ]
+        },
+        {
+          "id": "remedy",
+          "type": "text",
+          "label": "Remedy now given"
+        },
+        {
+          "id": "potency",
+          "type": "select",
+          "label": "Potency",
+          "options": [
+            "6C",
+            "12C",
+            "30C",
+            "200C",
+            "1M",
+            "10M",
+            "LM1",
+            "LM2",
+            "LM3",
+            "Other"
+          ]
+        },
+        {
+          "id": "dosing",
+          "type": "text",
+          "label": "Dosing and repetition"
+        },
+        {
+          "id": "practitioner_signature",
+          "type": "signature",
+          "label": "Practitioner signature",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "defaultAppointmentDuration": 30,
+    "slotIntervalMinutes": 15
+  },
+  "reports": {
+    "show": [
+      "clinical",
+      "operational",
+      "financial"
+    ]
+  }
+}

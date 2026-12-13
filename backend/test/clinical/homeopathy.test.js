@@ -1,5 +1,5 @@
 // Homeopathic remedy library (migration 140): built-in materia medica, practice remedies, remedies
-// given to a patient with the response at follow-up. Only for complementary medicine practices.
+// given to a patient with the response at follow-up. Only for practices with the Homeopathy specialty.
 const path = require('path');
 const crypto = require('crypto');
 const zlib = require('zlib');
@@ -62,11 +62,13 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
     return { ...t, schema: t.tenant.schema_name, ...u, patient };
   };
 
-  const Cm = await mk('Compl', ['complementary_medicine']);
+  const Cm = await mk('Homeo', ['homeopathy']);
+  const Cx = await mk('Compl', ['complementary_medicine']);
   const Dn = await mk('Dental', ['dentistry']);
   const D = Cm.doctor.token;
 
   // ── Gating ─────────────────────────────────────────────────────────────────────
+  check('complementary medicine without homeopathy: library refused (403)', (await call('GET', '/api/homeopathy/remedies', Cx.doctor.token)).status === 403);
   check('dentistry practice: library refused (403)', (await call('GET', '/api/homeopathy/remedies', Dn.doctor.token)).status === 403);
   check('receptionist refused by role (403)', (await call('GET', '/api/homeopathy/remedies', Cm.receptionist.token)).status === 403);
   check('no sign-in: 401', (await call('GET', '/api/homeopathy/remedies')).status === 401);
@@ -90,7 +92,7 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
   const add = await call('POST', '/api/homeopathy/remedies', D, { abbr: 'Lac-h.', name: 'Lac humanum', common: 'Human milk', kingdom: 'animal', keynotes: 'Practice note.' });
   check('add a practice remedy', add.status === 201 && add.body.source === 'practice');
   check('practice remedy is searchable', (await call('GET', '/api/homeopathy/remedies?q=lac hum', D)).body.some((r) => r.abbr === 'Lac-h.'));
-  const Cm2 = await mk('Compl2', ['complementary_medicine']);
+  const Cm2 = await mk('Homeo2', ['homeopathy']);
   check('practice remedy not visible to another practice', (await call('GET', '/api/homeopathy/remedies/Lac-h.', Cm2.doctor.token)).status === 404);
 
   // ── Remedies given ─────────────────────────────────────────────────────────────
@@ -120,5 +122,5 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
 
   // ── Feature map ────────────────────────────────────────────────────────────────
   const st = await call('GET', '/api/practice-setup/state', Cm.admin.token);
-  check('practice setup reports the homeopathy feature', st.status === 200 && JSON.stringify(st.body).includes('complementary_medicine'));
+  check('practice setup reports the Homeopathy specialty', st.status === 200 && (st.body.specialtyCodes || []).includes('homeopathy'));
 })().then(() => report(), report);
