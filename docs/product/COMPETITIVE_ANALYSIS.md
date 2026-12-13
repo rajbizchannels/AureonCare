@@ -2,7 +2,9 @@
 
 **Comparison with Leading Healthcare Practice Management Systems**
 
-This document provides a comprehensive comparison of AureonCare against four leading healthcare practice management platforms:
+This document compares AureonCare with leading practice management platforms. The current comparison
+(13 December 2026, first section below) covers SimplePractice, Carepatron, Jane, Practice Better, Tebra
+and eClinicalWorks. The original analysis covered four platforms:
 - **SimplePractice** - Health & wellness practice management
 - **Medesk** - Medical practice management with inventory
 - **AthenaOne** - Enterprise healthcare platform with AI
@@ -10,7 +12,36 @@ This document provides a comprehensive comparison of AureonCare against four lea
 
 ---
 
-## Status update — 22 November 2026 (revised the same day after the build-out)
+## Status update — 13 December 2026 (current)
+
+This section supersedes the 22 November table below. The comparison is now against the products
+practices actually shortlist: **SimplePractice, Carepatron, Jane, Practice Better, Tebra and
+eClinicalWorks** (the published comparison page is `docs/marketing/comparison/index.html`).
+**Closed** means a practice can use it today; **awaiting go-live** means it is built and tested but
+needs an outside contract, account or onboarding; **open** means it is still a gap.
+
+| Area | Status | What exists now | What is still missing |
+|------|--------|-----------------|------------------------|
+| **AI scribe and visit recording** | ✅ Closed | Records the visit on the web (microphone, optionally a video call's sound) and in the phone app, only after the patient's consent is recorded; three-minute parts go to the practice's own speech-to-text account (Deepgram US/EU or a Whisper-compatible service) and no audio is kept; transcript labelled Clinician / Patient; the scribe drafts the SOAP note, codes, medications and labs from it; clinician reviews and attests. | A BAA with the speech-to-text provider before US use. No in-room ambient device. |
+| **Insurance eligibility** | 🟡 Awaiting go-live | Real-time 270/271 through Optum or Availity; **nightly checks for the next day's appointments** with a worklist; **dental benefits**: annual maximum left, coverage by category, frequency limits with last service dates, waiting periods, orthodontics. | A clearinghouse contract; field names confirmed against a live account. |
+| **Claims** | 🟡 Awaiting go-live | 837P and 837D to 5010 (dependants, secondary insurance, prior auth, attachments); claim scrubbing; **payer claim status (276/277)** nightly and on demand, a *Needs follow-up* list, denials opened automatically; **printing on pre-printed ADA 2019 forms** with per-practice alignment. | A clearinghouse contract and first live files; ADA print positions calibrated on a real form; ERA (835) files are uploaded and posted, but not yet fetched from the clearinghouse automatically. |
+| **Security** | ✅ Closed | **Two-factor sign-in required for every new practice** and cannot be switched off; staff set it up during their first sign-in (web and app); 42 CFR Part 2 consents and entry flags; 30-minute idle sign-out. | Supabase on a plan that signs a BAA, so the product can say "HIPAA compliant". |
+| **Mobile apps** | ✅ Closed | One app for staff and patients: schedule, chart summary, quick notes with **visit recording and AI drafting**, e-prescribing, waitlist, card readers and Tap to Pay; booking, rescheduling, forms, messages, bills, autopay, food diary with barcode scanning, Part 2 consents. | Store release and real-device testing. |
+| **E-prescribing** | 🟡 Awaiting go-live | US (NCPDP SCRIPT to Surescripts), six European countries and NHS EPS. | Certification and national onboarding; national drug databases. |
+| **Specialty depth** | ✅ Ahead | Dental chart and treatment plans, nutrition (meal plans, food diary), homeopathy (remedy library, Kent-based repertory), psychiatry measures and monitoring, Part 2. | Clinician review of each pack's content. |
+| **Certification** | ❌ Open | — | ONC certification (needed by US practices in Medicare incentive programmes); Tebra and eClinicalWorks have it. |
+
+**Where the leaders are still ahead:** live insurance claims with remittances arriving automatically (SimplePractice, Tebra,
+eClinicalWorks), ONC certification (Tebra, eClinicalWorks), signed BAAs across the hosting chain, and
+review volume on G2 and Capterra.
+
+**Where AureonCare is ahead:** specialty packs set up at sign-up, dental charting with 837D and ADA
+printing in the same product as therapy and nutrition tools, European e-prescribing and five interface
+languages including Arabic, 42 CFR Part 2, WhatsApp messaging, and price (from €49 per practice).
+
+---
+
+## Status update — 22 November 2026 (historical; see 13 December above)
 
 Re-checked against the code and the production database for five areas. **Closed** means a
 practice can use it today; **partly closed** means the screens and records exist but the outside
@@ -31,17 +62,19 @@ connection or automation is missing; **open** means it is still a gap.
 
 AureonCare currently provides a strong foundation with core EHR, appointment scheduling, billing, telehealth, and RBAC features. However, significant gaps exist in AI automation, clinical decision support, inventory management, laboratory integration, patient engagement tools, and revenue cycle optimization.
 
-**Key Gaps Identified:**
-- ✅ AI-powered clinical documentation — AI scribe drafts notes from visit text (ambient audio capture still open)
-- ❌ No clinical decision support system (CDSS)
-- ✅ Inventory/supply chain management — module live with low-stock alerts (per-site stock and appointment billing still open)
+**Key Gaps Identified** (updated 13 December 2026; the detailed sections below date from the first
+analysis and are kept for history):
+- ✅ AI clinical documentation — visit recording (web and phone, with consent) and AI-drafted SOAP notes
+- ❌ No clinical decision support system (CDSS) beyond drug-interaction and allergy checks and monitoring alerts
+- ✅ Inventory/supply chain management — module live with low-stock alerts (per-site stock still open)
 - 🟡 Laboratory: orders and results in-app; no lab connected (Labcorp needs their onboarding, not just keys)
-- ❌ No automated appointment reminders
-- ❌ Limited patient engagement tools
-- ✅ Claim scrubbing before submission: rule checks + AI review, enforced (payer edit libraries such as NCCI not loaded)
-- 🟡 Real-time eligibility verification built (270/271); needs the practice's clearinghouse account
-- 🟡 ePrescribe over NCPDP SCRIPT built; needs Surescripts certification, SPIs and EPCS; no medication history
-- ❌ No population health management
+- ✅ Appointment reminders — email, SMS (Twilio or Vonage), WhatsApp and push
+- ✅ Patient engagement — portal, mobile app, online booking and rescheduling, forms, secure messages, autopay
+- ✅ Claim scrubbing before submission (payer edit libraries such as NCCI not loaded)
+- 🟡 Eligibility (real-time and nightly, with dental benefits) and claim status — built; need a clearinghouse contract
+- 🟡 E-prescribing (US, six European countries, NHS EPS) — built; need certification and onboarding
+- ✅ Two-factor sign-in required for every new practice
+- ❌ ONC certification; fetching ERAs (835) from the clearinghouse automatically (upload works); population health management
 
 ---
 

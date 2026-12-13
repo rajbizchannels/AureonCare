@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View,
+  Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
 } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { ArrowLeft, Server, ShieldCheck } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { ErrorNote, PrimaryButton, Screen } from '@/components/ui';
@@ -22,12 +23,16 @@ import { makeStyles, useTheme } from '@/theme';
 type Step =
   | { name: 'credentials' }
   | { name: 'second-factor'; prompt: string }
-  | { name: 'enrol-elsewhere'; prompt: string };
+  | { name: 'enrol-elsewhere'; prompt: string }
+  // The practice requires 2FA and this account has none: set it up here, then sign in.
+  | { name: 'enrol'; ticket: string; setup: { base32: string; otpauthUrl: string; qrDataUrl: string | null } | null }
+  | { name: 'recovery-codes'; codes: string[]; enter: () => Promise<void> };
 
 export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPractice?: () => void }> = ({ onOpenServer, onOpenFindPractice }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { signInWithPassword, signInWithProvider, serverUrl, endedReason } = useSession();
+  const { signInWithPassword, signInWithProvider, startMfaSetup, finishMfaSetup, serverUrl, endedReason } = useSession();
+  const [savedCodes, setSavedCodes] = useState(false);
   const [providerBusy, setProviderBusy] = useState<Provider | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -48,7 +53,15 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
           setStep({ name: 'second-factor', prompt: outcome.message });
           setCode('');
         } else if (outcome.kind === 'mfa-enrolment-required') {
-          setStep({ name: 'enrol-elsewhere', prompt: outcome.message });
+          if (outcome.enrolmentToken) {
+            const ticket = outcome.enrolmentToken;
+            setStep({ name: 'enrol', ticket, setup: null });
+            setCode('');
+            const setup = await startMfaSetup(ticket);
+            setStep({ name: 'enrol', ticket, setup });
+          } else {
+            setStep({ name: 'enrol-elsewhere', prompt: outcome.message });
+          }
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Could not sign in.');
@@ -56,8 +69,27 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
         setBusy(false);
       }
     },
-    [email, password, signInWithPassword]
+    [email, password, signInWithPassword, startMfaSetup]
   );
+
+  const finishEnrol = useCallback(async () => {
+    if (step.name !== 'enrol') return;
+    const trimmed = code.trim();
+    if (trimmed.length < 6) {
+      setError('Enter the 6-digit code from your authenticator app.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { backupCodes, enter } = await finishMfaSetup(step.ticket, trimmed);
+      setSavedCodes(false);
+      setStep({ name: 'recovery-codes', codes: backupCodes, enter });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'That code is not valid.');
+    } finally {
+      setBusy(false);
+    }
+  }, [step, code, finishMfaSetup]);
 
   // Google / Microsoft open the system browser; the server does the provider sign-in and
   // the answer opens the same shell a password would (staff, or the patient's portal).
@@ -224,6 +256,71 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
                 <Text style={styles.backLabel}>Use a different account</Text>
               </Pressable>
             </>
+          ) : step.name === 'enrol' ? (
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: space.lg }}>
+              <View style={styles.badge}>
+                <ShieldCheck size={18} color={colors.accent} />
+              </View>
+              <Text style={styles.title}>Set up two-factor</Text>
+              <Text style={styles.subtitle}>
+                Your practice requires a code from an authenticator app as well as your password. Install one
+                (Google or Microsoft Authenticator, 1Password, Authy or similar) if you have not already.
+              </Text>
+              {step.setup ? (
+                <>
+                  <PrimaryButton label="Add to authenticator app" style={styles.submit}
+                    onPress={() => { void Linking.openURL(step.setup!.otpauthUrl).catch(() => setError('No authenticator app opened. Copy the key below into it instead.')); }} />
+                  <Text style={styles.hint}>Or type this key into the app:</Text>
+                  <Pressable accessibilityRole="button" accessibilityLabel="Copy key"
+                    onPress={() => { void Clipboard.setStringAsync(step.setup!.base32); }}>
+                    <Text selectable style={styles.keyText} testID="mfa-key">{step.setup.base32}</Text>
+                  </Pressable>
+                  {step.setup.qrDataUrl ? (
+                    <>
+                      <Text style={styles.hint}>Using another device? Scan this:</Text>
+                      <Image source={{ uri: step.setup.qrDataUrl }} style={{ width: 180, height: 180, alignSelf: 'center', backgroundColor: '#fff', marginVertical: space.sm }}
+                        accessibilityLabel="QR code for your authenticator app" />
+                    </>
+                  ) : null}
+                  <View style={styles.field}>
+                    <Text style={styles.label}>Six-digit code from the app</Text>
+                    <TextInput value={code} onChangeText={setCode} keyboardType="number-pad" textContentType="oneTimeCode"
+                      autoComplete="one-time-code" maxLength={8} onSubmitEditing={finishEnrol} returnKeyType="go"
+                      accessibilityLabel="Six-digit code"
+                      style={[styles.input, styles.codeInput, error ? styles.inputError : null]} />
+                  </View>
+                </>
+              ) : <Text style={styles.hint}>Preparing set-up…</Text>}
+              {error ? <ErrorNote message={error} /> : null}
+              {step.setup ? <PrimaryButton label="Turn on and sign in" onPress={finishEnrol} busy={busy} style={styles.submit} /> : null}
+              <Pressable onPress={restart} accessibilityRole="button" style={styles.backRow}>
+                <ArrowLeft size={14} color={colors.textSecondary} />
+                <Text style={styles.backLabel}>Cancel and go back</Text>
+              </Pressable>
+            </ScrollView>
+          ) : step.name === 'recovery-codes' ? (
+            <ScrollView contentContainerStyle={{ paddingBottom: space.lg }}>
+              <Text style={styles.title}>Save your recovery codes</Text>
+              <Text style={styles.subtitle}>
+                Two-factor authentication is on. Each code signs you in once if you lose your phone. They are not shown again.
+              </Text>
+              <View testID="recovery-codes" style={styles.field}>
+                {step.codes.map((c) => <Text key={c} selectable style={styles.codeLine}>{c}</Text>)}
+              </View>
+              <Pressable accessibilityRole="button" onPress={() => { void Clipboard.setStringAsync(step.codes.join('\n')); }} style={styles.backRow}>
+                <Text style={styles.backLabel}>Copy all codes</Text>
+              </Pressable>
+              <View style={styles.switchRow}>
+                <Switch value={savedCodes} onValueChange={setSavedCodes} accessibilityLabel="I have saved my recovery codes" />
+                <Text style={styles.switchLabel}>I have saved my recovery codes</Text>
+              </View>
+              {error ? <ErrorNote message={error} /> : null}
+              <PrimaryButton label="Continue" disabled={!savedCodes} busy={busy} style={styles.submit}
+                onPress={async () => {
+                  setBusy(true);
+                  try { await step.enter(); } catch (e) { setError(e instanceof Error ? e.message : 'Could not sign in.'); } finally { setBusy(false); }
+                }} />
+            </ScrollView>
           ) : (
             <>
               <Text style={styles.title}>Set up two-factor</Text>
@@ -307,6 +404,11 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
     ...type.md,
   },
   codeInput: { ...type.display, letterSpacing: 6, textAlign: 'center' },
+  keyText: { ...type.md, color: c.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), padding: space.sm,
+    borderRadius: radius.md, borderWidth: 1, borderColor: c.border, backgroundColor: c.raised, textAlign: 'center' },
+  codeLine: { ...type.md, color: c.text, fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), paddingVertical: 2 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
+  switchLabel: { ...type.md, color: c.text, flex: 1 },
   inputError: { borderColor: c.danger },
   submit: { marginTop: space.sm },
   orRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginVertical: space.xs },

@@ -63,6 +63,9 @@ const SignupCompletePage = ({ theme = 'light', intentId, onSignIn }) => {
             <CheckCircle className="mx-auto text-green-600" size={40} />
             <h1 className={`mt-4 text-2xl font-semibold ${text}`}>{t.signupDoneReady || 'Your workspace is ready'}</h1>
             <p className={`mt-2 ${muted}`}>{t.signupDoneSignInHint || 'Sign in with the email and password you just chose.'}</p>
+            <p className={`mt-2 text-sm ${muted}`}>
+              Have your phone ready: you&apos;ll set up two-factor authentication with an authenticator app as you sign in. It is required for every practice.
+            </p>
             <button onClick={onSignIn} className="mt-6 px-5 py-2.5 rounded-lg bg-blue-600 text-white font-medium">
               {t.directorySignIn || 'Sign in'}
             </button>

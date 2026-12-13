@@ -112,3 +112,32 @@ test('a second-factor prompt is not treated as a failure to retry blindly', asyn
   // Button usable again so the code can be submitted.
   expect(screen.getByRole('button', { name: /^Sign In$/i })).toBeEnabled();
 });
+
+test('a practice that requires 2FA walks an unenrolled user through set-up, then signs in', async () => {
+  const err = new Error('Your practice requires two-factor authentication.');
+  err.mfaEnrolmentRequired = true;
+  err.enrolmentToken = 'ticket-1';
+  const api = {
+    login: jest.fn().mockRejectedValue(err),
+    storeToken: jest.fn(),
+    mfaSetupAtSignIn: jest.fn().mockResolvedValue({ base32: 'ABCDEF234567', qrDataUrl: 'data:image/png;base64,x' }),
+    mfaFinishSetupAtSignIn: jest.fn().mockResolvedValue({ token: 'jwt', user: { id: 'u1', role: 'admin' }, backupCodes: ['aaaa-bbbb', 'cccc-dddd'] }),
+  };
+  renderLogin(api);
+  await signIn();
+
+  expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  expect(api.mfaSetupAtSignIn).toHaveBeenCalledWith('ticket-1');
+  expect(await screen.findByTestId('mfa-key')).toHaveTextContent('ABCDEF234567');
+  await userEvent.type(screen.getByLabelText('6-digit code'), '123456');
+  await userEvent.click(screen.getByRole('button', { name: /Turn on and sign in/i }));
+  expect(api.mfaFinishSetupAtSignIn).toHaveBeenCalledWith('ticket-1', '123456');
+  expect(await screen.findByTestId('recovery-codes')).toHaveTextContent('aaaa-bbbb');
+  // Not signed in until the recovery codes are acknowledged.
+  expect(api.storeToken).not.toHaveBeenCalled();
+  const cont = screen.getByRole('button', { name: /^Continue$/ });
+  expect(cont).toBeDisabled();
+  await userEvent.click(screen.getByLabelText(/saved my recovery codes/i));
+  await userEvent.click(cont);
+  expect(api.storeToken).toHaveBeenCalledWith('jwt');
+});

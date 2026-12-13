@@ -103,13 +103,13 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 141; 142–146 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 141; 142–147 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 142–146 in order | Pending |
+| 1 | Paste migrations 142–147 in order | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -127,7 +127,7 @@ Production has migrations up to 141; 142–146 are new. Everything below is open
 | Google Workspace BAA | Accept it in the Admin console |
 | Twilio BAA | Only if SMS/calls carry PHI |
 | Risk analysis, security/privacy officers, policies, training, incident response, backup-restore test | Not evidenced in the repository |
-| Turn on "Require MFA" in both production practices | Recommended; both have it off |
+| Turn on "Require MFA" in both production practices | New practices have it on and locked; existing ones switch it on (staff set up 2FA at sign-in) |
 | Then build with `REACT_APP_HIPAA_BAAS_SIGNED=true` | The badge changes to "HIPAA compliant" |
 
 ### Integrations
@@ -151,13 +151,13 @@ Production has migrations up to 141; 142–146 are new. Everything below is open
 
 | Item | Notes |
 |---|---|
-| Autopay retry schedule | Fixed at 1, 3 and 7 days; not configurable per practice |
+| ~~Autopay retry schedule~~ | Kept fixed at 1, 3 and 7 days by decision; documented in Help → Payment Processing |
 
 ### Mobile app
 
 | Item | Notes |
 |---|---|
-| Visit recording in the app | Web only for now; the app needs `expo-audio` and a store build |
+| Visit recording in the app | Built; ships with the next store build (microphone permission) |
 | ~~Part 2 single-entry marking~~ | Done (December 2026): tap an entry in the chart or patient summary |
 | ~~Barcode scanning beyond the US~~ | Done: Open Food Facts is the fallback after FoodData Central |
 | ~~European e-prescribing in the app~~ | Done: "Send to {service}" from a prescription, asking for any missing number |
@@ -199,7 +199,8 @@ Pay on the phone; the practice BAA signed at sign-up and in Settings; no WhatsAp
 database certificate check; the Homeopathy specialty with its remedy library and Remedies chart tab; European
 e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gateway); NHS EPS, Open Food Facts,
 SMS reminders, the full Kent-based repertories; nightly insurance checks with dental benefits, payer claim status
-with a follow-up list, ADA printing on pre-printed forms, and visit recording with speech-to-text for the AI scribe.
+with a follow-up list, ADA printing on pre-printed forms, and visit recording with speech-to-text for the AI scribe; 2FA required for new practices with set-up at sign-in;
+visit recording in the mobile app; help on autopay retries and 2FA; the competitive analysis brought up to date.
 
 ## 5. Readiness by audience (after steps 1–3)
 

@@ -229,21 +229,13 @@ router.patch('/security-policy', authenticate, authorize('admin'), requirePracti
   }
 
   try {
-    // Turning the requirement on while an admin has no second factor would lock the person
-    // enabling it out of their own practice at the next sign-in. Refuse, and say who is
-    // missing one — this is the mistake most likely to need an operator to undo.
-    if (requireMfa === true) {
-      const { rows } = await req.app.locals.pool.query(
-        `SELECT u.email FROM public.users u JOIN public.memberships m ON m.user_id = u.id
-          WHERE m.practice_id = $1 AND m.role = 'admin' AND m.status = 'active' AND u.status = 'active' AND u.mfa_enabled = false`,
-        [req.user.practiceId]
-      );
-      if (rows.length) {
-        return res.status(409).json({
-          error: 'Set up two-factor authentication on every administrator account first, '
-            + 'otherwise this would lock them out.',
-          administratorsWithout: rows.map((r) => r.email),
-        });
+    // Two-factor authentication is mandatory once on: practices start with it on, and switching it
+    // off would quietly drop every account's second factor at the next sign-in. Switching it on is
+    // always safe now, because anyone without 2FA sets it up while signing in.
+    if (requireMfa === false) {
+      const { rows: [cur] } = await req.app.locals.pool.query('SELECT require_mfa FROM public.practices WHERE id = $1', [req.user.practiceId]);
+      if (cur && cur.require_mfa) {
+        return res.status(409).json({ error: 'Two-factor authentication is required for every AureonCare practice and cannot be switched off.' });
       }
     }
 

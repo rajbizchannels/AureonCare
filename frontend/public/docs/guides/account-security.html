@@ -61,16 +61,29 @@
             </ol>
 
             <h3>Turning 2FA Off</h3>
-            <p>Requires <strong>both</strong> your password and a current authenticator code. Being signed in is deliberately not enough — that is exactly what someone holding a stolen session would try to do.</p>
+            <p>Requires <strong>both</strong> your password and a current authenticator code. Being signed in is deliberately not enough — that is exactly what someone holding a stolen session would try to do. In a practice that requires 2FA (every new practice) it cannot be turned off.</p>
 
-            <h3>Requiring 2FA Practice-Wide</h3>
+            <h3 id="mfa-required">2FA Is Required for Every New Practice</h3>
+            <p>Every practice that joins AureonCare requires two-factor authentication for its staff from the start, and the requirement <strong>cannot be switched off</strong>. The sign-up page says so before you create your practice.</p>
+            <ul>
+                <li>It applies to staff sign-in on the web and in the mobile app. Patients signing in to the patient portal are not affected</li>
+                <li>Practices that joined earlier can switch it on in <strong>Settings → Access → Team Access</strong>; once on, it stays on</li>
+            </ul>
+
+            <h3>Setting Up 2FA When You First Sign In</h3>
+            <p>If your practice requires 2FA and your account does not have it yet (the first administrator of a new practice, or a colleague you invite), sign-in walks you through it:</p>
             <ol>
-                <li>Go to <strong>Settings → Access → Team Access</strong></li>
-                <li>Enable <strong>Require two-factor authentication</strong></li>
-                <li>Save</li>
+                <li>Enter your email and password as usual</li>
+                <li>A <strong>Set up two-factor authentication</strong> screen opens. Install an authenticator app on your phone if you do not have one</li>
+                <li>Scan the QR code, or type the key shown under it</li>
+                <li>Enter the 6-digit code from the app and click <strong>Turn on and sign in</strong></li>
+                <li>Save the recovery codes shown (they are not shown again), tick <strong>I have saved my recovery codes</strong> and click <strong>Continue</strong></li>
             </ol>
-            <p>The setting is refused while any administrator still lacks a second factor, and the error names them — enabling it otherwise would lock the person enabling it out of their own practice at the next sign-in.</p>
-            <p><strong>Tip:</strong> Have every administrator enrol first, then switch the requirement on, then give staff a deadline to enrol.</p>
+            <p>The set-up screen is valid for 10 minutes. If it expires, or you click <strong>Cancel and go back</strong>, just sign in again. Nothing is switched on until a code from your app verifies. In the mobile app the same steps appear after you sign in.</p>
+            <p><strong>Tip for administrators:</strong> tell new colleagues to have their phone with them the first time they sign in.</p>
+
+            <h3>Lost Phone and Recovery Codes</h3>
+            <p>Use a recovery code to sign in, then set up the app on your new phone. If you have lost both, an administrator resets your access; you then set up 2FA again at your next sign-in.</p>
 
             <h2>Session Timeout</h2>
             <p>Idle sessions expire automatically, enforced on the server.</p>

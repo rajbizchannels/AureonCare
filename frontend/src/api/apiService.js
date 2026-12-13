@@ -922,9 +922,30 @@ const api = {
       err.locked = Boolean(data.locked);
       err.mfaRequired = Boolean(data.mfaRequired);
       err.mfaEnrolmentRequired = Boolean(data.mfaEnrolmentRequired);
+      err.enrolmentToken = data.enrolmentToken || null;
       throw err;
     }
     return api._storePortalSessionToken(await response.json());
+  },
+  // 2FA set-up during sign-in (a practice that requires it, an account without it). Both calls
+  // carry the ticket from the refused sign-in, not a session; the second returns the session.
+  mfaSetupAtSignIn: async (enrolmentToken) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/setup-at-sign-in`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrolmentToken }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'Could not start two-factor set-up'); e.status = r.status; throw e; }
+    return data;
+  },
+  mfaFinishSetupAtSignIn: async (enrolmentToken, code) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/setup-at-sign-in/verify`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrolmentToken, code }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'That code is not valid'); e.status = r.status; throw e; }
+    return api._storePortalSessionToken(data);
   },
   changePassword: async (currentPassword, newPassword) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/auth/change-password`, {

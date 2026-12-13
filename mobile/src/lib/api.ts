@@ -81,6 +81,11 @@ export class ApiError extends Error {
     return this.flag('mfaEnrolmentRequired');
   }
 
+  /** With mfaEnrolmentRequired: a 10-minute ticket that can only set up 2FA for this account. */
+  get enrolmentToken(): string | null {
+    return typeof this.body.enrolmentToken === 'string' ? this.body.enrolmentToken : null;
+  }
+
   /** Signed out for inactivity, not because the credential was revoked. */
   get sessionTimedOut(): boolean {
     return this.flag('sessionTimedOut');
@@ -746,6 +751,16 @@ export class ApiClient {
    * Staff sign-in. The response's `user.role` is what decides which shell the
    * app renders — the app never asks the person which kind of user they are.
    */
+  /** 2FA set-up during sign-in: the ticket from the refused sign-in, not a session. */
+  async mfaSetupAtSignIn(enrolmentToken: string): Promise<{ base32: string; otpauthUrl: string; qrDataUrl: string | null }> {
+    return this.request('/auth/mfa/setup-at-sign-in', { method: 'POST', body: JSON.stringify({ enrolmentToken }) });
+  }
+
+  /** Finish 2FA set-up at sign-in: returns the session and the recovery codes (shown once). */
+  async mfaFinishSetupAtSignIn(enrolmentToken: string, code: string): Promise<{ token: string; user: Account; backupCodes: string[] }> {
+    return this.request('/auth/mfa/setup-at-sign-in/verify', { method: 'POST', body: JSON.stringify({ enrolmentToken, code }) });
+  }
+
   async signInStaff(
     email: string,
     password: string,
@@ -856,6 +871,44 @@ export class ApiClient {
   }
 
   /** Staff: a quick clinical note on the patient's record (lib/quickNote.ts). */
+  // ── Visit recording and the AI scribe ────────────────────────────────────
+
+  /** Whether the practice has speech-to-text set up (Settings → Speech-to-text on the web). */
+  scribeStatus(): Promise<{ configured: boolean; provider?: string; diarization?: boolean }> {
+    return this.request('/scribe/status');
+  }
+
+  /** Record the patient's agreement before anything is recorded; the id goes with each upload. */
+  recordVisitConsent(body: { patientId: string; appointmentId?: string | null; method: string; givenBy: string }): Promise<{ id: string }> {
+    return this.request('/scribe/consents', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  withdrawVisitConsent(consentId: string): Promise<unknown> {
+    return this.request(`/scribe/consents/${encodeURIComponent(consentId)}/withdraw`, { method: 'POST', body: '{}' });
+  }
+
+  /** Upload one recorded part (a local file) for transcription. The server keeps no audio. */
+  async transcribeVisitPart(
+    p: { patientId: string; consentId: string; segment: number; language: string; contentType: string },
+    fileUri: string
+  ): Promise<{ text?: string; utterances?: { speaker: number | null; text: string }[] }> {
+    const audio = await (await fetch(fileUri)).blob();
+    const q = new URLSearchParams({ patientId: p.patientId, consentId: p.consentId, segment: String(p.segment), language: p.language });
+    return this.request(`/scribe/transcribe?${q.toString()}`, {
+      method: 'POST', body: audio as unknown as BodyInit, headers: { 'Content-Type': p.contentType },
+    });
+  }
+
+  /** Run an AI feature (here the scribe); the draft is a suggestion until reviewed. */
+  runAiFeature(key: string, body: { input: string; patientId?: string; entityType?: string }): Promise<{ id: string; draft: string }> {
+    return this.request(`/ai/features/${encodeURIComponent(key)}/run`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  /** Record that the clinician reviewed the AI draft (accepted as is, or edited). */
+  reviewAiSuggestion(id: string, body: { action: 'accept' | 'edit' | 'reject'; finalText?: string; attested?: boolean; reason?: string }): Promise<unknown> {
+    return this.request(`/ai/suggestions/${encodeURIComponent(id)}/review`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
   createClinicalNote(patientId: string, note: { title: string; description: string; appointmentId?: string | null }): Promise<MedicalRecord> {
     return this.request('/medical-records', {
       method: 'POST',

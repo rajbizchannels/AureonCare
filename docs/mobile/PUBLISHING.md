@@ -132,8 +132,7 @@ these):
 
 | Notifications (`expo-notifications` plugin; iOS push capability / `aps-environment`; Android 13+ `POST_NOTIFICATIONS`) | both | Asked once after sign-in. New secure messages, appointment changes, prescriptions, lab results, video visits and payments. Can be switched off in More → Notifications |
 
-The microphone is **not** requested: video visits open in the provider's own
-app (Zoom, Teams, Meet, Webex) or the browser.
+| Microphone (`NSMicrophoneUsageDescription` from the `expo-audio` plugin; `RECORD_AUDIO`) | both | **Staff only.** *Record visit* in a quick note, after the clinician confirms the patient agreed. Asked when **Start recording** is first tapped, never at launch. Video visits still open in the provider's own app or the browser |
 
 **Push setup before the first store build:** run `eas init` (the push token
 needs `extra.eas.projectId`), then in `eas credentials` let Expo create the
@@ -298,6 +297,7 @@ third-party analytics or crash SDK in the app today; re-check if one is added.
 | Health & fitness → Health | Yes: appointments, records, forms, diagnoses and medications shown from the practice | App functionality |
 | Financial info → Payment info | **No**. Cards are typed on Stripe's hosted page, never in the app. Saved cards are kept by Stripe on the practice's account; the app only receives brand, last four digits and expiry to label them. Card-reader payments happen on the reader | — |
 | Financial info → Other financial info / purchase history | Yes: invoices and balances | App functionality |
+| User content → Audio data | **Yes (staff only)**: a recorded visit, sent in three-minute parts to the practice's speech-to-text provider for transcription, with the patient's recorded consent. Neither the server nor the phone keeps the audio; the transcript stays in the note | App functionality |
 | User content → Photos | Yes: photos attached to messages and records, and meal photos in the food diary | App functionality |
 | User content → Emails or text messages / Other user content | Yes: secure messages, form answers, signatures | App functionality |
 | Identifiers → User ID | Yes: account ID | App functionality |
@@ -322,6 +322,9 @@ Play Console → App content → Data safety. The same facts as above:
     collected by Stripe, not by this app (saved cards stay at Stripe; the app
     shows only brand and last four digits).
   - Photos and videos: photos (attachments, food-diary meal photos).
+  - Audio (staff only): voice or sound recordings, for visit transcription
+    with the patient's consent; processed, not stored, shared with the
+    practice's speech-to-text provider (a service provider).
   - Messages: other in-app messages.
   - Location (staff only): approximate location, collected by Stripe's
     Terminal SDK during Tap to Pay or card-reader payments for fraud

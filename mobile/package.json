@@ -18,6 +18,7 @@
     "@react-navigation/native-stack": "^7.3.10",
     "@stripe/stripe-terminal-react-native": "0.0.1-beta.33",
     "expo": "~54.0.0",
+    "expo-audio": "~1.1.1",
     "expo-auth-session": "~7.0.0",
     "expo-calendar": "~15.0.8",
     "expo-camera": "~17.0.10",

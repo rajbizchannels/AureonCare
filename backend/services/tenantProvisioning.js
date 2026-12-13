@@ -18,6 +18,17 @@ function slugify(name) {
 }
 
 /**
+ * New practices require 2FA. The one exception is the local test suites, which sign in with a
+ * password alone throughout: AC_TEST_PROVISION_MFA=off turns it off there, and is ignored in
+ * production.
+ */
+function requireMfaAtStart(opts = {}) {
+  if (typeof opts.requireMfa === 'boolean' && process.env.NODE_ENV !== 'production') return opts.requireMfa;
+  if (process.env.AC_TEST_PROVISION_MFA === 'off' && process.env.NODE_ENV !== 'production') return false;
+  return true;
+}
+
+/**
  * Create a practice, its schema, its tenant row and its subscription — atomically.
  *
  * @param {import('pg').Pool} pool
@@ -29,6 +40,7 @@ function slugify(name) {
  * @param {string} [opts.timezone]
  * @param {object} [opts.subscription]      { status, stripeCustomerId, stripeSubscriptionId,
  *                                            trialEnd, currentPeriodEnd, seats }
+ * @param {boolean} [opts.requireMfa]       tests only (ignored in production); new practices require 2FA
  * @param {object} [opts.admin]             { email, passwordHash, firstName, lastName } —
  *                                          the first user, created bound to the practice
  * @returns {Promise<{tenant: object, practiceId: string, adminUserId: string|null}>}
@@ -53,9 +65,10 @@ async function provisionTenant(pool, opts) {
     }
     if (!practiceCurrency) practiceCurrency = require('./planCatalog').currencyForCountry(country);
     const { rows: pr } = await client.query(
-      `INSERT INTO public.practices (id, name, plan_tier, country, timezone, currency)
-       VALUES (gen_random_uuid(), $1, COALESCE($2,'professional'), $3, $4, UPPER($5)) RETURNING id`,
-      [name, planTier || null, country || null, timezone || null, practiceCurrency]
+      // require_mfa: every new practice requires two-factor sign-in for its staff from day one.
+      `INSERT INTO public.practices (id, name, plan_tier, country, timezone, currency, require_mfa)
+       VALUES (gen_random_uuid(), $1, COALESCE($2,'professional'), $3, $4, UPPER($5), $6) RETURNING id`,
+      [name, planTier || null, country || null, timezone || null, practiceCurrency, requireMfaAtStart(opts)]
     );
     const practiceId = pr[0].id;
     const schema = 'tenant_' + practiceId.replace(/-/g, '');
