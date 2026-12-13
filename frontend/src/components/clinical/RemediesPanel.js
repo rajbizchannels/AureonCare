@@ -58,7 +58,9 @@ export default function RemediesPanel({ patientId, theme, addNotification }) {
   const [pickerKey, setPickerKey] = useState(0);
   const [showRep, setShowRep] = useState(false);
   const giveRemedy = async (x) => {
-    try { const r = await cj(`/homeopathy/remedies/${encodeURIComponent(x.abbr)}`); setForm((f) => ({ ...f, remedy: r })); setPickerKey((k) => k + 1); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } catch (e) { addNotification?.('alert', e.message); }
+    try { const r = await cj(`/homeopathy/remedies/${encodeURIComponent(x.abbr)}`); setForm((f) => ({ ...f, remedy: r })); setPickerKey((k) => k + 1); window.scrollTo?.({ top: 0, behavior: 'smooth' }); } catch (e) {
+      addNotification?.('alert', e.status === 404 ? `${x.name || x.abbr} (${x.abbr}) is not in your remedy library yet. Add it under Clinical → Remedy library, then give it.` : e.message);
+    }
   };
 
   const load = useCallback(() => cj(`/homeopathy/patients/${patientId}`).then(setRows).catch((e) => { setRows([]); addNotification?.('alert', e.message); }), [patientId, addNotification]);

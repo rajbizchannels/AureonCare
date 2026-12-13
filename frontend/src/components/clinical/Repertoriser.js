@@ -17,6 +17,7 @@ export default function Repertoriser({ theme, addNotification, patientId = null,
   const [meta, setMeta] = useState(null);
   const [q, setQ] = useState('');
   const [chapter, setChapter] = useState('');
+  const [repertory, setRepertory] = useState('');
   const [hits, setHits] = useState(null);
   const [picked, setPicked] = useState([]); // [{ id, chapter, rubric, weight, eliminate }]
   const [method, setMethod] = useState('totality');
@@ -25,18 +26,20 @@ export default function Repertoriser({ theme, addNotification, patientId = null,
   const [saved, setSaved] = useState([]);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { cj('/homeopathy/repertory').then(setMeta).catch((e) => addNotification?.('alert', e.message)); }, [addNotification]);
+  useEffect(() => { cj('/homeopathy/repertory').then((m) => { setMeta(m); setRepertory((r) => r || m.default || ''); }).catch((e) => addNotification?.('alert', e.message)); }, [addNotification]);
+  const current = meta?.repertories?.find((r) => r.key === repertory) || null;
+  const chapters = current ? current.chapters : (meta?.chapters || []);
   const loadSaved = useCallback(() => (patientId ? cj(`/homeopathy/patients/${patientId}/repertorisations`).then(setSaved).catch(() => setSaved([])) : Promise.resolve()), [patientId]);
   useEffect(() => { loadSaved(); }, [loadSaved]);
 
   useEffect(() => {
     if (q.trim().length < 2 && !chapter) { setHits(null); return undefined; }
     const t = setTimeout(() => {
-      const p = new URLSearchParams(); if (q.trim()) p.set('q', q.trim()); if (chapter) p.set('chapter', chapter);
+      const p = new URLSearchParams(); if (q.trim()) p.set('q', q.trim()); if (chapter) p.set('chapter', chapter); if (repertory) p.set('repertory', repertory);
       cj(`/homeopathy/repertory/rubrics?${p}`).then(setHits).catch(() => setHits({ total: 0, rubrics: [] }));
     }, 200);
     return () => clearTimeout(t);
-  }, [q, chapter]);
+  }, [q, chapter, repertory]);
 
   useEffect(() => {
     if (!picked.length) { setResult(null); return; }
@@ -64,11 +67,18 @@ export default function Repertoriser({ theme, addNotification, patientId = null,
         <h3 className="font-semibold flex items-center gap-2 mb-2"><BookOpen className="w-4 h-4" /> Find rubrics</h3>
         <div className="flex flex-wrap gap-2">
           <input className={`${input} flex-1 min-w-[200px]`} placeholder="Search rubrics, e.g. fear alone, thirstless, worse motion" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search rubrics" />
+          {meta?.repertories && (
+            <select className={input} value={repertory} onChange={(e) => { setRepertory(e.target.value); setChapter(''); }} aria-label="Repertory">
+              {meta.repertories.map((r) => <option key={r.key} value={r.key}>{r.name} ({r.size.toLocaleString()} rubrics)</option>)}
+            </select>
+          )}
           <select className={input} value={chapter} onChange={(e) => setChapter(e.target.value)} aria-label="Chapter">
             <option value="">All chapters</option>
-            {(meta?.chapters || []).map((c) => <option key={c} value={c}>{c}</option>)}
+            {chapters.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
+        {current && <p className={`text-xs mt-1 ${muted}`}>{current.description} Licence: {current.licence}</p>}
+        {hits && hits.total > hits.rubrics.length && <p className={`text-xs mt-1 ${muted}`}>Showing {hits.rubrics.length} of {hits.total.toLocaleString()} matches. Add words to narrow the search.</p>}
         {hits && (
           <ul className="mt-2 max-h-72 overflow-auto text-sm divide-y divide-gray-200 dark:divide-slate-700">
             {hits.rubrics.length === 0 && <li className={`py-2 ${muted}`}>No rubrics match.</li>}
@@ -77,7 +87,11 @@ export default function Repertoriser({ theme, addNotification, patientId = null,
                 <div>
                   <span className={muted}>{r.chapter} — </span>{r.rubric}
                   {r.source === 'practice' && <span className="ml-1 text-xs px-1.5 rounded bg-cyan-700 text-white">Practice</span>}
-                  <div className={`text-xs ${muted}`}>{r.remedies.map((x) => <span key={x.abbr} className={`mr-1 ${GRADE_STYLE[x.grade]}`}>{x.abbr}</span>)}</div>
+                  {r.source === 'kent-de' && <span className="ml-1 text-xs px-1.5 rounded bg-slate-600 text-white">Kent DE</span>}
+                  <div className={`text-xs ${muted}`}>
+                    {r.remedies.slice(0, 40).map((x) => <span key={x.abbr} className={`mr-1 ${GRADE_STYLE[x.grade]}`}>{x.abbr}</span>)}
+                    {r.remedies.length > 40 && <span>+{r.remedies.length - 40} more</span>}
+                  </div>
                 </div>
                 <button type="button" onClick={() => add(r)} disabled={picked.some((x) => x.id === r.id)} className="shrink-0 px-2 py-1 rounded bg-cyan-700 text-white text-xs flex items-center gap-1 disabled:opacity-50" aria-label={`Add rubric ${r.rubric}`}><Plus className="w-3 h-3" /> Add</button>
               </li>

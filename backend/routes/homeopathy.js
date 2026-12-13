@@ -17,8 +17,8 @@ const R = require('../services/repertory');
  *   PUT    /prescriptions/:id             change dose details, or record the response at follow-up
  *   DELETE /prescriptions/:id             void, with an optional { reason }
  * Repertory:
- *   GET    /repertory                     chapters and the note on the starter repertory
- *   GET    /repertory/rubrics?q=&chapter=&remedy=   rubric search
+ *   GET    /repertory                     the repertories (Publicum, Kent German, starter) with their chapters
+ *   GET    /repertory/rubrics?q=&chapter=&remedy=&repertory=   rubric search
  *   POST   /repertory/rubrics             { chapter, rubric, remedies: [{abbr, grade}] } add a practice rubric
  *   DELETE /repertory/rubrics/:id         archive a practice rubric (id "p:<uuid>")
  *   POST   /repertory/analyse             { rubrics: [{id, weight, eliminate}], method } ranked remedies
@@ -79,10 +79,17 @@ router.delete('/prescriptions/:id', async (req, res) => {
   try { await H.voidEntry(req.db, req.params.id, req.user.id, (req.body || {}).reason); res.json({ ok: true }); } catch (e) { fail(res, e, 'void the entry'); }
 });
 
-router.get('/repertory', (req, res) => res.json({ name: R.REP.name, version: R.REP.version, note: R.REP.note, chapters: R.REP.chapters, size: R.REP.rubrics.length }));
+router.get('/repertory', (req, res) => {
+  try {
+    const repertories = R.catalogue();
+    const def = repertories.find((r) => r.key === R.DEFAULT_REPERTORY);
+    // name/note/chapters/size describe the default repertory, for screens that show only one.
+    res.json({ default: R.DEFAULT_REPERTORY, repertories, name: def.name, note: def.description, chapters: def.chapters, size: def.size });
+  } catch (e) { fail(res, e, 'load the repertory'); }
+});
 
 router.get('/repertory/rubrics', async (req, res) => {
-  try { res.json(await R.search(req.db, { q: req.query.q, chapter: req.query.chapter, remedy: req.query.remedy, limit: req.query.limit })); } catch (e) { fail(res, e, 'search rubrics'); }
+  try { res.json(await R.search(req.db, { q: req.query.q, chapter: req.query.chapter, remedy: req.query.remedy, limit: req.query.limit, repertory: req.query.repertory || R.DEFAULT_REPERTORY })); } catch (e) { fail(res, e, 'search rubrics'); }
 });
 
 router.post('/repertory/rubrics', async (req, res) => {
