@@ -207,3 +207,41 @@ export function entryDetail(e: DiaryEntry): string {
   const k = num(e.kcal);
   return [e.serving_note, q !== null ? `${Math.round(q)} g` : null, k !== null ? `${Math.round(k)} kcal` : null].filter(Boolean).join(' · ');
 }
+
+/**
+ * A scanned EAN-8, UPC-A, EAN-13 or GTIN-14 as the 14-digit GTIN the server stores, or null when
+ * the digits or the check digit are wrong (a misread). UPC-E is expanded to UPC-A first.
+ * Mirrors `normaliseGtin` in backend/services/fdcLookup.js.
+ */
+export function normaliseGtin(code: string, symbology?: string): string | null {
+  let d = String(code || '').replace(/\D/g, '');
+  if ((symbology === 'upc_e' || d.length === 6 || d.length === 7) && d.length >= 6 && d.length <= 8) {
+    d = expandUpcE(d);
+    if (!d) return null;
+  }
+  if (![8, 12, 13, 14].includes(d.length)) return null;
+  const body = d.slice(0, -1);
+  let sum = 0;
+  for (let i = 0; i < body.length; i++) sum += Number(body[body.length - 1 - i]) * (i % 2 === 0 ? 3 : 1);
+  if ((10 - (sum % 10)) % 10 !== Number(d[d.length - 1])) return null;
+  return d.padStart(14, '0');
+}
+
+/** UPC-E (6 digits, or 8 with number system and check digit) to the 12-digit UPC-A. */
+function expandUpcE(raw: string): string {
+  let ns = '0', six = raw, check = '';
+  if (raw.length === 8) { ns = raw[0] as string; six = raw.slice(1, 7); check = raw[7] as string; }
+  else if (raw.length === 7) { six = raw.slice(0, 6); check = raw[6] as string; }
+  if (six.length !== 6 || (ns !== '0' && ns !== '1')) return '';
+  const [a, b, c, dd, e, last] = six.split('');
+  let body: string;
+  if (last === '0' || last === '1' || last === '2') body = `${a}${b}${last}0000${c}${dd}${e}`;
+  else if (last === '3') body = `${a}${b}${c}00000${dd}${e}`;
+  else if (last === '4') body = `${a}${b}${c}${dd}00000${e}`;
+  else body = `${a}${b}${c}${dd}${e}0000${last}`;
+  const eleven = ns + body;
+  if (check) return eleven + check;
+  let sum = 0;
+  for (let i = 0; i < 11; i++) sum += Number(eleven[10 - i]) * (i % 2 === 0 ? 3 : 1);
+  return eleven + String((10 - (sum % 10)) % 10);
+}

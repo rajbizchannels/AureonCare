@@ -28,7 +28,7 @@ FDC._setFetch(async (url) => {
   fdcCalls.push(url);
   const u = new URL(url);
   const nut = (num, value) => ({ nutrientNumber: String(num), value });
-  const skyr = { fdcId: 2345678, description: 'SKYR, PLAIN', dataType: 'Branded', brandOwner: 'Nordic Dairy', foodCategory: 'Yogurt', servingSize: 150, servingSizeUnit: 'g', householdServingFullText: '1 pot',
+  const skyr = { fdcId: 2345678, description: 'SKYR, PLAIN', dataType: 'Branded', gtinUpc: '5000159484695', brandOwner: 'Nordic Dairy', foodCategory: 'Yogurt', servingSize: 150, servingSizeUnit: 'g', householdServingFullText: '1 pot',
     foodNutrients: [nut(208, 63), nut(203, 11), nut(205, 4), nut(269, 4), nut(291, 0), nut(204, 0.2), nut(606, 0.1), nut(307, 40)] };
   if (u.pathname.endsWith('/foods/search')) return { ok: true, status: 200, json: async () => ({ foods: [skyr] }) };
   if (u.pathname.endsWith('/food/2345678')) return { ok: true, status: 200, json: async () => skyr };
@@ -172,6 +172,17 @@ function png(w, h) {
   const e3 = await call('POST', `/api/patient-portal/${Nu.patient}/food-diary`, tok, { entry_date: daysAgo(0), meal: 'lunch', food_source: 'practice', food_id: imp.body.id, servings: 1 });
   check('...and a practice food by servings (1 pot = 150 g)', e3.status === 201 && Number(e3.body.quantity_g) === 150);
   check('a future date is refused', (await call('POST', `/api/patient-portal/${Nu.patient}/food-diary`, tok, { entry_date: daysAgo(-3), meal: 'lunch', name: 'Toast' })).status === 400);
+  // Barcode scanning (migration 138): EAN/UPC → the FDC branded product, copied into the practice's foods once.
+  const scan = await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/5000159484695`, tok);
+  check(`a scanned barcode finds the packaged food (got ${scan.status})`, scan.status === 200 && scan.body.source === 'practice' && /Skyr/i.test(scan.body.name) && scan.body.serving_label === '1 pot');
+  const before = fdcCalls.length;
+  const again = await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/05000159484695`, tok);
+  check('...the same barcode again (any length) is answered from the practice\'s foods, without asking FDC', again.status === 200 && again.body.id === scan.body.id && fdcCalls.length === before);
+  check('a barcode with a wrong check digit is refused', (await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/5000159484696`, tok)).status === 400);
+  check('a product FDC does not know says so (404)', (await call('GET', `/api/patient-portal/${Nu.patient}/food-diary/barcode/96385074`, tok)).status === 404);
+  const e4 = await call('POST', `/api/patient-portal/${Nu.patient}/food-diary`, tok, { entry_date: daysAgo(0), meal: 'afternoon_snack', food_source: scan.body.source, food_id: scan.body.id, servings: 1 });
+  check(`...and the scanned food is logged like any other (got ${e4.status} ${JSON.stringify(e4.body).slice(0, 160)})`, e4.status === 201 && Number(e4.body.quantity_g) === 150);
+  await call('DELETE', `/api/patient-portal/${Nu.patient}/food-diary/${e4.body.id}`, tok);
   const mine = await call('GET', `/api/patient-portal/${Nu.patient}/food-diary`, tok);
   check('the patient sees their week with day totals against the plan', mine.status === 200 && mine.body.entries.length === 3 && mine.body.days.length === 2 && mine.body.targets && mine.body.targets.kcal === 1800);
   const chart = await call('GET', `/api/food-diary/patients/${Nu.patient}?from=${daysAgo(6)}&to=${daysAgo(0)}`, Nu.doctor.token);

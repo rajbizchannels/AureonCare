@@ -1700,6 +1700,15 @@ router.get('/:patientId/food-diary/foods', foodDiaryOn, async (req, res) => {
     res.json(rows.map((f) => ({ source: f.source, id: f.id, name: f.brand ? `${f.name} (${f.brand})` : f.name, category: f.category, kcal: f.kcal, default_serving_g: f.default_serving_g, serving_label: f.serving_label })));
   } catch (e) { diaryFail(res, e, 'search foods'); }
 });
+// Scan a packaged food's barcode (EAN/UPC) in the app: the matching USDA FoodData Central product,
+// copied into the practice's foods once, as a food the diary can log (services/fdcLookup.js).
+router.get('/:patientId/food-diary/barcode/:code', foodDiaryOn, async (req, res) => {
+  try {
+    const { food } = await require('../services/fdcLookup').lookupBarcode(portalDb(req), req.params.code, null);
+    res.json({ source: 'practice', id: food.id, name: food.brand ? `${food.name} (${food.brand})` : food.name, category: food.category,
+      kcal: food.kcal, default_serving_g: food.default_serving_g, serving_label: food.serving_label });
+  } catch (e) { diaryFail(res, e, 'look up the barcode'); }
+});
 router.post('/:patientId/food-diary', foodDiaryOn, async (req, res) => {
   try {
     const b = req.body || {};

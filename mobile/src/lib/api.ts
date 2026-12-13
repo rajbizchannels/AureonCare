@@ -1487,6 +1487,11 @@ export class ApiClient {
     return this.request(`/patient-portal/${patientId}/food-diary/foods?q=${encodeURIComponent(q)}`);
   }
 
+  /** A packaged food from its barcode (GTIN). 404 when the food database doesn't know it. */
+  lookupDiaryBarcode(patientId: string, gtin: string): Promise<FoodHit> {
+    return this.request(`/patient-portal/${patientId}/food-diary/barcode/${encodeURIComponent(gtin)}`);
+  }
+
   /** Log a line. `photoBase64` is a JPEG already shrunk on the phone; the server re-encodes and encrypts it. */
   addDiaryEntry(patientId: string, body: Record<string, unknown>): Promise<DiaryEntry> {
     return this.request(`/patient-portal/${patientId}/food-diary`, { method: 'POST', body: JSON.stringify(body) });

@@ -105,6 +105,14 @@
         }
       ],
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan the barcode on packaged food to add it to your food diary.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-calendar",
         {
           "calendarPermission": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
