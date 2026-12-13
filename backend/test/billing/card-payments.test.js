@@ -77,6 +77,8 @@ Module.prototype.require = function (id) {
             const id = 'pi_' + crypto.randomBytes(5).toString('hex');
             const card = pms[p.payment_method] && pms[p.payment_method].card.last4;
             if (card === '0002') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; throw e; }
+            if (card === '9995') { const e = new Error('Your card has insufficient funds.'); e.type = 'StripeCardError'; e.code = 'card_declined'; e.decline_code = 'insufficient_funds'; throw e; }
+            if (card === '9979') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; e.decline_code = 'stolen_card'; throw e; }
             // Off-session, a card whose bank wants 3-D Secure fails outright (as Stripe does).
             if (card === '3184' && p.off_session) { const e = new Error('This payment requires authentication.'); e.type = 'StripeCardError'; e.code = 'authentication_required'; throw e; }
             if (p.payment_method_types && p.payment_method_types[0] === 'card_present') {
@@ -380,6 +382,57 @@ const report = (err) => {
   const piAfter = calls.filter((c) => c[0] === 'pi.create').length;
   await runAutopay(pool, { practiceId: A.practiceId });
   check('...and is not retried', calls.filter((c) => c[0] === 'pi.create').length === piAfter);
+
+  // Retries (migration 137): a soft decline is tried again 1, 3 and 7 days later, then left to the patient.
+  { const pcount = () => calls.filter((c) => c[0] === 'pi.create').length;
+    const st = async (id) => (await pool.query(`SELECT status, autopay_status, autopay_attempts, autopay_next_attempt_at, EXTRACT(EPOCH FROM autopay_next_attempt_at - now())::float / 86400 AS wait FROM ${A.schema}.billing_invoices WHERE id = $1`, [id])).rows[0];
+    const dueNow = (id) => pool.query(`UPDATE ${A.schema}.billing_invoices SET autopay_next_attempt_at = now() - interval '1 minute' WHERE id = $1`, [id]);
+    const soft = addPm(cust, '9995');
+    await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: soft, consent: true });
+    const inv = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 12 });
+    const r1 = await runAutopay(pool, { practiceId: A.practiceId });
+    const s1 = await st(inv.body.id);
+    check(`a soft decline (insufficient funds) is scheduled for a retry in 1 day (got ${JSON.stringify(r1)})`, r1.retrying >= 1 && s1.autopay_status === 'retrying'
+      && s1.autopay_attempts === 1 && s1.wait > 0.95 && s1.wait <= 1.01);
+    check('...the patient is told when the next try is', (await pool.query(`SELECT 1 FROM ${A.schema}.notifications WHERE user_id::text = $1 AND type = 'billing.autopay_retrying' AND message LIKE $2`,
+      [A.patient, `%${inv.body.invoiceNumber}%try your card again%`])).rowCount === 1);
+    const before = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('...and nothing is charged before then', pcount() === before);
+    await dueNow(inv.body.id);
+    await runAutopay(pool, { practiceId: A.practiceId });
+    const s2 = await st(inv.body.id);
+    const keys = calls.filter((c) => c[0] === 'pi.create' && c[1].metadata.invoice_id === String(inv.body.id)).map((c) => c[2].idempotencyKey);
+    check('the retry charges again with its own idempotency key, then waits 3 days', pcount() === before + 1 && keys.includes(`ac-autopay-${inv.body.id}-2`)
+      && s2.autopay_attempts === 2 && s2.autopay_status === 'retrying' && s2.wait > 2.95 && s2.wait <= 3.01);
+    await dueNow(inv.body.id); await runAutopay(pool, { practiceId: A.practiceId });
+    const s3 = await st(inv.body.id);
+    await dueNow(inv.body.id); await runAutopay(pool, { practiceId: A.practiceId });
+    const s4 = await st(inv.body.id);
+    check('after the third retry (7 days) it stops: failed, invoice still open, patient asked to pay', s3.autopay_attempts === 3 && s3.wait > 6.95 && s3.wait <= 7.01
+      && s4.autopay_attempts === 4 && s4.autopay_status === 'failed' && s4.autopay_next_attempt_at === null && s4.status === 'sent');
+    const after = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('...and is not tried a fifth time', pcount() === after);
+
+    // Paid another way while waiting: the retry does not charge.
+    const inv2 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 8 });
+    await runAutopay(pool, { practiceId: A.practiceId });
+    await pool.query(`UPDATE ${A.schema}.billing_invoices SET status = 'paid', amount_paid = total_amount, balance_due = 0 WHERE id = $1`, [inv2.body.id]);
+    await dueNow(inv2.body.id);
+    const b2 = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('an invoice paid another way while a retry waits is not charged again', pcount() === b2);
+
+    // A card that can never work is not retried.
+    const stolen = addPm(cust, '9979');
+    await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: stolen, consent: true });
+    const inv3 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 9 });
+    await runAutopay(pool, { practiceId: A.practiceId });
+    const h = await st(inv3.body.id);
+    check('a hard decline (stolen card) fails at once with no retry', h.autopay_status === 'failed' && h.autopay_attempts === 1 && h.autopay_next_attempt_at === null);
+    await call('DELETE', `/api/patient-portal/${A.patient}/autopay`, raw);
+  }
   await call('DELETE', `/api/patient-portal/${A.patient}/cards/${challenged}`, raw);
   check('removing the card autopay uses turns autopay off', (await pool.query(`SELECT autopay_payment_method_id FROM ${A.schema}.patients WHERE id = $1`, [A.patient])).rows[0].autopay_payment_method_id === null);
   await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: good, consent: true });
