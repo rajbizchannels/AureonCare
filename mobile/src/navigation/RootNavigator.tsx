@@ -36,6 +36,7 @@ import { TasksScreen } from '@/screens/staff/TasksScreen';
 import { ActivePatientProvider } from '@/context/ActivePatientContext';
 import { FindPracticeScreen } from '@/screens/FindPracticeScreen';
 import { PatientSickNotesScreen } from '@/screens/patient/SickNotesScreen';
+import { PatientPrivacyScreen } from '@/screens/patient/PrivacyScreen';
 import { PatientProfileScreen } from '@/screens/patient/ProfileScreen';
 import { PatientBillingScreen } from '@/screens/patient/BillingScreen';
 import { PatientClassesScreen } from '@/screens/patient/ClassesScreen';
@@ -380,6 +381,7 @@ const MORE_ROWS: {
   { key: 'foodDiary', label: 'Food diary', screen: 'FoodDiary', requires: (c) => c.role === 'patient' && c.features.foodDiary },
   { key: 'profile', label: 'My profile', screen: 'Profile', requires: (c) => c.role === 'patient' },
   { key: 'sickNotes', label: 'Sick notes', screen: 'SickNotes', requires: (c) => c.role === 'patient' },
+  { key: 'privacy', label: 'Privacy and consents', screen: 'Privacy', requires: (c) => c.role === 'patient' && c.features.part2 },
   { key: 'findPractice', label: 'Find a practice', screen: 'FindPractice', requires: (c) => c.role === 'patient' },
   {
     key: 'recalls',
@@ -513,6 +515,7 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
   { name: 'FoodDiary', title: 'Food diary', component: PatientFoodDiaryScreen },
   { name: 'SickNotes', title: 'Sick notes', component: PatientSickNotesScreen },
+  { name: 'Privacy', title: 'Privacy and consents', component: PatientPrivacyScreen },
   { name: 'FindPractice', title: 'Find a practice', component: FindPracticeScreen },
   { name: 'ChartSickNotes', title: 'Sick notes', component: ChartSickNotesScreen },
   { name: 'FormFill', title: 'Form', component: FormFillScreen },

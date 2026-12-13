@@ -78,6 +78,8 @@ const report = (err) => {
   const mark = await call('PUT', `/api/part2/patients/${pid}/protection`, { token: doctor, body: { protected: true } });
   check(`a clinician marks the patient as Part 2 (got ${mark.status})`, mark.status === 200 && mark.body.protected === true);
 
+  await require('../claimReady')(pool, { schema: S, practiceId: t.practiceId, patientId: pid, payer: 'Test Health Plan' });
+
   // ── without consent, records do not leave ────────────────────────────────────────
   const blocked = await call('GET', `/api/fhir/bundle/${pid}`, { token: admin });
   check(`FHIR export is refused without a Part 2 consent (got ${blocked.status})`, blocked.status === 403 && blocked.body.code === 'part2_consent_required' && /42 CFR Part 2/.test(blocked.body.error));
@@ -123,6 +125,50 @@ const report = (err) => {
   check('...after which the 837 is refused again', (await call('POST', `/api/edi/837/generate/${claimId}`, { token: admin, body: {} })).status === 403);
   const view = await call('GET', `/api/part2/patients/${pid}`, { token: desk });
   check('staff see the revoked consent and the disclosure log', view.status === 200 && view.body.consents[0].active === false && view.body.disclosures.length === 3);
+
+  // ── the patient signs a consent in the portal ───────────────────────────────────
+  const unsigned = await call('POST', `/api/patient-portal/${pid}/part2/consents`, { token: ptok,
+    body: { consent_type: 'tpo', information_scope: 'My SUD treatment records', expiry_event: 'End of treatment', signed_by_name: 'Someone Else', agree: true } });
+  check(`a consent signed with a name that is not the patient's is refused (got ${unsigned.status})`, unsigned.status === 400 && /full name/.test(unsigned.body.error));
+  check('...and one without the agreement box', (await call('POST', `/api/patient-portal/${pid}/part2/consents`, { token: ptok,
+    body: { consent_type: 'tpo', information_scope: 'x', expiry_event: 'End of treatment', signed_by_name: 'Sam Recovery' } })).status === 400);
+  const signed = await call('POST', `/api/patient-portal/${pid}/part2/consents`, { token: ptok,
+    body: { consent_type: 'tpo', information_scope: 'My SUD treatment records', expiry_event: 'End of treatment', signed_by_name: '  sam  recovery ', agree: true } });
+  const { rows: [sc] } = await pool.query(`SELECT signature_method, recorded_by FROM ${S}.part2_consents WHERE id = $1`, [signed.body.id || null]);
+  check(`the patient signs a TPO consent themselves (got ${signed.status} ${JSON.stringify(signed.body).slice(0, 120)})`, signed.status === 201 && signed.body.active === true
+    && sc && sc.signature_method === 'portal' && sc.recorded_by === null);
+  check('...and with it the 837 goes through again', (await call('POST', `/api/edi/837/generate/${claimId}`, { token: admin, body: {} })).status === 200);
+  check('another patient cannot sign on their behalf', (await call('POST', `/api/patient-portal/${crypto.randomUUID()}/part2/consents`, { token: ptok,
+    body: { consent_type: 'tpo', information_scope: 'x', expiry_event: 'y', signed_by_name: 'Sam Recovery', agree: true } })).status >= 400);
+
+  // ── single entries (migration 137) ──────────────────────────────────────────────
+  const qid = crypto.randomUUID();
+  await pool.query(`INSERT INTO ${S}.patients (id, first_name, last_name, mrn, date_of_birth, email) VALUES ($1,'Quinn','Mixed',$2,'1980-01-01',$3)`,
+    [qid, `P2Q-${RUN}`, `q_${RUN}@example.com`]);
+  await require('../claimReady')(pool, { schema: S, practiceId: t.practiceId, patientId: qid, payer: 'Test Health Plan' });
+  const { rows: [dxSud] } = await pool.query(`INSERT INTO ${S}.diagnosis (patient_id, diagnosis_code, diagnosis_name, diagnosed_date) VALUES ($1,'F11.20','Opioid use disorder','2026-12-01') RETURNING id`, [qid]);
+  await pool.query(`INSERT INTO ${S}.diagnosis (patient_id, diagnosis_code, diagnosis_name, diagnosed_date) VALUES ($1,'J06.9','Upper respiratory infection','2026-12-01')`, [qid]);
+  const mk = async (dx) => (await call('POST', '/api/claims', { token: admin, body: { patient_id: qid, payer: 'Test Health Plan', amount: 90, service_date: '2026-12-01', diagnosis_codes: [dx], procedure_codes: ['99213'] } })).body.id;
+  const cFlu = await mk('J06.9');
+  const cSud = await mk('F11.20');
+  check('nothing marked: both claims go out', (await call('POST', `/api/edi/837/generate/${cFlu}`, { token: admin, body: {} })).status === 200
+    && (await call('POST', `/api/edi/837/generate/${cSud}`, { token: admin, body: {} })).status === 200);
+  const ent = await call('GET', `/api/part2/patients/${qid}/entries`, { token: doctor });
+  check(`staff list the patient's entries to mark (got ${ent.status})`, ent.status === 200 && ent.body.diagnosis.length === 2 && ent.body.claims.length === 2);
+  check('reception cannot mark an entry', (await call('PUT', `/api/part2/entries/diagnosis/${dxSud.id}`, { token: desk, body: { protected: true } })).status === 403);
+  check('an unknown kind of record is refused', (await call('PUT', `/api/part2/entries/users/${dxSud.id}`, { token: doctor, body: { protected: true } })).status === 400);
+  const markDx = await call('PUT', `/api/part2/entries/diagnosis/${dxSud.id}`, { token: doctor, body: { protected: true } });
+  check(`a clinician marks only the SUD diagnosis (got ${markDx.status})`, markDx.status === 200 && markDx.body.protected === true);
+  const sudOut = await call('POST', `/api/edi/837/generate/${cSud}`, { token: admin, body: {} });
+  check(`a claim with the marked diagnosis now needs a consent (got ${sudOut.status})`, sudOut.status === 403 && sudOut.body.code === 'part2_consent_required');
+  check('...but the flu claim still goes out', (await call('POST', `/api/edi/837/generate/${cFlu}`, { token: admin, body: {} })).status === 200);
+  check('the whole-record FHIR export needs a consent once any entry is marked', (await call('GET', `/api/fhir/bundle/${qid}`, { token: admin })).status === 403);
+  const markClaim = await call('PUT', `/api/part2/entries/claims/${cFlu}`, { token: doctor, body: { protected: true } });
+  check('marking the flu claim itself protects it too', markClaim.status === 200 && (await call('POST', `/api/edi/837/generate/${cFlu}`, { token: admin, body: {} })).status === 403);
+  await call('PUT', `/api/part2/entries/claims/${cFlu}`, { token: doctor, body: { protected: false } });
+  check('...and unmarking it lets it go again', (await call('POST', `/api/edi/837/generate/${cFlu}`, { token: admin, body: {} })).status === 200);
+  const qview = await call('GET', `/api/part2/patients/${qid}`, { token: desk });
+  check('the Part 2 panel counts the marked entries', qview.status === 200 && qview.body.protected === false && qview.body.protectedEntryCount === 1);
 
   report();
 })().catch(report);

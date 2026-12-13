@@ -7,8 +7,12 @@
 // app polls until Stripe says succeeded or failed. The payment is recorded on the invoice once,
 // either by that poll or by the payment_intent.succeeded webhook, whichever comes first.
 //
-// Readers are registered in the practice's Stripe dashboard (Terminal → Readers). Tap to Pay on
-// the phone itself needs Stripe's native SDK and Apple's entitlement, so it is not part of this.
+// Readers are registered in the practice's Stripe dashboard (Terminal → Readers).
+//
+// Tap to Pay on the phone itself (no reader): the app runs Stripe's Terminal SDK, which needs a
+// connection token and a Terminal location on the practice's account (both from here), and a
+// card_present PaymentIntent whose client secret the phone collects against. Recording is the
+// same as for readers: the status poll or the webhook, once.
 
 const platformBilling = require('./platformBilling');
 const C = require('./stripeConnect');
@@ -33,9 +37,8 @@ async function listReaders(pool, practiceId) {
   return { enabled: true, readers: ((list && list.data) || []).map(readerView) };
 }
 
-/** Sends an invoice's balance (or part of it) to a reader. */
-async function startReaderPayment(pool, db, practiceId, invoiceId, { readerId, amount: wanted } = {}) {
-  if (!READER.test(String(readerId || ''))) throw err(400, 'Choose a card reader', 'reader');
+/** A card_present PaymentIntent on the practice's account for an invoice's balance (or part of it). */
+async function createCardPresentIntent(pool, db, practiceId, invoiceId, wanted, extraMeta = {}) {
   const p = await C.chargeablePractice(pool, practiceId);
   const { inv, currency, amount: owed } = await C.payableInvoice(pool, db, practiceId, invoiceId);
   let amount = owed;
@@ -47,19 +50,28 @@ async function startReaderPayment(pool, db, practiceId, invoiceId, { readerId, a
   }
   const stripe = platformBilling.stripe();
   const onAccount = { stripeAccount: p.stripe_account_id };
-  const reader = await stripe.terminal.readers.retrieve(readerId, {}, onAccount).catch(() => null);
-  if (!reader || reader.deleted) throw err(404, 'Card reader not found', 'reader');
-  if (reader.status && reader.status !== 'online') throw err(409, `${reader.label || 'The reader'} is offline. Check it is on and connected to the internet.`, 'reader_offline');
-
   const fee = C.feeBps() ? Math.floor((amount * C.feeBps()) / 10000) : 0;
   const pi = await stripe.paymentIntents.create({
     amount, currency,
     payment_method_types: ['card_present'],
     capture_method: 'automatic',
     description: `Invoice ${inv.invoice_number || ''}`.trim(),
-    metadata: { aureoncare_kind: 'invoice', practice_id: String(p.id), invoice_id: String(inv.id), invoice_number: String(inv.invoice_number || ''), card_present: 'true' },
+    metadata: { aureoncare_kind: 'invoice', practice_id: String(p.id), invoice_id: String(inv.id), invoice_number: String(inv.invoice_number || ''), card_present: 'true', ...extraMeta },
     ...(fee ? { application_fee_amount: fee } : {}),
   }, onAccount);
+  return { p, pi, stripe, onAccount, amount, currency };
+}
+
+/** Sends an invoice's balance (or part of it) to a reader. */
+async function startReaderPayment(pool, db, practiceId, invoiceId, { readerId, amount: wanted } = {}) {
+  if (!READER.test(String(readerId || ''))) throw err(400, 'Choose a card reader', 'reader');
+  const p0 = await C.chargeablePractice(pool, practiceId);
+  const stripe0 = platformBilling.stripe();
+  const reader = await stripe0.terminal.readers.retrieve(readerId, {}, { stripeAccount: p0.stripe_account_id }).catch(() => null);
+  if (!reader || reader.deleted) throw err(404, 'Card reader not found', 'reader');
+  if (reader.status && reader.status !== 'online') throw err(409, `${reader.label || 'The reader'} is offline. Check it is on and connected to the internet.`, 'reader_offline');
+
+  const { pi, stripe, onAccount, amount, currency } = await createCardPresentIntent(pool, db, practiceId, invoiceId, wanted);
   try {
     await stripe.terminal.readers.processPaymentIntent(readerId, { payment_intent: pi.id }, onAccount);
   } catch (e) {
@@ -69,6 +81,51 @@ async function startReaderPayment(pool, db, practiceId, invoiceId, { readerId, a
     throw e;
   }
   return { intentId: pi.id, readerId, amount: C.fromMinor(amount, currency), currency, status: 'waiting' };
+}
+
+/**
+ * The Terminal location Tap to Pay connects to, on the practice's own account: the one AureonCare
+ * made earlier (metadata), else the practice's only one, else a new one from the practice address.
+ */
+async function terminalLocation(pool, p) {
+  const stripe = platformBilling.stripe();
+  const onAccount = { stripeAccount: p.stripe_account_id };
+  const list = await stripe.terminal.locations.list({ limit: 20 }, onAccount);
+  const locs = ((list && list.data) || []).filter((l) => !l.deleted);
+  const ours = locs.find((l) => l.metadata && l.metadata.aureoncare === 'tap_to_pay') || (locs.length === 1 ? locs[0] : null) || locs[0];
+  if (ours) return ours.id;
+  const { rows: [row] } = await pool.query('SELECT name, address, country FROM public.practices WHERE id::text = $1::text', [p.id]);
+  const a = (row && row.address && typeof row.address === 'object') ? row.address : {};
+  const pick = (...k) => { for (const x of k) if (a[x] && String(a[x]).trim()) return String(a[x]).trim(); return undefined; };
+  const address = {
+    line1: pick('line1', 'address1', 'street', 'street1'),
+    city: pick('city', 'town'),
+    state: pick('state', 'region', 'county'),
+    postal_code: pick('postcode', 'postal_code', 'postalCode', 'zip', 'zipCode'),
+    country: String(pick('country') || (row && row.country) || p.country || '').trim().toUpperCase().slice(0, 2),
+  };
+  if (!address.line1 || !address.city || !/^[A-Z]{2}$/.test(address.country)) {
+    throw err(409, 'Add the practice address (street, city and country) under Settings → Practice before using Tap to Pay.', 'address');
+  }
+  for (const k of Object.keys(address)) if (address[k] === undefined) delete address[k];
+  const loc = await stripe.terminal.locations.create({
+    display_name: String((row && row.name) || 'Practice').slice(0, 100), address, metadata: { aureoncare: 'tap_to_pay' },
+  }, onAccount);
+  return loc.id;
+}
+
+/** A Terminal connection token for the phone's SDK, plus the location to connect Tap to Pay to. */
+async function connectionToken(pool, practiceId) {
+  const p = await C.chargeablePractice(pool, practiceId);
+  const locationId = await terminalLocation(pool, p);
+  const t = await platformBilling.stripe().terminal.connectionTokens.create({ location: locationId }, { stripeAccount: p.stripe_account_id });
+  return { secret: t.secret, locationId, merchantDisplayName: p.name || undefined };
+}
+
+/** Tap to Pay: the PaymentIntent the phone collects the card against. Status and cancel as for readers. */
+async function startTapToPay(pool, db, practiceId, invoiceId, { amount: wanted } = {}) {
+  const { pi, amount, currency } = await createCardPresentIntent(pool, db, practiceId, invoiceId, wanted, { tap_to_pay: 'true' });
+  return { intentId: pi.id, clientSecret: pi.client_secret, amount: C.fromMinor(amount, currency), currency, status: 'waiting' };
 }
 
 async function intentFor(pool, practiceId, invoiceId, intentId) {
@@ -87,11 +144,12 @@ async function intentFor(pool, practiceId, invoiceId, intentId) {
  */
 async function readerPaymentStatus(pool, practiceId, invoiceId, intentId, readerId) {
   const { p, pi, stripe } = await intentFor(pool, practiceId, invoiceId, intentId);
+  const m = pi.metadata || {};
   const currency = String(pi.currency || 'eur').toLowerCase();
   if (pi.status === 'succeeded') {
     const schema = await C.tenantSchema(pool, p.id);
     const rec = await C.applyCardPayment(pool, schema, { invoiceId, amount: C.fromMinor(pi.amount_received || pi.amount, currency), intent: pi.id,
-      notes: 'Card present (Stripe Terminal reader)' });
+      notes: m.tap_to_pay === 'true' ? 'Card present (Tap to Pay on phone)' : 'Card present (Stripe Terminal reader)' });
     return { status: 'paid', amount: C.fromMinor(pi.amount_received || pi.amount, currency), paymentId: rec.paymentId || null };
   }
   if (pi.status === 'canceled') return { status: 'cancelled' };
@@ -139,7 +197,7 @@ async function recordIntentSucceeded(pool, event) {
   if (!schema) return { recorded: false, reason: 'no_tenant' };
   const currency = String(pi.currency || 'eur').toLowerCase();
   return C.applyCardPayment(pool, schema, { invoiceId: m.invoice_id, amount: C.fromMinor(pi.amount_received || pi.amount, currency), intent: pi.id,
-    notes: m.card_present === 'true' ? 'Card present (Stripe Terminal reader)' : 'Paid in the app with a saved card (Stripe)' });
+    notes: m.tap_to_pay === 'true' ? 'Card present (Tap to Pay on phone)' : m.card_present === 'true' ? 'Card present (Stripe Terminal reader)' : 'Paid in the app with a saved card (Stripe)' });
 }
 
-module.exports = { listReaders, startReaderPayment, readerPaymentStatus, cancelReaderPayment, recordIntentSucceeded };
+module.exports = { listReaders, startReaderPayment, connectionToken, startTapToPay, readerPaymentStatus, cancelReaderPayment, recordIntentSucceeded };

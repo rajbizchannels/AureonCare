@@ -24,3 +24,21 @@ test('the patient sees each disclosure and revokes a consent', async () => {
   expect(api.portalRevokePart2Consent).toHaveBeenCalledWith('p1', 'c1');
   await waitFor(() => expect(screen.getByText(/Revoked 2026-12-12/)).toBeInTheDocument());
 });
+
+test('the patient signs a consent themselves: agreement box and typed name', async () => {
+  const signed = { id: 'c2', consentType: 'tpo', informationScope: 'My diagnoses', signedAt: '2026-12-13', expiryEvent: 'End of my treatment', active: true };
+  const api = {
+    portalGetPart2: jest.fn().mockResolvedValue({ ...data, consents: [signed] }),
+    portalSignPart2Consent: jest.fn().mockResolvedValue(signed),
+  };
+  render(<PortalPart2Panel theme="light" api={api} patientId="p1" data={{ ...data, consents: [] }} addNotification={jest.fn()} />);
+  await userEvent.click(screen.getByTestId('portal-part2-sign'));
+  await userEvent.type(screen.getByPlaceholderText(/My diagnoses, medications/), 'My diagnoses');
+  await userEvent.type(screen.getByLabelText('Type your full name to sign'), 'Sam Recovery');
+  const submit = screen.getByRole('button', { name: /Sign consent/ });
+  expect(submit).toBeDisabled();
+  await userEvent.click(screen.getByLabelText(/I agree to my substance use disorder records/));
+  await userEvent.click(submit);
+  expect(api.portalSignPart2Consent).toHaveBeenCalledWith('p1', expect.objectContaining({ consent_type: 'tpo', information_scope: 'My diagnoses', signed_by_name: 'Sam Recovery', agree: true }));
+  await waitFor(() => expect(screen.getByText('Treatment, payment and health care operations')).toBeInTheDocument());
+});

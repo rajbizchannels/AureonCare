@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert, Image, KeyboardAvoidingView, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View,
 } from 'react-native';
-import { Camera, ChevronLeft, ChevronRight, ImagePlus, MessageSquare, Plus, Trash2, UtensilsCrossed, X } from 'lucide-react-native';
+import { Camera, ChevronLeft, ChevronRight, ImagePlus, MessageSquare, Plus, ScanBarcode, Trash2, UtensilsCrossed, X } from 'lucide-react-native';
+import { BarcodeScannerSheet } from '@/components/BarcodeScannerSheet';
 import { useSession } from '@/context/SessionContext';
 import {
   Card, EmptyState, ErrorNote, Field, PrimaryButton, SectionLabel, Segmented, Skeleton,
@@ -45,6 +46,7 @@ export const PatientFoodDiaryScreen: React.FC = () => {
   const [draft, setDraft] = useState<DiaryDraft | null>(null);
   const [photo, setPhoto] = useState<MealPhoto | null>(null);
   const [hits, setHits] = useState<FoodHit[]>([]);
+  const [scanning, setScanning] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -272,6 +274,12 @@ export const PatientFoodDiaryScreen: React.FC = () => {
                   placeholder="Search, or type it in"
                   autoCorrect={false}
                 />
+                {!draft.picked ? (
+                  <Pressable onPress={() => setScanning(true)} accessibilityRole="button" style={styles.linkRow}>
+                    <ScanBarcode size={16} color={colors.textSecondary} />
+                    <Text style={styles.linkText}>Scan a barcode</Text>
+                  </Pressable>
+                ) : null}
                 {draft.picked ? (
                   <Pressable onPress={() => set({ picked: null })} accessibilityRole="button" style={styles.linkRow}>
                     <X size={14} color={colors.textSecondary} />
@@ -407,6 +415,16 @@ export const PatientFoodDiaryScreen: React.FC = () => {
           </>
         )}
       </ScrollView>
+      <BarcodeScannerSheet
+        visible={scanning}
+        onClose={() => setScanning(false)}
+        onCode={async (gtin) => {
+          if (!patientId) return;
+          const food = await api.lookupDiaryBarcode(patientId, gtin);
+          set({ picked: food, query: food.name, unit: 'servings', amount: '' });
+          setScanning(false);
+        }}
+      />
     </KeyboardAvoidingView>
   );
 };

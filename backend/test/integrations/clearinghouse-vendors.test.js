@@ -273,6 +273,7 @@ axios.request = async (cfg) => {
   const e4 = await api('POST', '/eligibility/check', R, { patientId: pat });
   check(`SSI selected: eligibility is refused, saying SSI is for claim files (got ${e4.status})`, e4.status === 409 && /SSI Group/.test(obj(e4.body).error));
 
+  await require('../claimReady')(pool, { schema: T, practiceId: t.practiceId, patientId: pat });
   const { rows: [claim] } = await pool.query(`INSERT INTO ${T}.claims (claim_number, patient_id, payer, amount, status, service_date, diagnosis_codes, procedure_codes)
     VALUES ($1, $2, 'Stub Health', 120, 'pending', '2026-11-25', '{Z00.00}', '{99213}') RETURNING id`, [`CLM-CH-${RUN}`, pat]);
   const gen = await api('POST', `/edi/837/generate/${claim.id}`, users.billing_manager.token, {});

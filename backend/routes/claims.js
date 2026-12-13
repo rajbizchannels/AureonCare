@@ -96,6 +96,25 @@ router.get('/', async (req, res) => {
 });
 
 // Get single claim
+// ADA Dental Claim Form data sheet (services/adaClaimForm.js): the form's numbered fields for a dental claim.
+router.get('/:id/ada-form.pdf', async (req, res) => {
+  try {
+    const ada = require('../services/adaClaimForm');
+    const d = await ada.adaData(req, req.params.id);
+    if (!d) return res.status(404).json({ error: 'Claim not found' });
+    // A printed claim is a disclosure to the payer like the 837 (42 CFR Part 2).
+    await require('../services/part2').authorizeDisclosure(req, { patientId: d.c.patient_id, purpose: 'payment', recipient: d.p.payer.name || 'Payer', description: `ADA claim form for claim ${d.c.claim_number}`,
+      scope: { entries: [{ table: 'claims', id: d.c.id }], diagnosisCodes: require('../services/claimFiles').arr(d.c.diagnosis_codes) } });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="ADA_${d.c.claim_number}.pdf"`);
+    ada.render(d, res);
+  } catch (e) {
+    if (require('../services/part2').respondPart2(res, e)) return;
+    console.error('ADA form', e);
+    if (!res.headersSent) res.status(500).json({ error: 'Failed to build the ADA claim form' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -112,6 +131,56 @@ router.get('/:id', async (req, res) => {
     res.status(500).json({ error: 'Failed to fetch claim' });
   }
 });
+
+/**
+ * Claim-file details beyond the codes (migration 137): per-line charges and units, the rendering
+ * clinician, the payer record, prior authorisation, attachments (PWK) and which payer is billed
+ * (P primary, S secondary with what the primary paid). Only keys present in the body are returned.
+ */
+function claimExtras(body) {
+  const b = body || {};
+  const out = {};
+  const has = (k) => Object.prototype.hasOwnProperty.call(b, k);
+  const json = (v) => JSON.stringify(Array.isArray(v) ? v : (typeof v === 'string' ? (() => { try { return JSON.parse(v); } catch { return []; } })() : []));
+  if (has('line_items')) {
+    const lines = JSON.parse(json(b.line_items)).filter((l) => l && l.code).map((l) => ({
+      code: String(l.code).trim().toUpperCase().slice(0, 10),
+      charge: Math.round(Number(l.charge != null ? l.charge : l.fee) * 100) / 100 || 0,
+      units: Math.max(1, Math.round(Number(l.units || l.quantity) || 1)),
+      modifiers: (Array.isArray(l.modifiers) ? l.modifiers : String(l.modifiers || '').split(/[\s,]+/)).map((m) => String(m).trim().toUpperCase()).filter(Boolean).slice(0, 4),
+      diagnosis_pointers: (Array.isArray(l.diagnosis_pointers) ? l.diagnosis_pointers : []).map(Number).filter((n) => n >= 1 && n <= 12).slice(0, 4),
+      ...(l.service_date ? { service_date: String(l.service_date).slice(0, 10) } : {}),
+    }));
+    out.line_items = JSON.stringify(lines);
+  }
+  if (has('attachments')) {
+    out.attachments = JSON.stringify(JSON.parse(json(b.attachments)).filter((a) => a && (a.report_type || a.reportType)).map((a) => ({
+      report_type: String(a.report_type || a.reportType).toUpperCase().slice(0, 2),
+      transmission: String(a.transmission || 'BM').toUpperCase().slice(0, 2),
+      control_number: String(a.control_number || a.controlNumber || '').slice(0, 80),
+      description: String(a.description || '').slice(0, 200),
+    })));
+  }
+  const text = (k, n) => { if (has(k)) out[k] = b[k] ? String(b[k]).trim().slice(0, n) : null; };
+  text('prior_auth_number', 50);
+  if (has('rendering_provider_id')) out.rendering_provider_id = b.rendering_provider_id || null;
+  if (has('insurance_payer_id')) out.insurance_payer_id = b.insurance_payer_id || null;
+  if (has('payer_responsibility')) out.payer_responsibility = b.payer_responsibility === 'S' ? 'S' : 'P';
+  if (has('primary_paid_amount')) out.primary_paid_amount = b.primary_paid_amount === '' || b.primary_paid_amount == null ? null : Number(b.primary_paid_amount);
+  if (has('primary_paid_date')) out.primary_paid_date = b.primary_paid_date || null;
+  return out;
+}
+
+async function saveExtras(db, id, extras) {
+  const keys = Object.keys(extras);
+  if (!keys.length) return null;
+  const casts = { line_items: '::jsonb', attachments: '::jsonb' };
+  const sets = keys.map((k, i) => `${k} = $${i + 1}${casts[k] || ''}`);
+  const { rows: [row] } = await db.query(
+    `UPDATE claims SET ${sets.join(', ')}, updated_at = NOW() WHERE id::text = $${keys.length + 1}::text RETURNING *`,
+    [...keys.map((k) => extras[k]), id]);
+  return row;
+}
 
 // Create new claim
 router.post('/', async (req, res) => {
@@ -138,7 +207,8 @@ router.post('/', async (req, res) => {
       ? await insertClaim(pool, claim_number)
       : await insertNumbered(pool, { table: 'claims', column: 'claim_number', prefix: 'CLM' }, insertClaim);
 
-    const claim = result.rows[0];
+    let claim = result.rows[0];
+    claim = (await saveExtras(pool, claim.id, claimExtras(req.body))) || claim;
 
     // Submitting straight away: the claim is checked first (rules; the AI review runs from the
     // claim screen), and a claim with errors is saved but NOT sent.
@@ -164,7 +234,8 @@ router.post('/', async (req, res) => {
     if (clearinghouse && clearinghouse.capabilities.claimSubmission === 'api') {
       try {
         // 42 CFR Part 2: claims for a protected patient need a TPO consent (services/part2.js).
-        await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'payment', recipient: `${clearinghouse.name} / ${payer || 'payer'}`, description: `Claim ${claim.claim_number}` });
+        await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'payment', recipient: `${clearinghouse.name} / ${payer || 'payer'}`, description: `Claim ${claim.claim_number}`,
+          scope: { flagged: req.body.part2_protected === true, entries: [{ table: 'claims', id: claim.id }], diagnosisCodes: require('../services/claimFiles').arr(diagnosis_codes) } });
         // Get patient, provider, and payer details
         // The chart is in `patients` (users holds staff logins) — reading users sent the claim
         // without the patient's details.
@@ -196,6 +267,8 @@ router.post('/', async (req, res) => {
           patient_id: patient_id,
           provider_id: req.body.provider_id || req.userId,
           payer_id: req.body.payer_id,
+          line_items: claim.line_items || [],
+          prior_auth_number: claim.prior_auth_number || null,
           patient: patientResult.rows[0],
           provider: providerResult.rows[0],
           payer: payerResult.rows.length > 0 ? payerResult.rows[0] : { payer_id: payer },
@@ -296,7 +369,8 @@ router.put('/:id', async (req, res) => {
     if (status && /^submitted$/i.test(String(status))) {
       const { rows: [cur] } = await pool.query('SELECT status FROM claims WHERE id::text = $1::text', [req.params.id]);
       if (cur && !/^submitted$/i.test(String(cur.status || ''))) {
-        const changing = [patient_id, payer, amount, service_date, diagnosis_codes, procedure_codes].some((v) => v !== undefined && v !== null);
+        const changing = [patient_id, payer, amount, service_date, diagnosis_codes, procedure_codes].some((v) => v !== undefined && v !== null)
+          || Object.keys(claimExtras(req.body)).length > 0;
         if (changing) return res.status(409).json({ error: 'Save the changes and check the claim before submitting it.', scrubRequired: true });
         const blocked = await scrubber.requireCleanScrub(pool, req.params.id);
         if (blocked) return res.status(blocked.status).json(blocked.body);
@@ -323,7 +397,7 @@ router.put('/:id', async (req, res) => {
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Claim not found' });
     }
-    const updatedClaim = result.rows[0];
+    const updatedClaim = (await saveExtras(pool, req.params.id, claimExtras(req.body))) || result.rows[0];
     res.json(updatedClaim);
 
     // Send status change notification (non-blocking)

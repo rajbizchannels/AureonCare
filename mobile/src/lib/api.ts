@@ -1,4 +1,5 @@
 import { credentials } from './storage';
+import type { Part2Consent, Part2ConsentDraft, Part2Overview } from './part2';
 import type { SavedCard } from './savedCards';
 import type { CardReader, ReaderPaymentStatus } from './cardReader';
 import type { RedeemResponse } from './socialSignIn';
@@ -452,12 +453,15 @@ export interface PortalFeatures {
   groupClasses: boolean;
   mealPlans: boolean;
   foodDiary: boolean;
+  /** The patient has 42 CFR Part 2 records: the Privacy screen (consents, disclosures) applies. */
+  part2: boolean;
 }
 
 export const NO_PORTAL_FEATURES: Readonly<PortalFeatures> = Object.freeze({
   groupClasses: false,
   mealPlans: false,
   foodDiary: false,
+  part2: false,
 });
 
 /** Phone-call outcomes the app records (a call-back needs a date, so it stays on the web). */
@@ -976,6 +980,22 @@ export class ApiClient {
     });
   }
 
+  /** Tap to Pay: a Stripe Terminal connection token for the practice's account, and its location. */
+  terminalConnectionToken(): Promise<{ secret: string; locationId: string; merchantDisplayName?: string }> {
+    return this.request('/billing/terminal/connection-token', { method: 'POST', body: '{}' });
+  }
+
+  /** Tap to Pay: a card-present PaymentIntent for the balance (or `amount`) that the phone collects against. */
+  startTapToPay(
+    invoiceId: string,
+    amount?: number
+  ): Promise<{ intentId: string; clientSecret: string; amount: number; currency: string; status: ReaderPaymentStatus }> {
+    return this.request(`/billing/invoices/${encodeURIComponent(invoiceId)}/tap-to-pay`, {
+      method: 'POST',
+      body: JSON.stringify(amount === undefined ? {} : { amount }),
+    });
+  }
+
   readerPaymentStatus(
     invoiceId: string,
     intentId: string,
@@ -1377,7 +1397,7 @@ export class ApiClient {
    * `POST /patient-portal/:id/account/delete`. Errors (400 field, 401 wrong
    * password, 423 locked, 409 blockers) come back with the server's wording.
    */
-  deleteOwnAccount(body: { confirm: string; password: string }): Promise<{ deleted?: boolean; message?: string }> {
+  deleteOwnAccount(body: { confirm: string } & ({ password: string } | { mobileCode: string; codeVerifier: string })): Promise<{ deleted?: boolean; message?: string }> {
     const portal = this.credential?.kind === 'portal';
     return this.request(portal ? `${this.deletionBase()}/delete` : '/account', {
       method: portal ? 'POST' : 'DELETE',
@@ -1418,6 +1438,7 @@ export class ApiClient {
         groupClasses: raw?.groupClasses === true,
         mealPlans: raw?.mealPlans === true,
         foodDiary: raw?.foodDiary === true,
+        part2: raw?.part2 === true,
       };
     } catch {
       return { ...NO_PORTAL_FEATURES };
@@ -1480,6 +1501,11 @@ export class ApiClient {
 
   searchDiaryFoods(patientId: string, q: string): Promise<FoodHit[]> {
     return this.request(`/patient-portal/${patientId}/food-diary/foods?q=${encodeURIComponent(q)}`);
+  }
+
+  /** A packaged food from its barcode (GTIN). 404 when the food database doesn't know it. */
+  lookupDiaryBarcode(patientId: string, gtin: string): Promise<FoodHit> {
+    return this.request(`/patient-portal/${patientId}/food-diary/barcode/${encodeURIComponent(gtin)}`);
   }
 
   /** Log a line. `photoBase64` is a JPEG already shrunk on the phone; the server re-encodes and encrypts it. */
@@ -1672,6 +1698,19 @@ export class ApiClient {
 
   // ── Sick notes ────────────────────────────────────────────────────────────
   // A patient reads their own through the portal; clinicians use /sick-notes.
+
+  /** 42 CFR Part 2: the patient's consents and every disclosure of their SUD records. */
+  getMyPart2(patientId: string): Promise<Part2Overview> {
+    return this.request(`/patient-portal/${patientId}/part2`);
+  }
+
+  signPart2Consent(patientId: string, body: Part2ConsentDraft & { agree: boolean }): Promise<Part2Consent> {
+    return this.request(`/patient-portal/${patientId}/part2/consents`, { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  revokePart2Consent(patientId: string, consentId: string): Promise<{ id: string; active: boolean }> {
+    return this.request(`/patient-portal/${patientId}/part2/consents/${encodeURIComponent(consentId)}/revoke`, { method: 'POST', body: '{}' });
+  }
 
   listMySickNotes(patientId: string): Promise<SickNote[]> {
     return this.request(`/patient-portal/${patientId}/sick-notes`);

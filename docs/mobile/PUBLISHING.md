@@ -86,6 +86,13 @@ eas init                      # creates the EAS project; writes extra.eas.projec
 git add app.json && git commit -m "Link EAS project"
 ```
 
+Then turn on over-the-air updates (section 9) for the linked project:
+
+```bash
+eas update:configure          # writes updates.url (https://u.expo.dev/<projectId>) into app.json
+git add app.json && git commit -m "Configure EAS Update"
+```
+
 ### 0.4 Before the first store build
 
 - [ ] `react-native` matches what SDK 54 expects. `npx expo-doctor` reported
@@ -115,7 +122,10 @@ these):
 
 | Permission | Platform | Used for |
 |---|---|---|
-| Camera (`NSCameraUsageDescription`, `CAMERA`) | both | Taking a photo to attach to a secure message or record, or of a meal in the food diary |
+| Camera (`NSCameraUsageDescription`, `CAMERA`) | both | Taking a photo to attach to a secure message or record, or of a meal in the food diary, and scanning a packaged food's barcode into the food diary |
+| Location (`NSLocationWhenInUseUsageDescription`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION` up to Android 11; Stripe Terminal plugin) | both | **Staff only, Tap to Pay and card readers.** Stripe's Terminal SDK requires it to take in-person card payments. Asked when staff first use Tap to Pay |
+| Bluetooth and local network (`NSBluetooth*`, `NSLocalNetworkUsageDescription`, `BLUETOOTH_SCAN` with `neverForLocation`, `BLUETOOTH_CONNECT`) | both | Added by the Stripe Terminal plugin for card readers. The app connects readers over the internet, so these prompts don't normally appear |
+| NFC (Tap to Pay; added by the Stripe SDK on Android, Apple's entitlement on iOS) | both | **Staff only.** Reading a contactless card or wallet tapped on the phone |
 | Photo library (`NSPhotoLibraryUsageDescription`) | iOS | Attaching an existing photo |
 | Face ID (`NSFaceIDUsageDescription`, `USE_BIOMETRIC`, plus `USE_FINGERPRINT` from the plugin for Android 7–8) | both | Optional biometric unlock |
 | Calendar (`NSCalendarsUsageDescription`, `NSCalendarsFullAccessUsageDescription`, `READ_CALENDAR`, `WRITE_CALENDAR`; `expo-calendar` plugin with reminders off) | both | **Add to calendar** on a patient's upcoming visit or a staff appointment. Asked only when that button is tapped, never at launch. Full access (not write-only) is needed so the app can update the event it added when a visit moves, and remove it when the patient cancels |
@@ -148,13 +158,8 @@ sign-in, because lock screens are visible to others.
   (Expo also supports `appVersionSource: "remote"`, where EAS keeps the counter
   server-side. Switch only if you prefer that, and check Expo's "App version
   management" docs.)
-- **Over-the-air updates** are *not* configured: `expo-updates` is not
-  installed. To add them later: `npx expo install expo-updates`, then
-  `eas update:configure`. Set `runtimeVersion` to `{ "policy": "appVersion" }`,
-  add a `channel` to each build profile, and rebuild. OTA can ship JavaScript
-  and asset fixes only. Native or permission changes, and anything that
-  changes what the app does in a way review would care about, still go
-  through store review.
+- **Over-the-air updates** are configured (section 9). An update only reaches
+  builds with the same `expo.version`, so bump it whenever native code changes.
 
 ---
 
@@ -297,7 +302,8 @@ third-party analytics or crash SDK in the app today; re-check if one is added.
 | User content → Emails or text messages / Other user content | Yes: secure messages, form answers, signatures | App functionality |
 | Identifiers → User ID | Yes: account ID | App functionality |
 | Identifiers → Device ID | **Yes**: the Expo push token for this phone, so the server can send notifications. Removed at sign-out and account deletion | App functionality |
-| Usage data, Diagnostics, Location, Contacts, Browsing history | No | — |
+| Location → Precise / Coarse | **Check with Stripe's guidance**: Stripe's SDK uses the staff member's location while taking a Tap to Pay or reader payment, to protect against fraud. AureonCare's server doesn't receive it. If you declare it, mark it *not linked to the user*, purpose *App functionality* | App functionality |
+| Usage data, Diagnostics, Contacts, Browsing history | No | — |
 | Calendar events (not an Apple data type; no "collected" answer) | **No**: the app writes an event to the phone's calendar and keeps its id on the device. Nothing is read from the calendar or sent to the server | — |
 
 Also add the **privacy policy URL** and, under App Information, set the
@@ -317,6 +323,9 @@ Play Console → App content → Data safety. The same facts as above:
     shows only brand and last four digits).
   - Photos and videos: photos (attachments, food-diary meal photos).
   - Messages: other in-app messages.
+  - Location (staff only): approximate location, collected by Stripe's
+    Terminal SDK during Tap to Pay or card-reader payments for fraud
+    prevention. Declare it if Stripe's Play guidance says so.
   - Files and docs: documents and form submissions.
   - **Calendar events: not collected.** The calendar permission is used on
     the device only: the app adds or updates an appointment in the phone's
@@ -522,7 +531,94 @@ and keep it working:
 - [ ] Play: internal → closed → production with a staged rollout.
 - [ ] Watch crash reports (Xcode Organizer, Play Android vitals) for 48 hours
       before going to 100%.
+- [ ] After release, small fixes go out as OTA updates (section 9);
+      bump `expo.version` before the next store build that changes native code.
 - [ ] Tag the release in git: `git tag mobile-v<version>+<build>`.
+
+---
+
+## 9. Over-the-air (OTA) updates
+
+JavaScript and image changes can reach installed apps without a store review,
+through EAS Update. Anything native (a new Expo module or plugin, a permission
+string, an SDK upgrade, an icon) still needs a store build.
+
+**What is configured in the repo**
+
+- `expo-updates` is installed. `app.json` has `runtimeVersion.policy:
+  "appVersion"`, so an update only reaches builds with the same `expo.version`.
+- `eas.json` gives each build profile a channel: `development`, `preview`,
+  `production`.
+- The app checks on launch and when it returns to the foreground (at most every
+  30 minutes), downloads in the background, applies the update at the next cold
+  start and shows a "Restart now" banner meanwhile. Development builds don't
+  check.
+
+**Publishing an update**
+
+1. Make sure the change is JavaScript-only. If you added a native module or
+   changed `app.json` plugins or permissions, bump `expo.version` and do a
+   store build instead (sections 2 and 4).
+2. Test on the preview channel first:
+   `eas update --channel preview --message "Fix: …"`, then open a preview
+   build twice (download, then apply).
+3. Publish to production:
+   `eas update --channel production --message "Fix: …"`.
+4. To roll back, republish the previous update: `eas update:republish
+   --group <previous group id>` (`eas update:list` shows the IDs), or roll out
+   gradually with `eas update --channel production --rollout-percentage 10`.
+
+**Store rules.** Both stores allow OTA updates that fix bugs or adjust
+features, as long as they don't change the app's main purpose or add features
+needing new review (Apple guideline 3.3.1(b), Google Play's device and network
+abuse policy). Ship new feature areas in a store build.
+
+---
+
+## 10. Tap to Pay on the phone (staff)
+
+Staff can take a contactless card or phone wallet on their own iPhone or
+Android phone, with no reader. It's under Invoices → an invoice → **Card
+payment** → **Tap to Pay on this phone**. It appears only in store and
+development builds (Stripe's SDK is native, so not in Expo Go or the web
+preview), and only for staff allowed to record payments.
+
+**What is configured in the repo**
+
+- `@stripe/stripe-terminal-react-native` with its config plugin
+  (`tapToPayCheck: true`, permission strings) in `app.json`.
+- Server routes: `POST /api/billing/terminal/connection-token` (a connection
+  token on the practice's Stripe account, and a Terminal location made once
+  from the practice address) and `POST /api/billing/invoices/:id/tap-to-pay`
+  (a card-present PaymentIntent). The payment is recorded on the invoice by the
+  app's status check or by the `payment_intent.succeeded` webhook.
+- A practice on Stripe **test mode** gets Stripe's simulated Tap to Pay
+  reader, so app reviewers and testers can try it without a real card.
+
+**Before it works in production (your steps)**
+
+1. **Apple entitlement.** Request the Tap to Pay on iPhone entitlement
+   (developer.apple.com → Account → Tap to Pay on iPhone entitlement request)
+   for `tech.aureoncare.app`. Apple first grants a development entitlement,
+   then distribution after reviewing a build. Once granted, add it to
+   `app.json` and rebuild:
+   ```json
+   "ios": { "entitlements": { "com.apple.developer.proximity-reader.payment.acceptance": true } }
+   ```
+   Don't add it before Apple approves: the build's provisioning profile will
+   be refused.
+2. **Apple's design rules.** Apple reviews the Tap to Pay flow against its
+   Human Interface Guidelines for Tap to Pay (the terms prompt on first
+   connect, the "Tap to Pay on iPhone" naming, an education screen). Read
+   Stripe's "Tap to Pay on iPhone" checklist before submitting.
+3. **Stripe.** Tap to Pay must be enabled for the practices' connected
+   accounts in their country (Stripe Dashboard → Terminal). Each practice
+   needs a street, city and country under Settings → Practice; the app says so
+   if they're missing.
+4. **Android.** Needs an NFC phone with Google Play services, a screen lock,
+   and no developer options, root or debugger. Nothing to request from Google.
+5. Test on a real iPhone XS or newer and a real NFC Android phone, in test
+   mode first, then one small live payment that you refund.
 
 ---
 

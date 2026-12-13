@@ -6,6 +6,7 @@
   "build": {
     "development": {
       "developmentClient": true,
+      "channel": "development",
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "ios": { "simulator": false }
@@ -15,11 +16,13 @@
       "ios": { "simulator": true }
     },
     "preview": {
+      "channel": "preview",
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
     "production": {
       "autoIncrement": true,
+      "channel": "production",
       "android": { "buildType": "app-bundle" },
       "ios": { "resourceClass": "default" }
     }

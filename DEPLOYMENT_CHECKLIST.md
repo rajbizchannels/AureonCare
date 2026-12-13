@@ -1820,3 +1820,64 @@ Tests: `test:part2` (20), `mfa-session` (47), `session-policy` (11), `clinical-f
 `claim-scrubbing` (36), `clearinghouse-vendors` (51), `portal-data` (63), `billing-extras` (36),
 `practice-extras` (54), `imaging-diary-monitoring` (64), `ncpdp-script` (52), `vendor-tenancy` (26);
 frontend (250).
+
+## Migration 137: complete 837P/837D claims, autopay retries, Part 2 on single entries
+
+1. Paste `backend/migrations/137_claims_autopay_part2_entries.sql` into the Supabase SQL editor (safe to re-run).
+2. Deploy.
+
+What changes for people:
+- **837P no longer uses placeholder details.** It was sending a fake NPI (1234567890), "AureonCare Medical Center"
+  and made-up patient addresses. It now uses the practice's NPI, EIN and primary location (ZIP+4), the patient's
+  own details, and the payer's electronic payer ID. A claim missing any of these is refused with a list of what
+  to fill in (Practice Setup, patient record, the claim). **Before the first claim after this deploy, check each
+  US practice's NPI, tax ID and primary location ZIP+4.**
+- **New claim form:** a charge, units and modifiers for each procedure; prior authorisation number; bill to the
+  primary or the secondary (with what the primary paid and when); attachments sent separately (type, how sent,
+  control number).
+- **Patient chart → Insurance:** group number and electronic payer ID, the policyholder when the patient is a
+  dependant, and a secondary plan. Used by both the 837P and the 837D (2000C patient loop, 2320/2330 other payer).
+- **Dental claims (837D)** carry the same: dependants, secondary plan, prior auth and attachments.
+- **ADA claim form:** a download button on dental claims (RCM → Claims) prints the claim's data numbered as on the
+  ADA Dental Claim Form (J430). The official form itself is the ADA's; copy onto it, or send the sheet where a
+  payer accepts it.
+- "Submit to clearinghouse" used to call the export over the network without the user's session; it now builds
+  the file directly.
+- **Autopay retries:** a soft-declined automatic charge (insufficient funds, a bank error) is tried again 1, 3
+  and 7 days later; the patient is told when. Lost, stolen or expired cards and bank confirmation requests are
+  not retried.
+- **Part 2 on single entries:** chart → *42 CFR Part 2* → *Single entries*. Clinicians mark a diagnosis,
+  prescription, lab order, record or claim instead of the whole patient. A claim, lab order, e-prescription or
+  pharmacy email carrying a marked entry (or a marked diagnosis code) then needs a Part 2 consent; so does the
+  whole-record FHIR export. Prescriptions and lab orders can also be marked as they are created
+  (`part2_protected: true`).
+- **Patients sign Part 2 consents in the portal:** *Privacy* → *Give a consent*, with the 2.31 elements, an
+  agreement box and their typed full name (stored as signature method "portal").
+
+Tests: `test:claim-files` (20), `test:part2` (36), `card-payments` (93), `clearinghouse-vendors` (51),
+`clinical-features` (84), `ncpdp-script` (52); frontend (253).
+
+## Migration 138: food barcodes; mobile Part 2, social-account deletion, barcode scanning, OTA updates, Tap to Pay
+
+1. Paste `backend/migrations/138_food_barcodes.sql` into the Supabase SQL editor after 137 (safe to re-run). It adds
+   `practice_foods.gtin` in every practice schema.
+2. Deploy the server and web app.
+3. Mobile: these need a new store build (native modules were added: `expo-camera`, `expo-updates`, Stripe Terminal).
+   Follow `docs/mobile/PUBLISHING.md`: run `eas update:configure` once after `eas init` (section 0.3), and see
+   sections 9 (OTA) and 10 (Tap to Pay).
+
+What changes for people:
+- **Mobile → More → Privacy (patients):** their 42 CFR Part 2 status, consents and disclosures; sign a consent (the
+  same 2.31 elements as the portal) or revoke one. Shown only when the practice has Part 2 on.
+- **Delete my account in the app for Google or Microsoft sign-ins:** confirm with the same provider instead of a
+  password.
+- **Food diary → Scan a barcode:** the camera reads EAN/UPC barcodes; the food is looked up in FoodData Central's
+  branded foods (needs `FDC_API_KEY`, already set) and kept in the practice's foods for next time.
+- **Over-the-air updates:** JavaScript fixes reach installed apps without a store review; a "Restart now" banner
+  appears when one is downloaded.
+- **Tap to Pay on the phone (staff):** Invoices → Card payment → *Tap to Pay on this phone*. Needs Apple's Tap to
+  Pay entitlement for iPhone (request it now; Apple takes a while), the practice address in Settings, and a
+  store build. Test-mode practices use Stripe's simulated reader.
+
+Tests: `card-payments` (101), `imaging-diary-monitoring` (69), `mobile-oauth` (58), `account-deletion` (33),
+`part2` (36); mobile typecheck and 221 tests; web and Android bundles export.

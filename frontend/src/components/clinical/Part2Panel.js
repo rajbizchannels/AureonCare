@@ -5,6 +5,7 @@ import { cj } from './clinicalApi';
 const CLINICIANS = ['doctor', 'nurse', 'admin', 'therapist', 'psychologist', 'counsellor'];
 const fmt = (v) => (v ? new Date(v).toLocaleString() : '');
 const day = (v) => (v ? String(v).slice(0, 10) : '');
+const ENTRY_KINDS = [['diagnosis', 'Diagnoses'], ['prescriptions', 'Prescriptions'], ['lab_orders', 'Lab orders'], ['medical_records', 'Records'], ['claims', 'Claims']];
 const BASIS = { consent: 'Consent', medical_emergency: 'Medical emergency', patient_request: 'Patient request', other_permitted: 'Other permitted' };
 
 /**
@@ -23,9 +24,12 @@ const Part2Panel = ({ patientId, theme, addNotification, role }) => {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState(null);
   const [logForm, setLogForm] = useState(null);
+  const [entries, setEntries] = useState(null);
 
   const load = useCallback(() => cj(`/part2/patients/${patientId}`).then(setData).catch((e) => addNotification?.('alert', e.message)), [patientId, addNotification]);
   useEffect(() => { load(); }, [load]);
+  const loadEntries = useCallback(() => cj(`/part2/patients/${patientId}/entries`).then(setEntries).catch((e) => addNotification?.('alert', e.message)), [patientId, addNotification]);
+  useEffect(() => { loadEntries(); }, [loadEntries]);
 
   const run = async (fn, ok) => {
     setBusy(true);
@@ -44,6 +48,11 @@ const Part2Panel = ({ patientId, theme, addNotification, role }) => {
   };
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
   const setL = (k) => (e) => setLogForm({ ...logForm, [k]: e.target.value });
+  // Consents and disclosures apply when the whole patient or any single entry is Part 2.
+  const covered = data.protected || (data.protectedEntryCount || 0) > 0;
+  const markEntry = async (table, id, on) => {
+    if (await run(() => cj(`/part2/entries/${table}/${id}`, { method: 'PUT', body: { protected: on } }), on ? 'Entry marked as Part 2.' : 'Part 2 mark removed.')) loadEntries();
+  };
 
   return (
     <div className="space-y-4" data-testid="part2-panel">
@@ -64,7 +73,37 @@ const Part2Panel = ({ patientId, theme, addNotification, role }) => {
         </div>
       </div>
 
-      {data.protected ? (
+      {!data.protected && entries ? (
+        <div className={box} data-testid="part2-entries">
+          <h4 className={`font-semibold ${text}`}>Single entries</h4>
+          <p className={`text-sm mt-1 mb-3 ${muted}`}>
+            When only part of the chart comes from a Part 2 program, mark those entries instead of the whole patient. A claim, lab order,
+            prescription or export that carries a marked entry (or a marked diagnosis code) then needs a Part 2 consent.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {ENTRY_KINDS.map(([table, label]) => (
+              <div key={table}>
+                <p className={`text-xs font-semibold uppercase tracking-wide mb-1 ${muted}`}>{label}</p>
+                {(entries[table] || []).length === 0 ? <p className={`text-xs ${muted}`}>None</p> : (
+                  <ul className="space-y-1">
+                    {entries[table].map((e) => (
+                      <li key={e.id}>
+                        <label className={`flex items-start gap-2 text-sm ${text}`}>
+                          <input type="checkbox" className="mt-1" checked={e.part2_protected} disabled={!canMark || busy}
+                            onChange={(ev) => markEntry(table, e.id, ev.target.checked)} aria-label={`Part 2: ${e.label}`} />
+                          <span>{e.label || 'Untitled'}{e.date ? <span className={`text-xs ${muted}`}> · {day(e.date)}</span> : null}</span>
+                        </label>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      {covered ? (
         <>
           <div className={box}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">

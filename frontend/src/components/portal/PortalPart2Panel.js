@@ -16,6 +16,7 @@ const PortalPart2Panel = ({ theme, api, patientId, addNotification, data: initia
   const box = `rounded-xl border p-4 ${dark ? 'border-slate-700' : 'border-gray-200'}`;
   const [data, setData] = useState(initial || null);
   const [busy, setBusy] = useState(null);
+  const [sign, setSign] = useState(null);
   useEffect(() => { if (!initial) api.portalGetPart2(patientId).then(setData).catch(() => setData({ protected: false, consents: [], disclosures: [] })); }, [api, patientId, initial]);
   useEffect(() => { if (initial) setData(initial); }, [initial]);
 
@@ -31,6 +32,20 @@ const PortalPart2Panel = ({ theme, api, patientId, addNotification, data: initia
     finally { setBusy(null); }
   };
 
+  const input = `w-full mt-1 px-3 py-2 rounded-lg border text-sm ${dark ? 'bg-slate-900 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`;
+  const setS = (k) => (e) => setSign({ ...sign, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const submitSign = async (e) => {
+    e.preventDefault();
+    setBusy('sign');
+    try {
+      await api.portalSignPart2Consent(patientId, sign);
+      addNotification?.('success', 'Consent signed.');
+      setSign(null);
+      const fresh = await api.portalGetPart2(patientId); setData(fresh); onChange?.(fresh);
+    } catch (err) { addNotification?.('alert', err.message); }
+    finally { setBusy(null); }
+  };
+
   return (
     <div className="space-y-4" data-testid="portal-part2">
       <h2 className={`text-xl font-semibold flex items-center gap-2 ${text}`}><ShieldAlert className="w-5 h-5" /> Privacy: substance use records</h2>
@@ -39,7 +54,51 @@ const PortalPart2Panel = ({ theme, api, patientId, addNotification, data: initia
         written consent, or with medical staff in an emergency. Below are your consents and every time your records were shared.
       </p>
       <div className={box}>
-        <h3 className={`font-semibold mb-2 ${text}`}>Your consents</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <h3 className={`font-semibold ${text}`}>Your consents</h3>
+          {!sign ? (
+            <button type="button" data-testid="portal-part2-sign" onClick={() => setSign({ consent_type: 'tpo', information_scope: '', expiry_event: 'End of my treatment', agree: false })}
+              className={`px-3 py-1.5 rounded-lg border text-xs ${dark ? 'border-slate-600 text-white' : 'border-gray-300 text-gray-800'}`}>Give a consent</button>
+          ) : null}
+        </div>
+        {sign ? (
+          <form className={`grid gap-3 sm:grid-cols-2 mb-4 text-sm ${text}`} onSubmit={submitSign}>
+            <label className="sm:col-span-2">Who may receive my records
+              <select className={input} value={sign.consent_type} onChange={setS('consent_type')}>
+                <option value="tpo">My treating providers and health plans, for treatment, payment and health care operations</option>
+                <option value="specific">A person or organisation I name, for a purpose I name</option>
+              </select>
+            </label>
+            {sign.consent_type === 'specific' ? (
+              <>
+                <label>Recipient<input className={input} required value={sign.recipient || ''} onChange={setS('recipient')} placeholder="e.g. My employer's assistance program" /></label>
+                <label>Purpose<input className={input} required value={sign.purpose || ''} onChange={setS('purpose')} placeholder="e.g. Return-to-work clearance" /></label>
+              </>
+            ) : null}
+            <label className="sm:col-span-2">What may be shared
+              <input className={input} required value={sign.information_scope} onChange={setS('information_scope')} placeholder="e.g. My diagnoses, medications and attendance" />
+            </label>
+            <label>Ends on<input type="date" className={input} value={sign.expires_on || ''} onChange={setS('expires_on')} /></label>
+            <label>…or when<input className={input} value={sign.expiry_event || ''} onChange={setS('expiry_event')} /></label>
+            <p className={`sm:col-span-2 text-xs ${muted}`}>
+              You can revoke this consent at any time, here or in writing, except for what was already shared on the strength of it.
+              Your treatment, payment or eligibility for benefits does not depend on signing it (except where the law allows).
+            </p>
+            <label className="sm:col-span-2 flex items-start gap-2">
+              <input type="checkbox" className="mt-1" checked={!!sign.agree} onChange={setS('agree')} />
+              <span>I agree to my substance use disorder records being shared as described above.</span>
+            </label>
+            <label className="sm:col-span-2">Type your full name to sign
+              <input className={input} required value={sign.signed_by_name || ''} onChange={setS('signed_by_name')} autoComplete="name" />
+            </label>
+            <div className="flex gap-2">
+              <button type="submit" disabled={busy === 'sign' || !sign.agree} className="px-3 py-2 rounded-lg bg-blue-700 text-white text-sm disabled:opacity-60">
+                {busy === 'sign' ? <Loader2 className="w-3.5 h-3.5 inline animate-spin" /> : null} Sign consent
+              </button>
+              <button type="button" onClick={() => setSign(null)} className={`px-3 py-2 rounded-lg border text-sm ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>
+            </div>
+          </form>
+        ) : null}
         {data.consents.length === 0 ? <p className={`text-sm ${muted}`}>You have not given a consent.</p> : (
           <ul className="space-y-3 text-sm">
             {data.consents.map((c) => (

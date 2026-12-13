@@ -46,8 +46,9 @@ router.get('/patients/:patientId', async (req, res) => {
     const { rows: disclosures } = await req.db.query(
       `SELECT d.*, CONCAT(u.first_name, ' ', u.last_name) AS disclosed_by_name FROM part2_disclosures d
          LEFT JOIN users u ON u.id = d.disclosed_by WHERE d.patient_id::text = $1::text ORDER BY d.disclosed_at DESC LIMIT 200`, [id]);
+    const entries = await P2.protectedEntries(req.db, id);
     res.json({ protected: !!p.part2_protected, flaggedAt: p.part2_flagged_at, consents: await P2.consents(req.db, id), disclosures,
-      notice: P2.REDISCLOSURE_NOTICE });
+      protectedEntryCount: Object.values(entries).reduce((n, l) => n + l.length, 0), notice: P2.REDISCLOSURE_NOTICE });
   } catch (e) { fail(res, e, 'load the Part 2 record'); }
 });
 
@@ -61,6 +62,43 @@ router.put('/patients/:patientId/protection', only(CLINICIANS, 'Only clinicians 
     if (!p) return res.status(404).json({ error: 'Patient not found' });
     await audit(req, req.params.patientId, 'update', on ? 'Marked as 42 CFR Part 2 (SUD records)' : 'Part 2 protection removed');
     res.json({ protected: p.part2_protected });
+  } catch (e) { fail(res, e, 'update Part 2 protection'); }
+});
+
+/**
+ * Single entries (migration 137): when only part of the chart comes from a Part 2 program, mark the
+ * entries instead of the whole patient. Disclosures carrying a marked entry then need a consent.
+ */
+const ENTRY_SQL = {
+  medical_records: `SELECT id, COALESCE(NULLIF(title, ''), record_type, 'Record') AS label, record_date::text AS date, part2_protected FROM medical_records WHERE patient_id::text = $1::text ORDER BY record_date DESC NULLS LAST, created_at DESC LIMIT 200`,
+  diagnosis: `SELECT id, CONCAT_WS(' ', diagnosis_code, diagnosis_name) AS label, diagnosed_date::text AS date, part2_protected FROM diagnosis WHERE patient_id::text = $1::text ORDER BY diagnosed_date DESC NULLS LAST, created_at DESC LIMIT 200`,
+  prescriptions: `SELECT id, CONCAT_WS(' ', medication_name, dosage) AS label, prescribed_date::text AS date, part2_protected FROM prescriptions WHERE patient_id::text = $1::text ORDER BY prescribed_date DESC NULLS LAST, created_at DESC LIMIT 200`,
+  lab_orders: `SELECT id, CONCAT_WS(' ', order_number, order_type) AS label, created_at::date::text AS date, part2_protected FROM lab_orders WHERE patient_id::text = $1::text ORDER BY created_at DESC LIMIT 200`,
+  claims: `SELECT id, CONCAT_WS(' ', claim_number, payer) AS label, service_date::text AS date, part2_protected FROM claims WHERE patient_id::text = $1::text ORDER BY service_date DESC NULLS LAST, created_at DESC LIMIT 200`,
+};
+
+router.get('/patients/:patientId/entries', async (req, res) => {
+  try {
+    const id = req.params.patientId;
+    if (!(await exists(req.db, id))) return res.status(404).json({ error: 'Patient not found' });
+    const out = {};
+    for (const [t, sql] of Object.entries(ENTRY_SQL)) {
+      out[t] = await req.db.query(sql, [id]).then((r) => r.rows.map((x) => ({ ...x, id: String(x.id), part2_protected: !!x.part2_protected })))
+        .catch((e) => { if (e.code === '42P01' || e.code === '42703') return []; throw e; });
+    }
+    res.json(out);
+  } catch (e) { fail(res, e, 'load the patient\'s entries'); }
+});
+
+router.put('/entries/:table/:id', only(CLINICIANS, 'Only clinicians and admins mark records as Part 2.'), async (req, res) => {
+  try {
+    const t = req.params.table;
+    if (!P2.ENTRY_TABLES.includes(t)) return res.status(400).json({ error: 'Unknown kind of record' });
+    const on = req.body && req.body.protected === true;
+    const { rows: [r] } = await req.db.query(`UPDATE ${t} SET part2_protected = $2 WHERE id::text = $1::text RETURNING id, patient_id, part2_protected`, [req.params.id, on]);
+    if (!r) return res.status(404).json({ error: 'Record not found' });
+    await audit(req, r.patient_id, 'update', `${on ? 'Marked' : 'Unmarked'} a ${t.replace(/_/g, ' ').replace(/s$/, '')} as 42 CFR Part 2`);
+    res.json({ id: String(r.id), table: t, protected: r.part2_protected });
   } catch (e) { fail(res, e, 'update Part 2 protection'); }
 });
 

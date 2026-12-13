@@ -27,7 +27,8 @@ async function load(pool, db, practiceId, ids) {
   const { rows: [prescriber] } = rows[0].provider_id
     ? await pool.query('SELECT first_name, last_name FROM public.providers WHERE id::text = $1::text', [rows[0].provider_id]).catch(() => ({ rows: [] }))
     : { rows: [] };
-  const part2Notice = await require('./part2').noticeFor(db, rows[0].patient_id);
+  const part2Notice = await require('./part2').noticeFor(db, rows[0].patient_id,
+    { entries: rows.map((r) => ({ table: 'prescriptions', id: r.id })), diagnosisCodes: rows.map((r) => r.diagnosis_code).filter(Boolean) });
   return { rows, patient: patient || {}, practice: practice || {}, prescriber: prescriber || null, part2Notice };
 }
 

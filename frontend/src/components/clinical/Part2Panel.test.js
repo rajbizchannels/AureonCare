@@ -36,3 +36,25 @@ test('a clinician records a TPO consent with its required elements', async () =>
   expect(await screen.findByText('Treatment, payment and operations')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: /Revoke/ })).toBeInTheDocument();
 });
+
+test('a clinician marks a single diagnosis as Part 2 without marking the patient', async () => {
+  let dx = { id: 'd1', label: 'F11.20 Opioid use disorder', date: '2026-12-01', part2_protected: false };
+  cj.mockImplementation(async (url, opts = {}) => {
+    if (url.endsWith('/entries')) return { diagnosis: [dx], prescriptions: [], lab_orders: [], medical_records: [], claims: [] };
+    if (opts.method === 'PUT') { dx = { ...dx, part2_protected: opts.body.protected }; return { protected: opts.body.protected }; }
+    return state({ protected: false, protectedEntryCount: dx.part2_protected ? 1 : 0 });
+  });
+  render(<Part2Panel patientId="p1" theme="light" role="doctor" addNotification={jest.fn()} />);
+  await userEvent.click(await screen.findByLabelText('Part 2: F11.20 Opioid use disorder'));
+  await waitFor(() => expect(cj).toHaveBeenCalledWith('/part2/entries/diagnosis/d1', { method: 'PUT', body: { protected: true } }));
+  // With a marked entry, consents can be recorded.
+  expect(await screen.findByTestId('part2-add-consent')).toBeInTheDocument();
+});
+
+test('reception sees entries but cannot mark them', async () => {
+  cj.mockImplementation(async (url) => (url.endsWith('/entries')
+    ? { diagnosis: [{ id: 'd1', label: 'F11.20', part2_protected: false }], prescriptions: [], lab_orders: [], medical_records: [], claims: [] }
+    : state({ protected: false })));
+  render(<Part2Panel patientId="p1" theme="light" role="receptionist" addNotification={jest.fn()} />);
+  expect(await screen.findByLabelText('Part 2: F11.20')).toBeDisabled();
+});

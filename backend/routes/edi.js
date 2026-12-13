@@ -5,7 +5,6 @@ router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const multer = require('multer');
 const { parse835File, convertToPaymentPostings, validate835File, generate835File } = require('../utils/edi835Parser');
-const { generate837File, validateClaimData } = require('../utils/edi837Generator');
 const { sendDbError } = require('../utils/dbErrors');
 const { vendorsFor } = require('../services/vendorIntegrations');
 
@@ -203,7 +202,8 @@ async function build837(req, claimId) {
 
     const claim = claimQuery.rows[0];
     // 42 CFR Part 2: the claim file is a disclosure to the payer (services/part2.js); throws Part2Error.
-    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}` });
+    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}`,
+      scope: { entries: [{ table: 'claims', id: claim.id }], diagnosisCodes: require('../services/claimFiles').arr(claim.diagnosis_codes) } });
 
     // A dental claim keeps the 837D it was built with (services/dentalClaims.js): resend that, not an 837P.
     try {
@@ -212,102 +212,17 @@ async function build837(req, claimId) {
       if (d && d.edi_content) return { claim, edi837Content: d.edi_content, dental: true };
     } catch (e) { if (e.code !== '42P01') throw e; }
 
-    // Get provider information (using a default for now)
-    const providerInfo = {
-      npi: '1234567890',
-      tax_id: '123456789',
-      organization_name: 'AureonCare Medical Center',
-      address: '123 Medical Drive',
-      city: 'Healthcare City',
-      state: 'CA',
-      zip_code: '90210'
-    };
+    // The practice's NPI, tax ID and address, the policyholder (or the patient as a dependant), the payer,
+    // other coverage, prior auth and attachments (services/claimFiles.js). Missing details throw CLAIM_INCOMPLETE.
+    const out = await require('../services/claimFiles').build837P(req, claim);
+    return { claim, edi837Content: out.content };
+}
 
-    // Parse diagnosis and procedure codes (might be JSONB or string)
-    let diagnosisCodes = [];
-    let procedureCodes = [];
-
-    try {
-      if (claim.diagnosis_codes) {
-        diagnosisCodes = typeof claim.diagnosis_codes === 'string'
-          ? JSON.parse(claim.diagnosis_codes)
-          : claim.diagnosis_codes;
-      }
-    } catch (e) {
-      console.log('Could not parse diagnosis codes, using default');
-      diagnosisCodes = ['Z00.00']; // Default diagnosis code
-    }
-
-    try {
-      if (claim.procedure_codes) {
-        procedureCodes = typeof claim.procedure_codes === 'string'
-          ? JSON.parse(claim.procedure_codes)
-          : claim.procedure_codes;
-      }
-    } catch (e) {
-      console.log('Could not parse procedure codes, using default');
-      procedureCodes = ['99213']; // Default procedure code
-    }
-
-    // Ensure arrays
-    if (!Array.isArray(diagnosisCodes)) diagnosisCodes = ['Z00.00'];
-    if (!Array.isArray(procedureCodes)) procedureCodes = ['99213'];
-    if (diagnosisCodes.length === 0) diagnosisCodes = ['Z00.00'];
-    if (procedureCodes.length === 0) procedureCodes = ['99213'];
-
-    // Prepare claim data for 837 generation
-    const claimData = {
-      claim_number: claim.claim_number,
-      patient: {
-        first_name: claim.first_name || 'Patient',
-        last_name: claim.last_name || 'Unknown',
-        middle_name: '', // Not stored separately in patients table
-        date_of_birth: claim.date_of_birth || '1980-01-01',
-        gender: claim.gender || 'U',
-        address: claim.address || '123 Main St',
-        city: 'City', // Not stored separately, using default
-        state: 'CA', // Not stored separately, using default
-        zip_code: '12345', // Not stored separately, using default
-        phone: claim.phone || '5555555555',
-        insurance_member_id: claim.mrn || '123456789', // Use MRN as member ID
-        insurance_plan: 'PPO' // Not stored in patients table, using default
-      },
-      provider: providerInfo,
-      payer: claim.payer || 'Insurance Company',
-      payer_id: claim.payer_id || '12345',
-      amount: claim.amount || '100.00',
-      service_date: claim.service_date || new Date().toISOString().split('T')[0],
-      diagnosis_codes: diagnosisCodes,
-      procedure_codes: procedureCodes,
-      place_of_service: '11', // Office
-      claim_filing_indicator: '12' // PPO
-    };
-
-    // Validate claim data (with defaults, validation should pass)
-    const validation = validateClaimData(claimData);
-    if (!validation.valid) {
-      console.warn('Validation warnings:', validation.errors);
-      // Continue anyway since we have defaults
-    }
-
-    // Submitter/receiver: the practice's selected clearinghouse supplies its IDs where it has
-    // them (SSI Group's submitter ID, a receiver ID from the clearinghouse's companion guide).
-    const ch = (await vendorsFor(req)).clearinghouse();
-    const chSettings = (ch && ch.client && ch.client.settings) || {};
-    const submitterInfo = {
-      submitterId: chSettings.submitter_id || 'AUREONCARE',
-      receiverId: req.body.clearinghouseId || chSettings.receiver_id || (ch ? ch.type.replace('_', '').toUpperCase() : 'OPTUM'),
-      receiverName: req.body.clearinghouseName || (ch ? ch.name : 'Optum'),
-      organizationName: 'AureonCare Medical Center',
-      contactName: 'Billing Department',
-      contactPhone: '5555555555',
-      testIndicator: req.body.testMode ? 'T' : 'P'
-    };
-
-    // Generate 837 file
-    const edi837Content = generate837File(claimData, submitterInfo);
-
-    return { claim, edi837Content };
+/** A claim file that can't be built without inventing details: 422 with the list of what to fill in. */
+function respondIncomplete(res, e) {
+  if (!e || e.code !== 'CLAIM_INCOMPLETE') return false;
+  res.status(422).json({ error: e.message, missing: e.missing || [] });
+  return true;
 }
 
 router.post('/837/generate/:claimId', async (req, res) => {
@@ -339,6 +254,7 @@ router.post('/837/generate/:claimId', async (req, res) => {
     });
   } catch (error) {
     if (require('../services/part2').respondPart2(res, error)) return;
+    if (respondIncomplete(res, error)) return;
     console.error('Error generating 837 file:', error);
     console.error('Error stack:', error.stack);
     // A constraint the request broke is the caller's to fix, not a server fault.
@@ -402,20 +318,11 @@ router.post('/837/submit/:claimId', async (req, res) => {
       });
     }
 
-    // Generate 837 file first
-    const generateResponse = await fetch(`http://localhost:${process.env.PORT || 3000}/api/edi/837/generate/${claimId}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(req.body)
-    });
-
-    if (!generateResponse.ok) {
-      throw new Error('Failed to generate 837 file');
-    }
-
-    const { ediContent, claimNumber } = await generateResponse.json();
+    // Build the 837 here (an internal HTTP call to /generate would carry no session).
+    const built = await build837(req, claimId);
+    if (!built) return res.status(404).json({ error: 'Claim not found' });
+    const ediContent = built.edi837Content;
+    const claimNumber = built.claim.claim_number;
 
     // TODO: Submit to actual clearinghouse
     // For now, simulate submission
@@ -448,6 +355,7 @@ router.post('/837/submit/:claimId', async (req, res) => {
     });
   } catch (error) {
     if (require('../services/part2').respondPart2(res, error)) return;
+    if (respondIncomplete(res, error)) return;
     console.error('Error submitting 837 to clearinghouse:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to submit claim to clearinghouse')) return;

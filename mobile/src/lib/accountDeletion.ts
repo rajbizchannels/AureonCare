@@ -55,14 +55,27 @@ export const phraseMatches = (typed: string, phrase: string): boolean =>
 export const deletionProblem = (
   input: { phrase: string; password: string },
   summary: DeletionSummary,
+  { viaProvider = false }: { viaProvider?: boolean } = {},
 ): { field: 'confirm' | 'password' | null; message: string } | null => {
   if (!summary.canDelete) return { field: null, message: 'This account cannot be deleted yet. See above.' };
   if (!phraseMatches(input.phrase, summary.confirmPhrase)) {
     return { field: 'confirm', message: `Type ${summary.confirmPhrase} to confirm.` };
   }
-  if (!input.password) return { field: 'password', message: 'Enter your password to confirm.' };
+  // A Google/Microsoft account confirms by signing in again instead of a password.
+  if (!viaProvider && !input.password) return { field: 'password', message: 'Enter your password to confirm.' };
   return null;
 };
+
+/**
+ * The body for a Google/Microsoft confirmation: the one-time handoff code from a fresh sign-in
+ * through the server's broker, and the PKCE verifier only this app holds. The server redeems it
+ * and checks the provider account is linked to this person (services/accountDeletion.js).
+ */
+export const providerDeletionBody = (proof: { mobileCode: string; codeVerifier: string }, summary: DeletionSummary) => ({
+  confirm: summary.confirmPhrase,
+  mobileCode: proof.mobileCode,
+  codeVerifier: proof.codeVerifier,
+});
 
 /** The body both routes take for a password confirmation. */
 export const deletionBody = (input: { password: string }, summary: DeletionSummary) => ({

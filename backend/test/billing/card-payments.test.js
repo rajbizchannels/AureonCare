@@ -33,6 +33,7 @@ const accounts = {};
 let failConnect = false;
 const pms = {}; // saved cards, by PaymentMethod id
 const intents = {}; // PaymentIntents, by id
+const locations = {}; // Terminal locations, by id
 const readers = { tmr_front: { id: 'tmr_front', label: 'Front desk', device_type: 'stripe_s700', status: 'online', action: null },
   tmr_back: { id: 'tmr_back', label: 'Back room', device_type: 'bbpos_wisepos_e', status: 'offline', action: null } };
 const addPm = (customer, last4) => { const id = 'pm_' + crypto.randomBytes(5).toString('hex'); pms[id] = { id, customer, card: { brand: 'visa', last4, exp_month: 12, exp_year: 2030 } }; return id; };
@@ -77,10 +78,12 @@ Module.prototype.require = function (id) {
             const id = 'pi_' + crypto.randomBytes(5).toString('hex');
             const card = pms[p.payment_method] && pms[p.payment_method].card.last4;
             if (card === '0002') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; throw e; }
+            if (card === '9995') { const e = new Error('Your card has insufficient funds.'); e.type = 'StripeCardError'; e.code = 'card_declined'; e.decline_code = 'insufficient_funds'; throw e; }
+            if (card === '9979') { const e = new Error('Your card was declined.'); e.type = 'StripeCardError'; e.code = 'card_declined'; e.decline_code = 'stolen_card'; throw e; }
             // Off-session, a card whose bank wants 3-D Secure fails outright (as Stripe does).
             if (card === '3184' && p.off_session) { const e = new Error('This payment requires authentication.'); e.type = 'StripeCardError'; e.code = 'authentication_required'; throw e; }
             if (p.payment_method_types && p.payment_method_types[0] === 'card_present') {
-              intents[id] = { id, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
+              intents[id] = { id, client_secret: `${id}_secret_x`, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
               return intents[id];
             }
             return { id, status: card === '3184' ? 'requires_action' : 'succeeded', amount: p.amount, currency: p.currency };
@@ -89,6 +92,11 @@ Module.prototype.require = function (id) {
           cancel: async (id, p, o) => { calls.push(['pi.cancel', id, o]); if (intents[id]) intents[id].status = 'canceled'; return { id, status: 'canceled' }; },
         },
         terminal: {
+          locations: {
+            list: async (p, o) => { calls.push(['locations.list', o]); return { data: Object.values(locations).filter((l) => l.account === o.stripeAccount) }; },
+            create: async (p, o) => { const id = 'tml_' + crypto.randomBytes(4).toString('hex'); calls.push(['locations.create', p, o]); locations[id] = { id, ...p, account: o.stripeAccount }; return locations[id]; },
+          },
+          connectionTokens: { create: async (p, o) => { calls.push(['tokens.create', p, o]); return { object: 'terminal.connection_token', secret: 'pst_test_' + crypto.randomBytes(6).toString('hex'), location: p.location }; } },
           readers: {
             list: async (p, o) => { calls.push(['readers.list', o]); return { data: Object.values(readers) }; },
             retrieve: async (id) => readers[id] || null,
@@ -380,6 +388,57 @@ const report = (err) => {
   const piAfter = calls.filter((c) => c[0] === 'pi.create').length;
   await runAutopay(pool, { practiceId: A.practiceId });
   check('...and is not retried', calls.filter((c) => c[0] === 'pi.create').length === piAfter);
+
+  // Retries (migration 137): a soft decline is tried again 1, 3 and 7 days later, then left to the patient.
+  { const pcount = () => calls.filter((c) => c[0] === 'pi.create').length;
+    const st = async (id) => (await pool.query(`SELECT status, autopay_status, autopay_attempts, autopay_next_attempt_at, EXTRACT(EPOCH FROM autopay_next_attempt_at - now())::float / 86400 AS wait FROM ${A.schema}.billing_invoices WHERE id = $1`, [id])).rows[0];
+    const dueNow = (id) => pool.query(`UPDATE ${A.schema}.billing_invoices SET autopay_next_attempt_at = now() - interval '1 minute' WHERE id = $1`, [id]);
+    const soft = addPm(cust, '9995');
+    await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: soft, consent: true });
+    const inv = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 12 });
+    const r1 = await runAutopay(pool, { practiceId: A.practiceId });
+    const s1 = await st(inv.body.id);
+    check(`a soft decline (insufficient funds) is scheduled for a retry in 1 day (got ${JSON.stringify(r1)})`, r1.retrying >= 1 && s1.autopay_status === 'retrying'
+      && s1.autopay_attempts === 1 && s1.wait > 0.95 && s1.wait <= 1.01);
+    check('...the patient is told when the next try is', (await pool.query(`SELECT 1 FROM ${A.schema}.notifications WHERE user_id::text = $1 AND type = 'billing.autopay_retrying' AND message LIKE $2`,
+      [A.patient, `%${inv.body.invoiceNumber}%try your card again%`])).rowCount === 1);
+    const before = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('...and nothing is charged before then', pcount() === before);
+    await dueNow(inv.body.id);
+    await runAutopay(pool, { practiceId: A.practiceId });
+    const s2 = await st(inv.body.id);
+    const keys = calls.filter((c) => c[0] === 'pi.create' && c[1].metadata.invoice_id === String(inv.body.id)).map((c) => c[2].idempotencyKey);
+    check('the retry charges again with its own idempotency key, then waits 3 days', pcount() === before + 1 && keys.includes(`ac-autopay-${inv.body.id}-2`)
+      && s2.autopay_attempts === 2 && s2.autopay_status === 'retrying' && s2.wait > 2.95 && s2.wait <= 3.01);
+    await dueNow(inv.body.id); await runAutopay(pool, { practiceId: A.practiceId });
+    const s3 = await st(inv.body.id);
+    await dueNow(inv.body.id); await runAutopay(pool, { practiceId: A.practiceId });
+    const s4 = await st(inv.body.id);
+    check('after the third retry (7 days) it stops: failed, invoice still open, patient asked to pay', s3.autopay_attempts === 3 && s3.wait > 6.95 && s3.wait <= 7.01
+      && s4.autopay_attempts === 4 && s4.autopay_status === 'failed' && s4.autopay_next_attempt_at === null && s4.status === 'sent');
+    const after = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('...and is not tried a fifth time', pcount() === after);
+
+    // Paid another way while waiting: the retry does not charge.
+    const inv2 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 8 });
+    await runAutopay(pool, { practiceId: A.practiceId });
+    await pool.query(`UPDATE ${A.schema}.billing_invoices SET status = 'paid', amount_paid = total_amount, balance_due = 0 WHERE id = $1`, [inv2.body.id]);
+    await dueNow(inv2.body.id);
+    const b2 = pcount();
+    await runAutopay(pool, { practiceId: A.practiceId });
+    check('an invoice paid another way while a retry waits is not charged again', pcount() === b2);
+
+    // A card that can never work is not retried.
+    const stolen = addPm(cust, '9979');
+    await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: stolen, consent: true });
+    const inv3 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 9 });
+    await runAutopay(pool, { practiceId: A.practiceId });
+    const h = await st(inv3.body.id);
+    check('a hard decline (stolen card) fails at once with no retry', h.autopay_status === 'failed' && h.autopay_attempts === 1 && h.autopay_next_attempt_at === null);
+    await call('DELETE', `/api/patient-portal/${A.patient}/autopay`, raw);
+  }
   await call('DELETE', `/api/patient-portal/${A.patient}/cards/${challenged}`, raw);
   check('removing the card autopay uses turns autopay off', (await pool.query(`SELECT autopay_payment_method_id FROM ${A.schema}.patients WHERE id = $1`, [A.patient])).rows[0].autopay_payment_method_id === null);
   await call('PUT', `/api/patient-portal/${A.patient}/autopay`, raw, { paymentMethodId: good, consent: true });
@@ -431,6 +490,31 @@ const report = (err) => {
     data: { object: { id: 'pi_forged', status: 'succeeded', amount: 4500, currency: 'eur', metadata: { aureoncare_kind: 'invoice', card_present: 'true', practice_id: A.practiceId, invoice_id: inv2.body.id } } } });
   check("...but not from an account that is not the practice's", forgedPi.status === 200
     && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.billing_payments WHERE stripe_payment_intent_id = 'pi_forged'`)).rows[0].n === 0);
+  // ── Tap to Pay on the phone ────────────────────────────────────────────────────
+  await pool.query("UPDATE public.practices SET address = NULL WHERE id::text = $1", [A.practiceId]);
+  const noAddr = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  check(`Tap to Pay needs the practice address for its Stripe location (got ${noAddr.status})`, noAddr.status === 409);
+  await pool.query(`UPDATE public.practices SET address = '{"street":"1 Main Street","city":"Dublin","postcode":"D02 X285"}'::jsonb WHERE id::text = $1`, [A.practiceId]);
+  const tk = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  const lc = calls.filter((c) => c[0] === 'locations.create').pop();
+  const tc = calls.filter((c) => c[0] === 'tokens.create').pop();
+  check(`a connection token and a location are made on the practice's own account (got ${tk.status} ${JSON.stringify(tk.body)})`, tk.status === 200
+    && /^pst_test_/.test(tk.body.secret) && /^tml_/.test(tk.body.locationId) && lc && lc[2].stripeAccount === sc[2].stripeAccount
+    && lc[1].address.line1 === '1 Main Street' && lc[1].address.country === 'IE' && tc[1].location === tk.body.locationId && tc[2].stripeAccount === sc[2].stripeAccount);
+  const tk2 = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  check('...and the location is reused next time', tk2.body.locationId === tk.body.locationId && calls.filter((c) => c[0] === 'locations.create').length === 1);
+  const inv5 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 30 });
+  check('Tap to Pay refuses more than is owed', (await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, A.token, { amount: 31 })).status === 400);
+  const tp = await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, A.token, {});
+  const tpi = intents[tp.body.intentId];
+  check(`Tap to Pay gives the phone a card-present intent's client secret for the balance (got ${tp.status})`, tp.status === 201 && tp.body.amount === 30
+    && tp.body.clientSecret === `${tp.body.intentId}_secret_x` && tpi && tpi.metadata.tap_to_pay === 'true' && tpi.account === sc[2].stripeAccount);
+  tpi.status = 'succeeded'; tpi.amount_received = 3000;
+  const tps = await call('GET', `/api/billing/invoices/${inv5.body.id}/card-present/${tp.body.intentId}`, A.token);
+  const tpRow = (await pool.query(`SELECT notes FROM ${A.schema}.billing_payments WHERE invoice_id = $1`, [inv5.body.id])).rows;
+  check(`...and once the phone confirms it, the payment is recorded as Tap to Pay (got ${tps.body.status})`, tps.body.status === 'paid' && tpRow.length === 1 && /Tap to Pay/.test(tpRow[0].notes || ''));
+  check('another practice cannot start Tap to Pay on this invoice', (await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, B.token, {})).status >= 400);
+
   const docTok = (await (async () => {
     const email = `nurse_${RUN}@example.com`;
     await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,password_hash,practice_id,created_at)
@@ -438,6 +522,7 @@ const report = (err) => {
     return (await call('POST', '/api/auth/login', null, { email, password: PW })).body.token;
   })());
   check('staff without payment permission cannot use the readers', (await call('GET', '/api/billing/card-readers', docTok)).status === 403);
+  check('...or Tap to Pay', (await call('POST', '/api/billing/terminal/connection-token', docTok)).status === 403);
 
   // ── disconnecting ───────────────────────────────────────────────────────────────
   const off = await call('DELETE', '/api/card-payments', A.token);

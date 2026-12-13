@@ -36,3 +36,14 @@ test('deletionProblem checks phrase, then password, then lets it through', () =>
 test('deletionBody sends the server phrase exactly, whatever case was typed', () => {
   assert.deepEqual(deletionBody({ password: 'pw' }, ok), { confirm: 'DELETE MY ACCOUNT', password: 'pw' });
 });
+
+test('a Google/Microsoft confirmation needs the phrase but no password, and sends the handoff, not a token', async () => {
+  const { providerDeletionBody } = await import('../src/lib/accountDeletion.ts');
+  const s = normaliseSummary({ canDelete: true, blockers: [], confirmPhrase: 'DELETE MY ACCOUNT' });
+  assert.equal(deletionProblem({ phrase: 'delete my account', password: '' }, s, { viaProvider: true }), null);
+  assert.equal(deletionProblem({ phrase: 'nope', password: '' }, s, { viaProvider: true }).field, 'confirm');
+  assert.equal(deletionProblem({ phrase: 'DELETE MY ACCOUNT', password: '' }, s).field, 'password');
+  const body = providerDeletionBody({ mobileCode: 'c'.repeat(43), codeVerifier: 'v'.repeat(64) }, s);
+  assert.deepEqual(Object.keys(body).sort(), ['codeVerifier', 'confirm', 'mobileCode']);
+  assert.equal(body.confirm, 'DELETE MY ACCOUNT');
+});

@@ -99,4 +99,33 @@ async function importFood(db, fdcId, userId) {
   return { food, created: true };
 }
 
-module.exports = { search, importFood, nutrients, _setFetch };
+/** A GTIN-8/12/13/14 with a valid check digit, as the 14-digit form; null otherwise. */
+function normaliseGtin(code) {
+  const d = String(code || '').replace(/\D/g, '');
+  if (![8, 12, 13, 14].includes(d.length)) return null;
+  const body = d.slice(0, -1); let sum = 0;
+  for (let i = 0; i < body.length; i++) sum += Number(body[body.length - 1 - i]) * (i % 2 === 0 ? 3 : 1);
+  if ((10 - (sum % 10)) % 10 !== Number(d[d.length - 1])) return null;
+  return d.padStart(14, '0');
+}
+
+/**
+ * A packaged food from its barcode (EAN/UPC on the label). FoodData Central's branded foods carry
+ * the GTIN/UPC; the match must be exact, then the food is copied into the practice's foods (once)
+ * like any FDC import. Returns { food, created } or throws 404 when FDC does not know the product.
+ */
+async function lookupBarcode(db, code, userId) {
+  const gtin = normaliseGtin(code);
+  if (!gtin) throw err(400, 'That barcode could not be read. Try again, or search by name.');
+  const have = await db.query("SELECT * FROM practice_foods WHERE gtin = $1 AND COALESCE(is_active, true) LIMIT 1", [gtin])
+    .then((r) => r.rows[0]).catch(() => null);
+  if (have) return { food: have, created: false };
+  const data = await call('/foods/search', { query: gtin.replace(/^0+/, ''), pageSize: '10', dataType: 'Branded' });
+  const hit = (data.foods || []).find((f) => normaliseGtin(f.gtinUpc) === gtin || String(f.gtinUpc || '').replace(/\D/g, '').padStart(14, '0') === gtin);
+  if (!hit) throw err(404, 'That product is not in the food database yet. Search by name, or add it by hand.');
+  const out = await importFood(db, hit.fdcId, userId);
+  await db.query('UPDATE practice_foods SET gtin = $2 WHERE id = $1 AND gtin IS NULL', [out.food.id, gtin]).catch(() => {});
+  return out;
+}
+
+module.exports = { search, importFood, lookupBarcode, normaliseGtin, nutrients, _setFetch };

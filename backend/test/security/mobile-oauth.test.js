@@ -250,6 +250,33 @@ async function signIn(provider, identity) {
   const p7 = await signIn('google', { email: admin.email, emailVerified: false, providerId: `g-unv-${RUN}` });
   check(`an UNVERIFIED provider email does not sign in to the matching account (got ${p7.redeem.status})`, p7.redeem.status !== 200 && !(p7.redeem.body && p7.redeem.body.token));
 
+  // ── deleting a Google account from the app: a fresh sign-in through the broker ──────
+  { const del = async (token, body) => {
+      const r = await fetch(BASE + '/api/account', { method: 'DELETE', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) });
+      const t = await r.text(); let b = null; try { b = JSON.parse(t); } catch { b = t; } return { status: r.status, body: b };
+    };
+    const leaver = await mkUser('nurse');
+    const ident = { email: leaver.email, emailVerified: true, providerId: `g-del-${RUN}` };
+    const si = await signIn('google', ident);
+    const tok = si.redeem.body && si.redeem.body.token;
+    check(`a Google-only nurse signs in on the app (got ${si.redeem.status})`, Boolean(tok));
+    const wrong = await browser('google');
+    const bad = await del(tok, { confirm: 'DELETE MY ACCOUNT', mobileCode: codeOf(wrong.appLink), codeVerifier: pkce().verifier });
+    check(`deleting with a handoff code and the wrong verifier is refused (got ${bad.status})`, bad.status === 401
+      && (await pool.query('SELECT status FROM public.users WHERE id = $1', [leaver.id])).rows[0].status === 'active');
+    IDENTITY = { ...ident, providerId: `g-someone-else-${RUN}` };
+    const other = await browser('google');
+    const notThem = await del(tok, { confirm: 'DELETE MY ACCOUNT', mobileCode: codeOf(other.appLink), codeVerifier: other.app.verifier });
+    check(`a fresh sign-in as a DIFFERENT Google account cannot delete this one (got ${notThem.status})`, notThem.status === 401);
+    IDENTITY = ident;
+    const ok = await browser('google');
+    const done = await del(tok, { confirm: 'DELETE MY ACCOUNT', mobileCode: codeOf(ok.appLink), codeVerifier: ok.app.verifier });
+    check(`a fresh Google sign-in from the app confirms the deletion (got ${done.status} ${JSON.stringify(done.body).slice(0, 100)})`, done.status === 200
+      && (await pool.query('SELECT status FROM public.users WHERE id = $1', [leaver.id])).rows[0].status === 'deleted');
+    const replay = await del(tok, { confirm: 'DELETE MY ACCOUNT', mobileCode: codeOf(ok.appLink), codeVerifier: ok.app.verifier });
+    check('...and the handoff code cannot be used again', replay.status !== 200);
+  }
+
   // SEC-48: the "nOAuth" pattern. A foreign tenant's admin can set Graph `mail` to anyone's
   // address; it counts as verified only within the UPN's (tenant-proven) domain.
   const { microsoftMailVerified: mv } = jest_free_require('utils/socialTokenValidator.js');

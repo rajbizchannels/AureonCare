@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CreditCard } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
-import { Card, ErrorNote, Field, PrimaryButton, SecondaryButton, Skeleton } from '@/components/ui';
+import { Card, ErrorNote, Field, PrimaryButton, SecondaryButton, Segmented, Skeleton } from '@/components/ui';
+import { TapToPayPanel, tapToPayBuildSupport } from '@/components/TapToPayPanel';
 import { useResource } from '@/lib/useResource';
 import { prefs } from '@/lib/storage';
 import {
@@ -18,7 +19,35 @@ import { makeStyles, useTheme } from '@/theme';
  * swipes there, and this panel watches until Stripe says paid or failed.
  * The app never sees the card.
  */
-export const CardReaderPanel: React.FC<{
+type PanelProps = {
+  invoiceId: string;
+  balanceDue: number;
+  money: (v: number) => string;
+  onPaid: () => void;
+  onClose: () => void;
+};
+
+/**
+ * Card in person: on one of the practice's readers, or (in store builds on a capable phone) with
+ * Tap to Pay on this phone, no reader needed.
+ */
+export const CardReaderPanel: React.FC<PanelProps> = (props) => {
+  const phone = tapToPayBuildSupport();
+  const [mode, setMode] = useState<'reader' | 'phone'>('reader');
+  if (!phone) return <ReaderPanel {...props} />;
+  return (
+    <View style={{ gap: space.sm }}>
+      <Segmented
+        options={[{ value: 'reader', label: 'Card reader' }, { value: 'phone', label: 'Tap to Pay on this phone' }]}
+        value={mode}
+        onChange={setMode}
+      />
+      {mode === 'phone' ? <TapToPayPanel {...props} /> : <ReaderPanel {...props} />}
+    </View>
+  );
+};
+
+const ReaderPanel: React.FC<{
   invoiceId: string;
   balanceDue: number;
   money: (v: number) => string;

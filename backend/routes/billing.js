@@ -496,6 +496,17 @@ router.post('/invoices/:id/card-present', canRecordPayments, async (req, res) =>
   try { res.status(201).json(await require('../services/cardPresent').startReaderPayment(req.app.locals.pool, req.db, practiceOf(req), req.params.id, req.body || {})); }
   catch (e) { if (e.field) return paymentFail(res, e, 'send the payment to the reader'); require('./cardPayments').fail(res, e, 'send the payment to the reader'); }
 });
+// Tap to Pay on the phone (Stripe Terminal SDK in the app): a connection token for the practice's
+// account and location, then a card_present PaymentIntent to collect against. Status and cancel
+// share the reader routes below.
+router.post('/terminal/connection-token', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').connectionToken(req.app.locals.pool, practiceOf(req))); }
+  catch (e) { require('./cardPayments').fail(res, e, 'start Tap to Pay'); }
+});
+router.post('/invoices/:id/tap-to-pay', canRecordPayments, async (req, res) => {
+  try { res.status(201).json(await require('../services/cardPresent').startTapToPay(req.app.locals.pool, req.db, practiceOf(req), req.params.id, req.body || {})); }
+  catch (e) { if (e.field) return paymentFail(res, e, 'start the Tap to Pay payment'); require('./cardPayments').fail(res, e, 'start the Tap to Pay payment'); }
+});
 router.get('/invoices/:id/card-present/:intentId', canRecordPayments, async (req, res) => {
   try { res.json(await require('../services/cardPresent').readerPaymentStatus(req.app.locals.pool, practiceOf(req), req.params.id, req.params.intentId, req.query.readerId)); }
   catch (e) { require('./cardPayments').fail(res, e, 'check the reader payment'); }

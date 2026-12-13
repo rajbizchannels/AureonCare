@@ -75,6 +75,11 @@ interface SessionValue {
    * when the person closed the browser or declined; throws with a message to show otherwise.
    */
   signInWithProvider(provider: Provider): Promise<'signed-in' | 'cancelled'>;
+  /**
+   * A fresh Google/Microsoft sign-in that proves who is holding the phone without starting a
+   * session: the one-time code and its verifier, for the server to redeem (account deletion).
+   */
+  confirmWithProvider(provider: Provider): Promise<{ mobileCode: string; codeVerifier: string } | null>;
   signOut(): Promise<void>;
   /**
    * After the server deleted the account: forget everything this device holds
@@ -217,8 +222,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [serverUrl, establish]
   );
 
-  const signInWithProvider = useCallback(
-    async (provider: Provider): Promise<'signed-in' | 'cancelled'> => {
+  /** The browser leg of a Google/Microsoft sign-in: a one-time code and its verifier, or null if cancelled. */
+  const providerHandoff = useCallback(
+    async (provider: Provider): Promise<{ code: string; verifier: string } | null> => {
       // PKCE between this app and the server: whoever else receives the app link cannot
       // redeem the code without this verifier.
       const verifier = verifierFromBytes(Crypto.getRandomBytes(64));
@@ -230,14 +236,32 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const result = await WebBrowser.openAuthSessionAsync(
         startUrl(serverUrl, provider, redirect, challenge), redirect
       );
-      if (result.type !== 'success') return 'cancelled';
-
+      if (result.type !== 'success') return null;
       const back = parseReturnUrl(result.url);
       if (back.kind === 'error') {
         const message = returnErrorMessage(provider, back);
-        if (!message) return 'cancelled';
+        if (!message) return null;
         throw new ApiError(400, message);
       }
+      return { code: back.code, verifier };
+    },
+    [serverUrl]
+  );
+
+  const confirmWithProvider = useCallback(
+    async (provider: Provider) => {
+      const h = await providerHandoff(provider);
+      return h ? { mobileCode: h.code, codeVerifier: h.verifier } : null;
+    },
+    [providerHandoff]
+  );
+
+  const signInWithProvider = useCallback(
+    async (provider: Provider): Promise<'signed-in' | 'cancelled'> => {
+      const h = await providerHandoff(provider);
+      if (!h) return 'cancelled';
+      const back = { code: h.code };
+      const verifier = h.verifier;
 
       const client = new ApiClient(serverUrl, null);
       const landing = landingFor(await client.redeemMobileOAuth(back.code, verifier));
@@ -251,7 +275,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       return 'signed-in';
     },
-    [serverUrl, establish]
+    [serverUrl, establish, providerHandoff]
   );
 
   const endSession = useCallback(async (reason: EndedReason | null) => {
@@ -396,6 +420,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       canAdmin: (key) => canDoAdmin(role, key),
       signInWithPassword,
       signInWithProvider,
+      confirmWithProvider,
       signOut,
       accountDeleted,
       changeServer,
@@ -404,7 +429,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }),
     [
       status, account, role, serverUrl, api, endedReason, credential, restoredSession,
-      signInWithPassword, signInWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
+      signInWithPassword, signInWithProvider, confirmWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
       switchPractice,
     ]
   );

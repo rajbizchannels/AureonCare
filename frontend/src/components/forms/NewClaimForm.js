@@ -16,6 +16,21 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
     notes: editingClaim?.notes || '',
     preapprovalId: editingClaim?.preapproval_id?.toString() || ''
   });
+  // Claim-file details (837): per-line charge/units/modifiers, prior auth, which payer is billed, attachments.
+  const [lineDetails, setLineDetails] = useState(() => {
+    const out = {};
+    const raw = editingClaim?.line_items;
+    const list = Array.isArray(raw) ? raw : (typeof raw === 'string' ? (() => { try { return JSON.parse(raw); } catch { return []; } })() : []);
+    list.forEach((l) => { if (l && l.code) out[l.code] = { charge: l.charge != null ? String(l.charge) : '', units: String(l.units || 1), modifiers: (l.modifiers || []).join(' ') }; });
+    return out;
+  });
+  const [fileDetails, setFileDetails] = useState({
+    priorAuth: editingClaim?.prior_auth_number || '',
+    billTo: editingClaim?.payer_responsibility === 'S' ? 'S' : 'P',
+    primaryPaid: editingClaim?.primary_paid_amount != null ? String(editingClaim.primary_paid_amount) : '',
+    primaryPaidDate: editingClaim?.primary_paid_date ? String(editingClaim.primary_paid_date).slice(0, 10) : '',
+    attachments: (() => { const a = editingClaim?.attachments; const l = Array.isArray(a) ? a : []; return l.map((x) => ({ report_type: x.report_type || '', transmission: x.transmission || 'BM', control_number: x.control_number || '' })); })(),
+  });
   const [showSubmitConfirmation, setShowSubmitConfirmation] = useState(false);
   const [draftCheck, setDraftCheck] = useState(null); // { scrub, loading } — the claim checked before it is saved
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -316,7 +331,19 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
       diagnosis_codes: selectedDiagnoses.map(d => d.code || d),
       procedure_codes: selectedProcedures.map(p => p.code || p),
       notes: formData.notes,
-      preapproval_id: formData.preapprovalId || null
+      preapproval_id: formData.preapprovalId || null,
+      line_items: selectedProcedures.map((p) => {
+        const code = p.code || p;
+        const d = lineDetails[code] || {};
+        // One procedure without its own charge takes the claim amount.
+        const charge = d.charge !== undefined && d.charge !== '' ? parseFloat(d.charge) : (selectedProcedures.length === 1 ? parseFloat(formData.amount) : 0);
+        return { code, charge: Number.isFinite(charge) ? charge : 0, units: parseInt(d.units, 10) || 1, modifiers: String(d.modifiers || '').split(/[\s,]+/).filter(Boolean) };
+      }),
+      prior_auth_number: fileDetails.priorAuth.trim() || null,
+      payer_responsibility: fileDetails.billTo,
+      primary_paid_amount: fileDetails.billTo === 'S' && fileDetails.primaryPaid !== '' ? parseFloat(fileDetails.primaryPaid) : null,
+      primary_paid_date: fileDetails.billTo === 'S' ? (fileDetails.primaryPaidDate || null) : null,
+      attachments: fileDetails.attachments.filter((a) => a.report_type && a.control_number),
     };
 
     try {
@@ -704,6 +731,23 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                     <div>
                       <span className={`font-mono text-sm font-medium ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'}`}>{procedure.code}</span>
                       <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{procedure.description}</p>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        {[['charge', 'Charge', 'w-24', 'number'], ['units', 'Units', 'w-16', 'number'], ['modifiers', 'Modifiers', 'w-28', 'text']].map(([k, label, w, type]) => (
+                          <label key={k} className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                            {label}
+                            <input
+                              type={type}
+                              min={type === 'number' ? '0' : undefined}
+                              step={k === 'charge' ? '0.01' : undefined}
+                              aria-label={`${label} for ${procedure.code}`}
+                              value={(lineDetails[procedure.code] || {})[k] ?? (k === 'units' ? '1' : '')}
+                              placeholder={k === 'modifiers' ? 'e.g. 25' : ''}
+                              onChange={(e) => setLineDetails((prev) => ({ ...prev, [procedure.code]: { ...(prev[procedure.code] || {}), [k]: e.target.value } }))}
+                              className={`block ${w} mt-0.5 px-2 py-1 border rounded ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                            />
+                          </label>
+                        ))}
+                      </div>
                     </div>
                     <button
                       type="button"
@@ -720,6 +764,78 @@ const NewClaimForm = ({ theme, api, patients, claims, editingClaim, onClose, onS
                   {t.searchAndSelectProcedures || 'Search and select procedure codes above'}
                 </p>
               )}
+            </div>
+
+            {/* Claim file details (837) */}
+            <div className={`rounded-lg border p-4 space-y-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
+              <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Claim file details</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                  Prior authorisation number
+                  <input value={fileDetails.priorAuth} onChange={(e) => setFileDetails({ ...fileDetails, priorAuth: e.target.value })}
+                    className={`block w-full mt-0.5 px-3 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                </label>
+                <label className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                  Bill to
+                  <select value={fileDetails.billTo} onChange={(e) => setFileDetails({ ...fileDetails, billTo: e.target.value })}
+                    className={`block w-full mt-0.5 px-3 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}>
+                    <option value="P">Primary insurance</option>
+                    <option value="S">Secondary insurance (after the primary paid)</option>
+                  </select>
+                </label>
+                {fileDetails.billTo === 'S' && (
+                  <>
+                    <label className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                      Primary paid
+                      <input type="number" min="0" step="0.01" value={fileDetails.primaryPaid} onChange={(e) => setFileDetails({ ...fileDetails, primaryPaid: e.target.value })}
+                        className={`block w-full mt-0.5 px-3 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                    </label>
+                    <label className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                      Primary paid on
+                      <input type="date" value={fileDetails.primaryPaidDate} onChange={(e) => setFileDetails({ ...fileDetails, primaryPaidDate: e.target.value })}
+                        className={`block w-full mt-0.5 px-3 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                    </label>
+                  </>
+                )}
+              </div>
+              <div className="space-y-2">
+                <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Attachments sent separately (X-rays, reports): the payer matches them by control number.</p>
+                {fileDetails.attachments.map((a, i) => (
+                  <div key={i} className="flex flex-wrap gap-2 items-end">
+                    <select aria-label="Attachment type" value={a.report_type} onChange={(e) => setFileDetails({ ...fileDetails, attachments: fileDetails.attachments.map((x, j) => (j === i ? { ...x, report_type: e.target.value } : x)) })}
+                      className={`px-2 py-1 border rounded text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}>
+                      <option value="">Type…</option>
+                      <option value="RB">Radiology films</option>
+                      <option value="RR">Radiology reports</option>
+                      <option value="B4">Referral form</option>
+                      <option value="OZ">Support data for claim</option>
+                      <option value="DG">Diagnostic report</option>
+                      <option value="OB">Operative note</option>
+                      <option value="PN">Physical therapy notes</option>
+                      <option value="EB">Explanation of benefits (other payer)</option>
+                      <option value="09">Progress report</option>
+                    </select>
+                    <select aria-label="How it is sent" value={a.transmission} onChange={(e) => setFileDetails({ ...fileDetails, attachments: fileDetails.attachments.map((x, j) => (j === i ? { ...x, transmission: e.target.value } : x)) })}
+                      className={`px-2 py-1 border rounded text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`}>
+                      <option value="BM">By mail</option>
+                      <option value="FX">By fax</option>
+                      <option value="EL">Electronically</option>
+                      <option value="EM">By email</option>
+                      <option value="FT">File transfer</option>
+                    </select>
+                    <input aria-label="Control number" placeholder="Control number" value={a.control_number}
+                      onChange={(e) => setFileDetails({ ...fileDetails, attachments: fileDetails.attachments.map((x, j) => (j === i ? { ...x, control_number: e.target.value } : x)) })}
+                      className={`px-2 py-1 border rounded text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-white border-gray-300 text-gray-900'}`} />
+                    <button type="button" aria-label="Remove attachment" onClick={() => setFileDetails({ ...fileDetails, attachments: fileDetails.attachments.filter((_, j) => j !== i) })}>
+                      <Trash2 className="w-4 h-4 text-red-500" />
+                    </button>
+                  </div>
+                ))}
+                <button type="button" onClick={() => setFileDetails({ ...fileDetails, attachments: [...fileDetails.attachments, { report_type: '', transmission: 'BM', control_number: '' }] })}
+                  className={`text-xs inline-flex items-center gap-1 ${theme === 'dark' ? 'text-yellow-400' : 'text-yellow-800'}`}>
+                  <Plus className="w-3 h-3" /> Add attachment
+                </button>
+              </div>
             </div>
 
             {/* Clinical Notes */}
