@@ -241,14 +241,17 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                 {securityPolicy.staffWithoutMfa > 0
                   ? `${securityPolicy.staffWithoutMfa} of ${securityPolicy.totalStaff} staff have not set it up yet.`
                   : `All ${securityPolicy.totalStaff} staff have it set up.`}
-                {' '}Everyone sets theirs up from their own profile.
+                {' '}{securityPolicy.requireMfa
+                  ? 'Anyone without it sets it up the next time they sign in. Once on, it cannot be switched off.'
+                  : 'Once on, anyone without it sets it up the next time they sign in, and it cannot be switched off.'}
               </div>
             </div>
             <button
               role="switch" aria-checked={!!(securityPolicy.requireMfa)}
               type="button"
               onClick={() => savePolicy({ requireMfa: !securityPolicy.requireMfa })}
-              disabled={busy === 'policy'}
+              disabled={busy === 'policy' || !!securityPolicy.requireMfa}
+              title={securityPolicy.requireMfa ? 'Required for every AureonCare practice' : undefined}
               className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
             >
               {(securityPolicy.requireMfa) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}

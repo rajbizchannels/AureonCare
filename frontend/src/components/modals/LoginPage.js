@@ -7,6 +7,7 @@ import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
 import { microsoftOAuthConfig } from '../../config/oauthConfig';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
+import MfaSetupAtSignIn from './MfaSetupAtSignIn';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -17,6 +18,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
   const [loginError, setLoginError] = useState('');
   const [needsMfa, setNeedsMfa] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
+  const [enrolmentToken, setEnrolmentToken] = useState(null);
   // Signing in had NO busy state at all: you clicked Sign In and the page sat there until
   // the response arrived. On a slow connection that is indistinguishable from a click that
   // missed, so people click again — and this is the first button anyone ever presses.
@@ -43,6 +45,15 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     await addNotification('success', t.loginWelcomePortal || 'Welcome to your patient portal');
   };
 
+  const completeSignIn = async (response) => {
+    api.storeToken(response.token);
+    requestPracticeChoice();   // people at several practices pick one next
+    setUser(response.user);
+    setIsAuthenticated(true);
+    routeUserByRole(response.user);
+    await addNotification('success', t.loginSuccessful || 'Login successful');
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     if (signingIn) return;   // a second submit while the first is in flight
@@ -50,17 +61,13 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     setSigningIn(true);
 
     try {
-      const response = await api.login(email, password, mfaCode || undefined);
-      api.storeToken(response.token);
-      requestPracticeChoice();   // people at several practices pick one next
-      setUser(response.user);
-      setIsAuthenticated(true);
-
-      // Route user based on their role
-      routeUserByRole(response.user);
-
-      await addNotification('success', t.loginSuccessful || 'Login successful');
+      await completeSignIn(await api.login(email, password, mfaCode || undefined));
     } catch (error) {
+      // The practice requires 2FA and this account has none: set it up now, then sign in.
+      if (error.mfaEnrolmentRequired && error.enrolmentToken) {
+        setEnrolmentToken(error.enrolmentToken);
+        return;
+      }
       // The password was right and a second factor is wanted. Reveal the code field and
       // keep the password the user already typed, rather than making them start over.
       if (error.mfaRequired) {
@@ -150,6 +157,12 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
   };
 
   return (
+    <>
+    {enrolmentToken ? (
+      <MfaSetupAtSignIn theme={theme} api={api} enrolmentToken={enrolmentToken}
+        onSignedIn={async (r) => { setEnrolmentToken(null); await completeSignIn(r); }}
+        onCancel={() => { setEnrolmentToken(null); setPassword(''); }} />
+    ) : null}
     <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950' : 'bg-gradient-to-br from-gray-100 via-white to-gray-100'}`}>
       <div className={`max-w-md w-full mx-4 rounded-xl border p-8 ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
         <div className="text-center mb-8">
@@ -346,6 +359,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         </div>
       </div>
     </div>
+    </>
   );
 };
 

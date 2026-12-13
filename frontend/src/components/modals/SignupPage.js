@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { zoneForCountry } from '../../utils/timezones';
-import { ArrowLeft, Check, Loader2, Tag, CreditCard, AlertCircle, Mail, Sparkles } from 'lucide-react';
+import { ArrowLeft, Check, Loader2, Tag, CreditCard, AlertCircle, Mail, Sparkles, ShieldCheck } from 'lucide-react';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
 
@@ -301,6 +301,16 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
                   </label>
                 </div>
               ) : null}
+
+              <div className={`flex items-start gap-2 rounded-lg border p-3 text-sm ${card} ${text}`} role="note" data-testid="signup-mfa-notice">
+                <ShieldCheck size={18} className="mt-0.5 shrink-0 text-cyan-600" aria-hidden="true" />
+                <span>
+                  <strong>Two-factor authentication is required.</strong> The first time you and each colleague sign in,
+                  you&apos;ll set up an authenticator app on your phone (Google or Microsoft Authenticator, 1Password, Authy
+                  or similar) and save a set of recovery codes. After that, signing in asks for your password and a
+                  6-digit code. This protects your patients&apos; records and cannot be switched off.
+                </span>
+              </div>
 
               {selected && selected.can_trial && !selected.can_list ? (
                 <label className={`flex items-start gap-2 text-sm ${muted}`}>
