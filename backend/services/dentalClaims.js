@@ -51,7 +51,7 @@ async function createDentalClaim(req, { patientId, entryIds }) {
   const missing = missingFor(claim, 'D');
   if (missing.length) return { missing };
   await require('./part2').authorizeDisclosure(req, { patientId, purpose: 'payment', recipient: claim.payer.name,
-    description: `837D dental claim (${claim.lines.map((l) => l.code).join(', ')})` });
+    description: `837D dental claim (${claim.lines.map((l) => l.code).join(', ')})`, scope: { entries: [] } });
   const total = claim.lines.reduce((n, l) => n + l.fee, 0);
   const serviceDate = claim.lines.map((l) => l.serviceDate).filter(Boolean).map((d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10))).sort()[0];
   const lineItems = claim.lines.map((l) => ({ code: l.code, charge: l.fee, units: 1, tooth: l.tooth, surfaces: l.surfaces, service_date: l.serviceDate, chart_entry_id: l.id }));

@@ -103,7 +103,8 @@ router.get('/:id/ada-form.pdf', async (req, res) => {
     const d = await ada.adaData(req, req.params.id);
     if (!d) return res.status(404).json({ error: 'Claim not found' });
     // A printed claim is a disclosure to the payer like the 837 (42 CFR Part 2).
-    await require('../services/part2').authorizeDisclosure(req, { patientId: d.c.patient_id, purpose: 'payment', recipient: d.p.payer.name || 'Payer', description: `ADA claim form for claim ${d.c.claim_number}` });
+    await require('../services/part2').authorizeDisclosure(req, { patientId: d.c.patient_id, purpose: 'payment', recipient: d.p.payer.name || 'Payer', description: `ADA claim form for claim ${d.c.claim_number}`,
+      scope: { entries: [{ table: 'claims', id: d.c.id }], diagnosisCodes: require('../services/claimFiles').arr(d.c.diagnosis_codes) } });
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="ADA_${d.c.claim_number}.pdf"`);
     ada.render(d, res);
@@ -233,7 +234,8 @@ router.post('/', async (req, res) => {
     if (clearinghouse && clearinghouse.capabilities.claimSubmission === 'api') {
       try {
         // 42 CFR Part 2: claims for a protected patient need a TPO consent (services/part2.js).
-        await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'payment', recipient: `${clearinghouse.name} / ${payer || 'payer'}`, description: `Claim ${claim.claim_number}` });
+        await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'payment', recipient: `${clearinghouse.name} / ${payer || 'payer'}`, description: `Claim ${claim.claim_number}`,
+          scope: { flagged: req.body.part2_protected === true, entries: [{ table: 'claims', id: claim.id }], diagnosisCodes: require('../services/claimFiles').arr(diagnosis_codes) } });
         // Get patient, provider, and payer details
         // The chart is in `patients` (users holds staff logins) — reading users sent the claim
         // without the patient's details.

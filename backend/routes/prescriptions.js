@@ -184,7 +184,8 @@ router.post('/email', async (req, res) => {
     const P = require('../services/prescriptionPdf');
     const ctx = await P.load(req.app.locals.pool, pool, practiceId, ids);
     if (recipient === 'pharmacy' && ctx.patient && ctx.patient.id) {
-      try { await require('../services/part2').authorizeDisclosure(req, { patientId: ctx.patient.id, purpose: 'treatment', recipient: `Pharmacy (${to})`, description: 'Prescription PDF emailed' }); }
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId: ctx.patient.id, purpose: 'treatment', recipient: `Pharmacy (${to})`, description: 'Prescription PDF emailed',
+        scope: { entries: ids.map((id) => ({ table: 'prescriptions', id })), diagnosisCodes: ctx.rows.map((r) => r.diagnosis_code).filter(Boolean) } }); }
       catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
     }
     const buf = await P.render(ctx);
@@ -266,7 +267,8 @@ router.post('/', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     if (req.body.sendToVendor) {
-      try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${medicationName || 'a medication'}` }); }
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${medicationName || 'a medication'}`,
+        scope: { flagged: req.body.part2_protected === true, entries: diagnosisId ? [{ table: 'diagnosis', id: diagnosisId }] : [], diagnosisCodes: req.body.diagnosisCode ? [req.body.diagnosisCode] : [] } }); }
       catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
     }
     await ensureDiagnosisIdColumn(pool);
@@ -298,6 +300,11 @@ router.post('/', async (req, res) => {
     );
 
     const prescription = result.rows[0];
+    // 42 CFR Part 2: a prescription from the SUD program, marked as it is written.
+    if (req.body.part2_protected === true) {
+      await pool.query('UPDATE prescriptions SET part2_protected = true WHERE id = $1', [prescription.id]).catch(() => {});
+      prescription.part2_protected = true;
+    }
 
     // Initialize FHIR tracking for prescription
     try {
@@ -614,7 +621,9 @@ router.post('/:id/send-erx', async (req, res) => {
     }
 
     const prescription = prescriptionResult.rows[0];
-    try { await require('../services/part2').authorizeDisclosure(req, { patientId: prescription.patient_id, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${prescription.medication_name || 'a medication'}` }); }
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId: prescription.patient_id, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${prescription.medication_name || 'a medication'}`,
+      scope: { entries: [{ table: 'prescriptions', id: prescription.id }, ...(prescription.diagnosis_id ? [{ table: 'diagnosis', id: prescription.diagnosis_id }] : [])],
+        diagnosisCodes: prescription.diagnosis_code ? [prescription.diagnosis_code] : [] } }); }
     catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     // A prescription typed in by hand (not from the drug list, e.g. a herbal formula) has no NDC and

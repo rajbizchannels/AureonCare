@@ -12,6 +12,12 @@
  * Every disclosure is logged in part2_disclosures (the patient's accounting, 2.24) and the audit
  * trail, and disclosed documents carry the redisclosure notice (2.32).
  *
+ * Single entries can be protected too (migration 137: part2_protected on medical_records, diagnosis,
+ * prescriptions, lab_orders and claims) when only part of a chart comes from a Part 2 program. A
+ * disclosure is then restricted when it carries a protected entry: the entry itself (a prescription
+ * sent, a lab order, a claim), a claim whose diagnosis codes match a protected diagnosis, or an export
+ * of the whole record (FHIR) when the patient has any protected entry.
+ *
  * Patients' own access to their records is not a disclosure and is not restricted here.
  */
 
@@ -37,14 +43,56 @@ const PURPOSES = [...TPO, 'other'];
 const isActive = (c, now = new Date()) => !c.revoked_at
   && (!c.expires_on || new Date(`${String(c.expires_on instanceof Date ? c.expires_on.toISOString() : c.expires_on).slice(0, 10)}T23:59:59Z`) >= now);
 
-async function isProtected(db, patientId) {
+/** Tables whose rows can be marked Part 2 one by one (migration 137). */
+const ENTRY_TABLES = ['medical_records', 'diagnosis', 'prescriptions', 'lab_orders', 'claims'];
+
+const ignoreMissing = (e) => { if (e.code === '42703' || e.code === '42P01') return null; throw e; };
+
+/**
+ * Whether a disclosure is covered by Part 2.
+ * @param scope  undefined: the whole record (any protected entry counts).
+ *               { flagged: true }: a new entry marked Part 2 as it is created.
+ *               { entries: [{ table, id }], diagnosisCodes: [...] }: only what is sent.
+ */
+async function isProtected(db, patientId, scope) {
+  if (scope && scope.flagged) return true; // a new entry the clinician marked as it was created
   try {
     const { rows: [p] } = await db.query('SELECT part2_protected FROM patients WHERE id::text = $1::text', [patientId]);
-    return !!(p && p.part2_protected);
+    if (p && p.part2_protected) return true;
   } catch (e) {
     if (e.code === '42703') return false; // migration 136 not applied yet: nothing is marked
     throw e;
   }
+  if (!scope) {
+    for (const t of ENTRY_TABLES) {
+      const r = await db.query(`SELECT 1 FROM ${t} WHERE patient_id::text = $1::text AND part2_protected LIMIT 1`, [patientId]).catch(ignoreMissing);
+      if (r && r.rowCount) return true;
+    }
+    return false;
+  }
+  for (const e of scope.entries || []) {
+    if (!e || !ENTRY_TABLES.includes(e.table) || !e.id) continue;
+    const r = await db.query(`SELECT 1 FROM ${e.table} WHERE id::text = $1::text AND part2_protected`, [e.id]).catch(ignoreMissing);
+    if (r && r.rowCount) return true;
+  }
+  const codes = (scope.diagnosisCodes || []).map((c) => String(c && c.code ? c.code : c).toUpperCase().replace(/\./g, '')).filter(Boolean);
+  if (codes.length) {
+    const r = await db.query(
+      `SELECT 1 FROM diagnosis WHERE patient_id::text = $1::text AND part2_protected
+          AND upper(replace(COALESCE(diagnosis_code, ''), '.', '')) = ANY($2::text[]) LIMIT 1`, [patientId, codes]).catch(ignoreMissing);
+    if (r && r.rowCount) return true;
+  }
+  return false;
+}
+
+/** The patient's entries marked Part 2 one by one, for the chart panel. */
+async function protectedEntries(db, patientId) {
+  const out = {};
+  for (const t of ENTRY_TABLES) {
+    const r = await db.query(`SELECT id FROM ${t} WHERE patient_id::text = $1::text AND part2_protected`, [patientId]).catch(ignoreMissing);
+    out[t] = r ? r.rows.map((x) => String(x.id)) : [];
+  }
+  return out;
 }
 
 async function consents(db, patientId) {
@@ -73,10 +121,11 @@ class Part2Error extends Error {
  * when nothing permits it.
  *
  * @param {object} req  express request (req.db, req.user, req.body.part2_emergency_reason, req.body.part2_consent_id)
- * @param {object} d    { patientId, purpose: treatment|payment|operations|other, recipient, description }
+ * @param {object} d    { patientId, purpose: treatment|payment|operations|other, recipient, description,
+ *                        scope (optional, see isProtected: what is sent, when not the whole record) }
  */
-async function authorizeDisclosure(req, { patientId, purpose, recipient, description }) {
-  if (!(await isProtected(req.db, patientId))) return { protected: false };
+async function authorizeDisclosure(req, { patientId, purpose, recipient, description, scope }) {
+  if (!(await isProtected(req.db, patientId, scope))) return { protected: false };
   const p = PURPOSES.includes(purpose) ? purpose : 'other';
   const body = req.body || {};
   const list = (await consents(req.db, patientId)).filter((c) => c.active);
@@ -115,11 +164,11 @@ function respondPart2(res, e) {
 }
 
 /** Whether a document about this patient needs the redisclosure notice. */
-async function noticeFor(db, patientId) {
-  return (await isProtected(db, patientId)) ? REDISCLOSURE_NOTICE : null;
+async function noticeFor(db, patientId, scope) {
+  return (await isProtected(db, patientId, scope)) ? REDISCLOSURE_NOTICE : null;
 }
 
 module.exports = {
   REDISCLOSURE_NOTICE, REDISCLOSURE_STATEMENT, TPO, PURPOSES,
-  isActive, isProtected, consents, authorizeDisclosure, respondPart2, noticeFor, Part2Error,
+  isActive, isProtected, protectedEntries, ENTRY_TABLES, consents, authorizeDisclosure, respondPart2, noticeFor, Part2Error,
 };

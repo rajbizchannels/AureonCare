@@ -202,7 +202,8 @@ async function build837(req, claimId) {
 
     const claim = claimQuery.rows[0];
     // 42 CFR Part 2: the claim file is a disclosure to the payer (services/part2.js); throws Part2Error.
-    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}` });
+    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}`,
+      scope: { entries: [{ table: 'claims', id: claim.id }], diagnosisCodes: require('../services/claimFiles').arr(claim.diagnosis_codes) } });
 
     // A dental claim keeps the 837D it was built with (services/dentalClaims.js): resend that, not an 837P.
     try {

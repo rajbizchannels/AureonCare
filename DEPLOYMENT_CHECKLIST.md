@@ -1843,3 +1843,16 @@ What changes for people:
   payer accepts it.
 - "Submit to clearinghouse" used to call the export over the network without the user's session; it now builds
   the file directly.
+- **Autopay retries:** a soft-declined automatic charge (insufficient funds, a bank error) is tried again 1, 3
+  and 7 days later; the patient is told when. Lost, stolen or expired cards and bank confirmation requests are
+  not retried.
+- **Part 2 on single entries:** chart → *42 CFR Part 2* → *Single entries*. Clinicians mark a diagnosis,
+  prescription, lab order, record or claim instead of the whole patient. A claim, lab order, e-prescription or
+  pharmacy email carrying a marked entry (or a marked diagnosis code) then needs a Part 2 consent; so does the
+  whole-record FHIR export. Prescriptions and lab orders can also be marked as they are created
+  (`part2_protected: true`).
+- **Patients sign Part 2 consents in the portal:** *Privacy* → *Give a consent*, with the 2.31 elements, an
+  agreement box and their typed full name (stored as signature method "portal").
+
+Tests: `test:claim-files` (20), `test:part2` (36), `card-payments` (93), `clearinghouse-vendors` (51),
+`clinical-features` (84), `ncpdp-script` (52); frontend (253).

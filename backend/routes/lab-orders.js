@@ -146,7 +146,9 @@ router.post('/', async (req, res) => {
       send_to_vendor
     } = req.body;
     if (send_to_vendor) {
-      try { await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'treatment', recipient: 'Laboratory (Labcorp)', description: `Lab order${test_codes ? ` (${[].concat(test_codes).join(', ')})` : ''} with diagnosis codes` }); }
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId: patient_id, purpose: 'treatment', recipient: 'Laboratory (Labcorp)', description: `Lab order${test_codes ? ` (${[].concat(test_codes).join(', ')})` : ''} with diagnosis codes`,
+        scope: { flagged: req.body.part2_protected === true, entries: linked_diagnosis_id ? [{ table: 'diagnosis', id: linked_diagnosis_id }] : [],
+          diagnosisCodes: Array.isArray(diagnosis_codes) ? diagnosis_codes : String(diagnosis_codes || '').split(/[\s,]+/).filter(Boolean) } }); }
       catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
     }
 
@@ -219,6 +221,11 @@ router.post('/', async (req, res) => {
     );
 
     const labOrder = result.rows[0];
+    // 42 CFR Part 2: a lab order from the SUD program, marked as it is placed.
+    if (req.body.part2_protected === true) {
+      await pool.query('UPDATE lab_orders SET part2_protected = true WHERE id = $1', [labOrder.id]).catch(() => {});
+      labOrder.part2_protected = true;
+    }
 
     // Initialize FHIR tracking for lab order
     try {

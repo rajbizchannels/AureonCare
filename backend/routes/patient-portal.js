@@ -1928,6 +1928,51 @@ router.get('/:patientId/part2', async (req, res) => {
     console.error('[portal] part2:', e.message); res.status(500).json({ error: 'Failed to load your consents' });
   }
 });
+// The patient signs a Part 2 consent themselves (42 CFR 2.31): the same required elements as a
+// consent staff record, signed by typing their full name and agreeing. Electronic signatures are
+// valid under 2.31(a)(8). signature_method 'portal'; the audit trail keeps the time and address.
+router.post('/:patientId/part2/consents', async (req, res) => {
+  const P2 = require('../services/part2');
+  const b = req.body || {};
+  const type = b.consent_type === 'specific' ? 'specific' : 'tpo';
+  const recipient = String(b.recipient || (type === 'tpo' ? 'My treating providers, health plans and their business associates' : '')).trim().slice(0, 500);
+  const purpose = String(b.purpose || (type === 'tpo' ? 'Treatment, payment and health care operations' : '')).trim().slice(0, 500);
+  const scope = String(b.information_scope || '').trim().slice(0, 1000);
+  const signer = String(b.signed_by_name || '').trim().replace(/\s+/g, ' ').slice(0, 200);
+  const missing = [];
+  if (!recipient) missing.push('who may receive your records');
+  if (!purpose) missing.push('the purpose');
+  if (!scope) missing.push('what information may be shared');
+  if (!b.expires_on && !String(b.expiry_event || '').trim()) missing.push('when the consent ends (a date or an event)');
+  if (b.agree !== true) missing.push('your agreement');
+  if (missing.length) return res.status(400).json({ error: `Please add ${missing.join(', ')}.` });
+  if (b.expires_on && (!/^\d{4}-\d{2}-\d{2}$/.test(String(b.expires_on)) || String(b.expires_on) < new Date().toISOString().slice(0, 10))) {
+    return res.status(400).json({ error: 'The end date must be today or later (YYYY-MM-DD).' });
+  }
+  try {
+    const db = portalDb(req);
+    const { rows: [pt] } = await db.query('SELECT first_name, last_name FROM patients WHERE id::text = $1::text', [req.params.patientId]);
+    if (!pt) return res.status(404).json({ error: 'Patient not found' });
+    const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z\u00c0-\u024f]+/g, '');
+    if (!signer || norm(signer) !== norm(`${pt.first_name} ${pt.last_name}`)) {
+      return res.status(400).json({ error: 'Type your full name exactly as it appears on your record to sign.' });
+    }
+    if (!(await P2.isProtected(db, req.params.patientId))) return res.status(409).json({ error: 'Your practice has no records that need this consent.' });
+    const { rows: [c] } = await db.query(
+      `INSERT INTO part2_consents (patient_id, consent_type, recipient, purpose, information_scope, expires_on, expiry_event,
+                                   signed_by_name, signed_at, signature_method, recorded_by)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now(), 'portal', NULL) RETURNING *`,
+      [req.params.patientId, type, recipient, purpose, scope, b.expires_on || null, String(b.expiry_event || '').trim().slice(0, 200) || null, signer]);
+    await db.query(
+      `INSERT INTO audit_logs (user_id, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                               action_description, module, patient_id, status, metadata)
+       VALUES ($1, 'patient', $2, $3, 'create', 'part2_consent', '42 CFR Part 2', $4, $5, 'Part 2', $6, 'success', '{}'::jsonb)`,
+      [req.params.patientId, req.ip, req.get('user-agent') || null, String(c.id), `Patient signed a Part 2 consent (${type}) in the portal for ${recipient}`, req.params.patientId])
+      .catch((e) => console.error('[portal] part2 audit:', e.message));
+    res.status(201).json({ id: c.id, consentType: c.consent_type, recipient: c.recipient, purpose: c.purpose, informationScope: c.information_scope,
+      expiresOn: c.expires_on, expiryEvent: c.expiry_event, signedAt: c.signed_at, revokedAt: null, active: P2.isActive(c) });
+  } catch (e) { console.error('[portal] part2 sign:', e.message); res.status(500).json({ error: 'Failed to save the consent' }); }
+});
 router.post('/:patientId/part2/consents/:consentId/revoke', async (req, res) => {
   try {
     const db = portalDb(req);
