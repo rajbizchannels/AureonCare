@@ -46,9 +46,19 @@ pgTypes.setTypeParser(PG_DATE, (value) => value);
 const dbCa = process.env.AC_DB_CA ? process.env.AC_DB_CA.replace(/\\n/g, '\n') : null;
 const tlsVerified = dbCa ? { ca: dbCa, rejectUnauthorized: true } : { rejectUnauthorized: false };
 
+// node-postgres lets ssl settings in the URI (sslmode=require, sslrootcert, …) replace the `ssl`
+// option above, which would silently drop the AC_DB_CA check. Strip them so `ssl` always applies.
+function withoutSslParams(uri) {
+  try {
+    const u = new URL(uri);
+    for (const k of ['sslmode', 'sslcert', 'sslkey', 'sslrootcert', 'ssl', 'uselibpqcompat']) u.searchParams.delete(k);
+    return u.toString();
+  } catch (_) { return uri; }
+}
+
 const poolConfig = process.env.AC_PG_URI
   ? {
-      connectionString: process.env.AC_PG_URI,
+      connectionString: withoutSslParams(process.env.AC_PG_URI),
       ssl: tlsVerified,
       max: 10,
       idleTimeoutMillis: 30000,

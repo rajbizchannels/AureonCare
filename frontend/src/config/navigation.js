@@ -34,6 +34,7 @@ import {
   MessageCircle,
   Gift,
   BellRing,
+  Leaf,
   ShieldCheck,
   FileSignature,
   BookOpen,
@@ -421,6 +422,16 @@ export const getNavigation = (t = {}) => [
             module: 'medMonitoring',
             access: 'ehr',
             feature: 'medicationMonitoring',
+          },
+          {
+            // Homeopathy specialty: homeopathic materia medica and the practice's own remedies.
+            id: 'clinical.remedyLibrary',
+            label: 'Remedy library',
+            description: 'Homeopathic remedies, keynotes and potencies',
+            icon: Leaf,
+            module: 'remedyLibrary',
+            access: 'ehr',
+            feature: 'homeopathy',
           },
         ],
       },
@@ -948,6 +959,15 @@ export const getNavigation = (t = {}) => [
             tab: ADMIN_TABS.DPA,
             access: 'adminPanel',
           },
+          {
+            id: 'settings.baa',
+            label: 'Business Associate Agreement',
+            description: 'HIPAA agreement for US practices',
+            icon: FileSignature,
+            module: 'admin',
+            tab: ADMIN_TABS.BAA,
+            access: 'adminPanel',
+          },
         ],
       },
       {
@@ -973,6 +993,17 @@ export const getNavigation = (t = {}) => [
             module: 'admin',
             tab: ADMIN_TABS.WHATSAPP,
             access: 'adminPanel',
+            whatsapp: true, // hidden for US practices
+          },
+          {
+            id: 'settings.euErx',
+            label: 'E-prescribing (Europe)',
+            description: 'E-Rezept, ordonnance numérique and other national services',
+            icon: Pill,
+            module: 'admin',
+            tab: ADMIN_TABS.EU_ERX,
+            access: 'adminPanel',
+            europe: true, // only for practices in the EU, EEA or Switzerland
           },
           {
             id: 'settings.telehealthSetup',

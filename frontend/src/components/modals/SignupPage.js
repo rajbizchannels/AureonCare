@@ -38,6 +38,14 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
     practiceName: '', firstName: '', lastName: '', email: '',
     password: '', confirmPassword: '', country: '', promoCode: '',
   });
+  // US practices (HIPAA covered entities) accept the Business Associate Agreement as they sign up.
+  const [baa, setBaa] = useState({ entityAddress: '', signerTitle: '', part2Program: false, confirm: false });
+  const isUS = /^us$/i.test(form.country.trim());
+  const baaBody = () => (isUS ? {
+    baa_version: '1.0', entity_name: form.practiceName.trim(), entity_address: baa.entityAddress.trim(),
+    signer_name: `${form.firstName} ${form.lastName}`.trim(), signer_title: baa.signerTitle.trim(),
+    notice_email: form.email.trim(), part2_program: baa.part2Program, confirm: baa.confirm,
+  } : undefined);
   const [promo, setPromo] = useState(null);
   const [promoError, setPromoError] = useState('');
   const [checkingPromo, setCheckingPromo] = useState(false);
@@ -104,6 +112,11 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
     // Mirrors the server-side policy so the customer is told before a round trip; the
     // server enforces it regardless.
     if (form.password.length < 12) return setError(t.signupPasswordTooShort || 'Password must be at least 12 characters.');
+    if (isUS) {
+      if (!form.firstName.trim() || !form.lastName.trim()) return setError('Enter your first and last name: you sign the Business Associate Agreement.');
+      if (!baa.entityAddress.trim() || !baa.signerTitle.trim()) return setError('Enter the practice address and your title for the Business Associate Agreement.');
+      if (!baa.confirm) return setError('Accept the Business Associate Agreement to sign up a US practice.');
+    }
     const chosen = plans.find((p) => p.id === planId);
     const mode = how || (chosen && (chosen.can_trial || chosen.can_list) ? 'trial' : 'pay');
 
@@ -115,6 +128,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
           firstName: form.firstName, lastName: form.lastName, planId,
           country: form.country || undefined, timezone: zoneForCountry(form.country, Intl.DateTimeFormat().resolvedOptions().timeZone),
           sampleData: withSamples,
+          baa: baaBody(),
         });
         setTrialSent({ email: form.email, trialDays: out.trialDays, listing: out.listing });
       } catch (err) {
@@ -134,6 +148,7 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
         country: form.country || undefined,
         timezone: zoneForCountry(form.country, Intl.DateTimeFormat().resolvedOptions().timeZone),
         promoCode: promo ? promo.code : undefined,
+        baa: baaBody(),
       });
       // Leaves our origin entirely — card entry happens on Stripe.
       window.location.assign(checkoutUrl);
@@ -263,6 +278,29 @@ const SignupPage = ({ theme = 'light', onBack, onSignIn }) => {
                      autoComplete="new-password" value={form.confirmPassword} onChange={set('confirmPassword')} />
               <input className={input} maxLength={2} placeholder={t.signupCountryCode || 'Country code (e.g. US)'}
                      value={form.country} onChange={set('country')} />
+
+              {isUS ? (
+                <div className={`rounded-lg border ${card} p-3 space-y-2`}>
+                  <div className={`text-sm font-semibold ${text}`}>Business Associate Agreement (HIPAA)</div>
+                  <p className={`text-xs ${muted}`}>
+                    As a US practice you are a HIPAA covered entity and AureonCare is your business associate. Read the{' '}
+                    <a href="/baa.html" target="_blank" rel="noopener noreferrer" className="underline">Business Associate Agreement</a>{' '}
+                    and sign it for <strong>{form.practiceName.trim() || 'your practice'}</strong> as {`${form.firstName} ${form.lastName}`.trim() || 'the person signing up'}.
+                  </p>
+                  <input className={input} placeholder="Practice legal address (street, city, state, ZIP)" required
+                         value={baa.entityAddress} onChange={(e) => setBaa({ ...baa, entityAddress: e.target.value })} />
+                  <input className={input} placeholder="Your title (e.g. Practice owner, Medical director)" required
+                         value={baa.signerTitle} onChange={(e) => setBaa({ ...baa, signerTitle: e.target.value })} />
+                  <label className={`flex items-start gap-2 text-xs ${muted}`}>
+                    <input type="checkbox" className="mt-0.5" checked={baa.part2Program} onChange={(e) => setBaa({ ...baa, part2Program: e.target.checked })} />
+                    <span>We are a 42 CFR Part 2 program (substance use disorder treatment): section 6 applies.</span>
+                  </label>
+                  <label className={`flex items-start gap-2 text-sm ${text}`}>
+                    <input type="checkbox" className="mt-1" checked={baa.confirm} onChange={(e) => setBaa({ ...baa, confirm: e.target.checked })} />
+                    <span>I accept the Business Associate Agreement (version 1.0) for the practice and am authorised to sign it.</span>
+                  </label>
+                </div>
+              ) : null}
 
               {selected && selected.can_trial && !selected.can_list ? (
                 <label className={`flex items-start gap-2 text-sm ${muted}`}>

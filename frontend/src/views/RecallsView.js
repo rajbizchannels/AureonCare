@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
 import { BellRing, Loader2, Mail, Plus, X, Check, Phone, ChevronDown, ChevronUp } from 'lucide-react';
 import { cj } from '../components/clinical/clinicalApi';
 import AIAssistButton from '../components/integrations/AIAssistButton';
@@ -15,6 +16,7 @@ const CHANNELS = [['phone', 'Phone'], ['whatsapp', 'WhatsApp'], ['email', 'Email
 const OUTCOMES = [['booked', 'Booked an appointment'], ['call_back', 'Call back later'], ['left_message', 'Left a message'], ['no_answer', 'No answer'], ['declined', 'Declined (dismiss recall)'], ['wrong_number', 'Wrong number'], ['sent', 'Message sent']];
 
 const RecallsView = ({ theme, addNotification, user }) => {
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const dark = theme === 'dark';
   const text = dark ? 'text-white' : 'text-gray-900';
   const muted = dark ? 'text-slate-400' : 'text-gray-600';
@@ -112,7 +114,7 @@ const RecallsView = ({ theme, addNotification, user }) => {
                     <td colSpan={7} className="p-3">
                       {r.priority && <p className={`text-xs mb-2 ${muted}`}>Why: {r.priority.reasons.join(' · ')}. Suggested channel: {r.priority.channel === 'none' ? 'no contact details' : r.priority.channel}.</p>}
                       <div className="flex flex-wrap gap-2 items-end">
-                        <label className={`text-xs ${muted}`}>How<select className={`${input} block mt-1`} value={contact.channel} onChange={(e) => setContact({ ...contact, channel: e.target.value })}>{CHANNELS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+                        <label className={`text-xs ${muted}`}>How<select className={`${input} block mt-1`} value={contact.channel} onChange={(e) => setContact({ ...contact, channel: e.target.value })}>{CHANNELS.filter(([v]) => v !== 'whatsapp' || whatsappAvailable).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                         <label className={`text-xs ${muted}`}>Outcome<select className={`${input} block mt-1`} value={contact.outcome} onChange={(e) => setContact({ ...contact, outcome: e.target.value })}>{OUTCOMES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
                         {contact.outcome === 'call_back' && <label className={`text-xs ${muted}`}>Call back on<input type="date" className={`${input} block mt-1`} value={contact.call_back_on} onChange={(e) => setContact({ ...contact, call_back_on: e.target.value })} /></label>}
                         <label className={`text-xs ${muted} flex-1 min-w-[12rem]`}>Note<input className={`${input} block mt-1 w-full`} value={contact.note} onChange={(e) => setContact({ ...contact, note: e.target.value })} placeholder="e.g. prefers mornings" /></label>

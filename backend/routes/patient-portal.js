@@ -2037,6 +2037,9 @@ router.put('/:patientId/notification-preferences', async (req, res) => {
   if (!['email', 'sms', 'whatsapp'].includes(channel_type)) return res.status(400).json({ error: 'channel_type must be email, sms or whatsapp' });
   try {
     const db = portalDb(req);
+    if (channel_type === 'whatsapp' && is_enabled && !(await require('../services/whatsappPolicy').whatsappAllowed(db))) {
+      return res.status(403).json({ error: 'WhatsApp is not available for practices in the United States.', code: 'whatsapp_us' });
+    }
     const upd = await db.query(
       `UPDATE notification_preferences SET is_enabled = $1, contact_info = $2, updated_at = CURRENT_TIMESTAMP
         WHERE patient_id = $3 AND channel_type = $4 RETURNING *`,

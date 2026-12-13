@@ -51,6 +51,7 @@ router.get('/', async (req, res) => {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(`
       SELECT * FROM vendor_integration_settings
+      WHERE vendor_type <> 'eu_erx' -- European e-prescribing has its own screen (routes/euErx.js)
       ORDER BY vendor_type
     `);
 

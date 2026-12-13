@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
 import { X, MessageCircle, ToggleLeft, ToggleRight } from 'lucide-react';
 import { getTranslations } from '../../config/translations';
 import ConfirmationModal from './ConfirmationModal';
@@ -24,6 +25,7 @@ const SettingsModal = ({
 }) => {
   const { logModalOpen, logModalClose, startAction } = useAudit();
   const t = getTranslations(language);
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const [whatsappEnabled, setWhatsappEnabled] = useState(false);
   const [loadingWhatsApp, setLoadingWhatsApp] = useState(true);
   const [whatsappPhoneNumber, setWhatsappPhoneNumber] = useState('');
@@ -200,8 +202,8 @@ const SettingsModal = ({
                     {(user.preferences?.smsAlerts ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-                {/* WhatsApp Notifications - Patient only */}
-                {user.role === 'patient' && (
+                {/* WhatsApp Notifications - Patient only; not for US practices */}
+                {user.role === 'patient' && whatsappAvailable && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">

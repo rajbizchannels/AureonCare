@@ -1,0 +1,200 @@
+{
+  "code": "homeopathy",
+  "language": "ar",
+  "label": "المعالجة المثلية",
+  "description": "إعداد أولي لعيادات المعالجة المثلية الكلاسيكية: أخذ الحالة في الاستشارة الأولى، والمتابعات والاستشارات الحادة، مع نماذج أخذ الحالة والمتابعة. يفعّل مكتبة العلاجات وتبويب العلاجات في ملف المريض.",
+  "terminology": {
+    "provider": "معالج بالمثلية",
+    "providers": "معالجون بالمثلية",
+    "appointment": "استشارة",
+    "appointments": "استشارات"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Remedies": {
+      "name": "العلاجات"
+    }
+  },
+  "appointmentTypes": {
+    "Homeopathic Case-taking": {
+      "name": "أخذ الحالة المثلية"
+    },
+    "Homeopathic Follow-up": {
+      "name": "متابعة مثلية"
+    },
+    "Acute Consultation": {
+      "name": "استشارة حادة"
+    },
+    "Child Case-taking": {
+      "name": "أخذ حالة طفل"
+    }
+  },
+  "offerings": {
+    "Homeopathic Case-taking (first consultation)": {
+      "name": "أخذ الحالة المثلية (الاستشارة الأولى)"
+    },
+    "Homeopathic Follow-up": {
+      "name": "متابعة مثلية"
+    },
+    "Acute Consultation": {
+      "name": "استشارة حادة"
+    },
+    "Child Case-taking": {
+      "name": "أخذ حالة طفل"
+    },
+    "Remedy Dispensed": {
+      "name": "صرف علاج"
+    }
+  },
+  "formTemplates": {
+    "homeopathic-case-taking": {
+      "name": "أخذ الحالة في المعالجة المثلية",
+      "description": "الاستشارة المثلية الأولى: الشكوى الحالية، والعوامل المعدِّلة، والأعراض العامة، والعقل والمشاعر، والعلاج المعطى.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "session_date": {
+          "label": "تاريخ الجلسة"
+        },
+        "presenting_complaint": {
+          "label": "الشكوى الحالية بكلمات المراجع نفسه"
+        },
+        "onset": {
+          "label": "البداية وما سبقها"
+        },
+        "modalities_better": {
+          "label": "يتحسن مع (الوقت، الحرارة، الوضعية، الحركة، الطعام…)"
+        },
+        "modalities_worse": {
+          "label": "يسوء مع"
+        },
+        "heading_generals": {
+          "label": "الأعراض العامة"
+        },
+        "thermal": {
+          "label": "الحالة الحرارية",
+          "options": {
+            "Chilly": "يشعر بالبرد",
+            "Warm-blooded": "يشعر بالحر",
+            "Variable": "متغيّر"
+          }
+        },
+        "food_desires": {
+          "label": "الرغبات والنفور من الأطعمة"
+        },
+        "thirst": {
+          "label": "العطش",
+          "options": {
+            "Thirsty, large amounts": "عطشان، كميات كبيرة",
+            "Thirsty, small sips": "عطشان، رشفات صغيرة",
+            "Thirstless": "لا يشعر بالعطش"
+          }
+        },
+        "sleep_dreams": {
+          "label": "النوم والوضعية والأحلام"
+        },
+        "mind_emotions": {
+          "label": "العقل والمشاعر"
+        },
+        "heading_prescription": {
+          "label": "العلاج المثلي"
+        },
+        "remedy": {
+          "label": "العلاج المثلي"
+        },
+        "potency": {
+          "label": "القوة (التخفيف)",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "أخرى"
+          }
+        },
+        "dosing": {
+          "label": "الجرعات والتكرار"
+        },
+        "rationale": {
+          "label": "مبررات الوصفة"
+        },
+        "conventional_care": {
+          "label": "ذكّر المراجع بعدم إيقاف الأدوية الموصوفة وبمراجعة طبيبه عند ظهور أي عرض جديد أو شديد أو متفاقم."
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
+        }
+      }
+    },
+    "homeopathic-follow-up": {
+      "name": "متابعة المعالجة المثلية",
+      "description": "متابعة المعالجة المثلية: الاستجابة للعلاج والوصفة التالية.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "session_date": {
+          "label": "تاريخ الجلسة"
+        },
+        "previous_remedy": {
+          "label": "آخر علاج وقوة أُعطيا"
+        },
+        "response": {
+          "label": "الاستجابة",
+          "options": {
+            "Improved": "تحسّن",
+            "Initial aggravation, then improved": "تفاقم أولي ثم تحسّن",
+            "No change": "لم يتغير",
+            "Worse": "أسوأ",
+            "New symptoms appeared": "ظهرت أعراض جديدة"
+          }
+        },
+        "response_notes": {
+          "label": "ما الذي تغيّر"
+        },
+        "decision": {
+          "label": "القرار",
+          "options": {
+            "Wait and watch": "الانتظار والمراقبة",
+            "Repeat the remedy": "تكرار العلاج",
+            "Change potency": "تغيير القوة",
+            "Change remedy": "تغيير العلاج",
+            "Refer to doctor": "الإحالة إلى الطبيب"
+          }
+        },
+        "remedy": {
+          "label": "العلاج المعطى الآن"
+        },
+        "potency": {
+          "label": "القوة (التخفيف)",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "أخرى"
+          }
+        },
+        "dosing": {
+          "label": "الجرعات والتكرار"
+        },
+        "practitioner_signature": {
+          "label": "توقيع الممارس"
+        }
+      }
+    }
+  }
+}

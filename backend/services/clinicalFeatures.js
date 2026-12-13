@@ -19,6 +19,8 @@ const FEATURE_SPECIALTIES = {
   imaging: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery', 'chiropractic', 'osteopathy', 'physiotherapy', 'orthopaedics', 'podiatry', 'sports_medicine', 'spine_surgery', 'joint_replacement', 'rheumatology', 'radiology'],
   // Clozapine, lithium, valproate, carbamazepine and antipsychotic monitoring with alerts.
   medicationMonitoring: ['psychiatry'],
+  // Remedy library and the chart's Remedies tab: the Homeopathy specialty only (not all complementary medicine).
+  homeopathy: ['homeopathy'],
 };
 
 async function specialtyCodes(pool, practiceId) {

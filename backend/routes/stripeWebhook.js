@@ -239,6 +239,7 @@ async function handleSignupCheckout(pool, session) {
           SET status='completed', tenant_id=$2, completed_at=now() WHERE id=$1`,
       [intentId, tenant.id]
     );
+    await require('../services/baa').recordFromSignup(pool, intent, tenant.practice_id, adminUserId);
 
     // The platform trail records tenants appearing without an operator having acted.
     await pool.query(

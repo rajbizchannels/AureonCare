@@ -540,6 +540,7 @@ ${process.env.AC_CLN || 'AureonCare'}
    */
   static async isEnabledForPatient(pool, patientId) {
     try {
+      if (!(await require('./whatsappPolicy').whatsappAllowed(pool))) return { enabled: false, phoneNumber: null };
       const result = await pool.query(
         `SELECT is_enabled, contact_info
          FROM notification_preferences

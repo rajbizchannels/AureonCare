@@ -3,6 +3,8 @@ import { X, Search, AlertCircle, Pill, Building2, Send, Printer, Plus, Trash2, T
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from '../../components/forms/ThemedSelect';
 import { apiFetch } from '../../api/apiService';
+import useEuErx from '../../hooks/useEuErx';
+import { cj } from '../clinical/clinicalApi';
 
 const EPrescribeModal = ({
   theme,
@@ -17,6 +19,39 @@ const EPrescribeModal = ({
   inline = false
 }) => {
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
+  // European e-prescribing (E-Rezept, ordonnance numérique, …): EU/EEA/CH practices that switched it on.
+  const euErx = useEuErx(provider ? `erx:${provider.id || provider.user_id}` : 'erx');
+  const [sendEuErx, setSendEuErx] = useState(true);
+
+  /**
+   * Send prescriptions to the national service. The patient's national number and the prescriber's
+   * registration number are asked for once (the server keeps them); a wrong format is asked again.
+   */
+  const sendToEuService = async (ids) => {
+    const sent = []; const failed = [];
+    const extra = {};
+    for (const id of ids) {
+      let done = false;
+      for (let attempt = 0; attempt < 4 && !done; attempt += 1) {
+        try {
+          const r = await cj(`/eu-erx/prescriptions/${id}/send`, { method: 'POST', body: extra });
+          sent.push(r); done = true;
+        } catch (e) {
+          const d = e.data || {};
+          if (e.status === 422 && /^(patient|prescriber)_id_(missing|invalid)$/.test(d.code || '')) {
+            const v = window.prompt(`${d.error}${d.example ? `\nExample: ${d.example}` : ''}`, '');
+            if (!v) { failed.push(d.error); done = true; break; }
+            if (d.code.startsWith('patient')) extra.patientNationalId = v; else extra.prescriberId = v;
+          } else { failed.push(e.message); done = true; }
+        }
+      }
+    }
+    if (sent.length) {
+      const codes = sent.map((r) => r.reference + (r.accessCode && r.country === 'DE' ? '' : r.accessCode ? ` (access code ${r.accessCode})` : '')).join(', ');
+      addNotification('success', `${sent.length} sent to ${sent[0].network}${sent[0].simulated ? ' (sandbox, simulated)' : ''}: ${codes}. Print the prescription to give the patient their code.`);
+    }
+    if (failed.length) addNotification('alert', `Not sent to ${euErx.network}: ${[...new Set(failed)].join(' ')}`);
+  };
 
   // Normalize provider ID early - accept both 'id' and 'user_id'
   const normalizedProvider = React.useMemo(() => {
@@ -620,6 +655,7 @@ const EPrescribeModal = ({
           }
         }
 
+        if (euErx.enabled && sendEuErx && !resultPrescription.erx_reference) await sendToEuService([resultPrescription.id]);
         addNotification('success', 'Prescription updated successfully');
         if (onSuccess) onSuccess(resultPrescription);
         handleClose();
@@ -681,6 +717,7 @@ const EPrescribeModal = ({
         }
       }
 
+      if (euErx.enabled && sendEuErx && !printAfter && !emailAfter) await sendToEuService(createdPrescriptions.map((x) => x.id));
       const typedCount = addedMedications.filter((m) => m.medication.manual).length;
       // Psychiatry: medicines that need blood tests start a monitoring plan on the server.
       const monitoring = [...new Set(createdPrescriptions.flatMap((x) => (x && x.monitoringStarted) || []).map((m) => m.label))];
@@ -1271,6 +1308,12 @@ const EPrescribeModal = ({
                 </div>
               )}
 
+              {euErx.enabled && (
+                <label className={`mt-4 flex items-center gap-2 text-sm ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`} data-testid="eu-erx-toggle">
+                  <input type="checkbox" checked={sendEuErx} onChange={(e) => setSendEuErx(e.target.checked)} />
+                  Send to {euErx.network}{euErx.simulated ? ' (sandbox: simulated)' : euErx.environment === 'sandbox' ? ' (sandbox)' : ''}
+                </label>
+              )}
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={openEmail}

@@ -8,6 +8,8 @@ const LIST = require('../data/legal/subprocessors.json');
  *   GET  /subprocessors     the list (public: anyone may read it)
  *   GET  /dpa               the practice's acceptance history and whether the current version is accepted (admin)
  *   POST /dpa/accept        { entity_name, entity_address, signer_name, signer_title, notice_email, dpa_version } (admin)
+ *   GET  /baa               the practice's Business Associate Agreement acceptances (admin; required for US practices)
+ *   POST /baa/accept        { entity_name, entity_address, signer_name, signer_title, notice_email, part2_program, confirm, baa_version } (admin)
  */
 const router = express.Router();
 
@@ -62,6 +64,38 @@ router.post('/dpa/accept', authenticate, requireAdmin, async (req, res) => {
   } catch (e) {
     if (e.code === '42P01') return res.status(503).json({ error: 'The DPA record is not set up on this server yet (database migration 121).' });
     console.error('[legal] accept:', e.message); res.status(500).json({ error: 'Failed to record the acceptance' });
+  }
+});
+
+// ── Business Associate Agreement (frontend/public/baa.html) ──────────────────────────────────────
+const BAA = require('../services/baa');
+const migrationMissing = (e, res) => {
+  if (e.code === '42P01') { res.status(503).json({ error: 'The BAA record is not set up on this server yet (database migration 139).' }); return true; }
+  return false;
+};
+router.get('/baa', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const practiceId = practiceOf(req);
+    if (!practiceId) return res.status(400).json({ error: 'No practice selected.' });
+    res.json(await BAA.status(req.app.locals.pool, practiceId));
+  } catch (e) {
+    if (migrationMissing(e, res)) return;
+    console.error('[legal] baa:', e.message); res.status(500).json({ error: 'Failed to load the agreement status' });
+  }
+});
+router.post('/baa/accept', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const practiceId = practiceOf(req);
+    if (!practiceId) return res.status(400).json({ error: 'No practice selected.' });
+    const b = req.body || {};
+    if (b.baa_version !== BAA.VERSION) return res.status(409).json({ error: `The agreement has been updated to version ${BAA.VERSION}. Reload the page and read it before accepting.` });
+    const row = BAA.validate(b);
+    res.status(201).json(await BAA.record(req.app.locals.pool, practiceId, row,
+      { userId: req.user.id, ip: req.ip, userAgent: req.headers['user-agent'], source: 'settings' }));
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message, code: e.code });
+    if (migrationMissing(e, res)) return;
+    console.error('[legal] baa accept:', e.message); res.status(500).json({ error: 'Failed to record the acceptance' });
   }
 });
 

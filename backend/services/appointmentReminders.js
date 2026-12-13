@@ -129,7 +129,7 @@ async function remindPatient(db, a, ctx) {
   }
 
   // WhatsApp: only when the patient switched it on.
-  const wa = pref('whatsapp');
+  const wa = (await require('./whatsappPolicy').whatsappAllowed(db)) ? pref('whatsapp') : null;
   const phone = wa && wa.is_enabled ? (wa.contact_info || p.phone) : null;
   if (phone) {
     const ok = await deliver(db, { kind: 'patient', appointmentId: a.id, recipientId: p.id, channel: 'whatsapp' }, async () => {
@@ -174,9 +174,9 @@ async function remindProvider(db, a, ctx) {
     },
     whatsapp: async () => {
       if (!u.phone) return false;
-      await sendWhatsAppTo(u.phone, `Reminder: appointment with ${who} on ${when.label}.`,
+      const r = await sendWhatsAppTo(u.phone, `Reminder: appointment with ${who} on ${when.label}.`,
         { key: 'general_update', vars: [u.first_name || 'there', `Reminder: appointment with ${who} on ${when.label}.`] }, db);
-      return true;
+      return !(r && r.skipped);
     },
   };
   for (const [ch, on] of Object.entries(channels)) {
@@ -232,9 +232,9 @@ async function sendDigest(db, ctx, now) {
       },
       whatsapp: async () => {
         if (!r.phone) return false;
-        await sendWhatsAppTo(r.phone, `${summary}. Open AureonCare for the schedule.`,
+        const out = await sendWhatsAppTo(r.phone, `${summary}. Open AureonCare for the schedule.`,
           { key: 'general_update', vars: [r.first_name || 'there', `${summary}. Open AureonCare for the schedule.`] }, db);
-        return true;
+        return !(out && out.skipped);
       },
     };
     for (const [ch, on] of Object.entries(r.channels)) {

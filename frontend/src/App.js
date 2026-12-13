@@ -1,4 +1,6 @@
 import React from 'react';
+import useWhatsAppAvailable, { whatsappKey } from './hooks/useWhatsAppAvailable';
+import useEuErx from './hooks/useEuErx';
 import { Bot, X, AlertCircle } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MsalProvider } from '@azure/msal-react';
@@ -51,6 +53,7 @@ import MembershipsView from './views/MembershipsView';
 import GiftVouchersView from './views/GiftVouchersView';
 import RecallsView from './views/RecallsView';
 import MedMonitoringView from './views/MedMonitoringView';
+import RemedyLibraryView from './views/RemedyLibraryView';
 import { useClinicalFeatures } from './components/clinical/clinicalApi';
 import CampaignsManagementView from './views/CampaignsManagementView';
 import AppointmentTypesManagementView from './views/AppointmentTypesManagementView';
@@ -311,9 +314,15 @@ function App() {
   const isPatient = user?.role === 'patient';
   // Specialty-specific items (item.feature) show only when the practice's specialties switch them on.
   const clinicalFeatures = useClinicalFeatures(Boolean(user) && !isPatient);
+  // US practices: no WhatsApp anywhere (no BAA with Meta).
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
+  // European e-prescribing settings: EU/EEA/CH practices only.
+  const euErx = useEuErx(user && !isPatient ? whatsappKey(user) : null);
   const allowedNavigation = filterNavigation(
     isPatient ? getPatientNavigation(t) : getNavigation(t),
     (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
+      && (!item || !item.whatsapp || whatsappAvailable)
+      && (!item || !item.europe || euErx.available)
   );
   // The free Listing plan shows only its own screens (the server refuses the rest).
   const navigation = planTier === 'listing' && !isPatient ? pruneNavigation(allowedNavigation, LISTING_NAV) : allowedNavigation;
@@ -781,6 +790,8 @@ function App() {
         return <RecallsView theme={theme} addNotification={addNotification} user={user} />;
       case 'medMonitoring':
         return <MedMonitoringView theme={theme} addNotification={addNotification} onOpenPatient={(patient) => { setSelectedPatient(patient); setPatientHistoryInitialTab('monitoring'); setCurrentModule('patientHistory'); }} />;
+      case 'remedyLibrary':
+        return <RemedyLibraryView theme={theme} addNotification={addNotification} />;
       case 'giftVouchers':
         return <GiftVouchersView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'memberships':

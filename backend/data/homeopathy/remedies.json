@@ -1,0 +1,956 @@
+{
+ "version": "2026-12-13",
+ "note": "Traditional materia medica keynotes (summarised from Boericke and Kent) for orientation only. They describe how remedies are traditionally indicated in homeopathy, not evidence of clinical efficacy.",
+ "kingdoms": {
+  "plant": "Plant",
+  "mineral": "Mineral",
+  "animal": "Animal",
+  "nosode": "Nosode",
+  "sarcode": "Sarcode / other",
+  "imponderable": "Imponderable"
+ },
+ "scales": {
+  "C": {
+   "label": "Centesimal (C, CH)",
+   "potencies": [
+    "6C",
+    "9C",
+    "12C",
+    "15C",
+    "30C",
+    "200C"
+   ]
+  },
+  "X": {
+   "label": "Decimal (X, D)",
+   "potencies": [
+    "3X",
+    "6X",
+    "12X",
+    "30X"
+   ]
+  },
+  "M": {
+   "label": "Higher centesimal",
+   "potencies": [
+    "1M",
+    "10M",
+    "50M",
+    "CM"
+   ]
+  },
+  "LM": {
+   "label": "Fifty-millesimal (LM, Q)",
+   "potencies": [
+    "LM1",
+    "LM2",
+    "LM3",
+    "LM4",
+    "LM5",
+    "LM6",
+    "LM7",
+    "LM8",
+    "LM9",
+    "LM10",
+    "LM12"
+   ]
+  },
+  "Q": {
+   "label": "Mother tincture",
+   "potencies": [
+    "Ø (mother tincture)"
+   ]
+  }
+ },
+ "remedies": [
+  {
+   "abbr": "Acon.",
+   "name": "Aconitum napellus",
+   "common": "Monkshood",
+   "kingdom": "plant",
+   "keynotes": "Sudden, intense onset after a fright or a cold dry wind; fear and restlessness; thirst for cold water."
+  },
+  {
+   "abbr": "Agar.",
+   "name": "Agaricus muscarius",
+   "common": "Fly agaric",
+   "kingdom": "plant",
+   "keynotes": "Twitching, jerking and itching as if frozen (chilblains); clumsiness; worse cold."
+  },
+  {
+   "abbr": "All-c.",
+   "name": "Allium cepa",
+   "common": "Red onion",
+   "kingdom": "plant",
+   "keynotes": "Acrid nasal discharge with bland tears; hay fever and colds; worse in a warm room."
+  },
+  {
+   "abbr": "Aloe",
+   "name": "Aloe socotrina",
+   "common": "Aloe",
+   "kingdom": "plant",
+   "keynotes": "Urgency and insecurity of the rectum; fullness in the abdomen; worse heat."
+  },
+  {
+   "abbr": "Alum.",
+   "name": "Alumina",
+   "common": "Aluminium oxide",
+   "kingdom": "mineral",
+   "keynotes": "Dryness of skin and mucous membranes; marked constipation without urge; slowness and confusion."
+  },
+  {
+   "abbr": "Ambr.",
+   "name": "Ambra grisea",
+   "common": "Ambergris",
+   "kingdom": "animal",
+   "keynotes": "Shy, easily embarrassed, nervous; cannot pass stool or urine with others present."
+  },
+  {
+   "abbr": "Am-c.",
+   "name": "Ammonium carbonicum",
+   "common": "Ammonium carbonate",
+   "kingdom": "mineral",
+   "keynotes": "Stuffy nose at night, mouth breathing; weakness; worse cold wet weather."
+  },
+  {
+   "abbr": "Anac.",
+   "name": "Anacardium orientale",
+   "common": "Marking nut",
+   "kingdom": "plant",
+   "keynotes": "Lack of confidence, inner conflict; empty feeling better eating."
+  },
+  {
+   "abbr": "Ant-c.",
+   "name": "Antimonium crudum",
+   "common": "Black antimony sulphide",
+   "kingdom": "mineral",
+   "keynotes": "Thick white-coated tongue; digestive upset from overeating; irritable, does not want to be looked at."
+  },
+  {
+   "abbr": "Ant-t.",
+   "name": "Antimonium tartaricum",
+   "common": "Tartar emetic",
+   "kingdom": "mineral",
+   "keynotes": "Rattling mucus in the chest that is hard to bring up; drowsiness and weakness."
+  },
+  {
+   "abbr": "Apis",
+   "name": "Apis mellifica",
+   "common": "Honey bee",
+   "kingdom": "animal",
+   "keynotes": "Stinging, burning swelling, rosy and puffy; better cold applications; thirstless."
+  },
+  {
+   "abbr": "Arg-n.",
+   "name": "Argentum nitricum",
+   "common": "Silver nitrate",
+   "kingdom": "mineral",
+   "keynotes": "Anticipatory anxiety and hurry; craves sweets which disagree; flatulence."
+  },
+  {
+   "abbr": "Arn.",
+   "name": "Arnica montana",
+   "common": "Leopard's bane",
+   "kingdom": "plant",
+   "keynotes": "Bruising, shock and soreness after injury or overexertion; says they are fine; bed feels too hard."
+  },
+  {
+   "abbr": "Ars.",
+   "name": "Arsenicum album",
+   "common": "Arsenic trioxide",
+   "kingdom": "mineral",
+   "keynotes": "Anxious restlessness, chilliness, burning pains better heat; fastidious; thirst for sips; worse around midnight."
+  },
+  {
+   "abbr": "Ars-i.",
+   "name": "Arsenicum iodatum",
+   "common": "Arsenic iodide",
+   "kingdom": "mineral",
+   "keynotes": "Acrid, irritating discharges; hay fever and chronic catarrh; warm-blooded."
+  },
+  {
+   "abbr": "Aur.",
+   "name": "Aurum metallicum",
+   "common": "Gold",
+   "kingdom": "mineral",
+   "keynotes": "Deep sense of duty and responsibility; low mood after failure; worse at night."
+  },
+  {
+   "abbr": "Bapt.",
+   "name": "Baptisia tinctoria",
+   "common": "Wild indigo",
+   "kingdom": "plant",
+   "keynotes": "Septic states with confusion, feels scattered in pieces; offensive discharges."
+  },
+  {
+   "abbr": "Bar-c.",
+   "name": "Baryta carbonica",
+   "common": "Barium carbonate",
+   "kingdom": "mineral",
+   "keynotes": "Slow development, shyness; enlarged tonsils and glands; frequent colds."
+  },
+  {
+   "abbr": "Bell.",
+   "name": "Belladonna",
+   "common": "Deadly nightshade",
+   "kingdom": "plant",
+   "keynotes": "Sudden fever with heat, redness and throbbing; dilated pupils; sensitive to light, noise and jarring."
+  },
+  {
+   "abbr": "Bell-p.",
+   "name": "Bellis perennis",
+   "common": "Daisy",
+   "kingdom": "plant",
+   "keynotes": "Deep bruising of soft tissues and trunk; after surgery or trauma to the pelvis or breast."
+  },
+  {
+   "abbr": "Berb.",
+   "name": "Berberis vulgaris",
+   "common": "Barberry",
+   "kingdom": "plant",
+   "keynotes": "Radiating stitching pains in the kidney region; bubbling sensations."
+  },
+  {
+   "abbr": "Bor.",
+   "name": "Borax veneta",
+   "common": "Sodium borate",
+   "kingdom": "mineral",
+   "keynotes": "Fear of downward motion; mouth ulcers (aphthae); startles easily."
+  },
+  {
+   "abbr": "Bry.",
+   "name": "Bryonia alba",
+   "common": "White bryony",
+   "kingdom": "plant",
+   "keynotes": "Worse from any motion, better lying still and pressure; dryness and great thirst for large drinks; irritable."
+  },
+  {
+   "abbr": "Calc.",
+   "name": "Calcarea carbonica",
+   "common": "Calcium carbonate (oyster shell)",
+   "kingdom": "animal",
+   "keynotes": "Chilly, sweats on the head; slow and steady; anxious about health; craves eggs; worse exertion."
+  },
+  {
+   "abbr": "Calc-f.",
+   "name": "Calcarea fluorica",
+   "common": "Calcium fluoride",
+   "kingdom": "mineral",
+   "keynotes": "Hard glands and tissues, cracked skin, relaxed ligaments; varicose veins."
+  },
+  {
+   "abbr": "Calc-p.",
+   "name": "Calcarea phosphorica",
+   "common": "Calcium phosphate",
+   "kingdom": "mineral",
+   "keynotes": "Growing pains, slow dentition; discontented; wants to travel."
+  },
+  {
+   "abbr": "Calc-s.",
+   "name": "Calcarea sulphurica",
+   "common": "Calcium sulphate",
+   "kingdom": "mineral",
+   "keynotes": "Thick yellow discharges after suppuration has broken; slow healing."
+  },
+  {
+   "abbr": "Calen.",
+   "name": "Calendula officinalis",
+   "common": "Marigold",
+   "kingdom": "plant",
+   "keynotes": "Clean cuts and open wounds; promotes healthy granulation (used topically as tincture or cream)."
+  },
+  {
+   "abbr": "Camph.",
+   "name": "Camphora",
+   "common": "Camphor",
+   "kingdom": "plant",
+   "keynotes": "Sudden collapse with icy coldness, yet wants to be uncovered."
+  },
+  {
+   "abbr": "Canth.",
+   "name": "Cantharis vesicatoria",
+   "common": "Spanish fly",
+   "kingdom": "animal",
+   "keynotes": "Intense burning, cutting pains; cystitis with constant urging; burns and scalds."
+  },
+  {
+   "abbr": "Caps.",
+   "name": "Capsicum annuum",
+   "common": "Cayenne pepper",
+   "kingdom": "plant",
+   "keynotes": "Homesickness; burning pains; earache with tender bone behind the ear."
+  },
+  {
+   "abbr": "Carb-an.",
+   "name": "Carbo animalis",
+   "common": "Animal charcoal",
+   "kingdom": "animal",
+   "keynotes": "Hard, indurated glands; weakness after loss of fluids."
+  },
+  {
+   "abbr": "Carb-v.",
+   "name": "Carbo vegetabilis",
+   "common": "Vegetable charcoal",
+   "kingdom": "plant",
+   "keynotes": "Bloating and flatulence; collapse with coldness, wants to be fanned; never well since a past illness."
+  },
+  {
+   "abbr": "Caul.",
+   "name": "Caulophyllum thalictroides",
+   "common": "Blue cohosh",
+   "kingdom": "plant",
+   "keynotes": "Weak, erratic labour pains; small joint pains in fingers."
+  },
+  {
+   "abbr": "Caust.",
+   "name": "Causticum",
+   "common": "Hahnemann's tinctura acris sine kali",
+   "kingdom": "mineral",
+   "keynotes": "Sympathetic, sense of injustice; gradual paralyses; hoarseness; burning; worse dry cold."
+  },
+  {
+   "abbr": "Cham.",
+   "name": "Chamomilla",
+   "common": "German chamomile",
+   "kingdom": "plant",
+   "keynotes": "Extreme irritability and oversensitivity to pain; teething; wants to be carried."
+  },
+  {
+   "abbr": "Chel.",
+   "name": "Chelidonium majus",
+   "common": "Greater celandine",
+   "kingdom": "plant",
+   "keynotes": "Liver and gallbladder complaints with pain under the right shoulder blade."
+  },
+  {
+   "abbr": "Chin.",
+   "name": "China officinalis",
+   "common": "Peruvian bark",
+   "kingdom": "plant",
+   "keynotes": "Weakness after loss of fluids (blood, diarrhoea, sweat); bloating not relieved by passing wind; periodicity."
+  },
+  {
+   "abbr": "Cic.",
+   "name": "Cicuta virosa",
+   "common": "Water hemlock",
+   "kingdom": "plant",
+   "keynotes": "Spasms and jerking after head injury; strange cravings."
+  },
+  {
+   "abbr": "Cimic.",
+   "name": "Cimicifuga racemosa",
+   "common": "Black cohosh",
+   "kingdom": "plant",
+   "keynotes": "Muscular aches in neck and back; low mood under a black cloud; complaints related to the menstrual cycle."
+  },
+  {
+   "abbr": "Cina",
+   "name": "Cina maritima",
+   "common": "Wormseed",
+   "kingdom": "plant",
+   "keynotes": "Irritable, touchy children; picks at the nose; grinding of teeth at night."
+  },
+  {
+   "abbr": "Cocc.",
+   "name": "Cocculus indicus",
+   "common": "Indian cockle",
+   "kingdom": "plant",
+   "keynotes": "Travel sickness; exhaustion from loss of sleep and nursing others; dizziness."
+  },
+  {
+   "abbr": "Coff.",
+   "name": "Coffea cruda",
+   "common": "Unroasted coffee",
+   "kingdom": "plant",
+   "keynotes": "Overactive mind and senses; sleeplessness from excitement or joy."
+  },
+  {
+   "abbr": "Colch.",
+   "name": "Colchicum autumnale",
+   "common": "Meadow saffron",
+   "kingdom": "plant",
+   "keynotes": "Gouty joint pains; nausea at the smell of food."
+  },
+  {
+   "abbr": "Coloc.",
+   "name": "Colocynthis",
+   "common": "Bitter cucumber",
+   "kingdom": "plant",
+   "keynotes": "Cramping colic better bending double and hard pressure; after anger."
+  },
+  {
+   "abbr": "Con.",
+   "name": "Conium maculatum",
+   "common": "Poison hemlock",
+   "kingdom": "plant",
+   "keynotes": "Hard glands; dizziness on turning the head or lying down; slow progressive weakness."
+  },
+  {
+   "abbr": "Crot-t.",
+   "name": "Croton tiglium",
+   "common": "Croton oil seed",
+   "kingdom": "plant",
+   "keynotes": "Sudden gushing diarrhoea; itching skin with vesicles."
+  },
+  {
+   "abbr": "Cupr.",
+   "name": "Cuprum metallicum",
+   "common": "Copper",
+   "kingdom": "mineral",
+   "keynotes": "Cramps and spasms that start in fingers and toes; spasmodic cough."
+  },
+  {
+   "abbr": "Dros.",
+   "name": "Drosera rotundifolia",
+   "common": "Sundew",
+   "kingdom": "plant",
+   "keynotes": "Barking spasmodic cough worse lying down and after midnight."
+  },
+  {
+   "abbr": "Dulc.",
+   "name": "Dulcamara",
+   "common": "Bittersweet",
+   "kingdom": "plant",
+   "keynotes": "Complaints from damp cold weather or getting chilled when hot; warts."
+  },
+  {
+   "abbr": "Eup-per.",
+   "name": "Eupatorium perfoliatum",
+   "common": "Boneset",
+   "kingdom": "plant",
+   "keynotes": "Flu with deep aching in the bones; thirst; chill in the morning."
+  },
+  {
+   "abbr": "Euphr.",
+   "name": "Euphrasia officinalis",
+   "common": "Eyebright",
+   "kingdom": "plant",
+   "keynotes": "Acrid tears with bland nasal discharge; conjunctivitis; hay fever."
+  },
+  {
+   "abbr": "Ferr.",
+   "name": "Ferrum metallicum",
+   "common": "Iron",
+   "kingdom": "mineral",
+   "keynotes": "Flushes easily; weakness with anaemia; better walking slowly."
+  },
+  {
+   "abbr": "Ferr-p.",
+   "name": "Ferrum phosphoricum",
+   "common": "Iron phosphate",
+   "kingdom": "mineral",
+   "keynotes": "First stage of inflammation and fevers without marked symptoms; tendency to nosebleeds."
+  },
+  {
+   "abbr": "Fl-ac.",
+   "name": "Fluoricum acidum",
+   "common": "Hydrofluoric acid",
+   "kingdom": "mineral",
+   "keynotes": "Warm-blooded; varicose veins; brittle nails and teeth."
+  },
+  {
+   "abbr": "Gels.",
+   "name": "Gelsemium sempervirens",
+   "common": "Yellow jasmine",
+   "kingdom": "plant",
+   "keynotes": "Drowsy, droopy, dull and trembling; anticipatory anxiety with diarrhoea; flu with heavy limbs and no thirst."
+  },
+  {
+   "abbr": "Glon.",
+   "name": "Glonoinum",
+   "common": "Nitroglycerine",
+   "kingdom": "mineral",
+   "keynotes": "Bursting, throbbing headache from heat or sun."
+  },
+  {
+   "abbr": "Graph.",
+   "name": "Graphites",
+   "common": "Graphite",
+   "kingdom": "mineral",
+   "keynotes": "Thick, cracked skin with sticky honey-like discharge; indecisive; chilly; weight gain."
+  },
+  {
+   "abbr": "Ham.",
+   "name": "Hamamelis virginiana",
+   "common": "Witch hazel",
+   "kingdom": "plant",
+   "keynotes": "Venous congestion, varicose veins and bleeding of dark blood; soreness."
+  },
+  {
+   "abbr": "Hell.",
+   "name": "Helleborus niger",
+   "common": "Christmas rose",
+   "kingdom": "plant",
+   "keynotes": "Dull, slow responses; apathy."
+  },
+  {
+   "abbr": "Hep.",
+   "name": "Hepar sulphuris calcareum",
+   "common": "Calcium sulphide",
+   "kingdom": "mineral",
+   "keynotes": "Oversensitive to cold, touch and pain; splinter-like pains; suppuration; irritable."
+  },
+  {
+   "abbr": "Hyos.",
+   "name": "Hyoscyamus niger",
+   "common": "Henbane",
+   "kingdom": "plant",
+   "keynotes": "Restless, talkative, suspicious; twitching; dry tickling cough worse lying down."
+  },
+  {
+   "abbr": "Hyper.",
+   "name": "Hypericum perforatum",
+   "common": "St John's wort",
+   "kingdom": "plant",
+   "keynotes": "Injuries to nerve-rich parts (fingers, toes, coccyx) with shooting pains."
+  },
+  {
+   "abbr": "Ign.",
+   "name": "Ignatia amara",
+   "common": "St Ignatius bean",
+   "kingdom": "plant",
+   "keynotes": "Acute grief and disappointment; sighing; lump in the throat; contradictory symptoms."
+  },
+  {
+   "abbr": "Iod.",
+   "name": "Iodum",
+   "common": "Iodine",
+   "kingdom": "mineral",
+   "keynotes": "Warm-blooded, hungry and restless; loses weight despite eating; glands."
+  },
+  {
+   "abbr": "Ip.",
+   "name": "Ipecacuanha",
+   "common": "Ipecac root",
+   "kingdom": "plant",
+   "keynotes": "Persistent nausea not relieved by vomiting; clean tongue; bright red bleeding."
+  },
+  {
+   "abbr": "Kali-bi.",
+   "name": "Kalium bichromicum",
+   "common": "Potassium dichromate",
+   "kingdom": "mineral",
+   "keynotes": "Thick, stringy, ropy mucus; pains in small spots; sinus complaints."
+  },
+  {
+   "abbr": "Kali-c.",
+   "name": "Kalium carbonicum",
+   "common": "Potassium carbonate",
+   "kingdom": "mineral",
+   "keynotes": "Stitching pains; weakness in the back; worse 2–4 a.m.; duty-bound and rigid."
+  },
+  {
+   "abbr": "Kali-m.",
+   "name": "Kalium muriaticum",
+   "common": "Potassium chloride",
+   "kingdom": "mineral",
+   "keynotes": "Second stage of inflammation; white-coated tongue; glue ear and catarrh."
+  },
+  {
+   "abbr": "Kali-p.",
+   "name": "Kalium phosphoricum",
+   "common": "Potassium phosphate",
+   "kingdom": "mineral",
+   "keynotes": "Nervous exhaustion from overwork or worry; better rest and nourishment."
+  },
+  {
+   "abbr": "Kali-s.",
+   "name": "Kalium sulphuricum",
+   "common": "Potassium sulphate",
+   "kingdom": "mineral",
+   "keynotes": "Yellow discharges; wandering pains; worse warm room."
+  },
+  {
+   "abbr": "Kreos.",
+   "name": "Kreosotum",
+   "common": "Creosote",
+   "kingdom": "plant",
+   "keynotes": "Acrid, offensive discharges; rapid dental decay; bleeding easily."
+  },
+  {
+   "abbr": "Lac-c.",
+   "name": "Lac caninum",
+   "common": "Dog's milk",
+   "kingdom": "animal",
+   "keynotes": "Symptoms that alternate sides; low self-esteem."
+  },
+  {
+   "abbr": "Lach.",
+   "name": "Lachesis muta",
+   "common": "Bushmaster snake",
+   "kingdom": "animal",
+   "keynotes": "Talkative and intense; left-sided complaints; worse after sleep and from heat; intolerance of tight clothing at the neck."
+  },
+  {
+   "abbr": "Led.",
+   "name": "Ledum palustre",
+   "common": "Marsh tea",
+   "kingdom": "plant",
+   "keynotes": "Puncture wounds and bites; injured part cold yet better cold applications."
+  },
+  {
+   "abbr": "Lil-t.",
+   "name": "Lilium tigrinum",
+   "common": "Tiger lily",
+   "kingdom": "plant",
+   "keynotes": "Bearing-down sensation in the pelvis; hurried and conflicted."
+  },
+  {
+   "abbr": "Lyc.",
+   "name": "Lycopodium clavatum",
+   "common": "Club moss",
+   "kingdom": "plant",
+   "keynotes": "Bloating after small amounts of food; right-sided complaints; worse 4–8 p.m.; lack of confidence covered by bravado."
+  },
+  {
+   "abbr": "Mag-c.",
+   "name": "Magnesium carbonicum",
+   "common": "Magnesium carbonate",
+   "kingdom": "mineral",
+   "keynotes": "Sour smells and discharges; sensitive to discord; neuralgia."
+  },
+  {
+   "abbr": "Mag-m.",
+   "name": "Magnesium muriaticum",
+   "common": "Magnesium chloride",
+   "kingdom": "mineral",
+   "keynotes": "Liver complaints with constipation; worse at the seaside."
+  },
+  {
+   "abbr": "Mag-p.",
+   "name": "Magnesium phosphoricum",
+   "common": "Magnesium phosphate",
+   "kingdom": "mineral",
+   "keynotes": "Cramping, shooting pains better heat and pressure; menstrual cramps."
+  },
+  {
+   "abbr": "Merc.",
+   "name": "Mercurius solubilis",
+   "common": "Mercury",
+   "kingdom": "mineral",
+   "keynotes": "Swollen glands, offensive breath and sweat, increased saliva; sensitive to both heat and cold."
+  },
+  {
+   "abbr": "Merc-c.",
+   "name": "Mercurius corrosivus",
+   "common": "Mercuric chloride",
+   "kingdom": "mineral",
+   "keynotes": "Intense burning and tenesmus of bladder and rectum."
+  },
+  {
+   "abbr": "Mez.",
+   "name": "Mezereum",
+   "common": "Spurge olive",
+   "kingdom": "plant",
+   "keynotes": "Eruptions with thick crusts and pus beneath; neuralgic pains after shingles."
+  },
+  {
+   "abbr": "Nat-c.",
+   "name": "Natrum carbonicum",
+   "common": "Sodium carbonate",
+   "kingdom": "mineral",
+   "keynotes": "Gentle and accommodating; weak digestion, cannot take milk; worse sun."
+  },
+  {
+   "abbr": "Nat-m.",
+   "name": "Natrum muriaticum",
+   "common": "Sodium chloride",
+   "kingdom": "mineral",
+   "keynotes": "Reserved, dwells on past grief; dislikes consolation; craves salt; headaches from the sun; cold sores."
+  },
+  {
+   "abbr": "Nat-p.",
+   "name": "Natrum phosphoricum",
+   "common": "Sodium phosphate",
+   "kingdom": "mineral",
+   "keynotes": "Sour acidity, heartburn; yellow creamy coating at the back of the tongue."
+  },
+  {
+   "abbr": "Nat-s.",
+   "name": "Natrum sulphuricum",
+   "common": "Sodium sulphate",
+   "kingdom": "mineral",
+   "keynotes": "Worse damp weather; complaints after head injury; morning diarrhoea."
+  },
+  {
+   "abbr": "Nit-ac.",
+   "name": "Nitricum acidum",
+   "common": "Nitric acid",
+   "kingdom": "mineral",
+   "keynotes": "Splinter-like pains; fissures and warts that bleed easily; anxious about health."
+  },
+  {
+   "abbr": "Nux-m.",
+   "name": "Nux moschata",
+   "common": "Nutmeg",
+   "kingdom": "plant",
+   "keynotes": "Drowsy, dreamy and dry; fainting tendency."
+  },
+  {
+   "abbr": "Nux-v.",
+   "name": "Nux vomica",
+   "common": "Poison nut",
+   "kingdom": "plant",
+   "keynotes": "Irritable, driven and oversensitive; effects of overwork, rich food, coffee and alcohol; chilly; ineffectual urging."
+  },
+  {
+   "abbr": "Op.",
+   "name": "Opium",
+   "common": "Poppy",
+   "kingdom": "plant",
+   "keynotes": "Stupor or overexcitement; painlessness; after fright; constipation without urge."
+  },
+  {
+   "abbr": "Petr.",
+   "name": "Petroleum",
+   "common": "Crude rock oil",
+   "kingdom": "mineral",
+   "keynotes": "Deep cracks in the skin worse in winter; travel sickness."
+  },
+  {
+   "abbr": "Ph-ac.",
+   "name": "Phosphoricum acidum",
+   "common": "Phosphoric acid",
+   "kingdom": "mineral",
+   "keynotes": "Apathy and exhaustion after grief or loss of fluids; hair loss."
+  },
+  {
+   "abbr": "Phos.",
+   "name": "Phosphorus",
+   "common": "Phosphorus",
+   "kingdom": "mineral",
+   "keynotes": "Open, sympathetic and fearful of being alone; bleeding tendency; thirst for cold drinks; burning pains."
+  },
+  {
+   "abbr": "Phyt.",
+   "name": "Phytolacca decandra",
+   "common": "Poke root",
+   "kingdom": "plant",
+   "keynotes": "Hard, painful glands and breasts (mastitis); dark red sore throat radiating to the ears."
+  },
+  {
+   "abbr": "Plat.",
+   "name": "Platinum metallicum",
+   "common": "Platinum",
+   "kingdom": "mineral",
+   "keynotes": "Haughty, proud; numbness; pelvic sensitivity."
+  },
+  {
+   "abbr": "Plb.",
+   "name": "Plumbum metallicum",
+   "common": "Lead",
+   "kingdom": "mineral",
+   "keynotes": "Slowly progressive paralysis; colic with retraction of the abdomen."
+  },
+  {
+   "abbr": "Podo.",
+   "name": "Podophyllum peltatum",
+   "common": "May apple",
+   "kingdom": "plant",
+   "keynotes": "Profuse painless gushing diarrhoea, worse in the morning."
+  },
+  {
+   "abbr": "Psor.",
+   "name": "Psorinum",
+   "common": "Psoriasis nosode",
+   "kingdom": "nosode",
+   "keynotes": "Extremely chilly; hopeless about recovery; unwashed-looking skin; hungry before headaches."
+  },
+  {
+   "abbr": "Puls.",
+   "name": "Pulsatilla nigricans",
+   "common": "Wind flower",
+   "kingdom": "plant",
+   "keynotes": "Changeable, tearful and seeks consolation; thirstless; better open air; thick bland yellow-green discharges."
+  },
+  {
+   "abbr": "Ran-b.",
+   "name": "Ranunculus bulbosus",
+   "common": "Buttercup",
+   "kingdom": "plant",
+   "keynotes": "Intercostal and chest wall pains worse motion and damp; shingles."
+  },
+  {
+   "abbr": "Rhod.",
+   "name": "Rhododendron chrysanthum",
+   "common": "Snow rose",
+   "kingdom": "plant",
+   "keynotes": "Joint pains worse before a thunderstorm."
+  },
+  {
+   "abbr": "Rhus-t.",
+   "name": "Rhus toxicodendron",
+   "common": "Poison ivy",
+   "kingdom": "plant",
+   "keynotes": "Stiffness worse first motion, better continued motion and warmth; restless; itching blistered skin."
+  },
+  {
+   "abbr": "Rumx.",
+   "name": "Rumex crispus",
+   "common": "Yellow dock",
+   "kingdom": "plant",
+   "keynotes": "Tickling cough from cold air; covers the mouth to breathe."
+  },
+  {
+   "abbr": "Ruta",
+   "name": "Ruta graveolens",
+   "common": "Rue",
+   "kingdom": "plant",
+   "keynotes": "Sprains, tendon and periosteum injuries; eye strain."
+  },
+  {
+   "abbr": "Sabad.",
+   "name": "Sabadilla",
+   "common": "Cevadilla seed",
+   "kingdom": "plant",
+   "keynotes": "Violent spasmodic sneezing; hay fever; chilly."
+  },
+  {
+   "abbr": "Sang.",
+   "name": "Sanguinaria canadensis",
+   "common": "Bloodroot",
+   "kingdom": "plant",
+   "keynotes": "Right-sided headache rising from the neck; burning in palms and soles."
+  },
+  {
+   "abbr": "Sec.",
+   "name": "Secale cornutum",
+   "common": "Ergot",
+   "kingdom": "plant",
+   "keynotes": "Burning with coldness of the skin yet wants to be uncovered; circulation complaints."
+  },
+  {
+   "abbr": "Sep.",
+   "name": "Sepia officinalis",
+   "common": "Cuttlefish ink",
+   "kingdom": "animal",
+   "keynotes": "Worn out and indifferent to loved ones; bearing-down sensation; better vigorous exercise; hormonal complaints."
+  },
+  {
+   "abbr": "Sil.",
+   "name": "Silicea terra",
+   "common": "Silica",
+   "kingdom": "mineral",
+   "keynotes": "Lacks stamina and grit; chilly; slow suppuration, helps expel splinters; sweaty feet."
+  },
+  {
+   "abbr": "Spong.",
+   "name": "Spongia tosta",
+   "common": "Roasted sponge",
+   "kingdom": "animal",
+   "keynotes": "Dry, barking, sawing croupy cough; better warm drinks."
+  },
+  {
+   "abbr": "Staph.",
+   "name": "Staphysagria",
+   "common": "Stavesacre",
+   "kingdom": "plant",
+   "keynotes": "Suppressed anger and indignation; after incisions and surgery; cystitis after intercourse."
+  },
+  {
+   "abbr": "Stram.",
+   "name": "Stramonium",
+   "common": "Thorn apple",
+   "kingdom": "plant",
+   "keynotes": "Violent fears, especially of the dark; night terrors; stammering."
+  },
+  {
+   "abbr": "Sulph.",
+   "name": "Sulphur",
+   "common": "Sulphur",
+   "kingdom": "mineral",
+   "keynotes": "Warm-blooded, itching burning skin worse washing and warmth; philosophical; untidy; morning diarrhoea."
+  },
+  {
+   "abbr": "Symph.",
+   "name": "Symphytum officinale",
+   "common": "Comfrey",
+   "kingdom": "plant",
+   "keynotes": "Fractures and slow-healing bones; blunt injuries to the eyeball."
+  },
+  {
+   "abbr": "Tab.",
+   "name": "Tabacum",
+   "common": "Tobacco",
+   "kingdom": "plant",
+   "keynotes": "Deathly nausea with pallor and cold sweat; travel sickness better uncovering the abdomen."
+  },
+  {
+   "abbr": "Tarent.",
+   "name": "Tarentula hispanica",
+   "common": "Spanish spider",
+   "kingdom": "animal",
+   "keynotes": "Restless, hurried and driven; better music and rhythm."
+  },
+  {
+   "abbr": "Thuj.",
+   "name": "Thuja occidentalis",
+   "common": "Arbor vitae",
+   "kingdom": "plant",
+   "keynotes": "Warts and growths; feels fragile or as if made of glass; complaints after vaccination."
+  },
+  {
+   "abbr": "Tub.",
+   "name": "Tuberculinum bovinum",
+   "common": "Tuberculinum nosode",
+   "kingdom": "nosode",
+   "keynotes": "Restless, wants to travel and change; recurrent colds; allergy to cats."
+  },
+  {
+   "abbr": "Urt-u.",
+   "name": "Urtica urens",
+   "common": "Stinging nettle",
+   "kingdom": "plant",
+   "keynotes": "Burning, stinging itching hives; minor burns."
+  },
+  {
+   "abbr": "Verat.",
+   "name": "Veratrum album",
+   "common": "White hellebore",
+   "kingdom": "plant",
+   "keynotes": "Collapse with cold sweat on the forehead, vomiting and diarrhoea."
+  },
+  {
+   "abbr": "Zinc.",
+   "name": "Zincum metallicum",
+   "common": "Zinc",
+   "kingdom": "mineral",
+   "keynotes": "Fidgety feet; exhaustion of the nervous system."
+  },
+  {
+   "abbr": "Med.",
+   "name": "Medorrhinum",
+   "common": "Gonorrhoeal nosode",
+   "kingdom": "nosode",
+   "keynotes": "Extremes and hurry; better at the seaside; worse during the day."
+  },
+  {
+   "abbr": "Carc.",
+   "name": "Carcinosinum",
+   "common": "Carcinoma nosode",
+   "kingdom": "nosode",
+   "keynotes": "Sympathetic, fastidious, sense of duty; family history of cancer; loves travel and thunderstorms."
+  },
+  {
+   "abbr": "Syph.",
+   "name": "Syphilinum",
+   "common": "Syphilis nosode",
+   "kingdom": "nosode",
+   "keynotes": "Worse at night, from sunset to sunrise; compulsive washing."
+  },
+  {
+   "abbr": "X-ray",
+   "name": "X-ray",
+   "common": "X-ray",
+   "kingdom": "imponderable",
+   "keynotes": "Traditional use after exposure to radiation."
+  },
+  {
+   "abbr": "Sac-alb.",
+   "name": "Saccharum lactis",
+   "common": "Lactose (placebo)",
+   "kingdom": "sarcode",
+   "keynotes": "Unmedicated pills, used between doses or while waiting."
+  }
+ ]
+}

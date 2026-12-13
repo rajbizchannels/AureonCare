@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
 import { X, MessageCircle, Phone, Edit2, Check, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import { getTranslations } from '../../config/translations';
@@ -25,6 +26,7 @@ const UserProfileModal = ({
 }) => {
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
   const t = getTranslations(language || 'en');
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // Local state for password change
   const [localPasswordData, setLocalPasswordData] = useState({
     currentPassword: '',
@@ -288,7 +290,7 @@ const UserProfileModal = ({
                 </button>
               </div>
               {/* WhatsApp Number + Notification Toggle */}
-              <div className={`rounded-lg p-3 space-y-3 ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
+              {whatsappAvailable && (<div className={`rounded-lg p-3 space-y-3 ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
                 <div className="flex items-center gap-2 mb-1">
                   <MessageCircle className="w-4 h-4 text-green-500" />
                   <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
@@ -397,7 +399,7 @@ const UserProfileModal = ({
                     {(user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-              </div>
+              </div>)}
 
               <div className="flex items-center justify-between">
                 <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.darkMode || 'Dark Mode'}</span>

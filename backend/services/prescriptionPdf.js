@@ -75,6 +75,18 @@ function render(ctx) {
       for (const [k, v] of lines) row(k, v);
       if (r.instructions) { doc.font('Helvetica-Bold').fontSize(10.5).text('Directions', left); doc.font('Helvetica').text(r.instructions, left, doc.y, { width: W }); }
       if (r.notes_to_pharmacist) { doc.font('Helvetica-Bold').fontSize(10.5).text('Note to the pharmacist', left); doc.font('Helvetica').text(r.notes_to_pharmacist, left, doc.y, { width: W }); }
+      const e = ctx.erx && ctx.erx[r.id];
+      if (e) {
+        if (doc.y > doc.page.height - 220) doc.addPage();
+        const y = doc.y + 4;
+        if (e.qr) doc.image(e.qr, left, y, { width: 96 });
+        doc.font('Helvetica-Bold').fontSize(10.5).fillColor('#111').text(`${e.network}${e.simulated ? ' (sandbox, not valid)' : ''}`, left + (e.qr ? 108 : 0), y, { width: W - 108 });
+        doc.font('Courier').fontSize(9).text(`Prescription no. ${e.reference}`, { width: W - 108 });
+        if (e.accessCode && !e.qrText) doc.text(`Access code ${e.accessCode}${e.optionCode ? ` · option code ${e.optionCode}` : ''}`, { width: W - 108 });
+        doc.font('Helvetica').fontSize(9).fillColor('#444').text('Show this code at any pharmacy.', { width: W - 108 });
+        doc.y = Math.max(doc.y, y + (e.qr ? 100 : 0));
+        doc.fillColor('#111');
+      }
       doc.moveDown(0.6);
     });
     if (doc.y > doc.page.height - 140) doc.addPage();
@@ -89,8 +101,26 @@ function render(ctx) {
   });
 }
 
-async function pdf(pool, db, practiceId, ids) {
-  return render(await load(pool, db, practiceId, ids));
+/** Prescriptions sent to a European national service print with the patient's code as a QR. */
+async function erxCodes(rows) {
+  const out = {};
+  const { open } = require('../utils/secretBox');
+  for (const r of rows) {
+    if (!r.erx_reference || r.erx_status !== 'sent' || !r.erx_network) continue;
+    let codes = {};
+    try { codes = r.erx_access_code ? JSON.parse(open(r.erx_access_code)) : {}; } catch (_) { codes = {}; }
+    const qrText = codes.patientCode || null;
+    let qr = null;
+    try { qr = await require('qrcode').toBuffer(qrText || r.erx_reference, { margin: 1, width: 300 }); } catch (_) { qr = null; }
+    out[r.id] = { network: r.erx_network, reference: r.erx_reference, simulated: !!r.erx_simulated, accessCode: codes.accessCode || null, optionCode: codes.optionCode || null, qrText, qr };
+  }
+  return out;
 }
 
-module.exports = { pdf, render, load };
+async function pdf(pool, db, practiceId, ids) {
+  const ctx = await load(pool, db, practiceId, ids);
+  ctx.erx = await erxCodes(ctx.rows);
+  return render(ctx);
+}
+
+module.exports = { pdf, render, load, erxCodes };

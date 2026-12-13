@@ -2,6 +2,8 @@
   "version": "2026-12-08",
   "dpaVersion": "1.0",
   "dpaEffective": "2026-12-01",
+  "baaVersion": "1.0",
+  "baaEffective": "2026-12-13",
   "changes": [
     {
       "date": "2026-12-01",

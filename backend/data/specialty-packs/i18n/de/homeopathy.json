@@ -1,0 +1,200 @@
+{
+  "code": "homeopathy",
+  "language": "de",
+  "label": "Homöopathie",
+  "description": "Startkonfiguration für klassisch homöopathische Praxen: homöopathische Erstanamnese, Folge- und Akutkonsultationen, mit Anamnese- und Verlaufsbögen. Schaltet die Arzneimittelbibliothek und den Reiter „Arzneien“ in der Patientenakte frei.",
+  "terminology": {
+    "provider": "Homöopath/Homöopathin",
+    "providers": "Homöopathen",
+    "appointment": "Konsultation",
+    "appointments": "Konsultationen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Remedies": {
+      "name": "Arzneien"
+    }
+  },
+  "appointmentTypes": {
+    "Homeopathic Case-taking": {
+      "name": "Homöopathische Erstanamnese"
+    },
+    "Homeopathic Follow-up": {
+      "name": "Homöopathische Folgekonsultation"
+    },
+    "Acute Consultation": {
+      "name": "Akutkonsultation"
+    },
+    "Child Case-taking": {
+      "name": "Erstanamnese Kind"
+    }
+  },
+  "offerings": {
+    "Homeopathic Case-taking (first consultation)": {
+      "name": "Homöopathische Erstanamnese (Erstkonsultation)"
+    },
+    "Homeopathic Follow-up": {
+      "name": "Homöopathische Folgekonsultation"
+    },
+    "Acute Consultation": {
+      "name": "Akutkonsultation"
+    },
+    "Child Case-taking": {
+      "name": "Erstanamnese Kind"
+    },
+    "Remedy Dispensed": {
+      "name": "Arznei abgegeben"
+    }
+  },
+  "formTemplates": {
+    "homeopathic-case-taking": {
+      "name": "Homöopathische Anamnese",
+      "description": "Homöopathische Erstkonsultation: aktuelle Beschwerden, Modalitäten, Allgemeinsymptome, Gemüt und Emotionen sowie das gegebene Mittel.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "presenting_complaint": {
+          "label": "Aktuelle Beschwerden, in den eigenen Worten des Klienten"
+        },
+        "onset": {
+          "label": "Beginn und was ihm vorausging"
+        },
+        "modalities_better": {
+          "label": "Besser durch (Zeit, Temperatur, Lage, Bewegung, Essen …)"
+        },
+        "modalities_worse": {
+          "label": "Schlechter durch"
+        },
+        "heading_generals": {
+          "label": "Allgemeinsymptome"
+        },
+        "thermal": {
+          "label": "Wärmeempfinden",
+          "options": {
+            "Chilly": "Fröstelig",
+            "Warm-blooded": "Warmblütig",
+            "Variable": "Wechselnd"
+          }
+        },
+        "food_desires": {
+          "label": "Speisenverlangen und -abneigungen"
+        },
+        "thirst": {
+          "label": "Durst",
+          "options": {
+            "Thirsty, large amounts": "Durstig, große Mengen",
+            "Thirsty, small sips": "Durstig, kleine Schlucke",
+            "Thirstless": "Durstlos"
+          }
+        },
+        "sleep_dreams": {
+          "label": "Schlaf, Schlaflage und Träume"
+        },
+        "mind_emotions": {
+          "label": "Gemüt und Emotionen"
+        },
+        "heading_prescription": {
+          "label": "Mittel"
+        },
+        "remedy": {
+          "label": "Mittel"
+        },
+        "potency": {
+          "label": "Potenz",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "Sonstiges"
+          }
+        },
+        "dosing": {
+          "label": "Dosierung und Wiederholung"
+        },
+        "rationale": {
+          "label": "Begründung der Verordnung"
+        },
+        "conventional_care": {
+          "label": "Erinnern Sie den Klienten daran, verschriebene Medikamente nicht abzusetzen und bei neuen, starken oder sich verschlimmernden Beschwerden seinen Arzt aufzusuchen."
+        },
+        "practitioner_signature": {
+          "label": "Unterschrift des Therapeuten"
+        }
+      }
+    },
+    "homeopathic-follow-up": {
+      "name": "Homöopathischer Folgetermin",
+      "description": "Homöopathischer Folgetermin: Reaktion auf das Mittel und nächste Verordnung.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "previous_remedy": {
+          "label": "Zuletzt gegebenes Mittel und Potenz"
+        },
+        "response": {
+          "label": "Reaktion",
+          "options": {
+            "Improved": "Gebessert",
+            "Initial aggravation, then improved": "Erstverschlimmerung, dann gebessert",
+            "No change": "Keine Veränderung",
+            "Worse": "Schlechter",
+            "New symptoms appeared": "Neue Symptome aufgetreten"
+          }
+        },
+        "response_notes": {
+          "label": "Was sich verändert hat"
+        },
+        "decision": {
+          "label": "Entscheidung",
+          "options": {
+            "Wait and watch": "Abwarten und beobachten",
+            "Repeat the remedy": "Mittel wiederholen",
+            "Change potency": "Potenz ändern",
+            "Change remedy": "Mittel wechseln",
+            "Refer to doctor": "An einen Arzt verweisen"
+          }
+        },
+        "remedy": {
+          "label": "Jetzt gegebenes Mittel"
+        },
+        "potency": {
+          "label": "Potenz",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "Sonstiges"
+          }
+        },
+        "dosing": {
+          "label": "Dosierung und Wiederholung"
+        },
+        "practitioner_signature": {
+          "label": "Unterschrift des Therapeuten"
+        }
+      }
+    }
+  }
+}

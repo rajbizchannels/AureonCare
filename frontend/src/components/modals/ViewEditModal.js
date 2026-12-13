@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
 import QrCodeButton from '../common/QrCodeButton';
 import { X, Save, Pill, Video, ExternalLink, ToggleLeft, ToggleRight } from 'lucide-react';
 import { formatDate, formatTime, formatCurrency, toLocalDateTimeString, toLocalDateString } from '../../utils/formatters';
@@ -58,6 +59,7 @@ const ViewEditModal = ({
 
   // Get setLanguage from AppContext for updating language preference
   const { setLanguage } = useApp();
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
 
   // Log modal open when editingItem changes
   useEffect(() => {
@@ -1531,7 +1533,7 @@ const ViewEditModal = ({
                     </button>
                   </div>
                   {/* WhatsApp Number */}
-                  <div>
+                  {whatsappAvailable && (<div>
                     <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                       {t.whatsappNumber || 'WhatsApp Number'}
                     </label>
@@ -1557,9 +1559,9 @@ const ViewEditModal = ({
                         {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
                       </>
                     )}
-                  </div>
+                  </div>)}
                   {/* WhatsApp Notifications toggle */}
-                  <div className="flex items-center justify-between">
+                  {whatsappAvailable && (<div className="flex items-center justify-between">
                     <div>
                       <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                       {!isPhoneValid(editData.whatsappNumber) && !isView && (
@@ -1580,7 +1582,7 @@ const ViewEditModal = ({
                     >
                       {(editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                     </button>
-                  </div>
+                  </div>)}
                 </div>
               </div>
             </div>
@@ -1729,7 +1731,7 @@ const ViewEditModal = ({
                     </ThemedSelect>
                   )}
                 </div>
-                <div>
+                {/* WhatsApp number (user) */}{whatsappAvailable && (<div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.whatsappNumber || 'WhatsApp Number'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || (t.notApplicable || 'N/A')}</p>
@@ -1753,10 +1755,10 @@ const ViewEditModal = ({
                       {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
                     </>
                   )}
-                </div>
+                </div>)}
               </div>
               {/* WhatsApp Notifications toggle for type=user */}
-              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+              {whatsappAvailable && (<div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
@@ -1779,7 +1781,7 @@ const ViewEditModal = ({
                     {(editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-              </div>
+              </div>)}
             </div>
           ) : type === 'claim' ? (
             <div className="space-y-4">
