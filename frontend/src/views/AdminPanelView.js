@@ -41,6 +41,7 @@ import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
 import EuErxTab from '../components/admin/EuErxTab';
 import SmsTab from '../components/admin/SmsTab';
+import SpeechToTextTab from '../components/admin/SpeechToTextTab';
 import DpaTab from '../components/admin/DpaTab';
 import ModulePermissionsTab from '../components/admin/ModulePermissionsTab';
 import BusyButton from '../components/common/BusyButton';
@@ -460,6 +461,7 @@ const AdminPanelView = ({
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.CARD_PAYMENTS, label: t.cardPayments || 'Card payments', icon: CreditCard }] : []),
       ...(isAdmin(user) && whatsappAvailable ? [{ id: ADMIN_TABS.WHATSAPP, label: 'WhatsApp', icon: MessageCircle }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.SMS, label: 'SMS reminders', icon: MessageCircle }] : []),
+      ...(isAdmin(user) ? [{ id: ADMIN_TABS.SPEECH_TO_TEXT, label: 'Speech-to-text', icon: Video }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.DPA, label: 'Data processing agreement', icon: Shield }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.BAA, label: 'Business Associate Agreement', icon: Shield }] : []),
       ...(isAdmin(user) && euErxAvailable ? [{ id: ADMIN_TABS.EU_ERX, label: 'E-prescribing (Europe)', icon: Shield }] : []),
@@ -4061,6 +4063,9 @@ const AdminPanelView = ({
           {activeTab === ADMIN_TABS.WHATSAPP && (isAdmin(user)
             ? <WhatsAppTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can connect WhatsApp.</p>)}
+          {activeTab === ADMIN_TABS.SPEECH_TO_TEXT && (isAdmin(user)
+            ? <SpeechToTextTab theme={theme} addNotification={addNotification} />
+            : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can set up speech-to-text.</p>)}
           {activeTab === ADMIN_TABS.SMS && (isAdmin(user)
             ? <SmsTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can set up SMS.</p>)}

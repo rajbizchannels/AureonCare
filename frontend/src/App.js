@@ -52,6 +52,7 @@ import GroupSessionsView from './views/GroupSessionsView';
 import MembershipsView from './views/MembershipsView';
 import GiftVouchersView from './views/GiftVouchersView';
 import RecallsView from './views/RecallsView';
+import EligibilityWorklistView from './views/EligibilityWorklistView';
 import MedMonitoringView from './views/MedMonitoringView';
 import RemedyLibraryView from './views/RemedyLibraryView';
 import RepertoryView from './views/RepertoryView';
@@ -323,6 +324,7 @@ function App() {
     isPatient ? getPatientNavigation(t) : getNavigation(t),
     (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
       && (!item || !item.whatsapp || whatsappAvailable)
+      && (!item || !item.usOnly || !whatsappAvailable) // US-only screens (X12 eligibility): the same US test
       && (!item || !item.europe || euErx.available)
   );
   // The free Listing plan shows only its own screens (the server refuses the rest).
@@ -789,6 +791,8 @@ function App() {
         return <GroupSessionsView theme={theme} api={api} addNotification={addNotification} />;
       case 'recalls':
         return <RecallsView theme={theme} addNotification={addNotification} user={user} />;
+      case 'eligibilityWorklist':
+        return <EligibilityWorklistView theme={theme} addNotification={addNotification} />;
       case 'medMonitoring':
         return <MedMonitoringView theme={theme} addNotification={addNotification} onOpenPatient={(patient) => { setSelectedPatient(patient); setPatientHistoryInitialTab('monitoring'); setCurrentModule('patientHistory'); }} />;
       case 'repertory':

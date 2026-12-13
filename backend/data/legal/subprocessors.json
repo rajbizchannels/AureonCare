@@ -110,6 +110,10 @@
     {
       "name": "Twilio or Vonage (SMS)",
       "use": "Text-message appointment reminders from the practice's own SMS account (Settings → SMS reminders), to patients who opted in. The practice contracts with the provider directly; US practices sign the provider's HIPAA BAA."
+    },
+    {
+      "name": "Deepgram or an OpenAI-compatible speech-to-text service (Whisper)",
+      "use": "Transcribing recorded visits for the AI scribe, only after the patient agrees, using the practice's own account. Audio is sent in parts of a few minutes and AureonCare does not keep it; the transcript stays in the clinician's note."
     }
   ],
   "noPersonalData": [

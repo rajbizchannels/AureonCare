@@ -244,6 +244,8 @@ class AvailityService {
       deductible: ded ? { total: money(ded.amount !== undefined ? ded.amount : ded.totalAmount), remaining: money(ded.remaining !== undefined ? ded.remaining : ded.remainingAmount) } : null,
       outOfPocket: oop ? { total: money(oop.amount !== undefined ? oop.amount : oop.totalAmount), remaining: money(oop.remaining !== undefined ? oop.remaining : oop.remainingAmount) } : null,
     };
+    const dental = require('../eligibility/dentalBenefits').fromAvaility(plan);
+    if (dental) coverage.dental = dental;
     const errorText = msgs.join('; ');
     const message = status === 'active' ? 'Coverage is active.'
       : status === 'inactive' ? 'Coverage is not active for this date of service.'
@@ -305,6 +307,51 @@ class AvailityService {
       authorizationNumber: r.certificationNumber || r.authorizationNumber || (r.certification && r.certification.number) || null,
     };
   }
+
+  /**
+   * Claim status search (276/277): the same body the Optum call takes (services/claimStatus),
+   * sent as Availity's query parameters; polls while Availity is still asking the payer.
+   */
+  async checkClaimStatus(body) {
+    if (!this.isEnabled) return { success: false, error: 'Availity integration is not enabled' };
+    const b = body || {};
+    const sub = b.subscriber || {};
+    const enc = b.encounter || {};
+    const prov = (b.providers && b.providers[0]) || {};
+    const dep = b.dependent || null;
+    const params = {
+      'payer.id': b.tradingPartnerServiceId || '',
+      'providers.npi': prov.npi || '',
+      'providers.lastName': prov.organizationName || '',
+      ...(prov.taxId ? { 'providers.taxId': prov.taxId } : {}),
+      'subscriber.memberId': sub.memberId || '',
+      'subscriber.lastName': sub.lastName || '',
+      'subscriber.firstName': sub.firstName || '',
+      'patient.lastName': (dep || sub).lastName || '',
+      'patient.firstName': (dep || sub).firstName || '',
+      'patient.birthDate': ymdToIso((dep || sub).dateOfBirth) || '',
+      fromDate: ymdToIso(enc.beginningDateOfService) || '',
+      toDate: ymdToIso(enc.endDateOfService || enc.beginningDateOfService) || '',
+      ...(enc.submittedAmount ? { claimAmount: enc.submittedAmount } : {}),
+      ...(enc.patientAccountNumber ? { patientControlNumber: enc.patientAccountNumber } : {}),
+    };
+    try {
+      let { data } = await this._request('GET', AVAILITY_CLAIM_STATUSES_PATH, { params });
+      for (let i = 0; data && data.id && AVAILITY_IN_PROGRESS.has(String(data.statusCode)) && i < POLL_ATTEMPTS; i += 1) {
+        await new Promise((r) => setTimeout(r, this.pollDelayMs));
+        ({ data } = await this._request('GET', `${AVAILITY_CLAIM_STATUSES_PATH}/${encodeURIComponent(data.id)}`));
+      }
+      return { success: true, data };
+    } catch (error) {
+      const data = error.response && error.response.data;
+      if (data && typeof data === 'object' && (Array.isArray(data.validationMessages) || Array.isArray(data.errors))) {
+        return { success: true, data, httpStatus: error.response.status };
+      }
+      return { success: false, error: error.message, response: data || null };
+    }
+  }
+
+  parseClaimStatus(json) { return require('../claimStatus').parseAvaility(json); }
 
   /** Claim status (276/277) by Availity's claim-status id. Same result shape as OptumService. */
   async getClaimStatus(claimStatusId) {

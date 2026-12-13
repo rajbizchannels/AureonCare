@@ -95,6 +95,34 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Printing onto pre-printed ADA forms: the practice's alignment offset and a test page.
+//   GET /ada-print/settings  → { offsetXmm, offsetYmm, edition }
+//   PUT /ada-print/settings  { offsetXmm, offsetYmm }  (admin, billing manager)
+//   GET /ada-print/alignment.pdf
+router.get('/ada-print/settings', async (req, res) => {
+  try { res.json(await require('../services/adaFormPrint').offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId)); } catch (e) {
+    console.error('[claims] ADA print settings failed:', e.message); res.status(500).json({ error: 'Could not read the ADA print settings.' });
+  }
+});
+router.put('/ada-print/settings', require('../middleware/auth').authorize('admin', 'billing_manager'), async (req, res) => {
+  try { res.json(await require('../services/adaFormPrint').saveOffsets(req.app.locals.pool, req.tenant && req.tenant.practiceId, req.body || {})); } catch (e) {
+    if (e.status === 400) return res.status(400).json({ error: e.message });
+    console.error('[claims] ADA print settings save failed:', e.message); res.status(500).json({ error: 'Could not save the ADA print settings.' });
+  }
+});
+router.get('/ada-print/alignment.pdf', async (req, res) => {
+  try {
+    const P = require('../services/adaFormPrint');
+    const offsets = await P.offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'attachment; filename="ADA_alignment.pdf"');
+    P.renderAlignment(res, offsets);
+  } catch (e) {
+    console.error('[claims] ADA alignment page failed:', e.message);
+    if (!res.headersSent) res.status(500).json({ error: 'Could not build the alignment page.' });
+  }
+});
+
 // Get single claim
 // ADA Dental Claim Form data sheet (services/adaClaimForm.js): the form's numbered fields for a dental claim.
 router.get('/:id/ada-form.pdf', async (req, res) => {
@@ -106,12 +134,43 @@ router.get('/:id/ada-form.pdf', async (req, res) => {
     await require('../services/part2').authorizeDisclosure(req, { patientId: d.c.patient_id, purpose: 'payment', recipient: d.p.payer.name || 'Payer', description: `ADA claim form for claim ${d.c.claim_number}`,
       scope: { entries: [{ table: 'claims', id: d.c.id }], diagnosisCodes: require('../services/claimFiles').arr(d.c.diagnosis_codes) } });
     res.setHeader('Content-Type', 'application/pdf');
+    if (req.query.print === 'form') {
+      // Data only, placed to print onto the pre-printed red ADA form (services/adaFormPrint.js).
+      const P = require('../services/adaFormPrint');
+      const offsets = await P.offsetsFor(req.app.locals.pool, req.tenant && req.tenant.practiceId);
+      res.setHeader('Content-Disposition', `attachment; filename="ADA_print_${d.c.claim_number}.pdf"`);
+      return P.renderOnForm(d, res, offsets);
+    }
     res.setHeader('Content-Disposition', `attachment; filename="ADA_${d.c.claim_number}.pdf"`);
     ada.render(d, res);
   } catch (e) {
     if (require('../services/part2').respondPart2(res, e)) return;
     console.error('ADA form', e);
     if (!res.headersSent) res.status(500).json({ error: 'Failed to build the ADA claim form' });
+  }
+});
+
+// Claim status (X12 276/277) through the practice's clearinghouse — services/claimStatus.
+//   POST /:id/status-check   ask the payer now → 200 { check } | 422 { error, missing } | 409 (no clearinghouse)
+//   GET  /:id/status-history  the payer's answers, newest first
+const CS = require('../services/claimStatus');
+router.post('/:id/status-check', async (req, res) => {
+  try {
+    const r = await CS.runCheck(req, req.params.id, { trigger: 'manual' });
+    if (r.status !== 200) return res.status(r.status).json({ error: r.error, missing: r.missing, check: r.check });
+    res.json({ check: r.check });
+  } catch (e) {
+    if (e.code === '42P01') return res.status(503).json({ error: 'Claim status checks need migration 145.' });
+    if (e.status === 404) return res.status(404).json({ error: e.message });
+    console.error('[claims] status check failed:', e.message);
+    res.status(500).json({ error: 'The claim status check failed.' });
+  }
+});
+router.get('/:id/status-history', async (req, res) => {
+  try { res.json(await CS.history(req.db, req.params.id)); } catch (e) {
+    if (e.code === '42P01') return res.json([]);
+    console.error('[claims] status history failed:', e.message);
+    res.status(500).json({ error: 'Could not read the claim status history.' });
   }
 });
 

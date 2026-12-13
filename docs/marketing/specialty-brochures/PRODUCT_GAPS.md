@@ -103,14 +103,14 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 136; 137–141 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 141; 142–146 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 137–141, then `backend/data/specialty-packs-sql/part-01.sql` (adds the Homeopathy pack) | Pending |
-| 2 | Set `AC_DB_CA` in Vercel (Supabase's `prod-ca-2021.crt`); deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
+| 1 | Paste migrations 142–146 in order | Pending |
+| 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
 | 4a | Apple Tap to Pay on iPhone entitlement; then add it to `app.json` and rebuild | Pending: request now, Apple reviews it (guide section 10) |
@@ -140,7 +140,9 @@ Production has migrations up to 136; 137–141 are new. Everything below is open
 | Surescripts, Optum, Labcorp | Built; need contracts and credentials |
 | 837D: first test file through a live clearinghouse | Built to 005010X224A2, tested locally |
 | 837P/837D: first files with real practice NPI/EIN | Check each US practice's NPI, tax ID and ZIP+4 before the first claim |
-| ADA claim form | A numbered data sheet; the official J430 form is the ADA's own |
+| ADA printing on pre-printed forms | Field positions are estimates: print the alignment page on a real blank form and set the offsets |
+| Claim status (276/277) and dental benefits | Built from Optum and Availity documentation; confirm field names against live accounts |
+| Speech-to-text: sign Deepgram's (or OpenAI's) BAA before recording US patients | Needed before switching visit recording on |
 | European e-prescribing: onboarding per country | England (NHS EPS): DTAC, DCB0129/0160 clinical safety, SCAL, CIS2 sign-in, smartcards and an ODS code; Germany: SMC-B, eHBA and a TI gateway contract; France: CNDA-homologated gateway and Pro Santé Connect; Italy: Sistema TS credentials; Spain: community or private platform and a qualified certificate; Portugal: SPMS accreditation; Sweden: E-hälsomyndigheten agreement and SITHS |
 | European e-prescribing: first live prescription per country | Built and tested against stubbed services and in sandbox; each national service's exact message profile is confirmed at onboarding |
 | National drug databases (PZN, CIP13, AIC, CN, CNPEM, NPL) | Not integrated; European prescriptions go by active ingredient, strength and form (Sweden usually wants the NPL product) |
@@ -155,6 +157,7 @@ Production has migrations up to 136; 137–141 are new. Everything below is open
 
 | Item | Notes |
 |---|---|
+| Visit recording in the app | Web only for now; the app needs `expo-audio` and a store build |
 | ~~Part 2 single-entry marking~~ | Done (December 2026): tap an entry in the chart or patient summary |
 | ~~Barcode scanning beyond the US~~ | Done: Open Food Facts is the fallback after FoodData Central |
 | ~~European e-prescribing in the app~~ | Done: "Send to {service}" from a prescription, asking for any missing number |
@@ -194,7 +197,9 @@ sheet, autopay retries, Part 2 on single entries, patients signing Part 2 consen
 screen, Google/Microsoft account deletion in the app, food-diary barcode scanning, over-the-air updates, Tap to
 Pay on the phone; the practice BAA signed at sign-up and in Settings; no WhatsApp for US practices; the
 database certificate check; the Homeopathy specialty with its remedy library and Remedies chart tab; European
-e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gateway).
+e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gateway); NHS EPS, Open Food Facts,
+SMS reminders, the full Kent-based repertories; nightly insurance checks with dental benefits, payer claim status
+with a follow-up list, ADA printing on pre-printed forms, and visit recording with speech-to-text for the AI scribe.
 
 ## 5. Readiness by audience (after steps 1–3)
 

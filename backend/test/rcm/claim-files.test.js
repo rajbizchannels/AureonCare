@@ -159,5 +159,46 @@ const segsOf = (edi) => String(edi || '').split('~').filter(Boolean);
   check(`the ADA claim form data sheet downloads as a PDF (got ${ada.status})`, ada.status === 200 && ada.pdf && ada.pdf.slice(0, 4).toString() === '%PDF' && ada.pdf.length > 1500);
   check('an unknown claim gives 404', (await call('GET', `/api/claims/${crypto.randomUUID()}/ada-form.pdf`, { token: admin.token })).status === 404);
 
+  // ── printing onto the pre-printed ADA form ─────────────────────────────────────────
+  const { execFileSync } = require('child_process');
+  const fs = require('fs'); const os = require('os');
+  const words = (buf) => { // [{ text, x, y (top), page }] from pdftotext -bbox, in points
+    const f = path.join(os.tmpdir(), `ada-${RUN}-${Math.random().toString(36).slice(2)}.pdf`);
+    fs.writeFileSync(f, buf);
+    const html = execFileSync('pdftotext', ['-bbox', f, '-']).toString();
+    fs.unlinkSync(f);
+    const out = []; let page = 0;
+    for (const line of html.split('\n')) {
+      if (/<page /.test(line)) page += 1;
+      const m = line.match(/<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="[\d.]+" yMax="([\d.]+)">([^<]*)<\/word>/);
+      if (m) out.push({ x: Number(m[1]), y: Number(m[2]), yMax: Number(m[3]), text: m[4], page });
+    }
+    return out;
+  };
+  const near = (a, b, tol = 3) => Math.abs(a - b) <= tol;
+  const pf = await call('GET', `/api/claims/${dc.id}/ada-form.pdf?print=form`, { token: admin.token });
+  const w0 = words(pf.pdf);
+  const code = w0.find((w) => w.text === 'D2392');
+  check(`print-on-form: the procedure code sits in column 29 of service line 1 (got ${code && `${code.x},${code.yMax}`})`, pf.status === 200 && code && near(code.x, 3.10 * 72) && near(code.yMax, 4.32 * 72, 4));
+  check('...data only: no form captions printed (the ADA layout is not reproduced)', !w0.some((w) => /Policyholder|Dentist|Header/i.test(w.text)));
+  check('...uppercase, with tooth system JP, tooth, surfaces, fee and the pre-auth number', ['JP', '16', 'MO', '120.00', 'PA-9'].every((t) => w0.some((w) => w.text === t)));
+  check('a clinician cannot change the alignment', (await call('PUT', '/api/claims/ada-print/settings', { token: doctor.token, body: { offsetXmm: 1, offsetYmm: 1 } })).status === 403);
+  check('offsets are limited to 15 mm', (await call('PUT', '/api/claims/ada-print/settings', { token: admin.token, body: { offsetXmm: 40, offsetYmm: 0 } })).status === 400);
+  const so = await call('PUT', '/api/claims/ada-print/settings', { token: admin.token, body: { offsetXmm: 2.5, offsetYmm: -1.5 } });
+  const sg = await call('GET', '/api/claims/ada-print/settings', { token: admin.token });
+  check('the practice saves its alignment offset', so.status === 200 && sg.body.offsetXmm === 2.5 && sg.body.offsetYmm === -1.5 && sg.body.edition === '2019');
+  const code2 = words((await call('GET', `/api/claims/${dc.id}/ada-form.pdf?print=form`, { token: admin.token })).pdf).find((w) => w.text === 'D2392');
+  check(`...and the print moves by it (2.5 mm right, 1.5 mm up; got ${code2 && (code2.x - code.x).toFixed(1)}, ${code2 && (code2.yMax - code.yMax).toFixed(1)} pt)`,
+    code2 && near(code2.x - code.x, 2.5 * 72 / 25.4, 0.6) && near(code2.yMax - code.yMax, -1.5 * 72 / 25.4, 0.6));
+  const al = await call('GET', '/api/claims/ada-print/alignment.pdf', { token: admin.token });
+  check('the alignment page downloads and names the offset in use', al.status === 200 && al.pdf.slice(0, 4).toString() === '%PDF' && /2\.5 mm right/.test(execFileSync('pdftotext', ['-', '-'], { input: al.pdf }).toString()));
+  const many = Array.from({ length: 12 }, (_, i) => ({ code: `D${1000 + i}`, charge: 10, units: 1 }));
+  const { rows: [dm] } = await pool.query(`INSERT INTO ${S}.claims (claim_number, patient_id, payer, amount, status, service_date, procedure_codes, line_items)
+    VALUES ($1,$2,'Stub Health',120,'pending','2026-12-01','{D1000}',$3::jsonb) RETURNING id`, [`CLM-M-${RUN}`, pid, JSON.stringify(many)]);
+  const wm = words((await call('GET', `/api/claims/${dm.id}/ada-form.pdf?print=form`, { token: admin.token })).pdf);
+  check('more than 10 services continue on a second form, each with its own total and "form n of m"', wm.some((w) => w.text === 'D1011' && w.page === 2)
+    && wm.some((w) => w.text === '100.00' && w.page === 1) && wm.some((w) => w.text === '20.00' && w.page === 2) && wm.filter((w) => w.text === 'FORM').length === 2);
+  await call('PUT', '/api/claims/ada-print/settings', { token: admin.token, body: { offsetXmm: 0, offsetYmm: 0 } });
+
   report();
 })().catch((e) => report(e));

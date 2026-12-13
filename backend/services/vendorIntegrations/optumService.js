@@ -271,6 +271,27 @@ class OptumService {
   }
 
   /**
+   * Claim status (X12 276/277 as JSON — "Medical Network Claim Status v2"). `body` is built by
+   * services/claimStatus/index.js. Path configurable as settings.claim_status_path.
+   */
+  async checkClaimStatus(body) {
+    if (!this.isEnabled) return { success: false, error: 'Optum integration is not enabled' };
+    try {
+      await this.authenticate();
+      const path = this.settings.claim_status_path || '/medicalnetwork/claimstatus/v2';
+      const response = await this.makeRequest(path, 'POST', body);
+      return { success: true, data: response.data };
+    } catch (error) {
+      // A 4xx can still carry the payer's answer (errors[]: subscriber not found …): read it.
+      const data = error.response && error.response.data;
+      if (data && typeof data === 'object' && (Array.isArray(data.errors) || Array.isArray(data.claims))) {
+        return { success: true, data, httpStatus: error.response.status };
+      }
+      return { success: false, error: error.message, response: data || null };
+    }
+  }
+
+  /**
    * Void/cancel a submitted claim
    * @param {string} clearinghouseClaimId - Optum claim ID
    * @param {Object} details - Cancellation details

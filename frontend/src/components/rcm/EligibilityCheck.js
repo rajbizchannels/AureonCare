@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldCheck, ShieldOff, ShieldAlert, ShieldQuestion, Loader2, RefreshCw } from 'lucide-react';
+import DentalBenefits from './DentalBenefits';
 
 /**
  * Insurance eligibility for one patient: the latest check that applies (to `serviceDate` when
@@ -7,13 +8,14 @@ import { ShieldCheck, ShieldOff, ShieldAlert, ShieldQuestion, Loader2, RefreshCw
  * Shows what the patient will pay — copay, deductible left, coinsurance, out-of-pocket left —
  * and, when a check cannot be sent, exactly which details are missing.
  */
-const STATUS = {
+export const STATUS = {
   active: { label: 'Active coverage', Icon: ShieldCheck, tone: 'green' },
   inactive: { label: 'Not active', Icon: ShieldOff, tone: 'red' },
   error: { label: 'Payer could not confirm', Icon: ShieldAlert, tone: 'amber' },
   unknown: { label: 'Unclear', Icon: ShieldQuestion, tone: 'slate' },
+  incomplete: { label: 'Details missing', Icon: ShieldAlert, tone: 'amber' },
 };
-const TONES = {
+export const TONES = {
   green: 'text-green-500 bg-green-500/10 border-green-500/30',
   red: 'text-red-500 bg-red-500/10 border-red-500/30',
   amber: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
@@ -91,6 +93,7 @@ const EligibilityCheck = ({ theme, api, patientId, payerId = null, serviceDate =
           ))}
         </dl>
       ) : null}
+      {check && check.status === 'active' && cov.dental ? <DentalBenefits dental={cov.dental} dark={dark} /> : null}
 
       {problem ? (
         <div className={`mt-3 text-sm rounded-md p-3 ${dark ? 'bg-amber-500/10 text-amber-200' : 'bg-amber-50 text-amber-800'}`} role="alert">

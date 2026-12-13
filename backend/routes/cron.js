@@ -6,6 +6,8 @@
 //   GET /reminders     appointment reminders and daily summaries (services/appointmentReminders.js)
 //   GET /memberships   membership renewals for invoice-billed memberships (services/memberships.js)
 //   GET /recalls       recall reminders that have fallen due (services/recalls.js)
+//   GET /eligibility  next-day insurance eligibility checks (services/eligibility/batch.js; also run by /reminders)
+//   GET /claim-status  ask payers about submitted claims still open (services/claimStatus; also run by /memberships)
 //   GET /autopay       automatic card payments for due invoices (services/autopay.js; also run by /memberships)
 //   (/reminders also emails prescribers about overdue medication monitoring — services/medMonitoring.js)
 
@@ -31,6 +33,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     try { out.recalls = await require('../services/recalls').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] recalls failed:', e.message); }
     // Seal any integration secret still stored in plain text (idempotent; nothing to do once all are sealed).
     try { out.sealedSecrets = (await require('../services/sealIntegrationSecrets').sealAll(req.app.locals.pool)).rows; } catch (e) { console.error('[cron] sealing secrets failed:', e.message); }
+    // Next-day eligibility checks (US practices with a clearinghouse); /eligibility runs them alone.
+    try { out.eligibility = await require('../services/eligibility/batch').runAll(req.app.locals.pool, { budgetMs: 40000 }); } catch (e) { console.error('[cron] eligibility failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);
@@ -47,6 +51,8 @@ router.get('/memberships', cronAuth, async (req, res) => {
     const out = await require('../services/memberships').runBilling(req.app.locals.pool);
     // Autopay rides on this daily job (Vercel's Hobby plan allows two crons); /autopay runs it alone.
     try { out.autopay = await require('../services/autopay').runAutopay(req.app.locals.pool); } catch (e) { console.error('[cron] autopay failed:', e.message); }
+    // Claim status for submitted claims still open (US practices with a clearinghouse); /claim-status runs it alone.
+    try { out.claimStatus = await require('../services/claimStatus').runAll(req.app.locals.pool, { budgetMs: 35000 }); } catch (e) { console.error('[cron] claim status failed:', e.message); }
     console.log('[cron] memberships:', JSON.stringify(out), `${Date.now() - started} ms`);
     res.json({ ok: true, ...out, ms: Date.now() - started });
   } catch (e) {
@@ -64,6 +70,30 @@ router.get('/autopay', cronAuth, async (req, res) => {
   } catch (e) {
     console.error('[cron] autopay failed:', e);
     res.status(500).json({ error: 'The autopay job failed.' });
+  }
+});
+
+router.get('/eligibility', cronAuth, async (req, res) => {
+  const started = Date.now();
+  try {
+    const out = await require('../services/eligibility/batch').runAll(req.app.locals.pool);
+    console.log('[cron] eligibility:', JSON.stringify(out), `${Date.now() - started} ms`);
+    res.json({ ok: true, ...out, ms: Date.now() - started });
+  } catch (e) {
+    console.error('[cron] eligibility failed:', e);
+    res.status(500).json({ error: 'The eligibility job failed.' });
+  }
+});
+
+router.get('/claim-status', cronAuth, async (req, res) => {
+  const started = Date.now();
+  try {
+    const out = await require('../services/claimStatus').runAll(req.app.locals.pool);
+    console.log('[cron] claim status:', JSON.stringify(out), `${Date.now() - started} ms`);
+    res.json({ ok: true, ...out, ms: Date.now() - started });
+  } catch (e) {
+    console.error('[cron] claim status failed:', e);
+    res.status(500).json({ error: 'The claim status job failed.' });
   }
 });
 

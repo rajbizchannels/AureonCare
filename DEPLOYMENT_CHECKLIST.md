@@ -1958,3 +1958,32 @@ What changes for people:
 
 Tests: `test:sms-reminders` (32), `test:reminders` (26), `homeopathy` (60), `dpa` (16); frontend (259);
 mobile typecheck and 228.
+
+## Migrations 144–146: nightly insurance checks, claim status, ADA printing, visit recording
+
+1. Paste into the Supabase SQL editor, in order (each is safe to re-run):
+   - `backend/migrations/144_eligibility_batches.sql`: nightly eligibility runs and dental benefits.
+   - `backend/migrations/145_claim_status.sql`: payer claim status (276/277) history.
+   - `backend/migrations/146_visit_recording.sql`: recording consents and a transcription log (no audio is stored).
+2. Deploy. No new cron entries: the nightly eligibility run rides on the 06:00 UTC reminders cron and claim-status
+   checks on the 05:30 UTC memberships cron. Each also has its own route (`/api/internal/cron/eligibility`,
+   `/api/internal/cron/claim-status`) behind `CRON_SECRET`, for a paid Vercel plan or an outside scheduler.
+3. ADA printing: each practice prints *Alignment page* (RCM → ADA print setup) on plain paper, holds it over a
+   blank ADA 2019 form against the light, and enters the millimetre offsets. Field positions are estimates until
+   checked on a real form.
+4. Visit recording: Settings → *Speech-to-text*, choose Deepgram (US or EU host) or an OpenAI-compatible Whisper
+   endpoint and enter the key. For US patients, sign the provider's BAA first (Deepgram offers one; OpenAI only
+   on approved accounts). Browsers ask for microphone access on first use.
+
+What changes for people:
+- **Insurance checks** (Scheduling → Insurance checks, US practices): tomorrow's appointments with each patient's
+  coverage, checked overnight through the practice's clearinghouse; *Check now* re-runs it. Dental practices see
+  annual maximum left, coverage by category, frequency limits, waiting periods and orthodontic benefits.
+- **Claim status** (RCM): each sent claim shows the payer's latest answer; *Needs follow-up* lists denied,
+  rejected, info-requested, not-found and over-30-day claims. A denial opens a denial-worklist entry.
+- **ADA printing:** *Print on ADA form* on each dental claim prints data only, for pre-printed forms.
+- **Visit recording:** in the diagnosis form, *Record visit* asks for the patient's consent, records (optionally
+  with a video call's sound), and shows a speaker-labelled transcript the AI scribe drafts the SOAP note from.
+  *Patient withdrew consent* stops and clears it.
+
+Tests: `test:eligibility-batch` (25), `test:claim-status` (19), `claim-files` (29), `test:visit-recording` (26).

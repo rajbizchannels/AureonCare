@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Link2, Download } from 'lucide-react';
+import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Link2, Download, Printer } from 'lucide-react';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import NewPaymentForm from '../components/forms/NewPaymentForm';
 import NewClaimForm from '../components/forms/NewClaimForm';
+import ClaimPayerStatus, { needsFollowUp } from '../components/rcm/ClaimPayerStatus';
+import AdaPrintSetup from '../components/rcm/AdaPrintSetup';
 import NewInsurancePayerForm from '../components/forms/NewInsurancePayerForm';
 import NewPreapprovalForm from '../components/forms/NewPreapprovalForm';
 import NewPaymentPostingForm from '../components/forms/NewPaymentPostingForm';
@@ -255,7 +257,10 @@ const RCMView = ({
   }, [fetchRCMData]);
 
   // Filter functions
+  const [followUpOnly, setFollowUpOnly] = useState(false);
+  const followUpCount = claims.filter((c) => needsFollowUp(c)).length;
   const filteredClaims = claims.filter(claim => {
+    if (followUpOnly && !needsFollowUp(claim)) return false;
     if (!claimSearch) return true;
     const searchLower = claimSearch.toLowerCase();
     const patient = patients.find(p => p.id === claim.patient_id);
@@ -345,6 +350,15 @@ const RCMView = ({
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
           />
         </div>
+        <button type="button" onClick={() => setFollowUpOnly((v) => !v)} aria-pressed={followUpOnly}
+          className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm ${followUpOnly
+            ? 'bg-red-600 border-red-600 text-white'
+            : theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}>
+          Needs follow-up ({followUpCount})
+        </button>
+        {claims.some((c) => (Array.isArray(c.procedure_codes) ? c.procedure_codes : []).some((x) => /^D\d{4}$/.test(String(x && x.code ? x.code : x)))) ? (
+          <AdaPrintSetup theme={theme} addNotification={addNotification} canEdit={canOverrideScrub} />
+        ) : null}
       </div>
 
       {/* Inline New Claim Form - Between Search and List */}
@@ -409,6 +423,10 @@ const RCMView = ({
                         }`}>
                           {claim.status}
                         </span>
+                        <div className="mt-1">
+                          <ClaimPayerStatus claim={claim} theme={theme} addNotification={addNotification}
+                            onUpdated={(c) => setClaims((prev) => prev.map((x) => (x.id === c.id ? { ...x, ...c } : x)))} />
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
@@ -445,6 +463,20 @@ const RCMView = ({
                               aria-label="ADA claim form (PDF)"
                             >
                               <Download className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
+                            </button>
+                          )}
+                          {(Array.isArray(claim.procedure_codes) ? claim.procedure_codes : []).some((c) => /^D\d{4}$/.test(String(c && c.code ? c.code : c))) && (
+                            <button
+                              onClick={async () => {
+                                try {
+                                  await openPdf(() => pdfBlob(`/claims/${claim.id}/ada-form.pdf?print=form`), `ADA_print_${claim.claim_number}.pdf`);
+                                } catch (err) { addNotification('error', err.message || 'Failed to build the ADA form print'); }
+                              }}
+                              className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
+                              title="Print on a pre-printed ADA form (load the red forms, print at 100%)"
+                              aria-label="Print on ADA form"
+                            >
+                              <Printer className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                             </button>
                           )}
                           <button
