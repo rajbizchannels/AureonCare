@@ -1912,3 +1912,26 @@ What changes for people:
 Tests: `test:baa` (12), `test:whatsapp-us` (11), `test:homeopathy` (30), `test:eu-erx` (39), `clinical-features`
 (84), specialty packs (130 + 84), `practice-extras` (54), `ncpdp-script` (52), `clearinghouse-vendors` (51);
 frontend (255).
+
+## Migration 142: homeopathic repertory; Open Food Facts; NHS EPS; mobile Part 2 and e-prescribing
+
+1. Paste `backend/migrations/142_repertory.sql` into the Supabase SQL editor (safe to re-run). It adds practice
+   rubrics and saved repertorisations to every practice.
+2. Deploy the server and web app. Ship the mobile changes in the next store build (or an OTA update: no new
+   native code in this batch).
+
+What changes for people:
+- **Repertory (homeopathy practices only):** *Clinical → Repertory*, and *Repertorise* in the chart's Remedies tab.
+  Search the 247 starter rubrics, weight or eliminate them, rank by totality or coverage, give the top remedy, save
+  the analysis to the chart. Practices can add their own rubrics. It is a curated starter set, not Kent or Synthesis.
+- **Barcode lookup:** if FoodData Central has no match, Open Food Facts is tried next (free, no key; strong for
+  European products). Foods found there are saved with an ODbL attribution note.
+- **NHS EPS (England):** Settings → *E-prescribing (Europe)* → United Kingdom. Needs NHS England onboarding
+  (DTAC, DCB0129/0160, SCAL, CIS2, smartcards), an ODS code, the client ID/secret and a signing service URL.
+  Prescriptions need the patient's NHS number (check digit validated) and a dm+d code. Sandbox without a URL
+  simulates a send with a correctly formed EPS prescription ID.
+- **Mobile, staff:** tap a medication, diagnosis, lab or document in the chart (tablet) or patient summary (phone)
+  to mark it as 42 CFR Part 2 (clinicians and admins), or to send a prescription to the practice's European
+  e-prescription service; the app asks for any missing number, as the web does.
+
+Tests: `homeopathy` (49), `eu-erx` (49), `imaging-diary-monitoring` (72); frontend (256); mobile typecheck and 228.
