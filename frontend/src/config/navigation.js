@@ -998,7 +998,7 @@ export const getNavigation = (t = {}) => [
           {
             id: 'settings.euErx',
             label: 'E-prescribing (Europe)',
-            description: 'E-Rezept, ordonnance numérique and other national services',
+            description: 'E-Rezept, NHS EPS, ordonnance numérique and other national services',
             icon: Pill,
             module: 'admin',
             tab: ADMIN_TABS.EU_ERX,

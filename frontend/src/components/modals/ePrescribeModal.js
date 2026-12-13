@@ -35,13 +35,15 @@ const EPrescribeModal = ({
       for (let attempt = 0; attempt < 4 && !done; attempt += 1) {
         try {
           const r = await cj(`/eu-erx/prescriptions/${id}/send`, { method: 'POST', body: extra });
-          sent.push(r); done = true;
+          sent.push(r); done = true; delete extra.productCode;
         } catch (e) {
           const d = e.data || {};
-          if (e.status === 422 && /^(patient|prescriber)_id_(missing|invalid)$/.test(d.code || '')) {
+          if (e.status === 422 && /^((patient|prescriber)_id|product_code)_(missing|invalid)$/.test(d.code || '')) {
             const v = window.prompt(`${d.error}${d.example ? `\nExample: ${d.example}` : ''}`, '');
             if (!v) { failed.push(d.error); done = true; break; }
-            if (d.code.startsWith('patient')) extra.patientNationalId = v; else extra.prescriberId = v;
+            if (d.code.startsWith('patient')) extra.patientNationalId = v;
+            else if (d.code.startsWith('prescriber')) extra.prescriberId = v;
+            else extra.productCode = v;
           } else { failed.push(e.message); done = true; }
         }
       }

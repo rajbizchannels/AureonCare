@@ -28,7 +28,7 @@ const fail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ e
 /** Europe only: a practice elsewhere gets 403 on everything but /status. */
 async function europeOnly(req, res, next) {
   req.practiceCountry = await E.practiceCountry(req.db);
-  if (!E.EUROPE.has(req.practiceCountry)) return res.status(403).json({ error: 'E-prescribing (Europe) is only for practices in the EU, EEA or Switzerland.', code: 'not_europe' });
+  if (!E.EUROPE.has(req.practiceCountry)) return res.status(403).json({ error: 'E-prescribing (Europe) is only for practices in the EU, EEA, Switzerland or the UK (England).', code: 'not_europe' });
   return next();
 }
 

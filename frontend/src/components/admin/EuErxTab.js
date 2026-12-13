@@ -31,7 +31,7 @@ export default function EuErxTab({ theme, addNotification }) {
         if (cfg.testStatus) setTest({ ok: cfg.testStatus === 'success', message: cfg.testMessage });
       } else setForm((f) => ({ ...f, connector: m.suggested }));
     }).catch((e) => setError(e.status === 403 && e.data?.code === 'not_europe'
-      ? 'European e-prescribing is only for practices in the EU, EEA or Switzerland.' : e.message));
+      ? 'European e-prescribing is only for practices in the EU, EEA, Switzerland or the UK (England).' : e.message));
   }, []);
 
   const c = useMemo(() => meta?.connectors.find((x) => x.country === form.connector), [meta, form.connector]);
