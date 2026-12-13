@@ -81,6 +81,11 @@ export class ApiError extends Error {
     return this.flag('mfaEnrolmentRequired');
   }
 
+  /** After Google/Microsoft sign-in with 2FA on: a 10-minute ticket for the code step. */
+  get mfaTicket(): string | null {
+    return typeof this.body.mfaTicket === 'string' ? this.body.mfaTicket : null;
+  }
+
   /** With mfaEnrolmentRequired: a 10-minute ticket that can only set up 2FA for this account. */
   get enrolmentToken(): string | null {
     return typeof this.body.enrolmentToken === 'string' ? this.body.enrolmentToken : null;
@@ -759,6 +764,11 @@ export class ApiClient {
   /** Finish 2FA set-up at sign-in: returns the session and the recovery codes (shown once). */
   async mfaFinishSetupAtSignIn(enrolmentToken: string, code: string): Promise<{ token: string; user: Account; backupCodes: string[] }> {
     return this.request('/auth/mfa/setup-at-sign-in/verify', { method: 'POST', body: JSON.stringify({ enrolmentToken, code }) });
+  }
+
+  /** The code step after Google/Microsoft sign-in (the provider's one-time code is spent). */
+  async mfaCodeAtSignIn(mfaTicket: string, code: string): Promise<{ token: string; user: Account }> {
+    return this.request('/auth/mfa/code-at-sign-in', { method: 'POST', body: JSON.stringify({ mfaTicket, code }) });
   }
 
   async signInStaff(

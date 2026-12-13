@@ -6,6 +6,8 @@ import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
 import { microsoftOAuthConfig } from '../../config/oauthConfig';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
+import MfaSetupAtSignIn from './MfaSetupAtSignIn';
+import MfaCodeAtSignIn from './MfaCodeAtSignIn';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -32,6 +34,8 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
   const [busy, setBusy] = useState('');
   // Set once the provider has vouched for the account AND the server has issued a session.
   const [connected, setConnected] = useState(null);
+  // A practice that requires 2FA: the code (account has it) or set-up (it doesn't) before the session.
+  const [second, setSecond] = useState(null); // { kind: 'code'|'setup', ticket, provider }
   const [form, setForm] = useState({ firstName: '', lastName: '', password: '', confirmPassword: '' });
 
   useEffect(() => {
@@ -87,6 +91,17 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
     }
   };
 
+  const secondStep = (err, provider) => {
+    if (err && err.mfaTicket) { setSecond({ kind: 'code', ticket: err.mfaTicket, provider }); return true; }
+    if (err && err.mfaEnrolmentRequired && err.enrolmentToken) { setSecond({ kind: 'setup', ticket: err.enrolmentToken, provider }); return true; }
+    return false;
+  };
+  const secondStepModal = second ? (second.kind === 'code'
+    ? <MfaCodeAtSignIn theme={theme} api={api} mfaTicket={second.ticket} providerLabel={second.provider}
+        onSignedIn={(r) => { setSecond(null); finishOAuth(r); }} onCancel={() => setSecond(null)} />
+    : <MfaSetupAtSignIn theme={theme} api={api} enrolmentToken={second.ticket}
+        onSignedIn={(r) => { setSecond(null); finishOAuth(r); }} onCancel={() => setSecond(null)} />) : null;
+
   // Microsoft: authorization-code + PKCE in a popup (SEC-20); the server redeems the code.
   const withMicrosoft = async () => {
     setBusy('microsoft'); setError('');
@@ -94,6 +109,7 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
       const { code, redirectUri, codeVerifier } = await getMicrosoftAuthCode(microsoftOAuthConfig.auth.clientId);
       finishOAuth(await api.exchangeMicrosoftCode(code, redirectUri, codeVerifier, token));
     } catch (err) {
+      if (secondStep(err, 'Microsoft')) return;
       setError(err.message || t.acceptInviteMicrosoftFailed || 'Microsoft sign-up failed.');
     } finally {
       setBusy('');
@@ -123,6 +139,7 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
           onAccepted?.();
         }
       } catch (err) {
+        if (secondStep(err, 'Google')) return;
         setError(err.message || t.acceptInviteGoogleFailed || 'Google sign-up failed.');
       } finally {
         setBusy('');
@@ -184,6 +201,7 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
 
   return (
     <div className={`min-h-screen ${bg} flex items-center justify-center px-4 py-10`}>
+      {secondStepModal}
       <div className={`w-full max-w-md p-6 rounded-xl border ${card}`}>
         <UserPlus className="text-blue-600" size={28} />
         <h1 className={`mt-3 text-2xl font-semibold ${text}`}>{(t.acceptInviteJoin || 'Join {practice}').replace('{practice}', invite.practiceName)}</h1>

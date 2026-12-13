@@ -721,7 +721,7 @@ router.get('/tenant-status', authenticate, async (req, res) => {
 router.post('/mfa/setup-at-sign-in', async (req, res) => {
   try {
     const pool = req.app.locals.pool;
-    const user = await mfaSetupTicket.redeem(pool, (req.body || {}).enrolmentToken);
+    const user = await mfaSetupTicket.redeem(pool, (req.body || {}).enrolmentToken, 'setup');
     if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
     const enrolment = await beginEnrolment(user.email);
     await pool.query('UPDATE users SET mfa_secret = $1 WHERE id = $2', [enrolment.base32, user.id]);
@@ -736,7 +736,7 @@ router.post('/mfa/setup-at-sign-in/verify', async (req, res) => {
   try {
     const pool = req.app.locals.pool;
     const { enrolmentToken, code } = req.body || {};
-    const user = await mfaSetupTicket.redeem(pool, enrolmentToken);
+    const user = await mfaSetupTicket.redeem(pool, enrolmentToken, 'setup');
     if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
     if (!user.mfa_secret) return res.status(400).json({ error: 'Start set-up first.' });
     if (!verifyTotp(user.mfa_secret, code)) {
@@ -753,6 +753,35 @@ router.post('/mfa/setup-at-sign-in/verify', async (req, res) => {
     console.error('[mfa] setup at sign-in verify error:', err);
     if (sendDbError(res, err, 'Failed to enable two-factor authentication')) return;
     res.status(500).json({ error: 'Failed to enable two-factor authentication' });
+  }
+});
+
+/**
+ * The second step of a Google/Microsoft sign-in for an account with 2FA on: the ticket that
+ * sign-in returned, plus a code from the authenticator (or a recovery code).
+ */
+router.post('/mfa/code-at-sign-in', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const { mfaTicket, code } = req.body || {};
+    const user = await mfaSetupTicket.redeem(pool, mfaTicket, 'verify');
+    if (!user) return res.status(401).json({ error: 'This sign-in has expired. Sign in again.' });
+    const lock = await lockout.status(pool, 'staff', user.email);
+    if (lock.locked) return res.status(423).json({ error: lock.message, locked: true });
+    const check = verifySecondFactor(user, code);
+    if (!check.ok) {
+      const f = await lockout.recordFailure(pool, 'staff', user.email, 'That code is not valid.');
+      return res.status(f.locked ? 423 : 401).json({ mfaRequired: !f.locked, error: f.message, locked: f.locked || undefined });
+    }
+    if (check.usedBackupCode) {
+      await pool.query('UPDATE users SET mfa_backup_codes = array_remove(mfa_backup_codes, $2) WHERE id = $1',
+        [user.id, check.usedBackupCode]);
+    }
+    await pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [user.id]);
+    return finishSignIn(req, res, pool, user, user.email);
+  } catch (err) {
+    console.error('[mfa] code at sign-in error:', err);
+    res.status(500).json({ error: 'Failed to sign in' });
   }
 });
 
@@ -1430,6 +1459,23 @@ const socialLoginHandler = async (req, res) => {
     // (it could reach nothing — every staff route refuses it). An invite adopts it above.
     if (!(await preferStaffMembership(pool, user))) {
       return answerPatientAccount(req, res, pool, user, providerEmailVerified ? verified.email : null);
+    }
+
+    // Two-factor applies to Google and Microsoft sign-in exactly as to a password. The provider's
+    // one-time code cannot be sent again, so the code (or the set-up) continues with a ticket.
+    if (user.mfa_enabled) {
+      return res.status(401).json({
+        mfaRequired: true,
+        mfaTicket: mfaSetupTicket.issue(user, 'verify'),
+        error: 'Enter the code from your authenticator app.',
+      });
+    }
+    if (await mfaRequiredFor(pool, user) && !(await startInPracticeWithoutMfaRule(pool, user))) {
+      return res.status(403).json({
+        mfaEnrolmentRequired: true,
+        enrolmentToken: mfaSetupTicket.issue(user, 'setup'),
+        error: 'Your practice requires two-factor authentication. Set it up now to finish signing in.',
+      });
     }
 
     // Update last login

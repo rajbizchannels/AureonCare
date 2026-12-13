@@ -141,3 +141,15 @@ test('a practice that requires 2FA walks an unenrolled user through set-up, then
   await userEvent.click(cont);
   expect(api.storeToken).toHaveBeenCalledWith('jwt');
 });
+
+test('a Google sign-in for an account with 2FA asks for the code, then signs in', async () => {
+  const MfaCodeAtSignIn = require('./MfaCodeAtSignIn').default;
+  const api = { mfaCodeAtSignIn: jest.fn().mockResolvedValue({ token: 'jwt2', user: { id: 'u', role: 'doctor' } }) };
+  const onSignedIn = jest.fn();
+  render(<MfaCodeAtSignIn theme="light" api={api} mfaTicket="t-1" providerLabel="Google" onSignedIn={onSignedIn} onCancel={jest.fn()} />);
+  expect(screen.getByText(/signed in with Google/i)).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('Authentication code'), '654321');
+  await userEvent.click(screen.getByRole('button', { name: /Verify and sign in/i }));
+  expect(api.mfaCodeAtSignIn).toHaveBeenCalledWith('t-1', '654321');
+  await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith({ token: 'jwt2', user: { id: 'u', role: 'doctor' } }));
+});

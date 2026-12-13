@@ -42,6 +42,13 @@ export type SignInOutcome =
   | { kind: 'mfa-enrolment-required'; message: string; enrolmentToken: string | null };
 
 
+/** Google/Microsoft sign-in: done, cancelled, or a 2FA step still to take. */
+export type ProviderOutcome =
+  | 'signed-in'
+  | 'cancelled'
+  | { kind: 'mfa-code'; ticket: string; message: string }
+  | { kind: 'mfa-enrolment-required'; enrolmentToken: string; message: string };
+
 /** Why the last session ended on its own: the server's reasons, or the account was deleted. */
 export type EndedReason = UnauthorizedReason | 'deleted';
 
@@ -81,7 +88,9 @@ interface SessionValue {
    * Google / Microsoft in the system browser, brokered by the server. Resolves 'cancelled'
    * when the person closed the browser or declined; throws with a message to show otherwise.
    */
-  signInWithProvider(provider: Provider): Promise<'signed-in' | 'cancelled'>;
+  signInWithProvider(provider: Provider): Promise<ProviderOutcome>;
+  /** The 2FA code after a Google/Microsoft sign-in that asked for one. */
+  finishMfaCode(mfaTicket: string, code: string): Promise<void>;
   /**
    * A fresh Google/Microsoft sign-in that proves who is holding the phone without starting a
    * session: the one-time code and its verifier, for the server to redeem (account deletion).
@@ -202,6 +211,14 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [serverUrl, establish]
   );
 
+  const finishMfaCode = useCallback(
+    async (mfaTicket: string, code: string) => {
+      const { token, user } = await new ApiClient(serverUrl, null).mfaCodeAtSignIn(mfaTicket, code);
+      await establish({ kind: 'staff', token }, user);
+    },
+    [serverUrl, establish]
+  );
+
   const signInWithPassword = useCallback(
     async (email: string, password: string, mfaCode?: string): Promise<SignInOutcome> => {
       const client = new ApiClient(serverUrl, null);
@@ -277,14 +294,27 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 
   const signInWithProvider = useCallback(
-    async (provider: Provider): Promise<'signed-in' | 'cancelled'> => {
+    async (provider: Provider): Promise<ProviderOutcome> => {
       const h = await providerHandoff(provider);
       if (!h) return 'cancelled';
       const back = { code: h.code };
       const verifier = h.verifier;
 
       const client = new ApiClient(serverUrl, null);
-      const landing = landingFor(await client.redeemMobileOAuth(back.code, verifier));
+      let redeemed;
+      try {
+        redeemed = await client.redeemMobileOAuth(back.code, verifier);
+      } catch (error) {
+        // Two-factor applies to Google/Microsoft too: the code, or setting it up first.
+        if (error instanceof ApiError && error.mfaTicket) {
+          return { kind: 'mfa-code', ticket: error.mfaTicket, message: error.message };
+        }
+        if (error instanceof ApiError && error.mfaEnrolmentRequired && error.enrolmentToken) {
+          return { kind: 'mfa-enrolment-required', enrolmentToken: error.enrolmentToken, message: error.message };
+        }
+        throw error;
+      }
+      const landing = landingFor(redeemed);
       if (landing.kind === 'portal') {
         await establish(
           { kind: 'portal', token: landing.sessionToken, patientId: landing.patient.id },
@@ -441,6 +471,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       signInWithPassword,
       startMfaSetup,
       finishMfaSetup,
+      finishMfaCode,
       signInWithProvider,
       confirmWithProvider,
       signOut,
@@ -451,7 +482,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }),
     [
       status, account, role, serverUrl, api, endedReason, credential, restoredSession,
-      signInWithPassword, startMfaSetup, finishMfaSetup, signInWithProvider, confirmWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
+      signInWithPassword, startMfaSetup, finishMfaSetup, finishMfaCode, signInWithProvider, confirmWithProvider, signOut, accountDeleted, changeServer, refreshAccount,
       switchPractice,
     ]
   );

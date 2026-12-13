@@ -284,5 +284,33 @@ async function signIn(provider, identity) {
   check('Microsoft: mail set to SOMEONE ELSE\'S domain is NOT verified', !mv(admin.email, 'evil@attacker.onmicrosoft.com'));
   check('Microsoft: no mailbox, or a guest (#EXT#) account, is NOT verified', !mv(null, 'a@contoso.com') && !mv('a@x.com', 'a_x.com#EXT#@t.onmicrosoft.com'));
 
+  // ── two-factor applies to Google / Microsoft sign-in too ────────────────────────
+  const speakeasy = require(path.join(__dirname, '..', '..', '..', 'node_modules', 'speakeasy'));
+  const codeFor = (secret) => speakeasy.totp({ secret, encoding: 'base32' });
+  const mfaUser = await mkUser('doctor');
+  await pool.query('UPDATE public.practices SET require_mfa = true WHERE id = $1', [t.practiceId]);
+  const gid = { email: mfaUser.email, emailVerified: true, providerId: `g2fa-${RUN}`, firstName: 'Ada', lastName: 'Lovelace' };
+  const e1 = await signIn('google', gid);
+  check('Google sign-in without 2FA in a practice that requires it: no session, a set-up ticket',
+    e1.redeem.status === 403 && e1.redeem.body.mfaEnrolmentRequired === true && typeof e1.redeem.body.enrolmentToken === 'string' && !e1.redeem.body.token);
+  const su = await post('/api/auth/mfa/setup-at-sign-in', { enrolmentToken: e1.redeem.body.enrolmentToken });
+  const done = await post('/api/auth/mfa/setup-at-sign-in/verify', { enrolmentToken: e1.redeem.body.enrolmentToken, code: codeFor(su.body.base32) });
+  check('...set-up finishes the Google sign-in', done.status === 200 && Boolean(done.body.token) && Array.isArray(done.body.backupCodes));
+  const e2 = await signIn('google', gid);
+  check('next Google sign-in asks for the code, with a ticket and no session',
+    e2.redeem.status === 401 && e2.redeem.body.mfaRequired === true && typeof e2.redeem.body.mfaTicket === 'string' && !e2.redeem.body.token);
+  check('the code ticket is not a session', (await fetch(BASE + '/api/auth/mfa/status', { headers: { Authorization: 'Bearer ' + e2.redeem.body.mfaTicket } })).status === 401);
+  check('the code ticket cannot be used to set 2FA up again',
+    (await post('/api/auth/mfa/setup-at-sign-in', { enrolmentToken: e2.redeem.body.mfaTicket })).status === 401);
+  const wrong = await post('/api/auth/mfa/code-at-sign-in', { mfaTicket: e2.redeem.body.mfaTicket, code: '000000' });
+  check('a wrong code is refused', wrong.status === 401 && !wrong.body.token);
+  const right = await post('/api/auth/mfa/code-at-sign-in', { mfaTicket: e2.redeem.body.mfaTicket, code: codeFor(su.body.base32) });
+  check('the right code signs in', right.status === 200 && Boolean(right.body.token));
+  const viaBackup = await post('/api/auth/mfa/code-at-sign-in', { mfaTicket: (await signIn('microsoft', { ...gid, providerId: `m2fa-${RUN}` })).redeem.body.mfaTicket, code: done.body.backupCodes[0] });
+  check('Microsoft sign-in accepts a recovery code', viaBackup.status === 200 && Boolean(viaBackup.body.token));
+  check('a set-up ticket is not accepted as a code ticket',
+    (await post('/api/auth/mfa/code-at-sign-in', { mfaTicket: e1.redeem.body.enrolmentToken, code: codeFor(su.body.base32) })).status === 401);
+  await pool.query('UPDATE public.practices SET require_mfa = false WHERE id = $1', [t.practiceId]);
+
   report();
 })().catch(report);

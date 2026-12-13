@@ -22,7 +22,7 @@ import { makeStyles, useTheme } from '@/theme';
 
 type Step =
   | { name: 'credentials' }
-  | { name: 'second-factor'; prompt: string }
+  | { name: 'second-factor'; prompt: string; ticket?: string }
   | { name: 'enrol-elsewhere'; prompt: string }
   // The practice requires 2FA and this account has none: set it up here, then sign in.
   | { name: 'enrol'; ticket: string; setup: { base32: string; otpauthUrl: string; qrDataUrl: string | null } | null }
@@ -31,7 +31,7 @@ type Step =
 export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPractice?: () => void }> = ({ onOpenServer, onOpenFindPractice }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { signInWithPassword, signInWithProvider, startMfaSetup, finishMfaSetup, serverUrl, endedReason } = useSession();
+  const { signInWithPassword, signInWithProvider, startMfaSetup, finishMfaSetup, finishMfaCode, serverUrl, endedReason } = useSession();
   const [savedCodes, setSavedCodes] = useState(false);
   const [providerBusy, setProviderBusy] = useState<Provider | null>(null);
   const [email, setEmail] = useState('');
@@ -99,14 +99,23 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
       setError(null);
       setProviderBusy(provider);
       try {
-        await signInWithProvider(provider);   // 'cancelled' simply leaves the screen as it was
+        const out = await signInWithProvider(provider);   // 'cancelled' simply leaves the screen as it was
+        if (typeof out === 'object' && out.kind === 'mfa-code') {
+          setCode('');
+          setStep({ name: 'second-factor', prompt: `Signed in with ${PROVIDER_LABEL[provider]}. ${out.message}`, ticket: out.ticket });
+        } else if (typeof out === 'object' && out.kind === 'mfa-enrolment-required') {
+          setCode('');
+          setStep({ name: 'enrol', ticket: out.enrolmentToken, setup: null });
+          const setup = await startMfaSetup(out.enrolmentToken);
+          setStep({ name: 'enrol', ticket: out.enrolmentToken, setup });
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : `Could not sign in with ${PROVIDER_LABEL[provider]}.`);
       } finally {
         setProviderBusy(null);
       }
     },
-    [busy, providerBusy, signInWithProvider]
+    [busy, providerBusy, signInWithProvider, startMfaSetup]
   );
 
   const submitCredentials = useCallback(() => {
@@ -123,8 +132,17 @@ export const SignInScreen: React.FC<{ onOpenServer: () => void; onOpenFindPracti
       setError('Enter the code from your authenticator app.');
       return;
     }
+    // After Google/Microsoft the code goes with the ticket; after a password, with the password.
+    if (step.name === 'second-factor' && step.ticket) {
+      const ticket = step.ticket;
+      setBusy(true);
+      finishMfaCode(ticket, trimmed)
+        .catch((e) => setError(e instanceof Error ? e.message : 'That code is not valid.'))
+        .finally(() => setBusy(false));
+      return;
+    }
     void attempt(trimmed);
-  }, [code, attempt]);
+  }, [code, attempt, step, finishMfaCode]);
 
   const restart = useCallback(() => {
     setStep({ name: 'credentials' });
