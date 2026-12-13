@@ -2015,3 +2015,25 @@ What changes for people:
 Local tests: set `AC_TEST_PROVISION_MFA=off` (ignored in production) so suites that sign in with a password alone
 start from a practice without the requirement. `test:mfa` (57) covers the real default; `test:mobile-oauth` (67)
 covers 2FA after Google and Microsoft sign-in.
+
+## Migration 148: ERAs fetched from the clearinghouse
+
+1. Paste `backend/migrations/148_era_fetch.sql` into the Supabase SQL editor (safe to re-run). It adds the
+   `era_fetches` log to every practice.
+2. Deploy the web app and server. The fetch runs inside the existing daily `/api/internal/cron/reminders` job
+   (06:00 UTC); `/api/internal/cron/era` runs it alone (same `CRON_SECRET`). No new Vercel cron is needed.
+3. Per practice, under **Settings → Clearinghouse**:
+   - **Optum:** ask Optum to add the Medical Network Reports API to the practice's app. The default path is
+     `/medicalnetwork/reports/v2`; a different one can be set as `settings.reports_path`.
+   - **Availity:** enter the Availity Essentials **EDI (SFTP) username and password** (separate from the API client
+     ID/secret). Files are read from `ReceiveFiles` on `sftp.availity.com` unless another ERA folder is set.
+   - **SSI Group:** the SFTP host must be set; enter the folder SSI puts 835s in as the **ERA folder** (default `/outbound`).
+   - Enrol for ERAs with each payer through the clearinghouse.
+4. Check: **RCM → Payment Postings → Fetch ERAs now** lists the files found and what happened to each.
+
+Notes:
+- Files are never deleted or moved on the clearinghouse; each is logged once per practice, so nothing is posted
+  twice. An ERA already uploaded by hand is recognised by its control number. Failed downloads are retried.
+- Fixed at the same time: ERAs uploaded by hand were parsed but their payments were never saved (the posting
+  number was missing). They are now saved, numbered `ERA-<control number>-<line>`.
+- The mailbox paths follow Optum's and Availity's documentation; confirm them on the first live account.

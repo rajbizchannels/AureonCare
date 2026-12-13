@@ -103,7 +103,7 @@ ul.gap b{font-weight:650}
   <div>
     <h2>Where AureonCare is behind</h2>
     <ul class="gap">
-      <li><b>Live claims.</b> 837P and 837D files, nightly eligibility checks and payer claim status are built, but Availity, SSI and Optum need contracts before the first live submission.</li>
+      <li><b>Live claims.</b> 837P and 837D files, nightly eligibility checks, payer claim status and nightly ERA fetching are built, but Availity, SSI and Optum need contracts before the first live submission.</li>
       <li><b>HIPAA.</b> The safeguards are in place, but the database host's BAA needs a paid plan, so the badge says "HIPAA safeguards", not "compliant".</li>
       <li><b>Certification.</b> Not ONC-certified, which US practices billing Medicare incentive programmes need. Tebra and eClinicalWorks are.</li>
       <li><b>US e-prescribing.</b> Surescripts is built but needs certification and a contract.</li>
@@ -139,7 +139,7 @@ const F=[
 ["Clinical","European e-prescribing (6 countries, NHS EPS)","pnnnnnn","AureonCare: awaiting national onboarding"],
 ["Clinical","42 CFR Part 2 consents and entry flags","ynnnnnp"],
 ["Billing","Card payments, saved cards, autopay","yyyyyyy"],
-["Billing","Insurance claims (837P)","pyypypy","AureonCare: claim status and follow-up list built; awaiting clearinghouse contract"],
+["Billing","Insurance claims (837P)","pyypypy","AureonCare: claim status, follow-up list and nightly ERA fetching built; awaiting clearinghouse contract"],
 ["Billing","Dental claims (837D) and ADA form","pnnnnnp","AureonCare: 837D and printing on pre-printed ADA forms; awaiting clearinghouse"],
 ["Billing","Eligibility checks","pyypnyy","AureonCare: nightly checks for tomorrow, dental benefits; awaiting clearinghouse"],
 ["Billing","Superbills","yyyyyyy"],

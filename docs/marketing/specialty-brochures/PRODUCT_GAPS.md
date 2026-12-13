@@ -103,13 +103,13 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 141; 142–147 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 141; 142–148 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 142–147 in order | Pending |
+| 1 | Paste migrations 142–148 in order | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -142,6 +142,7 @@ Production has migrations up to 141; 142–147 are new. Everything below is open
 | 837P/837D: first files with real practice NPI/EIN | Check each US practice's NPI, tax ID and ZIP+4 before the first claim |
 | ADA printing on pre-printed forms | Field positions are estimates: print the alignment page on a real blank form and set the offsets |
 | Claim status (276/277) and dental benefits | Built from Optum and Availity documentation; confirm field names against live accounts |
+| ERA auto-fetch: enrol for ERAs with each payer; Optum Reports API on the app; Availity EDI (SFTP) sign-in; SSI's ERA folder | Built and tested against a stub; mailbox paths confirmed at go-live |
 | Speech-to-text: sign Deepgram's (or OpenAI's) BAA before recording US patients | Needed before switching visit recording on |
 | European e-prescribing: onboarding per country | England (NHS EPS): DTAC, DCB0129/0160 clinical safety, SCAL, CIS2 sign-in, smartcards and an ODS code; Germany: SMC-B, eHBA and a TI gateway contract; France: CNDA-homologated gateway and Pro Santé Connect; Italy: Sistema TS credentials; Spain: community or private platform and a qualified certificate; Portugal: SPMS accreditation; Sweden: E-hälsomyndigheten agreement and SITHS |
 | European e-prescribing: first live prescription per country | Built and tested against stubbed services and in sandbox; each national service's exact message profile is confirmed at onboarding |
@@ -200,7 +201,8 @@ database certificate check; the Homeopathy specialty with its remedy library and
 e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gateway); NHS EPS, Open Food Facts,
 SMS reminders, the full Kent-based repertories; nightly insurance checks with dental benefits, payer claim status
 with a follow-up list, ADA printing on pre-printed forms, and visit recording with speech-to-text for the AI scribe; 2FA required for new practices with set-up at sign-in;
-visit recording in the mobile app; help on autopay retries and 2FA; the competitive analysis brought up to date.
+visit recording in the mobile app; help on autopay retries and 2FA; the competitive analysis brought up to date;
+2FA after Google/Microsoft sign-in; ERAs fetched nightly from the clearinghouse and posted (and uploaded ERAs now actually saved).
 
 ## 5. Readiness by audience (after steps 1–3)
 
