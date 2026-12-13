@@ -3,8 +3,8 @@
  *
  * Who gets what, and on which channel — always each person's own choice, never "everything":
  *   PATIENT   before each appointment, on the channels they chose in the patient portal
- *             (notification_preferences): email unless they switched it off; WhatsApp only if they
- *             switched it on; a push to the AureonCare app on their phone when they have it (they
+ *             (notification_preferences): email unless they switched it off; WhatsApp and SMS only
+ *             if they switched them on (SMS needs the practice's SMS account, routes/sms.js); a push to the AureonCare app on their phone when they have it (they
  *             turn it off in the app, or with a 'push' preference set to off). The provider's booking settings decide how many hours before
  *             (reminder_hours_before, default 24) and can turn patient reminders off.
  *   PROVIDER  before each of their appointments — "A reminder before each of my appointments"
@@ -139,7 +139,26 @@ async function remindPatient(db, a, ctx) {
     });
     if (ok) ctx.sent.patient += 1; else if (ok === null) ctx.failed += 1;
   }
+  // SMS: only when the patient switched it on and the practice has an SMS account. Minimum
+  // content — who and when, never the reason for the visit. A STOP reply switches it off.
+  const sp = pref('sms');
+  const smsTo = sp && sp.is_enabled ? (sp.contact_info || p.phone) : null;
+  if (smsTo && ctx.smsActive) {
+    const ok = await deliver(db, { kind: 'patient', appointmentId: a.id, recipientId: p.id, channel: 'sms' }, async () => {
+      try {
+        const r = await require('./smsService').send(db, smsTo,
+          `${ctx.practiceName}: reminder of your appointment with ${withWhom} on ${when.label}.`, { cfg: ctx.smsActive });
+        return Boolean(r && r.sent);
+      } catch (e) {
+        if (e.code === 'opted_out') { await require('./smsService').markOptedOut(db, p.id); return true; } // claim kept: never retried
+        if (e.code === 'bad_number') { console.warn(`[reminders] sms skipped for patient ${p.id}: ${e.message}`); return true; }
+        throw e;
+      }
+    });
+    if (ok) ctx.sent.patient += 1; else if (ok === null) ctx.failed += 1;
+  }
 }
+
 
 async function remindProvider(db, a, ctx) {
   if (!a.provider_id) return;
@@ -250,6 +269,7 @@ async function remindPractice(pool, tenant, now, totals) {
   try {
     if (!(await db.query("SELECT to_regclass('reminder_deliveries') AS t")).rows[0].t) { totals.skipped += 1; return; } // migration 106 not run
     const ctx = { practiceId: tenant.practice_id, practiceName: tenant.name, timezone: tenant.timezone, sent: totals.sent, failed: 0 };
+    ctx.smsActive = await require('./smsService').activeConfig(db).catch(() => null); // once per practice per run
     for (const a of await dueAppointments(db, now)) {
       await remindPatient(db, a, ctx);
       await remindProvider(db, a, ctx);

@@ -1005,6 +1005,15 @@ export const getNavigation = (t = {}) => [
             whatsapp: true, // hidden for US practices
           },
           {
+            id: 'settings.sms',
+            label: 'SMS reminders',
+            description: 'Text appointment reminders through Twilio or Vonage',
+            icon: MessageSquare,
+            module: 'admin',
+            tab: ADMIN_TABS.SMS,
+            access: 'adminPanel',
+          },
+          {
             id: 'settings.euErx',
             label: 'E-prescribing (Europe)',
             description: 'E-Rezept, NHS EPS, ordonnance numérique and other national services',

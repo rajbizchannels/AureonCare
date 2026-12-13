@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-08",
+  "version": "2026-12-13",
   "dpaVersion": "1.0",
   "dpaEffective": "2026-12-01",
   "baaVersion": "1.0",
@@ -12,6 +12,10 @@
     {
       "date": "2026-12-08",
       "change": "Added Availity, LLC and The SSI Group, LLC as optional clearinghouses for US practices (insurance eligibility and claims)."
+    },
+    {
+      "date": "2026-12-13",
+      "change": "Added SMS appointment reminders: Twilio (AureonCare's account, optional) and Twilio or Vonage (the practice's own account)."
     }
   ],
   "core": [
@@ -55,11 +59,11 @@
     },
     {
       "name": "Twilio Ireland Limited",
-      "service": "Alternative delivery route for WhatsApp notifications.",
-      "data": "Recipient's phone number and the notice text (no clinical content).",
+      "service": "SMS appointment reminders sent through AureonCare's own Twilio account (for practices that have not connected their own), and an alternative delivery route for WhatsApp notifications.",
+      "data": "Recipient's phone number and the reminder text: practice name, clinician name and appointment time. No reason for the visit or other clinical content.",
       "location": "Twilio's data centres (US and EU).",
       "safeguard": "Twilio's DPA with Standard Contractual Clauses / EU–US Data Privacy Framework.",
-      "when": "Only if AureonCare switches WhatsApp delivery to Twilio. Not in use at the date of this list."
+      "when": "SMS: only when AureonCare's SMS account is switched on for the platform and the patient opted in to texts. WhatsApp: only if AureonCare switches delivery to Twilio."
     },
     {
       "name": "Availity, LLC",
@@ -102,6 +106,10 @@
     {
       "name": "AI providers: Anthropic, OpenAI, Microsoft Azure OpenAI, Google Gemini, Mistral, or a self-hosted model",
       "use": "AI drafting features, using the practice's own API key. Names, dates, identifiers and other known personal details are replaced with placeholders before any text is sent."
+    },
+    {
+      "name": "Twilio or Vonage (SMS)",
+      "use": "Text-message appointment reminders from the practice's own SMS account (Settings → SMS reminders), to patients who opted in. The practice contracts with the provider directly; US practices sign the provider's HIPAA BAA."
     }
   ],
   "noPersonalData": [

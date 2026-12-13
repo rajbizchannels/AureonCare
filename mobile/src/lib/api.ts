@@ -1739,6 +1739,15 @@ export class ApiClient {
     return this.request(`/eu-erx/prescriptions/${encodeURIComponent(prescriptionId)}`);
   }
 
+  /** The patient's reminder channels (email, sms, whatsapp), as saved in the portal. */
+  getMyNotificationPrefs(patientId: string): Promise<{ channel_type: string; is_enabled: boolean; contact_info: string | null }[]> {
+    return this.request(`/patient-portal/${patientId}/notification-preferences`);
+  }
+
+  setMyNotificationPref(patientId: string, body: { channel_type: 'email' | 'sms' | 'whatsapp'; is_enabled: boolean; contact_info?: string | null }): Promise<{ channel_type: string; is_enabled: boolean; contact_info: string | null }> {
+    return this.request(`/patient-portal/${patientId}/notification-preferences`, { method: 'PUT', body: JSON.stringify(body) });
+  }
+
   listMySickNotes(patientId: string): Promise<SickNote[]> {
     return this.request(`/patient-portal/${patientId}/sick-notes`);
   }

@@ -2047,6 +2047,10 @@ router.put('/:patientId/notification-preferences', async (req, res) => {
     const row = upd.rows[0] || (await db.query(
       `INSERT INTO notification_preferences (patient_id, channel_type, is_enabled, contact_info)
        VALUES ($1,$2,$3,$4) RETURNING *`, [req.params.patientId, channel_type, Boolean(is_enabled), contact_info || null])).rows[0];
+    // Switching SMS back on after a STOP: the patient opted in again here (the carrier also needs START).
+    if (channel_type === 'sms' && is_enabled) {
+      await db.query(`UPDATE notification_preferences SET opted_out_at = NULL WHERE patient_id = $1 AND channel_type = 'sms'`, [req.params.patientId]).catch(() => {});
+    }
     res.json(row);
   } catch (error) {
     console.error('[portal] save notification pref:', error.message);

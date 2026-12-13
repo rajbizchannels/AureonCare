@@ -264,6 +264,7 @@ app.use('/api/food-diary', require('./routes/foodDiary'));
 app.use('/api/med-monitoring', require('./routes/medMonitoring'));
 app.use('/api/homeopathy', require('./routes/homeopathy'));
 app.use('/api/eu-erx', require('./routes/euErx'));
+app.use('/api/sms', require('./routes/sms'));
 app.use('/api/appointment-fees', require('./routes/appointmentFees'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
