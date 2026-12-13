@@ -33,6 +33,7 @@ const accounts = {};
 let failConnect = false;
 const pms = {}; // saved cards, by PaymentMethod id
 const intents = {}; // PaymentIntents, by id
+const locations = {}; // Terminal locations, by id
 const readers = { tmr_front: { id: 'tmr_front', label: 'Front desk', device_type: 'stripe_s700', status: 'online', action: null },
   tmr_back: { id: 'tmr_back', label: 'Back room', device_type: 'bbpos_wisepos_e', status: 'offline', action: null } };
 const addPm = (customer, last4) => { const id = 'pm_' + crypto.randomBytes(5).toString('hex'); pms[id] = { id, customer, card: { brand: 'visa', last4, exp_month: 12, exp_year: 2030 } }; return id; };
@@ -82,7 +83,7 @@ Module.prototype.require = function (id) {
             // Off-session, a card whose bank wants 3-D Secure fails outright (as Stripe does).
             if (card === '3184' && p.off_session) { const e = new Error('This payment requires authentication.'); e.type = 'StripeCardError'; e.code = 'authentication_required'; throw e; }
             if (p.payment_method_types && p.payment_method_types[0] === 'card_present') {
-              intents[id] = { id, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
+              intents[id] = { id, client_secret: `${id}_secret_x`, status: 'requires_payment_method', amount: p.amount, currency: p.currency, metadata: p.metadata, account: o.stripeAccount };
               return intents[id];
             }
             return { id, status: card === '3184' ? 'requires_action' : 'succeeded', amount: p.amount, currency: p.currency };
@@ -91,6 +92,11 @@ Module.prototype.require = function (id) {
           cancel: async (id, p, o) => { calls.push(['pi.cancel', id, o]); if (intents[id]) intents[id].status = 'canceled'; return { id, status: 'canceled' }; },
         },
         terminal: {
+          locations: {
+            list: async (p, o) => { calls.push(['locations.list', o]); return { data: Object.values(locations).filter((l) => l.account === o.stripeAccount) }; },
+            create: async (p, o) => { const id = 'tml_' + crypto.randomBytes(4).toString('hex'); calls.push(['locations.create', p, o]); locations[id] = { id, ...p, account: o.stripeAccount }; return locations[id]; },
+          },
+          connectionTokens: { create: async (p, o) => { calls.push(['tokens.create', p, o]); return { object: 'terminal.connection_token', secret: 'pst_test_' + crypto.randomBytes(6).toString('hex'), location: p.location }; } },
           readers: {
             list: async (p, o) => { calls.push(['readers.list', o]); return { data: Object.values(readers) }; },
             retrieve: async (id) => readers[id] || null,
@@ -484,6 +490,31 @@ const report = (err) => {
     data: { object: { id: 'pi_forged', status: 'succeeded', amount: 4500, currency: 'eur', metadata: { aureoncare_kind: 'invoice', card_present: 'true', practice_id: A.practiceId, invoice_id: inv2.body.id } } } });
   check("...but not from an account that is not the practice's", forgedPi.status === 200
     && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.billing_payments WHERE stripe_payment_intent_id = 'pi_forged'`)).rows[0].n === 0);
+  // ── Tap to Pay on the phone ────────────────────────────────────────────────────
+  await pool.query("UPDATE public.practices SET address = NULL WHERE id::text = $1", [A.practiceId]);
+  const noAddr = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  check(`Tap to Pay needs the practice address for its Stripe location (got ${noAddr.status})`, noAddr.status === 409);
+  await pool.query(`UPDATE public.practices SET address = '{"street":"1 Main Street","city":"Dublin","postcode":"D02 X285"}'::jsonb WHERE id::text = $1`, [A.practiceId]);
+  const tk = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  const lc = calls.filter((c) => c[0] === 'locations.create').pop();
+  const tc = calls.filter((c) => c[0] === 'tokens.create').pop();
+  check(`a connection token and a location are made on the practice's own account (got ${tk.status} ${JSON.stringify(tk.body)})`, tk.status === 200
+    && /^pst_test_/.test(tk.body.secret) && /^tml_/.test(tk.body.locationId) && lc && lc[2].stripeAccount === sc[2].stripeAccount
+    && lc[1].address.line1 === '1 Main Street' && lc[1].address.country === 'IE' && tc[1].location === tk.body.locationId && tc[2].stripeAccount === sc[2].stripeAccount);
+  const tk2 = await call('POST', '/api/billing/terminal/connection-token', A.token);
+  check('...and the location is reused next time', tk2.body.locationId === tk.body.locationId && calls.filter((c) => c[0] === 'locations.create').length === 1);
+  const inv5 = await call('POST', '/api/billing/invoices', A.token, { patientId: A.patient, status: 'sent', totalAmount: 30 });
+  check('Tap to Pay refuses more than is owed', (await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, A.token, { amount: 31 })).status === 400);
+  const tp = await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, A.token, {});
+  const tpi = intents[tp.body.intentId];
+  check(`Tap to Pay gives the phone a card-present intent's client secret for the balance (got ${tp.status})`, tp.status === 201 && tp.body.amount === 30
+    && tp.body.clientSecret === `${tp.body.intentId}_secret_x` && tpi && tpi.metadata.tap_to_pay === 'true' && tpi.account === sc[2].stripeAccount);
+  tpi.status = 'succeeded'; tpi.amount_received = 3000;
+  const tps = await call('GET', `/api/billing/invoices/${inv5.body.id}/card-present/${tp.body.intentId}`, A.token);
+  const tpRow = (await pool.query(`SELECT notes FROM ${A.schema}.billing_payments WHERE invoice_id = $1`, [inv5.body.id])).rows;
+  check(`...and once the phone confirms it, the payment is recorded as Tap to Pay (got ${tps.body.status})`, tps.body.status === 'paid' && tpRow.length === 1 && /Tap to Pay/.test(tpRow[0].notes || ''));
+  check('another practice cannot start Tap to Pay on this invoice', (await call('POST', `/api/billing/invoices/${inv5.body.id}/tap-to-pay`, B.token, {})).status >= 400);
+
   const docTok = (await (async () => {
     const email = `nurse_${RUN}@example.com`;
     await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,password_hash,practice_id,created_at)
@@ -491,6 +522,7 @@ const report = (err) => {
     return (await call('POST', '/api/auth/login', null, { email, password: PW })).body.token;
   })());
   check('staff without payment permission cannot use the readers', (await call('GET', '/api/billing/card-readers', docTok)).status === 403);
+  check('...or Tap to Pay', (await call('POST', '/api/billing/terminal/connection-token', docTok)).status === 403);
 
   // ── disconnecting ───────────────────────────────────────────────────────────────
   const off = await call('DELETE', '/api/card-payments', A.token);
