@@ -1,0 +1,5636 @@
+{
+ "version": "2026-12-13",
+ "name": "AureonCare starter repertory",
+ "note": "A curated starter repertory of common rubrics, compiled from classical sources (Kent's Repertory and the materia medica keynotes), with remedies graded 1 to 3 as traditionally indicated. It is not a complete repertory, and grades are traditional homeopathic indications, not evidence of clinical efficacy. Practices can add their own rubrics.",
+ "chapters": [
+  "Mind",
+  "Vertigo",
+  "Head",
+  "Eye",
+  "Ear",
+  "Nose",
+  "Face",
+  "Mouth",
+  "Teeth",
+  "Throat",
+  "Stomach",
+  "Abdomen",
+  "Rectum",
+  "Bladder",
+  "Kidneys",
+  "Female",
+  "Respiration",
+  "Cough",
+  "Chest",
+  "Back",
+  "Extremities",
+  "Sleep",
+  "Fever",
+  "Perspiration",
+  "Skin",
+  "Generalities"
+ ],
+ "rubrics": [
+  {
+   "id": "r001",
+   "chapter": "Mind",
+   "rubric": "Anxiety, with fear of death",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r002",
+   "chapter": "Mind",
+   "rubric": "Anxiety, anticipatory",
+   "remedies": [
+    {
+     "abbr": "Arg-n.",
+     "grade": 3
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 2
+    },
+    {
+     "abbr": "Anac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r003",
+   "chapter": "Mind",
+   "rubric": "Anxiety, about health",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r004",
+   "chapter": "Mind",
+   "rubric": "Anxiety, at night",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r005",
+   "chapter": "Mind",
+   "rubric": "Restlessness, anxious",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 2
+    },
+    {
+     "abbr": "Tarent.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 1
+    },
+    {
+     "abbr": "Iod.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r006",
+   "chapter": "Mind",
+   "rubric": "Restlessness, of feet",
+   "remedies": [
+    {
+     "abbr": "Zinc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tarent.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r007",
+   "chapter": "Mind",
+   "rubric": "Fear, of being alone",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 2
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r008",
+   "chapter": "Mind",
+   "rubric": "Fear, of the dark",
+   "remedies": [
+    {
+     "abbr": "Stram.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r009",
+   "chapter": "Mind",
+   "rubric": "Fear, of thunderstorms",
+   "remedies": [
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhod.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bor.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r010",
+   "chapter": "Mind",
+   "rubric": "Fear, of downward motion",
+   "remedies": [
+    {
+     "abbr": "Bor.",
+     "grade": 3
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r011",
+   "chapter": "Mind",
+   "rubric": "Fear, of heights",
+   "remedies": [
+    {
+     "abbr": "Arg-n.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r012",
+   "chapter": "Mind",
+   "rubric": "Fear, of death, predicts the time",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r013",
+   "chapter": "Mind",
+   "rubric": "Fright, complaints from",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Op.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 2
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r014",
+   "chapter": "Mind",
+   "rubric": "Grief, complaints from",
+   "remedies": [
+    {
+     "abbr": "Ign.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 2
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Aur.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r015",
+   "chapter": "Mind",
+   "rubric": "Grief, silent",
+   "remedies": [
+    {
+     "abbr": "Ign.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r016",
+   "chapter": "Mind",
+   "rubric": "Consolation, aggravates",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r017",
+   "chapter": "Mind",
+   "rubric": "Consolation, ameliorates",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r018",
+   "chapter": "Mind",
+   "rubric": "Weeping, easily",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r019",
+   "chapter": "Mind",
+   "rubric": "Weeping, when telling of her symptoms",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Med.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r020",
+   "chapter": "Mind",
+   "rubric": "Weeping, ameliorates",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r021",
+   "chapter": "Mind",
+   "rubric": "Irritability",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r022",
+   "chapter": "Mind",
+   "rubric": "Irritability, children, wants to be carried",
+   "remedies": [
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cina",
+     "grade": 2
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r023",
+   "chapter": "Mind",
+   "rubric": "Irritability, from pain",
+   "remedies": [
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Coff.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r024",
+   "chapter": "Mind",
+   "rubric": "Anger, suppressed, complaints from",
+   "remedies": [
+    {
+     "abbr": "Staph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Aur.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r025",
+   "chapter": "Mind",
+   "rubric": "Anger, violent",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r026",
+   "chapter": "Mind",
+   "rubric": "Indignation, complaints from",
+   "remedies": [
+    {
+     "abbr": "Staph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r027",
+   "chapter": "Mind",
+   "rubric": "Indifference, to loved ones",
+   "remedies": [
+    {
+     "abbr": "Sep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    },
+    {
+     "abbr": "Plat.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r028",
+   "chapter": "Mind",
+   "rubric": "Indifference, apathy",
+   "remedies": [
+    {
+     "abbr": "Ph-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Op.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r029",
+   "chapter": "Mind",
+   "rubric": "Dullness, sluggishness",
+   "remedies": [
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bar-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Op.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-m.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r030",
+   "chapter": "Mind",
+   "rubric": "Confidence, want of self",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Anac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bar-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lac-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r031",
+   "chapter": "Mind",
+   "rubric": "Haughty, proud",
+   "remedies": [
+    {
+     "abbr": "Plat.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r032",
+   "chapter": "Mind",
+   "rubric": "Loquacity",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r033",
+   "chapter": "Mind",
+   "rubric": "Jealousy",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r034",
+   "chapter": "Mind",
+   "rubric": "Suspicious",
+   "remedies": [
+    {
+     "abbr": "Hyos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r035",
+   "chapter": "Mind",
+   "rubric": "Fastidious",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r036",
+   "chapter": "Mind",
+   "rubric": "Hurry, haste",
+   "remedies": [
+    {
+     "abbr": "Arg-n.",
+     "grade": 3
+    },
+    {
+     "abbr": "Med.",
+     "grade": 2
+    },
+    {
+     "abbr": "Tarent.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lil-t.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r037",
+   "chapter": "Mind",
+   "rubric": "Sympathetic, compassionate",
+   "remedies": [
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 3
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r038",
+   "chapter": "Mind",
+   "rubric": "Conscientious about trifles",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    },
+    {
+     "abbr": "Aur.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r039",
+   "chapter": "Mind",
+   "rubric": "Despair of recovery",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Psor.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Aur.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r040",
+   "chapter": "Mind",
+   "rubric": "Sadness, despondency",
+   "remedies": [
+    {
+     "abbr": "Aur.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r041",
+   "chapter": "Mind",
+   "rubric": "Sadness, before menses",
+   "remedies": [
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r042",
+   "chapter": "Mind",
+   "rubric": "Homesickness",
+   "remedies": [
+    {
+     "abbr": "Caps.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r043",
+   "chapter": "Mind",
+   "rubric": "Travel, desire to",
+   "remedies": [
+    {
+     "abbr": "Tub.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Iod.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r044",
+   "chapter": "Mind",
+   "rubric": "Company, desire for",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r045",
+   "chapter": "Mind",
+   "rubric": "Company, aversion to",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    },
+    {
+     "abbr": "Anac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r046",
+   "chapter": "Mind",
+   "rubric": "Contradiction, intolerant of",
+   "remedies": [
+    {
+     "abbr": "Ign.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Aur.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r047",
+   "chapter": "Mind",
+   "rubric": "Embarrassed, bashful",
+   "remedies": [
+    {
+     "abbr": "Ambr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bar-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r048",
+   "chapter": "Mind",
+   "rubric": "Excitement, joy, complaints from",
+   "remedies": [
+    {
+     "abbr": "Coff.",
+     "grade": 3
+    },
+    {
+     "abbr": "Op.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r049",
+   "chapter": "Mind",
+   "rubric": "Delirium, violent",
+   "remedies": [
+    {
+     "abbr": "Bell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Stram.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r050",
+   "chapter": "Mind",
+   "rubric": "Memory, weakness of",
+   "remedies": [
+    {
+     "abbr": "Anac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bar-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-p.",
+     "grade": 1
+    },
+    {
+     "abbr": "Alum.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r051",
+   "chapter": "Mind",
+   "rubric": "Concentration, difficult, studying",
+   "remedies": [
+    {
+     "abbr": "Kali-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bar-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r052",
+   "chapter": "Mind",
+   "rubric": "Mental exertion, ailments from",
+   "remedies": [
+    {
+     "abbr": "Kali-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r053",
+   "chapter": "Vertigo",
+   "rubric": "Vertigo, on rising from lying",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Con.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r054",
+   "chapter": "Vertigo",
+   "rubric": "Vertigo, turning head",
+   "remedies": [
+    {
+     "abbr": "Con.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r055",
+   "chapter": "Vertigo",
+   "rubric": "Vertigo, motion of carriage or boat",
+   "remedies": [
+    {
+     "abbr": "Cocc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tab.",
+     "grade": 3
+    },
+    {
+     "abbr": "Petr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r056",
+   "chapter": "Head",
+   "rubric": "Pain, sudden onset, throbbing",
+   "remedies": [
+    {
+     "abbr": "Bell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Glon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ferr-p.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r057",
+   "chapter": "Head",
+   "rubric": "Pain, from sun",
+   "remedies": [
+    {
+     "abbr": "Glon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r058",
+   "chapter": "Head",
+   "rubric": "Pain, bursting",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Glon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sang.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r059",
+   "chapter": "Head",
+   "rubric": "Pain, worse motion, least",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r060",
+   "chapter": "Head",
+   "rubric": "Pain, from occiput, extending over head",
+   "remedies": [
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sang.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r061",
+   "chapter": "Head",
+   "rubric": "Pain, right side, rising from neck",
+   "remedies": [
+    {
+     "abbr": "Sang.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r062",
+   "chapter": "Head",
+   "rubric": "Pain, like a hammer (morning after waking)",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r063",
+   "chapter": "Head",
+   "rubric": "Pain, from overindulgence, alcohol, coffee",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r064",
+   "chapter": "Head",
+   "rubric": "Pain, before menses",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r065",
+   "chapter": "Head",
+   "rubric": "Pain, from mental exertion",
+   "remedies": [
+    {
+     "abbr": "Kali-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 1
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r066",
+   "chapter": "Head",
+   "rubric": "Perspiration of scalp",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r067",
+   "chapter": "Head",
+   "rubric": "Injuries of head, after",
+   "remedies": [
+    {
+     "abbr": "Arn.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-s.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyper.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cic.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r068",
+   "chapter": "Eye",
+   "rubric": "Inflammation, conjunctiva",
+   "remedies": [
+    {
+     "abbr": "Euphr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r069",
+   "chapter": "Eye",
+   "rubric": "Lachrymation, acrid",
+   "remedies": [
+    {
+     "abbr": "Euphr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r070",
+   "chapter": "Eye",
+   "rubric": "Lachrymation, bland, with acrid coryza",
+   "remedies": [
+    {
+     "abbr": "All-c.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r071",
+   "chapter": "Eye",
+   "rubric": "Photophobia",
+   "remedies": [
+    {
+     "abbr": "Bell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Euphr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Con.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r072",
+   "chapter": "Eye",
+   "rubric": "Injuries, blow to the eyeball",
+   "remedies": [
+    {
+     "abbr": "Symph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arn.",
+     "grade": 2
+    },
+    {
+     "abbr": "Led.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r073",
+   "chapter": "Eye",
+   "rubric": "Eye strain, from fine work",
+   "remedies": [
+    {
+     "abbr": "Ruta",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 1
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r074",
+   "chapter": "Ear",
+   "rubric": "Pain, earache",
+   "remedies": [
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ferr-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Caps.",
+     "grade": 1
+    },
+    {
+     "abbr": "Kali-m.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r075",
+   "chapter": "Ear",
+   "rubric": "Pain, worse at night, in warm bed",
+   "remedies": [
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r076",
+   "chapter": "Ear",
+   "rubric": "Discharge, thick, yellow, bland",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-s.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r077",
+   "chapter": "Ear",
+   "rubric": "Catarrh of Eustachian tube, glue ear",
+   "remedies": [
+    {
+     "abbr": "Kali-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r078",
+   "chapter": "Nose",
+   "rubric": "Coryza, acrid, with bland lachrymation",
+   "remedies": [
+    {
+     "abbr": "All-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars-i.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r079",
+   "chapter": "Nose",
+   "rubric": "Coryza, fluent, with sneezing",
+   "remedies": [
+    {
+     "abbr": "All-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sabad.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Euphr.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r080",
+   "chapter": "Nose",
+   "rubric": "Discharge, thick, stringy, ropy",
+   "remedies": [
+    {
+     "abbr": "Kali-bi.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r081",
+   "chapter": "Nose",
+   "rubric": "Discharge, thick, yellow-green, bland",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-s.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r082",
+   "chapter": "Nose",
+   "rubric": "Obstruction, at night",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Am-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r083",
+   "chapter": "Nose",
+   "rubric": "Sneezing, violent, spasmodic",
+   "remedies": [
+    {
+     "abbr": "Sabad.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "All-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r084",
+   "chapter": "Nose",
+   "rubric": "Hay fever",
+   "remedies": [
+    {
+     "abbr": "Sabad.",
+     "grade": 3
+    },
+    {
+     "abbr": "All-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars-i.",
+     "grade": 2
+    },
+    {
+     "abbr": "Euphr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r085",
+   "chapter": "Nose",
+   "rubric": "Epistaxis, bright red",
+   "remedies": [
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ferr-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ham.",
+     "grade": 1
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r086",
+   "chapter": "Nose",
+   "rubric": "Sinuses, pain at root of nose",
+   "remedies": [
+    {
+     "abbr": "Kali-bi.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r087",
+   "chapter": "Face",
+   "rubric": "Cold sores (herpes on lips)",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r088",
+   "chapter": "Face",
+   "rubric": "Neuralgia, right side",
+   "remedies": [
+    {
+     "abbr": "Mag-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r089",
+   "chapter": "Face",
+   "rubric": "Neuralgia, left side",
+   "remedies": [
+    {
+     "abbr": "Coloc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r090",
+   "chapter": "Mouth",
+   "rubric": "Aphthae, mouth ulcers",
+   "remedies": [
+    {
+     "abbr": "Bor.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc-c.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r091",
+   "chapter": "Mouth",
+   "rubric": "Salivation, profuse",
+   "remedies": [
+    {
+     "abbr": "Merc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r092",
+   "chapter": "Mouth",
+   "rubric": "Odour, offensive",
+   "remedies": [
+    {
+     "abbr": "Merc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kreos.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bapt.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r093",
+   "chapter": "Mouth",
+   "rubric": "Tongue, white coated, thick",
+   "remedies": [
+    {
+     "abbr": "Ant-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r094",
+   "chapter": "Mouth",
+   "rubric": "Tongue, flabby, imprint of teeth",
+   "remedies": [
+    {
+     "abbr": "Merc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r095",
+   "chapter": "Teeth",
+   "rubric": "Dentition, difficult",
+   "remedies": [
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r096",
+   "chapter": "Teeth",
+   "rubric": "Decay, rapid",
+   "remedies": [
+    {
+     "abbr": "Kreos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r097",
+   "chapter": "Throat",
+   "rubric": "Pain, right side",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phyt.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r098",
+   "chapter": "Throat",
+   "rubric": "Pain, left side",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phyt.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r099",
+   "chapter": "Throat",
+   "rubric": "Pain, extending to ears on swallowing",
+   "remedies": [
+    {
+     "abbr": "Phyt.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r100",
+   "chapter": "Throat",
+   "rubric": "Pain, splinter-like",
+   "remedies": [
+    {
+     "abbr": "Hep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r101",
+   "chapter": "Throat",
+   "rubric": "Pain, better warm drinks",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r102",
+   "chapter": "Throat",
+   "rubric": "Pain, better cold drinks",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phyt.",
+     "grade": 1
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r103",
+   "chapter": "Throat",
+   "rubric": "Lump, sensation of",
+   "remedies": [
+    {
+     "abbr": "Ign.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r104",
+   "chapter": "Throat",
+   "rubric": "Tonsils, enlarged",
+   "remedies": [
+    {
+     "abbr": "Bar-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 1
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r105",
+   "chapter": "Throat",
+   "rubric": "Swelling, oedematous, stinging",
+   "remedies": [
+    {
+     "abbr": "Apis",
+     "grade": 3
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r106",
+   "chapter": "Stomach",
+   "rubric": "Nausea, persistent, not relieved by vomiting",
+   "remedies": [
+    {
+     "abbr": "Ip.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tab.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r107",
+   "chapter": "Stomach",
+   "rubric": "Nausea, from motion, travel",
+   "remedies": [
+    {
+     "abbr": "Cocc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tab.",
+     "grade": 3
+    },
+    {
+     "abbr": "Petr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r108",
+   "chapter": "Stomach",
+   "rubric": "Nausea, deathly, with pallor and cold sweat",
+   "remedies": [
+    {
+     "abbr": "Tab.",
+     "grade": 3
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r109",
+   "chapter": "Stomach",
+   "rubric": "Vomiting, after eating or drinking",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r110",
+   "chapter": "Stomach",
+   "rubric": "Indigestion, from rich, fatty food",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r111",
+   "chapter": "Stomach",
+   "rubric": "Indigestion, from overeating",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r112",
+   "chapter": "Stomach",
+   "rubric": "Fullness, after a few mouthfuls",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r113",
+   "chapter": "Stomach",
+   "rubric": "Heartburn, sour eructations",
+   "remedies": [
+    {
+     "abbr": "Nat-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r114",
+   "chapter": "Stomach",
+   "rubric": "Thirst, large quantities, infrequently",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r115",
+   "chapter": "Stomach",
+   "rubric": "Thirst, small quantities, often",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r116",
+   "chapter": "Stomach",
+   "rubric": "Thirstless",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Apis",
+     "grade": 3
+    },
+    {
+     "abbr": "Ant-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r117",
+   "chapter": "Stomach",
+   "rubric": "Thirst, for cold drinks",
+   "remedies": [
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r118",
+   "chapter": "Stomach",
+   "rubric": "Desire, sweets",
+   "remedies": [
+    {
+     "abbr": "Arg-n.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Med.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r119",
+   "chapter": "Stomach",
+   "rubric": "Desire, salt",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Med.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r120",
+   "chapter": "Stomach",
+   "rubric": "Desire, eggs",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r121",
+   "chapter": "Stomach",
+   "rubric": "Aversion, milk, disagrees",
+   "remedies": [
+    {
+     "abbr": "Nat-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Mag-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r122",
+   "chapter": "Abdomen",
+   "rubric": "Pain, cramping, better bending double",
+   "remedies": [
+    {
+     "abbr": "Coloc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Mag-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r123",
+   "chapter": "Abdomen",
+   "rubric": "Pain, better warmth and pressure",
+   "remedies": [
+    {
+     "abbr": "Mag-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r124",
+   "chapter": "Abdomen",
+   "rubric": "Distension, flatulence",
+   "remedies": [
+    {
+     "abbr": "Carb-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r125",
+   "chapter": "Abdomen",
+   "rubric": "Distension, not relieved by passing flatus",
+   "remedies": [
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r126",
+   "chapter": "Abdomen",
+   "rubric": "Distension, relieved by eructation",
+   "remedies": [
+    {
+     "abbr": "Carb-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r127",
+   "chapter": "Abdomen",
+   "rubric": "Liver region, pain extending to right scapula",
+   "remedies": [
+    {
+     "abbr": "Chel.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r128",
+   "chapter": "Abdomen",
+   "rubric": "Colic, after anger",
+   "remedies": [
+    {
+     "abbr": "Coloc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 2
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r129",
+   "chapter": "Rectum",
+   "rubric": "Constipation, ineffectual urging",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Anac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Plat.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r130",
+   "chapter": "Rectum",
+   "rubric": "Constipation, no desire",
+   "remedies": [
+    {
+     "abbr": "Alum.",
+     "grade": 3
+    },
+    {
+     "abbr": "Op.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 2
+    },
+    {
+     "abbr": "Plb.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r131",
+   "chapter": "Rectum",
+   "rubric": "Diarrhoea, early morning, drives out of bed",
+   "remedies": [
+    {
+     "abbr": "Sulph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Podo.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-s.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rumx.",
+     "grade": 1
+    },
+    {
+     "abbr": "Aloe",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r132",
+   "chapter": "Rectum",
+   "rubric": "Diarrhoea, profuse, painless, gushing",
+   "remedies": [
+    {
+     "abbr": "Podo.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Crot-t.",
+     "grade": 2
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r133",
+   "chapter": "Rectum",
+   "rubric": "Diarrhoea, from anticipation",
+   "remedies": [
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r134",
+   "chapter": "Rectum",
+   "rubric": "Diarrhoea, after fruit or cold drinks",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 2
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Podo.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r135",
+   "chapter": "Rectum",
+   "rubric": "Diarrhoea, with weakness, after loss of fluids",
+   "remedies": [
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r136",
+   "chapter": "Rectum",
+   "rubric": "Insecurity of sphincter",
+   "remedies": [
+    {
+     "abbr": "Aloe",
+     "grade": 3
+    },
+    {
+     "abbr": "Podo.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r137",
+   "chapter": "Rectum",
+   "rubric": "Haemorrhoids, bleeding",
+   "remedies": [
+    {
+     "abbr": "Ham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Aloe",
+     "grade": 2
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r138",
+   "chapter": "Rectum",
+   "rubric": "Fissure, splinter pains",
+   "remedies": [
+    {
+     "abbr": "Nit-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r139",
+   "chapter": "Bladder",
+   "rubric": "Cystitis, burning, constant urging",
+   "remedies": [
+    {
+     "abbr": "Canth.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r140",
+   "chapter": "Bladder",
+   "rubric": "Cystitis, after intercourse",
+   "remedies": [
+    {
+     "abbr": "Staph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r141",
+   "chapter": "Bladder",
+   "rubric": "Urination, burning at end",
+   "remedies": [
+    {
+     "abbr": "Canth.",
+     "grade": 2
+    },
+    {
+     "abbr": "Berb.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r142",
+   "chapter": "Kidneys",
+   "rubric": "Pain, radiating, stitching",
+   "remedies": [
+    {
+     "abbr": "Berb.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Canth.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r143",
+   "chapter": "Female",
+   "rubric": "Menses, painful, cramping",
+   "remedies": [
+    {
+     "abbr": "Mag-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cham.",
+     "grade": 2
+    },
+    {
+     "abbr": "Caul.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r144",
+   "chapter": "Female",
+   "rubric": "Menses, late, scanty",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r145",
+   "chapter": "Female",
+   "rubric": "Menses, profuse, early",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sec.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r146",
+   "chapter": "Female",
+   "rubric": "Bearing down sensation",
+   "remedies": [
+    {
+     "abbr": "Sep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lil-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lac-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r147",
+   "chapter": "Female",
+   "rubric": "Hot flushes, menopause",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sang.",
+     "grade": 2
+    },
+    {
+     "abbr": "Glon.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r148",
+   "chapter": "Female",
+   "rubric": "Labour, pains weak, erratic",
+   "remedies": [
+    {
+     "abbr": "Caul.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cimic.",
+     "grade": 2
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r149",
+   "chapter": "Female",
+   "rubric": "Mastitis, breasts hard, painful",
+   "remedies": [
+    {
+     "abbr": "Phyt.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 2
+    },
+    {
+     "abbr": "Con.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r150",
+   "chapter": "Female",
+   "rubric": "Leucorrhoea, acrid",
+   "remedies": [
+    {
+     "abbr": "Kreos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r151",
+   "chapter": "Respiration",
+   "rubric": "Croup",
+   "remedies": [
+    {
+     "abbr": "Spong.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r152",
+   "chapter": "Respiration",
+   "rubric": "Difficult, rattling mucus, cannot expectorate",
+   "remedies": [
+    {
+     "abbr": "Ant-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Kali-s.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r153",
+   "chapter": "Respiration",
+   "rubric": "Asthmatic, worse 2-4 a.m.",
+   "remedies": [
+    {
+     "abbr": "Kali-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-s.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r154",
+   "chapter": "Respiration",
+   "rubric": "Asthmatic, worse midnight to 2 a.m.",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r155",
+   "chapter": "Cough",
+   "rubric": "Dry, barking, croupy",
+   "remedies": [
+    {
+     "abbr": "Spong.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Dros.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r156",
+   "chapter": "Cough",
+   "rubric": "Spasmodic, whooping",
+   "remedies": [
+    {
+     "abbr": "Dros.",
+     "grade": 3
+    },
+    {
+     "abbr": "Cupr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ip.",
+     "grade": 2
+    },
+    {
+     "abbr": "Cina",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r157",
+   "chapter": "Cough",
+   "rubric": "Tickling, from cold air",
+   "remedies": [
+    {
+     "abbr": "Rumx.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r158",
+   "chapter": "Cough",
+   "rubric": "Worse lying down",
+   "remedies": [
+    {
+     "abbr": "Dros.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hyos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rumx.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r159",
+   "chapter": "Cough",
+   "rubric": "Worse after midnight",
+   "remedies": [
+    {
+     "abbr": "Dros.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r160",
+   "chapter": "Cough",
+   "rubric": "Dry, painful, holds chest",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Dros.",
+     "grade": 1
+    },
+    {
+     "abbr": "Eup-per.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r161",
+   "chapter": "Cough",
+   "rubric": "Loose in morning, dry at night",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r162",
+   "chapter": "Cough",
+   "rubric": "Better warm drinks",
+   "remedies": [
+    {
+     "abbr": "Spong.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r163",
+   "chapter": "Chest",
+   "rubric": "Pain, stitching, worse motion",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ran-b.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r164",
+   "chapter": "Chest",
+   "rubric": "Pain, intercostal, worse damp",
+   "remedies": [
+    {
+     "abbr": "Ran-b.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r165",
+   "chapter": "Chest",
+   "rubric": "Inflammation of lungs, early stage",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ferr-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r166",
+   "chapter": "Chest",
+   "rubric": "Palpitation, with anxiety",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r167",
+   "chapter": "Back",
+   "rubric": "Pain, lumbar, worse first motion, better continued motion",
+   "remedies": [
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r168",
+   "chapter": "Back",
+   "rubric": "Pain, neck, stiffness",
+   "remedies": [
+    {
+     "abbr": "Cimic.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r169",
+   "chapter": "Back",
+   "rubric": "Pain, coccyx, after injury",
+   "remedies": [
+    {
+     "abbr": "Hyper.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arn.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r170",
+   "chapter": "Back",
+   "rubric": "Weakness, small of back",
+   "remedies": [
+    {
+     "abbr": "Kali-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r171",
+   "chapter": "Extremities",
+   "rubric": "Stiffness, worse first motion",
+   "remedies": [
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 1
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r172",
+   "chapter": "Extremities",
+   "rubric": "Pain, joints, worse motion",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Led.",
+     "grade": 2
+    },
+    {
+     "abbr": "Colch.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r173",
+   "chapter": "Extremities",
+   "rubric": "Pain, joints, worse before storm",
+   "remedies": [
+    {
+     "abbr": "Rhod.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r174",
+   "chapter": "Extremities",
+   "rubric": "Pain, joints, wandering",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-s.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lac-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-bi.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r175",
+   "chapter": "Extremities",
+   "rubric": "Gout",
+   "remedies": [
+    {
+     "abbr": "Colch.",
+     "grade": 3
+    },
+    {
+     "abbr": "Led.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Urt-u.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r176",
+   "chapter": "Extremities",
+   "rubric": "Cramps, calves",
+   "remedies": [
+    {
+     "abbr": "Cupr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Mag-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r177",
+   "chapter": "Extremities",
+   "rubric": "Sprains",
+   "remedies": [
+    {
+     "abbr": "Arn.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ruta",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell-p.",
+     "grade": 1
+    },
+    {
+     "abbr": "Led.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r178",
+   "chapter": "Extremities",
+   "rubric": "Injuries, tendons and periosteum",
+   "remedies": [
+    {
+     "abbr": "Ruta",
+     "grade": 3
+    },
+    {
+     "abbr": "Symph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Arn.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r179",
+   "chapter": "Extremities",
+   "rubric": "Fractures, slow union",
+   "remedies": [
+    {
+     "abbr": "Symph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r180",
+   "chapter": "Extremities",
+   "rubric": "Injuries, crushed fingers, nerve-rich parts",
+   "remedies": [
+    {
+     "abbr": "Hyper.",
+     "grade": 3
+    },
+    {
+     "abbr": "Arn.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r181",
+   "chapter": "Extremities",
+   "rubric": "Coldness, hands and feet",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sec.",
+     "grade": 1
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r182",
+   "chapter": "Extremities",
+   "rubric": "Perspiration, feet, offensive",
+   "remedies": [
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r183",
+   "chapter": "Extremities",
+   "rubric": "Chilblains",
+   "remedies": [
+    {
+     "abbr": "Agar.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Petr.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r184",
+   "chapter": "Extremities",
+   "rubric": "Varicose veins",
+   "remedies": [
+    {
+     "abbr": "Ham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Fl-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 1
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r185",
+   "chapter": "Extremities",
+   "rubric": "Growing pains",
+   "remedies": [
+    {
+     "abbr": "Calc-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r186",
+   "chapter": "Extremities",
+   "rubric": "Restless legs",
+   "remedies": [
+    {
+     "abbr": "Zinc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tarent.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r187",
+   "chapter": "Sleep",
+   "rubric": "Sleeplessness, from activity of mind",
+   "remedies": [
+    {
+     "abbr": "Coff.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r188",
+   "chapter": "Sleep",
+   "rubric": "Sleeplessness, waking 3 a.m.",
+   "remedies": [
+    {
+     "abbr": "Nux-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r189",
+   "chapter": "Sleep",
+   "rubric": "Sleeplessness, after midnight",
+   "remedies": [
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r190",
+   "chapter": "Sleep",
+   "rubric": "Sleepiness, daytime, drowsy",
+   "remedies": [
+    {
+     "abbr": "Nux-m.",
+     "grade": 3
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 2
+    },
+    {
+     "abbr": "Op.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r191",
+   "chapter": "Sleep",
+   "rubric": "Night terrors, children",
+   "remedies": [
+    {
+     "abbr": "Stram.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Cina",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r192",
+   "chapter": "Sleep",
+   "rubric": "Grinding teeth",
+   "remedies": [
+    {
+     "abbr": "Cina",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Tub.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r193",
+   "chapter": "Sleep",
+   "rubric": "Position, on abdomen",
+   "remedies": [
+    {
+     "abbr": "Med.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r194",
+   "chapter": "Sleep",
+   "rubric": "Unrefreshing",
+   "remedies": [
+    {
+     "abbr": "Sulph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    },
+    {
+     "abbr": "Op.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r195",
+   "chapter": "Fever",
+   "rubric": "Sudden, high, after exposure to cold dry wind",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    }
+   ]
+  },
+  {
+   "id": "r196",
+   "chapter": "Fever",
+   "rubric": "Burning heat, red face, without thirst",
+   "remedies": [
+    {
+     "abbr": "Bell.",
+     "grade": 3
+    },
+    {
+     "abbr": "Apis",
+     "grade": 1
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r197",
+   "chapter": "Fever",
+   "rubric": "With chill, aching bones",
+   "remedies": [
+    {
+     "abbr": "Eup-per.",
+     "grade": 3
+    },
+    {
+     "abbr": "Gels.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bry.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r198",
+   "chapter": "Fever",
+   "rubric": "Flu, heavy limbs, droopy eyelids, no thirst",
+   "remedies": [
+    {
+     "abbr": "Gels.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bapt.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r199",
+   "chapter": "Fever",
+   "rubric": "Septic, offensive, confused",
+   "remedies": [
+    {
+     "abbr": "Bapt.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r200",
+   "chapter": "Fever",
+   "rubric": "First stage, mild, few symptoms",
+   "remedies": [
+    {
+     "abbr": "Ferr-p.",
+     "grade": 3
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r201",
+   "chapter": "Fever",
+   "rubric": "Periodic, intermittent",
+   "remedies": [
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r202",
+   "chapter": "Perspiration",
+   "rubric": "Profuse, offensive",
+   "remedies": [
+    {
+     "abbr": "Merc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r203",
+   "chapter": "Perspiration",
+   "rubric": "On head during sleep",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r204",
+   "chapter": "Skin",
+   "rubric": "Itching, worse warmth and washing",
+   "remedies": [
+    {
+     "abbr": "Sulph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Psor.",
+     "grade": 2
+    },
+    {
+     "abbr": "Mez.",
+     "grade": 1
+    },
+    {
+     "abbr": "Urt-u.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r205",
+   "chapter": "Skin",
+   "rubric": "Eruptions, cracked, oozing honey-like",
+   "remedies": [
+    {
+     "abbr": "Graph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Petr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Mez.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r206",
+   "chapter": "Skin",
+   "rubric": "Eruptions, crusts with pus beneath",
+   "remedies": [
+    {
+     "abbr": "Mez.",
+     "grade": 3
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r207",
+   "chapter": "Skin",
+   "rubric": "Eruptions, vesicular, itching, burning",
+   "remedies": [
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Canth.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Urt-u.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r208",
+   "chapter": "Skin",
+   "rubric": "Cracks, deep, winter",
+   "remedies": [
+    {
+     "abbr": "Petr.",
+     "grade": 3
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r209",
+   "chapter": "Skin",
+   "rubric": "Urticaria, hives",
+   "remedies": [
+    {
+     "abbr": "Apis",
+     "grade": 3
+    },
+    {
+     "abbr": "Urt-u.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r210",
+   "chapter": "Skin",
+   "rubric": "Warts",
+   "remedies": [
+    {
+     "abbr": "Thuj.",
+     "grade": 3
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nit-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ant-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Dulc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r211",
+   "chapter": "Skin",
+   "rubric": "Abscesses, suppuration",
+   "remedies": [
+    {
+     "abbr": "Hep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-s.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r212",
+   "chapter": "Skin",
+   "rubric": "Splinters, to expel",
+   "remedies": [
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r213",
+   "chapter": "Skin",
+   "rubric": "Burns, scalds",
+   "remedies": [
+    {
+     "abbr": "Canth.",
+     "grade": 3
+    },
+    {
+     "abbr": "Urt-u.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calen.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r214",
+   "chapter": "Skin",
+   "rubric": "Bruises",
+   "remedies": [
+    {
+     "abbr": "Arn.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ham.",
+     "grade": 1
+    },
+    {
+     "abbr": "Led.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r215",
+   "chapter": "Skin",
+   "rubric": "Wounds, cuts, clean",
+   "remedies": [
+    {
+     "abbr": "Calen.",
+     "grade": 3
+    },
+    {
+     "abbr": "Staph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hyper.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r216",
+   "chapter": "Skin",
+   "rubric": "Wounds, punctured, bites",
+   "remedies": [
+    {
+     "abbr": "Led.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyper.",
+     "grade": 2
+    },
+    {
+     "abbr": "Apis",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r217",
+   "chapter": "Skin",
+   "rubric": "Wounds, surgical incisions",
+   "remedies": [
+    {
+     "abbr": "Staph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calen.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bell-p.",
+     "grade": 1
+    },
+    {
+     "abbr": "Arn.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r218",
+   "chapter": "Skin",
+   "rubric": "Shingles, herpes zoster",
+   "remedies": [
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Mez.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ran-b.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r219",
+   "chapter": "Generalities",
+   "rubric": "Chilly, lack of vital heat",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 3
+    },
+    {
+     "abbr": "Psor.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-c.",
+     "grade": 2
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r220",
+   "chapter": "Generalities",
+   "rubric": "Warm-blooded, worse heat",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Iod.",
+     "grade": 3
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Fl-ac.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r221",
+   "chapter": "Generalities",
+   "rubric": "Better open air",
+   "remedies": [
+    {
+     "abbr": "Puls.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Iod.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r222",
+   "chapter": "Generalities",
+   "rubric": "Worse cold, damp weather",
+   "remedies": [
+    {
+     "abbr": "Dulc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-s.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Rhod.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r223",
+   "chapter": "Generalities",
+   "rubric": "Worse dry cold wind",
+   "remedies": [
+    {
+     "abbr": "Acon.",
+     "grade": 3
+    },
+    {
+     "abbr": "Caust.",
+     "grade": 2
+    },
+    {
+     "abbr": "Hep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r224",
+   "chapter": "Generalities",
+   "rubric": "Worse at the seaside",
+   "remedies": [
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Mag-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r225",
+   "chapter": "Generalities",
+   "rubric": "Better at the seaside",
+   "remedies": [
+    {
+     "abbr": "Med.",
+     "grade": 3
+    },
+    {
+     "abbr": "Carc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r226",
+   "chapter": "Generalities",
+   "rubric": "Worse 4-8 p.m.",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Colch.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r227",
+   "chapter": "Generalities",
+   "rubric": "Worse after sleep",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    },
+    {
+     "abbr": "Op.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r228",
+   "chapter": "Generalities",
+   "rubric": "Left side",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Arg-n.",
+     "grade": 1
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r229",
+   "chapter": "Generalities",
+   "rubric": "Right side",
+   "remedies": [
+    {
+     "abbr": "Lyc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Apis",
+     "grade": 2
+    },
+    {
+     "abbr": "Chel.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sang.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r230",
+   "chapter": "Generalities",
+   "rubric": "Sides, alternating",
+   "remedies": [
+    {
+     "abbr": "Lac-c.",
+     "grade": 3
+    }
+   ]
+  },
+  {
+   "id": "r231",
+   "chapter": "Generalities",
+   "rubric": "Weakness, after loss of fluids",
+   "remedies": [
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ph-ac.",
+     "grade": 3
+    },
+    {
+     "abbr": "Carb-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Kali-p.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r232",
+   "chapter": "Generalities",
+   "rubric": "Collapse, coldness, wants to be fanned",
+   "remedies": [
+    {
+     "abbr": "Carb-v.",
+     "grade": 3
+    },
+    {
+     "abbr": "Camph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Verat.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sec.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r233",
+   "chapter": "Generalities",
+   "rubric": "Injuries, shock and bruising",
+   "remedies": [
+    {
+     "abbr": "Arn.",
+     "grade": 3
+    },
+    {
+     "abbr": "Hyper.",
+     "grade": 1
+    },
+    {
+     "abbr": "Bell-p.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ruta",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r234",
+   "chapter": "Generalities",
+   "rubric": "Haemorrhage, bright red",
+   "remedies": [
+    {
+     "abbr": "Ip.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phos.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ferr-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Acon.",
+     "grade": 1
+    },
+    {
+     "abbr": "Ham.",
+     "grade": 1
+    },
+    {
+     "abbr": "Chin.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r235",
+   "chapter": "Generalities",
+   "rubric": "Haemorrhage, dark, venous",
+   "remedies": [
+    {
+     "abbr": "Ham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lach.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sec.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r236",
+   "chapter": "Generalities",
+   "rubric": "Tight clothing, intolerant of at neck and waist",
+   "remedies": [
+    {
+     "abbr": "Lach.",
+     "grade": 3
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 1
+    },
+    {
+     "abbr": "Nux-v.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r237",
+   "chapter": "Generalities",
+   "rubric": "Glands, swollen, hard",
+   "remedies": [
+    {
+     "abbr": "Bar-c.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc-f.",
+     "grade": 2
+    },
+    {
+     "abbr": "Con.",
+     "grade": 3
+    },
+    {
+     "abbr": "Phyt.",
+     "grade": 2
+    },
+    {
+     "abbr": "Merc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r238",
+   "chapter": "Generalities",
+   "rubric": "Ailments, from vaccination",
+   "remedies": [
+    {
+     "abbr": "Thuj.",
+     "grade": 3
+    },
+    {
+     "abbr": "Sil.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r239",
+   "chapter": "Generalities",
+   "rubric": "Never well since, an acute illness",
+   "remedies": [
+    {
+     "abbr": "Carb-v.",
+     "grade": 2
+    },
+    {
+     "abbr": "Psor.",
+     "grade": 2
+    },
+    {
+     "abbr": "Tub.",
+     "grade": 1
+    },
+    {
+     "abbr": "Sulph.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r240",
+   "chapter": "Generalities",
+   "rubric": "Motion, ameliorates",
+   "remedies": [
+    {
+     "abbr": "Rhus-t.",
+     "grade": 3
+    },
+    {
+     "abbr": "Puls.",
+     "grade": 2
+    },
+    {
+     "abbr": "Sep.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ferr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Lyc.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r241",
+   "chapter": "Generalities",
+   "rubric": "Motion, aggravates",
+   "remedies": [
+    {
+     "abbr": "Bry.",
+     "grade": 3
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 2
+    },
+    {
+     "abbr": "Coloc.",
+     "grade": 1
+    },
+    {
+     "abbr": "Led.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r242",
+   "chapter": "Generalities",
+   "rubric": "Periodicity",
+   "remedies": [
+    {
+     "abbr": "Chin.",
+     "grade": 3
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 2
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r243",
+   "chapter": "Generalities",
+   "rubric": "Allergy to cats",
+   "remedies": [
+    {
+     "abbr": "Tub.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ars.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r244",
+   "chapter": "Generalities",
+   "rubric": "Obesity, weight gain",
+   "remedies": [
+    {
+     "abbr": "Calc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Graph.",
+     "grade": 2
+    },
+    {
+     "abbr": "Ferr.",
+     "grade": 1
+    },
+    {
+     "abbr": "Am-c.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r245",
+   "chapter": "Generalities",
+   "rubric": "Emaciation, despite good appetite",
+   "remedies": [
+    {
+     "abbr": "Iod.",
+     "grade": 3
+    },
+    {
+     "abbr": "Nat-m.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r246",
+   "chapter": "Generalities",
+   "rubric": "Travel sickness",
+   "remedies": [
+    {
+     "abbr": "Cocc.",
+     "grade": 3
+    },
+    {
+     "abbr": "Tab.",
+     "grade": 3
+    },
+    {
+     "abbr": "Petr.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bor.",
+     "grade": 1
+    }
+   ]
+  },
+  {
+   "id": "r247",
+   "chapter": "Generalities",
+   "rubric": "Teething, complaints during",
+   "remedies": [
+    {
+     "abbr": "Cham.",
+     "grade": 3
+    },
+    {
+     "abbr": "Calc.",
+     "grade": 2
+    },
+    {
+     "abbr": "Calc-p.",
+     "grade": 2
+    },
+    {
+     "abbr": "Bell.",
+     "grade": 1
+    },
+    {
+     "abbr": "Kreos.",
+     "grade": 1
+    }
+   ]
+  }
+ ]
+}

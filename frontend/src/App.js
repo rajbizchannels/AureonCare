@@ -54,6 +54,7 @@ import GiftVouchersView from './views/GiftVouchersView';
 import RecallsView from './views/RecallsView';
 import MedMonitoringView from './views/MedMonitoringView';
 import RemedyLibraryView from './views/RemedyLibraryView';
+import RepertoryView from './views/RepertoryView';
 import { useClinicalFeatures } from './components/clinical/clinicalApi';
 import CampaignsManagementView from './views/CampaignsManagementView';
 import AppointmentTypesManagementView from './views/AppointmentTypesManagementView';
@@ -790,6 +791,8 @@ function App() {
         return <RecallsView theme={theme} addNotification={addNotification} user={user} />;
       case 'medMonitoring':
         return <MedMonitoringView theme={theme} addNotification={addNotification} onOpenPatient={(patient) => { setSelectedPatient(patient); setPatientHistoryInitialTab('monitoring'); setCurrentModule('patientHistory'); }} />;
+      case 'repertory':
+        return <RepertoryView theme={theme} addNotification={addNotification} />;
       case 'remedyLibrary':
         return <RemedyLibraryView theme={theme} addNotification={addNotification} />;
       case 'giftVouchers':

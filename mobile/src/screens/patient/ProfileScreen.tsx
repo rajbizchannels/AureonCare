@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, ErrorNote, Field, Loading, PrimaryButton, SectionLabel } from '@/components/ui';
 import { formatDate, fullName, useResource } from '@/lib/useResource';
@@ -71,6 +71,9 @@ export const PatientProfileScreen: React.FC = () => {
         <Field label="Phone" value={form.phone} onChangeText={(v) => set({ phone: v })} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" />
         <Field label="Address" value={form.address} onChangeText={(v) => set({ address: v })} multiline autoComplete="street-address" />
 
+        <SectionLabel>Reminders</SectionLabel>
+        {account ? <SmsReminderSwitch patientId={account.id} phone={form.phone} /> : null}
+
         <SectionLabel>Emergency contact</SectionLabel>
         <Field label="Name" value={form.emergency.name} onChangeText={(v) => setEmergency({ name: v })} />
         <Field label="Phone" value={form.emergency.phone} onChangeText={(v) => setEmergency({ phone: v })} keyboardType="phone-pad" />
@@ -85,6 +88,42 @@ export const PatientProfileScreen: React.FC = () => {
         <PrimaryButton label="Save changes" onPress={() => void save()} busy={saving} />
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+};
+
+/**
+ * Text-message reminders are opt-in: off until the patient switches them on here (or in the
+ * web portal). Texts go to the phone above and say only who and when; replying STOP ends them.
+ */
+const SmsReminderSwitch: React.FC<{ patientId: string; phone: string }> = ({ patientId, phone }) => {
+  const styles = useStyles();
+  const { api } = useSession();
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    api.getMyNotificationPrefs(patientId)
+      .then((rows) => { if (live) setOn(!!rows.find((r) => r.channel_type === 'sms' && r.is_enabled)); })
+      .catch(() => { if (live) setOn(false); });
+    return () => { live = false; };
+  }, [api, patientId]);
+  const change = async (next: boolean) => {
+    if (next && !phone.trim()) { setError('Add your mobile number above first.'); return; }
+    setBusy(true); setError(null); setOn(next);
+    try { await api.setMyNotificationPref(patientId, { channel_type: 'sms', is_enabled: next }); }
+    catch (e) { setOn(!next); setError(e instanceof Error ? e.message : 'Could not save.'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Card style={styles.card}>
+      <View style={styles.row}>
+        <Text style={[styles.rowValue, styles.switchLabel]}>Text me before appointments</Text>
+        <Switch value={!!on} disabled={on === null || busy} onValueChange={(v) => void change(v)} accessibilityLabel="Text message reminders" />
+      </View>
+      <Text style={styles.note}>Sent to your phone number above, if your practice sends texts. Texts say who and when, nothing about why. Reply STOP to end them.</Text>
+      {error ? <ErrorNote message={error} /> : null}
+    </Card>
   );
 };
 
@@ -106,5 +145,6 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   rowLabel: { ...type.sm, color: c.textSecondary },
   rowValue: { ...type.sm, color: c.text, flexShrink: 1, textAlign: 'right' },
   note: { ...type.xs, color: c.textMuted },
+  switchLabel: { textAlign: 'left', flex: 1 },
   saved: { ...type.sm, color: c.successText },
 }));

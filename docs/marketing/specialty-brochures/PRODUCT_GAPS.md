@@ -14,7 +14,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 | # | Gap | Evidence in the code | Why it matters | Action | Size |
 |---|---|---|---|---|---|
 | X1 | **Specialty starter content has not had clinical review.** | `specialtyPack.js` refuses to apply a pack whose `clinical_review_status` is not `approved` unless `acknowledgeUnreviewed` is sent. All 41 packs are unreviewed. | Brochures can only call it "a draft you review". A reviewed set is a selling point and lowers clinical risk. | Recruit one reviewing clinician per specialty (paid or advisory). Review services, codes, forms and terminology. Record `reviewed_by` and mark the pack approved. Start with the eight brochure specialties. | M, mostly outside code |
-| X2 | **No SMS channel.** | Reminders and alerts go by email and WhatsApp only. There is no SMS sender in `services/`. | Many older patients, and some markets, expect SMS. | Add SMS through the existing Twilio provider. Use the same notification preferences, with opt-out by STOP. | S–M |
+| X2 | ~~**No SMS channel.**~~ Done (December 2026): SMS reminders through Twilio or Vonage, opt-in, STOP honoured. | Reminders and alerts go by email and WhatsApp only. There is no SMS sender in `services/`. | Many older patients, and some markets, expect SMS. | Add SMS through the existing Twilio provider. Use the same notification preferences, with opt-out by STOP. | S–M |
 | X3 | **No deposits or no-show / late-cancellation fees.** | No deposit or fee capture at booking. | Self-pay, dental, aesthetic and therapy practices lose revenue to no-shows. | Add an optional deposit per appointment type, taken by Stripe Checkout at online booking. Add a no-show fee charged by pay link. | M |
 | X4 | **No vitals / body-measure screen.** | `routes/vitals.js` records values and returns trends, but no frontend component uses it. | Dietitians, GPs and psychiatrists (weight on antipsychotics) need to see trends. | Add a Vitals panel on the patient chart with entry and trend charts for weight, BMI, waist and blood pressure. | S |
 | X5 | **Outcome measures limited to PHQ-9 and GAD-7.** | `services/outcomeMeasures.js` defines two measures. | Mental-health, psychiatry and chiropractic buyers expect more. | Generalise the scorer into a measures registry. Add CORE-10, PCL-5, AUDIT, PHQ-A, Oswestry Disability Index, Neck Disability Index and a 0–10 pain scale. Check each measure's licence before adding it (some are free; others need permission). | M |
@@ -56,7 +56,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 - **PHQ-9 / GAD-7 forms ship only in the behavioural-health pack.** A psychiatry-only practice gets the scoring but not the questionnaires. Add both forms to the psychiatry pack. *XS — do first*
 - **X5 more measures** (e.g. AUDIT; MADRS or YMRS where licensed).
 - **Monitoring alerts**: clozapine and lithium monitoring exist as services but are not driven by results. Add monitoring schedules with due-lab reminders. *M*
-- ~~**Europe e-prescribing**~~ Built (December 2026): Germany, France, Italy, Spain, Portugal, Sweden and a generic FHIR gateway; each needs national onboarding. NHS EPS (UK) is not included. *L*
+- ~~**Europe e-prescribing**~~ Built (December 2026): Germany, France, Italy, Spain, Portugal, Sweden and a generic FHIR gateway; each needs national onboarding. NHS EPS (England) added the same month; it needs NHS England onboarding. *L*
 
 ### Therapists & counsellors
 - **X5 measures** (CORE-10, PCL-5).
@@ -141,7 +141,7 @@ Production has migrations up to 136; 137–141 are new. Everything below is open
 | 837D: first test file through a live clearinghouse | Built to 005010X224A2, tested locally |
 | 837P/837D: first files with real practice NPI/EIN | Check each US practice's NPI, tax ID and ZIP+4 before the first claim |
 | ADA claim form | A numbered data sheet; the official J430 form is the ADA's own |
-| European e-prescribing: onboarding per country | Germany: SMC-B, eHBA and a TI gateway contract; France: CNDA-homologated gateway and Pro Santé Connect; Italy: Sistema TS credentials; Spain: community or private platform and a qualified certificate; Portugal: SPMS accreditation; Sweden: E-hälsomyndigheten agreement and SITHS |
+| European e-prescribing: onboarding per country | England (NHS EPS): DTAC, DCB0129/0160 clinical safety, SCAL, CIS2 sign-in, smartcards and an ODS code; Germany: SMC-B, eHBA and a TI gateway contract; France: CNDA-homologated gateway and Pro Santé Connect; Italy: Sistema TS credentials; Spain: community or private platform and a qualified certificate; Portugal: SPMS accreditation; Sweden: E-hälsomyndigheten agreement and SITHS |
 | European e-prescribing: first live prescription per country | Built and tested against stubbed services and in sandbox; each national service's exact message profile is confirmed at onboarding |
 | National drug databases (PZN, CIP13, AIC, CN, CNPEM, NPL) | Not integrated; European prescriptions go by active ingredient, strength and form (Sweden usually wants the NPL product) |
 
@@ -155,20 +155,20 @@ Production has migrations up to 136; 137–141 are new. Everything below is open
 
 | Item | Notes |
 |---|---|
-| Part 2 single-entry marking | Staff mark entries on the web; the app shows the patient's own consents |
-| Barcode scanning | Only packaged foods in FoodData Central's branded list (mostly US products); Open Food Facts (free, no key, strong in Europe) could be added as a second source |
-| European e-prescribing in the app | Send from the web; the app does not send to national services yet |
+| ~~Part 2 single-entry marking~~ | Done (December 2026): tap an entry in the chart or patient summary |
+| ~~Barcode scanning beyond the US~~ | Done: Open Food Facts is the fallback after FoodData Central |
+| ~~European e-prescribing in the app~~ | Done: "Send to {service}" from a prescription, asking for any missing number |
 
 ### Product
 
 | Item | Who it matters to | Notes |
 |---|---|---|
 | Clinical review of the specialty content | Everyone | Packs are drafts until a clinician approves them |
-| SMS reminders | Everyone | Email, WhatsApp and push today |
+| ~~SMS reminders~~ | Everyone | Done (December 2026): Twilio or Vonage, patient opt-in, STOP honoured |
 | Laboratory results into monitoring | Psychiatrists | Entered by hand |
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
-| Homeopathic repertory (rubric search) | Homeopaths | The remedy library and remedies-given record are built; no repertory |
+| ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
@@ -202,8 +202,8 @@ e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gat
 |---|---|---|---|
 | Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; 837D not yet run through a live clearinghouse |
 | Dermatologists | Ready to pilot | Body chart with size and severity, dated photos on each finding with side-by-side and overlay compare, dermatology services, aesthetics billing, recalls | No dermatoscope import; no biopsy-result tracking list |
-| Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, medication monitoring with alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics), ePrescribe with checks, printed or emailed prescriptions, vitals | No controlled-drug e-prescribing (deliberate); lab results entered by hand; no EU e-prescribing |
-| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | No barcode scanning; diary not in the mobile app |
+| Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, medication monitoring with alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics), ePrescribe with checks, printed or emailed prescriptions, vitals | No controlled-drug e-prescribing (deliberate); lab results entered by hand |
+| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | Barcode lookup covers US (FoodData Central) and Europe (Open Food Facts) |
 | Chiropractors | Ready to pilot | Spine body chart, X-rays with viewer and ruler, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Licensed measures (Oswestry) excluded; no CT/MRI series viewer |
 | Osteopaths | Ready to pilot | Starter content, body chart, imaging, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath |
-| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | No repertory; no dispensing from stock |
+| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | Full Kent-based repertory (English) and Kent (German); no Synthesis or Complete; no dispensing from stock |

@@ -236,8 +236,63 @@ function simulated(c) {
     case 'PT': { const n = `1${DIGITS(18)}`; return { reference: n, accessCode: DIGITS(6), optionCode: DIGITS(4) }; }
     case 'FR': return { reference: `ON${DIGITS(16)}` };
     case 'SE': return { reference: `SE${DIGITS(14)}` };
+    case 'GB': return { reference: epsPrescriptionId('A00000') };
     default: return { reference: `RX-${crypto.randomBytes(6).toString('hex').toUpperCase()}` };
   }
+}
+
+/** NHS number check digit (modulus 11). */
+function nhsNumberValid(n) {
+  if (!/^[0-9]{10}$/.test(n)) return false;
+  let sum = 0;
+  for (let i = 0; i < 9; i++) sum += Number(n[i]) * (10 - i);
+  const check = 11 - (sum % 11);
+  if (check === 10) return false;
+  return (check === 11 ? 0 : check) === Number(n[9]);
+}
+
+/**
+ * EPS short-form prescription ID: 6 random hex, the prescriber's ODS code (6, zero-padded), 5 random
+ * hex and an ISO 7064 Mod 37-2 check character, as XXXXXX-XXXXXX-XXXXXC.
+ */
+function epsPrescriptionId(ods) {
+  const hex = (n) => crypto.randomBytes(n).toString('hex').slice(0, n).toUpperCase();
+  const raw = hex(6) + String(ods || '').toUpperCase().padStart(6, '0').slice(-6) + hex(5);
+  const A = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ+';
+  let total = 0;
+  for (const ch of raw) total = ((total + A.indexOf(ch)) * 2) % 37;
+  const check = A[(38 - total) % 37];
+  const id = raw + check;
+  return `${id.slice(0, 6)}-${id.slice(6, 12)}-${id.slice(12)}`;
+}
+
+/**
+ * NHS EPS: $prepare returns the digest to sign; the signing service (prescriber's smartcard / CIS2)
+ * signs it; $process-message submits the bundle with the signature as a Provenance resource.
+ */
+async function sendNhsEps(cfg, bundle, h, tls) {
+  const v = cfg.values;
+  const rxId = epsPrescriptionId(v.ods_code);
+  const mr = bundle.entry.find((e) => e.resource.resourceType === 'MedicationRequest').resource;
+  mr.groupIdentifier = { system: 'https://fhir.nhs.uk/Id/prescription-order-number', value: rxId };
+  bundle.type = 'message';
+  const headers = { ...h, 'X-Request-ID': crypto.randomUUID(), 'X-Correlation-ID': crypto.randomUUID(), ...(v.session_urid ? { 'NHSD-Session-URID': v.session_urid } : {}) };
+  const prep = await request({ method: 'POST', url: `${base(cfg)}/$prepare`, headers, body: bundle, ...tls });
+  if (prep.status >= 300 || !prep.json) throw bad(`NHS EPS: $prepare was refused (HTTP ${prep.status})${prep.json && prep.json.issue ? `: ${(prep.json.issue[0] || {}).diagnostics || ''}` : ''}.`, { statusCode: 502 });
+  const param = (n) => ((prep.json.parameter || []).find((p) => p.name === n) || {}).valueString;
+  const digest = param('digest');
+  if (digest && v.signing_service_url) {
+    const sig = await request({ method: 'POST', url: v.signing_service_url, headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(h.Authorization ? { Authorization: h.Authorization } : {}) },
+      body: { digest, algorithm: param('algorithm') || 'RS1', timestamp: param('timestamp') || new Date().toISOString(), prescriptionId: rxId } });
+    if (sig.status >= 300 || !sig.json || !sig.json.signature) throw bad(`NHS EPS: the signing service did not return a signature (HTTP ${sig.status}). The prescriber must sign with their smartcard or CIS2.`, { statusCode: 502 });
+    bundle.entry.push({ fullUrl: `urn:uuid:${crypto.randomUUID()}`, resource: { resourceType: 'Provenance', recorded: param('timestamp') || new Date().toISOString(),
+      target: [{ reference: bundle.entry[0].fullUrl }], agent: [{ who: { reference: bundle.entry.find((e) => e.resource.resourceType === 'Practitioner').fullUrl } }],
+      signature: [{ type: [{ system: 'urn:iso-astm:E1762-95:2013', code: '1.2.840.10065.1.12.1.1' }], when: param('timestamp') || new Date().toISOString(),
+        who: { reference: bundle.entry.find((e) => e.resource.resourceType === 'Practitioner').fullUrl }, data: sig.json.signature }] } });
+  }
+  const sub = await request({ method: 'POST', url: `${base(cfg)}/$process-message`, headers: { ...headers, 'X-Request-ID': crypto.randomUUID() }, body: bundle, ...tls });
+  if (sub.status >= 300) throw bad(`NHS EPS: the prescription was refused (HTTP ${sub.status})${sub.json && sub.json.issue ? `: ${(sub.json.issue[0] || {}).diagnostics || ''}` : ''}.`, { statusCode: 502 });
+  return { reference: rxId };
 }
 
 function pick(json, keys) {
@@ -249,7 +304,8 @@ function pick(json, keys) {
 
 /**
  * Send one prescription. Throws 422 with `code` when something the prescriber can fix is
- * missing: patient_id_missing / patient_id_invalid, prescriber_id_missing / prescriber_id_invalid.
+ * missing: patient_id_missing / patient_id_invalid, prescriber_id_missing / prescriber_id_invalid,
+ * product_code_missing / product_code_invalid (England: dm+d). Numbers already given are saved first.
  */
 async function send(req, prescriptionId, body = {}) {
   const db = req.db;
@@ -265,6 +321,7 @@ async function send(req, prescriptionId, body = {}) {
   let patientId = String(body.patientNationalId || patient.national_health_id || '').trim().toUpperCase().replace(/\s+/g, '');
   if (!patientId) throw unfixable('patient_id_missing', `Enter the patient's ${c.patientId.label}.`, c.patientId.label, c.patientId.example);
   if (!new RegExp(c.patientId.pattern).test(patientId)) throw unfixable('patient_id_invalid', `${c.patientId.label} has the wrong format${c.patientId.example ? ` (e.g. ${c.patientId.example})` : ''}.`, c.patientId.label, c.patientId.example);
+  if (c.patientId.checksum === 'nhs' && !nhsNumberValid(patientId)) throw unfixable('patient_id_invalid', 'That NHS number fails its check digit.', c.patientId.label, c.patientId.example);
   const prescriberUser = rx.provider_id || req.user.id;
   const { rows: [prov] } = await db.query('SELECT id, first_name, last_name, prescriber_registration_id FROM public.providers WHERE id::text = $1::text', [prescriberUser]);
   const { rows: [usr] } = await db.query('SELECT first_name, last_name FROM public.users WHERE id::text = $1::text', [prescriberUser]);
@@ -274,6 +331,10 @@ async function send(req, prescriptionId, body = {}) {
   if (!new RegExp(c.prescriberId.pattern).test(prescriberId)) throw unfixable('prescriber_id_invalid', `${c.prescriberId.label} has the wrong format${c.prescriberId.example ? ` (e.g. ${c.prescriberId.example})` : ''}.`, c.prescriberId.label, c.prescriberId.example);
   if (body.patientNationalId && patientId !== patient.national_health_id) await db.query('UPDATE patients SET national_health_id = $2 WHERE id = $1', [patient.id, patientId]);
   if (body.prescriberId && prov && prescriberId !== prov.prescriber_registration_id) await db.query('UPDATE public.providers SET prescriber_registration_id = $2 WHERE id = $1', [prov.id, prescriberId]);
+  let productCode = String(body.productCode || rx.national_product_code || '').trim().replace(/\s+/g, '');
+  if (c.productCode.required && !productCode) throw unfixable('product_code_missing', `Enter the ${c.productCode.label} for ${rx.medication_name}.`, c.productCode.label, c.productCode.example);
+  if (productCode && c.productCode.pattern && !new RegExp(c.productCode.pattern).test(productCode)) throw unfixable('product_code_invalid', `${c.productCode.label} has the wrong format.`, c.productCode.label, c.productCode.example);
+  if (body.productCode && productCode !== rx.national_product_code) { await db.query('UPDATE prescriptions SET national_product_code = $2 WHERE id = $1', [rx.id, productCode]); rx.national_product_code = productCode; }
 
   const bundle = buildBundle(cfg, { rx, patient, prescriber, prescriberId, patientId });
   let result; let isSimulated = false;
@@ -283,7 +344,9 @@ async function send(req, prescriptionId, body = {}) {
     } else {
       const token = await accessToken(cfg);
       const h = headersFor(cfg, token); const tls = { cert: cfg.values.client_cert, key: cfg.values.client_key };
-      if (c.flow === 'erezept-task') {
+      if (c.flow === 'nhs-eps') {
+        result = await sendNhsEps(cfg, bundle, h, tls);
+      } else if (c.flow === 'erezept-task') {
         const created = await request({ method: 'POST', url: `${base(cfg)}/Task/$create`, headers: h, body: { resourceType: 'Parameters', parameter: [{ name: 'workflowType', valueCoding: { system: 'https://gematik.de/fhir/erp/CodeSystem/GEM_ERP_CS_FlowType', code: '160' } }] }, ...tls });
         if (created.status >= 300 || !created.json) throw bad(`E-Rezept: the gateway refused to create the task (HTTP ${created.status}).`, { statusCode: 502 });
         const task = created.json;
@@ -320,5 +383,5 @@ async function status(db, prescriptionId) {
 
 module.exports = {
   VENDOR, CONNECTORS, EUROPE, defaultFor, practiceCountry, loadConfig, publicView, saveConfig, validate, testConnection,
-  buildBundle, send, status, _setTransport: (fn) => { transport = fn; },
+  buildBundle, send, status, nhsNumberValid, epsPrescriptionId, _setTransport: (fn) => { transport = fn; },
 };

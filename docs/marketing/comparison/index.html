@@ -1,0 +1,175 @@
+<title>AureonCare vs the leaders</title>
+<meta name="claude:search" content="A feature-by-feature comparison of AureonCare practice management software with SimplePractice, Carepatron, Jane, Practice Better, Tebra and eClinicalWorks. A dot matrix shows full, partial or no support for 26 features in four groups, with a coverage score per product, a list-price table and an honest list of gaps. It resembles a newspaper buyer's guide or a competitive scorecard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* VOICE work: a buyer's guide from a newspaper's technology desk
+   IDEA the printed comparison grid in a buyer's guide, with a verdict at the top
+   PICTURE the dot matrix itself, AureonCare's column lit; coverage bars beside the title
+   COLOUR brand navy ground and cyan-to-blue accent from the AureonCare design system; white in light
+   TYPE system UI stack (the design system loads no web font), weight contrast for hierarchy
+   LAYOUT laptop: finding left, coverage bars right, matrix full width below; phone: title, bars, matrix in a scroller */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1220);--panel:light-dark(#f4f7fb,#111a2e);--ink:light-dark(#0f172a,#e8eef8);--sub:light-dark(#475569,#a9b6c9);--rule:light-dark(#dde3ec,#22304a);--acc:light-dark(#0b63ce,#38bdf8);--accsoft:light-dark(#e6f0fc,#0e2a44);--dot:light-dark(#334155,#c6d1e1);--warn:light-dark(#9a4d00,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:750}
+h2{font-size:22px;line-height:1.2;letter-spacing:-.01em;margin:0 0 6px}
+.lede{font-size:17px;color:var(--sub);max-width:60ch;margin:0}
+.lede b{color:var(--ink)}
+.asof{font-size:13px;color:var(--sub);margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chips button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.score h3{font-size:14px;font-weight:600;margin:0 0 10px;color:var(--sub)}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;padding:5px 0;font-size:14px}
+.bar .t{height:14px;background:var(--panel);border-radius:3px;overflow:hidden}
+.bar .f{height:100%;background:var(--dot);border-radius:3px;transition:width .35s}
+.bar.me .f{background:var(--acc)}
+.bar.me .n{font-weight:700}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.mx th,.mx td{padding:9px 6px;border-bottom:1px solid var(--rule);text-align:center;font-size:14px}
+.mx th:first-child,.mx td:first-child{text-align:left;padding-left:0}
+.mx thead th{font-size:13px;font-weight:650;vertical-align:bottom;line-height:1.2}
+.mx .me{background:var(--accsoft)}
+.mx .grp td{border-bottom:2px solid var(--ink);font-weight:700;padding-top:22px;font-size:15px}
+.mx td .note{display:block;font-size:13px;color:var(--sub);font-weight:400}
+.d{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle}
+.d.y{background:var(--dot)}.d.p{background:linear-gradient(90deg,var(--dot) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--dot)}.d.n{box-shadow:inset 0 0 0 1.5px var(--rule)}
+.me .d.y{background:var(--acc)}.me .d.p{background:linear-gradient(90deg,var(--acc) 50%,transparent 50%);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--sub);margin:14px 0 4px}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.pr th,.pr td{text-align:left;padding:9px 8px 9px 0;border-bottom:1px solid var(--rule);font-size:14px;vertical-align:top}
+.pr th{font-size:13px;color:var(--sub);font-weight:600}
+.pr td:nth-child(2){white-space:nowrap;font-weight:650}
+.pr tr.me td{color:var(--acc)}
+ul.gap{margin:0;padding-left:1.1em}
+ul.gap li{margin:0 0 9px}
+ul.gap b{font-weight:650}
+.src{font-size:13px;color:var(--sub);border-top:1px solid var(--rule)}
+.src a{color:var(--acc)}
+@media(max-width:860px){.top,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.mx th,.mx td{padding:8px 3px;font-size:13px}.mx td:first-child{min-width:9.5em}.d{width:12px;height:12px}}
+@media(prefers-reduced-motion:reduce){.bar .f{transition:none}}
+</style>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1>AureonCare covers more specialties and countries. The leaders are ahead on US billing.</h1>
+    <p class="lede">Across 26 features, <b>AureonCare scores highest</b>, mainly from dental charting, nutrition, homeopathy, 42 CFR Part 2 and European e-prescribing, which no other product here covers together. It is behind on <b>live insurance claims and ONC certification</b>, and its HIPAA BAA chain is not complete yet.</p>
+    <div class="chips" role="group" aria-label="Feature group">
+      <button type="button" data-g="all" aria-pressed="true">All 26</button>
+      <button type="button" data-g="Scheduling and patients" aria-pressed="false">Scheduling</button>
+      <button type="button" data-g="Clinical" aria-pressed="false">Clinical</button>
+      <button type="button" data-g="Billing" aria-pressed="false">Billing</button>
+      <button type="button" data-g="Platform and compliance" aria-pressed="false">Platform</button>
+    </div>
+    <p class="asof">As of 13 December 2026, from each vendor's published features and pricing. Competitor ratings are our reading of public material; check with the vendor before quoting. The 26 features lean toward what AureonCare was built for: a US practice that bills insurance should weigh the Billing rows most.</p>
+  </div>
+  <div class="score">
+    <h3 id="scoreHead">Coverage, all 26 features (full = 1, partial = ½)</h3>
+    <div id="bars"></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Feature by feature</h2>
+  <div class="key"><span><i class="d y"></i>Included</span><span><i class="d p"></i>Partial, add-on or awaiting go-live</span><span><i class="d n"></i>Not offered or not found</span></div>
+  <div class="scroll"><table class="mx" id="mx"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>List price for one clinician</h2>
+    <div class="scroll"><table class="pr">
+      <thead><tr><th>Product</th><th>From, per month</th><th>What that buys</th></tr></thead>
+      <tbody>
+        <tr class="me"><td>AureonCare</td><td>€49</td><td>Per practice, 1 clinician; Pro €79 for 3; free trial</td></tr>
+        <tr><td>Carepatron</td><td>Free</td><td>Paid plans about $29–49 per user; prices vary by source</td></tr>
+        <tr><td>Practice Better</td><td>$35</td><td>Starter; Professional $69, Plus $99; e-prescribing $49 extra</td></tr>
+        <tr><td>SimplePractice</td><td>$49</td><td>Starter; Essential $79, Plus $99; e-prescribing $49 extra; per-claim fees</td></tr>
+        <tr><td>Jane</td><td>$59</td><td>Balance, 20 visits a month; Practice $79; insurance billing $20 extra</td></tr>
+        <tr><td>Tebra</td><td>$225–799</td><td>Per provider, by role and bundle; quoted in a demo</td></tr>
+        <tr><td>eClinicalWorks</td><td>$499–599</td><td>Per provider; EHR only or with practice management</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div>
+    <h2>Where AureonCare is behind</h2>
+    <ul class="gap">
+      <li><b>Live claims.</b> 837P and 837D files are built, but Availity, SSI and Optum need contracts before the first live submission.</li>
+      <li><b>HIPAA.</b> The safeguards are in place, but the database host's BAA needs a paid plan, so the badge says "HIPAA safeguards", not "compliant".</li>
+      <li><b>Certification.</b> Not ONC-certified, which US practices billing Medicare incentive programmes need. Tebra and eClinicalWorks are.</li>
+      <li><b>US e-prescribing.</b> Surescripts is built but needs certification and a contract.</li>
+      <li><b>Track record.</b> New on G2 and Capterra, so few reviews yet against thousands for SimplePractice and Jane.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band src"><div class="wrap">
+  <p>Pricing sources, checked December 2026: <a href="https://simplepractice.com/pricing/">SimplePractice</a>, <a href="https://www.g2.com/products/carepatron/pricing">Carepatron (G2)</a>, <a href="https://jane.app/pricing">Jane</a>, <a href="https://www.capterra.com/p/159263/Better/pricing/">Practice Better (Capterra)</a>, <a href="https://www.carepatron.com/comparison/tebra-pricing">Tebra (Carepatron summary)</a>, <a href="https://www.eclinicalworks.com/products-services/pricing/">eClinicalWorks</a>. Several sources disagree on recent price changes; vendor pages win.</p>
+  <p>AureonCare entries reflect what is built. "Partial" on AureonCare means built but waiting on an outside contract or onboarding.</p>
+</div></section>
+
+<script>
+{
+const V=[["AureonCare","AureonCare"],["SimplePractice","Simple­Practice"],["Carepatron","Care­patron"],["Jane","Jane"],["Practice Better","Practice Better"],["Tebra","Tebra"],["eClinicalWorks","eClinical­Works"]];
+// y = included, p = partial/add-on/awaiting go-live, n = not offered or not found
+const F=[
+["Scheduling and patients","Online booking","yyyyyyy"],
+["Scheduling and patients","Patient portal","yyyyyyy"],
+["Scheduling and patients","Patient mobile app","ypypypy"],
+["Scheduling and patients","Staff mobile app","yyypyyy"],
+["Scheduling and patients","Telehealth","yyyyyyy"],
+["Scheduling and patients","Group sessions and classes","ypyyynn"],
+["Scheduling and patients","SMS reminders","yyyyyyy"],
+["Scheduling and patients","WhatsApp messaging","ynnnnnn"],
+["Clinical","Specialty packs on setup","yppypyp","Services, forms, templates per specialty"],
+["Clinical","Dental chart and treatment plans","ynnnnnp"],
+["Clinical","Scored outcome measures","yyyyypy","PHQ-9, GAD-7 and similar"],
+["Clinical","Meal plans and food diary","ynpnynn"],
+["Clinical","Homeopathic remedies and full repertory","ynnnnnn","Kent-based, 74,481 rubrics; Kent in German"],
+["Clinical","US e-prescribing","pppnpyy","AureonCare: awaiting Surescripts"],
+["Clinical","European e-prescribing (6 countries, NHS EPS)","pnnnnnn","AureonCare: awaiting national onboarding"],
+["Clinical","42 CFR Part 2 consents and entry flags","ynnnnnp"],
+["Billing","Card payments, saved cards, autopay","yyyyyyy"],
+["Billing","Insurance claims (837P)","pyypypy","AureonCare: awaiting clearinghouse contract"],
+["Billing","Dental claims (837D) and ADA form","pnnnnnp"],
+["Billing","Eligibility checks","pyypnyy"],
+["Billing","Superbills","yyyyyyy"],
+["Platform and compliance","Interface in 5 languages incl. Arabic","yppppnp","EN, DE, FR, ES, AR"],
+["Platform and compliance","AI note drafting","pyyyyyy"],
+["Platform and compliance","Multi-location","yyyyyyy"],
+["Platform and compliance","Signed HIPAA BAA","pyyyyyy","AureonCare: host BAA pending"],
+["Platform and compliance","ONC-certified EHR","nnnnnyy"]];
+const mx=document.getElementById('mx'),bars=document.getElementById('bars'),head=document.getElementById('scoreHead');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lab={y:'Included',p:'Partial',n:'Not offered'};
+function render(g){
+  const rows=F.filter(f=>g==='all'||f[0]===g);
+  let html='<thead><tr><th scope="col">Feature</th>'+V.map((v,i)=>`<th scope="col"${i===0?' class="me"':''}>${v[1]}</th>`).join('')+'</tr></thead><tbody>';
+  let last='';
+  rows.forEach(f=>{
+    if(f[0]!==last){html+=`<tr class="grp"><td colspan="${V.length+1}">${esc(f[0])}</td></tr>`;last=f[0];}
+    html+=`<tr><td>${esc(f[1])}${f[3]?`<span class="note">${esc(f[3])}</span>`:''}</td>`+[...f[2]].map((c,i)=>`<td${i===0?' class="me"':''}><i class="d ${c}" role="img" aria-label="${esc(V[i][0])}: ${lab[c]}"></i></td>`).join('')+'</tr>';
+  });
+  mx.innerHTML=html+'</tbody>';
+  const sc=V.map((v,i)=>({n:v[0],s:rows.reduce((a,f)=>a+(f[2][i]==='y'?1:f[2][i]==='p'?.5:0),0)}));
+  const max=rows.length;
+  sc.sort((a,b)=>b.s-a.s);
+  head.textContent=`Coverage, ${g==='all'?'all '+max+' features':g.toLowerCase()+' ('+max+')'} (full = 1, partial = ½)`;
+  bars.innerHTML=sc.map(x=>`<div class="bar${x.n==='AureonCare'?' me':''}"><span class="n">${esc(x.n)}</span><span class="t"><span class="f" style="display:block;width:${(x.s/max*100).toFixed(1)}%"></span></span><span class="v">${String(x.s).replace('.5','½')}</span></div>`).join('');
+}
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  render(b.dataset.g);
+}));
+render('all');
+}
+</script>

@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { AlertTriangle, ArrowLeft, ClipboardList, FileText, NotebookPen, Search, Users } from 'lucide-react-native';
 import { QuickNoteSheet } from '@/components/QuickNoteSheet';
+import { EntryActionsSheet, type EntryTarget } from '@/components/EntryActionsSheet';
+import { canMarkPart2, canSendEuErx, entryKey, protectedSet, type EuErxStatus, type Part2Table } from '@/lib/entryActions';
 import { useNavigation } from '@react-navigation/native';
 import { useSession } from '@/context/SessionContext';
 import { useActivePatient } from '@/context/ActivePatientContext';
@@ -122,7 +124,7 @@ export const StaffPatientsScreen: React.FC = () => {
 const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({ patient, onBack }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { api, can } = useSession();
+  const { api, can, role } = useSession();
   const { gutter, isSplit } = useLayout();
 
   const prescriptions = useResource<Prescription[]>(() => api.listPrescriptions(patient.id), [api, patient.id]);
@@ -138,6 +140,12 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
   const canClinical = can('ehr');
   const canWriteNotes = can('ehr', 'create');
   const [noteFor, setNoteFor] = useState<{ id: string; name: string } | null>(null);
+  const [target, setTarget] = useState<EntryTarget | null>(null);
+  const part2 = useResource(async () => protectedSet(await api.part2Entries(patient.id).catch(() => null)), [api, patient.id]);
+  const erx = useResource<EuErxStatus | null>(() => api.euErxStatus().catch(() => null), [api]);
+  const mayMark = canMarkPart2(role);
+  const marked = (t: Part2Table, id: string | number) => !!part2.data?.has(entryKey(t, id));
+  const refreshAll = () => { part2.refresh(); prescriptions.refresh(); };
 
   return (
     <ScrollView contentContainerStyle={[styles.detail, { paddingHorizontal: gutter }]}>
@@ -199,15 +207,22 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
             <Text style={styles.muted}>{patient.current_medications || 'None recorded'}</Text>
           ) : (
             (prescriptions.data ?? []).slice(0, 6).map((p) => (
-              <View key={String(p.id)} style={styles.listRow}>
+              <Pressable key={String(p.id)} style={styles.listRow}
+                disabled={!(mayMark || canSendEuErx(erx.data))}
+                accessibilityRole="button" accessibilityHint="Part 2 and e-prescription actions"
+                onPress={() => setTarget({ table: 'prescriptions', id: String(p.id),
+                  title: p.medication_name ?? p.brand_name ?? p.generic_name ?? 'Medication',
+                  subtitle: [p.dosage, p.frequency].filter(Boolean).join(' · '), erxReference: p.erx_reference ?? null })}>
                 <View style={styles.grow}>
                   <Text style={styles.listTitle}>
                     {p.medication_name ?? p.brand_name ?? p.generic_name ?? 'Medication'}
                   </Text>
                   <Text style={styles.meta}>{[p.dosage, p.frequency].filter(Boolean).join(' · ')}</Text>
                 </View>
+                {marked('prescriptions', p.id) ? <Chip label="Part 2" tone="danger" /> : null}
+                {p.erx_reference ? <Chip label="Sent" tone="success" /> : null}
                 {p.status ? <Chip label={humanStatus(p.status)} tone="neutral" /> : null}
-              </View>
+              </Pressable>
             ))
           )}
         </Card>
@@ -220,15 +235,19 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
             <Text style={styles.muted}>{diagnoses.loading ? 'Loading…' : 'None recorded'}</Text>
           ) : (
             (diagnoses.data ?? []).slice(0, 6).map((d) => (
-              <View key={String(d.id)} style={styles.listRow}>
+              <Pressable key={String(d.id)} style={styles.listRow} disabled={!mayMark}
+                accessibilityRole="button" accessibilityHint="Part 2 actions"
+                onPress={() => setTarget({ table: 'diagnosis', id: String(d.id), title: d.diagnosis_name,
+                  subtitle: [d.diagnosis_code, formatDate(d.diagnosed_date)].filter(Boolean).join(' · ') })}>
                 <View style={styles.grow}>
                   <Text style={styles.listTitle}>{d.diagnosis_name}</Text>
                   <Text style={styles.meta}>
                     {[d.diagnosis_code, formatDate(d.diagnosed_date)].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
+                {marked('diagnosis', d.id) ? <Chip label="Part 2" tone="danger" /> : null}
                 {d.status ? <Chip label={humanStatus(d.status)} tone="neutral" /> : null}
-              </View>
+              </Pressable>
             ))
           )}
         </Card>
@@ -244,13 +263,17 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
               const file = (r.attachments ?? []).find((a) => a?.messageAttachmentId);
               return (
                 <View key={r.id} style={styles.docItem}>
-                  <View style={styles.listRow}>
+                  <Pressable style={styles.listRow} disabled={!mayMark}
+                    accessibilityRole="button" accessibilityHint="Part 2 actions"
+                    onPress={() => setTarget({ table: 'medical_records', id: String(r.id), title: r.title ?? r.record_type ?? 'Record',
+                      subtitle: formatDate(r.record_date) })}>
                     <View style={styles.grow}>
                       <Text style={styles.listTitle}>{r.title ?? r.record_type}</Text>
                       <Text style={styles.meta}>{formatDate(r.record_date)}</Text>
                     </View>
+                    {marked('medical_records', r.id) ? <Chip label="Part 2" tone="danger" /> : null}
                     {r.review_status === 'pending_review' ? <Chip label="Awaiting review" tone="warning" /> : null}
-                  </View>
+                  </Pressable>
                   {file?.messageAttachmentId ? (
                     <DocumentActions
                       doc={{ kind: 'record', recordId: r.id, attachmentId: file.messageAttachmentId, name: file.originalName }}
@@ -266,6 +289,13 @@ const PatientSummary: React.FC<{ patient: PatientRow; onBack: () => void }> = ({
         {docError ? <ErrorNote message={docError} /> : null}
       </View>
       <QuickNoteSheet patient={noteFor} onClose={() => setNoteFor(null)} onSaved={() => { records.refresh?.(); }} />
+      <EntryActionsSheet
+        target={target}
+        isProtected={target ? marked(target.table, target.id) : false}
+        erx={erx.data ?? null}
+        onClose={() => setTarget(null)}
+        onChanged={refreshAll}
+      />
     </ScrollView>
   );
 };

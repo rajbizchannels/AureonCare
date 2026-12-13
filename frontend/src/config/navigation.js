@@ -433,6 +433,15 @@ export const getNavigation = (t = {}) => [
             access: 'ehr',
             feature: 'homeopathy',
           },
+          {
+            id: 'clinical.repertory',
+            label: 'Repertory',
+            description: 'Rubric search and repertorisation',
+            icon: BookOpen,
+            module: 'repertory',
+            access: 'ehr',
+            feature: 'homeopathy',
+          },
         ],
       },
       {
@@ -996,9 +1005,18 @@ export const getNavigation = (t = {}) => [
             whatsapp: true, // hidden for US practices
           },
           {
+            id: 'settings.sms',
+            label: 'SMS reminders',
+            description: 'Text appointment reminders through Twilio or Vonage',
+            icon: MessageSquare,
+            module: 'admin',
+            tab: ADMIN_TABS.SMS,
+            access: 'adminPanel',
+          },
+          {
             id: 'settings.euErx',
             label: 'E-prescribing (Europe)',
-            description: 'E-Rezept, ordonnance numérique and other national services',
+            description: 'E-Rezept, NHS EPS, ordonnance numérique and other national services',
             icon: Pill,
             module: 'admin',
             tab: ADMIN_TABS.EU_ERX,

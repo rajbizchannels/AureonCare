@@ -1,5 +1,5 @@
 /**
- * European e-prescribing networks, one connector per country.
+ * European and UK e-prescribing networks, one connector per country.
  *
  * None of these national services lets ordinary practice software connect on its own. Each needs:
  *   - software certification or accreditation for e-prescribing in that country, or a contract with
@@ -186,6 +186,34 @@ const CONNECTORS = {
       'Test in Sandbox, then switch to Production. Each prescriber enters their förskrivarkod once.',
     ],
   },
+  GB: {
+    country: 'GB', countryName: 'United Kingdom (England)', network: 'NHS EPS', operator: 'NHS England (Electronic Prescription Service)',
+    flow: 'nhs-eps',
+    patientId: { label: 'NHS number', pattern: '^[0-9]{10}$', example: '9449304130', checksum: 'nhs' },
+    prescriberId: { label: 'Professional registration number (GMC, NMC, GPhC, HCPC)', pattern: '^[A-Z0-9]{6,12}$', example: 'G1234567' },
+    productCode: { system: 'http://snomed.info/sct', label: 'dm+d code (SNOMED CT)', required: true, pattern: '^[0-9]{6,18}$', example: '39732311000001104' },
+    fields: [
+      F.endpoint('The EPS FHIR API base on the NHS API platform, e.g. https://int.api.service.nhs.uk/electronic-prescriptions/FHIR/R4 (integration) or the production address after assurance.'),
+      F.tokenUrl, { ...F.clientId, required: true, label: 'NHS API platform application key (client ID)' }, { ...F.clientSecret, label: 'NHS API platform application secret' },
+      { key: 'ods_code', label: 'ODS code of the practice', kind: 'text', required: true, pattern: '^[A-Z0-9]{3,6}$' },
+      { key: 'session_urid', label: 'NHSD-Session-URID (the prescriber role on the smartcard / CIS2)', kind: 'text' },
+      { key: 'signing_service_url', label: 'Signing service URL (smartcard / CIS2 signing)', kind: 'url', help: 'EPS prescriptions are signed with the prescriber\'s NHS smartcard or CIS2 credential. Enter the address of your signing service; it receives the digest from $prepare and returns the signature.' },
+    ],
+    requirements: [
+      'Onboarding with NHS England for the EPS FHIR prescribing API: DTAC, clinical safety (DCB0129 for the supplier, DCB0160 for the practice), the Supplier Conformance Assessment List (SCAL) and EPS compliance testing in the integration environment.',
+      'NHS CIS2 authentication for each prescriber, and an NHS smartcard or CIS2 authenticator to sign prescriptions.',
+      'An ODS code for the practice, and each prescriber registered in the Spine directory (SDS) with a prescribing role.',
+      'Prescribed items coded in dm+d (the NHS Dictionary of Medicines and Devices).',
+      'England only: Wales, Scotland and Northern Ireland run their own systems.',
+    ],
+    steps: [
+      'Register on the NHS developer hub (digital.nhs.uk/developer) and create an application for the Electronic Prescription Service FHIR API in the integration environment.',
+      'Complete NHS England onboarding: DTAC, DCB0129 / DCB0160 clinical safety, SCAL and EPS conformance testing.',
+      'Set up NHS CIS2 sign-in and smartcard (or CIS2) signing for prescribers; enter your signing service address.',
+      'Enter the API address, application key and secret, the token URL and the practice ODS code here. Test in Sandbox, then switch to Production after NHS England approval.',
+      'Each prescriber enters their professional registration number once. Patients need their NHS number; each item needs its dm+d code.',
+    ],
+  },
   EU: {
     country: 'EU', countryName: 'Other EU / EEA country', network: 'FHIR e-prescription gateway', operator: 'Your national service or gateway (HL7 Europe / MyHealth@EU profiles)',
     flow: 'fhir-bundle',
@@ -211,7 +239,8 @@ const CONNECTORS = {
 };
 
 // Countries whose practices may use these connectors (EU + EEA + CH).
-const EUROPE = new Set(['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH']);
+// GB (England: NHS EPS) is included although outside the EU.
+const EUROPE = new Set(['GB', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO', 'CH']);
 
 /** The connector for a practice country: its own if there is one, else the generic FHIR gateway. */
 const defaultFor = (country) => (CONNECTORS[country] ? country : 'EU');

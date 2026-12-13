@@ -172,4 +172,37 @@ const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 1
   // ── Switching country resets secrets ───────────────────────────────────────────
   const sw = await call('PUT', '/api/eu-erx/config', Fr.admin.token, { connector: 'IT', environment: 'sandbox', enabled: true, values: {} });
   check('switching connector does not carry secrets over', sw.status === 200 && sw.body.connector === 'IT' && !sw.body.secretsSet.password);
+
+  // ── England: NHS EPS ───────────────────────────────────────────────────────────
+  const Gb = await mk('England', 'GB');
+  const gst = await call('GET', '/api/eu-erx/status', Gb.doctor.token);
+  check('GB: available, NHS EPS suggested', gst.body.available && gst.body.connector === 'GB' && gst.body.network === 'NHS EPS');
+  check('EPS id: format and Mod 37-2 check character', /^[0-9A-F]{6}-A83008-[0-9A-F]{5}[0-9A-Z+]$/.test(E.epsPrescriptionId('A83008')));
+  check('NHS number check digit', E.nhsNumberValid('9449304130') && !E.nhsNumberValid('9449304131'));
+  await call('PUT', '/api/eu-erx/config', Gb.admin.token, { connector: 'GB', environment: 'sandbox', enabled: true, values: {} });
+  const g1 = await Gb.rx();
+  const gBad = await call('POST', `/api/eu-erx/prescriptions/${g1}/send`, Gb.doctor.token, { patientNationalId: '9449304131', prescriberId: 'G1234567' });
+  check('NHS number with a wrong check digit refused', gBad.status === 422 && gBad.body.code === 'patient_id_invalid' && /check digit/.test(gBad.body.error));
+  const gNoDmd = await call('POST', `/api/eu-erx/prescriptions/${g1}/send`, Gb.doctor.token, { patientNationalId: '944 930 4130', prescriberId: 'G1234567' });
+  check('EPS needs a dm+d code: 422 product_code_missing', gNoDmd.status === 422 && gNoDmd.body.code === 'product_code_missing' && /dm\+d/.test(gNoDmd.body.label));
+  const gSim = await call('POST', `/api/eu-erx/prescriptions/${g1}/send`, Gb.doctor.token, { productCode: '39732311000001104' });
+  check(`simulated EPS prescription ID (got ${gSim.status} ${JSON.stringify(gSim.body).slice(0,200)})`, gSim.status === 200 && gSim.body.simulated && /^[0-9A-F]{6}-A00000-[0-9A-F]{5}[0-9A-Z+]$/.test(gSim.body.reference));
+  const { rows: [gRow] } = await pool.query(`SELECT national_product_code FROM ${Gb.schema}.prescriptions WHERE id = $1`, [g1]);
+  check('dm+d code saved on the prescription', gRow.national_product_code === '39732311000001104');
+  check('GB production needs the ODS code', (await call('PUT', '/api/eu-erx/config', Gb.admin.token, { connector: 'GB', environment: 'production', enabled: true, values: { endpoint: 'https://int.api.service.nhs.uk/electronic-prescriptions/FHIR/R4', client_id: 'k', client_secret: 's' } })).body.problems.some((p) => /ODS/.test(p)));
+  await call('PUT', '/api/eu-erx/config', Gb.admin.token, { connector: 'GB', environment: 'production', enabled: true, values: { endpoint: 'https://int.api.service.nhs.uk/electronic-prescriptions/FHIR/R4', token_url: 'https://int.api.service.nhs.uk/oauth2/token', client_id: 'k', client_secret: 's', ods_code: 'A83008', session_urid: '555254242106', signing_service_url: 'https://sign.example.test/sign' } });
+  calls.length = 0;
+  reply = (r) => {
+    if (r.url.endsWith('/token')) return { status: 200, json: { access_token: 'nhs-tok' } };
+    if (r.url.endsWith('/$prepare')) return { status: 200, json: { resourceType: 'Parameters', parameter: [{ name: 'digest', valueString: 'ZGlnZXN0' }, { name: 'timestamp', valueString: '2026-12-13T10:00:00+00:00' }, { name: 'algorithm', valueString: 'RS1' }] } };
+    if (r.url.endsWith('/sign')) return { status: 200, json: { signature: 'c2lnbmF0dXJl' } };
+    if (r.url.endsWith('/$process-message')) return { status: 200, json: { resourceType: 'OperationOutcome', issue: [{ severity: 'information', code: 'informational' }] } };
+    return { status: 404, json: {} };
+  };
+  const g2 = await Gb.rx();
+  const gReal = await call('POST', `/api/eu-erx/prescriptions/${g2}/send`, Gb.doctor.token, { productCode: '39732311000001104' });
+  const sub = calls.find((c) => c.url.endsWith('/$process-message'));
+  check('EPS: prepare, sign, process-message', gReal.status === 200 && !gReal.body.simulated && /-A83008-/.test(gReal.body.reference) && calls.some((c) => c.url.endsWith('/$prepare')) && calls.some((c) => c.url.endsWith('/sign')) && sub);
+  check('EPS: session URID and request IDs sent; signature in a Provenance; dm+d coded', sub.headers['NHSD-Session-URID'] === '555254242106' && sub.headers['X-Request-ID'] && sub.body.entry.some((e) => e.resource.resourceType === 'Provenance' && e.resource.signature[0].data === 'c2lnbmF0dXJl')
+    && sub.body.entry[0].resource.medicationCodeableConcept.coding[0].code === '39732311000001104' && sub.body.entry[0].resource.groupIdentifier.value === gReal.body.reference);
 })().then(() => report(), report);
