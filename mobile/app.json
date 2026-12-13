@@ -3,6 +3,14 @@
     "name": "AureonCare",
     "slug": "aureoncare",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
     "scheme": "aureoncare",
     "icon": "./assets/icon.png",

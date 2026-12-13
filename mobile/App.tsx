@@ -4,6 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { SessionProvider } from '@/context/SessionContext';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { BiometricGate } from '@/components/BiometricGate';
+import { UpdateBanner } from '@/components/UpdateBanner';
 import { ThemeProvider, useTheme } from '@/theme';
 
 /** Light icons on the dark scheme, dark icons on the light one. */
@@ -21,6 +22,7 @@ export default function App() {
           <BiometricGate>
             <RootNavigator />
           </BiometricGate>
+          <UpdateBanner />
         </SessionProvider>
       </ThemeProvider>
     </SafeAreaProvider>

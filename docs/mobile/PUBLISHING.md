@@ -86,6 +86,13 @@ eas init                      # creates the EAS project; writes extra.eas.projec
 git add app.json && git commit -m "Link EAS project"
 ```
 
+Then turn on over-the-air updates (section 9) for the linked project:
+
+```bash
+eas update:configure          # writes updates.url (https://u.expo.dev/<projectId>) into app.json
+git add app.json && git commit -m "Configure EAS Update"
+```
+
 ### 0.4 Before the first store build
 
 - [ ] `react-native` matches what SDK 54 expects. `npx expo-doctor` reported
@@ -522,7 +529,47 @@ and keep it working:
 - [ ] Play: internal → closed → production with a staged rollout.
 - [ ] Watch crash reports (Xcode Organizer, Play Android vitals) for 48 hours
       before going to 100%.
+- [ ] After release, small fixes go out as OTA updates (section 9);
+      bump `expo.version` before the next store build that changes native code.
 - [ ] Tag the release in git: `git tag mobile-v<version>+<build>`.
+
+---
+
+## 9. Over-the-air (OTA) updates
+
+JavaScript and image changes can reach installed apps without a store review,
+through EAS Update. Anything native (a new Expo module or plugin, a permission
+string, an SDK upgrade, an icon) still needs a store build.
+
+**What is configured in the repo**
+
+- `expo-updates` is installed. `app.json` has `runtimeVersion.policy:
+  "appVersion"`, so an update only reaches builds with the same `expo.version`.
+- `eas.json` gives each build profile a channel: `development`, `preview`,
+  `production`.
+- The app checks on launch and when it returns to the foreground (at most every
+  30 minutes), downloads in the background, applies the update at the next cold
+  start and shows a "Restart now" banner meanwhile. Development builds don't
+  check.
+
+**Publishing an update**
+
+1. Make sure the change is JavaScript-only. If you added a native module or
+   changed `app.json` plugins or permissions, bump `expo.version` and do a
+   store build instead (sections 2 and 4).
+2. Test on the preview channel first:
+   `eas update --channel preview --message "Fix: …"`, then open a preview
+   build twice (download, then apply).
+3. Publish to production:
+   `eas update --channel production --message "Fix: …"`.
+4. To roll back, republish the previous update: `eas update:republish
+   --group <previous group id>` (`eas update:list` shows the IDs), or roll out
+   gradually with `eas update --channel production --rollout-percentage 10`.
+
+**Store rules.** Both stores allow OTA updates that fix bugs or adjust
+features, as long as they don't change the app's main purpose or add features
+needing new review (Apple guideline 3.3.1(b), Google Play's device and network
+abuse policy). Ship new feature areas in a store build.
 
 ---
 
