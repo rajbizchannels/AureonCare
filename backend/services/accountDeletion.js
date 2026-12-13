@@ -107,7 +107,8 @@ async function preview(pool, personId) {
  * Checks the confirm phrase and a fresh proof of identity. Throws 400/401/423.
  *   email        the address lockout is counted against
  *   hashes       password hashes that may match (account password, portal password)
- *   socialIds    { userIds: [...] } whose social_auth rows prove identity for a provider token
+ *   body.provider + accessToken (web), or body.mobileCode + codeVerifier (app: a fresh Google or
+ *   Microsoft sign-in through the server's broker) prove a social account instead of a password
  */
 async function verify(pool, body, { email, hashes, personId, scope }) {
   const b = body || {};
@@ -116,6 +117,13 @@ async function verify(pool, body, { email, hashes, personId, scope }) {
   }
   const lock = await lockout.status(pool, scope, email);
   if (lock.locked) throw err(423, lock.message, { locked: true });
+  // The app confirms a Google/Microsoft account by signing in again through the server's broker
+  // (services/mobileOAuth.js): it sends the one-time handoff code and its PKCE verifier, never a token.
+  if (b.mobileCode && b.codeVerifier) {
+    const r = await require('./mobileOAuth').redeem(pool, { code: b.mobileCode, codeVerifier: b.codeVerifier });
+    if (r.error) throw err(401, 'That sign-in could not be confirmed. Please sign in with it again.');
+    b.provider = r.provider; b.accessToken = r.accessToken;
+  }
   if (b.provider && b.accessToken) {
     let verified;
     try { verified = await validateSocialToken(b.provider, b.accessToken); } catch (_) { verified = null; }

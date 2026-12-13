@@ -1381,7 +1381,7 @@ export class ApiClient {
    * `POST /patient-portal/:id/account/delete`. Errors (400 field, 401 wrong
    * password, 423 locked, 409 blockers) come back with the server's wording.
    */
-  deleteOwnAccount(body: { confirm: string; password: string }): Promise<{ deleted?: boolean; message?: string }> {
+  deleteOwnAccount(body: { confirm: string } & ({ password: string } | { mobileCode: string; codeVerifier: string })): Promise<{ deleted?: boolean; message?: string }> {
     const portal = this.credential?.kind === 'portal';
     return this.request(portal ? `${this.deletionBase()}/delete` : '/account', {
       method: portal ? 'POST' : 'DELETE',

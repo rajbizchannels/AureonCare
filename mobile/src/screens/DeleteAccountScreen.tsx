@@ -7,8 +7,10 @@ import { useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
 import { accountDeletionMailto } from '@/lib/legal';
 import {
-  blockerText, deletionBody, deletionProblem, normaliseSummary, type DeletionSummary,
+  blockerText, deletionBody, deletionProblem, normaliseSummary, providerDeletionBody, type DeletionSummary,
 } from '@/lib/accountDeletion';
+import { SocialSignInButton } from '@/components/SocialSignInButton';
+import { PROVIDER_LABEL, type Provider } from '@/lib/socialSignIn';
 import { radius, space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 
@@ -19,20 +21,21 @@ import { makeStyles, useTheme } from '@/theme';
  * the password. Every refusal is the server's sentence, shown as-is. On
  * success the session ends and sign-in says the account was deleted.
  *
- * An account that signs in only with Google or Microsoft has no password to
- * give here: the server would take a fresh provider token, which the app's
- * server-brokered sign-in does not hand to the phone. The email request stays
- * for that case, and for anyone who would rather ask a person.
+ * An account that signs in with Google or Microsoft confirms by signing in
+ * with it again: the app runs the server-brokered sign-in and sends the
+ * one-time code and its PKCE verifier (never a provider token); the server
+ * checks the provider account is this person's. The email request stays for
+ * anyone who would rather ask a person.
  */
 export const DeleteAccountScreen: React.FC = () => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { api, account, accountDeleted } = useSession();
+  const { api, account, accountDeleted, confirmWithProvider } = useSession();
   const { gutter, maxContentWidth } = useLayout();
   const [phrase, setPhrase] = useState('');
   const [password, setPassword] = useState('');
   const [problem, setProblem] = useState<{ field: string | null; message: string } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<false | 'password' | Provider>(false);
   const [blockers, setBlockers] = useState<DeletionSummary['blockers'] | null>(null);
 
   const raw = useResource(() => api.getDeletionSummary(), [api]);
@@ -48,10 +51,17 @@ export const DeleteAccountScreen: React.FC = () => {
     );
   }, [account?.email]);
 
-  const run = useCallback(async () => {
-    setBusy(true);
+  const run = useCallback(async (provider?: Provider) => {
+    setBusy(provider ?? 'password');
     try {
-      await api.deleteOwnAccount(deletionBody({ password }, summary));
+      if (provider) {
+        // A fresh sign-in with the provider, then the deletion in the same breath (the code lives two minutes).
+        const proof = await confirmWithProvider(provider);
+        if (!proof) return;
+        await api.deleteOwnAccount(providerDeletionBody(proof, summary));
+      } else {
+        await api.deleteOwnAccount(deletionBody({ password }, summary));
+      }
       setPassword('');
       await accountDeleted();
     } catch (e) {
@@ -64,10 +74,10 @@ export const DeleteAccountScreen: React.FC = () => {
     } finally {
       setBusy(false);
     }
-  }, [api, password, summary, accountDeleted]);
+  }, [api, password, summary, accountDeleted, confirmWithProvider]);
 
-  const submit = useCallback(() => {
-    const p = deletionProblem({ phrase, password }, summary);
+  const submit = useCallback((provider?: Provider) => {
+    const p = deletionProblem({ phrase, password }, summary, { viaProvider: Boolean(provider) });
     if (p) {
       setProblem(p);
       return;
@@ -75,10 +85,12 @@ export const DeleteAccountScreen: React.FC = () => {
     setProblem(null);
     Alert.alert(
       'Delete your account now?',
-      'You will be signed out on every device and cannot sign in again with this account. This cannot be undone.',
+      provider
+        ? `${PROVIDER_LABEL[provider]} will open so you can confirm it is you. You will then be signed out on every device. This cannot be undone.`
+        : 'You will be signed out on every device and cannot sign in again with this account. This cannot be undone.',
       [
         { text: 'Keep my account', style: 'cancel' },
-        { text: 'Delete', style: 'destructive', onPress: () => void run() },
+        { text: provider ? `Continue with ${PROVIDER_LABEL[provider]}` : 'Delete', style: 'destructive', onPress: () => void run(provider) },
       ]
     );
   }, [phrase, password, summary, run]);
@@ -166,11 +178,22 @@ export const DeleteAccountScreen: React.FC = () => {
           ) : null}
           <PrimaryButton
             label="Delete my account"
-            onPress={submit}
-            busy={busy}
-            disabled={!summary.canDelete || busy}
+            onPress={() => submit()}
+            busy={busy === 'password'}
+            disabled={!summary.canDelete || Boolean(busy)}
             style={styles.danger}
           />
+          <Text style={styles.or}>Signed up with Google or Microsoft? Type the phrase above, then confirm with it instead of a password:</Text>
+          {(['google', 'microsoft'] as const).map((p) => (
+            <SocialSignInButton
+              key={p}
+              provider={p}
+              label={`Confirm with ${PROVIDER_LABEL[p]}`}
+              onPress={() => submit(p)}
+              busy={busy === p}
+              disabled={!summary.canDelete || Boolean(busy)}
+            />
+          ))}
         </Card>
       ) : null}
 
@@ -182,7 +205,7 @@ export const DeleteAccountScreen: React.FC = () => {
       >
         <Mail size={16} color={colors.accent} />
         <Text style={styles.emailText}>
-          Sign in with Google or Microsoft only, or prefer to ask a person? Email the privacy office instead.
+          Prefer to ask a person? Email the privacy office instead.
         </Text>
       </Pressable>
     </ScrollView>
@@ -219,6 +242,7 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   form: { gap: space.sm, marginTop: space.sm },
   // dangerFill is the red that white text reads on, in both schemes (danger is a text colour).
   danger: { backgroundColor: c.dangerFill },
+  or: { ...type.sm, color: c.textSecondary, marginTop: space.sm },
   emailRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', paddingVertical: space.md },
   emailText: { ...type.sm, color: c.accent, flex: 1, fontWeight: '600' },
 }));
