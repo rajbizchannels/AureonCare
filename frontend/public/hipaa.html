@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HIPAA and 42 CFR Part 2 — AureonCare</title>
+  <meta name="description" content="How AureonCare safeguards protected health information under HIPAA and supports 42 CFR Part 2 for substance use disorder records." />
+  <link rel="icon" type="image/png" href="/assets/aureoncare-logo.png" />
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;line-height:1.65;color:#1e293b;background:#fff}
+    .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+    header{border-bottom:1px solid #e2e8f0;padding:20px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{height:40px;width:auto}
+    .brand span{font-size:21px;font-weight:700;color:#0f172a}
+    h1{font-size:29px;font-weight:700;color:#0f172a;margin:36px 0 8px}
+    .dates{color:#64748b;font-size:14px;margin-bottom:8px}
+    h2{font-size:19px;font-weight:600;color:#0f172a;margin:32px 0 12px;padding-top:20px;border-top:1px solid #e2e8f0}
+    h3{font-size:15px;font-weight:600;color:#0891b2;margin:18px 0 6px}
+    p{color:#475569;margin-bottom:12px}
+    ol,ul{margin:12px 0 12px 22px;color:#475569}
+    li{margin-bottom:7px}
+    a{color:#0891b2}
+    .banner{background:#ecfeff;border:1px solid #a5f3fc;border-radius:10px;padding:16px;margin:20px 0;color:#155e75;font-size:15px}
+    .tbl{overflow-x:auto;margin:12px 0 20px;border:1px solid #e2e8f0;border-radius:10px}
+    table{border-collapse:collapse;width:100%;font-size:14px}
+    th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#334155}
+    th{background:#f1f5f9;color:#0f172a;font-weight:600}
+    tr:last-child td{border-bottom:0}
+    td:first-child{font-weight:600;color:#0f172a;min-width:180px}
+    footer{border-top:1px solid #e2e8f0;margin-top:40px;padding:24px 0 44px;font-size:14px;color:#64748b}
+    footer a{margin-right:18px;text-decoration:none}
+    @media print{header,footer,.noprint{display:none}h2{break-after:avoid}}
+  </style>
+</head>
+<body>
+  <header><div class="wrap brand"><img src="/assets/aureoncare-logo.png" alt="AureonCare logo" /><span>AureonCare</span></div></header>
+  <div class="wrap">
+    <h1>HIPAA and 42 CFR Part 2</h1>
+    <p class="dates">Last updated: 13 December 2026</p>
+    <div class="banner">AureonCare is built with the safeguards the HIPAA Security Rule requires of software, and supports the
+      2024 rules for substance use disorder records (42 CFR Part 2). HIPAA compliance also depends on signed Business Associate
+      Agreements and on each practice's own policies; this page says what AureonCare does and what remains with the practice.
+      No government body certifies HIPAA compliance.</div>
+
+    <h2>Technical safeguards (45 CFR 164.312)</h2>
+    <div class="tbl"><table>
+      <tr><th>Safeguard</th><th>How AureonCare meets it</th></tr>
+      <tr><td>Unique user identification</td><td>Every person has their own account; shared logins are not supported.</td></tr>
+      <tr><td>Automatic logoff</td><td>Signed out after 30 minutes of inactivity by default, checked on the server. Practices can set 5 to 1,440 minutes.</td></tr>
+      <tr><td>Authentication</td><td>Strong passwords checked against known breaches, two-factor authentication (authenticator app), and a practice setting that requires it for all staff.</td></tr>
+      <tr><td>Access control</td><td>Role-based permissions down to module and action; psychotherapy notes visible only to their author.</td></tr>
+      <tr><td>Audit controls</td><td>Every change and every read of a chart is logged: who, when, which patient. The log cannot be edited or deleted and is kept for six years.</td></tr>
+      <tr><td>Encryption</td><td>HTTPS everywhere with HSTS; encrypted database storage; messages, psychotherapy notes, integration secrets and backups additionally encrypted with AES-256-GCM.</td></tr>
+      <tr><td>Integrity</td><td>Clinical entries are voided, not deleted, and the change history is kept.</td></tr>
+    </table></div>
+
+    <h2>Business Associate Agreements</h2>
+    <p>AureonCare acts as a business associate of the practices that use it. Practices treating US patients sign a BAA with
+      RAJ Technologies; ask <a href="mailto:privacy@aureoncare.tech">privacy@aureoncare.tech</a>. The companies that store or carry
+      protected health information for AureonCare are listed on the <a href="/subprocessors.html">subprocessors page</a>.
+      WhatsApp is not covered by a BAA: do not use it for health information about US patients.</p>
+
+    <h2>42 CFR Part 2: substance use disorder records</h2>
+    <ul>
+      <li><strong>Protected patients.</strong> A clinician marks a patient whose records come from a Part 2 program.</li>
+      <li><strong>Consent.</strong> The practice records the patient's written consent: a single consent for treatment, payment
+        and health care operations, or one for a named recipient and purpose, with an expiry. Patients can revoke it in their portal.</li>
+      <li><strong>Controlled disclosure.</strong> Without an active consent, a protected patient's records cannot leave the practice
+        through AureonCare: claims, lab orders, e-prescriptions, FHIR exchange and documents sent to pharmacies are refused. In a
+        medical emergency, staff may disclose for treatment after recording why.</li>
+      <li><strong>Notice.</strong> Documents carry the required notice: <em>"42 CFR part 2 prohibits unauthorized use or disclosure of
+        these records."</em> Records exchanged over FHIR carry the matching security labels.</li>
+      <li><strong>Accounting.</strong> Every disclosure is listed for the practice and for the patient: who received what, when, and why.</li>
+    </ul>
+
+    <h2>What stays with the practice</h2>
+    <ul>
+      <li>Its own HIPAA risk analysis, policies, workforce training and Notice of Privacy Practices.</li>
+      <li>Turning on two-factor authentication for all staff (recommended) and keeping accounts to one per person.</li>
+      <li>BAAs with the services it connects itself: clearinghouses, labs, e-prescribing, video and AI providers.</li>
+      <li>For Part 2 programs: its Part 2 patient notice, and keeping signed consent forms.</li>
+    </ul>
+    <p>Questions: <a href="mailto:privacy@aureoncare.tech">privacy@aureoncare.tech</a>.</p>
+  </div>
+  <footer>
+    <div class="wrap">
+      <a data-i18n="footAbout" href="/about.html">About AureonCare</a>
+      <a data-i18n="footPrivacy" href="/privacy.html">Privacy Policy</a>
+      <a data-i18n="footTerms" href="/terms.html">Terms of Service</a>
+      <a data-i18n="footDpa" href="/dpa.html">Data Processing Agreement</a>
+      <a data-i18n="footSubprocessors" href="/subprocessors.html">Subprocessors</a>
+      <a href="/hipaa.html">HIPAA &amp; Part 2</a>
+      <a data-i18n="footSignIn" href="/">Sign in</a>
+      <div style="margin-top:14px">RAJ Technologies &copy; 2026 &mdash; AureonCare is a product of RAJ Technologies</div>
+      <div id="ac-lang-switch" style="margin-top:14px"></div>
+    </div>
+  </footer>
+  <script src="/assets/public-i18n.js" defer></script>
+</body>
+</html>

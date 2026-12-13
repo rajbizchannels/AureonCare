@@ -199,6 +199,7 @@ router.get('/security-policy', authenticate, authorize('admin'), requirePractice
     const r = rows[0] || {};
     res.json({
       sessionIdleMinutes: r.session_idle_minutes || null,
+      defaultIdleMinutes: require('../utils/sessionPolicy').defaultIdleMinutes(),
       requireMfa: Boolean(r.require_mfa),
       staffWithoutMfa: Number(r.without_mfa || 0),
       totalStaff: Number(r.total_staff || 0),
@@ -257,6 +258,7 @@ router.patch('/security-policy', authenticate, authorize('admin'), requirePracti
     );
     res.json({
       sessionIdleMinutes: rows[0].session_idle_minutes || null,
+      defaultIdleMinutes: require('../utils/sessionPolicy').defaultIdleMinutes(),
       requireMfa: Boolean(rows[0].require_mfa),
     });
   } catch (err) {

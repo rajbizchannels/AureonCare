@@ -9,8 +9,9 @@ counts are measured (spaces included).
 **Rules for both sites**
 - Show the real product, never mock-ups. The screenshots in `assets/screenshots/` are captured from the
   running app with **synthetic demo practices** (invented clinicians and patients).
-- No compliance badges or certifications (no "HIPAA compliant", "GDPR certified", "ISO 27001"). There is
-  no audit or certificate to back them. Describe the controls instead (see "Security" below).
+- No certifications (no "GDPR certified", "ISO 27001"). Say "HIPAA compliant" only after the hosting
+  BAAs are signed (`docs/compliance/HIPAA_ASSESSMENT.md`, section 3); until then say "built with HIPAA
+  Security Rule safeguards" and describe the controls (see "Security" below).
 - No ratings, customer counts, ROI figures or testimonials until real ones exist.
 - Capterra/GDM: plain text only. No line breaks, emoji, bullets, symbols or HTML in descriptions, and no
   superlatives ("best", "#1", "leading").
@@ -228,6 +229,12 @@ Describe controls, not certifications:
 - Role-based permissions per module, with an audit trail of changes to forms and records.
 - Private psychotherapy notes are separated from the medical record.
 - Self-serve data processing agreement and a public subprocessor list.
+- HIPAA Security Rule safeguards: unique logins, automatic sign-out after inactivity, two-factor
+  authentication, an append-only audit trail of every chart read and change kept six years, encryption in
+  transit and at rest (https://aureoncare.tech/hipaa.html).
+- 42 CFR Part 2 support for substance use disorder records: consent-gated disclosure, emergency
+  disclosure with a reason, the redisclosure notice on documents, and an accounting of disclosures the
+  patient can see.
 
 ---
 

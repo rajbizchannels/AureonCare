@@ -714,7 +714,7 @@ router.get('/mfa/status', authenticate, async (req, res) => {
       enrolledAt: r.mfa_enrolled_at || null,
       backupCodesRemaining: Number(r.backup_codes_remaining || 0),
       requiredByPractice: Boolean(r.required),
-      sessionIdleMinutes: r.session_idle_minutes || null,
+      sessionIdleMinutes: require('../utils/sessionPolicy').effectiveIdleMinutes(r.session_idle_minutes),
     });
   } catch (err) {
     console.error('[mfa] status error:', err);

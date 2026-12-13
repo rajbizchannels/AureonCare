@@ -215,7 +215,7 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                 <input
                   type="number" min="5" max="1440" value={idleDraft}
                   onChange={(e) => setIdleDraft(e.target.value)}
-                  placeholder="No limit"
+                  placeholder={securityPolicy.defaultIdleMinutes ? `${securityPolicy.defaultIdleMinutes} (default)` : 'No limit'}
                   className={`${field} w-32`}
                 />
                 <span className={`text-sm ${muted}`}>minutes</span>

@@ -61,7 +61,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 ### Therapists & counsellors
 - **X5 measures** (CORE-10, PCL-5).
 - **Structured note templates** (DAP, BIRP, SOAP for therapy) are missing. Ship them as form templates in the behavioural-health pack. *XS–S*
-- **42 CFR Part 2** (US substance-use records) controls are not built. *US only:* add consent-gated disclosure and redisclosure notices. *M*
+- **42 CFR Part 2** (US substance-use records): built (consent-gated disclosure, emergency access, redisclosure notice, accounting).
 
 ### Naturopathy, homeopathy, osteopathy & TCM
 - **No homeopathy records**: remedy, potency and repetition. Add a remedy record and history on the chart. *S*
@@ -95,53 +95,70 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 16. Stripe Terminal.
 17. Gift vouchers.
 18. Clozapine and lithium monitoring alerts.
-19. US-only: 837D and 42 CFR Part 2.
+19. US-only: 837D and 42 CFR Part 2 (both built).
 20. EU e-prescribing, decided country by country.
 
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending and deferred items only (11 December 2026)
+## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 131; 132–135 are waiting to be pasted. Everything below is open; finished work is listed at the end.
+Production has migrations up to 135. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 132, 133, 134, 135; run `npm run packs:load` once | Pending |
-| 2 | Add `payment_intent.succeeded` to the Stripe Connect webhook's events | Pending |
-| 3 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
-| 4 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, card readers, deposits and online vouchers depend on it |
-| 5 | Mobile: `eas init`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
-| 6 | Test on real phones: PDF viewer and share sheet (incl. staying signed in after sharing), sign out and back in, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour push reminder, saved-card 3-D Secure fallback, autopay, a card reader | Pending: the web preview cannot run these |
-| 7 | Counsel reviews `/dpa.html` and `/subprocessors.html` | Pending |
-| 8 | Meta WhatsApp setup; `FDC_API_KEY` | Optional |
+| 1 | Paste migration 136 and `backend/data/specialty-packs-sql/part-01.sql` | Pending |
+| 2 | Set `AC_DB_CA` in Vercel; deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
+| 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
+| 4 | Mobile: `eas init`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
+| 5 | Test on real phones: staying signed in after sharing, sign out and in, PDF viewer, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour reminder, 3-D Secure fallback, autopay, a card reader | Pending: the web preview cannot run these |
+| 6 | Counsel reviews `/dpa.html`, `/subprocessors.html`, `/hipaa.html` and the privacy policy's Part 2 section | Pending |
+| 7 | Meta WhatsApp setup | Optional |
+
+### HIPAA (before saying "HIPAA compliant"; `docs/compliance/HIPAA_ASSESSMENT.md`)
+
+| Item | Notes |
+|---|---|
+| Supabase: paid plan + HIPAA add-on, sign the BAA | **Blocking.** The organisation is on the Free plan, which cannot sign a BAA |
+| Vercel BAA | Required; available on paid plans |
+| Google Workspace BAA | Accept it in the Admin console |
+| Twilio BAA | Only if SMS/calls carry PHI |
+| WhatsApp | Meta signs no BAA: no PHI for US patients over WhatsApp |
+| Risk analysis, security/privacy officers, policies, training, incident response, backup-restore test | Not evidenced in the repository |
+| BAA template for practices (AureonCare as their business associate) | The DPA covers GDPR only |
+| Turn on "Require MFA" in both production practices | Recommended; both have it off |
+| Then build with `REACT_APP_HIPAA_BAAS_SIGNED=true` | The badge changes to "HIPAA compliant" |
 
 ### Integrations
 
 | Item | Notes |
 |---|---|
-| Availity: confirm against a live account | Eligibility benefits mapping and the service-review (pre-auth) request and response shapes are built from the documentation; not yet run against Availity |
-| SSI Group: receiver ID | SSI confirms it; the claim file says `SSIGROUP` until it is entered. SFTP upload is built and waits on SSI's host details |
-| Optum: real pre-auth and claim submission | Pre-auth runs an eligibility check as a stand-in and marks the request submitted; claim submission is simulated. Needs Optum's endpoints and a contract |
-| Surescripts, Optum, Labcorp | Built; need contracts and credentials before going live |
-| 837D: first test file through a live clearinghouse | Built to 005010X224A2 and tested locally; not yet accepted by a clearinghouse |
+| Availity: confirm against a live account | Benefits mapping and pre-auth are built from the documentation |
+| SSI Group: receiver ID and SFTP details | SSI provides them |
+| Optum: real pre-auth and claim submission | Stand-ins until Optum's endpoints and a contract |
+| Surescripts, Optum, Labcorp | Built; need contracts and credentials |
+| 837D: first test file through a live clearinghouse | Built to 005010X224A2, tested locally |
 | 837D: secondary insurance, dependants, prior-auth numbers, attachments; ADA paper form | Not built |
+| 837P generator still uses placeholder provider details | Pre-existing; the 837D uses the practice's real NPI, EIN and address |
 
 ### Web app
 
 | Item | Notes |
 |---|---|
-| Autopay retries | A failed autopay charge is recorded and the patient told; it is not retried |
+| Autopay retries | A failed charge is recorded and the patient told; not retried |
+| Part 2: protecting single entries rather than the whole patient | Today the whole patient is protected |
+| Part 2: patient signs the consent in the portal | Consents are recorded by staff (paper or electronic) |
 
 ### Mobile app
 
 | Item | Notes |
 |---|---|
-| Tap to Pay on the phone (no reader) | Needs Stripe's native Terminal SDK and Apple's Tap to Pay entitlement |
-| Nurses and Invoices | Hidden because nurses have no Accounts access by default; shows if a practice grants it |
-| Google/Microsoft-only accounts deleting in the app | They are sent to the web or email route |
+| Part 2 consents and disclosures in the app | Shown in the web portal only |
+| Tap to Pay on the phone (no reader) | Needs Stripe's native Terminal SDK and Apple's entitlement |
+| Nurses and Invoices | Hidden unless a practice grants nurses Accounts access |
+| Google/Microsoft-only accounts deleting in the app | Sent to the web or email route |
 | Barcode scanning in the food diary | Not built |
 | Over-the-air updates (`expo-updates`) | Not set up |
 
@@ -149,14 +166,13 @@ Production has migrations up to 131; 132–135 are waiting to be pasted. Everyth
 
 | Item | Who it matters to | Notes |
 |---|---|---|
-| Clinical review of the specialty content | Everyone | All packs are labelled drafts until a clinician approves them |
-| SMS reminders | Everyone | Email and WhatsApp only today |
+| Clinical review of the specialty content | Everyone | Packs are drafts until a clinician approves them |
+| SMS reminders | Everyone | Email, WhatsApp and push today |
 | Laboratory results into monitoring | Psychiatrists | Entered by hand |
-| Imaging: direct sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
+| Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | Homeopathic remedy library / repertory | Homeopaths | |
-| National e-prescribing in Europe | Prescribers | Prescriptions are printed or emailed |
-| US-only: 42 CFR Part 2 | US addiction | |
+| National e-prescribing in Europe | Prescribers | Printed or emailed |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
 | Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
 
@@ -164,8 +180,6 @@ Production has migrations up to 131; 132–135 are waiting to be pasted. Everyth
 
 | Item | Notes |
 |---|---|
-| Capterra's direct review-form link | Only the profile link is set; the G2 survey link is used as the review form |
-| Brochure photos | Placeholders removed; the covers are text-only until real photos exist |
 | Vector master of the logo | Optional; the traced SVG is in use for G2 |
 
 ### Done since 1 December 2026
@@ -174,9 +188,11 @@ Renamed appointment types, medication pickers on all pack forms, the partially-p
 specialty, the reminder-email cancel link, the vendor and older test suites, Availity benefits and pre-auth,
 SSI upload, the contrast leftovers, darker buttons, patient rescheduling, cash/cheque/transfer payments,
 account deletion, Availity and SSI Group, setup tips; mobile light mode, PDF viewer, staff waitlist, device
-calendar, food diary, push notifications, quick notes, saved cards, card readers; G2 and Capterra links,
-YouTube demo videos, brochure placeholders removed; mobile sign-out after sharing and the CSRF error on signing in
-again, the 24-hour reminder by push, autopay, saved cards in the web portal, the plain invoice PDF, 837D dental claims.
+calendar, food diary, push notifications, quick notes, saved cards, card readers; G2/Capterra review link,
+YouTube demo videos, brochures without photo placeholders; mobile sign-out after sharing and the CSRF error,
+the 24-hour push reminder, autopay, web saved cards, the plain invoice PDF, 837D dental claims; migrations
+132–135, the Stripe `payment_intent.succeeded` event, `FDC_API_KEY`; the packs SQL file; 42 CFR Part 2;
+the HIPAA review, 30-minute default sign-out, verified database TLS, the HIPAA badge and page.
 
 ## 5. Readiness by audience (after steps 1–3)
 

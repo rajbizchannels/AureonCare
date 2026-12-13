@@ -40,10 +40,16 @@ pgTypes.setTypeParser(PG_DATE, (value) => value);
 // Supabase uses PostgreSQL with SSL.
 // Prefer AC_PG_URI (Supabase connection string) over individual vars.
 // For Vercel serverless, use Supabase's Transaction Pooler (port 6543).
+// TLS to the database: always encrypted. With AC_DB_CA (the provider's CA certificate, PEM; for
+// Supabase: Project Settings → Database → SSL certificate) the server's certificate is verified too,
+// which closes off a man-in-the-middle on the connection (HIPAA transmission security, 164.312(e)).
+const dbCa = process.env.AC_DB_CA ? process.env.AC_DB_CA.replace(/\\n/g, '\n') : null;
+const tlsVerified = dbCa ? { ca: dbCa, rejectUnauthorized: true } : { rejectUnauthorized: false };
+
 const poolConfig = process.env.AC_PG_URI
   ? {
       connectionString: process.env.AC_PG_URI,
-      ssl: { rejectUnauthorized: false },
+      ssl: tlsVerified,
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,
@@ -54,7 +60,7 @@ const poolConfig = process.env.AC_PG_URI
       database: process.env.AC_DB_N || 'aureoncare',
       user: process.env.AC_DB_U || 'postgres',
       password: process.env.AC_DB_W,
-      ssl: process.env.AC_DB_S === 'true' ? { rejectUnauthorized: false } : false,
+      ssl: process.env.AC_DB_S === 'true' ? tlsVerified : false,
       max: 10,
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 5000,

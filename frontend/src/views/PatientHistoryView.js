@@ -24,6 +24,7 @@ import GumChartPanel from '../components/clinical/GumChartPanel';
 import BodyChartPanel from '../components/clinical/BodyChartPanel';
 import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
 import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
+import Part2Panel from '../components/clinical/Part2Panel';
 import MealPlansPanel from '../components/clinical/MealPlansPanel';
 import MembershipPanel from '../components/clinical/MembershipPanel';
 import VitalsPanel from '../components/clinical/VitalsPanel';
@@ -1593,7 +1594,8 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
               ...(isStaff && clinical.imaging ? [{ id: 'imaging', label: 'Imaging', icon: ScanLine, count: null }] : []),
               ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
-              ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : [])
+              ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
+              ...(isStaff ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1802,6 +1804,9 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         {activeTab === 'membership' && isStaff && (patientData?.id || patient?.id) && (
           <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'part2' && isStaff && (patientData?.id || patient?.id) && (
+          <Part2Panel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} role={user?.role} />
         )}
         {activeTab === 'psychNotes' && isStaff && clinician && (patientData?.id || patient?.id) && (
           <PsychotherapyNotesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

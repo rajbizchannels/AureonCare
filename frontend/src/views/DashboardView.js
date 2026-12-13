@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bot, Users, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning, Download, X, Loader2 } from 'lucide-react';
+import { Bot, Shield, Users, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning, Download, X, Loader2 } from 'lucide-react';
 import StatCard from '../components/cards/StatCard';
+import { HIPAA_BAAS_SIGNED } from '../config/compliance';
 import ModuleCard from '../components/cards/ModuleCard';
 import { formatTime, formatDate, getCurrencySymbol, toLocalDateString } from '../utils/formatters';
 import { hasPermission } from '../utils/rolePermissions';
@@ -188,6 +189,13 @@ const DashboardView = ({
             <Bot className="w-4 h-4 text-cyan-500" />
             <span className="text-xs text-cyan-500 font-medium">AI Enabled</span>
           </div>
+          {/* HIPAA: "compliant" only once the hosting BAAs are signed (docs/compliance/HIPAA_ASSESSMENT.md). */}
+          <a href="/hipaa.html" target="_blank" rel="noopener noreferrer" data-testid="hipaa-badge"
+            title={HIPAA_BAAS_SIGNED ? 'HIPAA compliant: safeguards in place and Business Associate Agreements signed' : 'HIPAA Security Rule safeguards are built in; see what they cover'}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg whitespace-nowrap hover:border-green-500/60">
+            <Shield className="w-4 h-4 text-green-700 dark:text-green-400" />
+            <span className="text-xs text-green-700 dark:text-green-400 font-medium">{HIPAA_BAAS_SIGNED ? 'HIPAA compliant' : 'HIPAA safeguards'}</span>
+          </a>
 
           {/* Quick Actions Dropdown */}
           {permittedQuickActions.length > 0 && (
