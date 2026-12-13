@@ -17,7 +17,7 @@ test('Access Control: users, roles, then team access & security', () => {
 });
 
 test('billing and agreements moved out of Access Control into their own section', () => {
-  expect(ids('settings.billing')).toEqual(['settings.plans', 'settings.cardPayments', 'settings.dpa']);
+  expect(ids('settings.billing')).toEqual(['settings.plans', 'settings.cardPayments', 'settings.dpa', 'settings.baa']);
 });
 
 test('every admin tab is still reachable from Settings', () => {

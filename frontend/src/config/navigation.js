@@ -948,6 +948,15 @@ export const getNavigation = (t = {}) => [
             tab: ADMIN_TABS.DPA,
             access: 'adminPanel',
           },
+          {
+            id: 'settings.baa',
+            label: 'Business Associate Agreement',
+            description: 'HIPAA agreement for US practices',
+            icon: FileSignature,
+            module: 'admin',
+            tab: ADMIN_TABS.BAA,
+            access: 'adminPanel',
+          },
         ],
       },
       {

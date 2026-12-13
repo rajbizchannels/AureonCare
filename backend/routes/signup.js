@@ -112,6 +112,23 @@ router.get('/promo/:code', signupLimiter, async (req, res) => {
   }
 });
 
+// US practices (HIPAA covered entities) accept the Business Associate Agreement as they sign up
+// (frontend/public/baa.html). What they typed is kept on the intent and recorded once the practice exists.
+function baaForSignup(req, { country, practiceName, email, firstName, lastName }) {
+  const BAA = require('../services/baa');
+  if (!BAA.requiredFor(country)) return null;
+  const b = (req.body || {}).baa;
+  if (!b || typeof b !== 'object') {
+    throw Object.assign(new Error('Practices in the United States accept the Business Associate Agreement to sign up.'), { statusCode: 400, code: 'baa_required' });
+  }
+  const row = BAA.validate(b, {
+    entity_name: practiceName, notice_email: email,
+    signer_name: [firstName, lastName].filter(Boolean).join(' '),
+  });
+  return { ...row, baa_version: BAA.VERSION, ip_address: String(req.ip || '').slice(0, 64), user_agent: String(req.headers['user-agent'] || '').slice(0, 400), accepted_at: new Date().toISOString() };
+}
+const baaFail = (res, e) => (e && e.statusCode ? (res.status(e.statusCode).json({ error: e.message, code: e.code }), true) : false);
+
 router.post('/', signupLimiter, async (req, res) => {
   const pool = req.app.locals.pool;
   const {
@@ -131,6 +148,9 @@ router.post('/', signupLimiter, async (req, res) => {
   if (!billing.isConfigured()) {
     return res.status(503).json({ error: 'Signup is not available right now.' });
   }
+  let baa = null;
+  try { baa = baaForSignup(req, { country, practiceName: String(practiceName).trim(), email: cleanEmail, firstName, lastName }); }
+  catch (e) { if (baaFail(res, e)) return; throw e; }
 
   try {
     const existing = await pool.query('SELECT 1 FROM public.users WHERE LOWER(email) = $1', [cleanEmail]);
@@ -168,10 +188,10 @@ router.post('/', signupLimiter, async (req, res) => {
 
     const { rows: ir } = await pool.query(
       `INSERT INTO control.signup_intents
-         (email, practice_name, first_name, last_name, password_hash, plan_id, country, timezone)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+         (email, practice_name, first_name, last_name, password_hash, plan_id, country, timezone, baa)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
       [cleanEmail, String(practiceName).trim(), firstName || null, lastName || null,
-       passwordHash, plan.id, country || null, timezone || null]
+       passwordHash, plan.id, country || null, timezone || null, baa ? JSON.stringify(baa) : null]
     );
     const intentId = ir[0].id;
 
@@ -237,6 +257,9 @@ router.post('/trial', signupLimiter, async (req, res) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) return res.status(400).json({ error: 'A valid email address is required' });
   const pw = await checkNewPassword(password);
   if (!pw.valid) return res.status(400).json({ error: pw.message });
+  let baa = null;
+  try { baa = baaForSignup(req, { country, practiceName: String(practiceName).trim(), email: cleanEmail, firstName, lastName }); }
+  catch (e) { if (baaFail(res, e)) return; throw e; }
   try {
     const existing = await pool.query('SELECT 1 FROM public.users WHERE LOWER(email) = $1', [cleanEmail]);
     if (existing.rows.length) return res.status(409).json({ error: 'An account with that email already exists. Please sign in instead.' });
@@ -253,10 +276,11 @@ router.post('/trial', signupLimiter, async (req, res) => {
     await pool.query(`UPDATE control.signup_intents SET status = 'expired' WHERE LOWER(email) = $1 AND status = 'pending'`, [cleanEmail]);
     await pool.query(
       `INSERT INTO control.signup_intents
-         (email, practice_name, first_name, last_name, password_hash, plan_id, country, timezone, kind, verify_token_hash, sample_data)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'trial',$9,$10)`,
+         (email, practice_name, first_name, last_name, password_hash, plan_id, country, timezone, kind, verify_token_hash, sample_data, baa)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'trial',$9,$10,$11)`,
       [cleanEmail, String(practiceName).trim().slice(0, 200), firstName || null, lastName || null, await hashPassword(password),
-       plan.id, country ? String(country).slice(0, 2).toUpperCase() : null, timezone || null, sha(token), !plan.listing && sampleData !== false]);
+       plan.id, country ? String(country).slice(0, 2).toUpperCase() : null, timezone || null, sha(token), !plan.listing && sampleData !== false,
+       baa ? JSON.stringify(baa) : null]);
 
     const { sendEmail, buildEmailHtml, emailButton, escapeHtml } = require('../services/notificationService');
     const link = `${APP_URL()}/api/signup/trial/verify?t=${token}`;
@@ -303,6 +327,7 @@ router.get('/trial/verify', verifyLimiter, async (req, res) => {
         admin: { email: intent.email, passwordHash: intent.password_hash, firstName: intent.first_name, lastName: intent.last_name },
       });
       await pool.query(`UPDATE control.signup_intents SET status = 'completed', tenant_id = $2, completed_at = now() WHERE id = $1`, [intent.id, tenant.id]);
+      await require('../services/baa').recordFromSignup(pool, intent, tenant.practice_id, adminUserId);
       await pool.query(
         `INSERT INTO control.audit_log (operator_id, action, target_type, target_id, tenant_id, detail)
          VALUES (NULL, 'tenant.self_serve_trial', 'tenant', $1, $1, $2)`,
