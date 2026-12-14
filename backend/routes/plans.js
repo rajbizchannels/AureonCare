@@ -467,13 +467,16 @@ router.get('/features', async (req, res) => {
         os.plan_end_date,
         os.auto_renew,
         os.enforcement_enabled,
-        (SELECT COUNT(*) FROM users  WHERE status = 'active' AND role <> 'patient') AS current_users,
-        (SELECT COUNT(*) FROM users  WHERE status = 'active' AND role = 'doctor')   AS current_providers,
+        -- users is shared by every practice: count this practice's active members only (sample accounts excluded).
+        (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id AND m.practice_id::text = $1::text AND m.status = 'active'
+          WHERE u.status = 'active' AND m.role <> 'patient' AND NOT COALESCE(u.is_sample, false)) AS current_users,
+        (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id AND m.practice_id::text = $1::text AND m.status = 'active'
+          WHERE u.status = 'active' AND m.role = 'doctor' AND NOT COALESCE(u.is_sample, false)) AS current_providers,
         (SELECT COUNT(*) FROM patients WHERE status = 'Active')                     AS current_patients
       FROM organization_settings os
       JOIN subscription_plans sp ON os.current_plan_id = sp.id
       LIMIT 1
-    `);
+    `, [(req.tenant && req.tenant.practiceId) || (req.user && req.user.practiceId) || null]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'No plan configured' });

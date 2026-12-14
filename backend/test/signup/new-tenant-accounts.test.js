@@ -99,6 +99,23 @@ const report = (err) => {
   const plan = await pool.query(`SELECT count(*)::int AS n FROM public.memberships m JOIN public.users u ON u.id = m.user_id
     WHERE m.practice_id::text = $1 AND m.role = 'doctor' AND NOT u.is_sample`, [String(t2.practiceId)]);
   check('the sample clinician does not take a provider seat', plan.rows[0].n === 0);
+  // No provider from another practice shows up here (providers is one table shared by all practices).
+  const adm2tok = (await call('POST', '/api/auth/login', null, { email: `adm2_${RUN}@example.com`, password: PW })).body.token;
+  const plist = await call('GET', '/api/providers', adm2tok);
+  const pl = Array.isArray(plist.body) ? plist.body : [];
+  check(`the trial practice lists the sample clinician as its provider (${pl.map((x) => x.firstName).join(', ')})`, pl.some((x) => x.id === clin[0].id));
+  check("...and not the other practice's doctor", !pl.some((x) => x.id === doc.body.id));
+  const range = 'startDate=2000-01-01&endDate=2100-01-01';
+  for (const r of ['/api/reports/operational/provider-utilization', '/api/reports/provider/productivity', '/api/reports/provider/appointment-volume', '/api/reports/provider/revenue']) {
+    const rr = await call('GET', `${r}?${range}`, adm2tok);
+    const rows = (rr.body && (rr.body.byProvider || rr.body.summary)) || [];
+    const names = rows.map((x) => x.provider_name);
+    check(`${r.split('/').pop()} report: only this practice's providers (got ${rr.status}, ${names.join(', ')})`,
+      rr.status === 200 && names.includes('Sam Sample') && !names.some((n) => /Dora/.test(n || '')));
+  }
+  const srch = await call('GET', '/api/search?q=Dora', adm2tok);
+  const hits = JSON.stringify(srch.body || {});
+  check(`search does not find the other practice's doctor (got ${srch.status})`, srch.status === 200 && !hits.includes(doc.body.id));
   const seed2 = await sample.seedSampleData(pool, { practiceId: t.practiceId, schemaName: S, userId: adm.id });
   check(`a second practice gets its own sample accounts (no email clash) (${JSON.stringify(seed2.created)})`, seed2.created.accounts === 8 && seed2.created.clinicians === 1);
   const rm = await sample.removeSampleData(pool, { schemaName: S2 });

@@ -22,6 +22,12 @@ const getDateRange = (query) => {
 // OPERATIONAL REPORTS
 // ─────────────────────────────────────────────
 
+// providers is one table shared by every practice: a report listing providers keeps this practice's
+// own (active members) and anyone who has appointments here (a clinician who has since left).
+const PRACTICE_PROVIDER = `(EXISTS (SELECT 1 FROM public.memberships mem WHERE mem.user_id = pr.id AND mem.practice_id::text = $3::text)
+        OR EXISTS (SELECT 1 FROM appointments ax WHERE ax.provider_id = pr.id))`;
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practiceId) || null;
+
 router.get('/operational/daily-appointments', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -85,9 +91,10 @@ router.get('/operational/provider-utilization', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_appointments DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT
@@ -856,9 +863,10 @@ router.get('/provider/productivity', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY completed DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT
@@ -897,9 +905,10 @@ router.get('/provider/appointment-volume', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_appointments DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const summaryResult = await pool.query(`
       SELECT
@@ -944,9 +953,10 @@ router.get('/provider/revenue', async (req, res) => {
       LEFT JOIN claims c ON c.patient_id = a.patient_id
         AND c.service_date BETWEEN $1 AND $2
         AND DATE(a.start_time) = c.service_date
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_billed DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT

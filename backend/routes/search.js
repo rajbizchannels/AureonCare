@@ -156,13 +156,15 @@ router.get('/', async (req, res) => {
             'providerManagement' as module
           FROM providers
           WHERE
-            LOWER(first_name || ' ' || last_name) LIKE LOWER($1)
+            -- providers is shared by every practice: only this practice's members.
+            EXISTS (SELECT 1 FROM public.memberships mem WHERE mem.user_id = providers.id AND mem.practice_id::text = $3::text AND mem.status = 'active')
+            AND (LOWER(first_name || ' ' || last_name) LIKE LOWER($1)
             OR LOWER(COALESCE(email, '')) LIKE LOWER($1)
             OR LOWER(COALESCE(specialization, '')) LIKE LOWER($1)
-            OR LOWER(COALESCE(license_number, '')) LIKE LOWER($1)
+            OR LOWER(COALESCE(license_number, '')) LIKE LOWER($1))
           ORDER BY last_name, first_name
           LIMIT $2
-        `, [`%${searchQuery}%`, searchLimit]),
+        `, [`%${searchQuery}%`, searchLimit, (req.tenant && req.tenant.practiceId) || req.user.practiceId || null]),
         'Providers'
     );
 
