@@ -103,13 +103,13 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (13 December 2026)
 
-Production has migrations up to 141; 142–148 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 147; 148–149 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 142–148 in order | Pending |
+| 1 | Paste migrations 148–149 in order | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -202,7 +202,9 @@ e-prescribing (Germany, France, Italy, Spain, Portugal, Sweden, generic FHIR gat
 SMS reminders, the full Kent-based repertories; nightly insurance checks with dental benefits, payer claim status
 with a follow-up list, ADA printing on pre-printed forms, and visit recording with speech-to-text for the AI scribe; 2FA required for new practices with set-up at sign-in;
 visit recording in the mobile app; help on autopay retries and 2FA; the competitive analysis brought up to date;
-2FA after Google/Microsoft sign-in; ERAs fetched nightly from the clearinghouse and posted (and uploaded ERAs now actually saved).
+2FA after Google/Microsoft sign-in; ERAs fetched nightly from the clearinghouse and posted (and uploaded ERAs now actually saved); sample data repaired
+in older practices; providers from other practices no longer shown; report columns sortable, reorderable and hideable,
+with IDs only in the record popup.
 
 ## 5. Readiness by audience (after steps 1–3)
 

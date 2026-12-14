@@ -2037,3 +2037,14 @@ Notes:
 - Fixed at the same time: ERAs uploaded by hand were parsed but their payments were never saved (the posting
   number was missing). They are now saved, numbered `ERA-<control number>-<line>`.
 - The mailbox paths follow Optum's and Availity's documentation; confirm them on the first live account.
+
+## Migration 149: sample data repair; providers kept to their own practice
+
+1. Paste `backend/migrations/149_sample_data_repair.sql` into the Supabase SQL editor (safe to re-run; needs 130).
+   In practices created before sample accounts existed (in production: "New Start"), it gives each sample patient
+   an account with the same id (no password), adds the sample clinician "Sam Sample" with a provider record and
+   membership, and assigns the sample appointments to them. It touches only sample records.
+2. Deploy the server. Provider reports (utilisation, productivity, appointment volume, revenue), global search and
+   the plan seat counts no longer include clinicians from other practices.
+3. Reports: ID columns are no longer shown in report tables; they appear in the popup when a row is clicked.
+   Columns can be sorted, reordered (drag or the Columns menu), hidden and shown; the layout is kept per browser.
