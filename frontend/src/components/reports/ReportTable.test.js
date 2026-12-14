@@ -81,3 +81,24 @@ test('search looks in the visible columns only', () => {
   fireEvent.change(screen.getByLabelText(/Search records/), { target: { value: 'mia' } });
   expect(firstColumn()).toEqual(['Mia']);
 });
+
+test('exports follow the table: visible columns in order, searched and sorted rows, all pages', () => {
+  const { exportView } = require('./ReportTable');
+  const many = Array.from({ length: 40 }, (_, i) => ({ id: `r${i}`, name: `N${String(i).padStart(2, '0')}`, amount: i, note: 'x' }));
+  const viewRef = { current: null };
+  render(<ReportTable data={many} viewRef={viewRef} storageKey="report:exp" />);
+  fireEvent.click(screen.getByRole('button', { name: /Columns/ }));
+  fireEvent.click(screen.getByLabelText('Note'));
+  fireEvent.click(screen.getByRole('button', { name: 'Move Amount up' }));
+  fireEvent.click(screen.getByRole('button', { name: /^Amount/ }));
+  fireEvent.click(screen.getByRole('button', { name: /^Amount/ })); // descending
+  const out = exportView(viewRef.current, many);
+  expect(out.columns).toEqual(['amount', 'name']);
+  expect(out.headers).toEqual(['Amount', 'Name']);
+  expect(out.rows).toHaveLength(40);
+  expect(out.rows[0].amount).toBe(39);
+  fireEvent.change(screen.getByLabelText(/Search records/), { target: { value: 'N0' } });
+  expect(exportView(viewRef.current, many).rows.map((r) => r.name)).toEqual(['N09', 'N08', 'N07', 'N06', 'N05', 'N04', 'N03', 'N02', 'N01', 'N00']);
+  // A view of other data is not used: every non-ID column instead.
+  expect(exportView(viewRef.current, rows).columns).toEqual(['patient_name', 'amount', 'service_date']);
+});
