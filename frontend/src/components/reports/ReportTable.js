@@ -64,6 +64,17 @@ export function sortRows(rows, col, dir) {
   });
 }
 
+/**
+ * The rows and columns to export: the table's current view when it is showing `data`, otherwise every
+ * non-ID column of `data`. Headers are the on-screen names.
+ */
+export function exportView(view, data) {
+  const usable = view && view.data === data && Array.isArray(view.columns) && view.columns.length;
+  const columns = usable ? view.columns : availableColumns(data);
+  const rows = usable ? view.rows : (data || []);
+  return { columns, headers: columns.map(humanise), rows };
+}
+
 export function moveColumn(order, from, to) {
   if (from === to || from < 0 || to < 0 || from >= order.length || to >= order.length) return order;
   const next = [...order];
@@ -76,7 +87,7 @@ const readLayout = (key) => { try { const v = window.localStorage.getItem(STORE_
 const writeLayout = (key, v) => { try { window.localStorage.setItem(STORE_PREFIX + key, JSON.stringify(v)); } catch { /* storage unavailable */ } };
 const clearLayout = (key) => { try { window.localStorage.removeItem(STORE_PREFIX + key); } catch { /* storage unavailable */ } };
 
-export default function ReportTable({ data = [], columns = [], theme, onRowClick, title, renderCell, storageKey, t = {}, perPage = 15 }) {
+export default function ReportTable({ data = [], columns = [], theme, onRowClick, title, renderCell, storageKey, t = {}, perPage = 15, viewRef }) {
   const dark = theme === 'dark';
   // Keyed by the column names, not the array: callers pass a new array on every render.
   const signature = availableColumns(data, columns).join('\u0001');
@@ -105,6 +116,8 @@ export default function ReportTable({ data = [], columns = [], theme, onRowClick
   const q = search.trim().toLowerCase();
   const filtered = q ? data.filter((row) => visible.some((c) => String(row[c] ?? '').toLowerCase().includes(q))) : data;
   const sorted = sortRows(filtered, sort.col, sort.dir);
+  // What is on screen, for the exports: visible columns in order, rows searched and sorted (all pages).
+  if (viewRef) viewRef.current = { columns: visible, rows: sorted, data };
   const pages = Math.max(1, Math.ceil(sorted.length / perPage));
   const current = Math.min(page, pages);
   const paged = sorted.slice((current - 1) * perPage, current * perPage);

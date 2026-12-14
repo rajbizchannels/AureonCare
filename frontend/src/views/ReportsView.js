@@ -17,7 +17,7 @@ import { useAudit } from '../hooks/useAudit';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import { getTranslations } from '../config/translations';
 import { useOptionalApp } from '../context/AppContext';
-import ReportTable, { isIdColumn, humanise } from '../components/reports/ReportTable';
+import ReportTable, { isIdColumn, humanise, exportView } from '../components/reports/ReportTable';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -930,7 +930,7 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
 // DATA TABLE WITH SEARCH, SORT, PAGINATION
 // ─────────────────────────────────────────────────────────────
 
-const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency = 'USD', storageKey }) => {
+const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency = 'USD', storageKey, viewRef }) => {
   const t = useT();
   const renderCell = (row, col) => {
     const val = row[col];
@@ -950,7 +950,7 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
 
   return (
     <ReportTable data={data} columns={columns} theme={theme} onRowClick={onRowClick} title={title}
-      renderCell={renderCell} storageKey={storageKey} t={t} />
+      renderCell={renderCell} storageKey={storageKey} t={t} viewRef={viewRef} />
   );
 };
 
@@ -958,7 +958,15 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
 // INDIVIDUAL REPORT CONTENT RENDERERS
 // ─────────────────────────────────────────────────────────────
 
-const ReportContent = ({ category, report, data, loading, error, onRetry, theme, chartConfig, onDataPointClick, onChartConfigChange, currency = 'USD' }) => {
+/** The rows a report shows in its table (and exports): accounts/inventory rows, else details, else summary. */
+const tableRowsOf = (report, data = {}) => {
+  const id = (report && report.id) || '';
+  if (id.startsWith('acct-') || id.startsWith('inv-')) return { rows: data.rows || [], source: 'rows' };
+  if ((data.details || []).length > 0) return { rows: data.details, source: 'details' };
+  return { rows: data.summary || [], source: 'summary' };
+};
+
+const ReportContent = ({ category, report, data, loading, error, onRetry, theme, chartConfig, onDataPointClick, onChartConfigChange, currency = 'USD', tableViewRef }) => {
   const t = useT();
   if (loading) return <Spinner theme={theme} />;
   if (error) return <LoadError onRetry={onRetry} theme={theme} />;
@@ -1237,9 +1245,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
   const CHART_LABELS = { bar: t.reportsViewChartBar || 'bar', line: t.reportsViewChartLine || 'line', area: t.reportsViewChartArea || 'area', donut: t.reportsViewChartDonut || 'donut' };
 
   const kpis = getKPIs();
-  const isAccountsReport = report.id?.startsWith('acct-');
-  const isInventoryReport = report.id?.startsWith('inv-');
-  const tableData = (isAccountsReport || isInventoryReport) ? (data.rows || []) : (details.length > 0 ? details : summary);
+  const tableData = tableRowsOf(report, data).rows;
 
   return (
     <div className="space-y-6">
@@ -1336,7 +1342,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Data Table */}
       {tableData.length > 0 && (
         <Card theme={theme} className="p-5">
-          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title={t.reportsViewDetailedRecords || 'Detailed Records'} currency={currency} storageKey={`report:${report.id}`} />
+          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title={t.reportsViewDetailedRecords || 'Detailed Records'} currency={currency} storageKey={`report:${report.id}`} viewRef={tableViewRef} />
         </Card>
       )}
     </div>
@@ -1353,14 +1359,18 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
   const { data = [], fields = [] } = result;
   const [drill, setDrill] = useState(null);
 
+  const viewRef = useRef(null);
+  // Exports follow the table on screen: its columns, order, search and sort.
   const exportToExcel = () => {
+    const { columns, headers, rows } = exportView(viewRef.current, data);
     const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.json_to_sheet(data);
-    XLSX.utils.book_append_sheet(wb, ws, config.reportName || (t.customReport || 'Custom Report'));
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...rows.map(row => columns.map(c => row[c] ?? ''))]);
+    XLSX.utils.book_append_sheet(wb, ws, (config.reportName || (t.customReport || 'Custom Report')).slice(0, 31));
     XLSX.writeFile(wb, `custom-report-${Date.now()}.xlsx`);
   };
 
   const exportToPDF = () => {
+    const { columns, headers, rows } = exportView(viewRef.current, data);
     const doc = new jsPDF({ orientation: 'landscape' });
     doc.setFontSize(16);
     doc.text(config.reportName || (t.customReport || 'Custom Report'), 14, 20);
@@ -1368,8 +1378,8 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
     doc.text((t.reportsViewGeneratedDate || 'Generated: {date}').replace('{date}', new Date().toLocaleString()), 14, 28);
     autoTable(doc, {
       startY: 35,
-      head: [fields.map(f => f.replace(/_/g, ' ').toUpperCase())],
-      body: data.map(row => fields.map(f => String(row[f] ?? ''))),
+      head: [headers],
+      body: rows.map(row => columns.map(c => (typeof row[c] === 'object' && row[c] !== null ? JSON.stringify(row[c]) : String(row[c] ?? '')))),
       theme: 'striped',
       headStyles: { fillColor: [59, 130, 246] }
     });
@@ -1400,7 +1410,7 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
         </div>
       </div>
       <Card theme={theme} className="p-5">
-        <DataTable data={data} columns={fields} theme={theme} onRowClick={setDrill} title={(t.reportsViewCountRecordsTitle || '{count} Records').replace('{count}', data.length)} currency={currency}
+        <DataTable data={data} columns={fields} theme={theme} onRowClick={setDrill} viewRef={viewRef} title={(t.reportsViewCountRecordsTitle || '{count} Records').replace('{count}', data.length)} currency={currency}
           storageKey={`custom:${config.dataSource || config.source || 'report'}`} />
       </Card>
       {drill && <DrillDownModal record={drill} onClose={() => setDrill(null)} theme={theme} />}
@@ -1430,6 +1440,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const [drillRecord, setDrillRecord] = useState(null);
+  const tableViewRef = useRef(null); // the report table's current view, for the exports
   const [showGraphBuilder, setShowGraphBuilder] = useState(false);
   const [showCustomBuilder, setShowCustomBuilder] = useState(false);
   const [chartConfig, setChartConfig] = useState({});
@@ -1518,22 +1529,23 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
     doc.text((t.reportsViewGeneratedDate || 'Generated: {date}').replace('{date}', new Date().toLocaleString()), 14, 26);
     doc.text((t.reportsViewPeriodPeriod || 'Period: {period}').replace('{period}', dateRange === 'all' ? (t.reportsViewAllTime || 'All Time') : (t.reportsViewLastDaysDays || 'Last {days} Days').replace('{days}', dateRange)), 14, 32);
 
-    const tableData = reportData.details || reportData.summary || [];
-    if (tableData.length > 0) {
-      const cols = Object.keys(tableData[0]).slice(0, 10);
+    // The table as it is on screen: its columns and order, its search and sort.
+    const { rows: tableData } = tableRowsOf(selectedReport, reportData);
+    const { columns: cols, headers, rows } = exportView(tableViewRef.current, tableData);
+    const money = (c) => ['amount', 'revenue', 'billed', 'paid', 'balance', 'cost', 'price', 'outstanding', 'collected', 'fee', 'charge'].some(k => c.includes(k));
+    if (rows.length > 0 && cols.length > 0) {
       autoTable(doc, {
         startY: 40,
-        head: [cols.map(c => c.replace(/_/g, ' ').toUpperCase())],
-        body: tableData.slice(0, 100).map(row => cols.map(c => {
+        head: [headers],
+        body: rows.map(row => cols.map(c => {
           const val = row[c];
           if (val === null || val === undefined) return '';
-          if (typeof val === 'number' || (c.includes('amount') || c.includes('revenue') || c.includes('billed') || c.includes('paid') || c.includes('balance') || c.includes('cost') || c.includes('price') || c.includes('outstanding'))) {
+          if (money(c)) {
             const num = parseFloat(val);
-            if (!isNaN(num) && (c.includes('amount') || c.includes('revenue') || c.includes('billed') || c.includes('paid') || c.includes('balance') || c.includes('cost') || c.includes('price') || c.includes('outstanding'))) {
-              return formatCurrency(num, currency);
-            }
+            if (!isNaN(num)) return formatCurrency(num, currency);
           }
-          return String(val ?? '');
+          if (typeof val === 'object') return JSON.stringify(val);
+          return String(val);
         })),
         theme: 'striped',
         headStyles: { fillColor: [59, 130, 246] },
@@ -1552,12 +1564,20 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
 
     const summary = reportData.summary || [];
     const details = reportData.details || [];
-
+    // The on-screen table is exported as shown (columns, order, search, sort); the other sheets as they come.
+    const shown = tableRowsOf(selectedReport, reportData);
+    const tableSheet = () => {
+      const { columns, headers, rows } = exportView(tableViewRef.current, shown.rows);
+      return XLSX.utils.aoa_to_sheet([headers, ...rows.map(row => columns.map(c => (row[c] !== null && typeof row[c] === 'object' ? JSON.stringify(row[c]) : row[c] ?? '')))]);
+    };
+    if (shown.source === 'rows' && shown.rows.length > 0) {
+      XLSX.utils.book_append_sheet(wb, tableSheet(), t.reportsViewReport || 'Report');
+    }
     if (summary.length > 0) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), t.summary || 'Summary');
+      XLSX.utils.book_append_sheet(wb, shown.source === 'summary' ? tableSheet() : XLSX.utils.json_to_sheet(summary), t.summary || 'Summary');
     }
     if (details.length > 0) {
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(details), t.pubProfileDetails || 'Details');
+      XLSX.utils.book_append_sheet(wb, shown.source === 'details' ? tableSheet() : XLSX.utils.json_to_sheet(details), t.pubProfileDetails || 'Details');
     }
     // Extra sheets if present
     if (reportData.aging) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reportData.aging), t.acctAging || 'Aging');
@@ -1790,6 +1810,7 @@ const ReportsView = ({ theme, patients = [], appointments = [], claims = [], pay
                 chartConfig={chartConfig}
                 onDataPointClick={(record) => setDrillRecord(record)}
                 onChartConfigChange={(cfg) => setChartConfig(cfg)}
+                tableViewRef={tableViewRef}
                 currency={currency}
               />
             </div>

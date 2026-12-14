@@ -2048,3 +2048,4 @@ Notes:
    the plan seat counts no longer include clinicians from other practices.
 3. Reports: ID columns are no longer shown in report tables; they appear in the popup when a row is clicked.
    Columns can be sorted, reordered (drag or the Columns menu), hidden and shown; the layout is kept per browser.
+   PDF and Excel exports follow the table as shown: visible columns in that order, with the search and sort applied.
