@@ -4,7 +4,7 @@ import {
   Download, ArrowLeft, ChevronRight, ChevronDown, X,
   RefreshCw, Eye, PlusCircle, Shield,
   Activity, Clock, AlertTriangle, CheckCircle, XCircle,
-  PieChart, LineChart, BarChart2, Grid, Search, ChevronUp,
+  PieChart, LineChart, BarChart2, Grid,
   Edit3, Save, Play,
   BookOpen, Scale, Building2, TrendingDown,
   Package, Truck, ShoppingCart, Boxes, Tag
@@ -17,6 +17,7 @@ import { useAudit } from '../hooks/useAudit';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import { getTranslations } from '../config/translations';
 import { useOptionalApp } from '../context/AppContext';
+import ReportTable, { isIdColumn, humanise } from '../components/reports/ReportTable';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -573,7 +574,10 @@ const LoadError = ({ onRetry, theme }) => {
 const DrillDownModal = ({ record, onClose, theme }) => {
   const t = useT();
   if (!record) return null;
-  const entries = Object.entries(record).filter(([k]) => !['__typename'].includes(k));
+  const all = Object.entries(record).filter(([k]) => !['__typename'].includes(k));
+  // IDs are left out of the report table; they are shown here, under their own heading.
+  const entries = all.filter(([k]) => !isIdColumn(k));
+  const ids = all.filter(([k]) => isIdColumn(k));
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
       <div className={`w-full max-w-lg rounded-2xl shadow-2xl ${theme === 'dark' ? 'bg-slate-900 border border-slate-700' : 'bg-white border border-gray-200'}`}>
@@ -585,7 +589,7 @@ const DrillDownModal = ({ record, onClose, theme }) => {
           {entries.map(([key, value]) => (
             <div key={key} className="flex gap-3">
               <span className={`text-xs font-medium w-36 shrink-0 pt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                {key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase())}
+                {humanise(key)}
               </span>
               <span className={`text-sm break-all ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
                 {value === null || value === undefined ? '—' :
@@ -594,6 +598,17 @@ const DrillDownModal = ({ record, onClose, theme }) => {
               </span>
             </div>
           ))}
+          {ids.length > 0 && (
+            <div className={`mt-3 pt-3 border-t space-y-2 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`} data-testid="record-ids">
+              <p className={`text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewIdentifiers || 'Identifiers'}</p>
+              {ids.map(([key, value]) => (
+                <div key={key} className="flex gap-3">
+                  <span className={`text-xs font-medium w-36 shrink-0 pt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{humanise(key)}</span>
+                  <span className={`text-xs font-mono break-all select-all ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>{value === null || value === undefined ? '—' : String(value)}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className={`p-4 border-t flex justify-end ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
           <button onClick={onClose} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm">{t.close || 'Close'}</button>
@@ -915,38 +930,8 @@ const CustomReportBuilderModal = ({ onClose, onRun, theme }) => {
 // DATA TABLE WITH SEARCH, SORT, PAGINATION
 // ─────────────────────────────────────────────────────────────
 
-const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency = 'USD' }) => {
+const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency = 'USD', storageKey }) => {
   const t = useT();
-  const [search, setSearch] = useState('');
-  const [sortCol, setSortCol] = useState(null);
-  const [sortDir, setSortDir] = useState('asc');
-  const [page, setPage] = useState(1);
-  const perPage = 15;
-
-  const filtered = data.filter(row =>
-    !search || Object.values(row).some(v => String(v || '').toLowerCase().includes(search.toLowerCase()))
-  );
-
-  const sorted = sortCol
-    ? [...filtered].sort((a, b) => {
-        const av = a[sortCol], bv = b[sortCol];
-        const n = parseFloat(av) - parseFloat(bv);
-        if (!isNaN(n)) return sortDir === 'asc' ? n : -n;
-        return sortDir === 'asc' ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
-      })
-    : filtered;
-
-  const pages = Math.ceil(sorted.length / perPage);
-  const paged = sorted.slice((page - 1) * perPage, page * perPage);
-
-  const toggleSort = (col) => {
-    if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
-    else { setSortCol(col); setSortDir('asc'); }
-    setPage(1);
-  };
-
-  const autoColumns = columns.length > 0 ? columns : (data[0] ? Object.keys(data[0]).slice(0, 8) : []);
-
   const renderCell = (row, col) => {
     const val = row[col];
     if (val === null || val === undefined) return <span className="opacity-30">—</span>;
@@ -964,85 +949,10 @@ const DataTable = ({ data = [], columns = [], theme, onRowClick, title, currency
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        {title && <h4 className={`text-sm font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{title}</h4>}
-        <div className={`flex items-center gap-2 px-3 py-1.5 rounded-lg border ${theme === 'dark' ? 'bg-slate-800/60 border-slate-700' : 'bg-gray-50 border-gray-300'}`}>
-          <Search className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
-          <input value={search} onChange={e => { setSearch(e.target.value); setPage(1); }}
-            placeholder={t.reportsViewSearchRecords || 'Search records...'}
-            className={`bg-transparent text-sm outline-none w-40 ${theme === 'dark' ? 'text-white placeholder-slate-500' : 'text-gray-900 placeholder-gray-400'}`} />
-        </div>
-        <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{(t.reportsViewCountRecords || '{count} records').replace('{count}', filtered.length)}</span>
-      </div>
-      <div className="overflow-x-auto rounded-xl border" style={{ borderColor: theme === 'dark' ? '#334155' : '#e2e8f0' }}>
-        <table className="w-full text-sm">
-          <thead>
-            <tr className={theme === 'dark' ? 'bg-slate-800' : 'bg-gray-50'}>
-              {autoColumns.map(col => (
-                <th key={col} onClick={() => toggleSort(col)}
-                  className={`px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider cursor-pointer select-none whitespace-nowrap ${theme === 'dark' ? 'text-slate-400 hover:text-slate-200' : 'text-gray-500 hover:text-gray-700'}`}>
-                  <span className="flex items-center gap-1">
-                    {col.replace(/_/g, ' ')}
-                    {sortCol === col ? (sortDir === 'asc' ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />) : null}
-                  </span>
-                </th>
-              ))}
-              {onRowClick && <th className={`px-4 py-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}></th>}
-            </tr>
-          </thead>
-          <tbody>
-            {paged.length === 0
-              ? <tr><td colSpan={autoColumns.length + 1} className={`px-4 py-8 text-center text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{t.reportsViewNoData || 'No data'}</td></tr>
-              : paged.map((row, i) => (
-                <tr key={i}
-                  onClick={() => onRowClick && onRowClick(row)}
-                  className={`border-t transition-colors ${theme === 'dark' ? 'border-slate-700' : 'border-gray-100'} ${onRowClick ? 'cursor-pointer' : ''} ${
-                    theme === 'dark' ? 'hover:bg-slate-700/40' : 'hover:bg-gray-50'
-                  }`}>
-                  {autoColumns.map(col => (
-                    <td key={col} className={`px-4 py-2.5 whitespace-nowrap ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      {renderCell(row, col)}
-                    </td>
-                  ))}
-                  {onRowClick && (
-                    <td className="px-4 py-2.5">
-                      <Eye className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`} />
-                    </td>
-                  )}
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-      {pages > 1 && (
-        <div className="flex items-center justify-between">
-          <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            {(t.auditPageOf || 'Page {page} of {pages}').replace('{page}', page).replace('{pages}', pages)}
-          </p>
-          <div className="flex gap-1">
-            <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1}
-              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>{t.reportsViewPrev || 'Prev'}</button>
-            {Array.from({ length: Math.min(5, pages) }, (_, i) => {
-              const pg = Math.max(1, Math.min(pages - 4, page - 2)) + i;
-              return (
-                <button key={pg} onClick={() => setPage(pg)}
-                  className={`px-3 py-1 rounded-lg text-xs border transition-colors ${
-                    page === pg ? 'bg-blue-600 border-blue-500 text-white' :
-                    theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'
-                  }`}>{pg}</button>
-              );
-            })}
-            <button onClick={() => setPage(p => Math.min(pages, p + 1))} disabled={page === pages}
-              className={`px-3 py-1 rounded-lg text-xs border transition-colors disabled:opacity-40 ${theme === 'dark' ? 'border-slate-700 text-slate-400 hover:bg-slate-800' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}>{t.next || 'Next'}</button>
-          </div>
-        </div>
-      )}
-    </div>
+    <ReportTable data={data} columns={columns} theme={theme} onRowClick={onRowClick} title={title}
+      renderCell={renderCell} storageKey={storageKey} t={t} />
   );
 };
-
 
 // ─────────────────────────────────────────────────────────────
 // INDIVIDUAL REPORT CONTENT RENDERERS
@@ -1426,7 +1336,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
       {/* Data Table */}
       {tableData.length > 0 && (
         <Card theme={theme} className="p-5">
-          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title={t.reportsViewDetailedRecords || 'Detailed Records'} currency={currency} />
+          <DataTable data={tableData} theme={theme} onRowClick={onDataPointClick} title={t.reportsViewDetailedRecords || 'Detailed Records'} currency={currency} storageKey={`report:${report.id}`} />
         </Card>
       )}
     </div>
@@ -1441,6 +1351,7 @@ const ReportContent = ({ category, report, data, loading, error, onRetry, theme,
 const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD' }) => {
   const t = useT();
   const { data = [], fields = [] } = result;
+  const [drill, setDrill] = useState(null);
 
   const exportToExcel = () => {
     const wb = XLSX.utils.book_new();
@@ -1489,8 +1400,10 @@ const CustomReportResultView = ({ result, config, theme, onBack, currency = 'USD
         </div>
       </div>
       <Card theme={theme} className="p-5">
-        <DataTable data={data} columns={fields} theme={theme} title={(t.reportsViewCountRecordsTitle || '{count} Records').replace('{count}', data.length)} currency={currency} />
+        <DataTable data={data} columns={fields} theme={theme} onRowClick={setDrill} title={(t.reportsViewCountRecordsTitle || '{count} Records').replace('{count}', data.length)} currency={currency}
+          storageKey={`custom:${config.dataSource || config.source || 'report'}`} />
       </Card>
+      {drill && <DrillDownModal record={drill} onClose={() => setDrill(null)} theme={theme} />}
     </div>
   );
 };

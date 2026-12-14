@@ -88,6 +88,7 @@
     "test:eligibility": "node backend/test/rcm/eligibility.test.js",
     "test:eligibility-batch": "node backend/test/rcm/eligibility-batch.test.js",
     "test:claim-status": "node backend/test/rcm/claim-status.test.js",
+    "test:era-fetch": "node backend/test/rcm/era-fetch.test.js",
     "test:visit-recording": "node backend/test/ai/visit-recording.test.js",
     "test:clearinghouse-vendors": "node backend/test/integrations/clearinghouse-vendors.test.js",
     "test:claim-scrubbing": "node backend/test/rcm/claim-scrubbing.test.js",

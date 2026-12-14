@@ -4,6 +4,7 @@ import { formatCurrency, formatDate } from '../utils/formatters';
 import NewPaymentForm from '../components/forms/NewPaymentForm';
 import NewClaimForm from '../components/forms/NewClaimForm';
 import ClaimPayerStatus, { needsFollowUp } from '../components/rcm/ClaimPayerStatus';
+import EraInbox from '../components/rcm/EraInbox';
 import AdaPrintSetup from '../components/rcm/AdaPrintSetup';
 import NewInsurancePayerForm from '../components/forms/NewInsurancePayerForm';
 import NewPreapprovalForm from '../components/forms/NewPreapprovalForm';
@@ -913,6 +914,7 @@ const RCMView = ({
 
   const renderPaymentPostings = () => (
     <div>
+      <EraInbox theme={theme} addNotification={addNotification} onPosted={fetchRCMData} />
       {/* Upload EDI 835 Button */}
       <div className="mb-4 flex gap-2">
         <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed cursor-pointer transition-colors ${

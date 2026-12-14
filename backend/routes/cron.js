@@ -7,6 +7,7 @@
 //   GET /memberships   membership renewals for invoice-billed memberships (services/memberships.js)
 //   GET /recalls       recall reminders that have fallen due (services/recalls.js)
 //   GET /eligibility  next-day insurance eligibility checks (services/eligibility/batch.js; also run by /reminders)
+//   GET /era           fetch new 835s from each practice's clearinghouse and post them (services/era; also run by /reminders)
 //   GET /claim-status  ask payers about submitted claims still open (services/claimStatus; also run by /memberships)
 //   GET /autopay       automatic card payments for due invoices (services/autopay.js; also run by /memberships)
 //   (/reminders also emails prescribers about overdue medication monitoring — services/medMonitoring.js)
@@ -35,6 +36,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     try { out.sealedSecrets = (await require('../services/sealIntegrationSecrets').sealAll(req.app.locals.pool)).rows; } catch (e) { console.error('[cron] sealing secrets failed:', e.message); }
     // Next-day eligibility checks (US practices with a clearinghouse); /eligibility runs them alone.
     try { out.eligibility = await require('../services/eligibility/batch').runAll(req.app.locals.pool, { budgetMs: 40000 }); } catch (e) { console.error('[cron] eligibility failed:', e.message); }
+    // New ERAs (835s) from each practice's clearinghouse mailbox, posted as payments; /era runs it alone.
+    try { out.era = await require('../services/era').runAll(req.app.locals.pool, { budgetMs: 25000 }); } catch (e) { console.error('[cron] ERA fetch failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);
@@ -94,6 +97,18 @@ router.get('/claim-status', cronAuth, async (req, res) => {
   } catch (e) {
     console.error('[cron] claim status failed:', e);
     res.status(500).json({ error: 'The claim status job failed.' });
+  }
+});
+
+router.get('/era', cronAuth, async (req, res) => {
+  const started = Date.now();
+  try {
+    const out = await require('../services/era').runAll(req.app.locals.pool, { budgetMs: 50000 });
+    console.log('[cron] ERA fetch:', JSON.stringify(out), `${Date.now() - started} ms`);
+    res.json({ ok: true, ...out, ms: Date.now() - started });
+  } catch (e) {
+    console.error('[cron] ERA fetch failed:', e);
+    res.status(500).json({ error: 'The ERA fetch job failed.' });
   }
 });
 

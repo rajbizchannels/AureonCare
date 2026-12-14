@@ -24,15 +24,15 @@ needs an outside contract, account or onboarding; **open** means it is still a g
 |------|--------|-----------------|------------------------|
 | **AI scribe and visit recording** | ✅ Closed | Records the visit on the web (microphone, optionally a video call's sound) and in the phone app, only after the patient's consent is recorded; three-minute parts go to the practice's own speech-to-text account (Deepgram US/EU or a Whisper-compatible service) and no audio is kept; transcript labelled Clinician / Patient; the scribe drafts the SOAP note, codes, medications and labs from it; clinician reviews and attests. | A BAA with the speech-to-text provider before US use. No in-room ambient device. |
 | **Insurance eligibility** | 🟡 Awaiting go-live | Real-time 270/271 through Optum or Availity; **nightly checks for the next day's appointments** with a worklist; **dental benefits**: annual maximum left, coverage by category, frequency limits with last service dates, waiting periods, orthodontics. | A clearinghouse contract; field names confirmed against a live account. |
-| **Claims** | 🟡 Awaiting go-live | 837P and 837D to 5010 (dependants, secondary insurance, prior auth, attachments); claim scrubbing; **payer claim status (276/277)** nightly and on demand, a *Needs follow-up* list, denials opened automatically; **printing on pre-printed ADA 2019 forms** with per-practice alignment. | A clearinghouse contract and first live files; ADA print positions calibrated on a real form; ERA (835) files are uploaded and posted, but not yet fetched from the clearinghouse automatically. |
+| **Claims** | 🟡 Awaiting go-live | 837P and 837D to 5010 (dependants, secondary insurance, prior auth, attachments); claim scrubbing; **payer claim status (276/277)** nightly and on demand, a *Needs follow-up* list, denials opened automatically; **ERAs (835) fetched nightly from the clearinghouse and posted**; **printing on pre-printed ADA 2019 forms** with per-practice alignment. | A clearinghouse contract and first live files; ADA print positions calibrated on a real form. |
 | **Security** | ✅ Closed | **Two-factor sign-in required for every new practice** and cannot be switched off; staff set it up during their first sign-in (web and app); 42 CFR Part 2 consents and entry flags; 30-minute idle sign-out. | Supabase on a plan that signs a BAA, so the product can say "HIPAA compliant". |
 | **Mobile apps** | ✅ Closed | One app for staff and patients: schedule, chart summary, quick notes with **visit recording and AI drafting**, e-prescribing, waitlist, card readers and Tap to Pay; booking, rescheduling, forms, messages, bills, autopay, food diary with barcode scanning, Part 2 consents. | Store release and real-device testing. |
 | **E-prescribing** | 🟡 Awaiting go-live | US (NCPDP SCRIPT to Surescripts), six European countries and NHS EPS. | Certification and national onboarding; national drug databases. |
 | **Specialty depth** | ✅ Ahead | Dental chart and treatment plans, nutrition (meal plans, food diary), homeopathy (remedy library, Kent-based repertory), psychiatry measures and monitoring, Part 2. | Clinician review of each pack's content. |
 | **Certification** | ❌ Open | — | ONC certification (needed by US practices in Medicare incentive programmes); Tebra and eClinicalWorks have it. |
 
-**Where the leaders are still ahead:** live insurance claims with remittances arriving automatically (SimplePractice, Tebra,
-eClinicalWorks), ONC certification (Tebra, eClinicalWorks), signed BAAs across the hosting chain, and
+**Where the leaders are still ahead:** insurance claims already live with clearinghouses (SimplePractice, Tebra,
+eClinicalWorks; AureonCare's claims, claim status and ERA fetching are built and await contracts), ONC certification (Tebra, eClinicalWorks), signed BAAs across the hosting chain, and
 review volume on G2 and Capterra.
 
 **Where AureonCare is ahead:** specialty packs set up at sign-up, dental charting with 837D and ADA
@@ -74,7 +74,7 @@ analysis and are kept for history):
 - 🟡 Eligibility (real-time and nightly, with dental benefits) and claim status — built; need a clearinghouse contract
 - 🟡 E-prescribing (US, six European countries, NHS EPS) — built; need certification and onboarding
 - ✅ Two-factor sign-in required for every new practice
-- ❌ ONC certification; fetching ERAs (835) from the clearinghouse automatically (upload works); population health management
+- ❌ ONC certification; population health management
 
 ---
 

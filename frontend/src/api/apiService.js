@@ -479,6 +479,19 @@ const api = {
     }
     return response.json();
   },
+  // ERA auto-fetch from the clearinghouse mailbox (services/era on the server).
+  fetchEras: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/fetch`, { method: 'POST' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not fetch ERAs');
+    return body;
+  },
+  getEraFetches: async (limit = 20) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/fetches?limit=${limit}`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load ERA fetches');
+    return body;
+  },
   generate835File: async (paymentPostingId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/generate/${paymentPostingId}`, {
       method: 'POST',

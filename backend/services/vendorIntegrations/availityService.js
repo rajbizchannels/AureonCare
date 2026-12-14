@@ -93,6 +93,9 @@ class AvailityService {
     }
     this.clientId = config.client_id || '';
     this.clientSecret = config.client_secret || '';
+    // EDI mailbox (SFTP) sign-in, for fetching ERAs (services/era): separate from the API's client ID/secret.
+    this.username = config.username || '';
+    this.password = config.password || '';
     this.isEnabled = Boolean(config.is_enabled);
     this.settings = config.settings || {};
     this.accessToken = null;

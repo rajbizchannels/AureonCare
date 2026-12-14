@@ -123,10 +123,26 @@
                 <li>Submit appeal</li>
             </ol>
 
+            <h2 id="era-fetch">ERAs Fetched From Your Clearinghouse</h2>
+            <p>When a clearinghouse is switched on, AureonCare checks its mailbox for new ERA (835) files every night and posts the payments against your claims. To check now, open <strong>RCM → Payment Postings</strong> and click <strong>Fetch ERAs now</strong>. <strong>Recent files</strong> shows each file and what happened to it:</p>
+            <ul>
+                <li><strong>Posted:</strong> payments were added for the claims it names. Claims it names that AureonCare does not have are counted as unmatched.</li>
+                <li><strong>Already posted:</strong> the same ERA was posted before, for example by upload. Nothing is posted twice.</li>
+                <li><strong>Not an ERA:</strong> acknowledgements (999, 277CA) and reports in the same mailbox are ignored.</li>
+                <li><strong>Failed — will retry:</strong> the download or the file failed; the next fetch tries again.</li>
+            </ul>
+            <p>Set-up for each clearinghouse (Settings → Clearinghouse, see the <strong>i</strong> next to each one):</p>
+            <ul>
+                <li><strong>Optum:</strong> the Medical Network Reports API on your Optum app.</li>
+                <li><strong>Availity:</strong> your Availity EDI (SFTP) username and password; files are read from <em>ReceiveFiles</em>.</li>
+                <li><strong>SSI Group:</strong> the SFTP host, and the folder SSI puts 835 files in (default <em>/outbound</em>).</li>
+            </ul>
+            <p>Enrol for ERAs with each payer through your clearinghouse first. You can still upload an 835 file by hand with <strong>Upload EDI 835 (ERA)</strong>. Only administrators and billing managers can fetch ERAs.</p>
+
             <h2>Payment Posting</h2>
             <p>When payment received:</p>
             <ol>
-                <li>System receives ERA (Electronic Remittance)</li>
+                <li>System receives ERA (Electronic Remittance), fetched nightly or uploaded</li>
                 <li>Post payment amounts</li>
                 <li>Apply adjustments/write-offs</li>
                 <li>Update patient balance</li>

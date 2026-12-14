@@ -4,7 +4,7 @@ const router = express.Router();
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const multer = require('multer');
-const { parse835File, convertToPaymentPostings, validate835File, generate835File } = require('../utils/edi835Parser');
+const { generate835File } = require('../utils/edi835Parser');
 const { sendDbError } = require('../utils/dbErrors');
 const { vendorsFor } = require('../services/vendorIntegrations');
 
@@ -32,147 +32,62 @@ router.post('/835/upload', upload.single('file'), async (req, res) => {
 
     const fileContent = req.file.buffer.toString('utf8');
 
-    // Validate the file
-    const validation = validate835File(fileContent);
-    if (!validation.valid) {
-      return res.status(400).json({
-        error: 'Invalid EDI 835 file',
-        details: validation.errors
-      });
-    }
-
-    // Parse the file. A file can pass the header checks above and still be malformed;
-    // that is the uploader's to fix, so it is a 400 naming the problem, not a 500.
-    let parsed835;
-    try {
-      parsed835 = parse835File(fileContent);
-    } catch (parseError) {
-      return res.status(400).json({ error: 'Invalid EDI 835 file', details: [parseError.message] });
-    }
-
-    // Get claim numbers from parsed data
-    const claimNumbers = parsed835.claims.map(c => c.claimNumber);
-
-    // Look up claim IDs from the database
+    // Validate, parse, match claims and post (services/era — shared with the clearinghouse fetch).
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const claimQuery = await pool.query(
-      'SELECT id, claim_number FROM claims WHERE claim_number = ANY($1)',
-      [claimNumbers]
-    );
-
-    const claimMapping = {};
-    claimQuery.rows.forEach(row => {
-      claimMapping[row.claim_number] = row.id;
-    });
-
-    // Convert to payment postings
-    const postings = convertToPaymentPostings(parsed835, claimMapping);
-
-    // Check for duplicates
-    const duplicateCheck = await pool.query(
-      `SELECT posting_number, claim_id, payment_amount, posting_date, era_number
-       FROM payment_postings
-       WHERE era_number = $1`,
-      [parsed835.interchangeControlNumber]
-    );
-
-    if (duplicateCheck.rows.length > 0) {
+    const out = await require('../services/era').import835(pool, fileContent);
+    if (out.status === 'invalid') {
+      return res.status(400).json({ error: 'Invalid EDI 835 file', details: out.errors });
+    }
+    if (out.status === 'duplicate') {
       return res.status(409).json({
         error: 'Duplicate ERA detected',
         message: 'Payment postings from this ERA have already been imported',
-        existingPostings: duplicateCheck.rows,
-        parsedData: parsed835
+        existingPostings: out.existingPostings,
+        parsedData: out.parsed
       });
     }
-
-    // Look up insurance payer IDs
-    for (const posting of postings) {
-      if (parsed835.payerIdentification) {
-        const payerQuery = await pool.query(
-          'SELECT id FROM insurance_payers WHERE payer_id = $1 OR name ILIKE $2',
-          [parsed835.payerIdentification, `%${parsed835.payerName}%`]
-        );
-
-        if (payerQuery.rows.length > 0) {
-          posting.insurance_payer_id = payerQuery.rows[0].id;
-        }
-      }
-
-      // Get patient_id from claim
-      if (posting.claim_id) {
-        const claimInfo = await pool.query(
-          'SELECT patient_id FROM claims WHERE id = $1',
-          [posting.claim_id]
-        );
-
-        if (claimInfo.rows.length > 0) {
-          posting.patient_id = claimInfo.rows[0].patient_id;
-        }
-      }
-    }
-
-    // Insert payment postings
-    const insertedPostings = [];
-    for (const posting of postings) {
-      try {
-        const result = await pool.query(
-          `INSERT INTO payment_postings
-           (claim_id, patient_id, insurance_payer_id, check_number, check_date,
-            payment_amount, allowed_amount, deductible_amount, coinsurance_amount,
-            copay_amount, adjustment_amount, adjustment_reason, adjustment_code,
-            posting_date, status, payment_method, era_number, eob_number, notes,
-            created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NOW(), NOW())
-           RETURNING *`,
-          [
-            posting.claim_id,
-            posting.patient_id,
-            posting.insurance_payer_id,
-            posting.check_number,
-            posting.check_date,
-            posting.payment_amount,
-            posting.allowed_amount,
-            posting.deductible_amount,
-            posting.coinsurance_amount,
-            posting.copay_amount,
-            posting.adjustment_amount,
-            posting.adjustment_reason,
-            posting.adjustment_code,
-            posting.posting_date,
-            posting.status,
-            posting.payment_method,
-            posting.era_number,
-            posting.eob_number,
-            posting.notes
-          ]
-        );
-
-        insertedPostings.push(result.rows[0]);
-      } catch (err) {
-        console.error('Error inserting payment posting:', err);
-        // Continue with other postings even if one fails
-      }
-    }
-
     res.json({
       success: true,
-      message: `Successfully imported ${insertedPostings.length} payment posting(s)`,
-      summary: {
-        totalClaims: parsed835.claims.length,
-        importedPostings: insertedPostings.length,
-        skippedClaims: parsed835.claims.length - insertedPostings.length,
-        totalPaymentAmount: parsed835.totalPaymentAmount,
-        payerName: parsed835.payerName,
-        checkNumber: parsed835.checkNumber,
-        checkDate: parsed835.checkDate
-      },
-      postings: insertedPostings
+      message: `Successfully imported ${out.postings.length} payment posting(s)`,
+      summary: out.summary,
+      postings: out.postings
     });
   } catch (error) {
     console.error('Error processing 835 file:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to process EDI 835 file')) return;
     res.status(500).json({ error: 'Failed to process EDI 835 file' });
+  }
+});
+
+// ERA auto-fetch (services/era): pull new 835 files from the practice's clearinghouse mailbox now.
+// The same fetch runs nightly. Billing roles only.
+const billingStaff = require('../middleware/auth').authorize('admin', 'billing_manager');
+
+router.post('/835/fetch', billingStaff, async (req, res) => {
+  try {
+    const db = req.db;
+    if (!(await db.query("SELECT to_regclass('era_fetches') AS t")).rows[0].t) {
+      return res.status(409).json({ error: 'ERA fetching needs migration 148. Ask your administrator to run it.' });
+    }
+    const out = await require('../services/era').fetchFor(req, { trigger: 'manual', deadline: Date.now() + 50000 });
+    if (out.status === 'unavailable') return res.status(409).json({ error: out.error });
+    if (out.status === 'failed') return res.status(502).json({ error: out.error });
+    res.json(out);
+  } catch (error) {
+    console.error('Error fetching ERAs:', error);
+    res.status(500).json({ error: 'Could not fetch remittances from the clearinghouse.' });
+  }
+});
+
+router.get('/835/fetches', billingStaff, async (req, res) => {
+  try {
+    const db = req.db;
+    if (!(await db.query("SELECT to_regclass('era_fetches') AS t")).rows[0].t) return res.json({ fetches: [], available: false });
+    res.json({ fetches: await require('../services/era').history(db, { limit: req.query.limit }), available: true });
+  } catch (error) {
+    console.error('Error listing ERA fetches:', error);
+    res.status(500).json({ error: 'Could not list remittance fetches.' });
   }
 });
 
