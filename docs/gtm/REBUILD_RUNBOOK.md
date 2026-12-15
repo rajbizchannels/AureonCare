@@ -229,6 +229,86 @@ Credentials in n8n:
 - **Twenty GTM** — Header Auth: `Authorization` = `Bearer <twenty-api-key>`; base `http://localhost:3000`
 - **Listmonk GTM** — Basic Auth: user `n8n`, password = API token; base `http://localhost:9000`
 
+## 10b. Deploy Cal.com (booking, port 3002, Node 24)
+
+Cal.com's install, database and build steps differ from Twenty's. Use Node 24 for Cal.com. Node 26 breaks the Prisma generator (`options.recursive`).
+
+```bash
+nvm use 24
+cd ~/gtm
+git clone https://github.com/calcom/cal.com.git
+cd cal.com
+git tag --sort=-creatordate | head -5
+git checkout <stable-tag>          # no -rc or -beta; a plain tag such as v5.x.y
+node -p "require('./package.json').engines"    # npm >=7, yarn >=4.12.0
+```
+
+Database (Cal.com uses its own database, not Twenty's):
+
+```bash
+sudo -u postgres psql -c "CREATE USER calcom WITH PASSWORD '<calcom-db-password>';"
+sudo -u postgres psql -c "CREATE DATABASE calcom OWNER calcom;"
+```
+
+Yarn must be 4.12.0 or newer. If `yarn -v` is older, run `corepack prepare yarn@4.12.0 --activate` from the repo folder.
+
+`.env` (copy `.env.example` to `.env`, then set):
+- `DATABASE_URL=postgresql://calcom:<calcom-db-password>@localhost:5432/calcom`
+- `DATABASE_DIRECT_URL` with the same value
+- `NEXTAUTH_SECRET=<openssl rand -base64 32>`
+- `CALENDSO_ENCRYPTION_KEY=<openssl rand -base64 24>`
+- `NEXT_PUBLIC_WEBAPP_URL=http://localhost:3002`
+- `NEXTAUTH_URL=http://localhost:3002`
+- `PORT=3002`
+
+Check the file has no `calendso` or `5450` values left from the example. Those are the defaults and cause the connection failure.
+
+Install and build:
+
+```bash
+yarn install 2>&1 | tee ~/cal-install.log
+```
+
+If the Prisma post-install fails, check the Node version first (`node -v`), then the error lines in `~/cal-install.log`.
+
+Build the web app in tmux, detached with nohup, using the default bundler (Turbopack). Do not use `--webpack`: Cal.com's client code imports `node:` modules that webpack can't handle.
+
+```bash
+tmux new -s calbuild
+nvm use 24
+cd ~/gtm/cal.com/apps/web
+export NODE_OPTIONS=--max-old-space-size=10240
+nohup yarn next build > ~/calcom-web-build.log 2>&1 &
+wait
+ls .next/BUILD_ID
+```
+
+Memory: WSL must have 13 GB (`%USERPROFILE%\.wslconfig`, `[wsl2] memory=13GB`). Stop Twenty and n8n during the build. A `SIGKILL` in the log means memory.
+
+Database schema (required before the app serves pages, otherwise Server Components fail):
+
+```bash
+cd ~/gtm/cal.com
+yarn workspace @calcom/prisma db-deploy
+PGPASSWORD='<calcom-db-password>' psql -h localhost -U calcom -d calcom -c "\dt" | head -5
+```
+
+Start on port 3002:
+
+```bash
+cd ~/gtm/cal.com
+yarn workspace @calcom/web exec next start -p 3002
+```
+
+Then:
+- `curl -i http://localhost:3002` returns an HTTP status
+- Create the admin account at `http://localhost:3002/signup`
+- Create an event type ("Discovery call", 30 minutes) and copy its booking link
+- Settings → Developer → Webhooks: trigger `BOOKING_CREATED`, URL = the n8n W6 webhook (`http://localhost:5678/webhook/<id>`)
+- Make one test booking: n8n runs once and Twenty gets one Opportunity
+
+Port map: Twenty API 3000, Twenty UI 3001, Cal.com 3002, Listmonk 9000, n8n 5678, Postgres 5432, Redis 6379. Never run two services on the same port.
+
 ## 11. Start after a restart (every session)
 
 WSL does not start services at login. Run this first:
@@ -245,19 +325,60 @@ Optional: allow these two commands without a password (`sudo visudo`):
 <linux-user> ALL=(root) NOPASSWD: /usr/sbin/service postgresql start, /usr/sbin/service redis-server start
 ```
 
-Then start the apps:
+Then start the apps, one terminal each (use tmux, for example `tmux new -s gtm-twenty`):
 
 ```bash
+# Listmonk, port 9000 (Node not needed at runtime)
 cd ~/gtm/listmonk && ./listmonk
-cd ~/gtm/twenty/packages/twenty-server && yarn start:prod
-cd ~/gtm/twenty/packages/twenty-server && yarn worker:prod
-cd ~/gtm/twenty && NX_NO_CLOUD=true npx nx start twenty-front
-cd ~/gtm/n8n && nvm use 24 && ./node_modules/.bin/n8n start
+
+# Twenty API, port 3000, Node 26.5.1
+nvm use 26.5.1 && cd ~/gtm/twenty/packages/twenty-server && yarn start:prod
+nvm use 26.5.1 && cd ~/gtm/twenty/packages/twenty-server && yarn worker:prod
+
+# Twenty UI, port 3001, Node 26.5.1
+nvm use 26.5.1 && cd ~/gtm/twenty && NX_NO_CLOUD=true npx nx start twenty-front
+
+# Cal.com, port 3002, Node 24
+nvm use 24 && cd ~/gtm/cal.com && yarn workspace @calcom/web exec next start -p 3002
+
+# n8n, port 5678, Node 24
+nvm use 24 && cd ~/gtm/n8n && ./node_modules/.bin/n8n start
 ```
 
-Node version reminder: `nvm use 26.5.1` for Twenty and Listmonk terminals; `nvm use 24` for n8n. Each terminal keeps its own version.
+Node version reminder: `nvm use 26.5.1` for Twenty and Listmonk; `nvm use 24` for Cal.com and n8n. Each terminal keeps its own version. `nvm use` inside tmux applies only to that pane.
 
-## 12. Backups and deliverables (WSL → D:)
+Health check, after all terminals are up (any HTTP status means the service is up):
+
+```bash
+for p in 3000 3001 3002 5678 9000; do
+  printf "%s " $p; curl -s -o /dev/null -w "%{http_code}\n" http://localhost:$p/ || echo down
+done
+```
+
+The Twenty API uses `/healthz` and Listmonk uses `/api/health`; use those paths if the root returns an error.
+
+## 12. Launch order (full system)
+
+1. `sudo service postgresql start` and `sudo service redis-server start`
+2. Listmonk (9000)
+3. Twenty API (3000), Twenty worker, Twenty UI (3001)
+4. Cal.com (3002)
+5. n8n (5678), last, because its credentials point at the services above
+6. Health check (section 11)
+7. Open `http://localhost:5678` and run a Test on each credential (Twenty GTM, Listmonk GTM)
+
+## 15. Stop the system
+
+In each terminal, `Ctrl+C`. Then stop the databases if you're done for the day:
+
+```bash
+sudo service redis-server stop
+sudo service postgresql stop
+```
+
+From PowerShell, `wsl --shutdown` stops everything at once, including the databases.
+
+## 14. Backups and deliverables (WSL → D:)
 
 ```bash
 pg_dump -U twenty -h localhost twenty > /mnt/d/marketingtools/backups/twenty-$(date +%Y%m%d).sql
