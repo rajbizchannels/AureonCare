@@ -357,15 +357,86 @@ done
 
 The Twenty API uses `/healthz` and Listmonk uses `/api/health`; use those paths if the root returns an error.
 
-## 12. Launch order (full system)
+## 12. Daily run on the PC (tmux, step by step)
 
-1. `sudo service postgresql start` and `sudo service redis-server start`
-2. Listmonk (9000)
-3. Twenty API (3000), Twenty worker, Twenty UI (3001)
-4. Cal.com (3002)
-5. n8n (5678), last, because its credentials point at the services above
-6. Health check (section 11)
-7. Open `http://localhost:5678` and run a Test on each credential (Twenty GTM, Listmonk GTM)
+Five services run in five tmux sessions inside WSL. tmux keeps them alive if the terminal window closes.
+
+**1. Open WSL** (Windows Terminal or PowerShell):
+
+```powershell
+wsl
+```
+
+**2. Start the databases.** WSL doesn't start them automatically:
+
+```bash
+sudo service postgresql start
+sudo service redis-server start
+pg_isready -h localhost -p 5432
+```
+
+`pg_isready` must say "accepting connections".
+
+**3. Start each service in its own tmux session.** Start in this order, because n8n's credentials point at the others:
+
+```bash
+tmux new -s listmonk
+cd ~/gtm/listmonk && ./listmonk
+```
+
+Detach with `Ctrl+B`, then `D`. Repeat for each session:
+
+```bash
+tmux new -s twenty-api
+nvm use 26.5.1 && cd ~/gtm/twenty/packages/twenty-server && yarn start:prod
+```
+
+```bash
+tmux new -s twenty-worker
+nvm use 26.5.1 && cd ~/gtm/twenty/packages/twenty-server && yarn worker:prod
+```
+
+```bash
+tmux new -s twenty-ui
+nvm use 26.5.1 && cd ~/gtm/twenty && NX_NO_CLOUD=true npx nx start twenty-front
+```
+
+```bash
+tmux new -s calcom
+nvm use 24 && cd ~/gtm/cal.com && yarn workspace @calcom/web exec next start -p 3002
+```
+
+```bash
+tmux new -s n8n
+nvm use 24 && cd ~/gtm/n8n && ./node_modules/.bin/n8n start
+```
+
+Useful tmux commands: `tmux ls` lists sessions, `tmux attach -t <name>` reopens one, and `Ctrl+B` then `D` detaches.
+
+**4. Health check.** Any HTTP code means the service responds. `down` means it isn't running:
+
+```bash
+for p in 3000 3001 3002 5678 9000; do printf "%s " $p; curl -s -o /dev/null -w "%{http_code}\n" http://localhost:$p/ || echo down; done
+```
+
+If a port shows `down`, attach to its session and read the error.
+
+**5. Open in the browser:**
+- Twenty: `http://localhost:3001`
+- Cal.com: `http://localhost:3002`
+- Listmonk: `http://localhost:9000`
+- n8n: `http://localhost:5678`
+
+Run a **Test** on each n8n credential (Twenty GTM, Listmonk GTM).
+
+**Shutdown:** attach to each session, press `Ctrl+C`, then:
+
+```bash
+sudo service postgresql stop
+sudo service redis-server stop
+```
+
+Or run `wsl --shutdown` from PowerShell to stop everything, including the databases.
 
 ## 15. Stop the system
 
