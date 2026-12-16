@@ -124,6 +124,7 @@
     "test:whatsapp-us": "node backend/test/security/whatsapp-us.test.js",
     "test:baa": "node backend/test/legal/baa.test.js",
     "test:homeopathy": "node backend/test/clinical/homeopathy.test.js",
+    "test:herbal": "node backend/test/clinical/herbal-formulas.test.js",
     "test:eu-erx": "node backend/test/integrations/eu-erx.test.js"
   },
   "dependencies": {

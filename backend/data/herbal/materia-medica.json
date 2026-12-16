@@ -1,0 +1,2788 @@
+{
+ "version": 1,
+ "note": "Typical adult daily dose ranges from standard references, for guidance. TCM ranges are for raw herbs in decoction (Chinese Pharmacopoeia ranges); Western ranges are for liquid extracts at the ratio shown. Safety notes are not exhaustive: check each formula against your own references, the patient's history and current medicines. Pending review by a qualified herbalist.",
+ "forms": {
+  "decoction": {
+   "label": "Raw herbs (decoction)",
+   "unit": "g",
+   "basis": "raw"
+  },
+  "granules": {
+   "label": "Concentrated granules",
+   "unit": "g",
+   "basis": "granule",
+   "defaultRatio": 5
+  },
+  "powder": {
+   "label": "Powder or capsules",
+   "unit": "g",
+   "basis": "raw"
+  },
+  "liquid": {
+   "label": "Liquid extract / tincture",
+   "unit": "ml",
+   "basis": "liquid"
+  }
+ },
+ "herbs": [
+  {
+   "key": "huang_qi",
+   "system": "tcm",
+   "name": "Huang Qi",
+   "latin": "Astragali Radix",
+   "common": "Astragalus root",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 9,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "immunosuppressants"
+   ]
+  },
+  {
+   "key": "ren_shen",
+   "system": "tcm",
+   "name": "Ren Shen",
+   "latin": "Ginseng Radix",
+   "common": "Asian ginseng",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 3,
+    "max": 9,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Decoct separately. Caution in hypertension.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants",
+    "antidiabetics"
+   ]
+  },
+  {
+   "key": "dang_shen",
+   "system": "tcm",
+   "name": "Dang Shen",
+   "latin": "Codonopsis Radix",
+   "common": "Codonopsis root",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 9,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "bai_zhu",
+   "system": "tcm",
+   "name": "Bai Zhu",
+   "latin": "Atractylodis macrocephalae Rhizoma",
+   "common": "White atractylodes",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "fu_ling",
+   "system": "tcm",
+   "name": "Fu Ling",
+   "latin": "Poria",
+   "common": "Poria",
+   "category": "Drain dampness",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gan_cao",
+   "system": "tcm",
+   "name": "Gan Cao",
+   "latin": "Glycyrrhizae Radix",
+   "common": "Licorice root",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 2,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Long use or high doses can raise blood pressure, lower potassium and cause oedema.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "licorice_sensitive"
+   ]
+  },
+  {
+   "key": "zhi_gan_cao",
+   "system": "tcm",
+   "name": "Zhi Gan Cao",
+   "latin": "Glycyrrhizae Radix praeparata",
+   "common": "Honey-fried licorice",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 2,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Long use or high doses can raise blood pressure, lower potassium and cause oedema.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "licorice_sensitive"
+   ]
+  },
+  {
+   "key": "shan_yao",
+   "system": "tcm",
+   "name": "Shan Yao",
+   "latin": "Dioscoreae Rhizoma",
+   "common": "Chinese yam",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 15,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "da_zao",
+   "system": "tcm",
+   "name": "Da Zao",
+   "latin": "Jujubae Fructus",
+   "common": "Jujube",
+   "category": "Tonify Qi",
+   "dose": {
+    "min": 6,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "dang_gui",
+   "system": "tcm",
+   "name": "Dang Gui",
+   "latin": "Angelicae sinensis Radix",
+   "common": "Chinese angelica",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "shu_di_huang",
+   "system": "tcm",
+   "name": "Shu Di Huang",
+   "latin": "Rehmanniae Radix praeparata",
+   "common": "Prepared rehmannia",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "bai_shao",
+   "system": "tcm",
+   "name": "Bai Shao",
+   "latin": "Paeoniae Radix alba",
+   "common": "White peony root",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 6,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "e_jiao",
+   "system": "tcm",
+   "name": "E Jiao",
+   "latin": "Asini Corii Colla",
+   "common": "Donkey-hide gelatin",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 3,
+    "max": 9,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Dissolve separately. Animal product.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gou_qi_zi",
+   "system": "tcm",
+   "name": "Gou Qi Zi",
+   "latin": "Lycii Fructus",
+   "common": "Goji berry",
+   "category": "Tonify Yin",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "he_shou_wu",
+   "system": "tcm",
+   "name": "He Shou Wu",
+   "latin": "Polygoni multiflori Radix praeparata",
+   "common": "Prepared fleeceflower root",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Liver injury has been reported; check liver function with long use and avoid in liver disease.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": true,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "mai_men_dong",
+   "system": "tcm",
+   "name": "Mai Men Dong",
+   "latin": "Ophiopogonis Radix",
+   "common": "Ophiopogon root",
+   "category": "Tonify Yin",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "bei_sha_shen",
+   "system": "tcm",
+   "name": "Bei Sha Shen",
+   "latin": "Glehniae Radix",
+   "common": "Glehnia root",
+   "category": "Tonify Yin",
+   "dose": {
+    "min": 5,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "shan_zhu_yu",
+   "system": "tcm",
+   "name": "Shan Zhu Yu",
+   "latin": "Corni Fructus",
+   "common": "Cornus fruit",
+   "category": "Astringe",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "wu_wei_zi",
+   "system": "tcm",
+   "name": "Wu Wei Zi",
+   "latin": "Schisandrae chinensis Fructus",
+   "common": "Schisandra berry",
+   "category": "Astringe",
+   "dose": {
+    "min": 2,
+    "max": 6,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Can change blood levels of some transplant drugs.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "transplant"
+   ]
+  },
+  {
+   "key": "du_zhong",
+   "system": "tcm",
+   "name": "Du Zhong",
+   "latin": "Eucommiae Cortex",
+   "common": "Eucommia bark",
+   "category": "Tonify Yang",
+   "dose": {
+    "min": 6,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "chai_hu",
+   "system": "tcm",
+   "name": "Chai Hu",
+   "latin": "Bupleuri Radix",
+   "common": "Bupleurum root",
+   "category": "Release exterior",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "bo_he",
+   "system": "tcm",
+   "name": "Bo He",
+   "latin": "Menthae haplocalycis Herba",
+   "common": "Field mint",
+   "category": "Release exterior",
+   "dose": {
+    "min": 3,
+    "max": 6,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Add near the end of decoction.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "sheng_jiang",
+   "system": "tcm",
+   "name": "Sheng Jiang",
+   "latin": "Zingiberis Rhizoma recens",
+   "common": "Fresh ginger",
+   "category": "Release exterior",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gan_jiang",
+   "system": "tcm",
+   "name": "Gan Jiang",
+   "latin": "Zingiberis Rhizoma",
+   "common": "Dried ginger",
+   "category": "Warm interior",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gui_zhi",
+   "system": "tcm",
+   "name": "Gui Zhi",
+   "latin": "Cinnamomi Ramulus",
+   "common": "Cinnamon twig",
+   "category": "Release exterior",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "rou_gui",
+   "system": "tcm",
+   "name": "Rou Gui",
+   "latin": "Cinnamomi Cortex",
+   "common": "Cinnamon bark",
+   "category": "Warm interior",
+   "dose": {
+    "min": 1,
+    "max": 5,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ma_huang",
+   "system": "tcm",
+   "name": "Ma Huang",
+   "latin": "Ephedrae Herba",
+   "common": "Ephedra",
+   "category": "Release exterior",
+   "dose": {
+    "min": 2,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Contains ephedrine. Avoid with high blood pressure, heart disease, glaucoma, hyperthyroidism or anxiety. Sale is restricted in many countries.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": "Ephedra is restricted or banned in supplements in several countries; check local rules before dispensing.",
+   "interacts": [
+    "maoi_stimulants",
+    "antihypertensives"
+   ]
+  },
+  {
+   "key": "fu_zi",
+   "system": "tcm",
+   "name": "Fu Zi",
+   "latin": "Aconiti lateralis Radix praeparata",
+   "common": "Prepared aconite",
+   "category": "Warm interior",
+   "dose": {
+    "min": 3,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Toxic. Prepared (processed) root only; decoct first for 30 to 60 minutes.",
+   "pregnancy": "avoid",
+   "toxic": true,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ban_xia",
+   "system": "tcm",
+   "name": "Ban Xia",
+   "latin": "Pinelliae Rhizoma praeparatum",
+   "common": "Prepared pinellia",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 3,
+    "max": 9,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Toxic when raw; use the prepared root.",
+   "pregnancy": "caution",
+   "toxic": true,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "chen_pi",
+   "system": "tcm",
+   "name": "Chen Pi",
+   "latin": "Citri reticulatae Pericarpium",
+   "common": "Tangerine peel",
+   "category": "Regulate Qi",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "zhi_shi",
+   "system": "tcm",
+   "name": "Zhi Shi",
+   "latin": "Aurantii Fructus immaturus",
+   "common": "Immature bitter orange",
+   "category": "Regulate Qi",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "xiang_fu",
+   "system": "tcm",
+   "name": "Xiang Fu",
+   "latin": "Cyperi Rhizoma",
+   "common": "Cyperus",
+   "category": "Regulate Qi",
+   "dose": {
+    "min": 6,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "hou_po",
+   "system": "tcm",
+   "name": "Hou Po",
+   "latin": "Magnoliae officinalis Cortex",
+   "common": "Magnolia bark",
+   "category": "Aromatic, transform dampness",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "huang_qin",
+   "system": "tcm",
+   "name": "Huang Qin",
+   "latin": "Scutellariae Radix",
+   "common": "Baikal skullcap root",
+   "category": "Clear heat",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "huang_lian",
+   "system": "tcm",
+   "name": "Huang Lian",
+   "latin": "Coptidis Rhizoma",
+   "common": "Coptis",
+   "category": "Clear heat",
+   "dose": {
+    "min": 2,
+    "max": 5,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Contains berberine.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "berberine"
+   ]
+  },
+  {
+   "key": "huang_bai",
+   "system": "tcm",
+   "name": "Huang Bai",
+   "latin": "Phellodendri Cortex",
+   "common": "Phellodendron bark",
+   "category": "Clear heat",
+   "dose": {
+    "min": 3,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Contains berberine.",
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "berberine"
+   ]
+  },
+  {
+   "key": "zhi_zi",
+   "system": "tcm",
+   "name": "Zhi Zi",
+   "latin": "Gardeniae Fructus",
+   "common": "Gardenia fruit",
+   "category": "Clear heat",
+   "dose": {
+    "min": 6,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "jin_yin_hua",
+   "system": "tcm",
+   "name": "Jin Yin Hua",
+   "latin": "Lonicerae japonicae Flos",
+   "common": "Honeysuckle flower",
+   "category": "Clear heat",
+   "dose": {
+    "min": 6,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "lian_qiao",
+   "system": "tcm",
+   "name": "Lian Qiao",
+   "latin": "Forsythiae Fructus",
+   "common": "Forsythia fruit",
+   "category": "Clear heat",
+   "dose": {
+    "min": 6,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "pu_gong_ying",
+   "system": "tcm",
+   "name": "Pu Gong Ying",
+   "latin": "Taraxaci Herba",
+   "common": "Dandelion",
+   "category": "Clear heat",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "diuretics_lithium"
+   ]
+  },
+  {
+   "key": "xia_ku_cao",
+   "system": "tcm",
+   "name": "Xia Ku Cao",
+   "latin": "Prunellae Spica",
+   "common": "Self-heal spike",
+   "category": "Clear heat",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ju_hua",
+   "system": "tcm",
+   "name": "Ju Hua",
+   "latin": "Chrysanthemi Flos",
+   "common": "Chrysanthemum flower",
+   "category": "Release exterior",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "sheng_di_huang",
+   "system": "tcm",
+   "name": "Sheng Di Huang",
+   "latin": "Rehmanniae Radix",
+   "common": "Raw rehmannia",
+   "category": "Clear heat, cool Blood",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "mu_dan_pi",
+   "system": "tcm",
+   "name": "Mu Dan Pi",
+   "latin": "Moutan Cortex",
+   "common": "Tree peony bark",
+   "category": "Clear heat, cool Blood",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "chi_shao",
+   "system": "tcm",
+   "name": "Chi Shao",
+   "latin": "Paeoniae Radix rubra",
+   "common": "Red peony root",
+   "category": "Clear heat, cool Blood",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "xuan_shen",
+   "system": "tcm",
+   "name": "Xuan Shen",
+   "latin": "Scrophulariae Radix",
+   "common": "Figwort root",
+   "category": "Clear heat, cool Blood",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "zhi_mu",
+   "system": "tcm",
+   "name": "Zhi Mu",
+   "latin": "Anemarrhenae Rhizoma",
+   "common": "Anemarrhena",
+   "category": "Clear heat",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "shi_gao",
+   "system": "tcm",
+   "name": "Shi Gao",
+   "latin": "Gypsum Fibrosum",
+   "common": "Gypsum",
+   "category": "Clear heat",
+   "dose": {
+    "min": 15,
+    "max": 60,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Mineral; decoct first.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "da_huang",
+   "system": "tcm",
+   "name": "Da Huang",
+   "latin": "Rhei Radix et Rhizoma",
+   "common": "Rhubarb root",
+   "category": "Purgative",
+   "dose": {
+    "min": 3,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Purgative. Long use can lower potassium. Caution while breastfeeding.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "potassium_losing"
+   ]
+  },
+  {
+   "key": "ze_xie",
+   "system": "tcm",
+   "name": "Ze Xie",
+   "latin": "Alismatis Rhizoma",
+   "common": "Water plantain",
+   "category": "Drain dampness",
+   "dose": {
+    "min": 6,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "yi_yi_ren",
+   "system": "tcm",
+   "name": "Yi Yi Ren",
+   "latin": "Coicis Semen",
+   "common": "Job's tears",
+   "category": "Drain dampness",
+   "dose": {
+    "min": 9,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "che_qian_zi",
+   "system": "tcm",
+   "name": "Che Qian Zi",
+   "latin": "Plantaginis Semen",
+   "common": "Plantain seed",
+   "category": "Drain dampness",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Decoct wrapped in cloth.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "cang_zhu",
+   "system": "tcm",
+   "name": "Cang Zhu",
+   "latin": "Atractylodis Rhizoma",
+   "common": "Black atractylodes",
+   "category": "Aromatic, transform dampness",
+   "dose": {
+    "min": 3,
+    "max": 9,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "huo_xiang",
+   "system": "tcm",
+   "name": "Huo Xiang",
+   "latin": "Pogostemonis Herba",
+   "common": "Patchouli",
+   "category": "Aromatic, transform dampness",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ge_gen",
+   "system": "tcm",
+   "name": "Ge Gen",
+   "latin": "Puerariae lobatae Radix",
+   "common": "Kudzu root",
+   "category": "Release exterior",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "jie_geng",
+   "system": "tcm",
+   "name": "Jie Geng",
+   "latin": "Platycodonis Radix",
+   "common": "Platycodon root",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "xing_ren",
+   "system": "tcm",
+   "name": "Ku Xing Ren",
+   "latin": "Armeniacae Semen amarum",
+   "common": "Bitter apricot kernel",
+   "category": "Stop cough",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Toxic in overdose (amygdalin); caution in infants.",
+   "pregnancy": null,
+   "toxic": true,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "chuan_bei_mu",
+   "system": "tcm",
+   "name": "Chuan Bei Mu",
+   "latin": "Fritillariae cirrhosae Bulbus",
+   "common": "Sichuan fritillary bulb",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "zhe_bei_mu",
+   "system": "tcm",
+   "name": "Zhe Bei Mu",
+   "latin": "Fritillariae thunbergii Bulbus",
+   "common": "Zhejiang fritillary bulb",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gua_lou",
+   "system": "tcm",
+   "name": "Gua Lou",
+   "latin": "Trichosanthis Fructus",
+   "common": "Trichosanthes fruit",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "hai_zao",
+   "system": "tcm",
+   "name": "Hai Zao",
+   "latin": "Sargassum",
+   "common": "Seaweed (sargassum)",
+   "category": "Transform phlegm",
+   "dose": {
+    "min": 6,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "High in iodine: caution with thyroid disease.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "thyroid"
+   ]
+  },
+  {
+   "key": "bai_ji",
+   "system": "tcm",
+   "name": "Bai Ji",
+   "latin": "Bletillae Rhizoma",
+   "common": "Bletilla",
+   "category": "Stop bleeding",
+   "dose": {
+    "min": 6,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "xi_xin",
+   "system": "tcm",
+   "name": "Xi Xin",
+   "latin": "Asari Radix et Rhizoma",
+   "common": "Asarum",
+   "category": "Release exterior",
+   "dose": {
+    "min": 1,
+    "max": 3,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Root only; the aerial parts contain aristolochic acid. Traditionally no more than 3 g.",
+   "pregnancy": "avoid",
+   "toxic": true,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "chuan_xiong",
+   "system": "tcm",
+   "name": "Chuan Xiong",
+   "latin": "Chuanxiong Rhizoma",
+   "common": "Sichuan lovage",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "dan_shen",
+   "system": "tcm",
+   "name": "Dan Shen",
+   "latin": "Salviae miltiorrhizae Radix",
+   "common": "Red sage root",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Strong interaction with warfarin reported.",
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "tao_ren",
+   "system": "tcm",
+   "name": "Tao Ren",
+   "latin": "Persicae Semen",
+   "common": "Peach kernel",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Mildly toxic in overdose (amygdalin).",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "hong_hua",
+   "system": "tcm",
+   "name": "Hong Hua",
+   "latin": "Carthami Flos",
+   "common": "Safflower",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "yi_mu_cao",
+   "system": "tcm",
+   "name": "Yi Mu Cao",
+   "latin": "Leonuri Herba",
+   "common": "Motherwort",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 9,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "niu_xi",
+   "system": "tcm",
+   "name": "Niu Xi",
+   "latin": "Achyranthis bidentatae Radix",
+   "common": "Achyranthes root",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 5,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "yan_hu_suo",
+   "system": "tcm",
+   "name": "Yan Hu Suo",
+   "latin": "Corydalis Rhizoma",
+   "common": "Corydalis",
+   "category": "Invigorate Blood",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "suan_zao_ren",
+   "system": "tcm",
+   "name": "Suan Zao Ren",
+   "latin": "Ziziphi spinosae Semen",
+   "common": "Sour jujube seed",
+   "category": "Calm the spirit",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "yuan_zhi",
+   "system": "tcm",
+   "name": "Yuan Zhi",
+   "latin": "Polygalae Radix",
+   "common": "Polygala root",
+   "category": "Calm the spirit",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "long_yan_rou",
+   "system": "tcm",
+   "name": "Long Yan Rou",
+   "latin": "Longan Arillus",
+   "common": "Longan fruit",
+   "category": "Tonify Blood",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "long_gu",
+   "system": "tcm",
+   "name": "Long Gu",
+   "latin": "Fossilia Ossis Mastodi",
+   "common": "Dragon bone",
+   "category": "Calm the spirit",
+   "dose": {
+    "min": 15,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Mineral; decoct first.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "mu_li",
+   "system": "tcm",
+   "name": "Mu Li",
+   "latin": "Ostreae Concha",
+   "common": "Oyster shell",
+   "category": "Calm the spirit",
+   "dose": {
+    "min": 9,
+    "max": 30,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Mineral; decoct first.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "tian_ma",
+   "system": "tcm",
+   "name": "Tian Ma",
+   "latin": "Gastrodiae Rhizoma",
+   "common": "Gastrodia",
+   "category": "Extinguish wind",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "gou_teng",
+   "system": "tcm",
+   "name": "Gou Teng",
+   "latin": "Uncariae Ramulus cum Uncis",
+   "common": "Uncaria stem",
+   "category": "Extinguish wind",
+   "dose": {
+    "min": 3,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Add near the end of decoction.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "shan_zha",
+   "system": "tcm",
+   "name": "Shan Zha",
+   "latin": "Crataegi Fructus",
+   "common": "Hawthorn fruit",
+   "category": "Relieve food stagnation",
+   "dose": {
+    "min": 9,
+    "max": 12,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "digoxin"
+   ]
+  },
+  {
+   "key": "mai_ya",
+   "system": "tcm",
+   "name": "Mai Ya",
+   "latin": "Hordei Fructus germinatus",
+   "common": "Barley sprout",
+   "category": "Relieve food stagnation",
+   "dose": {
+    "min": 10,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": "Large doses may reduce milk supply; avoid while breastfeeding.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "fang_feng",
+   "system": "tcm",
+   "name": "Fang Feng",
+   "latin": "Saposhnikoviae Radix",
+   "common": "Siler root",
+   "category": "Release exterior",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "jing_jie",
+   "system": "tcm",
+   "name": "Jing Jie",
+   "latin": "Schizonepetae Herba",
+   "common": "Schizonepeta",
+   "category": "Release exterior",
+   "dose": {
+    "min": 5,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "du_huo",
+   "system": "tcm",
+   "name": "Du Huo",
+   "latin": "Angelicae pubescentis Radix",
+   "common": "Pubescent angelica root",
+   "category": "Dispel wind-damp",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "qiang_huo",
+   "system": "tcm",
+   "name": "Qiang Huo",
+   "latin": "Notopterygii Rhizoma et Radix",
+   "common": "Notopterygium",
+   "category": "Dispel wind-damp",
+   "dose": {
+    "min": 3,
+    "max": 10,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "sang_ji_sheng",
+   "system": "tcm",
+   "name": "Sang Ji Sheng",
+   "latin": "Taxilli Herba",
+   "common": "Mulberry mistletoe",
+   "category": "Dispel wind-damp",
+   "dose": {
+    "min": 9,
+    "max": 15,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ai_ye",
+   "system": "tcm",
+   "name": "Ai Ye",
+   "latin": "Artemisiae argyi Folium",
+   "common": "Mugwort leaf",
+   "category": "Warm the channels",
+   "dose": {
+    "min": 3,
+    "max": 9,
+    "unit": "g",
+    "basis": "raw herb per day, decoction"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "echinacea",
+   "system": "western",
+   "name": "Echinacea",
+   "latin": "Echinacea purpurea/angustifolia radix",
+   "common": "Echinacea root",
+   "category": "Immune",
+   "dose": {
+    "min": 3,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "immunosuppressants"
+   ]
+  },
+  {
+   "key": "valerian",
+   "system": "western",
+   "name": "Valerian",
+   "latin": "Valeriana officinalis radix",
+   "common": "Valerian root",
+   "category": "Nervine, sedative",
+   "dose": {
+    "min": 2,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "st_johns_wort",
+   "system": "western",
+   "name": "St John's Wort",
+   "latin": "Hypericum perforatum herba",
+   "common": "St John's wort",
+   "category": "Nervine, antidepressant",
+   "dose": {
+    "min": 2,
+    "max": 4,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": "Many serious drug interactions: it lowers blood levels of numerous medicines and can cause serotonin syndrome with antidepressants.",
+   "pregnancy": "caution",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "st_johns_wort"
+   ]
+  },
+  {
+   "key": "ginkgo",
+   "system": "western",
+   "name": "Ginkgo",
+   "latin": "Ginkgo biloba folium",
+   "common": "Ginkgo leaf",
+   "category": "Circulatory",
+   "dose": {
+    "min": 2,
+    "max": 4,
+    "unit": "ml",
+    "basis": "2:1 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "hawthorn",
+   "system": "western",
+   "name": "Hawthorn",
+   "latin": "Crataegus folium et flos",
+   "common": "Hawthorn leaf and flower",
+   "category": "Cardiotonic",
+   "dose": {
+    "min": 3,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "digoxin"
+   ]
+  },
+  {
+   "key": "milk_thistle",
+   "system": "western",
+   "name": "Milk Thistle",
+   "latin": "Silybum marianum fructus",
+   "common": "Milk thistle seed",
+   "category": "Hepatic",
+   "dose": {
+    "min": 4,
+    "max": 9,
+    "unit": "ml",
+    "basis": "1:1 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "licorice",
+   "system": "western",
+   "name": "Licorice",
+   "latin": "Glycyrrhiza glabra radix",
+   "common": "Licorice root",
+   "category": "Adrenal, demulcent",
+   "dose": {
+    "min": 2,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:1 liquid extract per day"
+   },
+   "notes": "Long use or high doses can raise blood pressure, lower potassium and cause oedema.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "licorice_sensitive"
+   ]
+  },
+  {
+   "key": "chamomile",
+   "system": "western",
+   "name": "Chamomile",
+   "latin": "Matricaria recutita flos",
+   "common": "German chamomile",
+   "category": "Carminative, nervine",
+   "dose": {
+    "min": 3,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "ginger",
+   "system": "western",
+   "name": "Ginger",
+   "latin": "Zingiber officinale rhizoma",
+   "common": "Ginger",
+   "category": "Carminative",
+   "dose": {
+    "min": 1,
+    "max": 2,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "turmeric",
+   "system": "western",
+   "name": "Turmeric",
+   "latin": "Curcuma longa rhizoma",
+   "common": "Turmeric",
+   "category": "Anti-inflammatory",
+   "dose": {
+    "min": 5,
+    "max": 15,
+    "unit": "ml",
+    "basis": "1:1 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "anticoagulants"
+   ]
+  },
+  {
+   "key": "black_cohosh",
+   "system": "western",
+   "name": "Black Cohosh",
+   "latin": "Actaea racemosa radix",
+   "common": "Black cohosh",
+   "category": "Women's health",
+   "dose": {
+    "min": 1.5,
+    "max": 3,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": "Rare cases of liver injury reported; stop if jaundice, dark urine or abdominal pain.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": true,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "withania",
+   "system": "western",
+   "name": "Withania",
+   "latin": "Withania somnifera radix",
+   "common": "Ashwagandha",
+   "category": "Adaptogen",
+   "dose": {
+    "min": 5,
+    "max": 13,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "thyroid",
+    "sedatives",
+    "immunosuppressants"
+   ]
+  },
+  {
+   "key": "passionflower",
+   "system": "western",
+   "name": "Passionflower",
+   "latin": "Passiflora incarnata herba",
+   "common": "Passionflower",
+   "category": "Nervine, sedative",
+   "dose": {
+    "min": 2,
+    "max": 4,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "dandelion_root",
+   "system": "western",
+   "name": "Dandelion Root",
+   "latin": "Taraxacum officinale radix",
+   "common": "Dandelion root",
+   "category": "Hepatic, bitter",
+   "dose": {
+    "min": 3,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "diuretics_lithium"
+   ]
+  },
+  {
+   "key": "nettle_leaf",
+   "system": "western",
+   "name": "Nettle Leaf",
+   "latin": "Urtica dioica folium",
+   "common": "Nettle leaf",
+   "category": "Nutritive, diuretic",
+   "dose": {
+    "min": 2,
+    "max": 6,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "diuretics_lithium"
+   ]
+  },
+  {
+   "key": "calendula",
+   "system": "western",
+   "name": "Calendula",
+   "latin": "Calendula officinalis flos",
+   "common": "Marigold flower",
+   "category": "Vulnerary",
+   "dose": {
+    "min": 1,
+    "max": 4,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": []
+  },
+  {
+   "key": "vitex",
+   "system": "western",
+   "name": "Chaste Tree",
+   "latin": "Vitex agnus-castus fructus",
+   "common": "Chaste tree berry",
+   "category": "Women's health",
+   "dose": {
+    "min": 1,
+    "max": 2.5,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": "Usually taken in the morning.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "hormonal"
+   ]
+  },
+  {
+   "key": "goldenseal",
+   "system": "western",
+   "name": "Goldenseal",
+   "latin": "Hydrastis canadensis radix",
+   "common": "Goldenseal root",
+   "category": "Mucous membranes",
+   "dose": {
+    "min": 2,
+    "max": 4.5,
+    "unit": "ml",
+    "basis": "1:3 liquid extract per day"
+   },
+   "notes": "Contains berberine.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "berberine"
+   ]
+  },
+  {
+   "key": "eleuthero",
+   "system": "western",
+   "name": "Siberian Ginseng",
+   "latin": "Eleutherococcus senticosus radix",
+   "common": "Eleuthero",
+   "category": "Adaptogen",
+   "dose": {
+    "min": 2,
+    "max": 5,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": "Can interfere with some digoxin blood tests.",
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "antidiabetics",
+    "digoxin"
+   ]
+  },
+  {
+   "key": "skullcap",
+   "system": "western",
+   "name": "Skullcap",
+   "latin": "Scutellaria lateriflora herba",
+   "common": "American skullcap",
+   "category": "Nervine",
+   "dose": {
+    "min": 2,
+    "max": 4,
+    "unit": "ml",
+    "basis": "1:2 liquid extract per day"
+   },
+   "notes": null,
+   "pregnancy": null,
+   "toxic": false,
+   "hepatotoxic": false,
+   "restricted": null,
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "kava",
+   "system": "western",
+   "name": "Kava",
+   "latin": "Piper methysticum rhizoma",
+   "common": "Kava",
+   "category": "Anxiolytic",
+   "dose": null,
+   "notes": "Liver injury has been reported. Sale is restricted or banned in several countries.",
+   "pregnancy": "avoid",
+   "toxic": false,
+   "hepatotoxic": true,
+   "restricted": "Kava is restricted or banned in several countries; check local rules before dispensing.",
+   "interacts": [
+    "sedatives"
+   ]
+  },
+  {
+   "key": "comfrey",
+   "system": "western",
+   "name": "Comfrey",
+   "latin": "Symphytum officinale",
+   "common": "Comfrey",
+   "category": "Vulnerary",
+   "dose": null,
+   "notes": "Contains pyrrolizidine alkaloids that damage the liver: external use only.",
+   "pregnancy": "avoid",
+   "toxic": true,
+   "hepatotoxic": true,
+   "restricted": "Comfrey is for external use only; do not dispense for internal use.",
+   "interacts": []
+  }
+ ],
+ "interactionGroups": {
+  "anticoagulants": {
+   "label": "blood thinners",
+   "note": "May add to bleeding risk with blood thinners.",
+   "drugs": [
+    "warfarin",
+    "acenocoumarol",
+    "phenprocoumon",
+    "apixaban",
+    "rivaroxaban",
+    "dabigatran",
+    "edoxaban",
+    "heparin",
+    "enoxaparin",
+    "dalteparin",
+    "clopidogrel",
+    "prasugrel",
+    "ticagrelor",
+    "aspirin"
+   ]
+  },
+  "st_johns_wort": {
+   "label": "medicines affected by St John's wort",
+   "note": "St John's wort lowers blood levels of many medicines and can cause serotonin syndrome with antidepressants.",
+   "drugs": [
+    "sertraline",
+    "fluoxetine",
+    "citalopram",
+    "escitalopram",
+    "paroxetine",
+    "fluvoxamine",
+    "venlafaxine",
+    "duloxetine",
+    "mirtazapine",
+    "tramadol",
+    "sumatriptan",
+    "ciclosporin",
+    "cyclosporine",
+    "tacrolimus",
+    "warfarin",
+    "digoxin",
+    "ethinylestradiol",
+    "levonorgestrel",
+    "desogestrel",
+    "norethisterone",
+    "drospirenone",
+    "simvastatin",
+    "atorvastatin",
+    "methadone",
+    "omeprazole",
+    "ritonavir",
+    "efavirenz",
+    "irinotecan",
+    "imatinib"
+   ]
+  },
+  "licorice_sensitive": {
+   "label": "diuretics, digoxin, steroids or blood-pressure medicines",
+   "note": "Licorice can raise blood pressure and lower potassium.",
+   "drugs": [
+    "furosemide",
+    "bumetanide",
+    "bendroflumethiazide",
+    "hydrochlorothiazide",
+    "indapamide",
+    "chlortalidone",
+    "spironolactone",
+    "digoxin",
+    "prednisolone",
+    "prednisone",
+    "hydrocortisone",
+    "dexamethasone",
+    "amlodipine",
+    "ramipril",
+    "lisinopril",
+    "enalapril",
+    "losartan",
+    "candesartan",
+    "valsartan",
+    "bisoprolol",
+    "atenolol"
+   ]
+  },
+  "maoi_stimulants": {
+   "label": "MAOIs or stimulants",
+   "note": "Ephedrine with MAOIs or stimulants can cause a dangerous rise in blood pressure.",
+   "drugs": [
+    "phenelzine",
+    "tranylcypromine",
+    "isocarboxazid",
+    "selegiline",
+    "rasagiline",
+    "moclobemide",
+    "linezolid",
+    "methylphenidate",
+    "dexamfetamine",
+    "lisdexamfetamine",
+    "theophylline",
+    "pseudoephedrine"
+   ]
+  },
+  "antihypertensives": {
+   "label": "blood-pressure medicines",
+   "note": "May work against blood-pressure treatment.",
+   "drugs": [
+    "amlodipine",
+    "ramipril",
+    "lisinopril",
+    "enalapril",
+    "losartan",
+    "candesartan",
+    "valsartan",
+    "bisoprolol",
+    "atenolol",
+    "doxazosin",
+    "indapamide",
+    "bendroflumethiazide"
+   ]
+  },
+  "berberine": {
+   "label": "medicines affected by berberine",
+   "note": "Berberine can raise levels of ciclosporin and some other medicines, and add to the effect of diabetes medicines.",
+   "drugs": [
+    "ciclosporin",
+    "cyclosporine",
+    "tacrolimus",
+    "metformin",
+    "gliclazide",
+    "glimepiride",
+    "insulin",
+    "midazolam"
+   ]
+  },
+  "sedatives": {
+   "label": "sedatives or sleeping tablets",
+   "note": "May add to drowsiness from sedatives.",
+   "drugs": [
+    "zopiclone",
+    "zolpidem",
+    "diazepam",
+    "lorazepam",
+    "temazepam",
+    "alprazolam",
+    "clonazepam",
+    "nitrazepam",
+    "oxazepam",
+    "promethazine",
+    "pregabalin",
+    "gabapentin"
+   ]
+  },
+  "transplant": {
+   "label": "transplant medicines",
+   "note": "Can change blood levels of tacrolimus and ciclosporin.",
+   "drugs": [
+    "tacrolimus",
+    "ciclosporin",
+    "cyclosporine",
+    "sirolimus"
+   ]
+  },
+  "immunosuppressants": {
+   "label": "immunosuppressants",
+   "note": "Immune-stimulating herbs may work against immunosuppressant treatment.",
+   "drugs": [
+    "ciclosporin",
+    "cyclosporine",
+    "tacrolimus",
+    "mycophenolate",
+    "azathioprine",
+    "methotrexate",
+    "sirolimus",
+    "prednisolone"
+   ]
+  },
+  "antidiabetics": {
+   "label": "diabetes medicines",
+   "note": "May add to the blood-sugar-lowering effect.",
+   "drugs": [
+    "insulin",
+    "metformin",
+    "gliclazide",
+    "glimepiride",
+    "glipizide",
+    "sitagliptin",
+    "empagliflozin",
+    "dapagliflozin"
+   ]
+  },
+  "digoxin": {
+   "label": "digoxin",
+   "note": "May add to the effect of digoxin or interfere with its blood test.",
+   "drugs": [
+    "digoxin"
+   ]
+  },
+  "potassium_losing": {
+   "label": "digoxin or diuretics",
+   "note": "Long use of purgatives lowers potassium, which matters with digoxin and diuretics.",
+   "drugs": [
+    "digoxin",
+    "furosemide",
+    "bumetanide",
+    "bendroflumethiazide",
+    "hydrochlorothiazide",
+    "indapamide"
+   ]
+  },
+  "diuretics_lithium": {
+   "label": "diuretics or lithium",
+   "note": "Its diuretic effect may add to diuretics and raise lithium levels.",
+   "drugs": [
+    "lithium",
+    "furosemide",
+    "bumetanide",
+    "bendroflumethiazide",
+    "hydrochlorothiazide",
+    "indapamide",
+    "spironolactone"
+   ]
+  },
+  "thyroid": {
+   "label": "thyroid medicines",
+   "note": "May affect thyroid function or thyroid treatment.",
+   "drugs": [
+    "levothyroxine",
+    "liothyronine",
+    "carbimazole",
+    "propylthiouracil"
+   ]
+  },
+  "hormonal": {
+   "label": "hormonal contraceptives, HRT or dopamine medicines",
+   "note": "May interfere with hormonal treatment and dopamine-acting medicines.",
+   "drugs": [
+    "ethinylestradiol",
+    "levonorgestrel",
+    "desogestrel",
+    "norethisterone",
+    "drospirenone",
+    "estradiol",
+    "bromocriptine",
+    "cabergoline",
+    "haloperidol"
+   ]
+  }
+ },
+ "incompatible": [
+  {
+   "herbs": [
+    "gan_cao",
+    "hai_zao"
+   ],
+   "text": "Gan Cao is traditionally incompatible with Hai Zao (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "zhi_gan_cao",
+    "hai_zao"
+   ],
+   "text": "Gan Cao is traditionally incompatible with Hai Zao (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "fu_zi",
+    "ban_xia"
+   ],
+   "text": "Aconite (Fu Zi) is traditionally incompatible with Ban Xia (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "fu_zi",
+    "chuan_bei_mu"
+   ],
+   "text": "Aconite (Fu Zi) is traditionally incompatible with Bei Mu (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "fu_zi",
+    "zhe_bei_mu"
+   ],
+   "text": "Aconite (Fu Zi) is traditionally incompatible with Bei Mu (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "fu_zi",
+    "gua_lou"
+   ],
+   "text": "Aconite (Fu Zi) is traditionally incompatible with Gua Lou (the eighteen incompatibilities)."
+  },
+  {
+   "herbs": [
+    "fu_zi",
+    "bai_ji"
+   ],
+   "text": "Aconite (Fu Zi) is traditionally incompatible with Bai Ji (the eighteen incompatibilities)."
+  }
+ ],
+ "formulas": [
+  {
+   "key": "si_jun_zi_tang",
+   "name": "Si Jun Zi Tang",
+   "english": "Four Gentlemen Decoction",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "ren_shen",
+     "amount": 9
+    },
+    {
+     "herb": "bai_zhu",
+     "amount": 9
+    },
+    {
+     "herb": "fu_ling",
+     "amount": 9
+    },
+    {
+     "herb": "zhi_gan_cao",
+     "amount": 6
+    }
+   ]
+  },
+  {
+   "key": "si_wu_tang",
+   "name": "Si Wu Tang",
+   "english": "Four Substances Decoction",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "shu_di_huang",
+     "amount": 12
+    },
+    {
+     "herb": "dang_gui",
+     "amount": 9
+    },
+    {
+     "herb": "bai_shao",
+     "amount": 9
+    },
+    {
+     "herb": "chuan_xiong",
+     "amount": 6
+    }
+   ]
+  },
+  {
+   "key": "ba_zhen_tang",
+   "name": "Ba Zhen Tang",
+   "english": "Eight Treasure Decoction",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "ren_shen",
+     "amount": 9
+    },
+    {
+     "herb": "bai_zhu",
+     "amount": 9
+    },
+    {
+     "herb": "fu_ling",
+     "amount": 9
+    },
+    {
+     "herb": "zhi_gan_cao",
+     "amount": 6
+    },
+    {
+     "herb": "shu_di_huang",
+     "amount": 12
+    },
+    {
+     "herb": "dang_gui",
+     "amount": 9
+    },
+    {
+     "herb": "bai_shao",
+     "amount": 9
+    },
+    {
+     "herb": "chuan_xiong",
+     "amount": 6
+    }
+   ]
+  },
+  {
+   "key": "xiao_yao_san",
+   "name": "Xiao Yao San",
+   "english": "Rambling Powder",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "chai_hu",
+     "amount": 9
+    },
+    {
+     "herb": "dang_gui",
+     "amount": 9
+    },
+    {
+     "herb": "bai_shao",
+     "amount": 9
+    },
+    {
+     "herb": "bai_zhu",
+     "amount": 9
+    },
+    {
+     "herb": "fu_ling",
+     "amount": 9
+    },
+    {
+     "herb": "zhi_gan_cao",
+     "amount": 4.5
+    },
+    {
+     "herb": "sheng_jiang",
+     "amount": 3
+    },
+    {
+     "herb": "bo_he",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "key": "liu_wei_di_huang_wan",
+   "name": "Liu Wei Di Huang Wan",
+   "english": "Six-Ingredient Pill with Rehmannia",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "shu_di_huang",
+     "amount": 24
+    },
+    {
+     "herb": "shan_zhu_yu",
+     "amount": 12
+    },
+    {
+     "herb": "shan_yao",
+     "amount": 12
+    },
+    {
+     "herb": "ze_xie",
+     "amount": 9
+    },
+    {
+     "herb": "mu_dan_pi",
+     "amount": 9
+    },
+    {
+     "herb": "fu_ling",
+     "amount": 9
+    }
+   ]
+  },
+  {
+   "key": "gui_zhi_tang",
+   "name": "Gui Zhi Tang",
+   "english": "Cinnamon Twig Decoction",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "gui_zhi",
+     "amount": 9
+    },
+    {
+     "herb": "bai_shao",
+     "amount": 9
+    },
+    {
+     "herb": "sheng_jiang",
+     "amount": 9
+    },
+    {
+     "herb": "da_zao",
+     "amount": 12
+    },
+    {
+     "herb": "zhi_gan_cao",
+     "amount": 6
+    }
+   ]
+  },
+  {
+   "key": "er_chen_tang",
+   "name": "Er Chen Tang",
+   "english": "Two-Aged (Herb) Decoction",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "ban_xia",
+     "amount": 9
+    },
+    {
+     "herb": "chen_pi",
+     "amount": 9
+    },
+    {
+     "herb": "fu_ling",
+     "amount": 9
+    },
+    {
+     "herb": "zhi_gan_cao",
+     "amount": 4.5
+    },
+    {
+     "herb": "sheng_jiang",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "key": "yin_qiao_san",
+   "name": "Yin Qiao San",
+   "english": "Honeysuckle and Forsythia Powder",
+   "form": "decoction",
+   "items": [
+    {
+     "herb": "jin_yin_hua",
+     "amount": 9
+    },
+    {
+     "herb": "lian_qiao",
+     "amount": 9
+    },
+    {
+     "herb": "jie_geng",
+     "amount": 6
+    },
+    {
+     "herb": "bo_he",
+     "amount": 6
+    },
+    {
+     "herb": "jing_jie",
+     "amount": 5
+    },
+    {
+     "herb": "gan_cao",
+     "amount": 5
+    }
+   ]
+  }
+ ]
+}
