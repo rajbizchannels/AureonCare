@@ -57,6 +57,7 @@ import RecallsView from './views/RecallsView';
 import EligibilityWorklistView from './views/EligibilityWorklistView';
 import MedMonitoringView from './views/MedMonitoringView';
 import RemedyLibraryView from './views/RemedyLibraryView';
+import HerbalLibraryView from './views/HerbalLibraryView';
 import RepertoryView from './views/RepertoryView';
 import { useClinicalFeatures } from './components/clinical/clinicalApi';
 import CampaignsManagementView from './views/CampaignsManagementView';
@@ -803,6 +804,8 @@ function App() {
         return <RepertoryView theme={theme} addNotification={addNotification} />;
       case 'remedyLibrary':
         return <RemedyLibraryView theme={theme} addNotification={addNotification} />;
+      case 'herbalLibrary':
+        return <HerbalLibraryView theme={theme} addNotification={addNotification} />;
       case 'giftVouchers':
         return <GiftVouchersView theme={theme} addNotification={addNotification} currency={currency} />;
       case 'memberships':
