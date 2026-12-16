@@ -2074,3 +2074,17 @@ Notes:
    (the practice's cloud connection must still be valid; failures are listed in the activity log).
 7. Grant reviewers: Access Control → Security → File quarantine (View, Approve) and File security policy (Edit).
    Admins always have access. Help: Settings → Help → File Security & Quarantine.
+
+## Migration 151: herbal formula builder (complementary medicine)
+
+1. Paste `backend/migrations/151_herbal_formulas.sql` into the Supabase SQL editor (safe to re-run; after 150).
+   It adds `practice_herbs`, `herb_stock_links`, `herbal_formula_templates` and `herbal_formulas` to the template
+   and every practice (UUID ids).
+2. Deploy. The builder, Clinical → Herbal library and the chart's Herbal formulas tab show only for practices with
+   the Complementary and Integrative Medicine specialty (homeopathy practices keep the Remedy library).
+3. Grant clinicians Access Control → Clinical → Herbal formulas where role defaults don't already cover it.
+4. Before marketing it: have a qualified herbalist review `backend/data/herbal/materia-medica.json` (dose ranges,
+   safety notes, interaction groups, classical formulas). The app labels it as pending that review.
+5. To dispense from stock, the practice creates inventory items in g/kg (raw herbs, granules) or ml/l (liquid
+   extracts) and links them in the Herbal library.
+

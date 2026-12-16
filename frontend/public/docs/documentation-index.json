@@ -382,6 +382,32 @@
             "doctor",
             "nurse"
           ]
+        },
+        {
+          "id": "herbal-formulas",
+          "title": "Herbal Formulas",
+          "path": "/docs/guides/herbal-formulas.html",
+          "url": "/docs/guides/herbal-formulas.html",
+          "keywords": [
+            "herbal",
+            "herb",
+            "formula",
+            "tcm",
+            "chinese medicine",
+            "naturopathy",
+            "decoction",
+            "granules",
+            "tincture",
+            "dispense",
+            "label",
+            "materia medica"
+          ],
+          "summary": "Build, check, dispense and label herbal formulas\n\nFor complementary medicine practices: dose ranges, incompatibilities, interactions and stock.",
+          "roles": [
+            "doctor",
+            "admin"
+          ],
+          "content": "Herbal Formulas\nFor practices with the Complementary and Integrative Medicine specialty (TCM, naturopathy and Western herbal medicine). The builder, the Herbal library and the chart's Herbal formulas tab appear only for that specialty. Homeopathy practices use the Remedy library instead.\nThe herbal library\nClinical → Herbal library lists over 100 herbs: TCM herbs by pinyin, pharmaceutical Latin and English name, and Western herbs as liquid extracts. Each shows a typical adult daily dose range, safety notes, pregnancy cautions and known interaction groups.\nAdd a herb your practice uses that isn't listed, with its own dose range and notes.\nLink stock: open a herb and choose the inventory item it is dispensed from, separately for raw herb, granules and liquid extract. Stock must be counted in g or kg (herbs, granules) or ml or l (liquids).\nYour practice's saved formulas are listed at the bottom. Eight classical formulas (for example Si Jun Zi Tang, Si Wu Tang, Xiao Yao San) are available in every chart as a starting point.\nDose ranges and safety notes are guidance from standard references, not a substitute for your own references and clinical judgement.\nBuilding a formula\nOpen the patient's chart and the Herbal formulas tab.\nOptionally start from a formula (yours or a classical one), then add herbs by name.\nChoose the form: raw herbs (decoction), concentrated granules (with the concentration ratio, 5:1 by default), powder or capsules, or liquid extract.\nEnter each herb's daily amount, the number of days and the directions. The total to make up is shown for each herb.\nSafety checks\nThe formula is checked as you build it:\nDose range: above the usual range is a caution; more than twice the usual maximum is serious. Granules are compared as the raw-herb equivalent (granule grams × ratio).\nClassical incompatibilities such as Gan Cao with Hai Zao, or aconite (Fu Zi) with Ban Xia: serious.\nRestricted herbs such as ephedra (Ma Huang), kava or comfrey: serious.\nToxic herbs, possible liver injury, and pregnancy cautions.\nInteractions with the patient's current medicines from their prescriptions, for example blood thinners, St John's wort interactions, and licorice with blood-pressure medicines or diuretics.\nChecks advise; they don't block. A formula with a serious warning can only be finalised after you tick that you have reviewed it, and the warnings stay on the record.\nFinalise, dispense and label\nSave draft to come back to it; drafts can be edited. Finalise when it is ready; a finalised formula can't be changed (void it and make a new one).\nDispense deducts the daily amount × days of each linked herb from stock and records a stock movement against the patient. If any linked stock is short, nothing is deducted and you are told which herb. Herbs not linked to stock are listed so you can make them up by hand.\nLabel prints a 100 × 70 mm dispensing label: practice, patient, formula, form and days, directions, each herb with its daily amount and total, date and prescriber.\nVoid keeps the formula in the record marked as voided. Voiding a dispensed formula does not put the stock back; adjust stock in Inventory if needed.\nSave for the practice keeps the current formula as one of your practice's formulas.\nWho can use it\nClinicians with the Clinical → Herbal formulas permission (Access Control). Receptionists don't have it by default."
         }
       ]
     },

@@ -3,7 +3,7 @@ import {
   User, Calendar, Activity, FileText, Pill,
   Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
   Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
-  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck, ScanLine, BellRing, Leaf
+  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck, ScanLine, BellRing, Leaf, Sprout
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -33,6 +33,7 @@ import ImagingPanel from '../components/clinical/ImagingPanel';
 import FoodDiaryPanel from '../components/clinical/FoodDiaryPanel';
 import MedMonitoringPanel, { MonitoringAlerts } from '../components/clinical/MedMonitoringPanel';
 import RemediesPanel from '../components/clinical/RemediesPanel';
+import HerbalFormulasPanel from '../components/clinical/HerbalFormulasPanel';
 import { useClinicalFeatures } from '../components/clinical/clinicalApi';
 
 // Compact one-line summaries of chart rows, used as the context an AI assist button
@@ -1597,6 +1598,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.imaging ? [{ id: 'imaging', label: 'Imaging', icon: ScanLine, count: null }] : []),
               ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
               ...(isStaff && clinical.homeopathy ? [{ id: 'remedies', label: 'Remedies', icon: Leaf, count: null }] : []),
+              ...(isStaff && clinical.herbalFormulas ? [{ id: 'herbal', label: 'Herbal formulas', icon: Sprout, count: null }] : []),
               ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
               ...(isStaff ? [{ id: 'insurance', label: 'Insurance', icon: BadgeCheck, count: null }] : []),
               ...(isStaff ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])
@@ -1808,6 +1810,9 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         )}
         {activeTab === 'remedies' && isStaff && clinical.homeopathy && (patientData?.id || patient?.id) && (
           <RemediesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'herbal' && isStaff && clinical.herbalFormulas && (patientData?.id || patient?.id) && (
+          <HerbalFormulasPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
         {activeTab === 'membership' && isStaff && (patientData?.id || patient?.id) && (
           <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />

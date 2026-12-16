@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Herbal Formulas - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button">
+                    <svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Back to AureonCare
+                </a>
+                <div class="doc-header-title">
+                    <h1>🌿 Herbal Formulas</h1>
+                    <p>Build, check, dispense and label herbal formulas</p>
+                </div>
+            </div>
+            <span class="version-badge">v1.6</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card">
+            <h1>Herbal Formulas</h1>
+            <p>For practices with the <strong>Complementary and Integrative Medicine</strong> specialty (TCM, naturopathy and Western herbal medicine). The builder, the <strong>Herbal library</strong> and the chart's <strong>Herbal formulas</strong> tab appear only for that specialty. Homeopathy practices use the Remedy library instead.</p>
+
+            <h2>The herbal library</h2>
+            <p><strong>Clinical → Herbal library</strong> lists over 100 herbs: TCM herbs by pinyin, pharmaceutical Latin and English name, and Western herbs as liquid extracts. Each shows a typical adult daily dose range, safety notes, pregnancy cautions and known interaction groups.</p>
+            <ul>
+                <li><strong>Add a herb</strong> your practice uses that isn't listed, with its own dose range and notes.</li>
+                <li><strong>Link stock:</strong> open a herb and choose the inventory item it is dispensed from, separately for raw herb, granules and liquid extract. Stock must be counted in g or kg (herbs, granules) or ml or l (liquids).</li>
+                <li>Your practice's saved formulas are listed at the bottom. Eight classical formulas (for example Si Jun Zi Tang, Si Wu Tang, Xiao Yao San) are available in every chart as a starting point.</li>
+            </ul>
+            <p>Dose ranges and safety notes are guidance from standard references, not a substitute for your own references and clinical judgement.</p>
+
+            <h2>Building a formula</h2>
+            <ol>
+                <li>Open the patient's chart and the <strong>Herbal formulas</strong> tab.</li>
+                <li>Optionally <strong>start from a formula</strong> (yours or a classical one), then add herbs by name.</li>
+                <li>Choose the form: raw herbs (decoction), concentrated granules (with the concentration ratio, 5:1 by default), powder or capsules, or liquid extract.</li>
+                <li>Enter each herb's <strong>daily amount</strong>, the number of <strong>days</strong> and the directions. The total to make up is shown for each herb.</li>
+            </ol>
+
+            <h2>Safety checks</h2>
+            <p>The formula is checked as you build it:</p>
+            <ul>
+                <li><strong>Dose range:</strong> above the usual range is a caution; more than twice the usual maximum is serious. Granules are compared as the raw-herb equivalent (granule grams × ratio).</li>
+                <li><strong>Classical incompatibilities</strong> such as Gan Cao with Hai Zao, or aconite (Fu Zi) with Ban Xia: serious.</li>
+                <li><strong>Restricted herbs</strong> such as ephedra (Ma Huang), kava or comfrey: serious.</li>
+                <li><strong>Toxic herbs</strong>, possible liver injury, and pregnancy cautions.</li>
+                <li><strong>Interactions with the patient's current medicines</strong> from their prescriptions, for example blood thinners, St John's wort interactions, and licorice with blood-pressure medicines or diuretics.</li>
+            </ul>
+            <p>Checks advise; they don't block. A formula with a serious warning can only be finalised after you tick that you have reviewed it, and the warnings stay on the record.</p>
+
+            <h2>Finalise, dispense and label</h2>
+            <ul>
+                <li><strong>Save draft</strong> to come back to it; drafts can be edited. <strong>Finalise</strong> when it is ready; a finalised formula can't be changed (void it and make a new one).</li>
+                <li><strong>Dispense</strong> deducts the daily amount × days of each linked herb from stock and records a stock movement against the patient. If any linked stock is short, nothing is deducted and you are told which herb. Herbs not linked to stock are listed so you can make them up by hand.</li>
+                <li><strong>Label</strong> prints a 100 × 70 mm dispensing label: practice, patient, formula, form and days, directions, each herb with its daily amount and total, date and prescriber.</li>
+                <li><strong>Void</strong> keeps the formula in the record marked as voided. Voiding a dispensed formula does not put the stock back; adjust stock in Inventory if needed.</li>
+                <li><strong>Save for the practice</strong> keeps the current formula as one of your practice's formulas.</li>
+            </ul>
+
+            <h2>Who can use it</h2>
+            <p>Clinicians with the <strong>Clinical → Herbal formulas</strong> permission (Access Control). Receptionists don't have it by default.</p>
+
+            <h2>Related Guides</h2>
+            <ul>
+                <li><a href="inventory.html">Inventory</a></li>
+                <li><a href="practice-setup.html">Practice Setup</a></li>
+                <li><a href="clinical-notes.html">Clinical Notes</a></li>
+            </ul>
+        </div>
+    </div>
+    <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
+        <p>AureonCare v1.6 - Herbal Formulas</p>
+    </footer>
+</body>
+</html>

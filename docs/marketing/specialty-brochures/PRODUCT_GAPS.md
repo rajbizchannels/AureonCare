@@ -66,7 +66,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 ### Naturopathy, homeopathy, osteopathy & TCM
 - ~~**No homeopathy records**~~ Built (December 2026): Homeopathy specialty, remedy library (127 remedies plus the practice's own) and a Remedies chart tab with potency, dose and response. *S*
 - **No TCM forms**: pattern differentiation, tongue and pulse. Add TCM intake and follow-up form templates, plus a tongue/pulse section. *S*
-- **No herbal formula dispensing**: no formula builder or herb stock. Add a formula builder that draws on inventory (herbs as stock items) and prints labels. *M*
+- ~~**No herbal formula dispensing**~~: built: formula builder with safety checks, dispensing from inventory and labels (migration 151). *Done*
 - **No osteopathy pack**: osteopathy has no dedicated starter set. Add an osteopathy pack (services, forms, body chart regions) with a reviewing osteopath (X1). *S*
 - **Wording**: brochures and packs must avoid medical claims for complementary therapies. Keep the review step in X1.
 
@@ -103,13 +103,13 @@ brochures, so the brochures keep matching the product.
 
 ## 4. Tracker — pending and deferred items only (16 December 2026)
 
-Production has migrations up to 147; 148–150 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 147; 148–151 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 148–150 in order | Pending |
+| 1 | Paste migrations 148–151 in order | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -177,7 +177,7 @@ Production has migrations up to 147; 148–150 are new. Everything below is open
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
 | WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
-| Herbal formula builder with dispensing from stock | TCM, naturopathy | Parked |
+| ~~Herbal formula builder with dispensing from stock~~ | TCM, naturopathy | Built (migration 151); herb library needs a qualified herbalist's review before marketing |
 
 ### Marketing and listings
 
@@ -208,7 +208,8 @@ visit recording in the mobile app; help on autopay retries and 2FA; the competit
 2FA after Google/Microsoft sign-in; ERAs fetched nightly from the clearinghouse and posted (and uploaded ERAs now actually saved); sample data repaired
 in older practices; providers from other practices no longer shown; report columns sortable, reorderable and hideable,
 with IDs only in the record popup; report exports follow the on-screen layout; file security (in-app scanning of every
-upload, quarantine, release, block, activity log and policy under Settings → Security).
+upload, quarantine, release, block, activity log and policy under Settings → Security); blocking deletes cloud
+copies; licence-checked community YARA rules; herbal formula builder with dispensing and labels.
 
 ## 5. Readiness by audience (after steps 1–3)
 
