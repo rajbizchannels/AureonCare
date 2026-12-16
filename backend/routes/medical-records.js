@@ -18,6 +18,8 @@ const { google } = require('googleapis');
 const { Client } = require('@microsoft/microsoft-graph-client');
 const { loadAttachment, recordReferencesAttachment, sendAttachment } = require('../utils/filedDocuments');
 const { sendDbError } = require('../utils/dbErrors');
+const fileSecurity = require('../services/fileSecurity');
+const { DANGEROUS_EXT, extOf } = require('../services/fileSecurity/types');
 
 // Helper: get today's date string YYYY-MM-DD
 function todayStr() {
@@ -49,18 +51,43 @@ const upload = multer({
     fileSize: 10 * 1024 * 1024 // 10MB limit
   },
   fileFilter: function (req, file, cb) {
-    // Allow common medical document formats
-    const allowedTypes = /jpeg|jpg|png|pdf|doc|docx|txt/;
-    const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-    const mimetype = allowedTypes.test(file.mimetype);
-
-    if (mimetype && extname) {
-      return cb(null, true);
-    } else {
-      cb(new Error('Only image files (JPEG, PNG), PDFs, and documents (DOC, DOCX, TXT) are allowed'));
+    // The real type is decided by the scanner from the file's contents (services/fileSecurity),
+    // against the practice's policy. Only names that are never acceptable stop here.
+    if (DANGEROUS_EXT.has(extOf(file.originalname))) {
+      return cb(new Error(`Files ending .${extOf(file.originalname)} are not accepted`));
     }
+    return cb(null, true);
   }
 });
+
+/**
+ * Scan the file multer just wrote. Returns true when the upload may continue (the file on
+ * disk is then the clean version, and req.file.mimetype the detected type); otherwise the
+ * response has been sent: 202 when held for review, 422 when refused.
+ */
+async function scanStoredUpload(req, res, context) {
+  const pool = req.db || req.app.locals.pool;
+  const bytes = fs.readFileSync(req.file.path);
+  const scan = await fileSecurity.scanUpload({
+    db: pool, area: 'medical_records', fileName: req.file.originalname, claimedType: req.file.mimetype, bytes,
+    actor: req.user, context,
+  });
+  if (scan.verdict !== 'clean') {
+    try { fs.unlinkSync(req.file.path); } catch { /* already gone */ }
+    if (scan.verdict === 'quarantined') {
+      res.status(202).json({ held: true, quarantineId: scan.quarantineId, message: scan.message });
+    } else {
+      res.status(422).json({ error: scan.message, reasons: scan.reasons });
+    }
+    return null;
+  }
+  if (scan.bytes !== bytes) fs.writeFileSync(req.file.path, scan.bytes);
+  req.file.size = scan.bytes.length;
+  req.file.mimetype = scan.mime;
+  return scan;
+}
+
+const uploadRef = (uploadDate, filename) => `medical-records/${uploadDate}/${filename}`;
 
 /**
  * Push an uploaded document to a cloud provider.
@@ -95,7 +122,18 @@ router.get('/cloud-file', async (req, res) => {
     if (!fileId) {
       return res.status(400).json({ error: 'fileId is required' });
     }
+    // A document blocked by file security is never served, even if its cloud copy could not be deleted.
+    const db = req.db || req.app.locals.pool;
+    const { rows: blockedRows } = await db.query(
+      `SELECT 1 FROM medical_records, jsonb_array_elements(attachments) att
+        WHERE attachments @> $1::jsonb AND att->'blockedBySecurity' IS NOT NULL
+          AND att->'cloudStorage' @> $2::jsonb LIMIT 1`,
+      [JSON.stringify([{ cloudStorage: [{ fileId: String(fileId) }] }]), JSON.stringify([{ fileId: String(fileId) }])]);
+    if (blockedRows.length) {
+      return res.status(410).json({ error: 'This file was blocked by a security review and is no longer available.' });
+    }
     const stream = await cloudStorage.downloadFileStream(req.app.locals.pool, provider, fileId);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     stream.on('error', (streamErr) => {
       console.error('Error streaming cloud document:', streamErr);
       if (!res.headersSent) res.status(502).json({ error: 'Failed to read the stored file' });
@@ -223,6 +261,11 @@ router.get('/:recordId/attachments/:attachmentId', async (req, res) => {
     const attachment = await loadAttachment(pool, attachmentId);
     if (!attachment) {
       return res.status(404).json({ error: 'Attachment no longer available' });
+    }
+    const scanStatus = await fileSecurity.storedStatus(pool, 'message_attachments', attachment.id);
+    if (scanStatus !== 'ok') {
+      return res.status(scanStatus === 'blocked' ? 410 : 423).json({ error: scanStatus === 'blocked'
+        ? 'This document was removed after a security review.' : 'This document is being held for a security review.' });
     }
     if (!sendAttachment(res, attachment)) {
       return res.status(500).json({ error: 'Document could not be decrypted' });
@@ -466,6 +509,9 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     const uploadDate = todayStr();
 
+    const scan = await scanStoredUpload(req, res, { route: 'upload', patientId, recordType: recordType || null, classification: classification || null, destination: destination || null });
+    if (!scan) return;
+
     // Create file metadata
     const fileMetadata = {
       originalName: req.file.originalname,
@@ -490,6 +536,9 @@ router.post('/upload', upload.single('file'), async (req, res) => {
         fileMetadata.cloudError = uploadErr.message;
       }
     }
+
+    await fileSecurity.remember(pool, { sha: fileSecurity.sha256(scan.bytes), area: 'medical_records', refTable: 'uploads', refId: uploadRef(uploadDate, req.file.filename), fileName: req.file.originalname });
+    if (scan.cleaned.length) fileMetadata.securityNote = scan.message;
 
     res.status(201).json({
       message: 'File uploaded successfully',
@@ -525,6 +574,16 @@ router.post('/with-file', upload.single('file'), async (req, res) => {
     } = req.body;
 
     const uploadDate = todayStr();
+
+    let scan = null;
+    if (req.file) {
+      scan = await scanStoredUpload(req, res, {
+        route: 'with-file', patientId, providerId: providerId || null, recordType: recordType || null, recordDate: recordDate || null,
+        title: title || null, description: description || null, diagnosis: diagnosis || null, treatment: treatment || null,
+        classification: classification || null, destination: destination || null,
+      });
+      if (!scan) return;
+    }
 
     // Create file metadata if file was uploaded
     let attachments = [];
@@ -591,6 +650,11 @@ router.post('/with-file', upload.single('file'), async (req, res) => {
       }
     }
 
+    if (req.file && scan) {
+      await fileSecurity.remember(pool, { sha: fileSecurity.sha256(scan.bytes), area: 'medical_records', refTable: 'uploads', refId: uploadRef(uploadDate, req.file.filename), fileName: req.file.originalname });
+      if (scan.cleaned.length) record.securityNote = scan.message;
+    }
+
     res.status(201).json(record);
   } catch (error) {
     console.error('Error creating medical record with file:', error);
@@ -602,6 +666,78 @@ router.post('/with-file', upload.single('file'), async (req, res) => {
     if (sendDbError(res, error, 'Failed to create medical record')) return;
     res.status(500).json({ error: 'Failed to create medical record' });
   }
+});
+
+// File security: a released document is stored as it would have been at upload, and filed
+// as a record for the patient (the uploader's form fields are kept with the held file).
+fileSecurity.registerDelivery('medical_records', async ({ db, item, bytes }) => {
+  const ctx = item.context || {};
+  if (!ctx.patientId) throw new Error('The held file has no patient to file it against');
+  const uploadDate = todayStr();
+  const dir = path.join(__dirname, '../uploads/medical-records', uploadDate);
+  fs.mkdirSync(dir, { recursive: true });
+  const ext = path.extname(item.file_name || '').slice(0, 12);
+  const filename = `${uploadDate}-file-${Date.now()}-${Math.round(Math.random() * 1E9)}${ext}`;
+  const full = path.join(dir, filename);
+  fs.writeFileSync(full, bytes);
+  const mime = require('../services/fileSecurity/types').TYPES[item.detected_type]?.mime || 'application/octet-stream';
+  const att = {
+    originalName: item.file_name, filename, path: `/uploads/${uploadRef(uploadDate, filename)}`, size: bytes.length, mimeType: mime,
+    uploadedAt: new Date().toISOString(), uploadDate, classification: ctx.classification || 'General', releasedAfterReview: true,
+  };
+  if (cloudStorage.isSupported(ctx.destination)) {
+    try { att.cloudStorage = [await uploadToCloud(db, ctx.destination, full, filename, mime)]; } catch (err) { att.cloudError = err.message; }
+  }
+  const { rows: [record] } = await db.query(
+    `INSERT INTO medical_records (patient_id, provider_id, record_type, record_date, title, description, diagnosis, treatment, attachments)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`,
+    [ctx.patientId, ctx.providerId || item.uploaded_by || null, ctx.recordType || ctx.classification || 'General', ctx.recordDate || uploadDate,
+      ctx.title || item.file_name, ctx.description || 'Released after a security review', ctx.diagnosis || null, ctx.treatment || null, JSON.stringify([att])]);
+  await fileSecurity.remember(db, { sha: fileSecurity.sha256(bytes), area: 'medical_records', refTable: 'uploads', refId: uploadRef(uploadDate, filename), fileName: item.file_name });
+  return { recordId: record.id, path: att.path };
+});
+
+// File security: a blocked document is deleted everywhere it was stored — the local file and
+// every cloud copy (Google Drive, OneDrive) recorded on the patient's records. The record keeps
+// a note that the file was removed, so the chart shows why the attachment is gone.
+fileSecurity.registerDelivery('medical_records:remove', async ({ db, item }) => {
+  const ref = item.stored_ref && item.stored_ref.ref_table === 'uploads' ? item.stored_ref.ref_id : null;
+  if (!ref) return null;
+  const result = { local: 'not_found', cloud: [], records: [] };
+  const root = path.resolve(__dirname, '../uploads');
+  const full = path.resolve(root, ref);
+  if (full.startsWith(root + path.sep) && fs.existsSync(full)) { fs.unlinkSync(full); result.local = 'deleted'; }
+
+  const filePath = `/uploads/${ref}`;
+  const { rows } = await db.query(
+    'SELECT id, attachments FROM medical_records WHERE attachments @> $1::jsonb',
+    [JSON.stringify([{ path: filePath }])]);
+  const now = new Date().toISOString();
+  for (const record of rows) {
+    const attachments = Array.isArray(record.attachments) ? record.attachments : [];
+    for (const att of attachments) {
+      if (att.path !== filePath) continue;
+      const copies = att.cloudStorage || [];
+      const outcomes = [];
+      for (const copy of copies) {
+        const entry = { provider: copy.provider, label: copy.label || cloudStorage.providerLabel(copy.provider) };
+        try {
+          entry.outcome = await cloudStorage.deleteFile(db, copy.provider, copy.fileId);
+        } catch (err) {
+          entry.outcome = 'failed';
+          entry.error = String(err.message || err).slice(0, 300);
+        }
+        outcomes.push(entry);
+        result.cloud.push(entry);
+      }
+      // Keep a copy reference only where deletion failed, so it can be retried or removed by hand.
+      att.cloudStorage = copies.filter((_, i) => outcomes[i].outcome === 'failed');
+      att.blockedBySecurity = { at: now, local: result.local, cloud: outcomes.map(({ provider, outcome }) => ({ provider, outcome })) };
+    }
+    await db.query('UPDATE medical_records SET attachments = $1 WHERE id = $2', [JSON.stringify(attachments), record.id]);
+    result.records.push(record.id);
+  }
+  return result;
 });
 
 module.exports = router;

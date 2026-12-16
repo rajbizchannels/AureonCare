@@ -65,7 +65,7 @@ const MODULES = {
   },
   clinical: {
     label: 'Clinical Records',
-    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes', 'dental_chart', 'body_chart', 'outcome_measures', 'meal_plans', 'imaging', 'food_diary', 'med_monitoring', 'homeopathy'],
+    resources: ['diagnoses', 'prescriptions', 'lab_orders', 'sick_notes', 'dental_chart', 'body_chart', 'outcome_measures', 'meal_plans', 'imaging', 'food_diary', 'med_monitoring', 'homeopathy', 'herbal_formulas'],
     defaults: {
       doctor: 'all', nurse: 'rw', receptionist: 'none', billing_manager: 'none', crm_manager: 'none', staff: 'view',
     },
@@ -123,6 +123,18 @@ const MODULES = {
     legacyTable: 'inventory_role_permissions',
     defaults: {
       doctor: 'view', nurse: 'rw', receptionist: 'view', billing_manager: 'all', crm_manager: 'none', staff: 'rw',
+    },
+  },
+  // Upload scanning (Settings → Security → File security). Off for every role by default:
+  // reviewing quarantined files means opening what a scanner thought was dangerous, so a
+  // practice grants it on purpose. View = see Quarantine, Blocked and the activity log;
+  // Approve = release or block a held file; Edit on the policy = change allowed types and
+  // the scanning switches. Administrators always have all three.
+  security: {
+    label: 'Security',
+    resources: ['file_quarantine', 'file_security_policy'],
+    defaults: {
+      doctor: 'none', nurse: 'none', receptionist: 'none', billing_manager: 'none', crm_manager: 'none', staff: 'none',
     },
   },
   accounts: {

@@ -715,6 +715,34 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       const full = await require('../services/planAddons').storageRoom(req.app.locals.pool, req.db || req.app.locals.pool, req.tenant.practiceId, incoming);
       if (full) return res.status(402).json({ error: 'StorageLimitReached', message: full });
     }
+    // Upload scanning, before the transaction (a failed lookup must not abort it). Clean files
+    // go out with the message; suspicious ones are held for review and delivered on release;
+    // refused ones are reported back to the sender. Nothing is sent outside the app.
+    const fileSecurity = require('../services/fileSecurity');
+    const toStore = [];
+    const held = [];
+    const refused = [];
+    for (const att of attachments) {
+      if (!att?.contentBase64 || !att?.fileName) continue;
+      const raw = Buffer.from(att.contentBase64, 'base64');
+      if (raw.length === 0) continue;
+      if (raw.length > MAX_ATTACHMENT_BYTES) {
+        return res.status(413).json({
+          error: `Attachment "${att.fileName}" exceeds the ${MAX_ATTACHMENT_BYTES / (1024 * 1024)}MB limit`,
+        });
+      }
+      const scan = await fileSecurity.scanUpload({
+        db: pool, area: 'messages', fileName: String(att.fileName).slice(0, 255), claimedType: att.mimeType, bytes: raw, actor: req.actor,
+        context: {
+          threadId, threadSubject: thread.subject, disposition: att.disposition || null, documentAction: att.documentAction || null,
+          note: att.note || null, actorRole: req.actor.role || null, actorEmail: req.actor.email || null,
+        },
+      });
+      if (scan.verdict === 'clean') toStore.push({ att, scan });
+      else if (scan.verdict === 'quarantined') held.push({ fileName: att.fileName, message: scan.message, reasons: scan.reasons });
+      else refused.push({ fileName: att.fileName, message: scan.message, reasons: scan.reasons });
+    }
+
     await client.query('BEGIN');
     await client.query(`SET LOCAL search_path TO ${req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '') ? req.tenant.schemaName : 'public'}, public, control`); // SEC-05
 
@@ -725,19 +753,12 @@ router.post('/threads/:threadId/messages', async (req, res) => {
     // to go and check.
     const filings = [];
 
-    for (const att of attachments) {
-      if (!att?.contentBase64 || !att?.fileName) continue;
-      const raw = Buffer.from(att.contentBase64, 'base64');
-      if (raw.length === 0) continue;
-      if (raw.length > MAX_ATTACHMENT_BYTES) {
-        await client.query('ROLLBACK');
-        return res.status(413).json({
-          error: `Attachment "${att.fileName}" exceeds the ${MAX_ATTACHMENT_BYTES / (1024 * 1024)}MB limit`,
-        });
-      }
+    const stored = [];
+    for (const { att, scan } of toStore) {
+      const raw = scan.bytes; // cleaned where active content was removed
       const enc = encrypt(raw);
       const fileName = String(att.fileName).slice(0, 255);
-      const stored = await client.query(
+      const storedRow = await client.query(
         `INSERT INTO message_attachments (
            message_id, file_name, mime_type, size_bytes,
            content_ciphertext, content_iv, content_tag, key_version
@@ -746,7 +767,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
         [
           message.id,
           fileName,
-          att.mimeType || 'application/octet-stream',
+          scan.mime || 'application/octet-stream', // the detected type, never the claimed one
           raw.length,
           enc.ciphertext,
           enc.iv,
@@ -760,9 +781,9 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       // staff, on the disposition they chose at send time.
       filings.push(
         await fileAttachment(client, {
-          attachmentId: stored.rows[0].id,
+          attachmentId: storedRow.rows[0].id,
           fileName,
-          mimeType: att.mimeType,
+          mimeType: scan.mime,
           actor: req.actor,
           thread,
           messageId: message.id,
@@ -771,6 +792,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
           note: att.note,
         })
       );
+      stored.push({ sha: scan.sha256, area: 'messages', refTable: 'message_attachments', refId: storedRow.rows[0].id, fileName });
     }
 
     // Sending is an implicit read of everything before it.
@@ -782,6 +804,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
     );
 
     await client.query('COMMIT');
+    for (const st of stored) await fileSecurity.remember(pool, st);
 
     await recordAudit(pool, req, {
       actionType: 'create',
@@ -811,6 +834,9 @@ router.post('/threads/:threadId/messages', async (req, res) => {
         read_by: [],
       }),
       filings,
+      // Files held for a security review or refused by the scan, so the composer can say so.
+      held,
+      refused,
     });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
@@ -984,6 +1010,12 @@ router.get('/attachments/:attachmentId', async (req, res) => {
     if (!membership) {
       return res.status(403).json({ error: 'You are not a participant in this thread' });
     }
+    const held = await require('../services/fileSecurity').storedStatus(pool, 'message_attachments', attachment.id);
+    if (held !== 'ok') {
+      return res.status(held === 'blocked' ? 410 : 423).json({ error: held === 'blocked'
+        ? 'This file was removed after a security review.'
+        : 'This file is being held for a security review.' });
+    }
 
     let payload;
     try {
@@ -1005,11 +1037,8 @@ router.get('/attachments/:attachmentId', async (req, res) => {
     });
 
     res.setHeader('Content-Type', attachment.mime_type || 'application/octet-stream');
-    // Quote-escape the filename so a comma or quote cannot break the header.
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${String(attachment.file_name).replace(/"/g, '')}"`
-    );
+    // Always a download, never rendered by the browser as a page.
+    require('../services/fileSecurity').safeDownloadHeaders(res, { fileName: attachment.file_name, mime: attachment.mime_type });
     res.send(payload);
   } catch (error) {
     console.error('Error downloading attachment:', error);
@@ -1297,6 +1326,59 @@ router.get('/care-team', async (req, res) => {
     console.error('Error loading care team:', error);
     res.status(500).json({ error: 'Failed to load your care team' });
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// File security: deliver a released attachment, and remove a stored one that turned out to
+// match known malware. A released file arrives as a new message in the same thread, so the
+// other participants are told it has come; it is filed to the chart as the sender asked.
+// ─────────────────────────────────────────────────────────────────────────────
+require('../services/fileSecurity').registerDelivery('messages', async ({ db, item, bytes, req }) => {
+  const ctx = item.context || {};
+  const schema = req && req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '') ? req.tenant.schemaName : null;
+  const pool = (req && req.app && req.app.locals.pool) || null;
+  if (!schema || !pool) throw new Error('No practice context for delivery');
+  const { rows: [thread] } = await db.query('SELECT * FROM message_threads WHERE id = $1', [ctx.threadId]);
+  if (!thread) throw Object.assign(new Error('The conversation this file was sent to no longer exists'), { status: 409 });
+  const sender = { kind: item.uploaded_by_kind === 'patient' ? 'patient' : 'user', id: item.uploaded_by, role: ctx.actorRole || null, displayName: item.uploaded_by_name, email: ctx.actorEmail || null };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SET LOCAL search_path TO ${schema}, public, control`);
+    const message = await insertMessage(client, {
+      threadId: thread.id, actor: sender, messageType: 'system',
+      body: `${item.uploaded_by_name || 'The sender'} sent "${item.file_name}". It was held for a security review and has now been released.`,
+    });
+    const enc = encrypt(bytes);
+    const { rows: [att] } = await client.query(
+      `INSERT INTO message_attachments (message_id, file_name, mime_type, size_bytes, content_ciphertext, content_iv, content_tag, key_version)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+      [message.id, item.file_name, require('../services/fileSecurity/types').TYPES[item.detected_type]?.mime || 'application/octet-stream',
+        bytes.length, enc.ciphertext, enc.iv, enc.tag, enc.keyVersion]);
+    let filing = null;
+    if (sender.id) {
+      filing = await fileAttachment(client, {
+        attachmentId: att.id, fileName: item.file_name, mimeType: null, actor: sender, thread, messageId: message.id,
+        disposition: ctx.disposition, documentAction: ctx.documentAction, note: ctx.note,
+      });
+    }
+    await client.query('COMMIT');
+    await require('../services/fileSecurity').remember(db, { sha: require('../services/fileSecurity').sha256(bytes), area: 'messages', refTable: 'message_attachments', refId: att.id, fileName: item.file_name });
+    return { messageId: message.id, attachmentId: att.id, threadId: thread.id, filing };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+});
+
+require('../services/fileSecurity').registerDelivery('messages:remove', async ({ db, item }) => {
+  if (item.stored_ref && item.stored_ref.ref_table === 'message_attachments') {
+    const r = await db.query("UPDATE message_attachments SET content_ciphertext = '', content_iv = '', content_tag = '' WHERE id = $1", [item.stored_ref.ref_id]);
+    return { attachment: r.rowCount ? 'deleted' : 'not_found' };
+  }
+  return null;
 });
 
 module.exports = router;

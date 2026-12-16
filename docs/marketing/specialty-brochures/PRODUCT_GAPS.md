@@ -101,15 +101,15 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending and deferred items only (13 December 2026)
+## 4. Tracker — pending and deferred items only (16 December 2026)
 
-Production has migrations up to 147; 148–149 are new. Everything below is open; finished work is listed at the end.
+Production has migrations up to 147; 148–150 are new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 148–149 in order | Pending |
+| 1 | Paste migrations 148–150 in order | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -153,6 +153,9 @@ Production has migrations up to 147; 148–149 are new. Everything below is open
 | Item | Notes |
 |---|---|
 | ~~Autopay retry schedule~~ | Kept fixed at 1, 3 and 7 days by decision; documented in Help → Payment Processing |
+| File security: known-malware list (abuse.ch MalwareBazaar) | Built; not reachable from the build sandbox, so confirm the first "Update now" in production and the feed's terms (may need a free Auth-Key) |
+| File security: refresh the community YARA rules | Bundled 13 Dec 2026 YARA Forge build; rerun `build-yara-community.mjs` every few months and check new sets' licences |
+| File security: confirm the scanner's WASM files load on a real Vercel deploy | Listed in `includeFiles`; check the first upload after deploy |
 
 ### Mobile app
 
@@ -204,7 +207,8 @@ with a follow-up list, ADA printing on pre-printed forms, and visit recording wi
 visit recording in the mobile app; help on autopay retries and 2FA; the competitive analysis brought up to date;
 2FA after Google/Microsoft sign-in; ERAs fetched nightly from the clearinghouse and posted (and uploaded ERAs now actually saved); sample data repaired
 in older practices; providers from other practices no longer shown; report columns sortable, reorderable and hideable,
-with IDs only in the record popup.
+with IDs only in the record popup; report exports follow the on-screen layout; file security (in-app scanning of every
+upload, quarantine, release, block, activity log and policy under Settings → Security).
 
 ## 5. Readiness by audience (after steps 1–3)
 

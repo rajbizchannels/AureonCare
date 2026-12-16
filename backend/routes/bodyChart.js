@@ -123,6 +123,7 @@ router.post('/findings/:id/photos', async (req, res) => {
     if (!f) return res.status(404).json({ error: 'Finding not found' });
     const b = req.body || {};
     const raw = Buffer.from(String(b.contentBase64 || '').replace(/^data:[^,]*,/, ''), 'base64');
+    await require('../services/fileSecurity').screenImage({ db: req.db, bytes: raw, fileName: b.file_name || 'body-chart-photo', actor: req.user });
     const img = sanitizeImage(raw, { maxBytes: PHOTO_MAX });
     const takenOn = b.taken_on || new Date().toISOString().slice(0, 10);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(takenOn)) || new Date(takenOn) > new Date(Date.now() + 864e5)) return res.status(400).json({ error: 'The date taken must be a date, not in the future.' });

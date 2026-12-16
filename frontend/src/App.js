@@ -1,6 +1,7 @@
 import React from 'react';
 import useWhatsAppAvailable, { whatsappKey } from './hooks/useWhatsAppAvailable';
 import useEuErx from './hooks/useEuErx';
+import useFileSecurityAccess from './hooks/useFileSecurityAccess';
 import { Bot, X, AlertCircle } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MsalProvider } from '@azure/msal-react';
@@ -45,6 +46,7 @@ import CRMView from './views/CRMView';
 import IntegrationsView from './views/IntegrationsView';
 import FHIRView from './views/FHIRView';
 import AdminPanelView from './views/AdminPanelView';
+import FileSecurityTab from './components/admin/FileSecurityTab';
 import OfferingManagementView from './views/OfferingManagementView';
 import PatientDiagnosisView from './views/PatientDiagnosisView';
 import PatientHistoryDirectoryView from './views/PatientHistoryDirectoryView';
@@ -320,9 +322,11 @@ function App() {
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // European e-prescribing settings: EU/EEA/CH practices only.
   const euErx = useEuErx(user && !isPatient ? whatsappKey(user) : null);
+  // Settings → Security → File security: admins, and staff granted the permission.
+  const fileSecurityAllowed = useFileSecurityAccess(user);
   const allowedNavigation = filterNavigation(
     isPatient ? getPatientNavigation(t) : getNavigation(t),
-    (accessId, item) => hasModuleAccess(accessId) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
+    (accessId, item) => (accessId === 'fileSecurity' ? fileSecurityAllowed : hasModuleAccess(accessId)) && (!item || !item.feature || Boolean(clinicalFeatures[item.feature]))
       && (!item || !item.whatsapp || whatsappAvailable)
       && (!item || !item.usOnly || !whatsappAvailable) // US-only screens (X12 eligibility): the same US test
       && (!item || !item.europe || euErx.available)
@@ -849,6 +853,12 @@ function App() {
             onCurrencyChange={setCurrency}
           />
         );
+      case 'fileSecurity':
+        return fileSecurityAllowed ? (
+          <div className="p-4 sm:p-6">
+            <FileSecurityTab theme={theme} addNotification={addNotification} />
+          </div>
+        ) : null;
       case 'offerings':
         return (
           <OfferingManagementView

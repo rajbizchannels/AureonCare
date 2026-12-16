@@ -38,6 +38,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     try { out.eligibility = await require('../services/eligibility/batch').runAll(req.app.locals.pool, { budgetMs: 40000 }); } catch (e) { console.error('[cron] eligibility failed:', e.message); }
     // New ERAs (835s) from each practice's clearinghouse mailbox, posted as payments; /era runs it alone.
     try { out.era = await require('../services/era').runAll(req.app.locals.pool, { budgetMs: 25000 }); } catch (e) { console.error('[cron] ERA fetch failed:', e.message); }
+    // Known-malware fingerprint list, on each practice's own schedule, and the check of stored files against new entries.
+    try { out.fileSecurity = await require('../services/fileSecurity/fingerprints').runAll(req.app.locals.pool, { budgetMs: 15000 }); } catch (e) { console.error('[cron] file security failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);
@@ -109,6 +111,18 @@ router.get('/era', cronAuth, async (req, res) => {
   } catch (e) {
     console.error('[cron] ERA fetch failed:', e);
     res.status(500).json({ error: 'The ERA fetch job failed.' });
+  }
+});
+
+router.get('/file-security', cronAuth, async (req, res) => {
+  const started = Date.now();
+  try {
+    const out = await require('../services/fileSecurity/fingerprints').runAll(req.app.locals.pool, { budgetMs: 50000 });
+    console.log('[cron] file security:', JSON.stringify(out), `${Date.now() - started} ms`);
+    res.json({ ok: true, ...out, ms: Date.now() - started });
+  } catch (e) {
+    console.error('[cron] file security failed:', e);
+    res.status(500).json({ error: 'The file security job failed.' });
   }
 });
 

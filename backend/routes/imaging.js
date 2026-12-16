@@ -86,6 +86,7 @@ router.post('/patients/:patientId', async (req, res) => {
     const b = req.body || {};
     const f = fields(b);
     const raw = Buffer.from(String(b.contentBase64 || '').replace(/^data:[^,]*,/, ''), 'base64');
+    await require('../services/fileSecurity').screenImage({ db: req.db, bytes: raw, fileName: b.file_name || b.title || 'imaging', actor: req.user });
     const img = sanitizeImage(raw, { maxBytes: IMAGE_MAX });
     const sourceFormat = b.source_format === 'dicom' ? 'dicom' : 'image';
     let meta = null;

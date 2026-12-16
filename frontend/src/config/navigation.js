@@ -36,6 +36,7 @@ import {
   BellRing,
   Leaf,
   ShieldCheck,
+  ShieldAlert,
   Mic,
   FileSignature,
   BookOpen,
@@ -944,6 +945,22 @@ export const getNavigation = (t = {}) => [
             module: 'admin',
             tab: ADMIN_TABS.TEAM_ACCESS,
             access: 'adminPanel',
+          },
+        ],
+      },
+      {
+        // Upload scanning. Its own module (not an admin-panel tab) so that staff granted the
+        // Security / File quarantine permission can review files without the rest of Settings.
+        id: 'settings.security',
+        label: t.securitySection || 'Security',
+        items: [
+          {
+            id: 'settings.fileSecurity',
+            label: t.fileSecurity || 'File security',
+            description: t.fileSecurityNavDescription || 'Quarantine, blocked files, activity log and allowed file types',
+            icon: ShieldAlert,
+            module: 'fileSecurity',
+            access: 'fileSecurity',
           },
         ],
       },

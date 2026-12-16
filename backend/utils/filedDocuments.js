@@ -54,10 +54,7 @@ const sendAttachment = (res, attachment) => {
   }
 
   res.setHeader('Content-Type', attachment.mime_type || 'application/octet-stream');
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="${String(attachment.file_name).replace(/"/g, '')}"`
-  );
+  require('../services/fileSecurity').safeDownloadHeaders(res, { fileName: attachment.file_name, mime: attachment.mime_type });
   res.send(payload);
   return true;
 };

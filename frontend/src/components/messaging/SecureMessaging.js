@@ -116,6 +116,9 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
     setSending(true);
     try {
       const message = await api.sendMessage(selectedThread.id, { body, attachments });
+      // Upload scanning: say which files were held for a security review or refused.
+      for (const h of message?.held || []) addNotification('info', h.message);
+      for (const r of message?.refused || []) addNotification('alert', r.message);
       // Append optimistically, then reconcile — the returned row carries no
       // attachment ids, so a refresh fills those in.
       setMessages((current) => [...current, message]);

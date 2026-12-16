@@ -21,6 +21,8 @@ const FEATURE_SPECIALTIES = {
   medicationMonitoring: ['psychiatry'],
   // Remedy library and the chart's Remedies tab: the Homeopathy specialty only (not all complementary medicine).
   homeopathy: ['homeopathy'],
+  // Herbal formula builder and the chart's Herbal formulas tab: TCM, naturopathy and Western herbal practice.
+  herbalFormulas: ['complementary_medicine'],
 };
 
 async function specialtyCodes(pool, practiceId) {

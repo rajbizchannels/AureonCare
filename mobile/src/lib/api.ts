@@ -616,6 +616,12 @@ export interface TenantStatus {
 /** What the sender wants done with an attachment; mirrors messageDocumentFiling.js. */
 export type Disposition = 'records' | 'form_request' | 'none';
 
+/** An attachment the server's security scan held for review or refused. */
+export interface ScanNotice {
+  fileName: string;
+  message: string;
+}
+
 export interface OutgoingAttachment {
   fileName: string;
   mimeType: string;
@@ -832,7 +838,7 @@ export class ApiClient {
     threadId: string,
     body: string,
     attachments: OutgoingAttachment[] = []
-  ): Promise<Message & { filings: Filing[] }> {
+  ): Promise<Message & { filings: Filing[]; held?: ScanNotice[]; refused?: ScanNotice[] }> {
     return this.request(`/messages/threads/${threadId}/messages`, {
       method: 'POST',
       body: JSON.stringify({ body, attachments }),

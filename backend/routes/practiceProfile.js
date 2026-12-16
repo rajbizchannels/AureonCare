@@ -166,6 +166,7 @@ router.post('/photos', async (req, res) => {
   let img;
   try {
     const b64 = String(data || '').replace(/^data:[^;]+;base64,/, '');
+    await require('../services/fileSecurity').screenImage({ db: req.db || pool, bytes: Buffer.from(b64, 'base64'), fileName: `${kind || 'practice'}-photo`, actor: req.user });
     img = sanitizeImage(Buffer.from(b64, 'base64'));
   } catch (e) {
     if (e instanceof ImageRejected) return res.status(400).json({ error: e.message });

@@ -101,12 +101,14 @@ export const Conversation: React.FC<{
     if (!body && !pending) return;
     setSending(true);
     try {
-      await api.sendMessage(thread.id, body || 'Attached.', pending ? [pending] : []);
+      const sent = await api.sendMessage(thread.id, body || 'Attached.', pending ? [pending] : []);
       setDraft('');
       setPending(null);
       await load(true);
       onSent();
-      setError(null);
+      // The security scan may hold a photo for review or refuse it; say so rather than fail silently.
+      const notices = [...(sent.held ?? []), ...(sent.refused ?? [])].map((n) => n.message).filter(Boolean);
+      setError(notices.length ? notices.join(' ') : null);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not send.');
     } finally {
