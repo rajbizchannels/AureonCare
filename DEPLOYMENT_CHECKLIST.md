@@ -2049,3 +2049,22 @@ Notes:
 3. Reports: ID columns are no longer shown in report tables; they appear in the popup when a row is clicked.
    Columns can be sorted, reordered (drag or the Columns menu), hidden and shown; the layout is kept per browser.
    PDF and Excel exports follow the table as shown: visible columns in that order, with the search and sort applied.
+
+## Migration 150: file security (upload scanning, quarantine, blocklist)
+
+1. Paste `backend/migrations/150_file_security.sql` into the Supabase SQL editor (safe to re-run). It adds the global
+   known-malware tables, the five per-practice tables (settings, quarantine, blocklist, append-only activity log,
+   stored-file fingerprints) to the template and every practice, and makes newly created practices get the
+   append-only trigger. All ids are UUIDs.
+2. Deploy. New dependencies: `onnxruntime-web`, `@virustotal/yara-x`, `cfb`, `pdf-lib`, `fflate`. The Magika model
+   (`backend/data/magika/`) and the WASM files are listed in `vercel.json` `includeFiles`. After deploy, upload a PDF
+   in Messages and check it arrives; upload the EICAR test file and check it is refused and listed under Blocked.
+3. Optional environment variables for the known-malware list (off by default per practice):
+   - `MALWARE_FEED_URL` (defaults to the abuse.ch MalwareBazaar recent SHA-256 export)
+   - `MALWARE_FEED_AUTH_KEY` (abuse.ch may require a free Auth-Key)
+   - `MALWARE_FEED_RETENTION_DAYS` (default 365)
+   Only the public fingerprint list is downloaded; no file or fingerprint leaves the app.
+4. The list refresh and the stored-file comparison run in the daily `/reminders` job, and also at
+   `/api/internal/cron/file-security` if you want a second schedule.
+5. Grant reviewers: Access Control → Security → File quarantine (View, Approve) and File security policy (Edit).
+   Admins always have access. Help: Settings → Help → File Security & Quarantine.
