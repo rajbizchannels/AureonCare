@@ -156,6 +156,7 @@ router.get('/policy', viewPolicy, async (req, res) => {
         fingerprint_list_enabled: settings.fingerprint_list_enabled,
         fingerprint_frequency: settings.fingerprint_frequency,
         compare_new_fingerprints: settings.compare_new_fingerprints,
+        community_rules_enabled: settings.community_rules_enabled !== false,
         last_fingerprint_sync_at: settings.last_fingerprint_sync_at,
         last_compare_at: settings.last_compare_at,
         updated_at: settings.updated_at || null,
@@ -163,6 +164,7 @@ router.get('/policy', viewPolicy, async (req, res) => {
       policy: fsec.describePolicy(settings),
       frequencies: Object.keys(fingerprints.FREQUENCY_DAYS),
       feed,
+      community: require('../services/fileSecurity/engines').communityInfo(),
     });
   } catch (err) { fail(res, err, 'load the policy'); }
 });
@@ -190,16 +192,17 @@ router.put('/policy', editPolicy, async (req, res) => {
     fingerprint_list_enabled: bool('fingerprint_list_enabled'),
     fingerprint_frequency: frequency,
     compare_new_fingerprints: bool('compare_new_fingerprints'),
+    community_rules_enabled: typeof b.community_rules_enabled === 'boolean' ? b.community_rules_enabled : current.community_rules_enabled !== false,
   };
   try {
     await dbOf(req).query(
-      `INSERT INTO file_scan_settings (singleton, allowed_types, recheck_on_release, fingerprint_list_enabled, fingerprint_frequency, compare_new_fingerprints, updated_by, updated_at)
-       VALUES (true, $1, $2, $3, $4, $5, $6, now())
+      `INSERT INTO file_scan_settings (singleton, allowed_types, recheck_on_release, fingerprint_list_enabled, fingerprint_frequency, compare_new_fingerprints, community_rules_enabled, updated_by, updated_at)
+       VALUES (true, $1, $2, $3, $4, $5, $7, $6, now())
        ON CONFLICT (singleton) DO UPDATE SET allowed_types = EXCLUDED.allowed_types, recheck_on_release = EXCLUDED.recheck_on_release,
          fingerprint_list_enabled = EXCLUDED.fingerprint_list_enabled, fingerprint_frequency = EXCLUDED.fingerprint_frequency,
-         compare_new_fingerprints = EXCLUDED.compare_new_fingerprints, updated_by = EXCLUDED.updated_by, updated_at = now()`,
+         compare_new_fingerprints = EXCLUDED.compare_new_fingerprints, community_rules_enabled = EXCLUDED.community_rules_enabled, updated_by = EXCLUDED.updated_by, updated_at = now()`,
       [JSON.stringify(next.allowed_types), next.recheck_on_release, next.fingerprint_list_enabled, next.fingerprint_frequency,
-        next.compare_new_fingerprints, req.user.id]);
+        next.compare_new_fingerprints, req.user.id, next.community_rules_enabled]);
     res.json({ ok: true, settings: next, policy: fsec.describePolicy({ ...current, ...next }) });
   } catch (err) { fail(res, err, 'save the policy'); }
 });

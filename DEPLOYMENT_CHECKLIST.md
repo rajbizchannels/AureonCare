@@ -2066,5 +2066,11 @@ Notes:
    Only the public fingerprint list is downloaded; no file or fingerprint leaves the app.
 4. The list refresh and the stored-file comparison run in the daily `/reminders` job, and also at
    `/api/internal/cron/file-security` if you want a second schedule.
-5. Grant reviewers: Access Control → Security → File quarantine (View, Approve) and File security policy (Edit).
+5. Community malware rules: `backend/data/yara/community.yar` (2,698 licence-checked YARA Forge rules; see
+   `backend/data/yara/NOTICE.md`) is bundled via `includeFiles` and on by default per practice (Policy tab). It
+   compiles on the first upload after a cold start (about 1 s) and adds about 50 ms per file. Matches hold files for
+   review. Refresh it occasionally with `backend/scripts/build-yara-community.mjs`.
+6. Blocking a file deletes every stored copy with the same fingerprint, including Google Drive and OneDrive copies
+   (the practice's cloud connection must still be valid; failures are listed in the activity log).
+7. Grant reviewers: Access Control → Security → File quarantine (View, Approve) and File security policy (Edit).
    Admins always have access. Help: Settings → Help → File Security & Quarantine.

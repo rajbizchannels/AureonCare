@@ -41,7 +41,8 @@
                 <li><strong>Real file type:</strong> the content is identified from the bytes, not the name, so a renamed program or web page is caught.</li>
                 <li><strong>Structure checks:</strong> Office files with macros are refused; embedded objects, links to outside templates and encrypted files are held for review. Oversized or "zip bomb" files are refused.</li>
                 <li><strong>Cleaning:</strong> PDFs have scripts, auto-run actions, embedded files and form submission removed. Photos are re-saved.</li>
-                <li><strong>Pattern scan:</strong> rules look for hidden programs, scripts and known attack tools. The industry EICAR test file is always blocked, so you can prove scanning works.</li>
+                <li><strong>Pattern scan:</strong> built-in rules look for hidden programs, scripts and known attack tools. The industry EICAR test file is always blocked, so you can prove scanning works.</li>
+                <li><strong>Community malware rules</strong> (on by default): about 2,700 detection rules for known malware families and attack tools, written by security researchers and packaged by YARA Forge. Only rule sets under permissive licences are included. They run inside AureonCare; nothing is sent anywhere. A match holds the file for review, naming the rule and its author. Switch them off in Policy if you prefer. The first upload after a server restart takes about a second longer while the rules load; each file then takes around 50 ms more.</li>
             </ol>
 
             <h2>Outcomes</h2>

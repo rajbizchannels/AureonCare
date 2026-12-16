@@ -101,6 +101,7 @@ const DEFAULT_SETTINGS = {
   fingerprint_list_enabled: true,
   fingerprint_frequency: 'daily',
   compare_new_fingerprints: true,
+  community_rules_enabled: true,
   last_fingerprint_sync_at: null,
   last_compare_at: null,
 };
@@ -258,7 +259,8 @@ async function scanUpload(o) {
 
   // Known-bad content (the EICAR test file, for one) is refused and its fingerprint blocked
   // before anything else, so it lands on the blocklist whatever it pretends to be.
-  const early = await engines.yara(bytes);
+  const yaraOpts = { community: settings.community_rules_enabled !== false };
+  const early = await engines.yara(bytes, yaraOpts);
   const knownBad = (early || []).filter((m) => m.action === 'block');
   if (knownBad.length) {
     const reason = knownBad.map((m) => m.description).join('; ');
@@ -304,7 +306,7 @@ async function scanUpload(o) {
   }
 
   // 4. Rules.
-  const matches = finalBytes === bytes ? early : await engines.yara(finalBytes);
+  const matches = finalBytes === bytes ? early : await engines.yara(finalBytes, yaraOpts);
   if (matches === null) {
     toHold.push('Malware rules could not run');
   } else {
@@ -382,7 +384,7 @@ async function release(db, id, { reviewer, note, req }) {
 
   if (settings.recheck_on_release) {
     const known = (await blocked(db, item.sha256)) || (settings.fingerprint_list_enabled ? await knownMalware(db, item.sha256) : null);
-    const matches = (await engines.yara(bytes)) || [];
+    const matches = (await engines.yara(bytes, { community: settings.community_rules_enabled !== false })) || [];
     const blocking = matches.filter((m) => m.action === 'block');
     await logEvent(db, { event: 'rechecked', area: item.area, fileName: item.file_name, sha: item.sha256, quarantineId: item.id, actor: reviewer,
       detail: { knownMalware: !!known, rules: matches.map((m) => m.rule) } });

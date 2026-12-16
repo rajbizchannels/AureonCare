@@ -432,6 +432,7 @@ function PolicyPanel({ c, theme, canEdit, addNotification }) {
         fingerprint_list_enabled: draft.fingerprint_list_enabled,
         fingerprint_frequency: draft.fingerprint_frequency,
         compare_new_fingerprints: draft.compare_new_fingerprints,
+        community_rules_enabled: draft.community_rules_enabled,
       } });
       addNotification?.('success', 'File security policy saved.');
       await load();
@@ -486,6 +487,36 @@ function PolicyPanel({ c, theme, canEdit, addNotification }) {
         <Toggle theme={theme} label="Re-check a held file when it is released" checked={!!draft.recheck_on_release}
           disabled={!canEdit} onChange={(v) => set('recheck_on_release', v)} />
         <p className={`text-xs ${c.muted}`}>A file that has become known malware since it was held is blocked instead of delivered.</p>
+      </section>
+
+      <section className={`${c.card} p-4 space-y-3`} aria-labelledby="fs-community">
+        <h3 id="fs-community" className="font-semibold flex items-center gap-2">Community malware rules
+          <InfoTip theme={theme} label="About the community malware rules" tip={{
+            title: 'Community malware rules',
+            steps: [
+              'Detection rules for known malware families and attack tools, written by security researchers and packaged by YARA Forge.',
+              'They run inside AureonCare on each upload; nothing is sent anywhere.',
+              'A match holds the file in Quarantine for review. It is never blocked on a community rule alone.',
+            ],
+            note: 'Only rule sets under permissive licences are included. The first upload after a restart takes about a second longer while the rules load.',
+          }} />
+        </h3>
+        <Toggle theme={theme} label="Scan uploads with the community rules" checked={draft.community_rules_enabled !== false}
+          disabled={!canEdit} onChange={(v) => set('community_rules_enabled', v)} />
+        {data.community ? (
+          <details className={`text-xs ${c.muted}`}>
+            <summary className="cursor-pointer">
+              {Number(data.community.rules).toLocaleString()} rules from {data.community.sets.length} rule sets · YARA Forge {data.community.package}, {data.community.created}
+            </summary>
+            <ul className="mt-2 space-y-0.5">
+              {data.community.sets.map((rs) => (
+                <li key={rs.name}>{rs.name}: {rs.rules} rules · {rs.licence}</li>
+              ))}
+            </ul>
+          </details>
+        ) : (
+          <p className={`text-xs ${c.muted}`}>The community rule file is not installed on this server.</p>
+        )}
       </section>
 
       <section className={`${c.card} p-4 space-y-3`} aria-labelledby="fs-list">

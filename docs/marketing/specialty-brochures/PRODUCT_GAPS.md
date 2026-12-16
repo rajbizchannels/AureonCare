@@ -154,7 +154,7 @@ Production has migrations up to 147; 148–150 are new. Everything below is open
 |---|---|
 | ~~Autopay retry schedule~~ | Kept fixed at 1, 3 and 7 days by decision; documented in Help → Payment Processing |
 | File security: known-malware list (abuse.ch MalwareBazaar) | Built; not reachable from the build sandbox, so confirm the first "Update now" in production and the feed's terms (may need a free Auth-Key) |
-| File security: community YARA rules (e.g. YARA Forge) | Optional; in-house rules ship today. Add after a licence check |
+| File security: refresh the community YARA rules | Bundled 13 Dec 2026 YARA Forge build; rerun `build-yara-community.mjs` every few months and check new sets' licences |
 | File security: confirm the scanner's WASM files load on a real Vercel deploy | Listed in `includeFiles`; check the first upload after deploy |
 
 ### Mobile app

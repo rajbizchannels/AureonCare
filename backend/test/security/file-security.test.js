@@ -259,6 +259,36 @@ const b64 = (buf) => buf.toString('base64');
   check(`releasing it files the document to the patient's records (got ${relMr.status})`, relMr.status === 200
     && (await pool.query(`SELECT count(*)::int n FROM ${S}.medical_records WHERE patient_id = $1 AND title = 'Discharge letter'`, [patient])).rows[0].n === 1);
 
+  // ── community rules (licence-checked YARA Forge subset) ─────────────────────────────
+  const engines = require(path.join(BACKEND, 'services/fileSecurity/engines'));
+  const shell = Buffer.from('<?php @eval($_POST["cmd"]); ?>\n');
+  const t0 = Date.now();
+  const cm = await engines.yara(shell, { community: true });
+  const firstLoadMs = Date.now() - t0;
+  const hit = (cm || []).find((m) => m.source === 'community');
+  check(`the community rules load and recognise a web shell (${hit ? hit.rule : 'no match'}, first load ${firstLoadMs} ms)`, !!hit && hit.action === 'hold');
+  check('...naming the rule author, as the Detection Rule License asks', !!hit && /rule by /.test(hit.description) && !!hit.author);
+  const t1 = Date.now();
+  await engines.yara(crypto.randomBytes(1_000_000), { community: true });
+  const warmMs = Date.now() - t1;
+  check(`...and a 1 MB file scans quickly once loaded (${warmMs} ms)`, warmMs < 1500);
+  check('without them, only the built-in rules run', !((await engines.yara(shell, { community: false })) || []).some((m) => m.source === 'community'));
+  const info = engines.communityInfo();
+  check(`the rule credits list each set and licence (${info && info.rules} rules)`, info && info.rules > 1000
+    && info.sets.every((x) => /Detection Rule License 1\.1|BSD|Apache|MIT/.test(x.licence)));
+  // A PDF carrying a web shell after its end marker is held for review, not delivered.
+  const shellPdf = Buffer.concat([await pdf(false, RUN + 'shell'), Buffer.from('\n'), shell]);
+  const heldShell = await scan(shellPdf, 'results.pdf');
+  check(`a document matching a community rule is held (got ${heldShell.verdict}: ${(heldShell.reasons || []).join('; ').slice(0, 120)})`,
+    heldShell.verdict === 'quarantined' && heldShell.reasons.some((r) => /Community malware rule/.test(r)));
+  const pol0 = await api('PUT', '/file-security/policy', users.admin.token, { community_rules_enabled: false });
+  const pol1 = await api('GET', '/file-security/policy', users.admin.token);
+  check(`the community rules can be switched off (${pol0.status})`, pol0.status === 200 && pol1.body.settings.community_rules_enabled === false && pol1.body.community && pol1.body.community.rules > 0);
+  const shellPdf2 = Buffer.concat([await pdf(false, RUN + 'shell2'), Buffer.from('\n'), shell]);
+  const passShell = await scan(shellPdf2, 'results2.pdf');
+  check(`...and then they no longer hold files (got ${passShell.verdict})`, passShell.verdict !== 'quarantined' || !passShell.reasons.some((r) => /Community/.test(r)));
+  await api('PUT', '/file-security/policy', users.admin.token, { community_rules_enabled: true });
+
   // ── blocking deletes every stored copy, including cloud copies ─────────────────────
   const cloudStorage = require(path.join(BACKEND, 'services/cloudBackupStorage.js'));
   const realDelete = cloudStorage.deleteFile;

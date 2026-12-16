@@ -167,31 +167,94 @@ async function loadYara() {
   return { mod, rules, meta };
 }
 
+// Community rules: a licence-checked subset of YARA Forge (backend/data/yara/community.yar,
+// built by backend/scripts/build-yara-community.mjs). Compiled once per server instance, on
+// the first upload from a practice that has them switched on (about a second); each scan
+// then adds roughly 50 ms. A match holds the file for review; it never blocks on its own.
+const COMMUNITY_FILE = path.join(__dirname, '..', '..', 'data', 'yara', 'community.yar');
+let communityPromise = null;
+
+function communityInfo() {
+  try { return JSON.parse(fs.readFileSync(path.join(path.dirname(COMMUNITY_FILE), 'community.json'), 'utf8')); } catch { return null; }
+}
+
+async function loadCommunity(mod) {
+  if (!fs.existsSync(COMMUNITY_FILE)) return null;
+  const compiler = new mod.Compiler();
+  compiler.newNamespace('community');
+  compiler.addSource(fs.readFileSync(COMMUNITY_FILE, 'utf8'));
+  return compiler.build();
+}
+
+function metaOf(match) {
+  const out = {};
+  for (const m of match.metadata || []) if (!(m.identifier in out)) out[m.identifier] = m.value;
+  return out;
+}
+
+function runScanner(mod, rules, bytes) {
+  const scanner = new mod.Scanner(rules);
+  scanner.setTimeoutMs(5000);
+  scanner.setMaxMatchesPerPattern(1);
+  try { return scanner.scan(bytes).matches || []; } finally { scanner.free(); }
+}
+
 /**
- * Scan bytes with the built-in rules.
+ * Scan bytes with the built-in rules and, when asked, the community rules.
  *
- * @returns {Promise<Array<{rule: string, action: 'block'|'hold', description: string}>|null>}
+ * @param {Buffer} bytes
+ * @param {{community?: boolean}} [opts]
+ * @returns {Promise<Array<{rule: string, action: 'block'|'hold', description: string, source: string, author?: string}>|null>}
  *   null when the engine could not be loaded.
  */
-async function yara(bytes) {
+async function yara(bytes, { community = false } = {}) {
+  let loaded;
   try {
     if (!yaraPromise) yaraPromise = loadYara();
-    const { mod, rules, meta } = await yaraPromise;
-    const scanner = new mod.Scanner(rules);
-    scanner.setTimeoutMs(5000);
-    scanner.setMaxMatchesPerPattern(1);
-    const result = scanner.scan(bytes);
-    scanner.free();
-    return (result.matches || []).map((m) => ({
-      rule: m.identifier,
-      action: (meta[m.identifier] && meta[m.identifier].action) || 'hold',
-      description: (meta[m.identifier] && meta[m.identifier].description) || m.identifier,
-    }));
+    loaded = await yaraPromise;
   } catch (err) {
     yaraPromise = null;
     console.error('[fileSecurity] YARA-X unavailable:', err.message);
     return null;
   }
+  const { mod, rules, meta } = loaded;
+  let out;
+  try {
+    out = runScanner(mod, rules, bytes).map((m) => ({
+      rule: m.identifier,
+      action: (meta[m.identifier] && meta[m.identifier].action) || 'hold',
+      description: (meta[m.identifier] && meta[m.identifier].description) || m.identifier,
+      source: 'built-in',
+    }));
+  } catch (err) {
+    console.error('[fileSecurity] YARA-X scan failed:', err.message);
+    return null;
+  }
+  if (community) {
+    try {
+      if (!communityPromise) communityPromise = loadCommunity(mod);
+      const communityRules = await communityPromise;
+      if (communityRules) {
+        for (const m of runScanner(mod, communityRules, bytes)) {
+          const md = metaOf(m);
+          // The Detection Rule License asks that messages about a match name the rule's author.
+          const by = md.author ? ` (rule by ${md.author})` : '';
+          out.push({
+            rule: m.identifier,
+            action: 'hold',
+            description: `Community malware rule: ${md.description || m.identifier}${by}`,
+            source: 'community',
+            author: md.author || null,
+            reference: md.reference || null,
+          });
+        }
+      }
+    } catch (err) {
+      communityPromise = null;
+      console.error('[fileSecurity] community rules unavailable:', err.message);
+    }
+  }
+  return out;
 }
 
-module.exports = { magika, yara, features, RULES, _reset: () => { magikaPromise = null; yaraPromise = null; } };
+module.exports = { magika, yara, features, RULES, communityInfo, _reset: () => { magikaPromise = null; yaraPromise = null; communityPromise = null; } };

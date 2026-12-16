@@ -83,10 +83,12 @@ BEGIN
   fingerprint_frequency varchar(12) NOT NULL DEFAULT 'daily'
     CHECK (fingerprint_frequency IN ('daily', 'every3days', 'weekly', 'monthly')),
   compare_new_fingerprints boolean NOT NULL DEFAULT true,
+  community_rules_enabled boolean NOT NULL DEFAULT true,
   last_fingerprint_sync_at timestamptz,
   last_compare_at timestamptz,
   updated_by uuid,
   updated_at timestamptz NOT NULL DEFAULT now())$q$, s);
+    EXECUTE format('ALTER TABLE %I.file_scan_settings ADD COLUMN IF NOT EXISTS community_rules_enabled boolean NOT NULL DEFAULT true', s);
     EXECUTE format($q$CREATE TABLE IF NOT EXISTS %I.file_quarantine (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   area varchar(30) NOT NULL,
