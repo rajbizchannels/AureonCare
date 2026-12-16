@@ -130,6 +130,22 @@ function parseDeepgram(json) {
   return { text, utterances, seconds: json && json.metadata && Number(json.metadata.duration) || null, diarization: utterances.some((u) => u.speaker !== null) };
 }
 
+/**
+ * Is this really audio? The declared type is the client's say-so; these are the first bytes
+ * of the containers recorders produce (WebM/Matroska, Ogg, MP4/M4A/3GP, WAV, MP3, AAC).
+ */
+function looksLikeAudio(b) {
+  if (!Buffer.isBuffer(b) || b.length < 12) return false;
+  const at = (i, hex) => b.slice(i, i + hex.length / 2).toString('hex') === hex;
+  if (at(0, '1a45dfa3')) return true; // WebM / Matroska
+  if (b.slice(0, 4).toString('latin1') === 'OggS') return true;
+  if (b.slice(4, 8).toString('latin1') === 'ftyp') return true; // MP4, M4A, 3GP
+  if (b.slice(0, 4).toString('latin1') === 'RIFF' && b.slice(8, 12).toString('latin1') === 'WAVE') return true;
+  if (b.slice(0, 3).toString('latin1') === 'ID3') return true; // MP3 with tags
+  if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return true; // MPEG audio / ADTS AAC frame sync
+  return false;
+}
+
 async function transcribe(db, { audio, mimeType, language = '' }) {
   const c = await loadConfig(db);
   if (!usable(c)) throw bad('Visit recording needs a speech-to-text account. An admin can add one under Settings → Speech-to-text.', 409);
@@ -137,6 +153,7 @@ async function transcribe(db, { audio, mimeType, language = '' }) {
   if (audio.length > MAX_BYTES) throw bad('This recording segment is too large (over 4 MB).', 413);
   const mime = String(mimeType || '').split(';')[0];
   if (!AUDIO_TYPES.test(mime)) throw bad('Unsupported audio format.', 415);
+  if (!looksLikeAudio(audio)) throw bad('This is not an audio recording.', 415);
   const lang = /^[a-z]{2}(-[A-Z]{2})?$/.test(String(language || '')) ? language : '';
 
   if (c.provider === 'deepgram') {
@@ -212,5 +229,5 @@ async function logUse(db, row) {
 
 module.exports = {
   status, publicView, saveConfig, transcribe, parseDeepgram, recordConsent, withdrawConsent, validConsent, logUse,
-  PROVIDERS, MAX_BYTES, AUDIO_TYPES, _setTransport,
+  PROVIDERS, MAX_BYTES, AUDIO_TYPES, looksLikeAudio, _setTransport,
 };

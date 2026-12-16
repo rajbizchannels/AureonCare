@@ -116,6 +116,32 @@ async function getSettings(db) {
   }
 }
 
+// Text formats share extensions: a CSV may be detected as plain text and the other way round.
+const TEXT_FAMILY = new Set(['txt', 'csv']);
+
+/** Why the file's name is not acceptable here, or null. */
+function extensionProblem(ext, type, allowed) {
+  if (!ext) return null;
+  const allowedExts = new Set(allowed.flatMap((t) => (TYPES[t] ? TYPES[t].ext : [])));
+  if (!allowedExts.has(ext)) return `Files ending .${ext} are not accepted here`;
+  const fits = (t) => TYPES[t] && TYPES[t].ext.includes(ext);
+  if (fits(type)) return null;
+  if (TEXT_FAMILY.has(type) && [...TEXT_FAMILY].some((t) => allowed.includes(t) && fits(t))) return null;
+  return `The name ends .${ext} but the file is ${TYPES[type] ? TYPES[type].label : 'something else'}`;
+}
+
+/** Extensions and media types each area accepts, for file pickers (`accept` attributes). */
+function acceptLists(settings) {
+  const out = {};
+  for (const area of Object.keys(AREAS)) {
+    const types = allowedFor(settings, area);
+    const exts = [...new Set(types.flatMap((t) => TYPES[t].ext))];
+    const mimes = [...new Set(types.map((t) => TYPES[t].mime))];
+    out[area] = { types, extensions: exts, mimes, accept: [...exts.map((e) => `.${e}`), ...mimes].join(',') };
+  }
+  return out;
+}
+
 function allowedFor(settings, area) {
   const def = AREAS[area];
   if (!def) return [];
@@ -288,6 +314,12 @@ async function scanUpload(o) {
     const what = TYPES[type] ? TYPES[type].label : (found.magika && found.magika.label !== 'unknown' ? found.magika.label.toUpperCase() : 'this kind of file');
     return finish({ verdict: 'refused', reasons: [`${what} is not accepted here`], magika: magikaInfo });
   }
+  // The name has to agree: only extensions of the allowed types, and one that fits what the
+  // file really is. A name with no extension (a camera capture, a pasted image) is judged by
+  // content alone. Photos are exempt: the browser converts HEIC and DICOM to JPEG or PNG
+  // before sending, keeping the original name, and the server re-saves them anyway.
+  const nameIssue = AREAS[area].checkName === false ? null : extensionProblem(ext, type, allowed);
+  if (nameIssue) return finish({ verdict: 'refused', reasons: [nameIssue], magika: magikaInfo });
 
   const toHold = [];
   if (found.inspection) toHold.push(...found.inspection.hold);
@@ -533,7 +565,7 @@ function describePolicy(settings) {
 }
 
 module.exports = {
-  scanUpload, screenImage, screenData, detect, getSettings, allowedFor, describePolicy, logEvent, actorOf,
+  scanUpload, screenImage, screenData, detect, getSettings, allowedFor, acceptLists, extensionProblem, describePolicy, logEvent, actorOf,
   release, block, registerDelivery, ReviewError, remember, storedStatus, safeDownloadHeaders,
   addToBlocklist, sha256, DEFAULT_SETTINGS, UUID,
 };

@@ -85,7 +85,8 @@ const report = (err) => {
   const A = await mk('Rec', ['admin', 'doctor', 'receptionist']);
   const O = await mk('RecOther', ['admin', 'doctor']);
   const pid = (await pool.query(`INSERT INTO ${A.T}.patients (id, first_name, last_name, mrn, date_of_birth, gender) VALUES (gen_random_uuid(), 'Ann', 'Audio', $1, '1970-01-01', 'female') RETURNING id`, [`REC-${RUN}`])).rows[0].id;
-  const audio = Buffer.alloc(2048, 7);
+  // A WebM header followed by filler: the server checks the first bytes are really audio.
+  const audio = Buffer.concat([Buffer.from('1a45dfa3', 'hex'), Buffer.alloc(2044, 7)]);
 
   // ── not set up ──
   const s0 = await api('GET', '/scribe/status', A.doctor.token);
@@ -130,6 +131,7 @@ const report = (err) => {
   reply = null;
 
   // ── limits ──
+  check('a PDF declared as audio is refused by its content', (await raw(`/scribe/transcribe?patientId=${pid}&consentId=${cid}`, A.doctor.token, Buffer.from('%PDF-1.7 not a recording at all'), 'audio/webm')).status === 415);
   check('non-audio refused', (await raw(`/scribe/transcribe?patientId=${pid}&consentId=${cid}`, A.doctor.token, audio, 'application/octet-stream')).status === 415);
   check('a segment over 4 MB refused', (await raw(`/scribe/transcribe?patientId=${pid}&consentId=${cid}`, A.doctor.token, Buffer.alloc(4 * 1024 * 1024 + 4096, 1))).status === 413);
   const otherPid = (await pool.query(`INSERT INTO ${A.T}.patients (id, first_name, last_name, mrn, date_of_birth, gender) VALUES (gen_random_uuid(), 'Bo', 'Other', $1, '1970-01-01', 'male') RETURNING id`, [`REC2-${RUN}`])).rows[0].id;

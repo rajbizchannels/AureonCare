@@ -8,6 +8,7 @@ import { formatDateTime } from '../../utils/formatters';
 import AIAssistButton from '../integrations/AIAssistButton';
 import { attachTitle } from '../../utils/uploadGuidelines';
 import { useOptionalApp } from '../../context/AppContext';
+import useAcceptedTypes, { refusalFor } from '../../hooks/useAcceptedTypes';
 
 /**
  * Right pane: one conversation, its transcript, and the composer.
@@ -73,6 +74,7 @@ const MessageThreadPanel = ({
   const lang = useOptionalApp()?.language || 'en';
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState([]);
+  const acceptLists = useAcceptedTypes('messages');
   const [downloadingId, setDownloadingId] = useState(null);
   const scrollRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -103,6 +105,11 @@ const MessageThreadPanel = ({
 
     const accepted = [];
     for (const file of files) {
+      const typeIssue = refusalFor(file, acceptLists);
+      if (typeIssue) {
+        addNotification('alert', typeIssue);
+        continue;
+      }
       if (file.size > MAX_ATTACHMENT_BYTES) {
         addNotification('alert', `"${file.name}" is larger than 5MB and was not attached`);
         continue;
@@ -122,7 +129,7 @@ const MessageThreadPanel = ({
       }
     }
     setAttachments((current) => [...current, ...accepted]);
-  }, [attachments.length, addNotification]);
+  }, [attachments.length, addNotification, acceptLists]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -407,7 +414,7 @@ const MessageThreadPanel = ({
           )}
 
           <div className="flex items-end gap-2">
-            <input ref={fileInputRef} type="file" multiple onChange={handleFiles} className="hidden" />
+            <input ref={fileInputRef} type="file" multiple accept={acceptLists.accept} onChange={handleFiles} className="hidden" />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}

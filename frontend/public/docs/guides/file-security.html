@@ -54,6 +54,15 @@
 
             <h2>Allowed types</h2>
             <p>Administrators choose the types allowed for messages and patient documents in <strong>Settings → Security → File security → Policy</strong>: PDF, JPEG, PNG, HEIC, TIFF, Word (DOCX, and DOC without macros), Excel (XLSX, and XLS without macros), plain text, CSV and DICOM (documents only). Programs, scripts, web pages, archives and macro-enabled files are always refused.</p>
+            <p><strong>Anything else is refused, not quarantined.</strong> A file is accepted only when both its content and its name are an allowed type:</p>
+            <ul>
+                <li>A name ending in any other extension (for example <code>.mp4</code>, <code>.rtf</code>, <code>.pages</code>) is refused, whatever is inside.</li>
+                <li>A name that doesn't match the content (a PDF named <code>scan.docx</code>) is refused.</li>
+                <li>File pickers in the app and the patient portal only offer the allowed types, and a file of another type is turned away before it is sent.</li>
+                <li>Refusals are recorded in the activity log with who sent the file and when. The file itself is never stored.</li>
+                <li>Photos taken with a phone or converted in the browser (HEIC, DICOM shown as an image) are judged by their content, because they arrive as JPEG or PNG under their original name.</li>
+                <li>Visit-recording audio is checked to be a real audio recording before it is transcribed.</li>
+            </ul>
 
             <h2>Reviewing quarantined files</h2>
             <ol>

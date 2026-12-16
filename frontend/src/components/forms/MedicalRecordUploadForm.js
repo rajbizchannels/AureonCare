@@ -6,8 +6,10 @@ import { apiFetch } from '../../api/apiService';
 import ThemedSelect from './ThemedSelect';
 import { guidelineText, noteFor } from '../../utils/uploadGuidelines';
 import { useOptionalApp } from '../../context/AppContext';
+import useAcceptedTypes, { refusalFor } from '../../hooks/useAcceptedTypes';
 
 const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'light', providers = [] }) => {
+  const acceptLists = useAcceptedTypes('medical_records');
   const lang = useOptionalApp()?.language || 'en';
   const { logFormView, logCreate, logError, startAction } = useAudit();
   const [formData, setFormData] = useState({
@@ -74,12 +76,10 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         return;
       }
 
-      // Validate file type
-      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf',
-                            'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                            'text/plain'];
-      if (!allowedTypes.includes(file.type)) {
-        setError('Only images (JPEG, PNG), PDFs, and documents (DOC, DOCX, TXT) are allowed');
+      // Only the types the practice accepts (Settings → Security → File security).
+      const typeIssue = refusalFor(file, acceptLists);
+      if (typeIssue) {
+        setError(typeIssue);
         return;
       }
 
@@ -275,7 +275,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
                     type="file"
                     onChange={handleFileChange}
                     className="hidden"
-                    accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt"
+                    accept={acceptLists.accept}
                   />
                 </label>
                 <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>

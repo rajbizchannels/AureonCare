@@ -137,6 +137,23 @@ const b64 = (buf) => buf.toString('base64');
   r = await scan(Buffer.from('ISA*00*          *00*          *ZZ*X*ZZ*Y*261201*1200*^*00501*000000777*0*P*:~ST*835*0001~SE*1*0001~'), 'era.835', 'data_import');
   check(`a remittance file passes as data (got ${r.verdict}, ${r.type})`, r.verdict === 'clean');
 
+  // Only the allowed types, by name as well as content.
+  const textNote = Buffer.from(`Plain notes ${RUN}\nNothing else.\n`);
+  r = await scan(textNote, 'notes.mp4');
+  check(`a file whose name is not an allowed type is refused (${r.reasons})`, r.verdict === 'refused' && /\.mp4 are not accepted/.test(r.reasons.join()));
+  r = await scan(textNote, 'notes.rtf');
+  check('...including harmless-looking ones (.rtf)', r.verdict === 'refused');
+  r = await scan(cleanPdf, 'scan.docx');
+  check(`a name that does not match the content is refused (${r.reasons})`, r.verdict === 'refused' && /ends \.docx but the file is PDF/.test(r.reasons.join()));
+  r = await scan(Buffer.from(`a,b\n1,${RUN}\n`), 'list.txt');
+  check(`a CSV saved as .txt is accepted (got ${r.verdict})`, r.verdict === 'clean');
+  r = await scan(cleanPdf, 'scan');
+  check(`a name with no extension is judged by its content (got ${r.verdict})`, r.verdict === 'clean');
+  const acc = await api('GET', '/file-security/accept', users.nurse.token);
+  check(`any signed-in user can read what each area accepts (got ${acc.status})`, acc.status === 200
+    && acc.body.areas.messages.extensions.includes('pdf') && !acc.body.areas.messages.extensions.includes('exe')
+    && acc.body.areas.images.accept.includes('.png'));
+
   // ── policy ──────────────────────────────────────────────────────────────────────────
   const pol = await api('GET', '/file-security/policy', users.admin.token);
   check(`the policy lists areas, types and the always-refused list (got ${pol.status})`, pol.status === 200 && pol.body.installed

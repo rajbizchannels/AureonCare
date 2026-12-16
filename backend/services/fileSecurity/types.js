@@ -47,6 +47,7 @@ const AREAS = {
     label: 'Photos and imaging (re-saved as clean JPEG or PNG)',
     configurable: false,
     quarantine: false,
+    checkName: false, // converted in the browser (HEIC, DICOM → JPEG/PNG) under the original name
     defaults: ['jpeg', 'png'],
   },
   data_import: {
