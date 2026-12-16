@@ -156,7 +156,6 @@ Production has migrations up to 147; 148–150 are new. Everything below is open
 | File security: known-malware list (abuse.ch MalwareBazaar) | Built; not reachable from the build sandbox, so confirm the first "Update now" in production and the feed's terms (may need a free Auth-Key) |
 | File security: community YARA rules (e.g. YARA Forge) | Optional; in-house rules ship today. Add after a licence check |
 | File security: cloud copies of blocked stored files | Downloads through the app are refused; copies already in cloud storage are not deleted. Optional cleanup |
-| File security: mobile composer notices for held/refused files | Server reports them; the web shows them. Mobile shows a generic error today |
 | File security: confirm the scanner's WASM files load on a real Vercel deploy | Listed in `includeFiles`; check the first upload after deploy |
 
 ### Mobile app
