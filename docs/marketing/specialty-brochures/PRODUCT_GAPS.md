@@ -126,7 +126,7 @@ Production has migrations up to 147; 148–151 are new. Everything below is open
 | Vercel BAA | Required; available on paid plans |
 | Google Workspace BAA | Accept it in the Admin console |
 | Twilio BAA | Only if SMS/calls carry PHI |
-| Risk analysis, security/privacy officers, policies, training, incident response, backup-restore test | Not evidenced in the repository |
+| Risk analysis, security/privacy officers, policies, training, incident response, backup-restore test | Drafted 16 Dec 2026 in the "AureonCare HIPAA compliance pack" (Claude doc): names, dates and signatures to add; counsel review; restore test still to run |
 | Turn on "Require MFA" in both production practices | New practices have it on and locked; existing ones switch it on (staff set up 2FA at sign-in) |
 | Then build with `REACT_APP_HIPAA_BAAS_SIGNED=true` | The badge changes to "HIPAA compliant" |
 
