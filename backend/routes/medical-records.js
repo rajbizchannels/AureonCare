@@ -122,7 +122,18 @@ router.get('/cloud-file', async (req, res) => {
     if (!fileId) {
       return res.status(400).json({ error: 'fileId is required' });
     }
+    // A document blocked by file security is never served, even if its cloud copy could not be deleted.
+    const db = req.db || req.app.locals.pool;
+    const { rows: blockedRows } = await db.query(
+      `SELECT 1 FROM medical_records, jsonb_array_elements(attachments) att
+        WHERE attachments @> $1::jsonb AND att->'blockedBySecurity' IS NOT NULL
+          AND att->'cloudStorage' @> $2::jsonb LIMIT 1`,
+      [JSON.stringify([{ cloudStorage: [{ fileId: String(fileId) }] }]), JSON.stringify([{ fileId: String(fileId) }])]);
+    if (blockedRows.length) {
+      return res.status(410).json({ error: 'This file was blocked by a security review and is no longer available.' });
+    }
     const stream = await cloudStorage.downloadFileStream(req.app.locals.pool, provider, fileId);
+    res.setHeader('X-Content-Type-Options', 'nosniff');
     stream.on('error', (streamErr) => {
       console.error('Error streaming cloud document:', streamErr);
       if (!res.headersSent) res.status(502).json({ error: 'Failed to read the stored file' });
@@ -686,12 +697,47 @@ fileSecurity.registerDelivery('medical_records', async ({ db, item, bytes }) => 
   return { recordId: record.id, path: att.path };
 });
 
-fileSecurity.registerDelivery('medical_records:remove', async ({ item }) => {
+// File security: a blocked document is deleted everywhere it was stored — the local file and
+// every cloud copy (Google Drive, OneDrive) recorded on the patient's records. The record keeps
+// a note that the file was removed, so the chart shows why the attachment is gone.
+fileSecurity.registerDelivery('medical_records:remove', async ({ db, item }) => {
   const ref = item.stored_ref && item.stored_ref.ref_table === 'uploads' ? item.stored_ref.ref_id : null;
-  if (!ref) return;
+  if (!ref) return null;
+  const result = { local: 'not_found', cloud: [], records: [] };
   const root = path.resolve(__dirname, '../uploads');
   const full = path.resolve(root, ref);
-  if (full.startsWith(root + path.sep) && fs.existsSync(full)) fs.unlinkSync(full);
+  if (full.startsWith(root + path.sep) && fs.existsSync(full)) { fs.unlinkSync(full); result.local = 'deleted'; }
+
+  const filePath = `/uploads/${ref}`;
+  const { rows } = await db.query(
+    'SELECT id, attachments FROM medical_records WHERE attachments @> $1::jsonb',
+    [JSON.stringify([{ path: filePath }])]);
+  const now = new Date().toISOString();
+  for (const record of rows) {
+    const attachments = Array.isArray(record.attachments) ? record.attachments : [];
+    for (const att of attachments) {
+      if (att.path !== filePath) continue;
+      const copies = att.cloudStorage || [];
+      const outcomes = [];
+      for (const copy of copies) {
+        const entry = { provider: copy.provider, label: copy.label || cloudStorage.providerLabel(copy.provider) };
+        try {
+          entry.outcome = await cloudStorage.deleteFile(db, copy.provider, copy.fileId);
+        } catch (err) {
+          entry.outcome = 'failed';
+          entry.error = String(err.message || err).slice(0, 300);
+        }
+        outcomes.push(entry);
+        result.cloud.push(entry);
+      }
+      // Keep a copy reference only where deletion failed, so it can be retried or removed by hand.
+      att.cloudStorage = copies.filter((_, i) => outcomes[i].outcome === 'failed');
+      att.blockedBySecurity = { at: now, local: result.local, cloud: outcomes.map(({ provider, outcome }) => ({ provider, outcome })) };
+    }
+    await db.query('UPDATE medical_records SET attachments = $1 WHERE id = $2', [JSON.stringify(attachments), record.id]);
+    result.records.push(record.id);
+  }
+  return result;
 });
 
 module.exports = router;

@@ -168,7 +168,7 @@ async function knownMalware(db, sha) {
   } catch (err) { if (err.code === '42P01') return null; throw err; }
 }
 
-async function addToBlocklist(db, { sha, fileName, type, size, area, reason, source, quarantineId, uploader, uploadedAt, by }) {
+async function addToBlocklist(db, { sha, fileName, type, size, area, reason, source, quarantineId, uploader, uploadedAt, by, sweep = true }) {
   const u = actorOf(uploader);
   const b = actorOf(by);
   try {
@@ -180,7 +180,17 @@ async function addToBlocklist(db, { sha, fileName, type, size, area, reason, sou
       [sha, fileName ? String(fileName).slice(0, 255) : null, type || null, size || null, area || null, reason || null, source, quarantineId || null,
         u.id && UUID.test(String(u.id)) ? u.id : null, u.name, uploadedAt || new Date(),
         b.id && UUID.test(String(b.id)) ? b.id : null, b.name]);
-  } catch (err) { if (err.code !== '42P01') throw err; }
+  } catch (err) { if (err.code !== '42P01') throw err; return; }
+  // A file blocked by the scan may already be stored from before (for example when a new rule
+  // catches it): delete those copies too, including cloud copies, and log it.
+  if (!sweep) return;
+  try {
+    const removed = await removeStoredCopies(db, sha);
+    if (removed.length) {
+      await logEvent(db, { event: 'blocked', area, fileName, sha, actor: null,
+        detail: { note: 'Stored copies of a file blocked by the scan were removed', reason: reason || null, removed } });
+    }
+  } catch (err) { console.error('[fileSecurity] could not remove stored copies:', err.message); }
 }
 
 // ── The scan ─────────────────────────────────────────────────────────────────────────────
@@ -402,26 +412,62 @@ async function block(db, id, { reviewer, note, automatic = false }) {
     sha: item.sha256, fileName: item.file_name, type: item.detected_type, size: item.size_bytes, area: item.area,
     reason: note || (item.reasons || []).join('; ') || 'Blocked by reviewer', source: automatic ? 'scan' : 'review',
     quarantineId: item.id, uploader: { id: item.uploaded_by, kind: item.uploaded_by_kind, name: item.uploaded_by_name }, uploadedAt: item.uploaded_at, by: reviewer,
+    sweep: false,
   });
-  if (item.origin === 'fingerprint_match' && item.stored_ref) {
-    await db.query("UPDATE file_fingerprints SET status = 'blocked' WHERE (ref_table, ref_id) = ($1, $2)", [item.stored_ref.ref_table, item.stored_ref.ref_id]);
-    const remove = deliveries[`${item.area}:remove`];
-    if (remove) { try { await remove({ db, item }); } catch (err) { console.error('[fileSecurity] could not remove stored file:', err.message); } }
-  }
   await db.query(
     `UPDATE file_quarantine SET content_ciphertext = NULL, content_iv = NULL, content_tag = NULL WHERE id = $1`, [item.id]);
-  await finishReview(db, item, 'blocked', reviewer, note, null);
-  return { status: 'blocked', message: 'Blocked permanently. The file has been deleted and the same file will be refused if uploaded again.' };
+  const removed = await removeStoredCopies(db, item.sha256);
+  // Other held copies of the same file have nothing left to release: close them as blocked too.
+  const { rows: others } = await db.query(
+    `SELECT * FROM file_quarantine WHERE sha256 = $1 AND status = 'quarantined' AND id <> $2`, [item.sha256, item.id]);
+  for (const other of others) {
+    await db.query(`UPDATE file_quarantine SET content_ciphertext = NULL, content_iv = NULL, content_tag = NULL WHERE id = $1`, [other.id]);
+    await finishReview(db, other, 'blocked', reviewer, 'Same file as one blocked permanently', null, null);
+  }
+  await finishReview(db, item, 'blocked', reviewer, note, null, removed.length ? { removed } : null);
+  const cloud = removed.flatMap((r) => (r.result && r.result.cloud) || []);
+  const failed = cloud.filter((c) => c.outcome === 'failed').length;
+  let message = 'Blocked permanently. The file has been deleted and the same file will be refused if uploaded again.';
+  if (removed.length) message += ` ${removed.length} stored ${removed.length === 1 ? 'copy was' : 'copies were'} removed`
+    + (cloud.length ? `, including ${cloud.length - failed} cloud ${cloud.length - failed === 1 ? 'copy' : 'copies'}` : '') + '.';
+  if (failed) message += ` ${failed} cloud ${failed === 1 ? 'copy' : 'copies'} could not be deleted; see the activity log.`;
+  return { status: 'blocked', message, removed };
 }
 
-async function finishReview(db, item, status, reviewer, note, delivered) {
+/**
+ * Delete every stored copy of a blocked file: each place the same fingerprint was stored
+ * (a patient document on disk and its Google Drive / OneDrive copies, a message attachment).
+ * Each area registers an `${area}:remove` delivery that does the deleting and reports back.
+ */
+async function removeStoredCopies(db, sha) {
+  const { rows } = await db.query(
+    `UPDATE file_fingerprints SET status = 'blocked' WHERE sha256 = $1 AND status <> 'blocked'
+      RETURNING area, ref_table, ref_id, file_name`, [sha]);
+  const out = [];
+  for (const fp of rows) {
+    const remove = deliveries[`${fp.area}:remove`];
+    const entry = { area: fp.area, fileName: fp.file_name, ref: `${fp.ref_table}:${fp.ref_id}` };
+    if (remove) {
+      try {
+        entry.result = await remove({ db, item: { area: fp.area, file_name: fp.file_name, stored_ref: { ref_table: fp.ref_table, ref_id: fp.ref_id } } }) || null;
+      } catch (err) {
+        entry.error = String(err.message || err).slice(0, 300);
+        console.error('[fileSecurity] could not remove stored file:', err.message);
+      }
+    }
+    out.push(entry);
+  }
+  return out;
+}
+
+async function finishReview(db, item, status, reviewer, note, delivered, extra) {
   const r = actorOf(reviewer);
   await db.query(
     `UPDATE file_quarantine SET status = $2, reviewed_by = $3, reviewed_by_name = $4, reviewed_at = now(), review_note = $5, delivered_ref = $6
       WHERE id = $1`,
     [item.id, status, r.id && UUID.test(String(r.id)) ? r.id : null, r.name, note ? String(note).slice(0, 2000) : null, delivered ? JSON.stringify(delivered) : null]);
   await logEvent(db, { event: status, area: item.area, fileName: item.file_name, sha: item.sha256, quarantineId: item.id, actor: reviewer,
-    detail: { note: note || null, uploadedBy: item.uploaded_by_name, origin: item.origin, delivered: delivered || null } });
+    detail: { note: note || null, uploadedBy: item.uploaded_by_name, origin: item.origin, delivered: delivered || null, ...(extra || {}) } });
 }
 
 // ── Stored-file fingerprints ─────────────────────────────────────────────────────────────

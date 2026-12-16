@@ -389,6 +389,27 @@ async function downloadFileStream(pool, provider, fileId) {
   return client.api(`/me/drive/items/${fileId}/content`).getStream();
 }
 
+/**
+ * Delete a stored file from the provider. Used when file security blocks a document
+ * permanently. Returns 'deleted', or 'not_found' when the provider no longer has it.
+ */
+async function deleteFile(pool, provider, fileId) {
+  if (!fileId) return 'not_found';
+  const accessToken = await getAccessToken(pool, provider);
+  try {
+    if (provider === 'google_drive') {
+      await driveClient(accessToken).files.delete({ fileId });
+    } else {
+      await graphClient(accessToken).api(`/me/drive/items/${fileId}`).delete();
+    }
+    return 'deleted';
+  } catch (err) {
+    const status = err?.code || err?.statusCode || err?.response?.status;
+    if (Number(status) === 404 || Number(status) === 410) return 'not_found';
+    throw err;
+  }
+}
+
 /** List backups stored in the folder, newest first. */
 async function listBackups(pool, provider) {
   const accessToken = await getAccessToken(pool, provider);
@@ -429,4 +450,5 @@ module.exports = {
   downloadBackup,
   uploadFile,
   downloadFileStream,
+  deleteFile,
 };

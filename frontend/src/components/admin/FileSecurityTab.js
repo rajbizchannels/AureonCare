@@ -379,6 +379,14 @@ export function describeDetail(e) {
   if (Array.isArray(d.reasons) && d.reasons.length) parts.push(d.reasons.join('; '));
   if (Array.isArray(d.cleaned) && d.cleaned.length) parts.push(`Removed: ${d.cleaned.join(', ')}`);
   if (d.note) parts.push(`Note: ${d.note}`);
+  if (Array.isArray(d.removed) && d.removed.length) {
+    const cloud = d.removed.flatMap((r) => (r.result && r.result.cloud) || []);
+    const failed = cloud.filter((x) => x.outcome === 'failed');
+    let text = `Removed ${d.removed.length} stored ${d.removed.length === 1 ? 'copy' : 'copies'}`;
+    if (cloud.length) text += ` (${cloud.length - failed.length} of ${cloud.length} cloud ${cloud.length === 1 ? 'copy' : 'copies'} deleted)`;
+    parts.push(text);
+    if (failed.length) parts.push(`Could not delete from ${[...new Set(failed.map((x) => x.label || x.provider))].join(', ')}; remove it there by hand`);
+  }
   if (d.uploadedBy && (e.event === 'released' || e.event === 'blocked')) parts.push(`Sent by ${d.uploadedBy}`);
   if (e.event === 'uploaded' && d.size != null) parts.push(formatBytes(d.size));
   if (e.event === 'rechecked') parts.push(d.knownMalware || (d.rules && d.rules.length) ? 'Found a problem' : 'Nothing new found');

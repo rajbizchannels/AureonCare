@@ -11,6 +11,7 @@
 // published fingerprint are held and their downloads refused; patient documents are scanned.
 
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
 
 const BACKEND = path.join(__dirname, '..', '..');
@@ -257,6 +258,59 @@ const b64 = (buf) => buf.toString('base64');
   const relMr = await api('POST', `/file-security/quarantine/${mr.body.quarantineId}/release`, users.admin.token, {});
   check(`releasing it files the document to the patient's records (got ${relMr.status})`, relMr.status === 200
     && (await pool.query(`SELECT count(*)::int n FROM ${S}.medical_records WHERE patient_id = $1 AND title = 'Discharge letter'`, [patient])).rows[0].n === 1);
+
+  // ── blocking deletes every stored copy, including cloud copies ─────────────────────
+  const cloudStorage = require(path.join(BACKEND, 'services/cloudBackupStorage.js'));
+  const realDelete = cloudStorage.deleteFile;
+  const deleted = [];
+  cloudStorage.deleteFile = async (_db, provider, fileId) => { deleted.push(`${provider}:${fileId}`); return fileId === 'gone' ? 'not_found' : 'deleted'; };
+  const storedPdf = await pdf(false, RUN + 'cloud');
+  const fd3 = new FormData();
+  fd3.append('patientId', patient); fd3.append('title', 'Cloud copy letter');
+  fd3.append('file', new Blob([storedPdf]), 'cloud-letter.pdf');
+  const mr3 = await api('POST', '/medical-records/with-file', users.admin.token, fd3);
+  check(`a clean patient document is stored (got ${mr3.status})`, mr3.status === 201);
+  const rec3 = (await pool.query(`SELECT id, attachments FROM ${S}.medical_records WHERE title = 'Cloud copy letter'`)).rows[0];
+  const atts3 = rec3.attachments.map((a) => ({ ...a, cloudStorage: [{ provider: 'google_drive', fileId: 'drive-1' }, { provider: 'onedrive', fileId: 'gone' }] }));
+  await pool.query(`UPDATE ${S}.medical_records SET attachments = $1 WHERE id = $2`, [JSON.stringify(atts3), rec3.id]);
+  const localFile = path.join(BACKEND, atts3[0].path);
+  check('...with a file on disk', fs.existsSync(localFile));
+  // A later rule (here: the known-malware list) flags the stored file; the reviewer blocks it.
+  await pool.query(`UPDATE ${S}.file_scan_settings SET last_compare_at = now() - interval '1 minute'`);
+  await pool.query("INSERT INTO public.malware_fingerprints (sha256, source, signature) VALUES ($1, 'test', 'Late.Cloud') ON CONFLICT DO NOTHING", [fsec.sha256(storedPdf)]);
+  await fingerprints.runForPractice(pool, db, { force: true });
+  const cloudItem = (await pool.query(`SELECT id FROM ${S}.file_quarantine WHERE origin = 'fingerprint_match' AND sha256 = $1`, [fsec.sha256(storedPdf)])).rows[0];
+  const blkCloud = await api('POST', `/file-security/quarantine/${cloudItem.id}/block`, users.admin.token, { note: 'Remove everywhere' });
+  check(`blocking it reports the stored copies removed (got ${blkCloud.status} ${obj(blkCloud.body).message})`, blkCloud.status === 200 && /cloud cop/.test(obj(blkCloud.body).message || ''));
+  check('...the local file is deleted', !fs.existsSync(localFile));
+  check(`...each cloud copy is deleted (${deleted.join(',')})`, deleted.includes('google_drive:drive-1') && deleted.includes('onedrive:gone'));
+  const rec3After = (await pool.query(`SELECT attachments FROM ${S}.medical_records WHERE id = $1`, [rec3.id])).rows[0].attachments[0];
+  check('...and the record notes it, with no cloud copies left', rec3After.blockedBySecurity && rec3After.cloudStorage.length === 0
+    && rec3After.blockedBySecurity.cloud.every((c) => ['deleted', 'not_found'].includes(c.outcome)));
+  const blkEv = (await pool.query(`SELECT detail FROM ${S}.file_scan_events WHERE event = 'blocked' AND quarantine_id = $1`, [cloudItem.id])).rows[0];
+  check('...and the activity log lists what was removed', blkEv && Array.isArray(blkEv.detail.removed) && blkEv.detail.removed[0].result.cloud.length === 2);
+  // A copy that could not be deleted is still never served.
+  cloudStorage.deleteFile = async () => { throw new Error('provider offline'); };
+  const storedPdf2 = await pdf(false, RUN + 'cloud2');
+  const fd4 = new FormData();
+  fd4.append('patientId', patient); fd4.append('title', 'Cloud copy two');
+  fd4.append('file', new Blob([storedPdf2]), 'cloud-two.pdf');
+  await api('POST', '/medical-records/with-file', users.admin.token, fd4);
+  const rec4 = (await pool.query(`SELECT id, attachments FROM ${S}.medical_records WHERE title = 'Cloud copy two'`)).rows[0];
+  await pool.query(`UPDATE ${S}.medical_records SET attachments = $1 WHERE id = $2`,
+    [JSON.stringify(rec4.attachments.map((a) => ({ ...a, cloudStorage: [{ provider: 'google_drive', fileId: 'drive-stuck' }] }))), rec4.id]);
+  // Blocked automatically: the same file is uploaded again after its fingerprint becomes known malware.
+  await pool.query("INSERT INTO public.malware_fingerprints (sha256, source, signature) VALUES ($1, 'test', 'Late.Stuck') ON CONFLICT DO NOTHING", [fsec.sha256(storedPdf2)]);
+  const fd5 = new FormData();
+  fd5.append('patientId', patient); fd5.append('file', new Blob([storedPdf2]), 'again.pdf');
+  const againMr = await api('POST', '/medical-records/with-file', users.admin.token, fd5);
+  check(`re-uploading a file that is now known malware is refused (got ${againMr.status})`, againMr.status === 422);
+  const rec4After = (await pool.query(`SELECT attachments FROM ${S}.medical_records WHERE id = $1`, [rec4.id])).rows[0].attachments[0];
+  check('...its earlier stored copy is removed by the scan, keeping the cloud copy that failed to delete',
+    rec4After.blockedBySecurity && rec4After.cloudStorage.length === 1 && rec4After.blockedBySecurity.cloud[0].outcome === 'failed');
+  const stuck = await fetch(`${BASE}/api/medical-records/cloud-file?provider=google_drive&fileId=drive-stuck`, { headers: { Authorization: `Bearer ${users.admin.token}` } });
+  check(`...and that cloud copy is never served (got ${stuck.status})`, stuck.status === 410);
+  cloudStorage.deleteFile = realDelete;
 
   // ── the activity log ────────────────────────────────────────────────────────────────
   const ev = await api('GET', '/file-security/events?limit=500', users.admin.token);

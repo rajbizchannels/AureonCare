@@ -109,4 +109,8 @@ test('helpers', () => {
   expect(formatBytes(2048)).toBe('2.0 KB');
   expect(describeDetail({ event: 'refused', detail: { reasons: ['Programs are not accepted'] } })).toBe('Programs are not accepted');
   expect(describeDetail({ event: 'cleaned', detail: { cleaned: ['scripts'] } })).toBe('Removed: scripts');
+  expect(describeDetail({ event: 'blocked', detail: { removed: [{ result: { cloud: [
+    { provider: 'google_drive', label: 'Google Drive', outcome: 'deleted' },
+    { provider: 'onedrive', label: 'OneDrive', outcome: 'failed' }] } }] } }))
+    .toBe('Removed 1 stored copy (1 of 2 cloud copies deleted) · Could not delete from OneDrive; remove it there by hand');
 });

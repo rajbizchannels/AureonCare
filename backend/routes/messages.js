@@ -1375,8 +1375,10 @@ require('../services/fileSecurity').registerDelivery('messages', async ({ db, it
 
 require('../services/fileSecurity').registerDelivery('messages:remove', async ({ db, item }) => {
   if (item.stored_ref && item.stored_ref.ref_table === 'message_attachments') {
-    await db.query("UPDATE message_attachments SET content_ciphertext = '', content_iv = '', content_tag = '' WHERE id = $1", [item.stored_ref.ref_id]);
+    const r = await db.query("UPDATE message_attachments SET content_ciphertext = '', content_iv = '', content_tag = '' WHERE id = $1", [item.stored_ref.ref_id]);
+    return { attachment: r.rowCount ? 'deleted' : 'not_found' };
   }
+  return null;
 });
 
 module.exports = router;

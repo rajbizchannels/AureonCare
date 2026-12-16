@@ -59,7 +59,8 @@
                 <li>Open <strong>Settings → Security → File security</strong>.</li>
                 <li>The <strong>Quarantine</strong> tab lists held files with who sent them, when, and why they were held.</li>
                 <li><strong>Release</strong> delivers the file (to the message thread or the patient's documents). If "Re-check on release" is on, the file is scanned again with the latest rules first; if it now matches a block rule it is blocked automatically.</li>
-                <li><strong>Block</strong> deletes the contents permanently and keeps only the details and fingerprint. The same file is refused automatically if anyone uploads it again.</li>
+                <li><strong>Block</strong> deletes the contents permanently and keeps only the details and fingerprint. Every stored copy of the same file is deleted too: the file on the server, its <strong>Google Drive or OneDrive copies</strong>, and any message attachment. The patient's record keeps a note that the attachment was removed. The same file is refused automatically if anyone uploads it again.</li>
+                <li>If a cloud copy can't be deleted (for example the connection to Google Drive has expired), the activity log says so; the app still refuses to open it, and you can delete it in the cloud folder by hand.</li>
                 <li>Add a note with either action; it appears in the activity log.</li>
             </ol>
             <p>The <strong>Blocked</strong> tab lists every permanently blocked file and why. The <strong>Activity log</strong> records who uploaded, released or blocked each file, with timestamps. The log cannot be edited or deleted.</p>
