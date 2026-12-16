@@ -473,6 +473,10 @@ router.get('/me', authenticate, async (req, res) => {
     me.practiceId = req.user.practiceId || me.practiceId || null;
     // US practices get no WhatsApp anywhere (services/whatsappPolicy.js); the apps hide it.
     me.whatsappAvailable = await require('../services/whatsappPolicy').whatsappAllowedForPractice(req.app.locals.pool, me.practiceId);
+    // Settings → Security → File security is shown to admins and to anyone granted the
+    // "Security / File quarantine" permission in Roles & Permissions.
+    me.fileSecurityReviewer = me.role === 'admin' || (me.role !== 'patient' && await require('../middleware/modulePermissions')
+      .can(req.db || pool, { role: me.role, module: 'security', resource: 'file_quarantine', action: 'view' }).catch(() => false));
     res.json(me);
   } catch (error) {
     console.error('Error fetching current user:', error);

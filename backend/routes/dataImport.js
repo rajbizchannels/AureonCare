@@ -150,10 +150,18 @@ router.delete('/sample-data', adminOnly, async (req, res) => {
 });
 
 // ── import ──────────────────────────────────────────────────────────────────────────
-router.post('/:kind/csv', importAuth, enforceActiveBilling, express.text({ type: ['text/csv', 'text/plain', 'application/csv'], limit: '10mb' }), (req, res) => {
+router.post('/:kind/csv', importAuth, enforceActiveBilling, express.text({ type: ['text/csv', 'text/plain', 'application/csv'], limit: '10mb' }), async (req, res) => {
   if (!kindOk(req, res)) return undefined;
   const text = typeof req.body === 'string' ? req.body : '';
   if (!text.trim()) return res.status(400).json({ error: 'Send the CSV file as the request body with Content-Type: text/csv.' });
+  try {
+    const scan = await require('../services/fileSecurity').screenData({
+      db: req.db || req.app.locals.pool, bytes: text, fileName: `${req.params.kind}-import.csv`, actor: req.user || { kind: 'system', name: 'API import' } });
+    if (scan.verdict !== 'clean') return res.status(422).json({ error: scan.message, reasons: scan.reasons });
+  } catch (err) {
+    console.error('[import] scan failed:', err.message);
+    return res.status(500).json({ error: 'The file could not be scanned' });
+  }
   const { rows } = I.rowsFromCsv(text);
   return handle(req, res, req.params.kind, rows, { dryRun: asBool(req.query.dryRun), mode: req.query.mode || 'upsert' });
 });

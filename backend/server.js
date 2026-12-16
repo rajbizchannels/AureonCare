@@ -276,6 +276,7 @@ app.use('/api/payments', require('./routes/payments'));
 app.use('/api/payment-postings', require('./routes/payment-postings'));
 app.use('/api/denials', require('./routes/denials'));
 app.use('/api/edi', require('./routes/edi'));
+app.use('/api/file-security', require('./routes/fileSecurity'));   // upload scanning: quarantine, blocked, activity, policy
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/notification-settings', require('./routes/notificationSettings')); // per-channel staff notification choices
 app.use('/api/eligibility', require('./routes/eligibility'));               // insurance eligibility (270/271)
@@ -341,7 +342,7 @@ app.use('/api/licenses', require('./routes/licenses'));
 const { authenticate } = require('./middleware/auth');
 const UPLOADS_ROOT = path.resolve(__dirname, 'uploads');
 
-app.get('/uploads/*', authenticate, (req, res) => {
+app.get('/uploads/*', authenticate, async (req, res) => {
   // Resolve the requested path and confirm it stays inside UPLOADS_ROOT
   // to prevent directory traversal (e.g. ../../etc/passwd).
   const requestedPath = path.resolve(UPLOADS_ROOT, req.params[0]);
@@ -354,6 +355,22 @@ app.get('/uploads/*', authenticate, (req, res) => {
     return res.status(404).json({ error: 'File not found' });
   }
 
+  // Upload scanning: a stored file later matched to known malware is held or removed, and
+  // every stored file is served so the browser cannot run it as a page.
+  const fileSecurity = require('./services/fileSecurity');
+  const ref = path.relative(UPLOADS_ROOT, requestedPath).split(path.sep).join('/');
+  try {
+    const status = await fileSecurity.storedStatus(req.db || app.locals.pool, 'uploads', ref);
+    if (status !== 'ok') {
+      return res.status(status === 'blocked' ? 410 : 423).json({ error: status === 'blocked'
+        ? 'This file was removed after a security review.' : 'This file is being held for a security review.' });
+    }
+  } catch (err) {
+    console.error('[uploads] scan status check failed:', err.message);
+  }
+  const ext = path.extname(requestedPath).toLowerCase();
+  const mime = { '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' }[ext] || null;
+  fileSecurity.safeDownloadHeaders(res, { fileName: path.basename(requestedPath), mime, inline: true });
   res.sendFile(requestedPath);
 });
 

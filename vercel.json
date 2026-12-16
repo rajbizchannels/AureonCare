@@ -12,7 +12,11 @@
       "config": {
         "includeFiles": [
           "node_modules/pdfkit/js/data/**",
-          "backend/data/homeopathy/repertories/**"
+          "backend/data/homeopathy/repertories/**",
+          "backend/data/magika/**",
+          "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+          "node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+          "node_modules/@virustotal/yara-x/pkg/**"
         ]
       }
     },

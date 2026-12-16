@@ -63,7 +63,7 @@ async function list(db, patientId, q = {}, { forPatient = false } = {}) {
   };
 }
 
-async function addEntry(db, patientId, b, { loggedBy = 'patient', userId = null } = {}) {
+async function addEntry(db, patientId, b, { loggedBy = 'patient', userId = null, actor = null } = {}) {
   if (!UUID.test(String(patientId))) throw err(400, 'Invalid patient id.');
   const date = b.entry_date || new Date().toISOString().slice(0, 10);
   if (!DATE.test(String(date)) || new Date(date) > new Date(Date.now() + 864e5)) throw err(400, 'The date must be today or earlier.');
@@ -88,7 +88,9 @@ async function addEntry(db, patientId, b, { loggedBy = 'patient', userId = null 
   if (!MP.MEALS.includes(meal)) throw err(400, `meal is one of ${MP.MEALS.join(', ')}.`);
   let photo = null;
   if (b.photoBase64) {
-    const img = sanitizeImage(Buffer.from(String(b.photoBase64).replace(/^data:[^,]*,/, ''), 'base64'), { maxBytes: PHOTO_MAX });
+    const raw = Buffer.from(String(b.photoBase64).replace(/^data:[^,]*,/, ''), 'base64');
+    await require('./fileSecurity').screenImage({ db, bytes: raw, fileName: 'food-photo', actor: actor || (userId ? { id: userId, role: loggedBy === 'patient' ? 'patient' : 'staff' } : { id: patientId, role: 'patient' }) });
+    const img = sanitizeImage(raw, { maxBytes: PHOTO_MAX });
     photo = { ...encrypt(img.bytes), mime: img.mime, size: img.bytes.length };
   }
   const { rows: [row] } = await db.query(

@@ -32,7 +32,7 @@ router.get('/patients/:patientId', async (req, res) => {
 router.post('/patients/:patientId', async (req, res) => {
   try {
     if (!(await req.db.query('SELECT 1 FROM patients WHERE id::text = $1', [req.params.patientId])).rowCount) return res.status(404).json({ error: 'Patient not found' });
-    res.status(201).json(await D.addEntry(req.db, req.params.patientId, req.body || {}, { loggedBy: 'staff', userId: req.user.id }));
+    res.status(201).json(await D.addEntry(req.db, req.params.patientId, req.body || {}, { loggedBy: 'staff', userId: req.user.id, actor: req.user }));
   } catch (e) { fail(res, e, 'save the entry'); }
 });
 router.delete('/patients/:patientId/entries/:entryId', async (req, res) => {

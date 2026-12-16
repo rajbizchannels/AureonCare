@@ -247,6 +247,12 @@ async function fetchFor(req, { trigger = 'manual', deadline = Infinity } = {}) {
         const row = { ...base, status: 'skipped', message: 'Not an 835 remittance file.' };
         await logFile(db, row); files.push(row); continue;
       }
+      // Upload scanning applies to files nobody uploaded by hand too (services/fileSecurity).
+      const scan = await require('../fileSecurity').screenData({ db, bytes: content, fileName: f.name, actor: { kind: 'system', name: `${ch.name} ERA fetch` } });
+      if (scan.verdict !== 'clean') {
+        const row = { ...base, status: 'skipped', message: `Refused by the security scan: ${scan.reasons.join('; ')}` };
+        await logFile(db, row); files.push(row); continue;
+      }
       let out;
       try { out = await import835(db, content, { notes: `Fetched from ${ch.name} (${f.name})` }); } catch (e) {
         const row = { ...base, status: 'failed', message: `Could not post: ${e.message}` };

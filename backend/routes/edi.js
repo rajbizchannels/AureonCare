@@ -15,6 +15,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter: (req, file, cb) => {
     // Accept text files and files without extension
+    // The scanner checks the contents (services/fileSecurity); this only screens the name.
     if (file.mimetype === 'text/plain' || file.originalname.match(/\.(txt|edi|x12|837|835)$/i)) {
       cb(null, true);
     } else {
@@ -30,10 +31,12 @@ router.post('/835/upload', upload.single('file'), async (req, res) => {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
+    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const scan = await require('../services/fileSecurity').screenData({ db: pool, bytes: req.file.buffer, fileName: req.file.originalname, actor: req.user });
+    if (scan.verdict !== 'clean') return res.status(422).json({ error: scan.message, reasons: scan.reasons });
     const fileContent = req.file.buffer.toString('utf8');
 
     // Validate, parse, match claims and post (services/era — shared with the clearinghouse fetch).
-    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const out = await require('../services/era').import835(pool, fileContent);
     if (out.status === 'invalid') {
       return res.status(400).json({ error: 'Invalid EDI 835 file', details: out.errors });
