@@ -137,6 +137,23 @@ const b64 = (buf) => buf.toString('base64');
   r = await scan(Buffer.from('ISA*00*          *00*          *ZZ*X*ZZ*Y*261201*1200*^*00501*000000777*0*P*:~ST*835*0001~SE*1*0001~'), 'era.835', 'data_import');
   check(`a remittance file passes as data (got ${r.verdict}, ${r.type})`, r.verdict === 'clean');
 
+  // Only the allowed types, by name as well as content.
+  const textNote = Buffer.from(`Plain notes ${RUN}\nNothing else.\n`);
+  r = await scan(textNote, 'notes.mp4');
+  check(`a file whose name is not an allowed type is refused (${r.reasons})`, r.verdict === 'refused' && /\.mp4 are not accepted/.test(r.reasons.join()));
+  r = await scan(textNote, 'notes.rtf');
+  check('...including harmless-looking ones (.rtf)', r.verdict === 'refused');
+  r = await scan(cleanPdf, 'scan.docx');
+  check(`a name that does not match the content is refused (${r.reasons})`, r.verdict === 'refused' && /ends \.docx but the file is PDF/.test(r.reasons.join()));
+  r = await scan(Buffer.from(`a,b\n1,${RUN}\n`), 'list.txt');
+  check(`a CSV saved as .txt is accepted (got ${r.verdict})`, r.verdict === 'clean');
+  r = await scan(cleanPdf, 'scan');
+  check(`a name with no extension is judged by its content (got ${r.verdict})`, r.verdict === 'clean');
+  const acc = await api('GET', '/file-security/accept', users.nurse.token);
+  check(`any signed-in user can read what each area accepts (got ${acc.status})`, acc.status === 200
+    && acc.body.areas.messages.extensions.includes('pdf') && !acc.body.areas.messages.extensions.includes('exe')
+    && acc.body.areas.images.accept.includes('.png'));
+
   // ── policy ──────────────────────────────────────────────────────────────────────────
   const pol = await api('GET', '/file-security/policy', users.admin.token);
   check(`the policy lists areas, types and the always-refused list (got ${pol.status})`, pol.status === 200 && pol.body.installed
@@ -243,6 +260,32 @@ const b64 = (buf) => buf.toString('base64');
   check(`the list is not refreshed again before the practice's schedule says so (got ${notDue.status})`, notDue.status === 'not_due');
   check('the feed parser reads one fingerprint per line and skips comments',
     fingerprints.parseFeed('# header\n' + 'a'.repeat(64) + '\n\n"' + 'B'.repeat(64) + '"\nnot-a-hash\n').join() === ['a'.repeat(64), 'b'.repeat(64)].join());
+
+  // The current abuse.ch export: a CSV (header as a "#" comment), possibly zipped.
+  const h1 = 'c'.repeat(64); const h2 = 'D'.repeat(64);
+  const csv = '################\n# MalwareBazaar recent\n# "first_seen_utc","sha256_hash","md5_hash","sha1_hash","reporter","file_name","file_type_guess","mime_type","signature","clamav"\n'
+    + `"2026-12-16 10:00:00", "${h1}", "${'1'.repeat(32)}", "${'2'.repeat(40)}", "someone", "a, b.exe", "exe", "application/x-dosexec", "AgentTesla", "n/a"\n`
+    + `"2026-12-16 10:01:00", "${h2}", "${'3'.repeat(32)}", "${'4'.repeat(40)}", "someone", "x.dll", "dll", "application/x-dosexec", "n/a", "n/a"\n`;
+  const parsed = fingerprints.parseFeedEntries(csv);
+  check(`the feed parser reads MalwareBazaar's CSV, with signatures (${JSON.stringify(parsed).slice(0, 90)})`,
+    parsed.length === 2 && parsed[0].sha256 === h1 && parsed[0].signature === 'AgentTesla' && parsed[1].sha256 === h2.toLowerCase() && parsed[1].signature === null);
+  const saved = { url: process.env.MALWARE_FEED_URL, key: process.env.MALWARE_FEED_AUTH_KEY };
+  delete process.env.MALWARE_FEED_URL; delete process.env.MALWARE_FEED_AUTH_KEY;
+  check('without a key it says to get one, and downloads nothing', /MALWARE_FEED_AUTH_KEY is not set/.test(fingerprints.feedUrl().error || ''));
+  process.env.MALWARE_FEED_AUTH_KEY = 'k3y/with space';
+  check('the key goes in the export address', fingerprints.feedUrl().url === 'https://mb-api.abuse.ch/v2/files/exports/k3y%2Fwith%20space/recent.csv');
+  const zipped = Buffer.from(require('fflate').zipSync({ 'recent.csv': new Uint8Array(Buffer.from(csv)) }));
+  let askedFor = null;
+  const zr = await fingerprints.refreshList(pool, { force: true, fetch: async (u) => { askedFor = u; return zipped; } });
+  const sigRow = (await pool.query('SELECT signature FROM public.malware_fingerprints WHERE sha256 = $1', [h1])).rows[0];
+  check(`a zipped download is unpacked and stored with its signatures (got ${JSON.stringify(zr)})`, zr.status === 'ok' && zr.downloaded === 2 && sigRow && sigRow.signature === 'AgentTesla' && /exports\/k3y/.test(askedFor));
+  const bad = await fingerprints.refreshList(pool, { force: true, fetch: async () => { const e = new Error('x'); e.response = { status: 410 }; throw e; } });
+  check(`a retired address is explained (${bad.message})`, bad.status === 'failed' && /no longer at that address/.test(bad.message));
+  const leak = await fingerprints.refreshList(pool, { force: true, fetch: async () => { throw new Error('connect failed for /exports/k3y/with space/'); } });
+  check('the key never appears in a failure message', !/k3y\/with space/.test(leak.message));
+  await pool.query('DELETE FROM public.malware_fingerprints WHERE sha256 = ANY($1)', [[h1, h2.toLowerCase()]]);
+  if (saved.url !== undefined) process.env.MALWARE_FEED_URL = saved.url;
+  if (saved.key !== undefined) process.env.MALWARE_FEED_AUTH_KEY = saved.key; else delete process.env.MALWARE_FEED_AUTH_KEY;
 
   // ── patient documents ───────────────────────────────────────────────────────────────
   const fd = new FormData();

@@ -1,5 +1,6 @@
 // Settings → Security → File security.
 //
+//   GET  /api/file-security/accept              accepted extensions and types per upload area (any signed-in user)
 //   GET  /api/file-security/access              what the caller may do here
 //   GET  /api/file-security/quarantine          held files (?status=quarantined|released|blocked|all)
 //   POST /api/file-security/quarantine/:id/release   { note }
@@ -47,6 +48,16 @@ function fail(res, err, what) {
 }
 
 const clampLimit = (v, d = 100) => Math.max(1, Math.min(500, Number.parseInt(v, 10) || d));
+
+// Any signed-in user (staff or patient): what each upload area accepts, so file pickers only
+// offer those files. The server checks every upload regardless.
+router.get('/accept', async (req, res) => {
+  try {
+    const settings = await fsec.getSettings(dbOf(req));
+    res.set('Cache-Control', 'private, max-age=300');
+    res.json({ areas: fsec.acceptLists(settings) });
+  } catch (err) { fail(res, err, 'read the accepted file types'); }
+});
 
 router.get('/access', async (req, res) => {
   const db = dbOf(req);

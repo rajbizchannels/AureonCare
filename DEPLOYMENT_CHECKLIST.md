@@ -2060,8 +2060,8 @@ Notes:
    (`backend/data/magika/`) and the WASM files are listed in `vercel.json` `includeFiles`. After deploy, upload a PDF
    in Messages and check it arrives; upload the EICAR test file and check it is refused and listed under Blocked.
 3. Optional environment variables for the known-malware list (off by default per practice):
-   - `MALWARE_FEED_URL` (defaults to the abuse.ch MalwareBazaar recent SHA-256 export)
-   - `MALWARE_FEED_AUTH_KEY` (abuse.ch may require a free Auth-Key)
+   - `MALWARE_FEED_AUTH_KEY` (**required**: free Auth-Key from auth.abuse.ch; it goes in the export address `https://mb-api.abuse.ch/v2/files/exports/<key>/recent.csv`)
+   - `MALWARE_FEED_URL` (leave unset. abuse.ch retired the old `bazaar.abuse.ch/export/txt/sha256/recent/` address, which now answers 410; delete this variable if it holds that address)
    - `MALWARE_FEED_RETENTION_DAYS` (default 365)
    Only the public fingerprint list is downloaded; no file or fingerprint leaves the app.
 4. The list refresh and the stored-file comparison run in the daily `/reminders` job, and also at

@@ -5,13 +5,17 @@
 // any practice's files is sent. One download serves every practice; each practice chooses
 // whether to use the list and how often it is brought up to date for them.
 //
-// Source: abuse.ch MalwareBazaar's export of recently added samples, by default. Point
-// MALWARE_FEED_URL at another newline-separated SHA-256 list to change it. abuse.ch may ask
-// for a free Auth-Key; set MALWARE_FEED_AUTH_KEY if so.
+// Source: abuse.ch MalwareBazaar's export of samples added in the last 48 hours. abuse.ch
+// retired its old key-less export address (it answers 410 Gone); the current one carries the
+// free Auth-Key in its path, so MALWARE_FEED_AUTH_KEY is required:
+//   https://mb-api.abuse.ch/v2/files/exports/<key>/recent.csv
+// Point MALWARE_FEED_URL at another list to change it ("{key}" in it is replaced by the key).
+// The list may be a plain one-fingerprint-per-line file or a CSV with a sha256 column, and
+// may come zipped.
 
 const axios = require('axios');
 
-const DEFAULT_FEED_URL = 'https://bazaar.abuse.ch/export/txt/sha256/recent/';
+const DEFAULT_FEED_URL = 'https://mb-api.abuse.ch/v2/files/exports/{key}/recent.csv';
 const SOURCE = 'malwarebazaar';
 const RETENTION_DAYS = Number(process.env.MALWARE_FEED_RETENTION_DAYS || 365);
 const MIN_REFRESH_HOURS = 20; // one download a day serves everyone
@@ -19,16 +23,81 @@ const MAX_BYTES = 20 * 1024 * 1024;
 
 const FREQUENCY_DAYS = { daily: 1, every3days: 3, weekly: 7, monthly: 30 };
 
-/** Parse a feed body: one 64-hex fingerprint per line; # comments and blank lines ignored. */
-function parseFeed(text) {
-  const out = new Set();
-  for (const raw of String(text || '').split(/\r?\n/)) {
-    const line = raw.trim().replace(/^"|"$/g, '');
-    if (!line || line.startsWith('#')) continue;
-    const m = /^([0-9a-fA-F]{64})\b/.exec(line);
-    if (m) out.add(m[1].toLowerCase());
+/** Split one CSV line into fields (quoted fields may contain commas). */
+function csvFields(line) {
+  const out = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    if (q) {
+      if (c === '"' && line[i + 1] === '"') { cur += '"'; i += 1; } else if (c === '"') q = false; else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { out.push(cur.trim()); cur = ''; } else cur += c;
   }
-  return [...out];
+  out.push(cur.trim());
+  return out;
+}
+
+/**
+ * Parse a feed body into {sha256, signature} entries. Accepts one 64-hex fingerprint per line,
+ * or a CSV (MalwareBazaar's: first_seen, sha256_hash, md5, sha1, reporter, file_name, ...,
+ * signature, ...) whose header may be a "#" comment. # comments and blank lines are skipped.
+ */
+function parseFeedEntries(text) {
+  const out = new Map();
+  let shaCol = -1;
+  let sigCol = -1;
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    let line = raw.trim();
+    if (!line) continue;
+    if (line.startsWith('#')) {
+      const head = csvFields(line.replace(/^#\s*/, '')).map((h) => h.toLowerCase());
+      if (head.some((h) => /sha256/.test(h))) {
+        shaCol = head.findIndex((h) => /sha256/.test(h));
+        sigCol = head.indexOf('signature');
+      }
+      continue;
+    }
+    line = line.replace(/^"|"$/g, '');
+    if (/^[0-9a-fA-F]{64}$/.test(line)) { out.set(line.toLowerCase(), out.get(line.toLowerCase()) || null); continue; }
+    const f = csvFields(raw.trim());
+    let sha = shaCol >= 0 ? f[shaCol] : null;
+    if (!sha || !/^[0-9a-fA-F]{64}$/.test(sha)) sha = f.find((x) => /^[0-9a-fA-F]{64}$/.test(x));
+    if (!sha) continue;
+    const sig = sigCol >= 0 && f[sigCol] && !/^(n\/a|null|)$/i.test(f[sigCol]) ? f[sigCol].slice(0, 120) : null;
+    out.set(sha.toLowerCase(), sig || out.get(sha.toLowerCase()) || null);
+  }
+  return [...out].map(([sha256, signature]) => ({ sha256, signature }));
+}
+
+/** Just the fingerprints. */
+const parseFeed = (text) => parseFeedEntries(text).map((e) => e.sha256);
+
+/** A download body as text, unzipping it if it came as a zip. */
+function bodyText(data) {
+  if (typeof data === 'string') return data;
+  const buf = Buffer.from(data);
+  if (buf.length > 4 && buf[0] === 0x50 && buf[1] === 0x4b) {
+    const files = require('fflate').unzipSync(new Uint8Array(buf));
+    return Object.values(files).map((u) => Buffer.from(u).toString('utf8')).join('\n');
+  }
+  return buf.toString('utf8');
+}
+
+/** Where to download from, or why we can't. The key never appears in a message. */
+function feedUrl() {
+  const key = process.env.MALWARE_FEED_AUTH_KEY || '';
+  const tpl = process.env.MALWARE_FEED_URL || DEFAULT_FEED_URL;
+  if (tpl.includes('{key}') && !key) return { error: 'MALWARE_FEED_AUTH_KEY is not set. Get a free Auth-Key at auth.abuse.ch and add it to the server settings.' };
+  return { url: tpl.replace('{key}', encodeURIComponent(key)), key };
+}
+
+function explain(status) {
+  if (status === 401 || status === 403) return `Download refused (HTTP ${status}): abuse.ch did not accept MALWARE_FEED_AUTH_KEY. Check the key at auth.abuse.ch.`;
+  if (status === 404 || status === 410) return `Download refused (HTTP ${status}): the list is no longer at that address. Remove MALWARE_FEED_URL to use the current abuse.ch address.`;
+  if (status === 429) return 'Download refused (HTTP 429): too many downloads; try again in a few minutes.';
+  return `Download refused (HTTP ${status})`;
 }
 
 async function lastRun(pool) {
@@ -54,22 +123,25 @@ async function refreshList(pool, { force = false, fetch = null } = {}) {
   const { rows: [run] } = await pool.query(
     "INSERT INTO public.malware_feed_runs (source, status) VALUES ($1, 'failed') RETURNING id", [SOURCE]);
   try {
-    const url = process.env.MALWARE_FEED_URL || DEFAULT_FEED_URL;
+    const where = feedUrl();
+    if (where.error) throw new Error(where.error);
     const headers = { 'User-Agent': 'fingerprint-list-sync/1.0' };
-    if (process.env.MALWARE_FEED_AUTH_KEY) headers['Auth-Key'] = process.env.MALWARE_FEED_AUTH_KEY;
+    if (where.key) headers['Auth-Key'] = where.key;
     const body = fetch
-      ? await fetch(url)
-      : (await axios.get(url, { headers, timeout: 20000, responseType: 'text', maxContentLength: MAX_BYTES, transformResponse: (x) => x })).data;
-    const hashes = parseFeed(body);
+      ? bodyText(await fetch(where.url))
+      : bodyText((await axios.get(where.url, { headers, timeout: 30000, responseType: 'arraybuffer', maxContentLength: MAX_BYTES })).data);
+    const entries = parseFeedEntries(body);
+    if (!entries.length) throw new Error('The download contained no fingerprints');
     let added = 0;
-    for (let i = 0; i < hashes.length; i += 1000) {
-      const chunk = hashes.slice(i, i + 1000);
+    for (let i = 0; i < entries.length; i += 1000) {
+      const chunk = entries.slice(i, i + 1000);
       const r = await pool.query(
-        `INSERT INTO public.malware_fingerprints (sha256, source)
-         SELECT h, $2 FROM unnest($1::text[]) AS h
-         ON CONFLICT (sha256) DO NOTHING`, [chunk, SOURCE]);
+        `INSERT INTO public.malware_fingerprints (sha256, source, signature)
+         SELECT h, $3, NULLIF(s, '') FROM unnest($1::text[], $2::text[]) AS t(h, s)
+         ON CONFLICT (sha256) DO NOTHING`, [chunk.map((e) => e.sha256), chunk.map((e) => e.signature || ''), SOURCE]);
       added += r.rowCount;
     }
+    const hashes = entries;
     const pruned = (await pool.query(
       `DELETE FROM public.malware_fingerprints WHERE added_at < now() - ($1 || ' days')::interval`, [String(RETENTION_DAYS)])).rowCount;
     await pool.query(
@@ -77,7 +149,9 @@ async function refreshList(pool, { force = false, fetch = null } = {}) {
       [run.id, added, pruned, `${hashes.length} fingerprints in the download`]);
     return { status: 'ok', added, pruned, downloaded: hashes.length };
   } catch (err) {
-    const message = err.response ? `Download refused (HTTP ${err.response.status})` : err.message;
+    const key = process.env.MALWARE_FEED_AUTH_KEY;
+    let message = err.response ? explain(err.response.status) : err.message;
+    if (key) message = String(message).split(key).join('[key]');
     await pool.query("UPDATE public.malware_feed_runs SET finished_at = now(), message = $2 WHERE id = $1", [run.id, String(message).slice(0, 500)]);
     return { status: 'failed', message };
   }
@@ -165,4 +239,5 @@ async function runAll(pool, { budgetMs = 20000 } = {}) {
   return out;
 }
 
-module.exports = { parseFeed, refreshList, isDue, compareNew, runForPractice, runAll, FREQUENCY_DAYS, DEFAULT_FEED_URL };
+module.exports = {
+  parseFeedEntries, feedUrl, parseFeed, refreshList, isDue, compareNew, runForPractice, runAll, FREQUENCY_DAYS, DEFAULT_FEED_URL };

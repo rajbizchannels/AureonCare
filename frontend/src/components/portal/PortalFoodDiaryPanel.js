@@ -153,7 +153,7 @@ const PortalFoodDiaryPanel = ({ theme, api, patientId, addNotification }) => {
             </div>
             <input className={`${input} w-full`} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Notes (where, with whom, how you felt) — optional" aria-label="Notes" />
             <label className="inline-flex items-center gap-2 cursor-pointer"><Camera className="w-4 h-4" /> {form.photo ? form.photo.name : 'Add a photo (optional)'}
-              <input type="file" accept="image/jpeg,image/png,image/*" capture="environment" className="hidden" aria-label="Add a photo" onChange={(e) => setForm({ ...form, photo: e.target.files && e.target.files[0] })} /></label>
+              <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" capture="environment" className="hidden" aria-label="Add a photo" onChange={(e) => setForm({ ...form, photo: e.target.files && e.target.files[0] })} /></label>
             <div className="flex gap-2">
               <button type="button" onClick={save} disabled={busy || !(form.picked || form.q.trim())} className="px-4 py-2 rounded-lg bg-blue-600 text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save'}</button>
               <button type="button" onClick={() => setForm(null)} className={`px-4 py-2 rounded-lg border ${dark ? 'border-slate-600' : 'border-gray-300'}`}>Cancel</button>

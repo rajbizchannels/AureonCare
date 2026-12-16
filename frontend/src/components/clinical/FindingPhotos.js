@@ -114,7 +114,7 @@ const FindingPhotos = ({ finding, theme, addNotification }) => {
         <label className={`text-xs ${muted} flex-1 min-w-[10rem]`}>Caption<input className={`${input} block mt-1 w-full`} value={caption} onChange={(e) => setCaption(e.target.value)} placeholder="e.g. dermatoscope, 10×" /></label>
         <label className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-sm cursor-pointer bg-cyan-700 text-white ${busy ? 'opacity-50 pointer-events-none' : ''}`}>
           {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />} Add photo
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/*" capture="environment" className="hidden" aria-label="Add photo" onChange={(e) => upload(e.target.files && e.target.files[0])} />
+          <input ref={fileRef} type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" capture="environment" className="hidden" aria-label="Add photo" onChange={(e) => upload(e.target.files && e.target.files[0])} />
         </label>
       </div>
       {!photos ? <p className={`text-sm mt-2 ${muted}`}><Loader2 className="w-4 h-4 inline animate-spin" /></p> : !photos.length ? <p className={`text-sm mt-2 ${muted}`}>No photos yet. Photos stay in the clinical record and are never shown in the patient portal.</p> : (

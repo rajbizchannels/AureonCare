@@ -88,9 +88,13 @@ export const Conversation: React.FC<{
       setError('That photo is larger than 5MB.');
       return;
     }
+    // The camera hands back JPEG (or PNG) bytes even when the original name says .HEIC, and
+    // the server refuses a name that does not match the content, so name it by its type.
+    const mimeType = asset.mimeType === 'image/png' ? 'image/png' : 'image/jpeg';
+    const base = (asset.fileName ?? `photo-${Date.now()}`).replace(/\.[^.]*$/, '');
     setPending({
-      fileName: asset.fileName ?? `photo-${Date.now()}.jpg`,
-      mimeType: asset.mimeType ?? 'image/jpeg',
+      fileName: `${base}.${mimeType === 'image/png' ? 'png' : 'jpg'}`,
+      mimeType,
       contentBase64: asset.base64,
       disposition: 'records',
     });
