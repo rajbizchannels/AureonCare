@@ -25,6 +25,8 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
   const [storageProviders, setStorageProviders] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
+  // Upload scanning: a file held for a security review, or accepted with active content removed.
+  const [notice, setNotice] = useState('');
   const [preview, setPreview] = useState(null);
   const [showConfirmation, setShowConfirmation] = useState(false);
 
@@ -151,6 +153,17 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
       }
 
       const result = await response.json();
+      setNotice('');
+
+      // Held for a security review: nothing was filed yet. The practice's reviewers release
+      // it (it is then filed with these details) or block it.
+      if (response.status === 202 && result.held) {
+        setNotice(result.message || 'The file is being held for a security review.');
+        setFormData((f) => ({ ...f, file: null }));
+        setPreview(null);
+        return;
+      }
+      if (result.securityNote) setNotice(result.securityNote);
 
       // The record saved but the cloud copy did not. Say so rather than
       // letting the clinician believe the document reached the provider.
@@ -426,6 +439,11 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
         {error && (
           <div className="p-4 bg-red-100 border border-red-200 rounded-lg">
             <p className="text-red-700 text-sm">{error}</p>
+          </div>
+        )}
+        {notice && (
+          <div role="status" className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-amber-900/30 border-amber-700 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-900'}`}>
+            <p className="text-sm">{notice}</p>
           </div>
         )}
 
