@@ -98,8 +98,25 @@ Then **redeploy**, so the variables take effect. Never paste the secret into cod
    JavaScript SDK* **On**, **Allowed domains for the JavaScript SDK** `https://app.aureoncare.tech`, and add the same
    host to Valid OAuth redirect URIs.
 6. Switch the app to **Live** mode (top of the dashboard).
-7. Test: Settings → WhatsApp → **Connect WhatsApp** (pick a 6-digit PIN first) → finish the popup → the number shows as
-   *Connected*.
+7. Test it in the AureonCare app:
+   1. Go to the AureonCare app, <https://app.aureoncare.tech>, and sign in as an **admin** of a **non-US** test
+      practice (WhatsApp is hidden for US practices).
+   2. Open **Settings** (left menu) → **WhatsApp**.
+   3. In the box *Choose a 6-digit two-step verification PIN*, enter a **6-digit PIN** for the number and keep it somewhere safe; Meta asks for it if the
+      number is ever moved.
+   4. Click **Connect WhatsApp**. Meta's popup opens.
+   5. In the popup, sign in with the Facebook account that manages the practice's business, then:
+      - choose or create the **business portfolio**;
+      - create the **WhatsApp Business Account**;
+      - set the **display name** (the practice's name) and the category *Medical and health*;
+      - add the **phone number** (not active in the WhatsApp app) and enter the code Meta sends by SMS or call;
+      - click **Finish**.
+   6. Back in AureonCare a *WhatsApp is connected* message appears and the page shows **Connected: <number>**. The
+      practice name appears beside it once Meta approves the display name (usually a few hours).
+   7. Approve the alert template (B4), then save its name and language in **Settings → WhatsApp → Alert template**.
+   8. Check alerts end to end: **My notifications → Set up WhatsApp alerts → Open WhatsApp**, send the pre-filled
+      `VERIFY` message from your phone, then send yourself a secure message from another user. The WhatsApp alert
+      should arrive.
 
    **Not seeing it?**
    - *No WhatsApp item under Settings at all:* you are not signed in as a practice admin, or the practice's country
