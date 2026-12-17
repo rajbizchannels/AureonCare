@@ -105,6 +105,21 @@ const report = (err) => {
   const taken = await call('POST', '/api/whatsapp/connection', B.admin.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN });
   check(`another practice cannot claim the same number (got ${taken.status})`, taken.status === 409);
   check('another practice sees no connection', (await call('GET', '/api/whatsapp/connection', B.admin.token)).body.connected === false);
+  // Test message (checking the connection; Meta App Review video).
+  const before = sent.length;
+  check('a doctor cannot send a test message', (await call('POST', '/api/whatsapp/connection/test', A.doctor.token, { to: '+49 176 1234567' })).status === 403);
+  const tm = await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+49 176 1234567' });
+  const last = sent.at(-1);
+  check(`the admin sends Meta's hello_world template to the number typed in (got ${tm.status})`, tm.status === 200 && tm.body.sent === true
+    && /^wamid\./.test(tm.body.messageId) && sent.length === before + 1 && last.to === '491761234567' && last.type === 'template'
+    && last.template.name === 'hello_world' && last.template.language.code === 'en_US' && last.token === TOKEN);
+  check('...and the reply masks the number', tm.body.to.endsWith('4567') && !tm.body.to.includes('1761'));
+  const tm2 = await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+49 176 1234567', templateName: 'welcome2aureoncare', language: 'en_US' });
+  check('a template the practice created can be used', tm2.status === 200 && sent.at(-1).template.name === 'welcome2aureoncare');
+  check('a bad number or template name is refused, nothing sent', (await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '12' })).status === 400
+    && (await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+4917612345', templateName: 'Hello World!' })).status === 400 && sent.length === before + 2);
+  check('a practice with no number connected cannot send', (await call('POST', '/api/whatsapp/connection/test', B.admin.token, { to: '+4917612345' })).status === 409);
+  sent.splice(before);
   check('two-way relay is refused for now', (await call('PATCH', '/api/whatsapp/connection', A.admin.token, { mode: 'relay' })).status === 400);
 
   // ── webhook ─────────────────────────────────────────────────────────────────────────────────

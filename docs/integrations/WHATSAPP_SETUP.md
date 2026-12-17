@@ -83,22 +83,32 @@ Then **redeploy**, so the variables take effect. Never paste the secret into cod
    - `whatsapp_business_management`
    - `whatsapp_business_messaging`
    - (for the popup) `business_management` is *not* needed. Request only what is used.
-2. For each permission, describe the use: *"Practices connect their own WhatsApp Business number in AureonCare
+2. **The video for `whatsapp_business_messaging`.** Meta wants to see *your app* send a message and WhatsApp receive
+   it. Record it with AureonCare rather than a cURL page:
+   1. Connect Meta's test number in a non-US test practice: **Settings → WhatsApp → Connect your WhatsApp Business
+      number**, with the test **Phone number ID**, **WhatsApp Business Account ID** and a token from *API Setup* (A5).
+   2. In *API Setup*, add your own phone under **To** and verify it.
+   3. Start recording the screen, with WhatsApp (web, or your phone held to the camera) visible.
+   4. In AureonCare, **Settings → WhatsApp → Send a test message**: your number, template `hello_world`, language
+      `en_US` (or your own approved template, such as `welcome2aureoncare`), then **Send test message**.
+   5. Show the green *Sent … Message ID …* line, then the message arriving in WhatsApp. Stop recording.
+   Never show an access token on screen in the video.
+3. For each permission, describe the use: *"Practices connect their own WhatsApp Business number in AureonCare
    Settings → WhatsApp. We send their patients and staff short 'new secure message' alerts using approved Utility
    templates, and receive STOP/START and verification replies."* Upload a **screencast** showing the Connect WhatsApp
    flow, a verification and an alert arriving. Use the test number and the manual connect if the popup is not live yet.
-3. Complete **Access verification / Tech Provider onboarding** when the dashboard offers it. This needs the business
+4. Complete **Access verification / Tech Provider onboarding** when the dashboard offers it. This needs the business
    verification from A1.
-4. Add product **Facebook Login for Business** → **Configurations → Create configuration**:
+5. Add product **Facebook Login for Business** → **Configurations → Create configuration**:
    - Login variation: **WhatsApp Embedded Signup**
    - Assets: **WhatsApp accounts**
    - Permissions: `whatsapp_business_management`, `whatsapp_business_messaging`
    - Copy the **Configuration ID** into `AC_META_ES_CONFIG_ID` (A3).
-5. Facebook Login for Business → **Settings**: Client OAuth login **On**, Web OAuth login **On**, *Login with the
+6. Facebook Login for Business → **Settings**: Client OAuth login **On**, Web OAuth login **On**, *Login with the
    JavaScript SDK* **On**, **Allowed domains for the JavaScript SDK** `https://app.aureoncare.tech`, and add the same
    host to Valid OAuth redirect URIs.
-6. Switch the app to **Live** mode (top of the dashboard).
-7. Test it in the AureonCare app:
+7. Switch the app to **Live** mode (top of the dashboard).
+8. Test it in the AureonCare app:
    1. Go to the AureonCare app, <https://app.aureoncare.tech>, and sign in as an **admin** of a **non-US** test
       practice (WhatsApp is hidden for US practices).
    2. Open **Settings** (left menu) → **WhatsApp**.
@@ -124,9 +134,9 @@ Then **redeploy**, so the variables take effect. Never paste the secret into cod
    - *The WhatsApp page shows only the manual form (phone number ID, WABA ID, token), no Connect WhatsApp button:* the
      button needs **all three** of `AC_META_APP_ID`, `AC_META_APP_SECRET` and `AC_META_ES_CONFIG_ID` in the backend's
      Vercel environment, for the environment you are testing (Production or Preview), followed by a **redeploy**.
-     The Configuration ID comes from step 4 above; it is not the App ID.
-   - *The button shows but the popup fails or closes at once:* the app is not in **Live** mode (step 6), or
-     `app.aureoncare.tech` is missing from the JavaScript SDK allowed domains (step 5).
+     The Configuration ID comes from step 5 above; it is not the App ID.
+   - *The button shows but the popup fails or closes at once:* the app is not in **Live** mode (step 7), or
+     `app.aureoncare.tech` is missing from the JavaScript SDK allowed domains (step 6).
 
 ### A7. Messaging limits and quality
 - New numbers start with a limit on business-initiated conversations per 24 hours. Meta raises it automatically when the

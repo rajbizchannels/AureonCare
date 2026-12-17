@@ -73,6 +73,14 @@ admin.patch('/', async (req, res) => {
   } catch (e) { fail(res, e, 'save WhatsApp settings'); }
 });
 
+// Send a test template to a number the admin types in (checking the connection; Meta App Review video).
+admin.post('/test', async (req, res) => {
+  try {
+    const { to, templateName, language } = req.body || {};
+    res.json(await wa.sendTestMessage(req.app.locals.pool, practiceOf(req), { to, templateName, language }));
+  } catch (e) { fail(res, e, 'send the test message'); }
+});
+
 admin.delete('/', async (req, res) => {
   try { res.json(await wa.disconnect(req.app.locals.pool, practiceOf(req))); } catch (e) { fail(res, e, 'disconnect WhatsApp'); }
 });

@@ -482,9 +482,28 @@ async function notifyNewMessage(pool, { practiceId, schemaName, threadId, sender
   }
 }
 
+/**
+ * Send one approved template with no variables (Meta's "hello_world", or a welcome template the
+ * practice made) to a number an admin types in. Used to check a connection, and for Meta's App
+ * Review video. A template is required because the recipient has not written in the last 24 hours.
+ */
+async function sendTestMessage(pool, practiceId, { to, templateName, language }) {
+  const conn = await loadConnection(pool, practiceId);
+  if (!conn) throw new WhatsAppError('Connect a WhatsApp number first.', 409, 'not_connected');
+  const num = digits(to);
+  if (num.length < 8 || num.length > 15) throw new WhatsAppError('Enter the phone number in international format, e.g. +49 176 1234567.', 400, 'bad_number');
+  const name = String(templateName || 'hello_world').trim();
+  if (!/^[a-z0-9_]{1,512}$/.test(name)) throw new WhatsAppError('Template names use lower-case letters, digits and underscores only.', 400, 'bad_template');
+  const lang = String(language || 'en_US').trim();
+  if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
+  const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
+  if (!r.ok) throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}`, 502, 'send_failed');
+  return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
+}
+
 module.exports = {
   WhatsAppError, setTransport, embeddedSignupConfig, webhookConfigured, publicView,
-  loadConnection, connect, connectEmbedded, updateSettings, disconnect,
+  loadConnection, connect, connectEmbedded, updateSettings, disconnect, sendTestMessage,
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
   NOTICE_VERSION,
