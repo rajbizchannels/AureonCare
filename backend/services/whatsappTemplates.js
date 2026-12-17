@@ -42,20 +42,34 @@ const CATALOGUE = {
     body: 'Hello {{1}}, your video appointment with {{2}} is on {{3}} at {{4}}. Join here: {{5}} or scan the code above on your phone.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM', 'https://app.aureoncare.tech/s/Abc123Def456'],
   },
+  // The next three carry no clinical detail: WhatsApp messages pass through Meta, which signs
+  // no BAA, so the medicine, the test or the patient stays in AureonCare behind sign-in. Their
+  // free-form fallback is this same wording (`private`), never the detailed email text.
   prescription_new: {
-    body: 'Hello {{1}}, {{2}} has prescribed {{3}} for you. Dosage: {{4}}. Please contact the practice if you have any questions.',
-    examples: ['Ana', 'Dr. Maya Patel', 'Amoxicillin 500 mg', 'one capsule three times a day'],
+    body: 'Hello {{1}}, {{2}} has written a new prescription for you. Please sign in to AureonCare at {{3}} to see the details.',
+    examples: ['Ana', 'Dr. Maya Patel', 'https://app.aureoncare.tech'],
+    private: true,
+    toVars: (v) => [v[0], v[1], signInUrl()],
   },
   lab_order_new: {
-    body: 'Hello {{1}}, a lab test ({{2}}) has been ordered for you with {{3}}. The practice will tell you how to prepare.',
-    examples: ['Ana', 'Complete blood count', 'Quest Diagnostics'],
+    body: 'Hello {{1}}, the practice has ordered a lab test for you. Please sign in to AureonCare at {{2}} to see how to prepare.',
+    examples: ['Ana', 'https://app.aureoncare.tech'],
+    private: true,
+    toVars: (v) => [v[0], signInUrl()],
   },
   general_update: {
-    // Staff and admin notices (claims, payments, tasks, lab status) and anything else.
-    body: 'Hello {{1}}, there is an update in AureonCare: {{2}}. Please sign in to see the details.',
-    examples: ['Sam', 'claim CLM-1042 is now paid'],
+    // Staff and admin notices (claims, payments, tasks, lab status) and anything else. The
+    // caller's one-line summary is not sent: it can name a patient, a medicine or a test.
+    body: 'Hello {{1}}, you have a new update in AureonCare. Please sign in at {{2}} to see the details.',
+    examples: ['Sam', 'https://app.aureoncare.tech'],
+    private: true,
+    toVars: (v) => [v[0], signInUrl()],
   },
 };
+
+function signInUrl(e = process.env) {
+  return ((e.FRONTEND_URL || '').split(',')[0].trim().replace(/\/+$/, '')) || 'https://app.aureoncare.tech';
+}
 
 const KEYS = Object.keys(CATALOGUE);
 const varCount = (key) => (CATALOGUE[key].body.match(/\{\{\d+\}\}/g) || []).length;
@@ -122,4 +136,17 @@ function twilioVariables(key, vars, { shortCode } = {}) {
   return out;
 }
 
-module.exports = { CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };
+/** The values a template is sent with: a private template keeps only what its wording needs. */
+function valuesFor(key, vars = []) {
+  const def = CATALOGUE[key];
+  const given = def && def.toVars ? def.toVars(vars) : vars;
+  return Array.from({ length: varCount(key) }, (_, i) => given[i]);
+}
+
+/** The template's wording with its values filled in, as plain text. */
+function render(key, vars = []) {
+  const values = valuesFor(key, vars);
+  return CATALOGUE[key].body.replace(/\{\{(\d+)\}\}/g, (_, n) => cleanVar(values[Number(n) - 1]));
+}
+
+module.exports = { valuesFor, render, signInUrl, CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };

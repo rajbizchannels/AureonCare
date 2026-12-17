@@ -146,8 +146,18 @@ const sid = (n) => `HX${String(n).padStart(32, '0')}`;
   mark = calls.length;
   await notif.dispatch(pool, 'claim.status_changed', { claim: { claim_number: 'CLM-1', status: 'paid' }, old_status: 'submitted', patient_id: 'p1' });
   const cl = sentTo('+15550100', mark)[0];
-  check('claim update → general_update with a one-line summary', cl && cl.template.name === 'aureoncare_general_update'
-    && cl.template.components[0].parameters[1].text === 'claim CLM-1 is now paid');
+  check('claim update → general_update with only a sign-in link, no summary', cl && cl.template.name === 'aureoncare_general_update'
+    && /^https?:\/\//.test(cl.template.components[0].parameters[1].text) && !JSON.stringify(cl).includes('CLM-1'));
+  const T2 = require('../../services/whatsappTemplates');
+  check('prescription template carries no medicine or dosage', !/Amoxicillin|500 mg|three times/.test(T2.render('prescription_new', ['Ana', 'Dr. Maya Patel', 'Amoxicillin 500 mg', 'three times a day'])));
+  check('lab template carries no test name', !/blood count/.test(T2.render('lab_order_new', ['Ana', 'Complete blood count', 'Quest'])));
+  check('every template has as many examples as variables', T2.KEYS.every((k) => T2.CATALOGUE[k].examples.length === T2.varCount(k)));
+  clearWa(); Object.assign(process.env, metaEnv, { AC_WA_TEMPLATES: 'appointment_scheduled' });
+  const svcPrivate = new WhatsAppService(WhatsAppService.envConfig());
+  mark = calls.length;
+  await svcPrivate.notify('+15550199', 'Your prescription: Amoxicillin 500 mg', { key: 'prescription_new', vars: ['Ana', 'Dr. P', 'Amoxicillin 500 mg', '3x'] });
+  const fb = calls.slice(mark).map((c) => JSON.stringify(c)).join(' ');
+  check('without an approved template the free-form fallback uses the same private wording', fb.includes('new prescription') && !fb.includes('Amoxicillin'));
 })().then(() => {
   let failed = 0;
   for (const [n, c] of results) { console.log(`  ${c ? 'ok  ' : 'FAIL'} ${n}`); if (!c) failed += 1; }
