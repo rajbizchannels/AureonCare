@@ -36,6 +36,8 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   const [form, setForm] = useState({ phoneNumberId: '', wabaId: '', accessToken: '', appSecret: '' });
   const [tpl, setTpl] = useState({ templateName: '', templateLanguage: '' });
   const [pin, setPin] = useState('');
+  const [test, setTest] = useState({ to: '', templateName: 'hello_world', language: 'en_US' });
+  const [testResult, setTestResult] = useState('');
 
   const call = useCallback(async (path, method = 'GET', payload) => {
     const r = await apiFetch(`/whatsapp/connection${path}`, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) });
@@ -160,6 +162,40 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             </div>
             <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white`} onClick={() => save(tpl, 'Template saved.')}>Save template</button>
           </div>
+
+          <form className={card} data-testid="wa-test" onSubmit={(e) => {
+            e.preventDefault();
+            setTestResult('');
+            run('test', async () => {
+              const r = await call('/test', 'POST', test);
+              setTestResult(`Sent “${r.template}” to ${r.to}. Message ID ${r.messageId}.`);
+              addNotification?.('success', 'Test message sent.');
+            });
+          }}>
+            <h3 className={`font-semibold ${text}`}>Send a test message</h3>
+            <p className={`mt-1 text-sm ${muted}`}>
+              Sends an approved template with no variables to one phone, to check the connection. <code>hello_world</code> (language <code>en_US</code>) is Meta's ready-made test template;
+              a template you created in WhatsApp Manager works too. Only numbers Meta allows can receive messages from a test number.
+            </p>
+            <div className="mt-3 grid sm:grid-cols-3 gap-3">
+              <div>
+                <label className={`block text-sm ${text}`} htmlFor="wa-test-to">Send to (international format)</label>
+                <input id="wa-test-to" className={`${input} mt-1`} placeholder="+49 176 1234567" inputMode="tel" required value={test.to} onChange={(e) => setTest({ ...test, to: e.target.value })} />
+              </div>
+              <div>
+                <label className={`block text-sm ${text}`} htmlFor="wa-test-tpl">Template name</label>
+                <input id="wa-test-tpl" className={`${input} mt-1`} required value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
+              </div>
+              <div>
+                <label className={`block text-sm ${text}`} htmlFor="wa-test-lang">Language code</label>
+                <input id="wa-test-lang" className={`${input} mt-1`} required value={test.language} onChange={(e) => setTest({ ...test, language: e.target.value })} />
+              </div>
+            </div>
+            <button type="submit" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white inline-flex items-center gap-2`}>
+              {busy === 'test' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />} Send test message
+            </button>
+            {testResult ? <p className="mt-2 text-sm text-green-600 flex gap-2"><CheckCircle className="w-4 h-4 shrink-0" /> {testResult}</p> : null}
+          </form>
 
           <button type="button" disabled={!!busy} className={`${btn} ${dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800'}`} onClick={disconnect}>Disconnect number</button>
         </>
