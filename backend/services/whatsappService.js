@@ -217,6 +217,8 @@ class WhatsAppService {
    */
   async notify(to, text, tpl = null) {
     const cfg = templates.templateConfig();
+    // A private template's free-form fallback is its own wording, never the detailed text.
+    if (tpl && templates.CATALOGUE[tpl.key] && templates.CATALOGUE[tpl.key].private) text = templates.render(tpl.key, tpl.vars);
     if (tpl && templates.isReady(cfg, tpl.key)) {
       try {
         return await this.sendTemplate(to, cfg, tpl);
@@ -239,8 +241,7 @@ class WhatsAppService {
   async sendTemplate(to, cfg, { key, vars }) {
     const def = templates.CATALOGUE[key];
     if (!def) throw new Error(`Unknown WhatsApp template "${key}"`);
-    const need = templates.varCount(key);
-    const values = Array.from({ length: need }, (_, i) => vars[i]);
+    const values = templates.valuesFor(key, vars);
     let qrUrl = null; let shortCode = null;
     if (def.header === 'IMAGE') {
       // The header is the QR code of the link in the message; no link, no template.

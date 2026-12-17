@@ -11,7 +11,7 @@ government body certifies HIPAA compliance. Counsel should review it with the po
 | Technical safeguards in the product (45 CFR 164.312) | **Met**, with the two fixes made in this review (default idle sign-out, verified database TLS) |
 | 42 CFR Part 2 support (consent, disclosure control, accounting, notice) | **Built** in this review (migration 136) |
 | Business Associate Agreements with the companies that host or carry PHI | **Not in place**. Supabase is on the Free plan, which cannot sign a BAA |
-| Administrative safeguards (risk analysis, policies, training, contingency plan) | **Not evidenced** in the repository |
+| Administrative safeguards (risk analysis, policies, training, contingency plan) | **Drafted** 16 Dec 2026 ("AureonCare HIPAA compliance pack"); not in force until signed |
 
 So AureonCare has the **safeguards HIPAA requires of the software**, but a practice cannot yet be told the
 service is HIPAA compliant: PHI is stored with a provider that has not signed a BAA. The dashboard badge
