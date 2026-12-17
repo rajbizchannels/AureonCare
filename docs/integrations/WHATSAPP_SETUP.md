@@ -101,6 +101,16 @@ Then **redeploy**, so the variables take effect. Never paste the secret into cod
 7. Test: Settings → WhatsApp → **Connect WhatsApp** (pick a 6-digit PIN first) → finish the popup → the number shows as
    *Connected*.
 
+   **Not seeing it?**
+   - *No WhatsApp item under Settings at all:* you are not signed in as a practice admin, or the practice's country
+     is the United States (WhatsApp is hidden for US practices because Meta signs no BAA). Use a non-US test practice.
+   - *The WhatsApp page shows only the manual form (phone number ID, WABA ID, token), no Connect WhatsApp button:* the
+     button needs **all three** of `AC_META_APP_ID`, `AC_META_APP_SECRET` and `AC_META_ES_CONFIG_ID` in the backend's
+     Vercel environment, for the environment you are testing (Production or Preview), followed by a **redeploy**.
+     The Configuration ID comes from step 4 above; it is not the App ID.
+   - *The button shows but the popup fails or closes at once:* the app is not in **Live** mode (step 6), or
+     `app.aureoncare.tech` is missing from the JavaScript SDK allowed domains (step 5).
+
 ### A7. Messaging limits and quality
 - New numbers start with a limit on business-initiated conversations per 24 hours. Meta raises it automatically when the
   business is verified and message quality stays high.
