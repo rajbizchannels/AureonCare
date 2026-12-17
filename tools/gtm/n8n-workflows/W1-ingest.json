@@ -1,0 +1,130 @@
+{
+  "name": "W1 Ingest (LeadOcean to Twenty)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "days", "daysInterval": 1, "triggerAtHour": 7, "triggerAtMinute": 30 } ] }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Daily Schedule (disabled)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 200],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "a1000000-0000-4000-8000-000000000011", "name": "market", "value": "UK", "type": "string" },
+            { "id": "a1000000-0000-4000-8000-000000000012", "name": "specialty", "value": "dental", "type": "string" },
+            { "id": "a1000000-0000-4000-8000-000000000013", "name": "hqCountry", "value": "GB", "type": "string" },
+            { "id": "a1000000-0000-4000-8000-000000000014", "name": "keywords", "value": "=[\"dental practice\",\"dentist\"]", "type": "array" },
+            { "id": "a1000000-0000-4000-8000-000000000015", "name": "employeeRange", "value": "=[\"1-10\",\"11-50\"]", "type": "array" },
+            { "id": "a1000000-0000-4000-8000-000000000016", "name": "pageSize", "value": 10, "type": "number" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Set Run Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [240, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://LEADOCEAN_API_BASE/v1/companies/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ hqCountry: [$json.hqCountry], keywords: $json.keywords, employeeRange: $json.employeeRange, excludeViewed: true, limit: $json.pageSize }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "LeadOcean Search Companies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "LeadOcean GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normalise LeadOcean companies, keep the run's market and specialty, drop duplicates within this batch.\nconst cfg = $('Set Run Config').first().json;\nconst rows = $input.first().json.data?.companies ?? $input.first().json.companies ?? [];\nconst seen = new Set();\nconst out = [];\nfor (const r of rows) {\n  const domain = (r.domain || r.company_data?.company_domain || '').toLowerCase().trim();\n  if (!domain || seen.has(domain)) continue;\n  seen.add(domain);\n  out.push({ json: {\n    name: r.name || r.company_data?.company_name || domain,\n    domain,\n    market: cfg.market,\n    specialty: cfg.specialty,\n    source: 'leadocean',\n    sourceRecordId: String(r.id ?? r.company_data?.company_id ?? domain)\n  }});\n}\nreturn out;"
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Normalise and Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 100]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [ { "name": "filter", "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}" }, { "name": "limit", "value": "1" } ]
+        },
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Twenty Lookup Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Keep only companies that do not already exist in Twenty (lookup order matches the normalised list).\nconst norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nlooks.forEach((l, i) => {\n  const found = l.json.data?.companies?.length ?? 0;\n  if (found === 0 && norm[i]) out.push(norm[i]);\n});\nreturn out;"
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Keep New Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/rest/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourceRecordId: $json.sourceRecordId }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Twenty Create Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1440, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [ [ { "node": "Set Run Config", "type": "main", "index": 0 } ] ] },
+    "Daily Schedule (disabled)": { "main": [ [ { "node": "Set Run Config", "type": "main", "index": 0 } ] ] },
+    "Set Run Config": { "main": [ [ { "node": "LeadOcean Search Companies", "type": "main", "index": 0 } ] ] },
+    "LeadOcean Search Companies": { "main": [ [ { "node": "Normalise and Dedupe", "type": "main", "index": 0 } ] ] },
+    "Normalise and Dedupe": { "main": [ [ { "node": "Twenty Lookup Company", "type": "main", "index": 0 } ] ] },
+    "Twenty Lookup Company": { "main": [ [ { "node": "Keep New Only", "type": "main", "index": 0 } ] ] },
+    "Keep New Only": { "main": [ [ { "node": "Twenty Create Company", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

@@ -1,0 +1,28 @@
+{
+  "name": "W3 Consent gate (sub-workflow)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c3000000-0000-4000-8000-000000000001",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Decide whether a person may be enrolled in an email sequence. Input: one item per person.\n// Rules (spec section 6):\n//  - suppressed people: never\n//  - UK corporate and US: legitimate_interest_b2b is allowed (US needs the CAN-SPAM footer, checked at send time)\n//  - UK sole practitioners, DE, AT, CH, EU: consent_status must be 'granted'\n//  - every decision is returned so the caller can write an audit row\nconst out = [];\nfor (const item of $input.all()) {\n  const p = item.json;\n  let allowed = false;\n  let reason = '';\n  if (p.suppressed === true) {\n    reason = 'suppressed';\n  } else if (p.consentStatus === 'granted') {\n    allowed = true; reason = 'consent granted';\n  } else if (p.market === 'US' && p.lawfulBasis === 'legitimate_interest_b2b') {\n    allowed = true; reason = 'US B2B, CAN-SPAM opt-out applies';\n  } else if (p.market === 'UK' && p.practiceType !== 'sole' && p.lawfulBasis === 'legitimate_interest_b2b') {\n    allowed = true; reason = 'UK corporate subscriber (PECR soft opt-in)';\n  } else {\n    reason = 'no lawful basis for ' + (p.market || 'unknown market') + ' / ' + (p.practiceType || 'unknown practice type');\n  }\n  out.push({ json: { ...p, allowed, reason, decidedAt: new Date().toISOString() } });\n}\nreturn out;"
+      },
+      "id": "c3000000-0000-4000-8000-000000000002",
+      "name": "Decide Consent",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [240, 0]
+    }
+  ],
+  "connections": {
+    "Execute Workflow Trigger": { "main": [ [ { "node": "Decide Consent", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}
