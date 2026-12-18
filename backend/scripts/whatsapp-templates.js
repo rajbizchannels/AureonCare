@@ -69,7 +69,9 @@ async function metaUploadExampleImage() {
 
 async function metaRegister() {
   if (!env.AC_WA_META_TOKEN || !env.AC_WA_META_WABA_ID) die('Set AC_WA_META_TOKEN and AC_WA_META_WABA_ID.');
+  console.log(`Registering in WhatsApp Business Account ${env.AC_WA_META_WABA_ID} (category UTILITY, language ${LANG}):\n`);
   let handle = null;
+  let failed = 0;
   for (const key of KEYS) {
     const name = `${PREFIX}${key}`;
     try {
@@ -80,9 +82,11 @@ async function metaRegister() {
       console.log(`  submitted  ${name}  (${r.data.status || 'PENDING'})`);
     } catch (e) {
       const already = /already exists|2388024/i.test(apiError(e));
+      if (!already) failed += 1;
       console.log(`  ${already ? 'exists    ' : 'FAILED    '} ${name}${already ? '' : `  ${apiError(e)}`}`);
     }
   }
+  if (failed) die(`${failed} of ${KEYS.length} templates were not created; see the reasons above.`);
   console.log('\nRun again with --status once Meta has reviewed them.');
 }
 
@@ -91,7 +95,9 @@ async function metaStatus() {
   const r = await axios.get(`${GRAPH}/${env.AC_WA_META_WABA_ID}/message_templates`, {
     params: { fields: 'name,status,language', limit: 200 }, headers: { Authorization: `Bearer ${env.AC_WA_META_TOKEN}` },
   });
-  const byName = new Map((r.data.data || []).filter((t) => t.language === LANG).map((t) => [t.name, t.status]));
+  const all = r.data.data || [];
+  console.log(`WhatsApp Business Account ${env.AC_WA_META_WABA_ID}: ${all.length} template(s) in total; checking language ${LANG}:\n`);
+  const byName = new Map(all.filter((t) => t.language === LANG).map((t) => [t.name, t.status]));
   const approved = [];
   for (const key of KEYS) {
     const status = byName.get(`${PREFIX}${key}`) || 'NOT REGISTERED';
@@ -137,9 +143,11 @@ async function twilioRegister() {
         await axios.post(`${CONTENT}/${sid}/ApprovalRequests/whatsapp`, { name, category: 'UTILITY' }, { auth: twilioAuth() });
         console.log(`  submitted  ${name}  ${sid}`);
       } catch (e) {
+        if (!/already/i.test(apiError(e))) process.exitCode = 1;
         console.log(`  ${/already/i.test(apiError(e)) ? 'pending   ' : 'FAILED    '} ${name}  ${sid}  ${/already/i.test(apiError(e)) ? '' : apiError(e)}`);
       }
     } catch (e) {
+      process.exitCode = 1;
       console.log(`  FAILED     ${name}  ${apiError(e)}`);
     }
   }
