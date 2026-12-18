@@ -76,7 +76,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
-          "parameters": [ { "name": "filter", "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}" }, { "name": "limit", "value": "1" } ]
+          "parameters": [ { "name": "filter", "value": "={{ 'domainName.primaryLinkUrl[eq]:\"https://' + $json.domain + '\"' }}" }, { "name": "limit", "value": "1" } ]
         },
         "options": { "response": { "response": { "neverError": true } } }
       },
@@ -89,7 +89,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Keep only companies that do not already exist in Twenty (lookup order matches the normalised list).\nconst norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nlooks.forEach((l, i) => {\n  const found = l.json.data?.companies?.length ?? 0;\n  if (found === 0 && norm[i]) out.push(norm[i]);\n});\nreturn out;"
+        "jsCode": "// Keep only companies that do not already exist in Twenty (lookup order matches the normalised list).\nconst norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nlooks.forEach((l, i) => {\n  // Match each lookup result to its normalised company via pairedItem, not position alone.\nconst idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  // A failed lookup must stop the run, not create a possible duplicate.\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (l.json.data.companies.length === 0 && company) out.push(company);\n});\nreturn out;"
       },
       "id": "a1000000-0000-4000-8000-000000000007",
       "name": "Keep New Only",
@@ -105,7 +105,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourceRecordId: $json.sourceRecordId }) }}",
+        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: 'https://' + $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourceRecordId: $json.sourceRecordId }) }}",
         "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000008",
