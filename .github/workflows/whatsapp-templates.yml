@@ -1,0 +1,49 @@
+name: WhatsApp templates
+
+# Register AureonCare's WhatsApp message templates with Meta, or check their approval,
+# from GitHub: Actions → WhatsApp templates → Run workflow. Runs
+# backend/scripts/whatsapp-templates.js with the credentials below; nothing is deployed.
+#
+# Repository secrets (Settings → Secrets and variables → Actions → New repository secret):
+#   AC_WA_META_TOKEN     permanent system-user token with whatsapp_business_management
+#   AC_WA_META_WABA_ID   WhatsApp Business Account ID
+#   AC_WA_META_APP_ID    Meta App ID (uploads the example QR image for telehealth_session)
+# Optional repository variables: AC_WA_GRAPH_VERSION (e.g. v25.0), AC_WA_TEMPLATE_LANG (default en).
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What to do"
+        type: choice
+        options: [status, register, print]
+        default: status
+
+permissions:
+  contents: read
+
+jobs:
+  templates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run
+        env:
+          AC_WA_PROVIDER: whatsapp_business
+          AC_WA_META_TOKEN: ${{ secrets.AC_WA_META_TOKEN }}
+          AC_WA_META_WABA_ID: ${{ secrets.AC_WA_META_WABA_ID }}
+          AC_WA_META_APP_ID: ${{ secrets.AC_WA_META_APP_ID }}
+          AC_WA_GRAPH_VERSION: ${{ vars.AC_WA_GRAPH_VERSION }}
+          AC_WA_TEMPLATE_LANG: ${{ vars.AC_WA_TEMPLATE_LANG }}
+          FRONTEND_URL: https://app.aureoncare.tech
+        run: npm run whatsapp:templates -- --${{ inputs.action }}
