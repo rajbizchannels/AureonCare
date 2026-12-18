@@ -21,14 +21,13 @@
     },
     {
       "parameters": {
-        "method": "GET",
-        "url": "https://LEADOCEAN_API_BASE/v1/people/enrich",
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/people/enrich",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "sendQuery": true,
-        "queryParameters": {
-          "parameters": [ { "name": "person_id", "value": "={{ $json.leadoceanPersonId }}" }, { "name": "reveal_email", "value": "true" } ]
-        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ person_id: $json.leadoceanPersonId, reveal_email: true }) }}",
         "options": {}
       },
       "id": "b2000000-0000-4000-8000-000000000003",
@@ -40,7 +39,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Keep the Twenty id, take the first verified email, stamp enrichment time.\nconst shortlist = $('Shortlist Input').all();\nconst res = $input.all();\nconst out = [];\nres.forEach((r, i) => {\n  const email = r.json.email || r.json.emails?.[0]?.email || r.json.profile?.email;\n  if (!email) return;\n  out.push({ json: { twentyPersonId: shortlist[i].json.twentyPersonId, email, enrichedAt: new Date().toISOString() } });\n});\nreturn out;"
+        "jsCode": "// LeadOcean returns { success, data: leadocean.person.v1 }. Emails are under data.contact_data.contact_emails (revealed because reveal_email is true).\n// Keep the Twenty id, take the first email, stamp enrichment time.\nconst shortlist = $('Shortlist Input').all();\nconst res = $input.all();\nconst out = [];\nres.forEach((r, i) => {\n  const emails = r.json.data?.contact_data?.contact_emails ?? [];\n  const first = emails[0];\n  const email = typeof first === 'string' ? first : first?.email;\n  if (!email) return;\n  out.push({ json: { twentyPersonId: shortlist[i].json.twentyPersonId, email, enrichedAt: new Date().toISOString() } });\n});\nreturn out;"
       },
       "id": "b2000000-0000-4000-8000-000000000004",
       "name": "Map Email",

@@ -25,7 +25,7 @@ Seven workflows for the pipeline in `docs/gtm/PIPELINE_SPEC.md`. All import **in
 
 | Credential name in n8n | Type | Value |
 |---|---|---|
-| `LeadOcean GTM` | Header Auth | Your LeadOcean API key. Header name as LeadOcean's API docs require |
+| `LeadOcean GTM` | Header Auth | Header name `x-api-key`, value = your LeadOcean REST key (`lo_live_…`, created at app.leadocean.io/keys with the `search` and `enrich` scopes) |
 | `Twenty GTM` | Header Auth | Header `Authorization`, value `Bearer <Twenty API key>` |
 | `Listmonk GTM` | Basic Auth | User `n8n`, password = Listmonk API token |
 
@@ -33,7 +33,6 @@ Seven workflows for the pipeline in `docs/gtm/PIPELINE_SPEC.md`. All import **in
 
 | Where | Placeholder | What to enter |
 |---|---|---|
-| W1, W2 | `LEADOCEAN_API_BASE` | LeadOcean API base URL, for example `https://<host>/v1`. Check the path and the request body against LeadOcean's API docs before the first run |
 | W5 | `REPLACE_W3_WORKFLOW_ID` | The ID of the imported W3 workflow |
 | W5 | `LIST_MAP` | One Listmonk list ID per `market|specialty` key you use. Find IDs under Lists in Listmonk. Unmapped combinations are skipped, which is intended |
 | W2 | `shortlist` array | Twenty person UUID and LeadOcean `person_id` for each shortlisted person |
@@ -79,5 +78,7 @@ Create these in Twenty under **Settings → Data model** before running. Names m
 ## Known gaps
 
 - **Audit trail:** these workflows don't write a separate audit table. Each run is kept in n8n's execution history. Add an audit node before going live if you want a separate log.
-- **Verification needed:** LeadOcean endpoint paths and the Twenty filter syntax in the lookups were written from the API shapes known so far. Confirm them with a manual run before relying on the duplicate checks.
+- **LeadOcean endpoints (confirmed from the LeadOcean guide):** `POST https://api.leadocean.io/v1/companies/search` for W1, and `POST https://api.leadocean.io/v1/people/enrich` with `person_id` and `reveal_email: true` for W2. Auth is the `x-api-key` header.
+- **Mark viewed:** W1 uses the company search, which has no `excludeViewed` filter. Companies already pulled are caught by the Twenty duplicate check instead. Person-level `excludeViewed` applies only to people search.
+- **Twenty filter syntax:** the duplicate lookups use Twenty's REST `filter` parameter. Confirm the syntax against your Twenty version with a manual run.
 - **US footer and unsubscribe:** the Listmonk campaign template must contain the postal address and unsubscribe link. These workflows don't add them.
