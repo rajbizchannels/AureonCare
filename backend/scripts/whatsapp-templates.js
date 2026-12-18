@@ -33,7 +33,17 @@ const GRAPH = `https://graph.facebook.com/${/^v\d+\.\d+$/.test(env.AC_WA_GRAPH_V
 const shortBase = () => (env.AC_SHORT_BASE || env.FRONTEND_URL || 'https://app.aureoncare.tech').split(',')[0].trim().replace(/\/+$/, '');
 
 const die = (msg) => { console.error(`\n${msg}\n`); process.exit(1); };
-const apiError = (e) => JSON.stringify(e.response?.data || e.message).slice(0, 400);
+const apiError = (e) => {
+  const raw = JSON.stringify(e.response?.data || e.message).slice(0, 400);
+  if (/nonexisting field \(message_templates\)/.test(raw)) {
+    return `${raw}\n\nAC_WA_META_WABA_ID is not a WhatsApp Business Account ID (it may be the phone number ID, the app ID `
+      + 'or the business portfolio ID). Copy "WhatsApp Business Account ID" from WhatsApp → API Setup, or from Business settings → '
+      + 'Accounts → WhatsApp accounts.';
+  }
+  if (/\(#200\)|permission/i.test(raw)) return `${raw}\n\nThe token lacks whatsapp_business_management, or its system user has no access to this WhatsApp account.`;
+  if (/\(#190\)|access token/i.test(raw)) return `${raw}\n\nThe access token is invalid or expired: generate a new system-user token.`;
+  return raw;
+};
 
 // ── Meta ───────────────────────────────────────────────────────────────────────────
 function metaComponents(key, headerHandle) {
