@@ -33,7 +33,17 @@ const GRAPH = `https://graph.facebook.com/${/^v\d+\.\d+$/.test(env.AC_WA_GRAPH_V
 const shortBase = () => (env.AC_SHORT_BASE || env.FRONTEND_URL || 'https://app.aureoncare.tech').split(',')[0].trim().replace(/\/+$/, '');
 
 const die = (msg) => { console.error(`\n${msg}\n`); process.exit(1); };
-const apiError = (e) => JSON.stringify(e.response?.data || e.message).slice(0, 400);
+const apiError = (e) => {
+  const raw = JSON.stringify(e.response?.data || e.message).slice(0, 400);
+  if (/nonexisting field \(message_templates\)/.test(raw)) {
+    return `${raw}\n\nAC_WA_META_WABA_ID is not a WhatsApp Business Account ID (it may be the phone number ID, the app ID `
+      + 'or the business portfolio ID). Copy "WhatsApp Business Account ID" from WhatsApp → API Setup, or from Business settings → '
+      + 'Accounts → WhatsApp accounts.';
+  }
+  if (/\(#200\)|permission/i.test(raw)) return `${raw}\n\nThe token lacks whatsapp_business_management, or its system user has no access to this WhatsApp account.`;
+  if (/\(#190\)|access token/i.test(raw)) return `${raw}\n\nThe access token is invalid or expired: generate a new system-user token.`;
+  return raw;
+};
 
 // ── Meta ───────────────────────────────────────────────────────────────────────────
 function metaComponents(key, headerHandle) {
@@ -59,7 +69,9 @@ async function metaUploadExampleImage() {
 
 async function metaRegister() {
   if (!env.AC_WA_META_TOKEN || !env.AC_WA_META_WABA_ID) die('Set AC_WA_META_TOKEN and AC_WA_META_WABA_ID.');
+  console.log(`Registering in WhatsApp Business Account ${env.AC_WA_META_WABA_ID} (category UTILITY, language ${LANG}):\n`);
   let handle = null;
+  let failed = 0;
   for (const key of KEYS) {
     const name = `${PREFIX}${key}`;
     try {
@@ -70,9 +82,11 @@ async function metaRegister() {
       console.log(`  submitted  ${name}  (${r.data.status || 'PENDING'})`);
     } catch (e) {
       const already = /already exists|2388024/i.test(apiError(e));
+      if (!already) failed += 1;
       console.log(`  ${already ? 'exists    ' : 'FAILED    '} ${name}${already ? '' : `  ${apiError(e)}`}`);
     }
   }
+  if (failed) die(`${failed} of ${KEYS.length} templates were not created; see the reasons above.`);
   console.log('\nRun again with --status once Meta has reviewed them.');
 }
 
@@ -81,7 +95,9 @@ async function metaStatus() {
   const r = await axios.get(`${GRAPH}/${env.AC_WA_META_WABA_ID}/message_templates`, {
     params: { fields: 'name,status,language', limit: 200 }, headers: { Authorization: `Bearer ${env.AC_WA_META_TOKEN}` },
   });
-  const byName = new Map((r.data.data || []).filter((t) => t.language === LANG).map((t) => [t.name, t.status]));
+  const all = r.data.data || [];
+  console.log(`WhatsApp Business Account ${env.AC_WA_META_WABA_ID}: ${all.length} template(s) in total; checking language ${LANG}:\n`);
+  const byName = new Map(all.filter((t) => t.language === LANG).map((t) => [t.name, t.status]));
   const approved = [];
   for (const key of KEYS) {
     const status = byName.get(`${PREFIX}${key}`) || 'NOT REGISTERED';
@@ -127,9 +143,11 @@ async function twilioRegister() {
         await axios.post(`${CONTENT}/${sid}/ApprovalRequests/whatsapp`, { name, category: 'UTILITY' }, { auth: twilioAuth() });
         console.log(`  submitted  ${name}  ${sid}`);
       } catch (e) {
+        if (!/already/i.test(apiError(e))) process.exitCode = 1;
         console.log(`  ${/already/i.test(apiError(e)) ? 'pending   ' : 'FAILED    '} ${name}  ${sid}  ${/already/i.test(apiError(e)) ? '' : apiError(e)}`);
       }
     } catch (e) {
+      process.exitCode = 1;
       console.log(`  FAILED     ${name}  ${apiError(e)}`);
     }
   }
