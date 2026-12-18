@@ -105,7 +105,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: 'https://' + $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourceRecordId: $json.sourceRecordId }) }}",
+        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: 'https://' + $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId }) }}",
         "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000008",
