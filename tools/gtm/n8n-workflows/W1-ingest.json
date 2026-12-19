@@ -361,7 +361,8 @@
     },
     {
       "parameters": {
-        "jsCode": "// One item per person found. Company id comes from the Create response; domain from the Plan item.\nconst creates = $('Twenty Create Company').all();\nconst plan = $('Plan Create or Update').all();\nconst out = [];\n$input.all().forEach((it, i) => {\n  const k = it.pairedItem?.item ?? i;\n  const companyId = creates[k]?.json?.data?.createCompany?.id ?? null;\n  const domain = plan[creates[k]?.pairedItem?.item ?? k]?.json?.domain ?? null;\n  const rows = Array.isArray(it.json?.data) ? it.json.data : (Array.isArray(it.json?.items) ? it.json.items : []);\n  for (const r of rows) {\n    const personId = r.meta?.source_ids?.person_id;\n    if (personId && companyId) out.push({ json: { personId, companyId, domain } });\n  }\n});\nreturn out;"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const plan = $('Plan Create or Update').item.json;\nlet companyId = plan.existingId ?? null;\nif (!companyId) {\n  try { companyId = $('Twenty Create Company').item.json.data.createCompany.id; } catch (e) {}\n}\nconst rows = Array.isArray($json.data) ? $json.data : [];\nconst personIds = companyId ? rows.map(r => r.meta?.source_ids?.person_id).filter(Boolean) : [];\nreturn { json: { personIds, companyId, domain: plan.domain } };"
       },
       "id": "a1000000-0000-4000-8000-000000000013",
       "name": "Expand People",
@@ -380,7 +381,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ person_id: $json.personId, reveal_email: true, reveal_phone: true }) }}",
+        "jsonBody": "={{ ({ person_id: $json.personIds, reveal_email: true, reveal_phone: true }) }}",
         "options": {
           "batching": {
             "batch": {
@@ -407,7 +408,8 @@
     },
     {
       "parameters": {
-        "jsCode": "// Build the Twenty People body. Only people with an email or phone are kept.\nconst CALLING = { '+44': 'GB', '+49': 'DE', '+41': 'CH', '+43': 'AT' };\nconst phoneParts = raw => {\n  const c = Object.keys(CALLING).find(p => raw.startsWith(p));\n  return c\n    ? { primaryPhoneNumber: raw.slice(c.length).replace(/\\s/g, ''), primaryPhoneCallingCode: c, primaryPhoneCountryCode: CALLING[c] }\n    : { primaryPhoneNumber: raw.replace(/\\s/g, ''), primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' };\n};\nconst expanded = $('Expand People').all();\nconst out = [];\n$input.all().forEach((it, i) => {\n  const ex = expanded[it.pairedItem?.item ?? i]?.json ?? {};\n  const p = it.json?.data?.person ?? it.json?.person ?? it.json?.data ?? it.json ?? {};\n  const cd = p.contact_data ?? {};\n  const pd = p.profile_data ?? {};\n  const emails = (cd.contact_emails ?? []).map(e => e.email).filter(Boolean);\n  const phones = (cd.contact_phones ?? []).map(x => x.phone).filter(Boolean);\n  if (!emails.length && !phones.length) return;\n  const first = pd.profile_first_name ?? (pd.profile_full_name ?? '').split(' ')[0] ?? '';\n  const last = pd.profile_last_name ?? (pd.profile_full_name ?? '').split(' ').slice(1).join(' ');\n  const body = {\n    name: { firstName: first, lastName: last },\n    emails: { primaryEmail: emails[0] ?? null, additionalEmails: emails.slice(1) },\n    phones: { ...(phones[0] ? phoneParts(phones[0]) : { primaryPhoneNumber: null, primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' }), additionalPhones: phones.slice(1).map(phoneParts) },\n    jobTitle: cd.contact_current_experiences?.[0]?.job_title ?? null,\n    companyId: ex.companyId\n  };\n  out.push({ json: { body, email: emails[0] ?? null } });\n});\nreturn out;"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const CALLING = { '+44': 'GB', '+49': 'DE', '+41': 'CH', '+43': 'AT' };\nconst phoneParts = raw => {\n  const c = Object.keys(CALLING).find(p => raw.startsWith(p));\n  return c\n    ? { primaryPhoneNumber: raw.slice(c.length).replace(/\\s/g, ''), primaryPhoneCallingCode: c, primaryPhoneCountryCode: CALLING[c] }\n    : { primaryPhoneNumber: raw.replace(/\\s/g, ''), primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' };\n};\nconst companyId = $('Expand People').item.json.companyId;\nconst p = $json.data?.person ?? $json.person ?? $json.data ?? $json;\nconst cd = p.contact_data ?? {};\nconst pd = p.profile_data ?? {};\nconst emails = (cd.contact_emails ?? []).map(e => e.email).filter(Boolean);\nconst phones = (cd.contact_phones ?? []).map(x => x.phone).filter(Boolean);\nconst first = pd.profile_first_name ?? (pd.profile_full_name ?? '').split(' ')[0] ?? '';\nconst last = pd.profile_last_name ?? (pd.profile_full_name ?? '').split(' ').slice(1).join(' ');\nconst linkedin = pd.profile_url ?? null;\nconst body = {\n  name: { firstName: first, lastName: last },\n  emails: { primaryEmail: emails[0] ?? null, additionalEmails: emails.slice(1) },\n  phones: { ...(phones[0] ? phoneParts(phones[0]) : { primaryPhoneNumber: null, primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' }), additionalPhones: phones.slice(1).map(phoneParts) },\n  jobTitle: cd.contact_current_experiences?.[0]?.job_title ?? null,\n  linkedinLink: linkedin ? { primaryLinkUrl: linkedin } : null,\n  companyId\n};\nreturn { json: { body, email: emails[0] ?? null, hasContact: emails.length + phones.length > 0 || !!linkedin } };"
       },
       "id": "a1000000-0000-4000-8000-000000000015",
       "name": "Map Person Body",
@@ -441,7 +443,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2640,
+        2820,
         0
       ],
       "credentials": {
@@ -450,6 +452,54 @@
           "name": "Twenty GTM"
         }
       }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "personIds",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000018",
+      "name": "Split People",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2190,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.hasContact }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000019",
+      "name": "Has Contact?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ]
     }
   ],
   "connections": {
@@ -585,7 +635,7 @@
       "main": [
         [
           {
-            "node": "LeadOcean Reveal Person",
+            "node": "Split People",
             "type": "main",
             "index": 0
           }
@@ -607,11 +657,34 @@
       "main": [
         [
           {
-            "node": "Twenty Create Person",
+            "node": "Has Contact?",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Split People": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Reveal Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Contact?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
       ]
     }
   },
