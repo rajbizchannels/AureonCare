@@ -443,7 +443,7 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
                             .join(' · ')}
                     </Text>
                   </View>
-                  <Chip label={humanStatus(appointment.status)} tone="neutral" />
+                  <Chip label={`${humanStatus(appointment.status)}${appointment.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}`} tone="neutral" />
                 </Pressable>
               ))
             )}

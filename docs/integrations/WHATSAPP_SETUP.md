@@ -222,6 +222,45 @@ Staff use **My notifications → WhatsApp alerts**; patients use the **portal pr
 
 That message proves the phone belongs to the person and is their opt-in. STOP and START work at any time.
 
+### B6. Appointment buttons: Confirm, Reschedule, Cancel (optional, off by default)
+Patients can answer a reminder from WhatsApp itself. Reminders get **Confirm**, **Reschedule** and **Cancel** buttons;
+booking messages get **Reschedule** and **Cancel**. This works only through AureonCare's own number (Meta Cloud API,
+`AC_WA_PROVIDER=whatsapp_business`), not Twilio.
+
+**Once, on the platform**
+1. Register the two button templates, `aureoncare_appointment_reminder_buttons` and
+   `aureoncare_appointment_scheduled_buttons`. Run the same **WhatsApp templates** workflow (or
+   `npm run whatsapp:templates -- --register`) as before. It skips templates that already exist, so it only adds these two.
+   Meta usually approves within a day.
+2. Once both show **Approved**, make sure `AC_WA_TEMPLATES` includes them. `all` already does; a list needs
+   `appointment_reminder_buttons,appointment_scheduled_buttons` added. Then redeploy.
+3. The platform number's webhook must be this server's `/api/whatsapp-webhook`, subscribed to **messages** (A4). Taps
+   arrive there.
+
+Until step 2, nothing changes: reminders go out without buttons. If Meta later rejects a button template, the plain
+reminder is sent instead, so no reminder is lost.
+
+**Each practice**
+An admin switches on **Settings → WhatsApp → Let patients confirm or cancel from WhatsApp**. The switch shows a warning
+while the templates are still waiting for approval.
+
+**What each button does**
+| Button | Result |
+|---|---|
+| Confirm | The appointment becomes *confirmed*; the patient gets "Thank you, your appointment … is confirmed". |
+| Reschedule | The patient gets a link to the portal's reschedule dialog (sign-in first). They pick the new time there, so no free slots are sent over WhatsApp. |
+| Cancel | Checked against the practice's online-cancellation rules (allowed at all, notice period). If allowed, the patient is asked "Cancel your appointment on …?" with **Yes, cancel** / **Keep it**. Yes cancels exactly as the portal does: late-cancellation fee, freed slot, waitlist, staff notification. |
+
+Staff see **"· via WhatsApp"** next to the status in the calendar, the dashboard and the mobile app. Every action is in the
+audit log (module *WhatsApp*).
+
+**Safety**
+- A button carries only a random token. It holds no name, date or appointment ID.
+- Only the number the message was sent to can use its buttons. A forwarded message's buttons do nothing.
+- Buttons stop working a day after the appointment, or if the practice switches the feature off (the patient then gets
+  a portal link instead).
+- US practices never see this, because WhatsApp is off for them.
+
 ---
 
 ## C. Legal and compliance

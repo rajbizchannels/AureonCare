@@ -232,6 +232,8 @@ export interface Appointment {
   reason: string | null;
   notes: string | null;
   meeting_url?: string | null;
+  /** 'whatsapp' when the patient confirmed or cancelled from a WhatsApp button. */
+  responded_via?: string | null;
   /** The site; null means the practice's primary site. */
   location_id?: string | null;
   provider?: ProviderRef | null;

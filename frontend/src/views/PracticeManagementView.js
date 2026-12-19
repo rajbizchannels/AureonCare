@@ -710,7 +710,7 @@ const PracticeManagementView = ({
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                         }`}>
-                          {apt.status}
+                          {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -891,6 +891,7 @@ const PracticeManagementView = ({
                             >
                               <div className="font-semibold truncate">{formatTime(aptDateTime)}</div>
                               <div className="truncate">{patientName}</div>
+                              {apt.responded_via === 'whatsapp' ? <div className="truncate opacity-80">{`${apt.status === 'confirmed' ? 'Confirmed' : 'Answered'} via WhatsApp`}</div> : null}
                             </div>
                           );
                         })}
@@ -965,7 +966,7 @@ const PracticeManagementView = ({
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                             apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                           }`}>
-                            {apt.status}
+                            {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                           </span>
                           {/* Video button — only for Telehealth appointments, providers/patients only */}
                           {!['completed', 'cancelled', 'canceled'].includes((apt.status || '').toLowerCase()) &&

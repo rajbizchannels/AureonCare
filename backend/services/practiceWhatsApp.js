@@ -408,6 +408,17 @@ async function handleWebhook(pool, payload, allowed = 'all') {
       const value = change && change.value;
       if (!value || change.field !== 'messages' || !value.metadata) { out.ignored += 1; continue; }
       if (allowed !== 'all' && !(allowed && allowed.has(digits(value.metadata.phone_number_id)))) { out.ignored += 1; continue; }
+      // Appointment buttons (Confirm / Reschedule / Cancel) carry their own token, which names the
+      // practice; they arrive on AureonCare's number (reminders are sent from it) or a practice's.
+      const actions = require('./whatsappAppointmentActions');
+      const buttonMsgs = (value.messages || []).filter(actions.isAppointmentButton);
+      if (buttonMsgs.length) {
+        const own = await resolvePractice(pool, value.metadata.phone_number_id);
+        const send = own ? practiceReplier(own) : await platformReplier(pool);
+        for (const msg of buttonMsgs) { await actions.handleButton(pool, msg, send); out.processed += 1; }
+        value.messages = (value.messages || []).filter((m) => !actions.isAppointmentButton(m));
+        if (!value.messages.length && !(value.statuses || []).length) continue;
+      }
       const conn = await resolvePractice(pool, value.metadata.phone_number_id);
       if (!conn) { out.ignored += 1; continue; }
       await withTenant(pool, conn.schema_name, async (db) => {
@@ -417,6 +428,24 @@ async function handleWebhook(pool, payload, allowed = 'all') {
     }
   }
   return out;
+}
+
+/** Answers sent from a practice's own number. */
+const practiceReplier = (conn) => ({
+  text: (to, body) => sendText(conn, to, body),
+  buttons: (to, body, buttons) => sendRaw(conn, { to: digits(to), type: 'interactive',
+    interactive: { type: 'button', body: { text: body },
+      action: { buttons: buttons.map((b) => ({ type: 'reply', reply: { id: b.id, title: b.title } })) } } }),
+});
+/** Answers sent from AureonCare's own number (AC_WA_* settings). */
+async function platformReplier(pool) {
+  const WhatsAppService = require('./whatsappService');
+  const config = await WhatsAppService.getConfig(pool).catch(() => null);
+  const svc = config && config.enabled !== false ? new WhatsAppService(config) : null;
+  const none = async () => ({ ok: false, error: 'WhatsApp is not configured' });
+  return svc
+    ? { text: (to, body) => svc.sendMessage(to, body), buttons: (to, body, buttons) => svc.sendReplyButtons(to, body, buttons) }
+    : { text: none, buttons: none };
 }
 
 /** Meta signs each delivery with the app secret: X-Hub-Signature-256: sha256=<hex HMAC of the raw body>. */

@@ -176,7 +176,7 @@ Production has migrations up to 147; 148–151 are new. Everything below is open
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
-| WhatsApp appointment buttons; notices from the practice's own number | Everyone | Awaiting go-ahead |
+| ~~WhatsApp appointment buttons~~; notices from the practice's own number | Everyone | Buttons built (December 2026, migration 152): Confirm / Reschedule / Cancel on reminders and booking messages, off by default per practice; live once Meta approves the two button templates. Notices from the practice's own number: not started |
 | ~~Herbal formula builder with dispensing from stock~~ | TCM, naturopathy | Built (migration 151); herb library needs a qualified herbalist's review before marketing |
 
 ### Marketing and listings

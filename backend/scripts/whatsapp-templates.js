@@ -51,6 +51,7 @@ function metaComponents(key, headerHandle) {
   const c = [];
   if (t.header === 'IMAGE') c.push({ type: 'HEADER', format: 'IMAGE', example: { header_handle: [headerHandle] } });
   c.push({ type: 'BODY', text: t.body, example: { body_text: [t.examples] } });
+  if (Array.isArray(t.buttons)) c.push({ type: 'BUTTONS', buttons: t.buttons.map((b) => ({ type: 'QUICK_REPLY', text: b.text })) });
   return c;
 }
 
@@ -108,6 +109,8 @@ async function metaStatus() {
 }
 
 // ── Twilio (Content API) ─────────────────────────────────────────────────────────
+// Twilio has no per-message button payloads here: its practices keep the plain versions.
+const TWILIO_KEYS = KEYS.filter((k) => !CATALOGUE[k].metaOnly);
 const twilioAuth = () => ({ username: env.AC_WA_TWILIO_SID, password: env.AC_WA_TWILIO_TOKEN });
 const CONTENT = 'https://content.twilio.com/v1/Content';
 
@@ -133,7 +136,7 @@ async function twilioRegister() {
   if (!env.AC_WA_TWILIO_SID || !env.AC_WA_TWILIO_TOKEN) die('Set AC_WA_TWILIO_SID and AC_WA_TWILIO_TOKEN.');
   const existing = await twilioExisting();
   const sids = {};
-  for (const key of KEYS) {
+  for (const key of TWILIO_KEYS) {
     const name = `${PREFIX}${key}`;
     try {
       let sid = existing.get(name);
@@ -158,7 +161,7 @@ async function twilioStatus() {
   if (!env.AC_WA_TWILIO_SID || !env.AC_WA_TWILIO_TOKEN) die('Set AC_WA_TWILIO_SID and AC_WA_TWILIO_TOKEN.');
   const existing = await twilioExisting();
   const approved = {};
-  for (const key of KEYS) {
+  for (const key of TWILIO_KEYS) {
     const name = `${PREFIX}${key}`;
     const sid = existing.get(name);
     let status = 'NOT REGISTERED';

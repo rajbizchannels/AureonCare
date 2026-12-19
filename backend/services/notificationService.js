@@ -422,6 +422,7 @@ async function isWhatsAppEnabledForPatient(pool, patientId) {
 const { AsyncLocalStorage } = require('async_hooks');
 const eventContext = new AsyncLocalStorage();
 
+
 async function dispatch(pool, eventType, data) {
   try {
     await initWhatsApp(pool);
@@ -430,7 +431,7 @@ async function dispatch(pool, eventType, data) {
       console.warn(`NotificationService: unknown event "${eventType}"`);
       return;
     }
-    await eventContext.run({ eventType, appointmentId: (data && data.appointment && data.appointment.id) || null }, () => handler(pool, data));
+    await eventContext.run({ eventType, appointmentId: (data && data.appointment && data.appointment.id) || null, appointment: (data && data.appointment) || null }, () => handler(pool, data));
   } catch (e) {
     console.error(`NotificationService: dispatch error for "${eventType}":`, e.message);
   }
@@ -485,7 +486,13 @@ async function notifyAll(pool, { patient_id, provider_id }, buildMsg) {
     }
 
     if (waPhone && msg.whatsapp && (!staff || staff.whatsapp) && await require('./whatsappPolicy').whatsappAllowed(pool)) {
-      await sendWhatsApp(waPhone, msg.whatsapp, msg.whatsappTemplate || null);
+      let tpl = msg.whatsappTemplate || null;
+      // Confirm / Reschedule / Cancel buttons on the patient's booking message, when the
+      // practice switched them on (services/whatsappAppointmentActions.js).
+      if (role === 'patient' && tpl && tpl.key === 'appointment_scheduled') {
+        tpl = await require('./whatsappAppointmentActions').withButtons(pool, tpl, { appointment: (eventContext.getStore() || {}).appointment, phone: waPhone });
+      }
+      await sendWhatsApp(waPhone, msg.whatsapp, tpl);
     }
 
     // Push to the app: the patient, and the clinician when their in-app alerts are on. The lock

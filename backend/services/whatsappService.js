@@ -186,6 +186,21 @@ class WhatsAppService {
   }
 
   /**
+   * Up to three reply buttons under a short text (Meta Cloud API, inside the 24-hour window
+   * only — used to answer a button the person just tapped). `buttons`: [{ id, title ≤ 20 }].
+   */
+  async sendReplyButtons(to, text, buttons) {
+    if (this.provider !== 'whatsapp_business') return this.sendMessage(to, text);
+    const r = await axios.post(
+      `https://graph.facebook.com/${this.config.graph_version || DEFAULT_GRAPH_VERSION}/${encodeURIComponent(this.config.phone_number_id)}/messages`,
+      { messaging_product: 'whatsapp', to, type: 'interactive',
+        interactive: { type: 'button', body: { text: String(text).slice(0, 1024) },
+          action: { buttons: buttons.slice(0, 3).map((b) => ({ type: 'reply', reply: { id: String(b.id).slice(0, 256), title: String(b.title).slice(0, 20) } })) } } },
+      { headers: { Authorization: `Bearer ${this.config.access_token}`, 'Content-Type': 'application/json' } });
+    return { success: true, messageId: r.data && r.data.messages && r.data.messages[0] && r.data.messages[0].id, status: 'sent' };
+  }
+
+  /**
    * Send WhatsApp message (auto-detects provider)
    */
   async sendMessage(to, message, template = null) {
@@ -223,7 +238,17 @@ class WhatsAppService {
       try {
         return await this.sendTemplate(to, cfg, tpl);
       } catch (e) {
-        console.warn(`[whatsapp] template "${tpl.key}" failed (${e.providerCode || e.message}); sending free-form text instead`);
+        // A button version not approved yet (or refused): send the plain version instead,
+        // so the reminder itself is never lost.
+        const fallback = templates.CATALOGUE[tpl.key] && templates.CATALOGUE[tpl.key].fallback;
+        if (fallback && templates.isReady(cfg, fallback)) {
+          console.warn(`[whatsapp] template "${tpl.key}" failed (${e.providerCode || e.message}); sending "${fallback}" instead`);
+          try { return await this.sendTemplate(to, cfg, { key: fallback, vars: tpl.vars }); } catch (e2) {
+            console.warn(`[whatsapp] template "${fallback}" failed too (${e2.providerCode || e2.message})`);
+          }
+        } else {
+          console.warn(`[whatsapp] template "${tpl.key}" failed (${e.providerCode || e.message}); sending free-form text instead`);
+        }
       }
     }
     try {
@@ -238,7 +263,7 @@ class WhatsAppService {
   }
 
   /** Send one catalogue template (see services/whatsappTemplates.js). */
-  async sendTemplate(to, cfg, { key, vars }) {
+  async sendTemplate(to, cfg, { key, vars, buttonPayloads }) {
     const def = templates.CATALOGUE[key];
     if (!def) throw new Error(`Unknown WhatsApp template "${key}"`);
     const values = templates.valuesFor(key, vars);
@@ -256,7 +281,7 @@ class WhatsAppService {
       });
     }
     if (this.provider === 'whatsapp_business') {
-      return this.sendViaWhatsAppAPI(to, null, templates.metaTemplatePayload(cfg, key, values, { headerImageUrl: qrUrl }));
+      return this.sendViaWhatsAppAPI(to, null, templates.metaTemplatePayload(cfg, key, values, { headerImageUrl: qrUrl, buttonPayloads }));
     }
     throw new Error(`Unknown WhatsApp provider: ${this.provider}`);
   }

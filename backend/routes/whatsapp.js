@@ -66,6 +66,27 @@ admin.post('/embedded', async (req, res) => {
   } catch (e) { fail(res, e, 'connect WhatsApp'); }
 });
 
+// "Let patients confirm or cancel from WhatsApp" (services/whatsappAppointmentActions.js).
+// Off by default. templatesApproved: how many of the two button templates are approved (0–2).
+admin.get('/appointment-buttons', async (req, res) => {
+  try { res.json(await require('../services/whatsappAppointmentActions').getSetting(req.app.locals.pool, practiceOf(req))); }
+  catch (e) { fail(res, e, 'load the appointment buttons setting'); }
+});
+admin.put('/appointment-buttons', async (req, res) => {
+  try {
+    if (typeof (req.body && req.body.enabled) !== 'boolean') return res.status(400).json({ error: 'enabled must be true or false' });
+    const out = await require('../services/whatsappAppointmentActions').setSetting(req.app.locals.pool, practiceOf(req), req.body.enabled);
+    if (req.db) {
+      await req.db.query(
+        `INSERT INTO audit_logs (user_id, user_role, action_type, resource_type, resource_name, action_description, module, new_values, status)
+         VALUES ($1, $2, 'update', 'settings', 'WhatsApp appointment buttons', $3, 'Settings', $4::jsonb, 'success')`,
+        [req.user && req.user.id, req.user && req.user.role, `${req.body.enabled ? 'Turned on' : 'Turned off'} WhatsApp appointment buttons`,
+         JSON.stringify({ enabled: req.body.enabled })]).catch(() => {});
+    }
+    res.json(out);
+  } catch (e) { fail(res, e, 'save the appointment buttons setting'); }
+});
+
 admin.patch('/', async (req, res) => {
   try {
     const { mode, templateName, templateLanguage } = req.body || {};

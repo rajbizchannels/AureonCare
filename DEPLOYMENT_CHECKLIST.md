@@ -730,10 +730,12 @@ Credentials are environment variables only (platform-wide sender). Values left i
 ### Message templates (WhatsApp's 24-hour rule)
 
 Free-form messages reach only people who messaged your number in the last 24 hours.
-Everything else must be an approved template. AureonCare has 9 (`npm run whatsapp:templates`
+Everything else must be an approved template. AureonCare has 11 (`npm run whatsapp:templates`
 prints them): appointment scheduled / changed / cancelled / status / reminder, telehealth
-session (with the QR code as its image), new prescription, new lab order, and a general
-update for staff notices.
+session (with the QR code as its image), new prescription, new lab order, a general
+update for staff notices, and the reminder and booking messages with Confirm / Reschedule /
+Cancel buttons (Meta only; used when a practice switches them on, see
+docs/integrations/WHATSAPP_SETUP.md B6 — needs migration 152).
 
 1. With the AC_WA_* variables available (e.g. `vercel env pull .env.vercel`, then prefix the
    commands with `npx dotenv-cli -e .env.vercel --`):

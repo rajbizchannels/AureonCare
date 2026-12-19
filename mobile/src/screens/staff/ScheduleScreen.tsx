@@ -154,7 +154,7 @@ export const StaffScheduleScreen: React.FC = () => {
                 </View>
                 {item.status ? (
                   <Chip
-                    label={humanStatus(item.status)}
+                    label={`${humanStatus(item.status)}${item.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}`}
                     tone={item.status === 'cancelled' ? 'danger' : item.status === 'completed' ? 'success' : 'neutral'}
                   />
                 ) : null}
