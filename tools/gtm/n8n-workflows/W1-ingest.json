@@ -78,7 +78,7 @@
         "queryParameters": {
           "parameters": [ { "name": "filter", "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}" }, { "name": "limit", "value": "1" } ]
         },
-        "options": { "response": { "response": { "neverError": true } } }
+        "options": { "batching": { "batch": { "batchSize": 1, "batchInterval": 1000 } }, "response": { "response": { "neverError": true } } }
       },
       "id": "a1000000-0000-4000-8000-000000000006",
       "name": "Twenty Lookup Company",
@@ -106,7 +106,7 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId }) }}",
-        "options": {}
+        "options": { "batching": { "batch": { "batchSize": 1, "batchInterval": 1500 } } }
       },
       "id": "a1000000-0000-4000-8000-000000000008",
       "name": "Twenty Create Company",
