@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { MessageCircle, Loader2, CheckCircle, AlertTriangle } from 'lucide-react';
+import { MessageCircle, Loader2, CheckCircle, AlertTriangle, ToggleLeft, ToggleRight } from 'lucide-react';
 import { apiFetch } from '../../api/apiService';
 import InfoTip from '../common/InfoTip';
 import { getSetupTip, integrationUrls } from '../../constants/integrationSetupTips';
@@ -38,6 +38,8 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   const [pin, setPin] = useState('');
   const [test, setTest] = useState({ to: '', templateName: 'hello_world', language: 'en_US' });
   const [testResult, setTestResult] = useState('');
+  // "Let patients confirm or cancel from WhatsApp" (Confirm / Reschedule / Cancel buttons).
+  const [apptButtons, setApptButtons] = useState(null);
 
   const call = useCallback(async (path, method = 'GET', payload) => {
     const r = await apiFetch(`/whatsapp/connection${path}`, { method, ...(payload ? { body: JSON.stringify(payload) } : {}) });
@@ -47,6 +49,12 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   }, []);
   const reload = useCallback(() => call('').then((x) => { setS(x); setTpl({ templateName: x.templateName || '', templateLanguage: x.templateLanguage || '' }); }), [call]);
   useEffect(() => { reload().catch((e) => setError(e.message)); }, [reload]);
+  useEffect(() => { call('/appointment-buttons').then(setApptButtons).catch(() => setApptButtons(null)); }, [call]);
+  const toggleApptButtons = () => run('apptButtons', async () => {
+    const next = await call('/appointment-buttons', 'PUT', { enabled: !(apptButtons && apptButtons.enabled) });
+    setApptButtons(next);
+    addNotification?.('success', next.enabled ? 'Patients can now confirm or cancel from WhatsApp.' : 'WhatsApp appointment buttons are off.');
+  });
 
   const run = async (what, fn) => {
     setBusy(what); setError('');
@@ -239,6 +247,37 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             </button>
           </form>
         </>
+      ) : null}
+
+      {apptButtons ? (
+        <div className={card} data-testid="whatsapp-appointment-buttons">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h3 className={`font-semibold ${text}`}>Let patients confirm or cancel from WhatsApp</h3>
+              <p className={`mt-1 text-sm ${muted}`}>
+                Appointment reminders get <strong>Confirm</strong>, <strong>Reschedule</strong> and <strong>Cancel</strong> buttons, and booking messages
+                get <strong>Reschedule</strong> and <strong>Cancel</strong>. Confirm marks the appointment confirmed; Reschedule sends a link to pick a new
+                time in the patient portal; Cancel asks once more, then cancels under your usual online-cancellation rules (notice period, late fee).
+                The calendar shows “via WhatsApp” on appointments patients answered this way.
+              </p>
+              {apptButtons.templatesApproved < 2 ? (
+                <p className="mt-2 text-sm text-amber-600 flex gap-2"><AlertTriangle className="w-4 h-4 shrink-0" />
+                  The button messages are waiting for WhatsApp’s approval. Until then, reminders go out as now, without buttons.</p>
+              ) : null}
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!apptButtons.enabled}
+              aria-label="Let patients confirm or cancel from WhatsApp"
+              disabled={busy === 'apptButtons'}
+              onClick={toggleApptButtons}
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {apptButtons.enabled ? <ToggleRight className="w-8 h-8 text-green-500" /> : <ToggleLeft className={`w-8 h-8 ${dark ? 'text-slate-500' : 'text-gray-400'}`} />}
+            </button>
+          </div>
+        </div>
       ) : null}
     </div>
   );
