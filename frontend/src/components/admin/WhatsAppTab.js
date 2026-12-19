@@ -23,6 +23,18 @@ const loadFacebookSdk = (appId, version) => new Promise((resolve, reject) => {
   document.body.appendChild(s);
 });
 
+// Where WhatsApp's check of each message AureonCare created stands.
+const TEMPLATE_STATE = {
+  approved: { words: 'Ready', tone: 'bg-green-500/15 text-green-700 dark:text-green-400' },
+  in_review: { words: 'Being checked by WhatsApp', tone: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' },
+  rejected: { words: 'Not accepted', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
+  paused: { words: 'Paused by WhatsApp', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
+  disabled: { words: 'Turned off by WhatsApp', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
+  missing: { words: 'Not set up', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
+  unknown: { words: 'Checking…', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
+};
+const needsSetup = (t) => !t || ['missing', 'rejected', 'disabled'].includes(t.alert && t.alert.status) || ['missing', 'rejected', 'disabled'].includes(t.test && t.test.status);
+
 const WhatsAppTab = ({ theme, addNotification }) => {
   const dark = theme === 'dark';
   const card = `rounded-xl border p-5 ${dark ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-gray-200'}`;
@@ -36,7 +48,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   const [form, setForm] = useState({ phoneNumberId: '', wabaId: '', accessToken: '', appSecret: '' });
   const [tpl, setTpl] = useState({ templateName: '', templateLanguage: '' });
   const [pin, setPin] = useState('');
-  const [test, setTest] = useState({ to: '', templateName: 'welcome2aureoncare', language: 'en_US' });
+  const [test, setTest] = useState({ to: '', templateName: '', language: '' });
   const [testResult, setTestResult] = useState('');
   // "Let patients confirm or cancel from WhatsApp" (Confirm / Reschedule / Cancel buttons).
   const [apptButtons, setApptButtons] = useState(null);
@@ -151,59 +163,81 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             </div>
           </div>
 
-          <div className={card}>
-            <h3 className={`font-semibold ${text}`}>Alert template</h3>
+          <div className={card} data-testid="wa-messages">
+            <h3 className={`font-semibold ${text}`}>WhatsApp messages</h3>
             <p className={`mt-1 text-sm ${muted}`}>
-              WhatsApp only allows a free-form message within 24 hours of the person last writing to your number. After that, alerts must use a template approved in WhatsApp Manager —
-              category <em>Utility</em>, with two variables: <code>{'{{1}}'}</code> your practice name and <code>{'{{2}}'}</code> the sign-in link — for example
-              “You have a new secure message from {'{{1}}'}. Please sign in to AureonCare at {'{{2}}'} to read it.” Without one, those alerts are skipped.
+              AureonCare created the messages it needs in your WhatsApp account. WhatsApp checks them before first use, usually within minutes and at most 24 hours.
+              Nothing else to set up.
             </p>
-            <div className="mt-3 grid sm:grid-cols-2 gap-3">
-              <div>
-                <label className={`block text-sm ${text}`} htmlFor="wa-tpl">Template name</label>
-                <input id="wa-tpl" className={`${input} mt-1`} placeholder="new_secure_message" value={tpl.templateName} onChange={(e) => setTpl({ ...tpl, templateName: e.target.value })} />
+            <ul className="mt-3 space-y-2">
+              {[['alert', 'New secure message alert'], ['test', 'Test message']].map(([k, label]) => {
+                const st = s.templates && s.templates[k];
+                const { tone, words } = TEMPLATE_STATE[st ? st.status : 'unknown'] || TEMPLATE_STATE.unknown;
+                return (
+                  <li key={k} className="flex items-center justify-between gap-3 text-sm">
+                    <span className={text}>{label}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${tone}`} title={st && st.reason ? st.reason : undefined}>{words}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {s.usingOwnAlertTemplate ? <p className={`mt-2 text-xs ${muted}`}>Alerts use your own template, <code>{s.templateName}</code> ({s.templateLanguage}).</p> : null}
+            {needsSetup(s.templates) ? (
+              <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white inline-flex items-center gap-2`}
+                onClick={() => run('templates', async () => { const r = await call('/templates', 'POST'); await reload();
+                  addNotification?.(r.ok ? 'success' : 'alert', r.ok ? 'Sent to WhatsApp for checking.' : 'WhatsApp did not accept the messages. See the note above.'); })}>
+                {busy === 'templates' ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Set up again
+              </button>
+            ) : null}
+            <details className="mt-3">
+              <summary className={`text-xs cursor-pointer ${muted}`}>Advanced: use my own alert template</summary>
+              <p className={`mt-2 text-xs ${muted}`}>Only if you made your own <em>Utility</em> template in WhatsApp Manager, with <code>{'{{1}}'}</code> the practice name and <code>{'{{2}}'}</code> the sign-in link.
+                Leave the name empty to go back to AureonCare’s.</p>
+              <div className="mt-2 grid sm:grid-cols-2 gap-3">
+                <input aria-label="Template name" className={input} placeholder="new_secure_message" value={tpl.templateName} onChange={(e) => setTpl({ ...tpl, templateName: e.target.value })} />
+                <input aria-label="Language code" className={input} placeholder="en" value={tpl.templateLanguage} onChange={(e) => setTpl({ ...tpl, templateLanguage: e.target.value })} />
               </div>
-              <div>
-                <label className={`block text-sm ${text}`} htmlFor="wa-lang">Language code</label>
-                <input id="wa-lang" className={`${input} mt-1`} placeholder="en" value={tpl.templateLanguage} onChange={(e) => setTpl({ ...tpl, templateLanguage: e.target.value })} />
-              </div>
-            </div>
-            <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white`} onClick={() => save(tpl, 'Template saved.')}>Save template</button>
+              <button type="button" disabled={!!busy} className={`${btn} mt-2 ${dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800'}`}
+                onClick={() => tpl.templateName.trim()
+                  ? save(tpl, 'Template saved.')
+                  : run('templates', async () => { await call('', 'PATCH', { templateName: '', templateLanguage: '' }); await call('/templates', 'POST'); await reload(); addNotification?.('success', 'Using AureonCare’s alert message again.'); })}>
+                Save
+              </button>
+            </details>
           </div>
 
           <form className={card} data-testid="wa-test" onSubmit={(e) => {
             e.preventDefault();
             setTestResult('');
             run('test', async () => {
-              const r = await call('/test', 'POST', test);
-              setTestResult(`Sent “${r.template}” to ${r.to}. Message ID ${r.messageId}.`);
+              const payload = { to: test.to, ...(test.templateName.trim() ? { templateName: test.templateName.trim(), language: test.language.trim() || undefined } : {}) };
+              const r = await call('/test', 'POST', payload);
+              setTestResult(`Sent to ${r.to}. Check that phone's WhatsApp.`);
               addNotification?.('success', 'Test message sent.');
             });
           }}>
             <h3 className={`font-semibold ${text}`}>Send a test message</h3>
-            <p className={`mt-1 text-sm ${muted}`}>
-              Sends an approved template with no variables to one phone, to check the connection. The default is <code>welcome2aureoncare</code> (language <code>en_US</code>);
-              Meta's ready-made <code>hello_world</code> or a template you created in WhatsApp Manager works too. The template must exist in <em>this number's</em> WhatsApp account,
-              in exactly that language. Only numbers Meta allows can receive messages from a test number.
-            </p>
-            <div className="mt-3 grid sm:grid-cols-3 gap-3">
-              <div>
-                <label className={`block text-sm ${text}`} htmlFor="wa-test-to">Send to (international format)</label>
+            <p className={`mt-1 text-sm ${muted}`}>Type a phone number with its country code and press Send. It should arrive in WhatsApp within seconds.</p>
+            <div className="mt-3 flex flex-col sm:flex-row gap-3 sm:items-end">
+              <div className="flex-1">
+                <label className={`block text-sm ${text}`} htmlFor="wa-test-to">Send to</label>
                 <input id="wa-test-to" className={`${input} mt-1`} placeholder="+49 176 1234567" inputMode="tel" required value={test.to} onChange={(e) => setTest({ ...test, to: e.target.value })} />
               </div>
-              <div>
-                <label className={`block text-sm ${text}`} htmlFor="wa-test-tpl">Template name</label>
-                <input id="wa-test-tpl" className={`${input} mt-1`} required value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
-              </div>
-              <div>
-                <label className={`block text-sm ${text}`} htmlFor="wa-test-lang">Language code</label>
-                <input id="wa-test-lang" className={`${input} mt-1`} required value={test.language} onChange={(e) => setTest({ ...test, language: e.target.value })} />
-              </div>
+              <button type="submit" disabled={!!busy || (s.templates && s.templates.test && s.templates.test.status !== 'approved' && !test.templateName.trim())}
+                className={`${btn} bg-cyan-700 text-white inline-flex items-center gap-2 justify-center`}>
+                {busy === 'test' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />} Send test message
+              </button>
             </div>
-            <button type="submit" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white inline-flex items-center gap-2`}>
-              {busy === 'test' ? <Loader2 className="w-4 h-4 animate-spin" /> : <MessageCircle className="w-4 h-4" />} Send test message
-            </button>
+            {s.templates && s.templates.test && s.templates.test.status === 'in_review' && !test.templateName.trim()
+              ? <p className={`mt-2 text-xs ${muted}`}>Available once WhatsApp has checked the test message (see above).</p> : null}
             {testResult ? <p className="mt-2 text-sm text-green-600 flex gap-2"><CheckCircle className="w-4 h-4 shrink-0" /> {testResult}</p> : null}
+            <details className="mt-3">
+              <summary className={`text-xs cursor-pointer ${muted}`}>Advanced: send a different template</summary>
+              <div className="mt-2 grid sm:grid-cols-2 gap-3">
+                <input aria-label="Template name" className={input} placeholder="hello_world" value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
+                <input aria-label="Language code" className={input} placeholder="en_US" value={test.language} onChange={(e) => setTest({ ...test, language: e.target.value })} />
+              </div>
+            </details>
           </form>
 
           <button type="button" disabled={!!busy} className={`${btn} ${dark ? 'bg-slate-700 text-slate-200' : 'bg-gray-100 text-gray-800'}`} onClick={disconnect}>Disconnect number</button>

@@ -33,12 +33,15 @@ require(path.join(BACKEND, 'server.js'));
 const sent = [];
 let rejectToken = false;
 let seq = 0;
+const created = [];
 wa.setTransport(async (method, p, { token, body } = {}) => {
   if (method === 'GET' && /^\d+$/.test(p)) {
     return rejectToken ? { ok: false, status: 401, body: { error: { message: 'Invalid OAuth access token' } } }
       : { ok: true, status: 200, body: { display_phone_number: '+44 20 7946 0000', verified_name: 'Alpha Clinic' } };
   }
   if (method === 'POST' && /subscribed_apps$/.test(p)) return { ok: true, status: 200, body: { success: true } };
+  if (method === 'POST' && /message_templates$/.test(p)) { created.push(body); return { ok: true, status: 200, body: { id: `tpl.${++seq}`, status: 'PENDING' } }; }
+  if (method === 'GET' && /message_templates$/.test(p)) return { ok: true, status: 200, body: { data: created.map((t) => ({ name: t.name, language: t.language, status: 'APPROVED' })) } };
   if (method === 'POST' && /\/messages$/.test(p)) { sent.push({ token, ...body }); return { ok: true, status: 200, body: { messages: [{ id: `wamid.${++seq}` }] } }; }
   return { ok: false, status: 404, body: { error: { message: 'unexpected ' + p } } };
 });
@@ -102,6 +105,16 @@ const report = (err) => {
   check('...the token is stored encrypted', row && !row.token_ciphertext.includes(TOKEN.slice(4, 20)));
   const got = await call('GET', '/api/whatsapp/connection', A.admin.token);
   check('...and never returned', got.status === 200 && !JSON.stringify(got.body).includes(TOKEN) && got.body.connected);
+  // One-click: AureonCare creates its two messages in the practice's own WhatsApp account.
+  check('...both messages are created in the practice\'s WhatsApp account, as Utility',
+    created.map((t) => t.name).sort().join(',') === 'aureoncare_connection_check,aureoncare_message_alert' && created.every((t) => t.category === 'UTILITY' && t.language === 'en'));
+  check('...the alert template is chosen automatically', got.body.templateName === 'aureoncare_message_alert' && got.body.templateLanguage === 'en');
+  check('...and their review status is shown', got.body.templates && got.body.templates.alert.status === 'approved' && got.body.templates.test.status === 'approved');
+  const again = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
+  check(`"Set up again" works (got ${again.status})`, again.status === 200 && again.body.templates && again.body.templates.alert.status === 'approved');
+  check('...and a doctor cannot run it', (await call('POST', '/api/whatsapp/connection/templates', A.doctor.token)).status === 403);
+  check('Meta errors read as plain advice', /not approved this message yet/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation'))
+    && /payment method/.test(wa.friendlySendError('(#131042) Business eligibility payment issue')));
   const taken = await call('POST', '/api/whatsapp/connection', B.admin.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN });
   check(`another practice cannot claim the same number (got ${taken.status})`, taken.status === 409);
   check('another practice sees no connection', (await call('GET', '/api/whatsapp/connection', B.admin.token)).body.connected === false);
@@ -110,9 +123,9 @@ const report = (err) => {
   check('a doctor cannot send a test message', (await call('POST', '/api/whatsapp/connection/test', A.doctor.token, { to: '+49 176 1234567' })).status === 403);
   const tm = await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+49 176 1234567' });
   const last = sent.at(-1);
-  check(`the admin sends the default welcome2aureoncare template to the number typed in (got ${tm.status})`, tm.status === 200 && tm.body.sent === true
+  check(`the admin sends AureonCare's own check message to the number typed in (got ${tm.status})`, tm.status === 200 && tm.body.sent === true
     && /^wamid\./.test(tm.body.messageId) && sent.length === before + 1 && last.to === '491761234567' && last.type === 'template'
-    && last.template.name === 'welcome2aureoncare' && last.template.language.code === 'en_US' && last.token === TOKEN);
+    && last.template.name === 'aureoncare_connection_check' && last.template.language.code === 'en' && last.token === TOKEN);
   check('...and the reply masks the number', tm.body.to.endsWith('4567') && !tm.body.to.includes('1761'));
   const tm2 = await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+49 176 1234567', templateName: 'welcome2aureoncare', language: 'en_US' });
   check('a template the practice created can be used', tm2.status === 200 && sent.at(-1).template.name === 'welcome2aureoncare');
@@ -155,6 +168,8 @@ const report = (err) => {
 
   await pool.query(`UPDATE ${A.schema}.whatsapp_contacts SET last_inbound_at = now() - interval '2 days'`);
   await pool.query(`DELETE FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert'`);
+  // As if AureonCare's alert template could not be created: no template at all.
+  await pool.query('UPDATE public.practice_whatsapp SET template_name = NULL, template_language = NULL WHERE practice_id = $1', [A.practiceId]);
   await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'Outside the window' });
   check('outside the 24-hour window with no template: nothing is sent', sent.length === 1
     && (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert' AND status = 'skipped'`)).rows[0].n === 1);

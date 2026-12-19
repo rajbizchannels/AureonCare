@@ -89,8 +89,8 @@ Then **redeploy**, so the variables take effect. Never paste the secret into cod
       number**, with the test **Phone number ID**, **WhatsApp Business Account ID** and a token from *API Setup* (A5).
    2. In *API Setup*, add your own phone under **To** and verify it.
    3. Start recording the screen, with WhatsApp (web, or your phone held to the camera) visible.
-   4. In AureonCare, **Settings → WhatsApp → Send a test message**: your number, template `hello_world`, language
-      `en_US` (or your own approved template, such as `welcome2aureoncare`), then **Send test message**.
+   4. In AureonCare, **Settings → WhatsApp → Send a test message**: your number, then **Send test message**. (Under
+      *Advanced* you can send `hello_world` / `en_US` or another template instead.)
    5. Show the green *Sent … Message ID …* line, then the message arriving in WhatsApp. Stop recording.
    Never show an access token on screen in the video.
 3. For each permission, describe the use: *"Practices connect their own WhatsApp Business number in AureonCare
@@ -193,25 +193,28 @@ its own number.
 
 Check Meta's current rate card for your countries.
 
-### B4. Approve the alert template (one per language)
-WhatsApp Manager → **Message templates → Create template**:
+### B4. Messages are set up automatically
+Nothing to do. When a practice connects (Connect WhatsApp, or its own token), AureonCare creates two **Utility**
+templates in the practice's own WhatsApp account, in English (`en`):
 
-1. Category **Utility**. Type *Default* / *Custom*.
-2. Name: `new_secure_message`. Use the same name for every language.
-3. Language: e.g. *English (UK)* → code `en_GB`. Add one template per language the practice's patients use: same name,
-   different language.
-4. Body. Meta rejects a body that **starts or ends with a variable**, and promotional wording gets the template
-   recategorised as *Marketing*. Suggested body:
-   > You have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it.
+| Template | Used for |
+|---|---|
+| `aureoncare_message_alert` | "Hello, you have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it." Sent when the person has not written in the last 24 hours. |
+| `aureoncare_connection_check` | The **Send a test message** button. |
 
-   Sample values: `{{1}}` = `Alpha Clinic`, `{{2}}` = `https://app.aureoncare.tech`.
-5. Footer (optional): `Reply STOP to stop these alerts.`
-6. Submit. Approval normally takes minutes to 24 hours.
-7. In AureonCare → Settings → WhatsApp → **Alert template**: name `new_secure_message`, language code (e.g. `en_GB`)
-   → **Save template**.
+Templates belong to one WhatsApp account, which is why AureonCare's own templates (such as `welcome2aureoncare`) cannot
+be sent from a practice's number, and why these are created per practice.
 
-Without an approved template, an alert is sent only to people who wrote to the number in the last 24 hours. Others are
-skipped, which shows as "not delivered" in the counts.
+**Settings → WhatsApp → WhatsApp messages** shows where WhatsApp's check stands for each: *Ready*, *Being checked by
+WhatsApp* (minutes, up to 24 hours) or *Not accepted*. While an item reads *Not set up* or *Not accepted*, a **Set up
+again** button re-creates it. A practice connected before this existed sees *Not set up* once: one click on **Set up
+again** fixes that.
+
+Until the alert template is *Ready*, alerts reach only people who wrote to the number in the last 24 hours; the rest show
+as "not delivered" in the counts.
+
+*Advanced:* a practice that made its own Utility template can enter its name and language under **Advanced: use my own
+alert template** (`{{1}}` practice name, `{{2}}` sign-in link). Saving an empty name goes back to AureonCare's.
 
 ### B5. Tell people how to switch on alerts
 Staff use **My notifications → WhatsApp alerts**; patients use the **portal profile → WhatsApp alerts**. In both:
