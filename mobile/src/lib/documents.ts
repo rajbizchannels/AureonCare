@@ -17,7 +17,9 @@ export type DocRef =
   | { kind: 'mealPlan'; planId: string; title?: string | null }
   | { kind: 'sickNote'; noteId: string; reference?: string | null }
   /** A document filed into the chart from a secure message (any file type). */
-  | { kind: 'record'; recordId: string; attachmentId: string; name?: string | null };
+  | { kind: 'record'; recordId: string; attachmentId: string; name?: string | null }
+  /** A file sent in a secure-messaging conversation; staff and patients use the same path. */
+  | { kind: 'messageAttachment'; attachmentId: string; name?: string | null };
 
 /** Who is downloading: a portal session must use the patient-portal routes. */
 export interface DocActor {
@@ -31,6 +33,7 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The API path (after `/api`) for a document, or throws when the actor cannot reach it. */
 export function documentPath(doc: DocRef, actor: DocActor): string {
+  if (doc.kind === 'messageAttachment') return `/messages/attachments/${enc(doc.attachmentId)}`;
   const pid = actor.patientId ? enc(actor.patientId) : '';
   if (actor.portal && !pid) throw new Error('A patient is required to download this document.');
   switch (doc.kind) {
@@ -101,6 +104,8 @@ export function documentFilename(doc: DocRef): string {
       return safeFilename(`sick-note-${doc.reference || doc.noteId}`);
     case 'record':
       return safeFilename(doc.name, 'document', 'pdf');
+    case 'messageAttachment':
+      return safeFilename(doc.name, 'attachment', 'pdf');
   }
 }
 

@@ -27,6 +27,7 @@ import { PatientHomeScreen } from '@/screens/patient/HomeScreen';
 import { PatientVisitsScreen } from '@/screens/patient/VisitsScreen';
 import { PatientPaperworkScreen } from '@/screens/patient/PaperworkScreen';
 import { StaffTodayScreen } from '@/screens/staff/TodayScreen';
+import { ApprovalsScreen } from '@/screens/staff/ApprovalsScreen';
 import { StaffScheduleScreen } from '@/screens/staff/ScheduleScreen';
 import { StaffPatientsScreen } from '@/screens/staff/PatientsScreen';
 import { StaffOrdersScreen } from '@/screens/staff/OrdersScreen';
@@ -404,6 +405,13 @@ const MORE_ROWS: {
     // Accounts → Payments (view). Recording and voiding are gated again inside.
     requires: (c) => c.role !== 'patient' && canViewPayments(c.role),
   },
+  {
+    key: 'approvals',
+    label: 'Approvals',
+    screen: 'Approvals',
+    // Patient uploads awaiting review: staff who can read charts only.
+    requires: (c) => c.role !== 'patient' && c.can('ehr'),
+  },
   { key: 'notifications', label: 'Notifications', screen: 'Notifications' },
   {
     key: 'forms',
@@ -510,6 +518,7 @@ const DETAIL_SCREENS: { name: string; title: string; component: React.ComponentT
   { name: 'Classes', title: 'Classes', component: PatientClassesScreen },
   { name: 'Recalls', title: 'Recalls due', component: RecallsScreen },
   { name: 'Waitlist', title: 'Waitlist', component: StaffWaitlistScreen },
+  { name: 'Approvals', title: 'Approvals', component: ApprovalsScreen },
   { name: 'Invoices', title: 'Invoices and payments', component: StaffInvoicesScreen },
   { name: 'DeleteAccount', title: 'Delete my account', component: DeleteAccountScreen },
   { name: 'MealPlan', title: 'Meal plan', component: PatientMealPlanScreen },
