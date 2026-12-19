@@ -24,7 +24,7 @@
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "a1000000-0000-4000-8000-000000000011", "name": "market", "value": "UK", "type": "string" },
+            { "id": "a1000000-0000-4000-8000-000000000011", "name": "market", "value": "EU", "type": "string" },
             { "id": "a1000000-0000-4000-8000-000000000012", "name": "specialty", "value": "dental", "type": "string" },
             { "id": "a1000000-0000-4000-8000-000000000013", "name": "hqCountry", "value": "GB", "type": "string" },
             { "id": "a1000000-0000-4000-8000-000000000014", "name": "keywords", "value": "=[\"dental practice\",\"dentist\"]", "type": "array" },
