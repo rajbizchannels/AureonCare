@@ -164,6 +164,7 @@ export const modulePermissions = {
   practiceManagement: 'appointments', // Requires appointments.view
   providerManagement: 'patients', // Requires patients.view
   ehr: 'ehr', // Requires ehr.view
+  uploadReview: 'ehr', // Patient uploads awaiting review: the chart's own permission
   telehealth: 'appointments', // Requires appointments.view
   rcm: 'rcm', // Requires rcm.view
   accounts: 'accounts', // Requires accounts.view
