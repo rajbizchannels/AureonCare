@@ -1586,13 +1586,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       {showUploadForm && (
         <MedicalRecordUploadForm
+          portal
           patientId={user.id}
           theme={theme}
           providers={providers}
           onSuccess={(record) => {
             setShowUploadForm(false);
             fetchMedicalRecords();
-            addNotification('success', 'Medical record uploaded successfully!');
+            addNotification('success', 'Sent to your care team. It shows in your records as "awaiting review" until the practice checks it.');
           }}
           onCancel={() => setShowUploadForm(false)}
         />

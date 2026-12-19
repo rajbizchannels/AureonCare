@@ -51,6 +51,7 @@ const fileAttachment = async (client, {
   disposition,
   documentAction,
   note,
+  title,
 }) => {
   const target = resolveDisposition(actor.kind, disposition);
 
@@ -108,7 +109,7 @@ const fileAttachment = async (client, {
       // provider_id is a users FK, so a patient-sent document has no provider.
       fromPatient ? null : actor.id,
       fromPatient ? 'Patient Upload' : 'Clinical Document',
-      fileName,
+      title || fileName,
       note || `Shared in secure message: ${thread.subject}`,
       JSON.stringify(attachmentMeta),
       messageId,
