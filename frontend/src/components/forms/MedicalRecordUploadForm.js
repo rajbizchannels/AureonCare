@@ -2,13 +2,30 @@ import React, { useState, useEffect } from 'react';
 import { Upload, X, FileText, Image, File, Calendar } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
-import { apiFetch } from '../../api/apiService';
+import api, { apiFetch } from '../../api/apiService';
 import ThemedSelect from './ThemedSelect';
 import { guidelineText, noteFor } from '../../utils/uploadGuidelines';
 import { useOptionalApp } from '../../context/AppContext';
 import useAcceptedTypes, { refusalFor } from '../../hooks/useAcceptedTypes';
 
-const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'light', providers = [] }) => {
+const readFileAsBase64 = (file) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    reader.readAsDataURL(file);
+  });
+
+/** Secure messaging's per-file cap, which a portal upload travels through. */
+const PORTAL_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * `portal`: the patient is uploading from their portal. The staff endpoint is not theirs
+ * to call, so the file goes to their care team as a secure message instead, the way the
+ * mobile app sends it. The server files it in their records as "awaiting review", which
+ * puts it in the practice's Approvals queue.
+ */
+const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'light', providers = [], portal = false }) => {
   const acceptLists = useAcceptedTypes('medical_records');
   const lang = useOptionalApp()?.language || 'en';
   const { logFormView, logCreate, logError, startAction } = useAudit();
@@ -34,13 +51,14 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
 
   // Which cloud destinations are available to offer.
   useEffect(() => {
+    if (portal) return undefined; // patients do not choose where the practice stores files
     let cancelled = false;
     apiFetch('/backup/cloud/providers')
       .then(r => (r.ok ? r.json() : { providers: [] }))
       .then(d => { if (!cancelled) setStorageProviders(d.providers || []); })
       .catch(() => { if (!cancelled) setStorageProviders([]); });
     return () => { cancelled = true; };
-  }, []);
+  }, [portal]);
 
   // Log form view on mount
   useEffect(() => {
@@ -71,8 +89,8 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
     const file = e.target.files[0];
     if (file) {
       // Validate file size (10MB limit)
-      if (file.size > 10 * 1024 * 1024) {
-        setError('File size must be less than 10MB');
+      if (file.size > (portal ? PORTAL_MAX_BYTES : 10 * 1024 * 1024)) {
+        setError(`File size must be less than ${portal ? 5 : 10}MB`);
         return;
       }
 
@@ -116,6 +134,43 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
     setShowConfirmation(true);
   };
 
+  const sendAsPatient = async () => {
+    const team = await api.getMessageCareTeam();
+    const members = Array.isArray(team) ? team.filter((m) => m && m.id) : [];
+    const recipient = members.find((m) => m.id === formData.providerId) || members[0];
+    if (!recipient) {
+      throw new Error('Your practice has not set up anyone to receive documents yet. Please contact the practice.');
+    }
+    const title = formData.title.trim();
+    const description = formData.description.trim();
+    const thread = await api.createMessageThread({
+      subject: `Document: ${title}`,
+      body: description || `I have uploaded "${title}" for my records.`,
+      participants: [{ kind: recipient.kind || 'user', id: recipient.id }],
+    });
+    const sent = await api.sendMessage(thread.id, {
+      body: `Attached: ${formData.file.name}`,
+      attachments: [{
+        fileName: formData.file.name,
+        mimeType: formData.file.type || 'application/octet-stream',
+        contentBase64: await readFileAsBase64(formData.file),
+        disposition: 'records',
+        title,
+        note: description || title,
+      }],
+    });
+    const refused = (sent && sent.refused) || [];
+    const held = (sent && sent.held) || [];
+    if (refused.length) throw new Error(refused.map((r) => r.message).filter(Boolean).join(' ') || 'This file was not accepted.');
+    setFormData((f) => ({ ...f, title: '', description: '', file: null }));
+    setPreview(null);
+    if (held.length) {
+      setNotice(held.map((h) => h.message).filter(Boolean).join(' ') || 'The file is being held for a security review.');
+      return;
+    }
+    if (onSuccess) onSuccess({ threadId: thread.id, pendingReview: true });
+  };
+
   const handleActualSubmit = async () => {
     setUploading(true);
     setError('');
@@ -128,6 +183,18 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
       fileSize: formData.file?.size,
       fileType: formData.file?.type,
     };
+
+    if (portal) {
+      try {
+        await sendAsPatient();
+      } catch (error) {
+        console.error('Upload error:', error);
+        setError(error.message || 'Failed to upload file');
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
 
     try {
       const uploadFormData = new FormData();
@@ -373,7 +440,7 @@ const MedicalRecordUploadForm = ({ patientId, onSuccess, onCancel, theme = 'ligh
 
         {/* Storage destination — only worth showing once somewhere else to
             put the file exists. */}
-        {storageProviders.length > 0 && (
+        {!portal && storageProviders.length > 0 && (
           <div>
             <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
               Store in

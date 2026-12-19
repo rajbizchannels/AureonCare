@@ -9,9 +9,46 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import type { ApiClient, Disposition, Message, OutgoingAttachment, Thread } from '@/lib/api';
 import { Loading } from '@/components/ui';
+import { useDocument } from '@/components/DocumentActions';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
+
+/**
+ * A file in a message: tap to open it in the phone's viewer (PDF or image),
+ * long-press to share. Held or blocked files answer with the server's reason.
+ */
+const AttachmentLink: React.FC<{
+  id: string;
+  name: string;
+  mine: boolean;
+  onError: (message: string | null) => void;
+}> = ({ id, name, mine, onError }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { busy, view, share } = useDocument({ kind: 'messageAttachment', attachmentId: id, name }, onError);
+  return (
+    <Pressable
+      onPress={view}
+      onLongPress={share}
+      disabled={busy !== null}
+      accessibilityRole="button"
+      accessibilityLabel={`Open ${name}`}
+      accessibilityHint="Long-press to share"
+      hitSlop={4}
+      style={({ pressed }) => [styles.attachment, pressed && { opacity: 0.6 }]}
+    >
+      {busy ? (
+        <ActivityIndicator size="small" color={mine ? colors.onAccent : colors.accent} />
+      ) : (
+        <Paperclip size={13} color={mine ? colors.onAccent : colors.accent} />
+      )}
+      <Text numberOfLines={1} style={[styles.attachmentName, styles.attachmentLink, mine && styles.bodyMine]}>
+        {name}
+      </Text>
+    </Pressable>
+  );
+};
 
 const FILING_LABEL: Record<string, string> = {
   patient_records: 'Filed to Patient Records',
@@ -192,12 +229,7 @@ export const Conversation: React.FC<{
                     )}
 
                     {item.attachments.map((a) => (
-                      <View key={a.id} style={styles.attachment}>
-                        <Paperclip size={13} color={mine ? colors.onAccent : colors.accent} />
-                        <Text numberOfLines={1} style={[styles.attachmentName, mine && styles.bodyMine]}>
-                          {a.fileName}
-                        </Text>
-                      </View>
+                      <AttachmentLink key={a.id} id={a.id} name={a.fileName} mine={mine} onError={setError} />
                     ))}
 
                     {/* Where the document was filed — the sender should never
@@ -311,8 +343,9 @@ const useStyles = makeStyles((c, t) => StyleSheet.create({
   bodyMine: { color: c.onAccent },
   withdrawn: { ...type.base, color: c.textSecondary, fontStyle: 'italic' },
   inlineRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  attachment: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  attachment: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, minHeight: 32 },
   attachmentName: { ...type.xs, color: c.accent, flex: 1 },
+  attachmentLink: { textDecorationLine: 'underline' },
   filing: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   filingText: { ...type.xs, color: c.textSecondary },
   error: { ...type.sm, color: c.danger, paddingHorizontal: space.lg, paddingBottom: space.sm },

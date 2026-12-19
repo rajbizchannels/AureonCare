@@ -790,6 +790,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
           disposition: att.disposition,
           documentAction: att.documentAction,
           note: att.note,
+          title: typeof att.title === 'string' ? att.title.trim().slice(0, 200) : null,
         })
       );
       stored.push({ sha: scan.sha256, area: 'messages', refTable: 'message_attachments', refId: storedRow.rows[0].id, fileName });

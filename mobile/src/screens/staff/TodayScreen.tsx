@@ -332,6 +332,16 @@ export const StaffTodayScreen: React.FC<{ navigation?: Nav }> = ({ navigation })
               <Text style={styles.queueHint}>Sent through secure messaging</Text>
             </View>
             <Chip label={String(queue.length)} tone="warning" />
+            <Pressable
+              onPress={() => navigation?.navigate('Approvals')}
+              accessibilityRole="button"
+              accessibilityLabel="Open the approvals queue"
+              hitSlop={8}
+              style={({ pressed }) => [styles.viewAll, pressed && styles.pressed]}
+            >
+              <Text style={styles.viewAllText}>View all</Text>
+              <ChevronRight size={14} color={colors.accent} />
+            </Pressable>
           </View>
 
           <View style={styles.queueRows}>
@@ -484,6 +494,8 @@ const Stat: React.FC<{ label: string; value: number }> = ({ label, value }) => {
 };
 
 const useStyles = makeStyles((c, t) => StyleSheet.create({
+  viewAll: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 40, paddingLeft: space.sm },
+  viewAllText: { ...type.sm, color: c.accent, fontWeight: '600' },
   fill: { flex: 1, minWidth: 0 },
   stats: { flexDirection: 'row', gap: space.sm },
   stat: {
