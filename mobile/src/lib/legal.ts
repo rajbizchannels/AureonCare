@@ -1,14 +1,20 @@
 /**
- * Public legal pages, served from the marketing site (frontend/public/*.html).
+ * Public legal pages linked from More → About (the subprocessor list is
+ * linked from the privacy policy). Pages served by the web app at app.aureoncare.tech (frontend/public/*.html).
  * Both stores require the privacy policy to be reachable from inside the app,
  * not only from the listing.
  */
 export const LEGAL_LINKS: readonly { label: string; url: string }[] = [
-  { label: 'Privacy policy', url: 'https://aureoncare.tech/privacy.html' },
-  { label: 'Terms of service', url: 'https://aureoncare.tech/terms.html' },
-  { label: 'Subprocessors', url: 'https://aureoncare.tech/subprocessors.html' },
-  { label: 'Deleting your account', url: 'https://aureoncare.tech/delete-account.html' },
+  { label: 'Privacy policy', url: 'https://app.aureoncare.tech/privacy.html' },
+  { label: 'Terms of service', url: 'https://app.aureoncare.tech/terms.html' },
 ];
+
+/**
+ * The public account-deletion page. The app shows the same information on
+ * its own Delete my account screen; this URL is for the store listings
+ * (Google Play requires a web page reachable without the app).
+ */
+export const DELETE_ACCOUNT_URL = 'https://app.aureoncare.tech/delete-account.html';
 
 /**
  * Account deletion by email, the fallback to the in-app deletion (More →

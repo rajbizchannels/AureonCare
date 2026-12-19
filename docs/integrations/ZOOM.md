@@ -23,6 +23,6 @@ Test Flow: Log in as Provider → Telehealth → open appointment → click "Sta
 
  Support
 Email: info@aureoncare.tech
-Privacy Policy: https://aureoncare.tech/privacy-policy
-Terms of Service: https://aureoncare.tech/terms-of-service
+Privacy Policy: https://app.aureoncare.tech/privacy.html
+Terms of Service: https://app.aureoncare.tech/terms.html
 Documentation: https://aureoncare.tech/docs/guides/zoom-integration.html

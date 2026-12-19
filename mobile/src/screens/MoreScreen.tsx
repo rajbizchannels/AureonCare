@@ -6,6 +6,9 @@ import {
   authenticate, biometricsEnabled, biometricSupport, setBiometricsEnabled, type BiometricSupport,
 } from '@/lib/biometrics';
 import { LEGAL_LINKS } from '@/lib/legal';
+import Constants from 'expo-constants';
+
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 import { useSession } from '@/context/SessionContext';
 import { Card, Divider, SectionLabel, Segmented } from '@/components/ui';
 import { fullName } from '@/lib/useResource';
@@ -225,7 +228,7 @@ export const MoreScreen: React.FC<{
             onPress={onDeleteAccount}
             accessibilityRole="button"
             accessibilityLabel="Delete my account"
-            accessibilityHint="Shows what is deleted and what is kept, then asks you to confirm"
+            accessibilityHint="Explains what is deleted and what is kept, then asks you to confirm"
             style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
           >
             <Text style={[styles.rowLabel, styles.dangerLabel]}>Delete my account</Text>
@@ -233,16 +236,6 @@ export const MoreScreen: React.FC<{
           </Pressable>
         </Card>
       </View>
-
-      {!isPatient && (
-        <Card style={styles.note}>
-          <Text style={styles.noteText}>
-            What you see is set by your role, and the server checks it again on every
-            request. Authoring — form templates, custom reports, plans and backups — stays
-            on the web app, where there is room to get it right.
-          </Text>
-        </Card>
-      )}
 
       <Pressable
         onPress={confirmSignOut}
@@ -253,6 +246,7 @@ export const MoreScreen: React.FC<{
         <LogOut size={17} color={colors.danger} />
         <Text style={styles.signOutLabel}>{signingOut ? 'Signing out…' : 'Sign out'}</Text>
       </Pressable>
+      <Text style={styles.version}>AureonCare {APP_VERSION}</Text>
     </ScrollView>
   );
 };
@@ -296,6 +290,7 @@ const useStyles = makeStyles((c) => StyleSheet.create({
   rowValue: { ...type.sm, color: c.textMuted, maxWidth: '50%' },
   note: { backgroundColor: 'transparent', borderStyle: 'dashed' },
   noteText: { ...type.sm, color: c.textMuted },
+  version: { ...type.xs, color: c.textMuted, textAlign: 'center' },
   signOut: {
     minHeight: 50,
     borderRadius: radius.md,

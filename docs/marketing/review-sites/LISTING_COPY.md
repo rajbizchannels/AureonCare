@@ -231,7 +231,7 @@ Describe controls, not certifications:
 - Self-serve data processing agreement and a public subprocessor list.
 - HIPAA Security Rule safeguards: unique logins, automatic sign-out after inactivity, two-factor
   authentication, an append-only audit trail of every chart read and change kept six years, encryption in
-  transit and at rest (https://aureoncare.tech/hipaa.html).
+  transit and at rest (https://app.aureoncare.tech/hipaa.html).
 - 42 CFR Part 2 support for substance use disorder records: consent-gated disclosure, emergency
   disclosure with a reason, the redisclosure notice on documents, and an accounting of disclosures the
   patient can see.
