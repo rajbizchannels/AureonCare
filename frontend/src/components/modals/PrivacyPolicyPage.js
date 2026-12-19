@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ArrowLeft, Shield, ChevronDown, ChevronRight, Lock, Eye, FileText, Users, Globe, Trash2, Download, AlertCircle, Mail } from 'lucide-react';
 
 const EFFECTIVE_DATE = 'February 28, 2026';
-const LAST_UPDATED = 'February 28, 2026';
+const LAST_UPDATED = 'December 19, 2026';
 const CONTACT_EMAIL = 'privacy@aureoncare.tech';
 const CONTACT_ADDRESS = 'RAJ Technologies, Privacy Office, 97816 Lohr am Main, BY, Germany';
 const DPO_EMAIL = 'dpo@aureoncare.tech';
@@ -160,6 +160,8 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
             </ul>
             <p className="mt-2 font-semibold">All other uses and disclosures require your written authorization.</p>
             <p>You may revoke a written authorization at any time by contacting us at <a href={`mailto:${HIPAA_PRIVACY_OFFICER}`} className="text-purple-500 hover:underline">{HIPAA_PRIVACY_OFFICER}</a>. Revocation does not affect disclosures already made in reliance on your authorization.</p>
+            <p className="mt-2 font-semibold">Requests from public authorities</p>
+            <p>When a court, police force, regulator or other public authority asks us for personal data, our Privacy Officer first checks that the request has a valid legal basis and comes from an authority with jurisdiction. Where the law allows, we refer the request to the practice that holds your records and tell them promptly. We decline or challenge requests that are invalid, too broad or unlawful, including requests that conflict with HIPAA, 42 CFR Part 2 or the GDPR; Part 2 records are released only under a court order that meets Part 2&apos;s rules. We disclose only the minimum information the request legally requires, and we keep a record of every request, our response, the legal reasoning and the people involved for six years.</p>
           </Section>
 
           {/* ── 5. Data Sharing ── */}
