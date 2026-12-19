@@ -27,6 +27,7 @@ export const MessagesScreen: React.FC = () => {
   const { gutter } = useLayout();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   // A tapped push notification passes the thread to open (lib/push.ts).
   const route = useRoute();
   const wantedThread = (route.params as { threadId?: string } | undefined)?.threadId ?? null;
@@ -43,13 +44,16 @@ export const MessagesScreen: React.FC = () => {
       try {
         const rows = await api.listThreads({ status: 'open' });
         setThreads(rows);
+        setError(null);
         // Keep the open conversation's own row fresh (unread, status) without
         // yanking the reader out of it.
         setSelected((current) =>
           current ? rows.find((r) => r.id === current.id) ?? current : current
         );
-      } catch {
-        // A failed background refresh must not interrupt someone mid-reply.
+      } catch (e) {
+        // A failed background refresh must not interrupt someone mid-reply, but an
+        // empty list must not pass for "no conversations" when loading failed.
+        setError(e instanceof Error && e.message ? e.message : 'Something went wrong.');
         if (!quiet) setThreads([]);
       } finally {
         if (!quiet) setLoading(false);
@@ -107,6 +111,7 @@ export const MessagesScreen: React.FC = () => {
             threads={threads}
             loading={loading}
             refreshing={refreshing}
+            error={threads.length === 0 ? error : null}
             onRefresh={() => {
               setRefreshing(true);
               void load(true);

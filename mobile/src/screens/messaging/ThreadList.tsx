@@ -37,7 +37,8 @@ export const ThreadList: React.FC<{
   selectedId?: string | null;
   meId?: string;
   emptyHint: string;
-}> = ({ threads, loading, refreshing, onRefresh, onSelect, selectedId, meId, emptyHint }) => {
+  error?: string | null;
+}> = ({ threads, loading, refreshing, onRefresh, onSelect, selectedId, meId, emptyHint, error }) => {
   const { colors } = useTheme();
   const styles = useStyles();
   if (loading && threads.length === 0) return <Loading />;
@@ -50,11 +51,19 @@ export const ThreadList: React.FC<{
         <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} />
       }
       ListEmptyComponent={
-        <EmptyState
-          icon={<MessageSquare size={36} color={colors.textFaint} />}
-          title="No conversations yet"
-          hint={emptyHint}
-        />
+        error ? (
+          <EmptyState
+            icon={<MessageSquare size={36} color={colors.textFaint} />}
+            title="Messages could not be loaded"
+            hint={`${error} Pull down to try again.`}
+          />
+        ) : (
+          <EmptyState
+            icon={<MessageSquare size={36} color={colors.textFaint} />}
+            title="No conversations yet"
+            hint={emptyHint}
+          />
+        )
       }
       contentContainerStyle={threads.length === 0 ? styles.emptyContainer : undefined}
       renderItem={({ item }) => {
