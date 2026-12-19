@@ -302,9 +302,19 @@ const AppProvider = ({ children }) => {
     if (!isAuthenticated) return undefined;
     let last = 0;
     const check = async () => {
+      // Closing a file picker hands focus back to the page: that is someone mid-upload,
+      // not someone returning to a stale tab, so it is no time to re-check the session.
+      const active = typeof document !== 'undefined' ? document.activeElement : null;
+      if (active && active.tagName === 'INPUT' && active.type === 'file') return;
       if (Date.now() - last < 30 * 1000) return;
       last = Date.now();
-      const who = await sessionFromServer();
+      let who = await sessionFromServer();
+      // One failed look-up (a dropped request as the tab wakes) must not sign anyone out:
+      // ask again before believing the session has gone.
+      if (!who) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        who = await sessionFromServer();
+      }
       if (!who) dropSession(getTranslations(getCurrentLanguage()).appSessionEnded || 'Your session has ended. Please sign in again.');
       else if (user && String(who.id) !== String(user.id)) {
         dropSession(getTranslations(getCurrentLanguage()).appSignedOutDifferentUser || 'Someone signed in as a different user in another tab, so this tab was signed out.');

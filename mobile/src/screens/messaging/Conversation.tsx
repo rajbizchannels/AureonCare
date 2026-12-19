@@ -9,7 +9,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import type { ApiClient, Disposition, Message, OutgoingAttachment, Thread } from '@/lib/api';
 import { Loading } from '@/components/ui';
-import { useDocument } from '@/components/DocumentActions';
+import { DocumentPreviewModal, useDocumentPreview } from '@/components/DocumentPreview';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
@@ -22,27 +22,21 @@ const AttachmentLink: React.FC<{
   id: string;
   name: string;
   mine: boolean;
-  onError: (message: string | null) => void;
-}> = ({ id, name, mine, onError }) => {
+  onOpen: (id: string, name: string) => void;
+}> = ({ id, name, mine, onOpen }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { busy, view, share } = useDocument({ kind: 'messageAttachment', attachmentId: id, name }, onError);
+  // Tap previews inside the app. There is no share: files leave only by
+  // Forward, to someone inside the practice (see DocumentPreview).
   return (
     <Pressable
-      onPress={view}
-      onLongPress={share}
-      disabled={busy !== null}
+      onPress={() => onOpen(id, name)}
       accessibilityRole="button"
-      accessibilityLabel={`Open ${name}`}
-      accessibilityHint="Long-press to share"
+      accessibilityLabel={`Preview ${name}`}
       hitSlop={4}
       style={({ pressed }) => [styles.attachment, pressed && { opacity: 0.6 }]}
     >
-      {busy ? (
-        <ActivityIndicator size="small" color={mine ? colors.onAccent : colors.accent} />
-      ) : (
-        <Paperclip size={13} color={mine ? colors.onAccent : colors.accent} />
-      )}
+      <Paperclip size={13} color={mine ? colors.onAccent : colors.accent} />
       <Text numberOfLines={1} style={[styles.attachmentName, styles.attachmentLink, mine && styles.bodyMine]}>
         {name}
       </Text>
@@ -159,6 +153,13 @@ export const Conversation: React.FC<{
 
   const canSend = Boolean(draft.trim() || pending);
 
+  const previewer = useDocumentPreview();
+  const openAttachment = useCallback(
+    (attachmentId: string, name: string) =>
+      void previewer.preview({ kind: 'messageAttachment', attachmentId, name }, { title: name }),
+    [previewer.preview]
+  );
+
   return (
     <KeyboardAvoidingView
       style={styles.fill}
@@ -229,7 +230,7 @@ export const Conversation: React.FC<{
                     )}
 
                     {item.attachments.map((a) => (
-                      <AttachmentLink key={a.id} id={a.id} name={a.fileName} mine={mine} onError={setError} />
+                      <AttachmentLink key={a.id} id={a.id} name={a.fileName} mine={mine} onOpen={openAttachment} />
                     ))}
 
                     {/* Where the document was filed — the sender should never
@@ -299,6 +300,7 @@ export const Conversation: React.FC<{
             : 'Documents you send are filed to the patient chart.'}
         </Text>
       </View>
+      <DocumentPreviewModal {...previewer.modalProps} />
     </KeyboardAvoidingView>
   );
 };
