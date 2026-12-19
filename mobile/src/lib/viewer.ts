@@ -94,9 +94,8 @@ export async function viewDocument(file: DownloadedFile): Promise<void> {
       });
       return;
     } catch {
-      // No app on the phone opens this type: offer the share sheet instead.
-      await shareDocument(file);
-      return;
+      // No app on the phone opens this type.
+      throw new Error('No app on this phone can open this file type.');
     }
   }
   if (Platform.OS === 'ios' && file.mime === 'application/pdf') {

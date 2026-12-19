@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { Check, Eye, FileWarning, X } from 'lucide-react-native';
 import type { PendingReview } from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
-import { useDocument } from '@/components/DocumentActions';
+import { DocumentPreviewModal, useDocumentPreview } from '@/components/DocumentPreview';
 import { Card, EmptyState, ErrorNote, Loading } from '@/components/ui';
 import { useLayout } from '@/lib/device';
 import { radius, space, type } from '@/theme/tokens';
@@ -29,6 +29,25 @@ export const ApprovalsScreen: React.FC = () => {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const previewer = useDocumentPreview();
+  const [previewing, setPreviewing] = useState<PendingReview | null>(null);
+  const openPreview = useCallback(
+    (record: PendingReview) => {
+      const attachment = attachmentOf(record);
+      if (!attachment) return;
+      setPreviewing(record);
+      void previewer.preview(
+        {
+          kind: 'record',
+          recordId: record.id,
+          attachmentId: attachment.messageAttachmentId ?? '',
+          name: attachment.originalName ?? record.title,
+        },
+        { title: record.title, subtitle: record.patient_name || null }
+      );
+    },
+    [previewer.preview]
+  );
 
   const load = useCallback(async () => {
     try {
@@ -91,7 +110,7 @@ export const ApprovalsScreen: React.FC = () => {
         ListHeaderComponent={
           rows.length > 0 ? (
             <Text style={styles.intro}>
-              Documents patients sent through secure messages. Open each one before accepting it into the chart.
+              Documents patients sent through secure messages. Tap one to read it, then accept it into the chart or reject it.
             </Text>
           ) : null
         }
@@ -106,89 +125,113 @@ export const ApprovalsScreen: React.FC = () => {
           <ApprovalRow
             record={item}
             busy={busyId === item.id}
+            onOpen={() => openPreview(item)}
             onDecide={(decision) => void decide(item, decision)}
-            onError={setError}
           />
         )}
+      />
+      <DocumentPreviewModal
+        {...previewer.modalProps}
+        footer={
+          previewing ? (
+            <DecisionButtons
+              title={previewing.title}
+              busy={busyId === previewing.id}
+              onDecide={(decision) => {
+                const record = previewing;
+                previewer.close();
+                setPreviewing(null);
+                void decide(record, decision);
+              }}
+            />
+          ) : null
+        }
       />
     </View>
   );
 };
 
+const attachmentOf = (record: PendingReview) => (record.attachments || []).find((a) => a?.messageAttachmentId);
+
 const ApprovalRow: React.FC<{
   record: PendingReview;
   busy: boolean;
+  onOpen: () => void;
   onDecide: (decision: 'accepted' | 'rejected') => void;
-  onError: (message: string | null) => void;
-}> = ({ record, busy, onDecide, onError }) => {
+}> = ({ record, busy, onOpen, onDecide }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const attachment = (record.attachments || []).find((a) => a?.messageAttachmentId);
-  const doc = useDocument(
-    {
-      kind: 'record',
-      recordId: record.id,
-      attachmentId: attachment?.messageAttachmentId ?? '',
-      name: attachment?.originalName ?? record.title,
-    },
-    onError
-  );
+  const hasFile = !!attachmentOf(record);
   const received = record.created_at ? new Date(String(record.created_at).replace(' ', 'T')) : null;
 
   return (
     <Card>
-      <Text numberOfLines={2} style={styles.title}>{record.title || 'Untitled document'}</Text>
-      <Text style={styles.meta}>
-        {[record.patient_name || 'Unknown patient', record.patient_mrn, received && !Number.isNaN(received.getTime()) ? `received ${received.toLocaleDateString()}` : null]
-          .filter(Boolean)
-          .join(' · ')}
-      </Text>
-      <View style={styles.actions}>
-        {/* Open comes first: reviewing means reading, not rubber-stamping. */}
-        <Pressable
-          onPress={doc.view}
-          disabled={!attachment || doc.busy !== null}
-          accessibilityRole="button"
-          accessibilityLabel={`Open ${record.title}`}
-          style={({ pressed }) => [styles.secondary, pressed && styles.pressed, !attachment && styles.disabled]}
-        >
-          {doc.busy ? <ActivityIndicator size="small" color={colors.accent} /> : <Eye size={15} color={colors.accent} />}
-          <Text style={styles.secondaryLabel}>Open</Text>
-        </Pressable>
-        <View style={styles.fill} />
-        <Pressable
-          onPress={() => onDecide('rejected')}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={`Reject ${record.title}`}
-          style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
-        >
-          <X size={15} color={colors.textSecondary} />
-          <Text style={[styles.secondaryLabel, { color: colors.textSecondary }]}>Reject</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => onDecide('accepted')}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={`Accept ${record.title}`}
-          style={({ pressed }) => [styles.accept, pressed && styles.pressed]}
-        >
-          {busy ? (
-            <ActivityIndicator size="small" color={colors.onAccent} />
-          ) : (
-            <>
-              <Check size={15} color={colors.onAccent} />
-              <Text style={styles.acceptLabel}>Accept</Text>
-            </>
-          )}
-        </Pressable>
-      </View>
+      {/* Tapping the document previews it inside the app: reviewing means reading, not rubber-stamping. */}
+      <Pressable
+        onPress={onOpen}
+        disabled={!hasFile}
+        accessibilityRole="button"
+        accessibilityLabel={`Preview ${record.title}`}
+        style={({ pressed }) => [styles.openArea, pressed && styles.pressed]}
+      >
+        <View style={styles.fill}>
+          <Text numberOfLines={2} style={styles.title}>{record.title || 'Untitled document'}</Text>
+          <Text style={styles.meta}>
+            {[record.patient_name || 'Unknown patient', record.patient_mrn, received && !Number.isNaN(received.getTime()) ? `received ${received.toLocaleDateString()}` : null]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+        </View>
+        {hasFile ? <Eye size={18} color={colors.accent} /> : null}
+      </Pressable>
+      <DecisionButtons title={record.title} busy={busy} onDecide={onDecide} />
     </Card>
+  );
+};
+
+const DecisionButtons: React.FC<{
+  title: string;
+  busy: boolean;
+  onDecide: (decision: 'accepted' | 'rejected') => void;
+}> = ({ title, busy, onDecide }) => {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.actions}>
+      <View style={styles.fill} />
+      <Pressable
+        onPress={() => onDecide('rejected')}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={`Reject ${title}`}
+        style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
+      >
+        <X size={15} color={colors.textSecondary} />
+        <Text style={[styles.secondaryLabel, { color: colors.textSecondary }]}>Reject</Text>
+      </Pressable>
+      <Pressable
+        onPress={() => onDecide('accepted')}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={`Accept ${title}`}
+        style={({ pressed }) => [styles.accept, pressed && styles.pressed]}
+      >
+        {busy ? (
+          <ActivityIndicator size="small" color={colors.onAccent} />
+        ) : (
+          <>
+            <Check size={15} color={colors.onAccent} />
+            <Text style={styles.acceptLabel}>Accept</Text>
+          </>
+        )}
+      </Pressable>
+    </View>
   );
 };
 
 const useStyles = makeStyles((c) => StyleSheet.create({
   fill: { flex: 1 },
+  openArea: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 },
   emptyContainer: { flexGrow: 1, justifyContent: 'center' },
   intro: { ...type.sm, color: c.textSecondary },
   title: { ...type.md, color: c.text, fontWeight: '600' },

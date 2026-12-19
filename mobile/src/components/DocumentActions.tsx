@@ -1,56 +1,19 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Eye, FileText, Share2 } from 'lucide-react-native';
-import { useSession } from '@/context/SessionContext';
-import { documentFilename, documentKey, type DocRef } from '@/lib/documents';
-import { downloadDocument, shareDocument, viewDocument, type DownloadedFile } from '@/lib/viewer';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Eye, FileText } from 'lucide-react-native';
+import { documentFilename, type DocRef } from '@/lib/documents';
+import { DocumentPreviewModal, useDocumentPreview } from '@/components/DocumentPreview';
 import { space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 
-/** Re-download after this long, so a long-open screen does not share a stale copy. */
-const FRESH_MS = 5 * 60_000;
-
 /**
- * Download a document once and View or Share it. Exposed as a hook so a
- * screen with its own buttons can use it; `DocumentActions` is the usual row.
- */
-export const useDocument = (doc: DocRef, onError: (message: string | null) => void) => {
-  const { api, account, actorIsPortal } = useSession();
-  const [busy, setBusy] = useState<'view' | 'share' | null>(null);
-  const cache = useRef<{ key: string; file: DownloadedFile; at: number } | null>(null);
-
-  const run = useCallback(
-    async (what: 'view' | 'share') => {
-      if (busy) return;
-      setBusy(what);
-      onError(null);
-      try {
-        const patientId = actorIsPortal ? account?.id : undefined;
-        const key = documentKey(doc, { portal: actorIsPortal, patientId });
-        let file = cache.current && cache.current.key === key && Date.now() - cache.current.at < FRESH_MS
-          ? cache.current.file
-          : null;
-        if (!file) {
-          file = await downloadDocument(api.documentSource(doc, patientId), documentFilename(doc));
-          cache.current = { key, file, at: Date.now() };
-        }
-        if (what === 'view') await viewDocument(file);
-        else await shareDocument(file);
-      } catch (e) {
-        onError(e instanceof Error ? e.message : 'Could not open this document.');
-      } finally {
-        setBusy(null);
-      }
-    },
-    [api, account?.id, actorIsPortal, busy, doc, onError]
-  );
-
-  return { busy, view: () => void run('view'), share: () => void run('share') };
-};
-
-/**
- * "[icon] Label   View   Share": a document's two actions, side by side.
- * Errors go to the screen (`onError`) so they show where its other errors do.
+ * "[icon] Label   View": opens the document in the in-app preview.
+ *
+ * There is no Share button. The phone's share sheet would let health
+ * information leave the practice with no record of where it went; the
+ * preview offers Forward instead, which sends it to someone inside the
+ * practice through secure messaging. Download errors show inside the
+ * preview, so `onError` is only cleared here.
  */
 export const DocumentActions: React.FC<{
   doc: DocRef;
@@ -60,8 +23,13 @@ export const DocumentActions: React.FC<{
 }> = ({ doc, label, onError, style }) => {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { busy, view, share } = useDocument(doc, onError);
-  const name = label ?? documentFilename(doc);
+  const previewer = useDocumentPreview();
+  const name = label || documentFilename(doc);
+
+  const open = () => {
+    onError(null);
+    void previewer.preview(doc, { title: name });
+  };
 
   return (
     <View style={[styles.row, style]}>
@@ -72,29 +40,16 @@ export const DocumentActions: React.FC<{
         </View>
       ) : null}
       <Pressable
-        onPress={view}
-        disabled={busy !== null}
+        onPress={open}
         accessibilityRole="button"
         accessibilityLabel={`View ${name}`}
-        accessibilityState={{ busy: busy === 'view', disabled: busy !== null }}
         hitSlop={6}
         style={({ pressed }) => [styles.action, pressed && styles.pressed]}
       >
-        {busy === 'view' ? <ActivityIndicator size="small" color={colors.accent} /> : <Eye size={16} color={colors.accent} />}
+        <Eye size={16} color={colors.accent} />
         <Text style={styles.actionText}>View</Text>
       </Pressable>
-      <Pressable
-        onPress={share}
-        disabled={busy !== null}
-        accessibilityRole="button"
-        accessibilityLabel={`Share ${name}`}
-        accessibilityState={{ busy: busy === 'share', disabled: busy !== null }}
-        hitSlop={6}
-        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
-      >
-        {busy === 'share' ? <ActivityIndicator size="small" color={colors.accent} /> : <Share2 size={16} color={colors.accent} />}
-        <Text style={styles.actionText}>Share</Text>
-      </Pressable>
+      <DocumentPreviewModal {...previewer.modalProps} />
     </View>
   );
 };
