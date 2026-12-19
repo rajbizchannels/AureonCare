@@ -32,15 +32,25 @@ class WhatsAppError extends Error {
 }
 
 // ── Graph API transport (replaceable in tests) ──────────────────────────────────────────────────
-let transport = async (method, path, { token, body, query } = {}) => {
+// Meta can be slow, above all when registering a new number (step after Embedded Signup); a
+// timeout comes back as a plain Graph error so the practice sees what happened, not a bare 500.
+let transport = async (method, path, { token, body, query, timeoutMs = 10000 } = {}) => {
   const url = new URL(`https://graph.facebook.com/${GRAPH_VERSION()}/${path.replace(/^\//, '')}`);
   for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, v);
-  const res = await fetch(url, {
-    method,
-    headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
-    signal: AbortSignal.timeout(10000),
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+  } catch (e) {
+    const timedOut = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+    return { status: timedOut ? 504 : 502, ok: false, body: { error: { message: timedOut
+      ? 'Meta did not answer in time. Check in WhatsApp Manager that the number has a payment method and is not still being set up, then try again.'
+      : `Could not reach Meta (${e && e.message})` } } };
+  }
   let json = null;
   try { json = await res.json(); } catch { json = null; }
   return { status: res.status, ok: res.ok, body: json };
@@ -141,12 +151,12 @@ async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, 
   const cfg = embeddedSignupConfig();
   if (!cfg) throw new WhatsAppError('WhatsApp Embedded Signup is not set up on this server yet. Connect with your own token instead.', 503, 'embedded_not_configured');
   if (!code) throw new WhatsAppError('Meta did not return a sign-up code. Try again.', 400, 'code');
-  const ex = await graph('GET', 'oauth/access_token', { query: { client_id: cfg.appId, client_secret: process.env.AC_META_APP_SECRET, code: String(code) } });
+  const ex = await graph('GET', 'oauth/access_token', { query: { client_id: cfg.appId, client_secret: process.env.AC_META_APP_SECRET, code: String(code) }, timeoutMs: 20000 });
   if (!ex.ok || !ex.body || !ex.body.access_token) throw new WhatsAppError(`Meta did not accept the sign-up: ${graphError(ex)}`, 400, 'meta_rejected');
   const token = ex.body.access_token;
   if (pin !== undefined && pin !== null && pin !== '') {
     if (!/^\d{6}$/.test(String(pin))) throw new WhatsAppError('The two-step verification PIN is 6 digits.', 400, 'pin');
-    const reg = await graph('POST', `${digits(phoneNumberId)}/register`, { token, body: { messaging_product: 'whatsapp', pin: String(pin) } });
+    const reg = await graph('POST', `${digits(phoneNumberId)}/register`, { token, body: { messaging_product: 'whatsapp', pin: String(pin) }, timeoutMs: 25000 });
     if (!reg.ok) throw new WhatsAppError(`Meta could not register the number: ${graphError(reg)}`, 400, 'register_failed');
   }
   return connect(pool, practiceId, { phoneNumberId, wabaId, accessToken: token, via: 'embedded', userId });
@@ -521,12 +531,18 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
   if (!conn) throw new WhatsAppError('Connect a WhatsApp number first.', 409, 'not_connected');
   const num = digits(to);
   if (num.length < 8 || num.length > 15) throw new WhatsAppError('Enter the phone number in international format, e.g. +49 176 1234567.', 400, 'bad_number');
-  const name = String(templateName || 'hello_world').trim();
+  const name = String(templateName || 'welcome2aureoncare').trim();
   if (!/^[a-z0-9_]{1,512}$/.test(name)) throw new WhatsAppError('Template names use lower-case letters, digits and underscores only.', 400, 'bad_template');
   const lang = String(language || 'en_US').trim();
   if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
   const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
-  if (!r.ok) throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}`, 502, 'send_failed');
+  if (!r.ok) {
+    // 132001: no template of that name in that language in THIS number's WhatsApp account.
+    const hint = /132001/.test(String(r.error))
+      ? ` Check the template's exact language in WhatsApp Manager (welcome2aureoncare is en_US, not en), and that it exists in the WhatsApp account this number belongs to: templates are per account, so one made in AureonCare's account is not available to a practice's own number.`
+      : '';
+    throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}.${hint}`, 502, 'send_failed');
+  }
   return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
 }
 

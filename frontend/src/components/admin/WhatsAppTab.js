@@ -36,7 +36,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   const [form, setForm] = useState({ phoneNumberId: '', wabaId: '', accessToken: '', appSecret: '' });
   const [tpl, setTpl] = useState({ templateName: '', templateLanguage: '' });
   const [pin, setPin] = useState('');
-  const [test, setTest] = useState({ to: '', templateName: 'hello_world', language: 'en_US' });
+  const [test, setTest] = useState({ to: '', templateName: 'welcome2aureoncare', language: 'en_US' });
   const [testResult, setTestResult] = useState('');
   // "Let patients confirm or cancel from WhatsApp" (Confirm / Reschedule / Cancel buttons).
   const [apptButtons, setApptButtons] = useState(null);
@@ -182,8 +182,9 @@ const WhatsAppTab = ({ theme, addNotification }) => {
           }}>
             <h3 className={`font-semibold ${text}`}>Send a test message</h3>
             <p className={`mt-1 text-sm ${muted}`}>
-              Sends an approved template with no variables to one phone, to check the connection. <code>hello_world</code> (language <code>en_US</code>) is Meta's ready-made test template;
-              a template you created in WhatsApp Manager works too. Only numbers Meta allows can receive messages from a test number.
+              Sends an approved template with no variables to one phone, to check the connection. The default is <code>welcome2aureoncare</code> (language <code>en_US</code>);
+              Meta's ready-made <code>hello_world</code> or a template you created in WhatsApp Manager works too. The template must exist in <em>this number's</em> WhatsApp account,
+              in exactly that language. Only numbers Meta allows can receive messages from a test number.
             </p>
             <div className="mt-3 grid sm:grid-cols-3 gap-3">
               <div>

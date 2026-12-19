@@ -21,7 +21,7 @@
 
 const path = require('path');
 const axios = require('axios');
-const { CATALOGUE, KEYS } = require(path.join(__dirname, '..', 'services', 'whatsappTemplates.js'));
+const { CATALOGUE, KEYS, nameOf } = require(path.join(__dirname, '..', 'services', 'whatsappTemplates.js'));
 const { DEFAULT_GRAPH_VERSION } = require(path.join(__dirname, '..', 'services', 'whatsappService.js'));
 
 const env = process.env;
@@ -74,7 +74,7 @@ async function metaRegister() {
   let handle = null;
   let failed = 0;
   for (const key of KEYS) {
-    const name = `${PREFIX}${key}`;
+    const name = `${PREFIX}${nameOf(key)}`;
     try {
       if (CATALOGUE[key].header === 'IMAGE' && !handle) handle = await metaUploadExampleImage();
       const r = await axios.post(`${GRAPH}/${env.AC_WA_META_WABA_ID}/message_templates`,
@@ -101,9 +101,9 @@ async function metaStatus() {
   const byName = new Map(all.filter((t) => t.language === LANG).map((t) => [t.name, t.status]));
   const approved = [];
   for (const key of KEYS) {
-    const status = byName.get(`${PREFIX}${key}`) || 'NOT REGISTERED';
+    const status = byName.get(`${PREFIX}${nameOf(key)}`) || 'NOT REGISTERED';
     if (status === 'APPROVED') approved.push(key);
-    console.log(`  ${status.padEnd(15)} ${PREFIX}${key}`);
+    console.log(`  ${status.padEnd(15)} ${PREFIX}${nameOf(key)}`);
   }
   console.log(`\nSet in the backend environment, then redeploy:\n  AC_WA_TEMPLATES=${approved.length === KEYS.length ? 'all' : approved.join(',') || '(none approved yet)'}`);
 }
@@ -121,10 +121,10 @@ function twilioContent(key) {
     // The QR code: /s/<code>/qr.png, with <code> the last variable.
     const n = String(t.examples.length + 1);
     variables[n] = 'Abc123Def456';
-    return { friendly_name: `${PREFIX}${key}`, language: LANG, variables,
+    return { friendly_name: `${PREFIX}${nameOf(key)}`, language: LANG, variables,
       types: { 'twilio/media': { body: t.body, media: [`${shortBase()}/s/{{${n}}}/qr.png`] } } };
   }
-  return { friendly_name: `${PREFIX}${key}`, language: LANG, variables, types: { 'twilio/text': { body: t.body } } };
+  return { friendly_name: `${PREFIX}${nameOf(key)}`, language: LANG, variables, types: { 'twilio/text': { body: t.body } } };
 }
 
 async function twilioExisting() {
@@ -137,7 +137,7 @@ async function twilioRegister() {
   const existing = await twilioExisting();
   const sids = {};
   for (const key of TWILIO_KEYS) {
-    const name = `${PREFIX}${key}`;
+    const name = `${PREFIX}${nameOf(key)}`;
     try {
       let sid = existing.get(name);
       if (!sid) sid = (await axios.post(CONTENT, twilioContent(key), { auth: twilioAuth() })).data.sid;
@@ -162,7 +162,7 @@ async function twilioStatus() {
   const existing = await twilioExisting();
   const approved = {};
   for (const key of TWILIO_KEYS) {
-    const name = `${PREFIX}${key}`;
+    const name = `${PREFIX}${nameOf(key)}`;
     const sid = existing.get(name);
     let status = 'NOT REGISTERED';
     if (sid) {
@@ -183,7 +183,7 @@ async function twilioStatus() {
     console.log(`WhatsApp templates (category UTILITY, language ${LANG}, name prefix "${PREFIX}"):\n`);
     for (const key of KEYS) {
       const t = CATALOGUE[key];
-      console.log(`${PREFIX}${key}${t.header === 'IMAGE' ? '   [header: image — the QR code of the link]' : ''}\n  ${t.body}\n  e.g. ${t.examples.join(' | ')}\n`);
+      console.log(`${PREFIX}${nameOf(key)}${t.header === 'IMAGE' ? '   [header: image — the QR code of the link]' : ''}\n  ${t.body}\n  e.g. ${t.examples.join(' | ')}\n`);
     }
     console.log('Submit them with --register (needs AC_WA_* set), then check with --status.');
     return;
