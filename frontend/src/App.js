@@ -308,6 +308,27 @@ function App() {
     // leave a stale count sitting there for the rest of the minute.
   }, [isAuthenticated, currentModule, planTier, planResolved]);
 
+  // Patient uploads awaiting a staff decision. Drives the top-bar Approvals button, which
+  // only appears while something is waiting. Polled like the unread badge.
+  const [pendingApprovals, setPendingApprovals] = React.useState(0);
+  const refreshApprovals = React.useCallback(async () => {
+    try {
+      const rows = await api.getPendingDocumentReviews(100);
+      setPendingApprovals(Array.isArray(rows) ? rows.length : 0);
+    } catch {
+      // As with the unread badge: a stale count is not worth a toast.
+    }
+  }, []);
+  React.useEffect(() => {
+    if (!isAuthenticated || !planResolved || planTier === 'listing' || !user || user.role === 'patient') {
+      setPendingApprovals(0);
+      return undefined;
+    }
+    refreshApprovals();
+    const timer = setInterval(refreshApprovals, 60000);
+    return () => clearInterval(timer);
+  }, [isAuthenticated, currentModule, planTier, planResolved, user, refreshApprovals]);
+
   // ── App-shell navigation ──────────────────────────────────────────────────
   // The shell tracks which sub-module (tab) of a module is on screen. It is
   // stored together with the module it belongs to so that navigating straight
@@ -619,7 +640,7 @@ function App() {
           />
         );
       case 'uploadReview':
-        return <UploadReviewView theme={theme} api={api} addNotification={addNotification} t={t} />;
+        return <UploadReviewView theme={theme} api={api} addNotification={addNotification} t={t} onCountChange={setPendingApprovals} />;
       case 'patientHistory':
         // The roster is the module; a row expands into that patient's chart.
         // Arriving with a patient already picked (search, quick view) simply
@@ -1143,6 +1164,8 @@ function App() {
           user,
           notificationCount: notifications.length,
           messageCount: canMessage ? unreadMessages : 0,
+          approvalCount: pendingApprovals,
+          onApprovals: () => handleSelectNavItem({ module: 'uploadReview' }),
           onLogoClick: () => handleSelectNavItem({ module: user?.role === 'patient' ? 'patientPortal' : 'dashboard' }),
           onSearch: () => setShowSearch(!showSearch),
           onMessages: canMessage ? goToMessages : null,

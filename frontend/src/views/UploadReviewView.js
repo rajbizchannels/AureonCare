@@ -7,10 +7,10 @@ import { formatDate } from '../utils/formatters';
  *
  * Documents patients send through secure messages land in their chart as
  * "awaiting review" until someone on the staff accepts or rejects them. The
- * dashboard shows the same queue but only when it has rows; this page is the
- * permanent home for it, so the queue can be found even when it is empty.
+ * page is opened from the top-bar Approvals button or the dashboard's Approvals
+ * pending card, both of which appear only while something is waiting.
  */
-const UploadReviewView = ({ theme, api, addNotification, t = {} }) => {
+const UploadReviewView = ({ theme, api, addNotification, t = {}, onCountChange }) => {
   const dark = theme === 'dark';
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -30,6 +30,9 @@ const UploadReviewView = ({ theme, api, addNotification, t = {} }) => {
   }, [api]);
 
   useEffect(() => { load(); }, [load]);
+
+  // Keep the top-bar count in step with what is on screen.
+  useEffect(() => { if (!loading && onCountChange) onCountChange(rows.length); }, [rows, loading, onCountChange]);
 
   const open = async (record) => {
     const attachment = (record.attachments || []).find((a) => a?.messageAttachmentId);

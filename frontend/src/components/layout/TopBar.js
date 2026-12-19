@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, HelpCircle, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
+import { Bell, FileCheck, HelpCircle, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
 import BrandLogo from '../common/BrandLogo';
 
 /**
@@ -11,6 +11,8 @@ const TopBar = ({
   user,
   notificationCount = 0,
   messageCount = 0,
+  approvalCount = 0,
+  onApprovals,
   onLogoClick,
   onToggleMobileNav,
   onSearch,
@@ -88,6 +90,24 @@ const TopBar = ({
                 {messageCount > 9 ? '9+' : messageCount}
               </span>
             )}
+          </button>
+        )}
+
+        {/* Approvals: patient uploads waiting to be accepted into the chart. Shown only
+            while something is waiting, so it doubles as the alert. */}
+        {onApprovals && approvalCount > 0 && (
+          <button
+            onClick={onApprovals}
+            className={`${iconButton} relative`}
+            title={`Approvals (${approvalCount} waiting)`}
+            aria-label={`Approvals, ${approvalCount} waiting`}
+          >
+            <FileCheck className="w-5 h-5" />
+            <span className={`absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full text-[0.65rem] font-semibold leading-none text-white bg-amber-600 ring-2 ${
+              dark ? 'ring-slate-900' : 'ring-white'
+            }`}>
+              {approvalCount > 9 ? '9+' : approvalCount}
+            </span>
           </button>
         )}
 
