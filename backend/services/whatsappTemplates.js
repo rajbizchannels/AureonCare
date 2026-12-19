@@ -21,7 +21,7 @@ const CATALOGUE = {
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
   appointment_updated: {
-    body: 'Hello {{1}}, your appointment with {{2}} has changed. It is now on {{3}} at {{4}}.',
+    body: 'Hello {{1}}, your appointment with {{2}} has changed. It is now on {{3}} at {{4}}. Please contact the practice if this time does not suit you.',
     examples: ['Ana', 'Dr. Maya Patel', 'Tuesday, 8 December 2026', '2:00 PM'],
   },
   appointment_cancelled: {
@@ -29,7 +29,7 @@ const CATALOGUE = {
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
   appointment_status: {
-    body: 'Hello {{1}}, your appointment with {{2}} on {{3}} is now marked as {{4}}.',
+    body: 'Hello {{1}}, your appointment with {{2}} on {{3}} is now marked as {{4}} in AureonCare.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', 'checked in'],
   },
   appointment_reminder: {
@@ -79,7 +79,12 @@ const CATALOGUE = {
   general_update: {
     // Staff and admin notices (claims, payments, tasks, lab status) and anything else. The
     // caller's one-line summary is not sent: it can name a patient, a medicine or a test.
-    body: 'Hello {{1}}, you have a new update in AureonCare. Please sign in at {{2}} to see the details.',
+    //
+    // Registered with Meta as aureoncare_account_notice: Meta filed an earlier
+    // aureoncare_general_update as MARKETING, and a template's category cannot be changed by
+    // re-creating it, so the UTILITY version needs a new name.
+    metaName: 'account_notice',
+    body: 'Hello {{1}}, there is a new notice about your account with the practice in AureonCare. Please sign in at {{2}} to read it.',
     examples: ['Sam', 'https://app.aureoncare.tech'],
     private: true,
     toVars: (v) => [v[0], signInUrl()],
@@ -91,6 +96,8 @@ function signInUrl(e = process.env) {
 }
 
 const KEYS = Object.keys(CATALOGUE);
+/** The template's name at the provider (after the prefix): its key, unless it was renamed. */
+const nameOf = (key) => (CATALOGUE[key] && CATALOGUE[key].metaName) || key;
 const varCount = (key) => (CATALOGUE[key].body.match(/\{\{\d+\}\}/g) || []).length;
 
 /** A variable value WhatsApp will accept: one line, no runs of spaces, not empty, ≤ 1024. */
@@ -150,7 +157,7 @@ function metaTemplatePayload(cfg, key, vars, { headerImageUrl, buttonPayloads } 
       if (buttonPayloads[i]) components.push({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: String(buttonPayloads[i]) }] });
     });
   }
-  return { name: `${cfg.prefix}${key}`, language: { code: cfg.lang }, components };
+  return { name: `${cfg.prefix}${nameOf(key)}`, language: { code: cfg.lang }, components };
 }
 
 /** Twilio ContentVariables for a send: {"1": …, "2": …} (+ the QR code's short code). */
@@ -174,4 +181,4 @@ function render(key, vars = []) {
   return CATALOGUE[key].body.replace(/\{\{(\d+)\}\}/g, (_, n) => cleanVar(values[Number(n) - 1]));
 }
 
-module.exports = { valuesFor, render, signInUrl, CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };
+module.exports = { nameOf, valuesFor, render, signInUrl, CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };

@@ -41,7 +41,9 @@ const sid = (n) => `HX${String(n).padStart(32, '0')}`;
     const t = T.CATALOGUE[key];
     const nums = (t.body.match(/\{\{(\d+)\}\}/g) || []).map((m) => Number(m.slice(2, -2)));
     check(`${key}: variables are {{1}}..{{${nums.length}}} in order`, nums.every((n, i) => n === i + 1));
-    check(`${key}: does not start or end with a variable`, !/^\s*\{\{/.test(t.body) && !/\}\}\s*$/.test(t.body));
+    // Meta counts trailing punctuation as nothing: "at {{4}}." still ends with a variable.
+    check(`${key}: does not start or end with a variable`, !/^\s*\{\{/.test(t.body) && !/\}\}[\s.!?,;:]*$/.test(t.body));
+    check(`${key}: Meta name is lower-case letters, digits and underscores`, /^[a-z0-9_]{1,500}$/.test(T.nameOf(key)));
     check(`${key}: one example per variable`, t.examples.length === nums.length);
     check(`${key}: a valid template name`, /^[a-z0-9_]{1,512}$/.test(`aureoncare_${key}`));
   }
@@ -80,7 +82,7 @@ const sid = (n) => `HX${String(n).padStart(32, '0')}`;
   check('...without a short link (no QR possible) it falls back to free-form text', calls.length === nShort + 1 && last().payload.type === 'text');
   process.env.AC_WA_TEMPLATE_PREFIX = 'clinic_'; process.env.AC_WA_TEMPLATE_LANG = 'en_GB';
   await meta.notify('15550002', 'x', { key: 'general_update', vars: ['Sam', 'claim paid'] });
-  check('prefix and language are configurable', last().payload.template.name === 'clinic_general_update' && last().payload.template.language.code === 'en_GB');
+  check('prefix and language are configurable', last().payload.template.name === 'clinic_account_notice' && last().payload.template.language.code === 'en_GB');
   delete process.env.AC_WA_TEMPLATE_PREFIX; delete process.env.AC_WA_TEMPLATE_LANG;
 
   // ── 4. Twilio requests ───────────────────────────────────────────────────────────────
@@ -146,7 +148,7 @@ const sid = (n) => `HX${String(n).padStart(32, '0')}`;
   mark = calls.length;
   await notif.dispatch(pool, 'claim.status_changed', { claim: { claim_number: 'CLM-1', status: 'paid' }, old_status: 'submitted', patient_id: 'p1' });
   const cl = sentTo('+15550100', mark)[0];
-  check('claim update → general_update with only a sign-in link, no summary', cl && cl.template.name === 'aureoncare_general_update'
+  check('claim update → general_update with only a sign-in link, no summary', cl && cl.template.name === 'aureoncare_account_notice'
     && /^https?:\/\//.test(cl.template.components[0].parameters[1].text) && !JSON.stringify(cl).includes('CLM-1'));
   const T2 = require('../../services/whatsappTemplates');
   check('prescription template carries no medicine or dosage', !/Amoxicillin|500 mg|three times/.test(T2.render('prescription_new', ['Ana', 'Dr. Maya Patel', 'Amoxicillin 500 mg', 'three times a day'])));
