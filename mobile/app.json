@@ -157,6 +157,14 @@
         {
           "microphonePermission": "Record a visit, with the patient's agreement, so AureonCare can transcribe it for your clinical note. Audio is not kept."
         }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
+        }
       ]
     ],
     "extra": {
