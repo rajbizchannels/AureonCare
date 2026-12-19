@@ -48,7 +48,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ hqCountry: [$json.hqCountry], keywords: $json.keywords, employeeRange: $json.employeeRange, limit: $json.pageSize }) }}",
+        "jsonBody": "={{ ({ hqCountry: [].concat($json.hqCountry).flat(), keywords: $json.keywords, employeeRange: $json.employeeRange, limit: Math.min(Number($json.pageSize) || 10, 100) }) }}",
         "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000004",
