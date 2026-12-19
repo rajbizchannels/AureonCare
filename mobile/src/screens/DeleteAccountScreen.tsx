@@ -105,8 +105,7 @@ export const DeleteAccountScreen: React.FC = () => {
       <View style={styles.warning} accessibilityRole="alert">
         <TriangleAlert size={20} color={colors.danger} />
         <Text style={styles.warningText}>
-          Deleting your account is permanent. Your practice keeps the records it must keep by law;
-          your sign-in and access go.
+          Deleting your account is permanent and cannot be undone. You do not need to give a reason.
         </Text>
       </View>
 
@@ -197,6 +196,11 @@ export const DeleteAccountScreen: React.FC = () => {
         </Card>
       ) : null}
 
+      <Text style={styles.fine}>
+        Only need to leave one practice? Its administrator can remove you instead, and you keep
+        your account for the others. Questions: privacy@aureoncare.tech.
+      </Text>
+
       <Pressable
         onPress={emailInstead}
         accessibilityRole="link"
@@ -213,6 +217,7 @@ export const DeleteAccountScreen: React.FC = () => {
 };
 
 const useStyles = makeStyles((c, t) => StyleSheet.create({
+  fine: { ...type.sm, color: c.textMuted },
   content: { paddingVertical: space.lg, gap: space.sm, paddingBottom: space.xl * 3, alignSelf: 'center', width: '100%' },
   warning: {
     flexDirection: 'row',

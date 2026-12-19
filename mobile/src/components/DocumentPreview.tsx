@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import * as FileSystem from 'expo-file-system/legacy';
-import { Forward, X } from 'lucide-react-native';
+import { Download, Forward, X } from 'lucide-react-native';
 import type { Recipient } from '@/lib/api';
 import { useSession } from '@/context/SessionContext';
 import { documentFilename, type DocRef } from '@/lib/documents';
-import { downloadDocument, type DownloadedFile } from '@/lib/viewer';
+import { downloadDocument, saveDocumentToDevice, type DownloadedFile } from '@/lib/viewer';
 import { space, type } from '@/theme/tokens';
 import { makeStyles, useTheme } from '@/theme';
 
@@ -21,6 +21,9 @@ import { makeStyles, useTheme } from '@/theme';
  * Forward sends the file to someone inside the practice through secure
  * messaging, where it stays encrypted and audited. Staff can forward to any
  * colleague; a patient only to their own care team.
+ *
+ * A patient also gets Save: their own records are theirs to keep (HIPAA
+ * right of access), so they may save a copy to their phone. Staff never do.
  */
 
 // pdf.js renders inside the WebView. Only the library is fetched; the document
@@ -72,6 +75,19 @@ export const DocumentPreviewModal: React.FC<{
   const styles = useStyles();
   const [content, setContent] = useState<Content | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
+  const { actorIsPortal } = useSession();
+  const [saveNote, setSaveNote] = useState<string | null>(null);
+  useEffect(() => setSaveNote(null), [file]);
+  const save = async () => {
+    if (!file) return;
+    setSaveNote(null);
+    try {
+      const saved = await saveDocumentToDevice(file);
+      if (saved && Platform.OS === 'android') setSaveNote('Saved to your phone.');
+    } catch (e) {
+      setSaveNote(e instanceof Error ? e.message : 'Could not save this file.');
+    }
+  };
   const [pdfReady, setPdfReady] = useState(false);
 
   useEffect(() => {
@@ -112,6 +128,18 @@ export const DocumentPreviewModal: React.FC<{
             <Text numberOfLines={1} style={styles.title}>{title}</Text>
             {subtitle ? <Text numberOfLines={1} style={styles.subtitle}>{subtitle}</Text> : null}
           </View>
+          {file && actorIsPortal ? (
+            <Pressable
+              onPress={() => void save()}
+              accessibilityRole="button"
+              accessibilityLabel="Save to your phone"
+              hitSlop={8}
+              style={styles.forwardButton}
+            >
+              <Download size={18} color={colors.accent} />
+              <Text style={styles.forwardLabel}>Save</Text>
+            </Pressable>
+          ) : null}
           {file ? (
             <Pressable
               onPress={() => setForwarding(true)}
@@ -171,6 +199,7 @@ export const DocumentPreviewModal: React.FC<{
           )}
         </View>
 
+        {saveNote ? <Text style={styles.forwardMessage}>{saveNote}</Text> : null}
         {footer ? <View style={styles.footer}>{footer}</View> : null}
         {forwarding && file ? (
           <ForwardPanel file={file} title={title} onDone={() => setForwarding(false)} />

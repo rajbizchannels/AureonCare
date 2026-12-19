@@ -38,6 +38,7 @@ const KEEPS = [
   'Your name on records you wrote, if you are staff (patient-only accounts have the name removed from the account)',
   'A provider listing row, without sign-in, where you were a provider',
   'Audit entries recording the deletion',
+  'Encrypted backups, which roll over and are erased within 30 days',
 ];
 
 const err = (status, message, extra = {}) => Object.assign(new Error(message), { statusCode: status, body: { error: message, ...extra } });

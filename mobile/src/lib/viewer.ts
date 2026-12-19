@@ -69,7 +69,30 @@ const UTI_BY_MIME: Record<string, string> = {
   'image/png': 'public.png',
 };
 
-/** The system share sheet. */
+/**
+ * Save a patient's own document to their phone. This is the patient's
+ * right of access, so it is offered only to a signed-in patient, never to
+ * staff (staff use Forward). Android asks for a folder once per save
+ * (Downloads, Drive, ...); iOS opens the system sheet, where "Save to
+ * Files" is the native way to keep a file.
+ * Returns false if the patient cancelled.
+ */
+export async function saveDocumentToDevice(file: DownloadedFile): Promise<boolean> {
+  if (Platform.OS === 'android') {
+    const SAF = FileSystem.StorageAccessFramework;
+    const perm = await SAF.requestDirectoryPermissionsAsync();
+    if (!perm.granted) return false;
+    const base = file.filename.replace(/\.[^.]+$/, '');
+    const target = await SAF.createFileAsync(perm.directoryUri, base, file.mime);
+    const data = await FileSystem.readAsStringAsync(file.uri, { encoding: FileSystem.EncodingType.Base64 });
+    await FileSystem.writeAsStringAsync(target, data, { encoding: FileSystem.EncodingType.Base64 });
+    return true;
+  }
+  await shareDocument(file, 'Save to Files');
+  return true;
+}
+
+/** The system share sheet. Only used for a patient saving their own document. */
 export async function shareDocument(file: DownloadedFile, title?: string): Promise<void> {
   if (!(await Sharing.isAvailableAsync())) throw new Error('Sharing is not available on this device.');
   await Sharing.shareAsync(file.uri, {
