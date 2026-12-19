@@ -36,6 +36,7 @@ import AppShell from './components/layout/AppShell';
 
 // Views
 import DashboardView from './views/DashboardView';
+import UploadReviewView from './views/UploadReviewView';
 import PracticeManagementView from './views/PracticeManagementView';
 import ProviderManagementView from './views/ProviderManagementView';
 import EHRView from './views/EHRView';
@@ -617,6 +618,8 @@ function App() {
             setCurrentModule={setCurrentModule}
           />
         );
+      case 'uploadReview':
+        return <UploadReviewView theme={theme} api={api} addNotification={addNotification} t={t} />;
       case 'patientHistory':
         // The roster is the module; a row expands into that patient's chart.
         // Arriving with a patient already picked (search, quick view) simply

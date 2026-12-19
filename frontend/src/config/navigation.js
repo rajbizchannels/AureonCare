@@ -279,6 +279,14 @@ export const getNavigation = (t = {}) => [
             module: 'patientHistory',
             access: 'ehr',
           },
+          {
+            id: 'patients.uploadReview',
+            label: t.uploadsToReview || 'Uploads to review',
+            description: t.uploadsToReviewDescription || 'Documents patients sent, waiting to be accepted or rejected',
+            icon: FileCheck,
+            module: 'uploadReview',
+            access: 'ehr',
+          },
         ],
       },
       {

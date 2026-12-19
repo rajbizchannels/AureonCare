@@ -635,9 +635,18 @@ const DashboardView = ({
                 </p>
               </div>
             </div>
-            <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600">
-              {pendingDocuments.length}
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600">
+                {pendingDocuments.length}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCurrentModule('uploadReview')}
+                className={`text-xs font-medium underline-offset-2 hover:underline ${theme === 'dark' ? 'text-amber-300' : 'text-amber-800'}`}
+              >
+                View all
+              </button>
+            </div>
           </div>
 
           <div className="space-y-2">
