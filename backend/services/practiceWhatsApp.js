@@ -531,12 +531,18 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
   if (!conn) throw new WhatsAppError('Connect a WhatsApp number first.', 409, 'not_connected');
   const num = digits(to);
   if (num.length < 8 || num.length > 15) throw new WhatsAppError('Enter the phone number in international format, e.g. +49 176 1234567.', 400, 'bad_number');
-  const name = String(templateName || 'hello_world').trim();
+  const name = String(templateName || 'welcome2aureoncare').trim();
   if (!/^[a-z0-9_]{1,512}$/.test(name)) throw new WhatsAppError('Template names use lower-case letters, digits and underscores only.', 400, 'bad_template');
   const lang = String(language || 'en_US').trim();
   if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
   const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
-  if (!r.ok) throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}`, 502, 'send_failed');
+  if (!r.ok) {
+    // 132001: no template of that name in that language in THIS number's WhatsApp account.
+    const hint = /132001/.test(String(r.error))
+      ? ` Check the template's exact language in WhatsApp Manager (welcome2aureoncare is en_US, not en), and that it exists in the WhatsApp account this number belongs to: templates are per account, so one made in AureonCare's account is not available to a practice's own number.`
+      : '';
+    throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}.${hint}`, 502, 'send_failed');
+  }
   return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
 }
 
