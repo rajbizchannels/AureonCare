@@ -36,6 +36,25 @@ const CATALOGUE = {
     body: 'Hello {{1}}, this is a reminder of your appointment with {{2}} on {{3}} at {{4}}. Please arrive a few minutes early.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
+  // The same two messages with tap buttons (services/whatsappAppointmentActions.js). Used only
+  // when the practice switched "Let patients confirm or cancel from WhatsApp" on and Meta has
+  // approved them; otherwise the button-less versions above go out. Each button carries a
+  // per-message token as its payload, filled in at send time. Meta Cloud API only: Twilio
+  // practices keep the plain versions.
+  appointment_reminder_buttons: {
+    body: 'Hello {{1}}, this is a reminder of your appointment with {{2}} on {{3}} at {{4}}. Tap a button below to confirm, reschedule or cancel.',
+    examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
+    buttons: [{ text: 'Confirm', action: 'c' }, { text: 'Reschedule', action: 'r' }, { text: 'Cancel', action: 'x' }],
+    fallback: 'appointment_reminder',
+    metaOnly: true,
+  },
+  appointment_scheduled_buttons: {
+    body: 'Hello {{1}}, your appointment with {{2}} is booked for {{3}} at {{4}}. If you need to change it, tap a button below.',
+    examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
+    buttons: [{ text: 'Reschedule', action: 'r' }, { text: 'Cancel', action: 'x' }],
+    fallback: 'appointment_scheduled',
+    metaOnly: true,
+  },
   telehealth_session: {
     // Header image: the QR code of the join link (/s/<code>/qr.png).
     header: 'IMAGE',
@@ -120,11 +139,17 @@ function isReady(cfg, key) {
 }
 
 /** The Meta Cloud API `template` object for a send. */
-function metaTemplatePayload(cfg, key, vars, { headerImageUrl } = {}) {
+function metaTemplatePayload(cfg, key, vars, { headerImageUrl, buttonPayloads } = {}) {
   const t = CATALOGUE[key];
   const components = [];
   if (t.header === 'IMAGE') components.push({ type: 'header', parameters: [{ type: 'image', image: { link: headerImageUrl } }] });
   components.push({ type: 'body', parameters: vars.map((v) => ({ type: 'text', text: cleanVar(v) })) });
+  // Quick-reply buttons: each one's payload comes back on the webhook when it is tapped.
+  if (Array.isArray(t.buttons) && Array.isArray(buttonPayloads)) {
+    t.buttons.forEach((b, i) => {
+      if (buttonPayloads[i]) components.push({ type: 'button', sub_type: 'quick_reply', index: String(i), parameters: [{ type: 'payload', payload: String(buttonPayloads[i]) }] });
+    });
+  }
   return { name: `${cfg.prefix}${key}`, language: { code: cfg.lang }, components };
 }
 

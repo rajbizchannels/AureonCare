@@ -133,8 +133,10 @@ async function remindPatient(db, a, ctx) {
   const phone = wa && wa.is_enabled ? (wa.contact_info || p.phone) : null;
   if (phone) {
     const ok = await deliver(db, { kind: 'patient', appointmentId: a.id, recipientId: p.id, channel: 'whatsapp' }, async () => {
-      await sendWhatsAppTo(phone, `Hello ${p.first_name || ''}, this is a reminder of your appointment with ${withWhom} on ${when.label}.`,
-        { key: 'appointment_reminder', vars: [p.first_name || 'there', withWhom, when.date, when.time] }, db);
+      // With Confirm / Reschedule / Cancel buttons when the practice switched them on.
+      const tpl = await require('./whatsappAppointmentActions').withButtons(db,
+        { key: 'appointment_reminder', vars: [p.first_name || 'there', withWhom, when.date, when.time] }, { appointment: a, phone });
+      await sendWhatsAppTo(phone, `Hello ${p.first_name || ''}, this is a reminder of your appointment with ${withWhom} on ${when.label}.`, tpl, db);
       return true;
     });
     if (ok) ctx.sent.patient += 1; else if (ok === null) ctx.failed += 1;
