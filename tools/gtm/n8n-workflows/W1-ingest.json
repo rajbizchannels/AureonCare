@@ -7,29 +7,74 @@
       "name": "Manual Trigger",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
-        "rule": { "interval": [ { "field": "days", "daysInterval": 1, "triggerAtHour": 7, "triggerAtMinute": 30 } ] }
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
       },
       "id": "a1000000-0000-4000-8000-000000000002",
       "name": "Daily Schedule (disabled)",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [0, 200],
+      "position": [
+        0,
+        200
+      ],
       "disabled": true
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "a1000000-0000-4000-8000-000000000011", "name": "market", "value": "EU", "type": "string" },
-            { "id": "a1000000-0000-4000-8000-000000000012", "name": "specialty", "value": "dental", "type": "string" },
-            { "id": "a1000000-0000-4000-8000-000000000013", "name": "hqCountry", "value": "GB", "type": "string" },
-            { "id": "a1000000-0000-4000-8000-000000000014", "name": "keywords", "value": "=[\"dental practice\",\"dentist\"]", "type": "array" },
-            { "id": "a1000000-0000-4000-8000-000000000015", "name": "employeeRange", "value": "=[\"1-10\",\"11-50\"]", "type": "array" },
-            { "id": "a1000000-0000-4000-8000-000000000016", "name": "pageSize", "value": 10, "type": "number" }
+            {
+              "id": "a1000000-0000-4000-8000-000000000011",
+              "name": "market",
+              "value": "EU",
+              "type": "string"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000012",
+              "name": "specialty",
+              "value": "dental",
+              "type": "string"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000013",
+              "name": "hqCountry",
+              "value": "GB",
+              "type": "string"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000014",
+              "name": "keywords",
+              "value": "=[\"dental practice\",\"dentist\"]",
+              "type": "array"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000015",
+              "name": "employeeRange",
+              "value": "=[\"1-10\",\"11-50\"]",
+              "type": "array"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000016",
+              "name": "pageSize",
+              "value": 10,
+              "type": "number"
+            }
           ]
         },
         "options": {}
@@ -38,7 +83,10 @@
       "name": "Set Run Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [240, 100]
+      "position": [
+        240,
+        100
+      ]
     },
     {
       "parameters": {
@@ -55,8 +103,16 @@
       "name": "LeadOcean Search Companies",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [480, 100],
-      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "LeadOcean GTM" } }
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "LeadOcean GTM"
+        }
+      }
     },
     {
       "parameters": {
@@ -66,7 +122,10 @@
       "name": "Normalise and Dedupe",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [720, 100]
+      "position": [
+        720,
+        100
+      ]
     },
     {
       "parameters": {
@@ -76,26 +135,58 @@
         "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
-          "parameters": [ { "name": "filter", "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}" }, { "name": "limit", "value": "1" } ]
+          "parameters": [
+            {
+              "name": "filter",
+              "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
         },
-        "options": { "batching": { "batch": { "batchSize": 1, "batchInterval": 1000 } }, "response": { "response": { "neverError": true } } }
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
       },
       "id": "a1000000-0000-4000-8000-000000000006",
       "name": "Twenty Lookup Company",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [960, 100],
-      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+      "position": [
+        960,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "// Keep only companies that do not already exist in Twenty (lookup order matches the normalised list).\nconst norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nlooks.forEach((l, i) => {\n  // Match each lookup result to its normalised company via pairedItem, not position alone.\nconst idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  // A failed lookup must stop the run, not create a possible duplicate.\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (l.json.data.companies.length === 0 && company) out.push(company);\n});\nreturn out;"
+        "jsCode": "const norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nconst empty = v => v === null || v === undefined || v === '';\nlooks.forEach((l, i) => {\n  const idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (!company) return;\n  const d = company.json;\n  const existing = l.json.data.companies[0];\n  if (!existing) { out.push({ json: { ...d, isNew: true } }); return; }\n  const patch = {};\n  if (empty(existing.market) && !empty(d.market)) patch.market = d.market;\n  if (empty(existing.specialty) && !empty(d.specialty)) patch.specialty = d.specialty;\n  if (empty(existing.source) && !empty(d.source)) patch.source = d.source;\n  if (empty(existing.sourcerecordid) && !empty(d.sourceRecordId)) patch.sourcerecordid = d.sourceRecordId;\n  if (empty(existing.linkedinLink?.primaryLinkUrl) && !empty(d.linkedin)) patch.linkedinLink = { primaryLinkUrl: d.linkedin };\n  out.push({ json: { ...d, isNew: false, existingId: existing.id, patch } });\n});\nreturn out;"
       },
       "id": "a1000000-0000-4000-8000-000000000007",
-      "name": "Keep New Only",
+      "name": "Plan Create or Update",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1200, 100]
+      "position": [
+        1200,
+        100
+      ]
     },
     {
       "parameters": {
@@ -106,25 +197,196 @@
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId, linkedinLink: { primaryLinkUrl: $json.linkedin } }) }}",
-        "options": { "batching": { "batch": { "batchSize": 1, "batchInterval": 1500 } } }
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
       },
       "id": "a1000000-0000-4000-8000-000000000008",
       "name": "Twenty Create Company",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1440, 100],
-      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+      "position": [
+        1560,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.isNew }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Is New Company",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:3000/rest/companies/{{ $json.existingId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.patch }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Twenty Update Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
     }
   ],
   "connections": {
-    "Manual Trigger": { "main": [ [ { "node": "Set Run Config", "type": "main", "index": 0 } ] ] },
-    "Daily Schedule (disabled)": { "main": [ [ { "node": "Set Run Config", "type": "main", "index": 0 } ] ] },
-    "Set Run Config": { "main": [ [ { "node": "LeadOcean Search Companies", "type": "main", "index": 0 } ] ] },
-    "LeadOcean Search Companies": { "main": [ [ { "node": "Normalise and Dedupe", "type": "main", "index": 0 } ] ] },
-    "Normalise and Dedupe": { "main": [ [ { "node": "Twenty Lookup Company", "type": "main", "index": 0 } ] ] },
-    "Twenty Lookup Company": { "main": [ [ { "node": "Keep New Only", "type": "main", "index": 0 } ] ] },
-    "Keep New Only": { "main": [ [ { "node": "Twenty Create Company", "type": "main", "index": 0 } ] ] }
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Run Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule (disabled)": {
+      "main": [
+        [
+          {
+            "node": "Set Run Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Run Config": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Search Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Search Companies": {
+      "main": [
+        [
+          {
+            "node": "Normalise and Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise and Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Twenty Lookup Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Lookup Company": {
+      "main": [
+        [
+          {
+            "node": "Plan Create or Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Create or Update": {
+      "main": [
+        [
+          {
+            "node": "Is New Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Company": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Company",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Twenty Update Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   },
-  "settings": { "executionOrder": "v1" },
+  "settings": {
+    "executionOrder": "v1"
+  },
   "active": false
 }
