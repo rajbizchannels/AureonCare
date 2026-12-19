@@ -36,7 +36,10 @@ admin.use(notForUS);
 admin.get('/', async (req, res) => {
   try {
     // The connection row is in the shared public.practice_whatsapp table; the counts below go through req.db.
-    const view = wa.publicView(await wa.loadConnection(req.app.locals.pool, practiceOf(req)));
+    const conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
+    const view = wa.publicView(conn);
+    // Where WhatsApp's review of the messages AureonCare created for the practice stands.
+    const templates = conn ? await wa.templateStatus(conn).catch(() => null) : null;
     let stats = null;
     if (view.connected && req.db) {
       const { rows } = await req.db.query(
@@ -47,7 +50,7 @@ admin.get('/', async (req, res) => {
            (SELECT count(*)::int FROM whatsapp_events WHERE direction = 'out' AND status IN ('failed','skipped') AND created_at > now() - interval '30 days') AS problems_30d`);
       stats = rows[0];
     }
-    res.json({ ...view, stats, embeddedSignup: wa.embeddedSignupConfig(), webhookReady: view.ownApp || wa.webhookConfigured(),
+    res.json({ ...view, stats, templates, usingOwnAlertTemplate: !!(conn && conn.template_name && conn.template_name !== wa.PRACTICE_TEMPLATES.alert.name), embeddedSignup: wa.embeddedSignupConfig(), webhookReady: view.ownApp || wa.webhookConfigured(),
       webhookUrl: `${(process.env.FRONTEND_URL || process.env.AC_BE_URL || '').split(',')[0].trim().replace(/\/+$/, '').replace(/\/api$/, '')}/api/whatsapp-webhook` });
   } catch (e) { fail(res, e, 'load the WhatsApp connection'); }
 });
@@ -55,7 +58,9 @@ admin.get('/', async (req, res) => {
 admin.post('/', async (req, res) => {
   try {
     const { phoneNumberId, wabaId, accessToken, appSecret } = req.body || {};
-    res.json(await wa.connect(req.app.locals.pool, practiceOf(req), { phoneNumberId, wabaId, accessToken, appSecret, via: 'manual', userId: req.user && req.user.id }));
+    await wa.connect(req.app.locals.pool, practiceOf(req), { phoneNumberId, wabaId, accessToken, appSecret, via: 'manual', userId: req.user && req.user.id });
+    await wa.setupTemplates(req.app.locals.pool, practiceOf(req)).catch((e) => console.error('[whatsapp] template setup failed:', e.message));
+    res.json(wa.publicView(await wa.loadConnection(req.app.locals.pool, practiceOf(req))));
   } catch (e) { fail(res, e, 'connect WhatsApp'); }
 });
 
@@ -64,6 +69,15 @@ admin.post('/embedded', async (req, res) => {
     const { code, phoneNumberId, wabaId, pin } = req.body || {};
     res.json(await wa.connectEmbedded(req.app.locals.pool, practiceOf(req), { code, phoneNumberId, wabaId, pin, userId: req.user && req.user.id }));
   } catch (e) { fail(res, e, 'connect WhatsApp'); }
+});
+
+// "Set up again": re-create AureonCare's messages in the practice's WhatsApp account.
+admin.post('/templates', async (req, res) => {
+  try {
+    const out = await wa.setupTemplates(req.app.locals.pool, practiceOf(req));
+    const conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
+    res.json({ ...out, templates: conn ? await wa.templateStatus(conn).catch(() => null) : null });
+  } catch (e) { fail(res, e, 'set up the WhatsApp messages'); }
 });
 
 // "Let patients confirm or cancel from WhatsApp" (services/whatsappAppointmentActions.js).

@@ -147,6 +147,83 @@ async function connect(pool, practiceId, { phoneNumberId, wabaId, accessToken, a
  * phone number id and business account id it chose. Swap the code for the business's token, then
  * register the number for the Cloud API (a 6-digit two-step PIN the practice picks) and connect it.
  */
+// ── the practice's own templates, created for it (one-click setup) ───────────────────────────────
+/**
+ * WhatsApp templates belong to one WhatsApp Business Account, so a practice's own number cannot
+ * use AureonCare's. On connecting, AureonCare creates these two in the practice's account and
+ * uses them from then on: nobody types a template name or a language code. WhatsApp reviews them
+ * (usually minutes, at most 24 hours); the settings page shows where that stands.
+ */
+const PRACTICE_TEMPLATES = {
+  alert: {
+    name: 'aureoncare_message_alert',
+    body: 'Hello, you have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it.',
+    examples: ['Harbour Clinic', 'https://app.aureoncare.tech'],
+  },
+  test: {
+    name: 'aureoncare_connection_check',
+    body: 'This is a test message from AureonCare. Your practice WhatsApp number is connected and ready to send alerts.',
+    examples: [],
+  },
+};
+const PRACTICE_TEMPLATE_LANG = 'en';
+
+/** Create (or re-create) AureonCare's templates in the practice's account. Never throws. */
+async function setupTemplates(pool, practiceId) {
+  const conn = await loadConnection(pool, practiceId);
+  if (!conn || !conn.waba_id) return { ok: false, reason: 'no_waba' };
+  const token = tokenOf(conn);
+  const problems = [];
+  for (const t of Object.values(PRACTICE_TEMPLATES)) {
+    const body = { type: 'BODY', text: t.body };
+    if (t.examples.length) body.example = { body_text: [t.examples] };
+    const r = await graph('POST', `${conn.waba_id}/message_templates`, { token, timeoutMs: 15000,
+      body: { name: t.name, language: PRACTICE_TEMPLATE_LANG, category: 'UTILITY', components: [body] } });
+    // Already there (a reconnect, or "Set up again"): fine.
+    if (!r.ok && !/already exists|duplicate|2388024/i.test(`${graphError(r)} ${r.body && r.body.error && r.body.error.error_subcode}`)) problems.push(`${t.name}: ${graphError(r)}`);
+  }
+  // Use our alert template unless the practice chose one of its own.
+  await pool.query(
+    `UPDATE public.practice_whatsapp SET template_name = $2, template_language = $3, updated_at = now()
+      WHERE practice_id = $1 AND (template_name IS NULL OR template_name = $2)`,
+    [practiceId, PRACTICE_TEMPLATES.alert.name, PRACTICE_TEMPLATE_LANG]);
+  if (problems.length) {
+    await pool.query('UPDATE public.practice_whatsapp SET last_error = $2, updated_at = now() WHERE practice_id = $1',
+      [practiceId, `Could not create WhatsApp messages: ${problems.join('; ')}`.slice(0, 1000)]);
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+const STATUS_LABEL = { APPROVED: 'approved', PENDING: 'in_review', IN_APPEAL: 'in_review', REJECTED: 'rejected', PAUSED: 'paused', DISABLED: 'disabled' };
+/** Where WhatsApp's review of our two templates stands: { alert, test } → { status, reason }. */
+async function templateStatus(conn) {
+  if (!conn || !conn.waba_id) return null;
+  const r = await graph('GET', `${conn.waba_id}/message_templates`, { token: tokenOf(conn), timeoutMs: 8000,
+    query: { fields: 'name,status,language,rejected_reason', limit: '200' } });
+  if (!r.ok) return null;
+  const rows = (r.body && Array.isArray(r.body.data)) ? r.body.data : [];
+  const out = {};
+  for (const [k, t] of Object.entries(PRACTICE_TEMPLATES)) {
+    const hit = rows.find((x) => x.name === t.name && String(x.language || '').split('_')[0] === PRACTICE_TEMPLATE_LANG);
+    out[k] = hit ? { status: STATUS_LABEL[hit.status] || String(hit.status || '').toLowerCase(),
+      reason: hit.rejected_reason && hit.rejected_reason !== 'NONE' ? hit.rejected_reason : null } : { status: 'missing', reason: null };
+  }
+  return out;
+}
+
+/** Plain words for the Graph errors a practice actually meets when sending. */
+function friendlySendError(raw) {
+  const e = String(raw || '');
+  if (/132001|does not exist/i.test(e)) return 'WhatsApp has not approved this message yet. That usually takes a few minutes and at most 24 hours; try again later, or click "Set up again" if it says rejected.';
+  if (/131030|not in allowed list/i.test(e)) return 'This is still a Meta test number, which can only message phones added in WhatsApp Manager → API Setup. Add the phone there, or connect your real number.';
+  if (/131042|payment/i.test(e)) return 'WhatsApp needs a payment method for this number. Add one in WhatsApp Manager → Payment methods, then try again.';
+  if (/133010|not registered/i.test(e)) return 'The number is not fully registered with WhatsApp yet. Click Connect WhatsApp again to finish setting it up.';
+  if (/131026|undeliverable/i.test(e)) return 'WhatsApp could not deliver to that phone. Check the number has WhatsApp and is written with its country code.';
+  if (/131047|re-engagement/i.test(e)) return 'More than 24 hours have passed since this person last wrote to you, so only an approved message can be sent.';
+  if (/\(#190\)|access token|OAuth/i.test(e)) return 'The connection to WhatsApp has expired. Click Connect WhatsApp again.';
+  return `WhatsApp did not accept the message: ${e}`;
+}
+
 async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, pin, userId }) {
   const cfg = embeddedSignupConfig();
   if (!cfg) throw new WhatsAppError('WhatsApp Embedded Signup is not set up on this server yet. Connect with your own token instead.', 503, 'embedded_not_configured');
@@ -159,7 +236,9 @@ async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, 
     const reg = await graph('POST', `${digits(phoneNumberId)}/register`, { token, body: { messaging_product: 'whatsapp', pin: String(pin) }, timeoutMs: 25000 });
     if (!reg.ok) throw new WhatsAppError(`Meta could not register the number: ${graphError(reg)}`, 400, 'register_failed');
   }
-  return connect(pool, practiceId, { phoneNumberId, wabaId, accessToken: token, via: 'embedded', userId });
+  const view = await connect(pool, practiceId, { phoneNumberId, wabaId, accessToken: token, via: 'embedded', userId });
+  await setupTemplates(pool, practiceId).catch((e) => console.error('[whatsapp] template setup failed:', e.message));
+  return publicView(await loadConnection(pool, practiceId));
 }
 
 async function updateSettings(pool, practiceId, { mode, templateName, templateLanguage }) {
@@ -531,18 +610,13 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
   if (!conn) throw new WhatsAppError('Connect a WhatsApp number first.', 409, 'not_connected');
   const num = digits(to);
   if (num.length < 8 || num.length > 15) throw new WhatsAppError('Enter the phone number in international format, e.g. +49 176 1234567.', 400, 'bad_number');
-  const name = String(templateName || 'welcome2aureoncare').trim();
+  // No template named: AureonCare's own check message, created in the practice's account on connecting.
+  const name = String(templateName || PRACTICE_TEMPLATES.test.name).trim();
   if (!/^[a-z0-9_]{1,512}$/.test(name)) throw new WhatsAppError('Template names use lower-case letters, digits and underscores only.', 400, 'bad_template');
-  const lang = String(language || 'en_US').trim();
+  const lang = String(language || (templateName ? 'en_US' : PRACTICE_TEMPLATE_LANG)).trim();
   if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
   const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
-  if (!r.ok) {
-    // 132001: no template of that name in that language in THIS number's WhatsApp account.
-    const hint = /132001/.test(String(r.error))
-      ? ` Check the template's exact language in WhatsApp Manager (welcome2aureoncare is en_US, not en), and that it exists in the WhatsApp account this number belongs to: templates are per account, so one made in AureonCare's account is not available to a practice's own number.`
-      : '';
-    throw new WhatsAppError(`WhatsApp did not accept the message: ${r.error}.${hint}`, 502, 'send_failed');
-  }
+  if (!r.ok) throw new WhatsAppError(friendlySendError(r.error), 502, 'send_failed');
   return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
 }
 
@@ -551,6 +625,7 @@ module.exports = {
   loadConnection, connect, connectEmbedded, updateSettings, disconnect, sendTestMessage,
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
+  setupTemplates, templateStatus, friendlySendError, PRACTICE_TEMPLATES,
   NOTICE_VERSION,
   _internal: { codeHash, peerHash, digits, REPLIES },
 };
