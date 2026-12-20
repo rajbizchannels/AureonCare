@@ -582,6 +582,72 @@
         3000,
         0
       ]
+    },
+    {
+      "id": "a1d0f0c2-0000-4000-8000-000000000201",
+      "name": "Existing Missing Id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3180,
+        200
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1d0f0c2-0000-4000-8000-000000000202",
+              "leftValue": "={{ ($json.data?.people?.[0]?.leadoceanpersonid ?? '') === '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a1d0f0c2-0000-4000-8000-000000000203",
+      "name": "Twenty Fill LeadOcean Id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3360,
+        200
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'http://localhost:3000/rest/people/' + $json.data.people[0].id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ leadoceanpersonid: $('Map Person Body').item.json.body.leadoceanpersonid }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "Twenty GTM": {
+          "id": "REPLACE-TWENTY-CRED-ID",
+          "name": "Twenty GTM"
+        }
+      }
     }
   ],
   "connections": {
@@ -785,6 +851,24 @@
         [
           {
             "node": "Twenty Create Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Existing Missing Id?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Existing Missing Id?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Fill LeadOcean Id",
             "type": "main",
             "index": 0
           }
