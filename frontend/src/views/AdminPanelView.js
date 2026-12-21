@@ -20,7 +20,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
 import useEuErx from '../hooks/useEuErx';
 import PropTypes from 'prop-types';
-import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Check, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Edit2, Bell, BookOpen, Package, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Bell, BookOpen, Package, ToggleLeft, ToggleRight } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import InviteStaffPanel from '../components/InviteStaffPanel';
@@ -41,6 +41,7 @@ import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
 import EuErxTab from '../components/admin/EuErxTab';
 import PracticeOptionsCard from '../components/admin/PracticeOptionsCard';
+import MyNotificationPreferences from '../components/admin/MyNotificationPreferences';
 import SmsTab from '../components/admin/SmsTab';
 import SpeechToTextTab from '../components/admin/SpeechToTextTab';
 import DpaTab from '../components/admin/DpaTab';
@@ -383,26 +384,21 @@ const AdminPanelView = ({
   });
 
   // Preferences panel state (current logged-in user's prefs)
-  const [prefWhatsappNumber, setPrefWhatsappNumber] = useState(
-    user?.preferences?.whatsappNumber ?? user?.phone ?? ''
-  );
-  const [prefEditingWhatsapp, setPrefEditingWhatsapp] = useState(false);
-  const [prefWhatsappDraft, setPrefWhatsappDraft] = useState('');
-  const [prefWhatsappDraftError, setPrefWhatsappDraftError] = useState('');
-
-  // Keep whatsapp in sync when user object changes
-  useEffect(() => {
-    setPrefWhatsappNumber(user?.preferences?.whatsappNumber ?? user?.phone ?? '');
-  }, [user?.preferences?.whatsappNumber, user?.phone]);
   // A number verified on the WhatsApp page (Settings → WhatsApp → verify) is saved to the server as
   // this person's WhatsApp number with notifications on. Re-read it whenever My Preferences opens.
   useEffect(() => {
     if (activeTab !== ADMIN_TABS.MY_PREFERENCES || !setUser) return undefined;
     let alive = true;
     api.getCurrentUser().then((me) => {
-      const fresh = me && (me.preferences || (me.user && me.user.preferences));
-      if (!alive || !fresh || typeof fresh !== 'object') return;
-      setUser((prev) => (prev ? { ...prev, preferences: { ...(prev.preferences || {}), ...fresh } } : prev));
+      const m = me && me.user ? me.user : me;
+      if (!alive || !m || typeof m !== 'object') return;
+      const fresh = m.preferences && typeof m.preferences === 'object' ? m.preferences : {};
+      setUser((prev) => (prev ? {
+        ...prev,
+        ...(m.phone !== undefined ? { phone: m.phone } : {}),
+        ...(m.email ? { email: m.email } : {}),
+        preferences: { ...(prev.preferences || {}), ...fresh },
+      } : prev));
     }).catch(() => {});
     return () => { alive = false; };
   }, [activeTab, setUser, api]);
@@ -2168,168 +2164,8 @@ const AdminPanelView = ({
 
   /** The signed-in person's own notification channels (was a card on User Management). */
   const renderMyPreferencesTab = () => (
-    <div className="space-y-6">
-      <div className={`rounded-xl border p-5 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-white border-gray-200'}`}>
-        <h3 className={`text-base font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-          <Bell className="w-4 h-4 text-blue-500" />
-          My Notification Preferences
-        </h3>
-        <div className="space-y-4">
-
-          {/* Email Notifications */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Mail className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
-              <span className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.emailNotifications || 'Email Notifications'}
-              </span>
-            </div>
-            <button
-              role="switch" aria-checked={!!((user.preferences?.emailNotifications ?? true))}
-              type="button"
-              onClick={async () => {
-                const next = !(user.preferences?.emailNotifications ?? true);
-                const ok = await updateUserPreferences({ emailNotifications: next });
-                if (ok) await addNotification('success', t.preferenceSaved || 'Preference saved');
-              }}
-              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-            >
-              {(user.preferences?.emailNotifications ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-            </button>
-          </div>
-
-          {/* SMS Alerts */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Phone className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
-              <span className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.smsAlerts || 'SMS Alerts'}
-              </span>
-            </div>
-            <button
-              role="switch" aria-checked={!!((user.preferences?.smsAlerts ?? true))}
-              type="button"
-              onClick={async () => {
-                const next = !(user.preferences?.smsAlerts ?? true);
-                const ok = await updateUserPreferences({ smsAlerts: next });
-                if (ok) await addNotification('success', t.preferenceSaved || 'Preference saved');
-              }}
-              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-            >
-              {(user.preferences?.smsAlerts ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-            </button>
-          </div>
-
-          {/* WhatsApp (not for US practices) */}
-          {whatsappAvailable && <div className={`rounded-lg p-3 space-y-3 ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-50'}`}>
-            <div className="flex items-center gap-2">
-              <MessageCircle className="w-4 h-4 text-green-500" />
-              <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
-                WhatsApp
-              </span>
-            </div>
-
-            {/* WhatsApp number inline edit */}
-            <div className="flex items-center gap-2">
-              <Phone className={`w-4 h-4 flex-shrink-0 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
-              {prefEditingWhatsapp ? (
-                <>
-                  <div className="flex-1 flex flex-col gap-1">
-                    <input
-                      type="tel"
-                      value={prefWhatsappDraft}
-                      onChange={e => { setPrefWhatsappDraft(e.target.value); setPrefWhatsappDraftError(''); }}
-                      placeholder="+1 555 000 0000"
-                      autoFocus
-                      className={`w-full text-sm px-2 py-1 rounded border focus:outline-none ${
-                        prefWhatsappDraftError ? 'border-red-500 focus:border-red-500' : 'focus:border-green-500'
-                      } ${
-                        theme === 'dark'
-                          ? 'bg-slate-600 border-slate-500 text-white'
-                          : 'bg-white border-gray-300 text-gray-900'
-                      }`}
-                    />
-                    {prefWhatsappDraftError && (
-                      <p className="text-xs text-red-500">{prefWhatsappDraftError}</p>
-                    )}
-                  </div>
-                  <button
-                    type="button"
-                    title="Save"
-                    onClick={async () => {
-                      const val = prefWhatsappDraft.trim();
-                      const err = validateOptionalPhone(val);
-                      if (err) { setPrefWhatsappDraftError(err); return; }
-                      setPrefWhatsappNumber(val);
-                      setPrefEditingWhatsapp(false);
-                      setPrefWhatsappDraftError('');
-                      const ok = await updateUserPreferences({ whatsappNumber: val });
-                      if (ok) await addNotification('success', t.preferenceSaved || 'Preference saved');
-                    }}
-                    className="p-1 rounded text-green-500 hover:bg-green-500/10 transition-colors flex-shrink-0"
-                  >
-                    <Check className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    title="Cancel"
-                    onClick={() => { setPrefEditingWhatsapp(false); setPrefWhatsappDraftError(''); }}
-                    className={`p-1 rounded transition-colors flex-shrink-0 ${theme === 'dark' ? 'text-slate-400 hover:bg-slate-600' : 'text-gray-400 hover:bg-gray-200'}`}
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </>
-              ) : (
-                <>
-                  <span className={`flex-1 text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {prefWhatsappNumber || (t.notApplicable || 'N/A')}
-                  </span>
-                  <button
-                    type="button"
-                    title="Edit WhatsApp number"
-                    onClick={() => { setPrefWhatsappDraft(prefWhatsappNumber); setPrefEditingWhatsapp(true); }}
-                    className={`p-1 rounded transition-colors ${
-                      theme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-600' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    <Edit2 className="w-4 h-4" />
-                  </button>
-                </>
-              )}
-            </div>
-
-            {/* WhatsApp Notifications toggle */}
-            <div className="flex items-center justify-between">
-              <div>
-                <span className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.whatsappNotifications || 'WhatsApp Notifications'}
-                </span>
-                {!isPhoneValid(prefWhatsappNumber) && (
-                  <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                    {prefWhatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
-                  </p>
-                )}
-              </div>
-              <button
-                role="switch" aria-checked={!!((user.preferences?.whatsappNotifications && isPhoneValid(prefWhatsappNumber)))}
-                type="button"
-                disabled={!isPhoneValid(prefWhatsappNumber)}
-                onClick={async () => {
-                  if (!isPhoneValid(prefWhatsappNumber)) return;
-                  const next = !(user.preferences?.whatsappNotifications ?? false);
-                  const ok = await updateUserPreferences({ whatsappNotifications: next });
-                  if (ok) await addNotification('success', t.preferenceSaved || 'Preference saved');
-                }}
-                className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-              >
-                {(user.preferences?.whatsappNotifications && isPhoneValid(prefWhatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-              </button>
-            </div>
-          </div>}
-
-        </div>
-      </div>
-    </div>
+    <MyNotificationPreferences theme={theme} t={t} user={user} setUser={setUser} api={api}
+      updateUserPreferences={updateUserPreferences} addNotification={addNotification} whatsappAvailable={whatsappAvailable} />
   );
 
   /**
