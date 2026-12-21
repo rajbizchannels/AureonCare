@@ -34,6 +34,38 @@ const fail = (res, e, what) => (e.statusCode ? res.status(e.statusCode).json({ e
   : (console.error(`[group-sessions] ${what}:`, e.message), res.status(500).json({ error: `Failed to ${what}` })));
 const notifyBooked = (req, appointment) => { if (appointment) notificationService.dispatch(req.db, 'appointment.created', { appointment }).catch(() => {}); };
 
+// ── Shared group notes (specialties in clinicalFeatures.groupNotes) ──
+//   GET  /:id/note        the note (or an empty draft) with a row per member
+//   PUT  /:id/note        { format, shared, clients: [{ patient_id, attendance, individual, part2_protected }] }
+//   POST /:id/note/sign   lock it and file each attending member's part in their chart
+const GN = require('../services/groupNotes');
+const notesFeature = require('../services/clinicalFeatures').requireFeature('groupNotes', 'Group notes are not enabled for your practice\'s specialty.');
+const NOTE_WRITERS = ['doctor', 'nurse', 'admin', 'owner', 'therapist', 'psychologist', 'counsellor', 'provider', 'dietitian', 'physiotherapist'];
+const noteWriter = (req, res, next) => (NOTE_WRITERS.includes(req.user && req.user.role)
+  ? next() : res.status(403).json({ error: 'Only clinicians write group notes.' }));
+async function auditNote(req, action, description) {
+  try {
+    await req.db.query(
+      `INSERT INTO audit_logs (user_id, user_email, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                               action_description, module, status, metadata)
+       VALUES ($1, $2, $3, $4, $5, $6, 'group_note', 'Group note', $7, $8, 'Group sessions', 'success', '{}'::jsonb)`,
+      [req.user.id, req.user.email || null, req.user.role, req.ip, req.get('user-agent') || null, action, req.params.id, description]);
+  } catch (e) { console.error('[group-notes] audit write failed:', e.message); }
+}
+router.get('/:id/note', notesFeature, noteWriter, async (req, res) => {
+  try { const out = await GN.getNote(req.db, req.params.id); await auditNote(req, 'view', 'Viewed group note'); res.json(out); } catch (e) { fail(res, e, 'load the group note'); }
+});
+router.put('/:id/note', notesFeature, noteWriter, async (req, res) => {
+  try { const out = await GN.saveNote(req.app.locals.pool, schemaOf(req), req.params.id, req.body || {}, req.user.id); await auditNote(req, 'update', 'Saved group note draft'); res.json(out); } catch (e) { fail(res, e, 'save the group note'); }
+});
+router.post('/:id/note/sign', notesFeature, noteWriter, async (req, res) => {
+  try {
+    const out = await GN.signNote(req.app.locals.pool, schemaOf(req), req.params.id, req.user);
+    await auditNote(req, 'sign', `Signed group note; filed in ${out.filed.length} chart(s)`);
+    res.json(out);
+  } catch (e) { fail(res, e, 'sign the group note'); }
+});
+
 router.get('/', async (req, res) => {
   try { res.json(await G.listSessions(req.db, { from: req.query.from, to: req.query.to })); } catch (e) { fail(res, e, 'load group sessions'); }
 });

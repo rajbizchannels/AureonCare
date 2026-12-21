@@ -29,6 +29,8 @@ export const FEATURE_SPECIALTIES = {
   foodDiary: ['nutrition'],
   // Classes and groups the patient can book in the portal: group therapy, antenatal, exercise and nutrition classes.
   groupClasses: ['nutrition', 'behavioral_health', 'psychiatry', 'physiotherapy', 'complementary_medicine', 'chiropractic', 'osteopathy', 'sports_medicine', 'obstetrics_gynae', 'fertility'],
+  // Shared group notes: specialties that run clinical or therapeutic groups (not antenatal / fertility classes).
+  groupNotes: ['behavioral_health', 'psychiatry', 'nutrition', 'physiotherapy', 'complementary_medicine', 'chiropractic', 'osteopathy', 'sports_medicine'],
   // X-rays, intra-oral images and scans, with a viewer.
   imaging: ['dentistry', 'orthodontics', 'endodontics', 'periodontics', 'oral_surgery', 'chiropractic', 'osteopathy', 'physiotherapy', 'orthopaedics', 'podiatry', 'sports_medicine', 'spine_surgery', 'joint_replacement', 'rheumatology', 'radiology'],
   // Clozapine, lithium, valproate, carbamazepine and antipsychotic monitoring with alerts.
