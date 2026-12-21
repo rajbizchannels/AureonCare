@@ -101,22 +101,23 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product.
 
-## 4. Tracker — pending and deferred items only (16 December 2026)
+## 4. Tracker — pending and deferred items only (21 December 2026)
 
-Production has migrations up to 147; 148–151 are new. Everything below is open; finished work is listed at the end.
+Production has every migration up to 152 applied. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 148–151 in order | Pending |
+| 1 | ~~Paste migrations 148–152~~ | Done |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
 | 4a | Apple Tap to Pay on iPhone entitlement; then add it to `app.json` and rebuild | Pending: request now, Apple reviews it (guide section 10) |
 | 5 | Test on real phones: staying signed in after sharing, sign out and in, PDF viewer, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour reminder, 3-D Secure fallback, autopay, a card reader, Tap to Pay (iPhone XS+ and an NFC Android), barcode scanning, an OTA update, the Privacy screen, deleting a Google/Microsoft account | Pending: the web preview cannot run these |
 | 6 | Counsel reviews `/dpa.html`, `/subprocessors.html`, `/hipaa.html` and the privacy policy's Part 2 section | Pending |
-| 7 | Meta WhatsApp setup | Optional |
+| 7 | ~~Meta WhatsApp setup~~ | Done: Tech Provider approved, app settings in Vercel, one-click setup per practice |
+| 8 | Each existing practice: check Settings → Practice Settings → Practice options | Insurance off if self-pay; Membership or Part 2 on if used |
 
 ### HIPAA (before saying "HIPAA compliant"; `docs/compliance/HIPAA_ASSESSMENT.md`)
 
@@ -176,13 +177,16 @@ Production has migrations up to 147; 148–151 are new. Everything below is open
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
-| ~~WhatsApp appointment buttons~~; notices from the practice's own number | Everyone | Buttons built (December 2026, migration 152): Confirm / Reschedule / Cancel on reminders and booking messages, off by default per practice; live once Meta approves the two button templates. Notices from the practice's own number: not started |
+| ~~WhatsApp appointment buttons~~; ~~notices from the practice's own number~~ | Everyone | Done (December 2026, migration 152): Confirm / Reschedule / Cancel buttons, off by default per practice. Each practice connects its own number in one click; all message types are created in its own WhatsApp account and each can be switched on or off |
+| WhatsApp: AlphaClinic go-live check | Everyone | Wait for its messages to show Ready, then send the test message and one live reminder from its own number |
+| WhatsApp: AureonCare's own account | Everyone | Re-run the templates workflow; delete the old Marketing `aureoncare_general_update` |
 | ~~Herbal formula builder with dispensing from stock~~ | TCM, naturopathy | Built (migration 151); herb library needs a qualified herbalist's review before marketing |
 
 ### Marketing and listings
 
 | Item | Notes |
 |---|---|
+| G2 / Capterra ratings | Check once reviews come in |
 | Vector master of the logo | Optional; the traced SVG is in use for G2 |
 
 ### Done since 1 December 2026
@@ -209,7 +213,12 @@ visit recording in the mobile app; help on autopay retries and 2FA; the competit
 in older practices; providers from other practices no longer shown; report columns sortable, reorderable and hideable,
 with IDs only in the record popup; report exports follow the on-screen layout; file security (in-app scanning of every
 upload, quarantine, release, block, activity log and policy under Settings → Security); blocking deletes cloud
-copies; licence-checked community YARA rules; herbal formula builder with dispensing and labels.
+copies; licence-checked community YARA rules; herbal formula builder with dispensing and labels; the uploads approval
+queue on web and mobile with in-app preview, Forward to staff and Save for patients' own documents; WhatsApp one-click
+setup per practice with its own message types; US-only and Europe-only integrations shown by practice country;
+lab requests printed when no laboratory is connected; Membership, Part 2 and Insurance shown only when the practice
+uses them; email, SMS and WhatsApp numbers in My Preferences (with an offer to reuse one number for both); the
+movable AI assistant button; "Clinic Settings" renamed "Practice Settings" on web and mobile.
 
 ## 5. Readiness by audience (after steps 1–3)
 
