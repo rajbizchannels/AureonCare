@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Bell, Mail, Phone, MessageCircle, Check, X, Edit2, ToggleLeft, ToggleRight, Loader2 } from 'lucide-react';
-import { isPhoneValid, validateOptionalPhone } from '../../utils/validators';
+import { isPhoneValid, validateOptionalPhone, normalisePhone } from '../../utils/validators';
 
 /**
  * Settings → My preferences: how this person is notified. Each channel shows where it goes (the
@@ -18,7 +18,7 @@ function NumberRow({ theme, value, placeholder, label, onSave }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const save = async () => {
-    const val = draft.trim();
+    const val = normalisePhone(draft.trim());
     const err = validateOptionalPhone(val);
     if (err) { setError(err); return; }
     setBusy(true);
