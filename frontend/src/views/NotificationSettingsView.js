@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Bell, Mail, MessageCircle, Info, Loader2, ToggleLeft, ToggleRight } from 'lucide-react';
-import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
 
 /**
  * My notifications — each staff member picks, per notification and per channel (in the app,
@@ -114,13 +113,11 @@ const NotificationSettingsView = ({ theme, t = {}, api, addNotification }) => {
         </p>
       </div>
 
-      <WhatsAppAlertsCard api={api} theme={theme} addNotification={addNotification} />
-
       {unavailable.length ? (
         <div className={`flex gap-3 rounded-xl border p-4 ${dark ? 'border-amber-500/30 bg-amber-500/10' : 'border-amber-300 bg-amber-50'}`}>
           <Info className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
           <p className={`text-sm ${dark ? 'text-amber-200' : 'text-amber-800'}`}>
-            {unavailable.map((c) => c.key === 'email' ? 'Add an email address' : 'Add a mobile number').join(' and ')} to your profile to receive {unavailable.map((c) => c.label).join(' and ')} notifications.
+            {unavailable.map((c) => c.key === 'email' ? 'Add an email address' : 'Add a mobile number').join(' and ')} in Settings → My Preferences to receive {unavailable.map((c) => c.label).join(' and ')} notifications.
           </p>
         </div>
       ) : null}

@@ -378,6 +378,15 @@ async function hold(db, { area, fileName, claimedType, bytes, sha, type, reasons
     [area, String(fileName || 'file').slice(0, 255), claimedType ? String(claimedType).slice(0, 120) : null, type || null,
       (bytes && bytes.length) || 0, sha, JSON.stringify(reasons || []), enc.ciphertext, enc.iv, enc.tag, enc.keyVersion,
       JSON.stringify(context || {}), a.id && UUID.test(String(a.id)) ? a.id : null, a.kind, a.name]);
+  // Tell the reviewers (My Notifications → Security). The email leaves out the file name.
+  await require('../staffNotifications').notifyEligible(db, null, 'file_security.quarantined', {
+    type: 'file_security.quarantined',
+    inApp: `"${String(fileName || 'file').slice(0, 120)}"${a.name ? ` from ${a.name}` : ''} is held for a security review (Settings → Security).`,
+    subject: 'A file is held for a security review',
+    html: '<p>An uploaded file is held for a security review in AureonCare. Review it under Settings → Security → File security.</p>',
+    whatsappText: 'An uploaded file is held for a security review in AureonCare (Settings → Security).',
+    whatsappSummary: 'an uploaded file is held for a security review',
+  }).catch(() => {});
   return rows[0].id;
 }
 

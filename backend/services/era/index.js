@@ -278,6 +278,24 @@ async function fetchFor(req, { trigger = 'manual', deadline = Infinity } = {}) {
   }
 }
 
+/** Billing staff hear about the night's ERAs (My Notifications → Billing): posted, or a problem. */
+async function tellBilling(db, practiceId, r, files) {
+  const posted = files.filter((f) => f.status === 'imported');
+  const failed = files.filter((f) => f.status === 'failed');
+  if (!posted.length && !failed.length && r.status !== 'failed') return;
+  const parts = [];
+  if (posted.length) parts.push(`${posted.length} remittance${posted.length === 1 ? '' : 's'} posted (${posted.reduce((n, f) => n + (f.postings || 0), 0)} claim payments)`);
+  if (failed.length) parts.push(`${failed.length} file${failed.length === 1 ? '' : 's'} could not be posted`);
+  if (r.status === 'failed') parts.push(`the clearinghouse could not be reached: ${r.error || 'unknown error'}`);
+  const unmatched = posted.reduce((n, f) => n + (f.unmatched || 0), 0);
+  if (unmatched) parts.push(`${unmatched} claim${unmatched === 1 ? '' : 's'} to match by hand`);
+  const line = `Overnight ERAs: ${parts.join('; ')}.`;
+  await require('../staffNotifications').notifyEligible(db, practiceId, 'era.posted', {
+    type: 'era.posted', inApp: line, subject: 'Overnight remittances (ERAs)', html: `<p>${line}</p><p>See Billing → ERAs for details.</p>`,
+    whatsappText: line, whatsappSummary: 'overnight remittances were processed',
+  }).catch(() => {});
+}
+
 /** Nightly: every active practice with a clearinghouse that can deliver ERAs. */
 async function runAll(pool, { practiceId = null, budgetMs = 30000 } = {}) {
   const { makeTenantDb } = require('../../db/requestTenantDb');
@@ -298,12 +316,14 @@ async function runAll(pool, { practiceId = null, budgetMs = 30000 } = {}) {
       const r = await fetchFor(req, { trigger: 'nightly', deadline });
       if (r.status === 'unavailable') { out.unavailable += 1; continue; }
       out.practices += 1;
-      if (r.status === 'failed') { out.failed += 1; console.error(`[era] practice ${t.practice_id}: ${r.error}`); continue; }
-      for (const f of r.files) {
+      if (r.status === 'failed') { out.failed += 1; console.error(`[era] practice ${t.practice_id}: ${r.error}`); }
+      const files = r.files || [];
+      for (const f of files) {
         out.files += 1;
         if (f.status in out) out[f.status] += 1;
         out.postings += f.postings || 0;
       }
+      await tellBilling(db, t.practice_id, r, files);
     } catch (e) {
       out.failed += 1;
       console.error(`[era] practice ${t.practice_id} failed:`, e.message);
