@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
-import { X, MessageCircle, Phone, Edit2, Check, ToggleLeft, ToggleRight } from 'lucide-react';
+import { X, Edit2, Check, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import { getTranslations } from '../../config/translations';
 import { useAudit } from '../../hooks/useAudit';
-import { isPhoneValid, validateOptionalPhone } from '../../utils/validators';
+import { isPhoneValid, validateOptionalPhone, normalisePhone } from '../../utils/validators';
 import TwoFactorPanel from '../TwoFactorPanel';
 import ProviderListingPanel from '../ProviderListingPanel';
 import DeleteAccountDialog from '../account/DeleteAccountDialog';
@@ -185,6 +185,84 @@ const UserProfileModal = ({
               <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone || 'Phone'}</p>
               <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.phone || t.notApplicable || 'N/A'}</p>
             </div>
+            {whatsappAvailable && (
+              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`} data-testid="profile-whatsapp">
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>WhatsApp</p>
+                <div className="flex items-center gap-2">
+                  {editingWhatsapp ? (
+                    <>
+                      <div className="flex-1 flex flex-col gap-1">
+                        <input
+                          type="tel"
+                          value={whatsappDraft}
+                          onChange={e => { setWhatsappDraft(e.target.value); setWhatsappDraftError(''); }}
+                          placeholder="+49 151 2345 6789"
+                          aria-label="WhatsApp number"
+                          className={`w-full text-sm px-2 py-1 rounded border focus:outline-none ${
+                            whatsappDraftError
+                              ? 'border-red-500 focus:border-red-500'
+                              : 'focus:border-green-500'
+                          } ${
+                            theme === 'dark'
+                              ? 'bg-slate-600 border-slate-500 text-white'
+                              : 'bg-white border-gray-300 text-gray-900'
+                          }`}
+                          autoFocus
+                        />
+                        {whatsappDraftError && (
+                          <p className="text-xs text-red-500">{whatsappDraftError}</p>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const trimmed = normalisePhone(whatsappDraft.trim());
+                          const err = validateOptionalPhone(trimmed);
+                          if (err) { setWhatsappDraftError(err); return; }
+                          setWhatsappNumber(trimmed);
+                          setEditingWhatsapp(false);
+                          setWhatsappDraftError('');
+                          const success = await updateUserPreferences({ whatsappNumber: trimmed });
+                          if (success) await addNotification('success', t.preferenceSaved || 'Preference saved');
+                        }}
+                        className="p-1 rounded text-green-500 hover:bg-green-500/10 transition-colors flex-shrink-0"
+                        title="Save"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => { setEditingWhatsapp(false); setWhatsappDraftError(''); }}
+                        className={`p-1 rounded transition-colors flex-shrink-0 ${theme === 'dark' ? 'text-slate-400 hover:bg-slate-600' : 'text-gray-400 hover:bg-gray-200'}`}
+                        title="Cancel"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className={`flex-1 min-w-0 break-all ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {whatsappNumber || (t.notApplicable || 'N/A')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setWhatsappDraft(whatsappNumber);
+                          setEditingWhatsapp(true);
+                        }}
+                        className={`p-1 rounded transition-colors ${
+                          theme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-600' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-200'
+                        }`}
+                        title="Edit WhatsApp number"
+                        aria-label="Edit WhatsApp number"
+                      >
+                        <Edit2 className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
             <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
               <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</p>
               <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.license || t.notApplicable || 'N/A'}</p>
@@ -289,93 +367,11 @@ const UserProfileModal = ({
                   {(user.preferences?.smsAlerts ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
-              {/* WhatsApp Number + Notification Toggle */}
-              {whatsappAvailable && (<div className={`rounded-lg p-3 space-y-3 ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <MessageCircle className="w-4 h-4 text-green-500" />
-                  <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
-                    WhatsApp
-                  </span>
-                </div>
-
-                {/* WhatsApp number field */}
-                <div className="flex items-center gap-2">
-                  <Phone className={`w-4 h-4 flex-shrink-0 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
-                  {editingWhatsapp ? (
-                    <>
-                      <div className="flex-1 flex flex-col gap-1">
-                        <input
-                          type="tel"
-                          value={whatsappDraft}
-                          onChange={e => { setWhatsappDraft(e.target.value); setWhatsappDraftError(''); }}
-                          placeholder="+1 555 000 0000"
-                          className={`w-full text-sm px-2 py-1 rounded border focus:outline-none ${
-                            whatsappDraftError
-                              ? 'border-red-500 focus:border-red-500'
-                              : 'focus:border-green-500'
-                          } ${
-                            theme === 'dark'
-                              ? 'bg-slate-600 border-slate-500 text-white'
-                              : 'bg-white border-gray-300 text-gray-900'
-                          }`}
-                          autoFocus
-                        />
-                        {whatsappDraftError && (
-                          <p className="text-xs text-red-500">{whatsappDraftError}</p>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const trimmed = whatsappDraft.trim();
-                          const err = validateOptionalPhone(trimmed);
-                          if (err) { setWhatsappDraftError(err); return; }
-                          setWhatsappNumber(trimmed);
-                          setEditingWhatsapp(false);
-                          setWhatsappDraftError('');
-                          const success = await updateUserPreferences({ whatsappNumber: trimmed });
-                          if (success) await addNotification('success', t.preferenceSaved || 'Preference saved');
-                        }}
-                        className="p-1 rounded text-green-500 hover:bg-green-500/10 transition-colors flex-shrink-0"
-                        title="Save"
-                      >
-                        <Check className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => { setEditingWhatsapp(false); setWhatsappDraftError(''); }}
-                        className={`p-1 rounded transition-colors flex-shrink-0 ${theme === 'dark' ? 'text-slate-400 hover:bg-slate-600' : 'text-gray-400 hover:bg-gray-200'}`}
-                        title="Cancel"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className={`flex-1 text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                        {whatsappNumber || (t.notApplicable || 'N/A')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setWhatsappDraft(whatsappNumber);
-                          setEditingWhatsapp(true);
-                        }}
-                        className={`p-1 rounded transition-colors ${
-                          theme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-600' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-200'
-                        }`}
-                        title="Edit WhatsApp number"
-                      >
-                        <Edit2 className="w-4 h-4" />
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {/* WhatsApp notifications toggle */}
+              {/* WhatsApp notifications: the number itself is with the other contact details above */}
+              {whatsappAvailable && (
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                       {t.whatsappNotifications || 'WhatsApp Notifications'}
                     </span>
                     {!isPhoneValid(whatsappNumber) && (
@@ -399,7 +395,7 @@ const UserProfileModal = ({
                     {(user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-              </div>)}
+              )}
 
               <div className="flex items-center justify-between">
                 <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.darkMode || 'Dark Mode'}</span>
