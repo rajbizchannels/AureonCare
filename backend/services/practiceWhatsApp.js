@@ -212,9 +212,13 @@ async function templateStatus(conn) {
 }
 
 /** Plain words for the Graph errors a practice actually meets when sending. */
-function friendlySendError(raw) {
+function friendlySendError(raw, { name, language } = {}) {
   const e = String(raw || '');
-  if (/132001|does not exist/i.test(e)) return 'WhatsApp has not approved this message yet. That usually takes a few minutes and at most 24 hours; try again later, or click "Set up again" if it says rejected.';
+  if (/132001|template name does not exist/i.test(e)) {
+    const ours = !name || Object.values(PRACTICE_TEMPLATES).some((t) => t.name === name);
+    if (ours) return 'WhatsApp has not finished approving AureonCare\'s test message for your number. That usually takes a few minutes and at most 24 hours; try again later, or click "Set up again" if it says rejected.';
+    return `Your practice's WhatsApp account has no approved template called "${name}" in language "${language}". Templates belong to one WhatsApp account, so AureonCare's or Meta's samples (such as welcome2aureoncare or hello_world) can't be sent from your number. Leave "Advanced" empty to send AureonCare's test message, or check the exact name and language in WhatsApp Manager.`;
+  }
   if (/131030|not in allowed list/i.test(e)) return 'This is still a Meta test number, which can only message phones added in WhatsApp Manager → API Setup. Add the phone there, or connect your real number.';
   if (/131042|payment/i.test(e)) return 'WhatsApp needs a payment method for this number. Add one in WhatsApp Manager → Payment methods, then try again.';
   if (/133010|not registered/i.test(e)) return 'The number is not fully registered with WhatsApp yet. Click Connect WhatsApp again to finish setting it up.';
@@ -616,7 +620,7 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
   const lang = String(language || (templateName ? 'en_US' : PRACTICE_TEMPLATE_LANG)).trim();
   if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
   const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
-  if (!r.ok) throw new WhatsAppError(friendlySendError(r.error), 502, 'send_failed');
+  if (!r.ok) throw new WhatsAppError(friendlySendError(r.error, { name, language: lang }), 502, 'send_failed');
   return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
 }
 

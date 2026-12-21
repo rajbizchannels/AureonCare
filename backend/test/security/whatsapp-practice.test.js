@@ -113,7 +113,9 @@ const report = (err) => {
   const again = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
   check(`"Set up again" works (got ${again.status})`, again.status === 200 && again.body.templates && again.body.templates.alert.status === 'approved');
   check('...and a doctor cannot run it', (await call('POST', '/api/whatsapp/connection/templates', A.doctor.token)).status === 403);
-  check('Meta errors read as plain advice', /not approved this message yet/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation'))
+  check('Meta errors read as plain advice', /not finished approving/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation'))
+    && /no approved template called "hello_world" in language "en_US".*Leave "Advanced" empty/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation', { name: 'hello_world', language: 'en_US' }))
+    && !/approved template called/.test(wa.friendlySendError('(#100) Object with ID does not exist'))
     && /payment method/.test(wa.friendlySendError('(#131042) Business eligibility payment issue')));
   const taken = await call('POST', '/api/whatsapp/connection', B.admin.token, { phoneNumberId: PHONE_ID, accessToken: TOKEN });
   check(`another practice cannot claim the same number (got ${taken.status})`, taken.status === 409);

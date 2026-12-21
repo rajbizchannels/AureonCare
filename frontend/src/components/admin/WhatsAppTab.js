@@ -234,9 +234,10 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             <details className="mt-3">
               <summary className={`text-xs cursor-pointer ${muted}`}>Advanced: send a different template</summary>
               <div className="mt-2 grid sm:grid-cols-2 gap-3">
-                <input aria-label="Template name" className={input} placeholder="hello_world" value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
+                <input aria-label="Template name" className={input} placeholder="a template in your own WhatsApp account" value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
                 <input aria-label="Language code" className={input} placeholder="en_US" value={test.language} onChange={(e) => setTest({ ...test, language: e.target.value })} />
               </div>
+              <p className={`mt-2 text-xs ${muted}`}>Only templates in your practice's own WhatsApp account work here. Leave both empty to send AureonCare's test message.</p>
             </details>
           </form>
 
