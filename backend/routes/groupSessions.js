@@ -67,7 +67,18 @@ router.post('/:id/note/sign', notesFeature, noteWriter, async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-  try { res.json(await G.listSessions(req.db, { from: req.query.from, to: req.query.to })); } catch (e) { fail(res, e, 'load group sessions'); }
+  try {
+    const list = await G.listSessions(req.db, { from: req.query.from, to: req.query.to });
+    // Note status per session (migration 153); absent until the migration is applied.
+    if (list.length) {
+      try {
+        const { rows } = await req.db.query('SELECT session_id, status FROM group_session_notes WHERE session_id = ANY($1::uuid[])', [list.map((s) => s.id)]);
+        const by = new Map(rows.map((r) => [String(r.session_id), r.status]));
+        for (const s of list) s.note_status = by.get(String(s.id)) || null;
+      } catch { /* group notes not installed yet */ }
+    }
+    res.json(list);
+  } catch (e) { fail(res, e, 'load group sessions'); }
 });
 router.post('/', async (req, res) => {
   try { res.status(201).json(await G.createSessions(req.app.locals.pool, schemaOf(req), req.body || {}, req.user.id)); } catch (e) { fail(res, e, 'create the session'); }

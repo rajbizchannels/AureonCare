@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Users, Plus, Loader2, X, Check, UserMinus } from 'lucide-react';
-import { cj } from '../components/clinical/clinicalApi';
+import { Users, Plus, Loader2, X, Check, UserMinus, ClipboardEdit } from 'lucide-react';
+import { cj, useClinicalFeatures } from '../components/clinical/clinicalApi';
+import GroupNoteEditor from '../components/clinical/GroupNoteEditor';
 
 const fmt = (v) => new Date(String(v).replace(' ', 'T')).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -16,14 +17,23 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
   const [open, setOpen] = useState(null);
   const [form, setForm] = useState(null);
   const [addPatient, setAddPatient] = useState('');
+  const [range, setRange] = useState('upcoming'); // 'upcoming' | 'past'
+  const [noteOpen, setNoteOpen] = useState(false);
+  const clinical = useClinicalFeatures();
 
-  const load = useCallback(() => cj('/group-sessions').then(setSessions).catch((e) => addNotification?.('alert', e.message)), [addNotification]);
+  const load = useCallback(() => {
+    const now = new Date();
+    const q = range === 'past'
+      ? `?from=${new Date(now.getTime() - 60 * 864e5).toISOString().slice(0, 10)}&to=${now.toISOString().slice(0, 19).replace('T', ' ')}`
+      : '';
+    return cj(`/group-sessions${q}`).then((list) => setSessions(range === 'past' ? [...list].reverse() : list)).catch((e) => addNotification?.('alert', e.message));
+  }, [addNotification, range]);
   useEffect(() => {
     load();
     cj('/providers/bookable').then((p) => setProviders(Array.isArray(p) ? p : p.providers || [])).catch(() => {});
     (api?.getPatients ? api.getPatients() : Promise.resolve([])).then((p) => setPatients(Array.isArray(p) ? p : [])).catch(() => {});
   }, [load, api]);
-  const openSession = async (id) => { try { setOpen(await cj(`/group-sessions/${id}`)); } catch (e) { addNotification?.('alert', e.message); } };
+  const openSession = async (id) => { try { const o = await cj(`/group-sessions/${id}`); setOpen(o); setNoteOpen((v) => (open && open.session.id === id ? v : false)); } catch (e) { addNotification?.('alert', e.message); } };
 
   const create = async () => {
     try {
@@ -73,7 +83,15 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className={card}>
-          <h2 className="font-semibold mb-2">Upcoming</h2>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <h2 className="font-semibold">{range === 'past' ? 'Past 60 days' : 'Upcoming'}</h2>
+            <div className={`inline-flex rounded-lg border p-0.5 text-xs ${dark ? 'border-slate-600' : 'border-gray-300'}`} role="tablist" aria-label="Which sessions">
+              {[['upcoming', 'Upcoming'], ['past', 'Past']].map(([k, label]) => (
+                <button key={k} type="button" role="tab" aria-selected={range === k} onClick={() => { setRange(k); setOpen(null); }}
+                  className={`px-2.5 py-1 rounded-md ${range === k ? 'bg-cyan-700 text-white' : (dark ? 'text-slate-300 hover:bg-slate-700' : 'text-gray-700 hover:bg-gray-100')}`}>{label}</button>
+              ))}
+            </div>
+          </div>
           {sessions.length ? (
             <ul className="divide-y divide-gray-200/30">
               {sessions.map((s) => (
@@ -83,12 +101,14 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
                       <span className="font-medium">{s.title}{s.status !== 'scheduled' ? ` (${s.status})` : ''}</span>
                       <span className={s.spots_left ? 'text-emerald-600' : 'text-amber-600'}>{s.booked}/{s.capacity}{s.waitlisted ? ` · ${s.waitlisted} waiting` : ''}</span>
                     </div>
-                    <div className={`text-xs ${muted}`}>{fmt(s.start_time)}{s.provider_name && s.provider_name.trim() ? ` · ${s.provider_name}` : ''}{s.bookable_online ? ' · online booking' : ''}</div>
+                    <div className={`text-xs ${muted}`}>{fmt(s.start_time)}{s.provider_name && s.provider_name.trim() ? ` · ${s.provider_name}` : ''}{s.bookable_online ? ' · online booking' : ''}
+                      {clinical.groupNotes && s.note_status ? <span className={s.note_status === 'signed' ? (dark ? ' text-emerald-300' : ' text-emerald-700') : (dark ? ' text-amber-300' : ' text-amber-700')}> · note {s.note_status === 'signed' ? 'signed' : 'draft'}</span> : null}
+                    </div>
                   </button>
                 </li>
               ))}
             </ul>
-          ) : <p className={`text-sm ${muted}`}>No upcoming sessions.</p>}
+          ) : <p className={`text-sm ${muted}`}>{range === 'past' ? 'No sessions in the past 60 days.' : 'No upcoming sessions.'}</p>}
         </div>
 
         {S && (
@@ -98,8 +118,22 @@ const GroupSessionsView = ({ theme, api, addNotification }) => {
                 <h2 className="font-semibold">{S.title}</h2>
                 <p className={`text-sm ${muted}`}>{fmt(S.start_time)} · {S.booked}/{S.capacity} booked · {S.waitlisted} waiting</p>
               </div>
-              <button type="button" onClick={() => setOpen(null)} className="p-1"><X className="w-4 h-4" /></button>
+              <div className="flex items-center gap-1">
+                {clinical.groupNotes && S.status !== 'cancelled' && (
+                  <button type="button" onClick={() => setNoteOpen((v) => !v)} aria-expanded={noteOpen}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sm border ${noteOpen ? 'bg-cyan-700 border-cyan-700 text-white' : (dark ? 'border-slate-600 hover:bg-slate-700' : 'border-gray-300 hover:bg-gray-50')}`}>
+                    <ClipboardEdit className="w-4 h-4" /> Group note
+                  </button>
+                )}
+                <button type="button" aria-label="Close" onClick={() => setOpen(null)} className="p-1"><X className="w-4 h-4" /></button>
+              </div>
             </div>
+            {clinical.groupNotes && noteOpen && (
+              <div className={`mt-3 pt-3 border-t ${dark ? 'border-slate-700' : 'border-gray-200'}`}>
+                <GroupNoteEditor theme={theme} sessionId={S.id} part2Enabled={!!(clinical.options && clinical.options.part2)} addNotification={addNotification}
+                  onSigned={() => { openSession(S.id); load(); }} />
+              </div>
+            )}
             {S.status === 'scheduled' && (
               <div className="mt-3 flex flex-wrap gap-2 items-end">
                 <label className="text-sm flex-1 min-w-[200px]">Add a patient

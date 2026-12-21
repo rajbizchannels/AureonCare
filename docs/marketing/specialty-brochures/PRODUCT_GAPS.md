@@ -62,7 +62,7 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 ### Therapists & counsellors
 - ~~DAP / BIRP / therapy SOAP notes~~, ~~42 CFR Part 2~~ (consents, single-entry protection, patients signing in the portal and on mobile): done.
 - **CORE-10** — open (licensed).
-- **Shared group-note template** — open; group notes are written per client. *S*
+- ~~Shared group note~~: done (migration 153): one DAP, BIRP, SOAP or free-text note per group session — the group part written once, a short part per member, attendance, optional Part 2 protection; signing files one entry in each attending member's chart without naming anyone else. Shown for specialties that run clinical groups (not antenatal or fertility classes).
 
 ### Naturopathy, homeopathy, osteopathy & TCM
 - ~~TCM and homeopathy forms~~, ~~osteopathy pack~~: done.
@@ -75,18 +75,17 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 **Now**
 1. Clinical review of the eight brochure packs (X1) and the herb library.
 2. Live-clearinghouse test of 837P / 837D and the ADA print alignment (dentists, US).
-3. Shared group-note template (therapists). *S*
-4. Dental lab cases. *S*
+3. Dental lab cases. *S*
 
 **Next (1–3 months)**
-5. Biopsy tracking list (dermatologists). *S–M*
-6. Laboratory results imported into monitoring (psychiatrists). *M*
-7. Licensed outcome measures once permission is obtained (CORE-10, Oswestry, NDI, MADRS, YMRS).
+4. Biopsy tracking list (dermatologists). *S–M*
+5. Laboratory results imported into monitoring (psychiatrists). *M*
+6. Licensed outcome measures once permission is obtained (CORE-10, Oswestry, NDI, MADRS, YMRS).
 
 **Later (3–6 months)**
-8. Dermatoscope import. *M–L*
-9. Sensor / PACS links and a CT / MRI series viewer. *M–L*
-10. European e-prescribing go-live, country by country (onboarding in section 4).
+7. Dermatoscope import. *M–L*
+8. Sensor / PACS links and a CT / MRI series viewer. *M–L*
+9. European e-prescribing go-live, country by country (onboarding in section 4).
 
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product. (Done 21 December 2026 for SMS, card readers,
@@ -94,13 +93,14 @@ brochures, so the brochures keep matching the product. (Done 21 December 2026 fo
 
 ## 4. Tracker — pending and deferred items only (21 December 2026)
 
-Production has every migration up to 152 applied. Everything below is open; finished work is listed at the end.
+Production has every migration up to 152 applied; 153 (group notes) is new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
 | 1 | ~~Paste migrations 148–152~~ | Done |
+| 1a | Paste migration 153 (group notes) | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
@@ -209,7 +209,7 @@ queue on web and mobile with in-app preview, Forward to staff and Save for patie
 setup per practice with its own message types; US-only and Europe-only integrations shown by practice country;
 lab requests printed when no laboratory is connected; Membership, Part 2 and Insurance shown only when the practice
 uses them; email, SMS and WhatsApp numbers in My Preferences (with an offer to reuse one number for both); the
-movable AI assistant button; "Clinic Settings" renamed "Practice Settings" on web and mobile.
+movable AI assistant button; "Clinic Settings" renamed "Practice Settings" on web and mobile; shared group notes.
 
 ## 5. Readiness by audience (21 December 2026)
 
