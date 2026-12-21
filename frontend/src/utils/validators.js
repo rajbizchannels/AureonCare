@@ -320,16 +320,16 @@ const CC_LENGTHS = {
   '33':  [11, 11], // France
   '34':  [11, 11], // Spain
   '36':  [11, 11], // Hungary
-  '39':  [11, 13], // Italy
+  '39':  [8, 13],  // Italy (variable length)
   '40':  [11, 12], // Romania
   '41':  [11, 11], // Switzerland
-  '43':  [10, 13], // Austria
-  '44':  [12, 12], // UK
+  '43':  [7, 15],  // Austria (variable length)
+  '44':  [11, 12], // UK
   '45':  [10, 10], // Denmark
   '46':  [11, 11], // Sweden
   '47':  [10, 10], // Norway
   '48':  [11, 11], // Poland
-  '49':  [11, 12], // Germany
+  '49':  [8, 15],  // Germany (variable length: 3–13 national digits)
   '51':  [11, 11], // Peru
   '52':  [12, 12], // Mexico
   '53':  [10, 11], // Cuba
@@ -386,13 +386,33 @@ const resolveCC = (digits) => {
 };
 
 /**
+ * A number typed the international way without the "+": "00" in front ("0049 …"), or more digits
+ * than a local number has that begin with a known country code ("49151…"). Read as "+…".
+ */
+const asInternational = (phone) => {
+  const raw = String(phone || '').trim();
+  if (raw.startsWith('+')) return raw;
+  const digits = raw.replace(/\D/g, '');
+  if (/^00[1-9]/.test(digits)) return `+${digits.slice(2)}`;
+  if (digits.length > 12 && resolveCC(digits)) return `+${digits}`;
+  return raw;
+};
+
+/** The number in international form for saving: "+<digits>" when it has a country code, else as typed. */
+export const normalisePhone = (phone) => {
+  const v = asInternational(phone);
+  return v.startsWith('+') ? `+${v.replace(/\D/g, '')}` : v;
+};
+
+/**
  * Returns true if phone is non-empty and passes country-specific digit-count validation.
  * All special characters are stripped before counting — only digits matter.
  * If the number starts with '+', the country code is identified and used for validation.
  * Local numbers without '+' are accepted if they contain 7–12 digits.
  */
-export const isPhoneValid = (phone) => {
-  if (!phone || phone.trim() === '') return false;
+export const isPhoneValid = (input) => {
+  if (!input || String(input).trim() === '') return false;
+  const phone = asInternational(input);
   const hasPlus = phone.trimStart().startsWith('+');
   const digits = phone.replace(/\D/g, '');
   if (digits.length === 0) return false;
@@ -413,8 +433,9 @@ export const isPhoneValid = (phone) => {
  * Empty is treated as valid (optional field).
  * Special characters are stripped — only digits are counted and validated.
  */
-export const validateOptionalPhone = (phone) => {
-  if (!phone || phone.trim() === '') return null;
+export const validateOptionalPhone = (input) => {
+  if (!input || String(input).trim() === '') return null;
+  const phone = asInternational(input);
   const hasPlus = phone.trimStart().startsWith('+');
   const digits = phone.replace(/\D/g, '');
 
@@ -434,7 +455,7 @@ export const validateOptionalPhone = (phone) => {
     return null;
   }
 
-  if (digits.length < 7 || digits.length > 12) return 'Enter a valid phone number (7–12 digits without country code)';
+  if (digits.length < 7 || digits.length > 12) return 'Enter the number with its country code, e.g. +49 151 2345 6789';
   return null;
 };
 
