@@ -33,7 +33,9 @@ const TEMPLATE_STATE = {
   missing: { words: 'Not set up', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
   unknown: { words: 'Checking…', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
 };
-const needsSetup = (t) => !t || ['missing', 'rejected', 'disabled'].includes(t.alert && t.alert.status) || ['missing', 'rejected', 'disabled'].includes(t.test && t.test.status);
+const BAD = ['missing', 'rejected', 'disabled'];
+const needsSetup = (t) => !t || BAD.includes(t.alert && t.alert.status) || BAD.includes(t.test && t.test.status)
+  || (Array.isArray(t.catalogue) && t.catalogue.some((c) => c.selected && BAD.includes(c.status)));
 
 const WhatsAppTab = ({ theme, addNotification }) => {
   const dark = theme === 'dark';
@@ -166,7 +168,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
           <div className={card} data-testid="wa-messages">
             <h3 className={`font-semibold ${text}`}>WhatsApp messages</h3>
             <p className={`mt-1 text-sm ${muted}`}>
-              AureonCare created the messages it needs in your WhatsApp account. WhatsApp checks them before first use, usually within minutes and at most 24 hours.
+              AureonCare adds its messages to your WhatsApp account for you and keeps them there. WhatsApp checks each one before first use, usually within minutes and at most 24 hours.
               Nothing else to set up.
             </p>
             <ul className="mt-3 space-y-2">
@@ -181,6 +183,41 @@ const WhatsAppTab = ({ theme, addNotification }) => {
                 );
               })}
             </ul>
+            {s.templates && Array.isArray(s.templates.catalogue) ? (
+              <div className="mt-4" data-testid="wa-catalogue">
+                <h4 className={`text-sm font-semibold ${text}`}>Messages sent from your number</h4>
+                <p className={`mt-1 text-xs ${muted}`}>
+                  Switch on the messages your practice wants patients to get from its own WhatsApp number. A message you switch on is added to your WhatsApp account and checked by WhatsApp;
+                  one you switch off stays there unused. Messages that are off, or still being checked, go out from AureonCare’s number instead.
+                </p>
+                <ul className={`mt-2 divide-y ${dark ? 'divide-slate-700' : 'divide-gray-100'}`}>
+                  {s.templates.catalogue.map((c) => {
+                    const { tone, words } = TEMPLATE_STATE[c.status] || TEMPLATE_STATE.unknown;
+                    const toggle = () => run(`cat:${c.key}`, async () => {
+                      const keys = s.templates.catalogue.filter((x) => (x.key === c.key ? !x.selected : x.selected)).map((x) => x.key);
+                      const r = await call('/templates', 'PUT', { keys });
+                      setS((prev) => ({ ...prev, templates: r.templates || prev.templates }));
+                      addNotification?.(r.ok ? 'success' : 'alert', r.ok ? (c.selected ? `“${c.label}” switched off.` : `“${c.label}” sent to WhatsApp for checking.`) : 'WhatsApp did not accept a message. Try “Set up again” later.');
+                    });
+                    return (
+                      <li key={c.key} className="flex items-center justify-between gap-3 py-2">
+                        <div className="min-w-0">
+                          <p className={`text-sm ${text}`}>{c.label}</p>
+                          <p className={`text-xs ${muted}`}>{c.use}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {c.selected ? <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${tone}`} title={c.reason || undefined}>{words}</span> : null}
+                          <button type="button" role="switch" aria-checked={c.selected} aria-label={`${c.label}: ${c.selected ? 'on' : 'off'}`} disabled={!!busy} onClick={toggle}>
+                            {busy === `cat:${c.key}` ? <Loader2 className="w-6 h-6 animate-spin" />
+                              : c.selected ? <ToggleRight className="w-8 h-8 text-green-500" /> : <ToggleLeft className={`w-8 h-8 ${dark ? 'text-slate-500' : 'text-gray-400'}`} />}
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
             {s.usingOwnAlertTemplate ? <p className={`mt-2 text-xs ${muted}`}>Alerts use your own template, <code>{s.templateName}</code> ({s.templateLanguage}).</p> : null}
             {needsSetup(s.templates) ? (
               <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white inline-flex items-center gap-2`}
@@ -234,9 +271,10 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             <details className="mt-3">
               <summary className={`text-xs cursor-pointer ${muted}`}>Advanced: send a different template</summary>
               <div className="mt-2 grid sm:grid-cols-2 gap-3">
-                <input aria-label="Template name" className={input} placeholder="hello_world" value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
+                <input aria-label="Template name" className={input} placeholder="a template in your own WhatsApp account" value={test.templateName} onChange={(e) => setTest({ ...test, templateName: e.target.value })} />
                 <input aria-label="Language code" className={input} placeholder="en_US" value={test.language} onChange={(e) => setTest({ ...test, language: e.target.value })} />
               </div>
+              <p className={`mt-2 text-xs ${muted}`}>Only templates in your practice's own WhatsApp account work here. Leave both empty to send AureonCare's test message.</p>
             </details>
           </form>
 

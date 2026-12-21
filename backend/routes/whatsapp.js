@@ -39,7 +39,7 @@ admin.get('/', async (req, res) => {
     const conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
     const view = wa.publicView(conn);
     // Where WhatsApp's review of the messages AureonCare created for the practice stands.
-    const templates = conn ? await wa.templateStatus(conn).catch(() => null) : null;
+    const templates = conn ? await wa.templateStatus(conn, { pool: req.app.locals.pool, practiceId: practiceOf(req) }).catch(() => null) : null;
     let stats = null;
     if (view.connected && req.db) {
       const { rows } = await req.db.query(
@@ -76,8 +76,21 @@ admin.post('/templates', async (req, res) => {
   try {
     const out = await wa.setupTemplates(req.app.locals.pool, practiceOf(req));
     const conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
-    res.json({ ...out, templates: conn ? await wa.templateStatus(conn).catch(() => null) : null });
+    res.json({ ...out, templates: conn ? await wa.templateStatus(conn, { pool: req.app.locals.pool, practiceId: practiceOf(req) }).catch(() => null) : null });
   } catch (e) { fail(res, e, 'set up the WhatsApp messages'); }
+});
+
+// Which of AureonCare's messages the practice sends from its own number. Newly chosen ones are
+// created in its WhatsApp account; one switched off stays there unused (WhatsApp keeps a deleted
+// name blocked for weeks, so switching it back on later would fail).
+admin.put('/templates', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const keys = await wa.setSelection(pool, practiceOf(req), (req.body || {}).keys);
+    const out = await wa.setupTemplates(pool, practiceOf(req));
+    const conn = await wa.loadConnection(pool, practiceOf(req));
+    res.json({ ...out, keys, templates: conn ? await wa.templateStatus(conn, { pool, practiceId: practiceOf(req) }).catch(() => null) : null });
+  } catch (e) { fail(res, e, 'save the WhatsApp messages'); }
 });
 
 // "Let patients confirm or cancel from WhatsApp" (services/whatsappAppointmentActions.js).

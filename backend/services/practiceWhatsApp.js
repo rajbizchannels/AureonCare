@@ -34,15 +34,15 @@ class WhatsAppError extends Error {
 // ── Graph API transport (replaceable in tests) ──────────────────────────────────────────────────
 // Meta can be slow, above all when registering a new number (step after Embedded Signup); a
 // timeout comes back as a plain Graph error so the practice sees what happened, not a bare 500.
-let transport = async (method, path, { token, body, query, timeoutMs = 10000 } = {}) => {
+let transport = async (method, path, { token, body, query, raw, headers, timeoutMs = 10000 } = {}) => {
   const url = new URL(`https://graph.facebook.com/${GRAPH_VERSION()}/${path.replace(/^\//, '')}`);
   for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, v);
   let res;
   try {
     res = await fetch(url, {
       method,
-      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
+      headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}), ...(headers || {}) },
+      body: raw || (body ? JSON.stringify(body) : undefined),
       signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (e) {
@@ -168,53 +168,210 @@ const PRACTICE_TEMPLATES = {
 };
 const PRACTICE_TEMPLATE_LANG = 'en';
 
-/** Create (or re-create) AureonCare's templates in the practice's account. Never throws. */
-async function setupTemplates(pool, practiceId) {
+// ── AureonCare's message catalogue in the practice's own account ─────────────────────────────────
+// Templates belong to one WhatsApp account, so a practice's number cannot send the ones in
+// AureonCare's account. Every catalogue message (services/whatsappTemplates.js) is created in the
+// practice's account too, under the same name, and the practice chooses which it uses
+// (setup.whatsappPracticeTemplates; all of them until it chooses). A chosen, approved message
+// then goes out from the practice's own number; anything else still goes from AureonCare's.
+const catalogue = () => require('./whatsappTemplates');
+const CATALOGUE_PREFIX = 'aureoncare_';
+const SELECTION = 'whatsappPracticeTemplates';
+const catalogueName = (key) => `${CATALOGUE_PREFIX}${catalogue().nameOf(key)}`;
+
+async function practiceSetup(pool, practiceId) {
+  const { rows: [p] } = await pool.query("SELECT COALESCE(setup, '{}'::jsonb) AS setup FROM public.practices WHERE id::text = $1::text", [practiceId]);
+  return (p && p.setup) || {};
+}
+/** The catalogue keys the practice uses: its choice, or every one until it has chosen. */
+function selectedKeys(setup) {
+  const { KEYS } = catalogue();
+  const chosen = setup && Array.isArray(setup[SELECTION]) ? setup[SELECTION] : null;
+  return chosen ? KEYS.filter((k) => chosen.includes(k)) : KEYS.slice();
+}
+async function getSelection(pool, practiceId) { return selectedKeys(await practiceSetup(pool, practiceId)); }
+async function setSelection(pool, practiceId, keys) {
+  const { KEYS } = catalogue();
+  if (!Array.isArray(keys)) throw new WhatsAppError('Choose the messages as a list.', 400, 'selection');
+  const clean = KEYS.filter((k) => keys.includes(k));
+  await pool.query(
+    "UPDATE public.practices SET setup = jsonb_set(COALESCE(setup, '{}'::jsonb), $2::text[], $3::jsonb, true) WHERE id::text = $1::text",
+    [practiceId, [SELECTION], JSON.stringify(clean)]);
+  return clean;
+}
+
+/** Meta's example image for a header (the video-link QR code), uploaded once per setup. */
+async function uploadExampleImage(token) {
+  const appId = process.env.AC_META_APP_ID;
+  if (!appId) throw new Error('AC_META_APP_ID is not set, so the example image for the video-link message cannot be uploaded');
+  const png = await require('qrcode').toBuffer(`${appBase() || 'https://app.aureoncare.tech'}/s/Abc123Def456`, { type: 'png', width: 264, margin: 2 });
+  const start = await graph('POST', `${appId}/uploads`, { token, timeoutMs: 15000, query: { file_name: 'qr-example.png', file_length: String(png.length), file_type: 'image/png' } });
+  if (!start.ok || !start.body || !start.body.id) throw new Error(graphError(start));
+  const up = await graph('POST', start.body.id, { token, raw: png, timeoutMs: 20000, headers: { Authorization: `OAuth ${token}`, file_offset: '0', 'Content-Type': 'application/octet-stream' } });
+  if (!up.ok || !up.body || !up.body.h) throw new Error(graphError(up));
+  return up.body.h;
+}
+
+const isAlreadyThere = (r) => /already exists|duplicate|2388024/i.test(`${graphError(r)} ${r.body && r.body.error && r.body.error.error_subcode}`);
+
+/**
+ * Create AureonCare's templates in the practice's account: the alert and test messages always,
+ * plus each catalogue message the practice uses (only those missing, when `existing` names are
+ * given). Never throws; returns { ok, problems, created }.
+ */
+async function setupTemplates(pool, practiceId, { existing = null } = {}) {
   const conn = await loadConnection(pool, practiceId);
-  if (!conn || !conn.waba_id) return { ok: false, reason: 'no_waba' };
+  if (!conn || !conn.waba_id) return { ok: false, reason: 'no_waba', problems: [], created: [] };
   const token = tokenOf(conn);
   const problems = [];
+  const created = [];
+  const have = (name) => existing && existing.has(name);
+  const create = async (name, components) => {
+    if (have(name)) return;
+    const r = await graph('POST', `${conn.waba_id}/message_templates`, { token, timeoutMs: 15000,
+      body: { name, language: PRACTICE_TEMPLATE_LANG, category: 'UTILITY', components } });
+    if (r.ok) created.push(name);
+    else if (!isAlreadyThere(r)) problems.push(`${name}: ${graphError(r)}`);
+  };
   for (const t of Object.values(PRACTICE_TEMPLATES)) {
     const body = { type: 'BODY', text: t.body };
     if (t.examples.length) body.example = { body_text: [t.examples] };
-    const r = await graph('POST', `${conn.waba_id}/message_templates`, { token, timeoutMs: 15000,
-      body: { name: t.name, language: PRACTICE_TEMPLATE_LANG, category: 'UTILITY', components: [body] } });
-    // Already there (a reconnect, or "Set up again"): fine.
-    if (!r.ok && !/already exists|duplicate|2388024/i.test(`${graphError(r)} ${r.body && r.body.error && r.body.error.error_subcode}`)) problems.push(`${t.name}: ${graphError(r)}`);
+    await create(t.name, [body]);
+  }
+  const { CATALOGUE, metaComponents } = catalogue();
+  let handle = null;
+  for (const key of await getSelection(pool, practiceId)) {
+    const name = catalogueName(key);
+    if (have(name)) continue;
+    try {
+      if (CATALOGUE[key].header === 'IMAGE' && !handle) handle = await uploadExampleImage(token);
+      await create(name, metaComponents(key, handle));
+    } catch (e) { problems.push(`${name}: ${e.message}`); }
   }
   // Use our alert template unless the practice chose one of its own.
   await pool.query(
     `UPDATE public.practice_whatsapp SET template_name = $2, template_language = $3, updated_at = now()
       WHERE practice_id = $1 AND (template_name IS NULL OR template_name = $2)`,
     [practiceId, PRACTICE_TEMPLATES.alert.name, PRACTICE_TEMPLATE_LANG]);
-  if (problems.length) {
-    await pool.query('UPDATE public.practice_whatsapp SET last_error = $2, updated_at = now() WHERE practice_id = $1',
-      [practiceId, `Could not create WhatsApp messages: ${problems.join('; ')}`.slice(0, 1000)]);
-  }
-  return { ok: problems.length === 0, problems };
+  await pool.query('UPDATE public.practice_whatsapp SET last_error = $2, updated_at = now() WHERE practice_id = $1',
+    [practiceId, problems.length ? `Could not create WhatsApp messages: ${problems.join('; ')}`.slice(0, 1000) : null]);
+  return { ok: problems.length === 0, problems, created };
 }
 
 const STATUS_LABEL = { APPROVED: 'approved', PENDING: 'in_review', IN_APPEAL: 'in_review', REJECTED: 'rejected', PAUSED: 'paused', DISABLED: 'disabled' };
-/** Where WhatsApp's review of our two templates stands: { alert, test } → { status, reason }. */
-async function templateStatus(conn) {
-  if (!conn || !conn.waba_id) return null;
-  const r = await graph('GET', `${conn.waba_id}/message_templates`, { token: tokenOf(conn), timeoutMs: 8000,
-    query: { fields: 'name,status,language,rejected_reason', limit: '200' } });
-  if (!r.ok) return null;
-  const rows = (r.body && Array.isArray(r.body.data)) ? r.body.data : [];
-  const out = {};
-  for (const [k, t] of Object.entries(PRACTICE_TEMPLATES)) {
-    const hit = rows.find((x) => x.name === t.name && String(x.language || '').split('_')[0] === PRACTICE_TEMPLATE_LANG);
-    out[k] = hit ? { status: STATUS_LABEL[hit.status] || String(hit.status || '').toLowerCase(),
-      reason: hit.rejected_reason && hit.rejected_reason !== 'NONE' ? hit.rejected_reason : null } : { status: 'missing', reason: null };
+/** Every template in the practice's account in our language: name → { status, reason }. */
+async function accountTemplates(conn) {
+  const out = new Map();
+  let after = null;
+  for (let page = 0; page < 10; page += 1) {
+    const r = await graph('GET', `${conn.waba_id}/message_templates`, { token: tokenOf(conn), timeoutMs: 8000,
+      query: { fields: 'name,status,language,rejected_reason', limit: '200', ...(after ? { after } : {}) } });
+    if (!r.ok) return page ? out : null;
+    for (const x of (r.body && Array.isArray(r.body.data)) ? r.body.data : []) {
+      if (String(x.language || '').split('_')[0] !== PRACTICE_TEMPLATE_LANG) continue;
+      out.set(x.name, { status: STATUS_LABEL[x.status] || String(x.status || '').toLowerCase(),
+        reason: x.rejected_reason && x.rejected_reason !== 'NONE' ? x.rejected_reason : null });
+    }
+    after = r.body && r.body.paging && r.body.paging.next && r.body.paging.cursors && r.body.paging.cursors.after;
+    if (!after) break;
   }
   return out;
 }
+const MISSING = { status: 'missing', reason: null };
+
+/**
+ * Where WhatsApp's review stands: { alert, test, catalogue: [{ key, name, label, use, selected,
+ * status, reason }] }, or null when Meta could not be asked.
+ */
+async function templateStatus(conn, { pool = null, practiceId = null } = {}) {
+  if (!conn || !conn.waba_id) return null;
+  const found = await accountTemplates(conn);
+  if (!found) return null;
+  const out = {};
+  for (const [k, t] of Object.entries(PRACTICE_TEMPLATES)) out[k] = found.get(t.name) || MISSING;
+  const { KEYS, CATALOGUE } = catalogue();
+  const selected = pool && practiceId ? await getSelection(pool, practiceId) : KEYS;
+  out.catalogue = KEYS.map((key) => ({ key, name: catalogueName(key), label: CATALOGUE[key].label || key, use: CATALOGUE[key].use || '',
+    selected: selected.includes(key), ...(found.get(catalogueName(key)) || MISSING) }));
+  return out;
+}
+
+/** Create whatever is missing for every connected practice (the daily job). Never throws. */
+async function syncAllPractices(pool) {
+  const summary = { practices: 0, created: 0, problems: 0 };
+  let rows = [];
+  try { ({ rows } = await pool.query("SELECT practice_id FROM public.practice_whatsapp WHERE waba_id IS NOT NULL AND mode <> 'off'")); } catch (e) {
+    console.error('[whatsapp] template sync: could not list practices:', e.message);
+    return summary;
+  }
+  for (const { practice_id: practiceId } of rows) {
+    try {
+      const conn = await loadConnection(pool, practiceId);
+      const found = conn && await accountTemplates(conn);
+      if (!found) continue;
+      const out = await setupTemplates(pool, practiceId, { existing: new Set(found.keys()) });
+      summary.practices += 1; summary.created += out.created.length; summary.problems += out.problems.length;
+    } catch (e) { console.error('[whatsapp] template sync failed for a practice:', e.message); }
+  }
+  return summary;
+}
+
+/**
+ * Send catalogue message `tpl` ({ key, vars, buttonPayloads }) from the practice's own number when
+ * it is connected and uses that message. `db` is tenant-scoped. Returns { sent, id } when it went
+ * out that way, or null to send it from AureonCare's number instead. Never throws.
+ */
+async function practiceCatalogueRoute(db) {
+  const { rows: [p] } = await db.query(
+    `SELECT t.practice_id, COALESCE(p.setup, '{}'::jsonb) AS setup
+       FROM control.tenants t JOIN public.practices p ON p.id::text = t.practice_id::text
+      WHERE t.schema_name = current_schema() AND t.status = 'active'`);
+  if (!p) return null;
+  const conn = await loadConnection(db, p.practice_id);
+  if (!conn || conn.mode === 'off' || !conn.waba_id) return null;
+  return { conn, selected: selectedKeys(p.setup) };
+}
+/** Does the practice send catalogue message `key` from its own number? */
+async function practiceUses(db, key) {
+  try { const route = await practiceCatalogueRoute(db); return !!(route && route.selected.includes(key)); } catch { return false; }
+}
+async function sendCatalogue(db, to, tpl) {
+  try {
+    const T = catalogue();
+    if (!db || !tpl || !T.CATALOGUE[tpl.key] || !digits(to)) return null;
+    const route = await practiceCatalogueRoute(db);
+    if (!route) return null;
+    const attempt = async ({ key, vars, buttonPayloads }) => {
+      if (!route.selected.includes(key)) return { ok: false, error: 'not chosen' };
+      const values = T.valuesFor(key, vars);
+      let headerImageUrl = null;
+      if (T.CATALOGUE[key].header === 'IMAGE') {
+        headerImageUrl = values.map((v) => require('./whatsappService').qrImageFor(String(v || ''))).find(Boolean) || null;
+        if (!headerImageUrl) return { ok: false, error: 'no link for the QR code' };
+      }
+      const template = T.metaTemplatePayload({ prefix: CATALOGUE_PREFIX, lang: PRACTICE_TEMPLATE_LANG }, key, values, { headerImageUrl, buttonPayloads });
+      return sendRaw(route.conn, { to: digits(to), type: 'template', template });
+    };
+    let r = await attempt(tpl);
+    const fallback = T.CATALOGUE[tpl.key].fallback;
+    if (!r.ok && fallback) r = await attempt({ key: fallback, vars: tpl.vars });
+    if (r.ok) return { sent: true, id: r.id, via: 'practice' };
+    if (r.error !== 'not chosen') console.warn(`[whatsapp] practice number could not send "${tpl.key}" (${r.error}); sending from AureonCare's number instead`);
+    return null;
+  } catch (e) {
+    console.error('[whatsapp] practice catalogue send failed:', e.message);
+    return null;
+  }
+}
 
 /** Plain words for the Graph errors a practice actually meets when sending. */
-function friendlySendError(raw) {
+function friendlySendError(raw, { name, language } = {}) {
   const e = String(raw || '');
-  if (/132001|does not exist/i.test(e)) return 'WhatsApp has not approved this message yet. That usually takes a few minutes and at most 24 hours; try again later, or click "Set up again" if it says rejected.';
+  if (/132001|template name does not exist/i.test(e)) {
+    const ours = !name || Object.values(PRACTICE_TEMPLATES).some((t) => t.name === name);
+    if (ours) return 'WhatsApp has not finished approving AureonCare\'s test message for your number. That usually takes a few minutes and at most 24 hours; try again later, or click "Set up again" if it says rejected.';
+    return `Your practice's WhatsApp account has no approved template called "${name}" in language "${language}". Templates belong to one WhatsApp account, so AureonCare's or Meta's samples (such as welcome2aureoncare or hello_world) can't be sent from your number. Leave "Advanced" empty to send AureonCare's test message, or check the exact name and language in WhatsApp Manager.`;
+  }
   if (/131030|not in allowed list/i.test(e)) return 'This is still a Meta test number, which can only message phones added in WhatsApp Manager → API Setup. Add the phone there, or connect your real number.';
   if (/131042|payment/i.test(e)) return 'WhatsApp needs a payment method for this number. Add one in WhatsApp Manager → Payment methods, then try again.';
   if (/133010|not registered/i.test(e)) return 'The number is not fully registered with WhatsApp yet. Click Connect WhatsApp again to finish setting it up.';
@@ -616,7 +773,7 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
   const lang = String(language || (templateName ? 'en_US' : PRACTICE_TEMPLATE_LANG)).trim();
   if (!/^[a-z]{2,3}(_[A-Z]{2})?$/.test(lang)) throw new WhatsAppError('The language code looks like en_US or de.', 400, 'bad_language');
   const r = await sendRaw(conn, { to: num, type: 'template', template: { name, language: { code: lang } } });
-  if (!r.ok) throw new WhatsAppError(friendlySendError(r.error), 502, 'send_failed');
+  if (!r.ok) throw new WhatsAppError(friendlySendError(r.error, { name, language: lang }), 502, 'send_failed');
   return { sent: true, messageId: r.id, to: `+${num.slice(0, -4).replace(/\d/g, '•')}${num.slice(-4)}`, template: name, language: lang };
 }
 
@@ -626,6 +783,7 @@ module.exports = {
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
   setupTemplates, templateStatus, friendlySendError, PRACTICE_TEMPLATES,
+  getSelection, setSelection, syncAllPractices, sendCatalogue, practiceUses, catalogueName,
   NOTICE_VERSION,
   _internal: { codeHash, peerHash, digits, REPLIES },
 };

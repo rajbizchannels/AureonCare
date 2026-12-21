@@ -52,7 +52,8 @@ async function withButtons(db, tpl, { appointment, phone }) {
   try {
     const key = tpl && BUTTON_KEY[tpl.key];
     if (!key || !appointment || !appointment.id || !appointment.patient_id || !digits(phone)) return tpl;
-    if (!templates.isReady(templates.templateConfig(), key)) return tpl;
+    // Approved in AureonCare's account, or chosen by the practice for its own number.
+    if (!templates.isReady(templates.templateConfig(), key) && !(await require('./practiceWhatsApp').practiceUses(db, key))) return tpl;
     const practice = await practiceOf(db);
     if (!practice || !isOn(practice.setup)) return tpl;
     assertSchema(practice.schema_name);

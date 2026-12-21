@@ -46,14 +46,7 @@ const apiError = (e) => {
 };
 
 // ── Meta ───────────────────────────────────────────────────────────────────────────
-function metaComponents(key, headerHandle) {
-  const t = CATALOGUE[key];
-  const c = [];
-  if (t.header === 'IMAGE') c.push({ type: 'HEADER', format: 'IMAGE', example: { header_handle: [headerHandle] } });
-  c.push({ type: 'BODY', text: t.body, example: { body_text: [t.examples] } });
-  if (Array.isArray(t.buttons)) c.push({ type: 'BUTTONS', buttons: t.buttons.map((b) => ({ type: 'QUICK_REPLY', text: b.text })) });
-  return c;
-}
+const { metaComponents } = require('../services/whatsappTemplates');
 
 async function metaUploadExampleImage() {
   if (!env.AC_WA_META_APP_ID) die('AC_WA_META_APP_ID is required to upload the example QR image for telehealth_session.');
