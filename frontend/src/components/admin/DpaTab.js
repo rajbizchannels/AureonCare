@@ -25,7 +25,7 @@ const DpaTab = ({ theme, addNotification }) => {
   const [busy, setBusy] = useState(false);
 
   const load = () => cj('/legal/dpa').then(setState).catch((e) => setState({ error: e.message }));
-  useEffect(() => { load(); cj('/legal/subprocessors').then(setList).catch(() => setList(null)); }, []);
+  useEffect(() => { load(); cj('/legal/subprocessors/practice').then(setList).catch(() => setList(null)); }, []);
   useEffect(() => {
     const last = state && state.history && state.history[0];
     if (last) setForm((f) => ({ ...f, entity_name: last.entity_name, entity_address: last.entity_address, signer_name: last.signer_name, signer_title: last.signer_title || '', notice_email: last.notice_email }));

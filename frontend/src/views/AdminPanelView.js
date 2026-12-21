@@ -40,6 +40,7 @@ import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
 import EuErxTab from '../components/admin/EuErxTab';
+import PracticeOptionsCard from '../components/admin/PracticeOptionsCard';
 import SmsTab from '../components/admin/SmsTab';
 import SpeechToTextTab from '../components/admin/SpeechToTextTab';
 import DpaTab from '../components/admin/DpaTab';
@@ -1982,6 +1983,8 @@ const AdminPanelView = ({
           {isSaving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
+
+      <PracticeOptionsCard theme={theme} isAdmin={isAdmin(user)} us={usIdentifiersApply(clinicSettings)} addNotification={addNotification} />
     </div>
   );
 
