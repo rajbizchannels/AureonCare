@@ -50,8 +50,8 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 - **CT / MRI series viewer** — open; one image at a time. *M*
 
 ### Dietitians & nutritionists
-- ~~Vitals~~, ~~food diary (portal and mobile app, with photos)~~, ~~barcode scanning (FoodData Central, then Open Food Facts)~~: done. Food database: 962 foods plus USDA FoodData Central.
-- **National food-composition tables** (UK CoFID, CIQUAL, BLS) — open; check each licence. *M*
+- ~~Vitals~~, ~~food diary (portal and mobile app, with photos)~~, ~~barcode scanning (FoodData Central, then Open Food Facts)~~: done.
+- ~~Food database depth~~: done (migration 120): 962 foods in 14 categories (ready meals, dairy alternatives, supplements, baby foods and more), values compiled from USDA SR Legacy and UK CoFID, EU-14 allergens; plus a live USDA FoodData Central lookup and Open Food Facts for barcodes.
 
 ### Psychiatrists
 - **EPCS: deliberately excluded.** Not planned.
@@ -82,12 +82,11 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 5. Biopsy tracking list (dermatologists). *S–M*
 6. Laboratory results imported into monitoring (psychiatrists). *M*
 7. Licensed outcome measures once permission is obtained (CORE-10, Oswestry, NDI, MADRS, YMRS).
-8. National food-composition tables. *M*
 
 **Later (3–6 months)**
-9. Dermatoscope import. *M–L*
-10. Sensor / PACS links and a CT / MRI series viewer. *M–L*
-11. European e-prescribing go-live, country by country (onboarding in section 4).
+8. Dermatoscope import. *M–L*
+9. Sensor / PACS links and a CT / MRI series viewer. *M–L*
+10. European e-prescribing go-live, country by country (onboarding in section 4).
 
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
 brochures, so the brochures keep matching the product. (Done 21 December 2026 for SMS, card readers,
@@ -219,7 +218,7 @@ movable AI assistant button; "Clinic Settings" renamed "Practice Settings" on we
 | Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; 837D and ADA forms built, not yet run through a live clearinghouse; no lab-case tracking |
 | Dermatologists | Ready to pilot | Body chart with size and severity, dated photos on each finding with side-by-side and overlay compare, dermatology services, aesthetics billing, recalls | No dermatoscope import; no biopsy-result tracking list |
 | Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, medication monitoring with alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics), ePrescribe with checks, printed or emailed prescriptions, vitals | No controlled-drug e-prescribing (deliberate); lab results entered by hand |
-| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | National food-composition tables (CoFID, CIQUAL, BLS) not imported |
+| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods (USDA SR Legacy and UK CoFID values) plus FoodData Central and Open Food Facts barcodes, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | Nutrient values are reference figures for planning; packs not yet reviewed by a dietitian |
 | Chiropractors | Ready to pilot | Spine body chart, X-rays with viewer and ruler, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Licensed measures (Oswestry) excluded; no CT/MRI series viewer |
 | Osteopaths | Ready to pilot | Starter content, body chart, imaging, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath |
 | Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, rubric search on Kent-based repertories, remedies given with the response at follow-up, memberships, online booking and vouchers | No Synthesis or Complete repertory (commercial); content not yet reviewed by a homeopath |

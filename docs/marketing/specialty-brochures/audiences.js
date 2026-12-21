@@ -164,7 +164,7 @@ const AUDIENCES = [
       ['Weight and measures over time', 'Record weight, waist, body fat and blood pressure at each visit and see the trends, with BMI worked out for you.'],
     ],
     second: { screen: 'nutrition-group', caption: '<b>Scheduling ▸ Group Sessions</b> · a healthy-eating workshop with places and online booking · demo data' },
-    gaps: ['Barcode scanning uses USDA FoodData Central and Open Food Facts; coverage of local brands varies by country.', 'National food-composition tables (e.g. UK CoFID, CIQUAL, BLS) are not imported yet.'],
+    gaps: ['Barcode scanning uses USDA FoodData Central and Open Food Facts; coverage of local brands varies by country.', 'Nutrient values are reference figures for planning, not for medical dosing.'],
   },
   {
     key: 'psychiatry',
