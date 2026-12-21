@@ -553,6 +553,19 @@ async function reply(conn, db, to, text, kind) {
   return sent;
 }
 
+/**
+ * A colleague's verified number is their WhatsApp number in My Preferences, with WhatsApp
+ * notifications on; STOP switches them off and START back on. Patients keep their own settings.
+ */
+async function syncUserPreference(pool, contact, { number, on }) {
+  if (!contact || contact.person_kind !== 'user' || !contact.person_id) return;
+  try {
+    const patch = { whatsappNotifications: !!on, ...(number ? { whatsappNumber: number } : {}) };
+    await pool.query("UPDATE public.users SET preferences = COALESCE(preferences, '{}'::jsonb) || $2::jsonb WHERE id = $1",
+      [contact.person_id, JSON.stringify(patch)]);
+  } catch (e) { console.error('[whatsapp] could not update the colleague\'s preferences:', e.message); }
+}
+
 async function handleInbound(pool, conn, db, msg) {
   const from = digits(msg.from);
   if (!from) return 'ignored';
@@ -570,21 +583,27 @@ async function handleInbound(pool, conn, db, msg) {
     const { rows: [c] } = await db.query(
       `UPDATE whatsapp_contacts SET phone_e164 = $2, verified_at = now(), opted_in_at = now(), opted_out_at = NULL,
               last_inbound_at = now(), verify_code_hash = NULL, verify_expires_at = NULL, updated_at = now()
-        WHERE verify_code_hash = $1 AND verify_expires_at > now() RETURNING id`,
+        WHERE verify_code_hash = $1 AND verify_expires_at > now() RETURNING id, person_kind, person_id`,
       [codeHash(conn.practice_id, verify[1]), phone]);
-    if (c) { await reply(conn, db, from, REPLIES.verified(conn.practice_name), 'verify_ok'); return 'verified'; }
+    if (c) {
+      await syncUserPreference(pool, c, { number: phone, on: true });
+      await reply(conn, db, from, REPLIES.verified(conn.practice_name), 'verify_ok');
+      return 'verified';
+    }
     await reply(conn, db, from, REPLIES.badCode, 'verify_failed');
     return 'verify_failed';
   }
   if (STOP_WORDS.has(word)) {
-    await db.query('UPDATE whatsapp_contacts SET opted_out_at = now(), updated_at = now() WHERE phone_e164 = $1', [phone]);
+    const { rows: stopped } = await db.query('UPDATE whatsapp_contacts SET opted_out_at = now(), updated_at = now() WHERE phone_e164 = $1 RETURNING person_kind, person_id', [phone]);
+    for (const c of stopped) await syncUserPreference(pool, c, { on: false });
     await reply(conn, db, from, REPLIES.stopped, 'opt_out');
     return 'opted_out';
   }
   if (START_WORDS.has(word)) {
-    const { rowCount } = await db.query(
-      'UPDATE whatsapp_contacts SET opted_out_at = NULL, opted_in_at = now(), updated_at = now() WHERE phone_e164 = $1 AND verified_at IS NOT NULL', [phone]);
-    if (rowCount) { await reply(conn, db, from, REPLIES.started, 'opt_in'); return 'opted_in'; }
+    const { rows: started } = await db.query(
+      'UPDATE whatsapp_contacts SET opted_out_at = NULL, opted_in_at = now(), updated_at = now() WHERE phone_e164 = $1 AND verified_at IS NOT NULL RETURNING person_kind, person_id', [phone]);
+    for (const c of started) await syncUserPreference(pool, c, { number: phone, on: true });
+    if (started.length) { await reply(conn, db, from, REPLIES.started, 'opt_in'); return 'opted_in'; }
   }
   // Anything else: notify-only — point them back to the app, at most once per AUTO_REPLY_EVERY_HOURS.
   const recent = await db.query(

@@ -291,7 +291,7 @@ const AdminPanelView = ({
   onCurrencyChange,
 }) => {
   // ==================== CONTEXT ====================
-  const { updateUserPreferences, user } = useApp();
+  const { updateUserPreferences, user, setUser } = useApp();
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const euErxAvailable = useEuErx(whatsappKey(user)).available;
 
@@ -394,6 +394,18 @@ const AdminPanelView = ({
   useEffect(() => {
     setPrefWhatsappNumber(user?.preferences?.whatsappNumber ?? user?.phone ?? '');
   }, [user?.preferences?.whatsappNumber, user?.phone]);
+  // A number verified on the WhatsApp page (Settings → WhatsApp → verify) is saved to the server as
+  // this person's WhatsApp number with notifications on. Re-read it whenever My Preferences opens.
+  useEffect(() => {
+    if (activeTab !== ADMIN_TABS.MY_PREFERENCES || !setUser) return undefined;
+    let alive = true;
+    api.getCurrentUser().then((me) => {
+      const fresh = me && (me.preferences || (me.user && me.user.preferences));
+      if (!alive || !fresh || typeof fresh !== 'object') return;
+      setUser((prev) => (prev ? { ...prev, preferences: { ...(prev.preferences || {}), ...fresh } } : prev));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [activeTab, setUser, api]);
 
   // User form inline state
   const [showUserForm, setShowUserForm] = useState(false);
