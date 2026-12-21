@@ -40,6 +40,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     try { out.era = await require('../services/era').runAll(req.app.locals.pool, { budgetMs: 25000 }); } catch (e) { console.error('[cron] ERA fetch failed:', e.message); }
     // Known-malware fingerprint list, on each practice's own schedule, and the check of stored files against new entries.
     try { out.fileSecurity = await require('../services/fileSecurity/fingerprints').runAll(req.app.locals.pool, { budgetMs: 15000 }); } catch (e) { console.error('[cron] file security failed:', e.message); }
+    // AureonCare's WhatsApp messages in each connected practice's own account: create any missing.
+    try { out.whatsappTemplates = await require('../services/practiceWhatsApp').syncAllPractices(req.app.locals.pool); } catch (e) { console.error('[cron] WhatsApp template sync failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);

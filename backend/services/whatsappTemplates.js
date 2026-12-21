@@ -17,22 +17,27 @@
 
 const CATALOGUE = {
   appointment_scheduled: {
+    label: 'Appointment booked', use: 'Sent when an appointment is booked.',
     body: 'Hello {{1}}, your appointment with {{2}} is booked for {{3}} at {{4}}. Please contact the practice if you need to change it.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
   appointment_updated: {
+    label: 'Appointment changed', use: 'Sent when the date or time changes.',
     body: 'Hello {{1}}, your appointment with {{2}} has changed. It is now on {{3}} at {{4}}. Please contact the practice if this time does not suit you.',
     examples: ['Ana', 'Dr. Maya Patel', 'Tuesday, 8 December 2026', '2:00 PM'],
   },
   appointment_cancelled: {
+    label: 'Appointment cancelled', use: 'Sent when an appointment is cancelled.',
     body: 'Hello {{1}}, your appointment with {{2}} on {{3}} at {{4}} has been cancelled. Please contact the practice to book a new time.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
   appointment_status: {
+    label: 'Appointment status', use: 'Checked in, completed, no-show and similar.',
     body: 'Hello {{1}}, your appointment with {{2}} on {{3}} is now marked as {{4}} in AureonCare.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', 'checked in'],
   },
   appointment_reminder: {
+    label: 'Appointment reminder', use: 'Sent before the appointment, at the reminder times you set.',
     body: 'Hello {{1}}, this is a reminder of your appointment with {{2}} on {{3}} at {{4}}. Please arrive a few minutes early.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
   },
@@ -42,6 +47,7 @@ const CATALOGUE = {
   // per-message token as its payload, filled in at send time. Meta Cloud API only: Twilio
   // practices keep the plain versions.
   appointment_reminder_buttons: {
+    label: 'Reminder with Confirm / Reschedule / Cancel', use: 'Used when "Let patients confirm or cancel from WhatsApp" is on.',
     body: 'Hello {{1}}, this is a reminder of your appointment with {{2}} on {{3}} at {{4}}. Tap a button below to confirm, reschedule or cancel.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
     buttons: [{ text: 'Confirm', action: 'c' }, { text: 'Reschedule', action: 'r' }, { text: 'Cancel', action: 'x' }],
@@ -49,6 +55,7 @@ const CATALOGUE = {
     metaOnly: true,
   },
   appointment_scheduled_buttons: {
+    label: 'Booking with Reschedule / Cancel', use: 'Used when "Let patients confirm or cancel from WhatsApp" is on.',
     body: 'Hello {{1}}, your appointment with {{2}} is booked for {{3}} at {{4}}. If you need to change it, tap a button below.',
     examples: ['Ana', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'],
     buttons: [{ text: 'Reschedule', action: 'r' }, { text: 'Cancel', action: 'x' }],
@@ -56,6 +63,7 @@ const CATALOGUE = {
     metaOnly: true,
   },
   telehealth_session: {
+    label: 'Video appointment link', use: 'The join link and its QR code.',
     // Header image: the QR code of the join link (/s/<code>/qr.png).
     header: 'IMAGE',
     body: 'Hello {{1}}, your video appointment with {{2}} is on {{3}} at {{4}}. Join here: {{5}} or scan the code above on your phone.',
@@ -65,18 +73,21 @@ const CATALOGUE = {
   // no BAA, so the medicine, the test or the patient stays in AureonCare behind sign-in. Their
   // free-form fallback is this same wording (`private`), never the detailed email text.
   prescription_new: {
+    label: 'New prescription', use: 'No medicine named; the patient signs in to see it.',
     body: 'Hello {{1}}, {{2}} has written a new prescription for you. Please sign in to AureonCare at {{3}} to see the details.',
     examples: ['Ana', 'Dr. Maya Patel', 'https://app.aureoncare.tech'],
     private: true,
     toVars: (v) => [v[0], v[1], signInUrl()],
   },
   lab_order_new: {
+    label: 'New lab order', use: 'No test named; the patient signs in to see it.',
     body: 'Hello {{1}}, the practice has ordered a lab test for you. Please sign in to AureonCare at {{2}} to see how to prepare.',
     examples: ['Ana', 'https://app.aureoncare.tech'],
     private: true,
     toVars: (v) => [v[0], signInUrl()],
   },
   general_update: {
+    label: 'Account notice', use: 'Claims, payments, tasks and other notices; no details included.',
     // Staff and admin notices (claims, payments, tasks, lab status) and anything else. The
     // caller's one-line summary is not sent: it can name a patient, a medicine or a test.
     //
@@ -160,6 +171,16 @@ function metaTemplatePayload(cfg, key, vars, { headerImageUrl, buttonPayloads } 
   return { name: `${cfg.prefix}${nameOf(key)}`, language: { code: cfg.lang }, components };
 }
 
+/** The components Meta's create-template call takes for catalogue template `key`. */
+function metaComponents(key, headerHandle) {
+  const t = CATALOGUE[key];
+  const c = [];
+  if (t.header === 'IMAGE') c.push({ type: 'HEADER', format: 'IMAGE', example: { header_handle: [headerHandle] } });
+  c.push({ type: 'BODY', text: t.body, example: { body_text: [t.examples] } });
+  if (Array.isArray(t.buttons)) c.push({ type: 'BUTTONS', buttons: t.buttons.map((b) => ({ type: 'QUICK_REPLY', text: b.text })) });
+  return c;
+}
+
 /** Twilio ContentVariables for a send: {"1": …, "2": …} (+ the QR code's short code). */
 function twilioVariables(key, vars, { shortCode } = {}) {
   const out = {};
@@ -181,4 +202,4 @@ function render(key, vars = []) {
   return CATALOGUE[key].body.replace(/\{\{(\d+)\}\}/g, (_, n) => cleanVar(values[Number(n) - 1]));
 }
 
-module.exports = { nameOf, valuesFor, render, signInUrl, CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };
+module.exports = { metaComponents, nameOf, valuesFor, render, signInUrl, CATALOGUE, KEYS, varCount, cleanVar, templateConfig, isReady, metaTemplatePayload, twilioVariables };

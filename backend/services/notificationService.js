@@ -342,8 +342,25 @@ function apptTemplate(key, role, person, { patient, provider }, appointment, sta
 }
 const updateTemplate = (person, summary) => ({ key: 'general_update', vars: [person.first_name || 'there', summary] });
 
-async function sendWhatsApp(phone, message, template = null) {
-  if (!whatsappService || !phone) return;
+async function sendWhatsApp(phone, message, template = null, pool = null) {
+  if (!phone) return;
+  // The practice's own WhatsApp number, when it is connected and uses this message
+  // (services/practiceWhatsApp.js); otherwise AureonCare's number, as before.
+  if (pool && template) {
+    const quota = await consumeSendQuota('whatsapp', phone);
+    if (!quota.allowed) {
+      console.warn(`[SEC-24] WhatsApp to ${phone} suppressed — ${quota.count} sends exceeds the limit of ${quota.limit} in the window`);
+      return;
+    }
+    const sent = await require('./practiceWhatsApp').sendCatalogue(pool, phone, template);
+    if (sent) return sent;
+    if (!whatsappService) return;
+    try { return await whatsappService.notify(phone, message, template); } catch (e) {
+      console.error(`NotificationService: WhatsApp to ${phone} failed:`, e.message);
+      return;
+    }
+  }
+  if (!whatsappService) return;
   // SEC-24: same per-recipient cap, which also bounds spend at the messaging provider.
   const quota = await consumeSendQuota('whatsapp', phone);
   if (!quota.allowed) {
@@ -492,7 +509,7 @@ async function notifyAll(pool, { patient_id, provider_id }, buildMsg) {
       if (role === 'patient' && tpl && tpl.key === 'appointment_scheduled') {
         tpl = await require('./whatsappAppointmentActions').withButtons(pool, tpl, { appointment: (eventContext.getStore() || {}).appointment, phone: waPhone });
       }
-      await sendWhatsApp(waPhone, msg.whatsapp, tpl);
+      await sendWhatsApp(waPhone, msg.whatsapp, tpl, pool);
     }
 
     // Push to the app: the patient, and the clinician when their in-app alerts are on. The lock
@@ -875,7 +892,7 @@ async function sendWhatsAppTo(phone, message, template = null, pool = null) {
   // US practices: never over WhatsApp (no BAA with Meta). Senders pass the practice's connection.
   if (pool && !(await require('./whatsappPolicy').whatsappAllowed(pool))) return { skipped: 'us_practice' };
   if (pool) await initWhatsApp(pool);
-  return sendWhatsApp(phone, message, template);
+  return sendWhatsApp(phone, message, template, pool);
 }
 
 module.exports = {

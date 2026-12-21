@@ -202,6 +202,20 @@ templates in the practice's own WhatsApp account, in English (`en`):
 | `aureoncare_message_alert` | "Hello, you have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it." Sent when the person has not written in the last 24 hours. |
 | `aureoncare_connection_check` | The **Send a test message** button. |
 
+It also adds **every AureonCare message** (appointment booked / changed / cancelled / status, reminder, the two
+button versions, video-appointment link, new prescription, new lab order, account notice) under the same names as in
+AureonCare's own account (`aureoncare_appointment_reminder`, …). Under **Messages sent from your number** the practice
+switches each one on or off (all on until it chooses):
+
+- **On and Ready**: the message goes out from the practice's own number.
+- **Off, or still being checked**: it goes out from AureonCare's number, as before, so nothing is lost.
+- Switching one off leaves the template in the account unused (WhatsApp blocks a deleted name for weeks, so it is
+  never deleted).
+
+This applies to every practice, existing and new. New ones get the messages when they connect, and the daily job
+(`/api/internal/cron/reminders`) adds whatever is missing for practices that are already connected, so the existing
+ones are covered without anyone clicking. **Set up again** does the same thing immediately.
+
 Templates belong to one WhatsApp account, which is why AureonCare's own templates (such as `welcome2aureoncare`) cannot
 be sent from a practice's number, and why these are created per practice.
 

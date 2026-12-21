@@ -27,6 +27,9 @@ const pool = require(path.join(BACKEND, 'db.js'));
 const bcrypt = require(path.join(BACKEND, '..', 'node_modules', 'bcryptjs'));
 const { provisionTenant } = require(path.join(BACKEND, 'services/tenantProvisioning.js'));
 const wa = require(path.join(BACKEND, 'services/practiceWhatsApp.js'));
+const T = require(path.join(BACKEND, 'services/whatsappTemplates.js'));
+const { withTenant } = require(path.join(BACKEND, 'db/tenantClient.js'));
+process.env.AC_META_APP_ID = process.env.AC_META_APP_ID || '777000777';
 require(path.join(BACKEND, 'server.js'));
 
 // Fake Meta Graph API.
@@ -40,6 +43,9 @@ wa.setTransport(async (method, p, { token, body } = {}) => {
       : { ok: true, status: 200, body: { display_phone_number: '+44 20 7946 0000', verified_name: 'Alpha Clinic' } };
   }
   if (method === 'POST' && /subscribed_apps$/.test(p)) return { ok: true, status: 200, body: { success: true } };
+  if (method === 'POST' && /\d+\/uploads$/.test(p)) return { ok: true, status: 200, body: { id: 'upload:abc' } };
+  if (method === 'POST' && /^upload:/.test(p)) return { ok: true, status: 200, body: { h: 'example-handle' } };
+  if (method === 'POST' && /message_templates$/.test(p) && created.some((t) => t.name === body.name)) return { ok: false, status: 400, body: { error: { message: 'Content in this language already exists', error_subcode: 2388024 } } };
   if (method === 'POST' && /message_templates$/.test(p)) { created.push(body); return { ok: true, status: 200, body: { id: `tpl.${++seq}`, status: 'PENDING' } }; }
   if (method === 'GET' && /message_templates$/.test(p)) return { ok: true, status: 200, body: { data: created.map((t) => ({ name: t.name, language: t.language, status: 'APPROVED' })) } };
   if (method === 'POST' && /\/messages$/.test(p)) { sent.push({ token, ...body }); return { ok: true, status: 200, body: { messages: [{ id: `wamid.${++seq}` }] } }; }
@@ -106,13 +112,23 @@ const report = (err) => {
   const got = await call('GET', '/api/whatsapp/connection', A.admin.token);
   check('...and never returned', got.status === 200 && !JSON.stringify(got.body).includes(TOKEN) && got.body.connected);
   // One-click: AureonCare creates its two messages in the practice's own WhatsApp account.
-  check('...both messages are created in the practice\'s WhatsApp account, as Utility',
-    created.map((t) => t.name).sort().join(',') === 'aureoncare_connection_check,aureoncare_message_alert' && created.every((t) => t.category === 'UTILITY' && t.language === 'en'));
+  const expectNames = ['aureoncare_connection_check', 'aureoncare_message_alert', ...T.KEYS.map((k) => wa.catalogueName(k))].sort().join(',');
+  check(`...AureonCare's messages, all ${T.KEYS.length} catalogue ones included, are created in the practice's WhatsApp account, as Utility`,
+    created.map((t) => t.name).sort().join(',') === expectNames && created.every((t) => t.category === 'UTILITY' && t.language === 'en'));
+  const tele = created.find((t) => t.name === wa.catalogueName('telehealth_session'));
+  const btn = created.find((t) => t.name === wa.catalogueName('appointment_reminder_buttons'));
+  check('...with the video link\'s example image and the reminder\'s buttons',
+    tele && tele.components[0].type === 'HEADER' && tele.components[0].example.header_handle[0] === 'example-handle'
+    && btn && btn.components.some((c) => c.type === 'BUTTONS' && c.buttons.length === 3));
+  check('...the general notice is created under its Utility name', created.some((t) => t.name === 'aureoncare_account_notice'));
   check('...the alert template is chosen automatically', got.body.templateName === 'aureoncare_message_alert' && got.body.templateLanguage === 'en');
   check('...and their review status is shown', got.body.templates && got.body.templates.alert.status === 'approved' && got.body.templates.test.status === 'approved');
   const again = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
   check(`"Set up again" works (got ${again.status})`, again.status === 200 && again.body.templates && again.body.templates.alert.status === 'approved');
   check('...and a doctor cannot run it', (await call('POST', '/api/whatsapp/connection/templates', A.doctor.token)).status === 403);
+  const cat = got.body.templates && got.body.templates.catalogue;
+  check('the page lists every catalogue message, all chosen until the practice picks, with its status',
+    Array.isArray(cat) && cat.length === T.KEYS.length && cat.every((c) => c.selected && c.status === 'approved' && c.label && c.use));
   check('Meta errors read as plain advice', /not finished approving/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation'))
     && /no approved template called "hello_world" in language "en_US".*Leave "Advanced" empty/.test(wa.friendlySendError('(#132001) Template name does not exist in the translation', { name: 'hello_world', language: 'en_US' }))
     && !/approved template called/.test(wa.friendlySendError('(#100) Object with ID does not exist'))
@@ -134,6 +150,33 @@ const report = (err) => {
   check('a bad number or template name is refused, nothing sent', (await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '12' })).status === 400
     && (await call('POST', '/api/whatsapp/connection/test', A.admin.token, { to: '+4917612345', templateName: 'Hello World!' })).status === 400 && sent.length === before + 2);
   check('a practice with no number connected cannot send', (await call('POST', '/api/whatsapp/connection/test', B.admin.token, { to: '+4917612345' })).status === 409);
+  sent.splice(before);
+
+  // ── AureonCare's messages from the practice's own number ───────────────────────────────────
+  const vars = ['Pat', 'Dr. Maya Patel', 'Monday, 7 December 2026', '10:30 AM'];
+  const viaA = (tpl) => withTenant(pool, A.schema, (db) => wa.sendCatalogue(db, '+49 176 1234567', tpl));
+  const r1 = await viaA({ key: 'appointment_reminder', vars });
+  const m1 = sent.at(-1);
+  check('a chosen message goes out from the practice\'s own number, under its name in that account',
+    r1 && r1.sent && r1.via === 'practice' && m1.token === TOKEN && m1.template.name === 'aureoncare_appointment_reminder'
+    && m1.template.language.code === 'en' && m1.template.components[0].parameters.length === 4);
+  check('a doctor cannot change the choice', (await call('PUT', '/api/whatsapp/connection/templates', A.doctor.token, { keys: [] })).status === 403);
+  const pick = await call('PUT', '/api/whatsapp/connection/templates', A.admin.token, { keys: ['appointment_reminder', 'not_a_template'] });
+  check(`the admin picks which messages to use (got ${pick.status})`, pick.status === 200 && pick.body.keys.join(',') === 'appointment_reminder'
+    && pick.body.templates.catalogue.filter((c) => c.selected).map((c) => c.key).join(',') === 'appointment_reminder');
+  const n = sent.length;
+  check('a message not chosen is left to AureonCare\'s number', (await viaA({ key: 'appointment_cancelled', vars })) === null && sent.length === n);
+  const r2 = await viaA({ key: 'appointment_reminder_buttons', vars, buttonPayloads: ['ac1:c:x', 'ac1:r:x', 'ac1:x:x'] });
+  check('a button version not chosen falls back to the plain one', r2 && r2.sent && sent.at(-1).template.name === 'aureoncare_appointment_reminder');
+  check('a practice with no number of its own uses AureonCare\'s', (await withTenant(pool, B.schema, (db) => wa.sendCatalogue(db, '+49 176 1234567', { key: 'appointment_reminder', vars }))) === null);
+  const all = await call('PUT', '/api/whatsapp/connection/templates', A.admin.token, { keys: T.KEYS });
+  check('choosing them all again works', all.status === 200 && all.body.keys.length === T.KEYS.length);
+  // The daily job: a message missing from a connected practice's account is created again; nothing else is.
+  const gone = created.findIndex((t) => t.name === 'aureoncare_lab_order_new');
+  created.splice(gone, 1);
+  const before2 = created.length;
+  const sync = await wa.syncAllPractices(pool);
+  check(`the daily job re-creates only what is missing (${JSON.stringify(sync)})`, created.length === before2 + 1 && created.at(-1).name === 'aureoncare_lab_order_new' && sync.created >= 1);
   sent.splice(before);
   check('two-way relay is refused for now', (await call('PATCH', '/api/whatsapp/connection', A.admin.token, { mode: 'relay' })).status === 400);
 
@@ -193,7 +236,6 @@ const report = (err) => {
   check(`a verified patient is alerted about a message to them (got ${pth.status})`, pth.status === 201 && sent.some((m) => m.to === '447700900002'));
 
   // Patients must accept the risk notice before verifying; the accepted version is recorded.
-  const { withTenant } = require(path.join(BACKEND, 'db/tenantClient.js'));
   const pat2 = crypto.randomUUID();
   await pool.query(`INSERT INTO ${A.schema}.patients (id, first_name, last_name, mrn, date_of_birth) VALUES ($1,'Pia','Alpha',$2,'1990-01-01')`, [pat2, `MRN-WA2-${RUN}`]);
   const st = await withTenant(pool, A.schema, (db) => wa.contactStatus(pool, db, A.practiceId, { kind: 'patient', id: pat2 }));
