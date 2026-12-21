@@ -192,7 +192,7 @@ const NotificationSettingsView = ({ theme, t = {}, api, addNotification }) => {
       )}
 
       <p className={`text-xs ${muted}`}>
-        Patients&apos; notifications are not affected — they choose theirs in the patient portal. Messages to the practice&apos;s contact address are set under Clinic Settings.
+        Patients&apos; notifications are not affected — they choose theirs in the patient portal. Messages to the practice&apos;s contact address are set under Practice Settings.
       </p>
     </div>
   );

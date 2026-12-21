@@ -47,7 +47,7 @@ function buildRequest(input) {
   if (!sub.memberId) missing.push("the patient's insurance member ID");
   if (!sub.firstName || !sub.lastName) missing.push("the patient's name");
   if (!ymd(sub.dateOfBirth)) missing.push("the patient's date of birth");
-  if (!input.provider || !isValidNpi(input.provider.npi)) missing.push("the practice's NPI (Clinic Settings → NPI, 10 digits)");
+  if (!input.provider || !isValidNpi(input.provider.npi)) missing.push("the practice's NPI (Practice Settings → NPI, 10 digits)");
   if (!input.provider || !clean(input.provider.name)) missing.push("the practice's name");
   const serviceDate = ymd(input.serviceDate || new Date());
   if (missing.length) return { body: null, missing };

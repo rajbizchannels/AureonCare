@@ -876,7 +876,7 @@ export const getNavigation = (t = {}) => [
         items: [
           {
             id: 'settings.clinic',
-            label: t.clinicSettings || 'Clinic Settings',
+            label: t.clinicSettings || 'Practice Settings',
             icon: Building2,
             module: 'admin',
             tab: ADMIN_TABS.CLINIC,

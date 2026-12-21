@@ -100,8 +100,8 @@ async function ruleIssues(db, claim, { practiceId }) {
   // US identifiers only where they exist (utils/practiceRegion.js): a practice outside the US
   // has no NPI and is not told to add one.
   const us = usIdentifiersApply(practice);
-  if (us && (!practice || !isValidNpi(practice.npi))) add('error', 'NPI', 'provider', "The practice's NPI is missing or not a valid NPI.", 'Set it in Clinic Settings.');
-  if (practice && !practice.tax_id) add('warning', 'TAX_ID', 'provider', "The practice's tax ID is missing; it is required on most claims.", 'Set it in Clinic Settings.');
+  if (us && (!practice || !isValidNpi(practice.npi))) add('error', 'NPI', 'provider', "The practice's NPI is missing or not a valid NPI.", 'Set it in Practice Settings.');
+  if (practice && !practice.tax_id) add('warning', 'TAX_ID', 'provider', "The practice's tax ID is missing; it is required on most claims.", 'Set it in Practice Settings.');
 
   // ── codes ──
   const dx = [...new Set(list(claim.diagnosis_codes).map(codeOf).filter(Boolean))];

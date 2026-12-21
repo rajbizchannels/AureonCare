@@ -229,7 +229,7 @@ rebuilding them — this is the main thing keeping the mobile UI uncrowded.
 - Custom report builder
 - Accounting ledger: chart of accounts, journal, reconciliation, statements (`AccountsView.js`)
 - EDI, insurance payer setup (`edi.js`, `insurance-payers.js`)
-- Clinic settings, working hours, appointment types setup (`clinicSettings.js`, `appointment-types.js`)
+- Practice settings, working hours, appointment types setup (`clinicSettings.js`, `appointment-types.js`)
 - Site (location) creation and editing (`locations.js`) — listed read-only on mobile
 - Camp planning, staffing, supply allocation and sponsor reporting (`CampPlanningPanel.js`, `camp-reports.js`) — the desk and board *are* on mobile
 - Self-serve signup, staff invitations, domain join approval (`signup.js`, `invites.js`, `teamAccess.js`)

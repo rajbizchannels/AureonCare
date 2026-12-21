@@ -250,7 +250,7 @@ const PracticeSetupWizardView = ({ theme, t = {}, api, user, addNotification, on
           <div className="p-4 space-y-3">
             <h4 className="font-medium">{t.setupStep_profile || 'Practice profile'}</h4>
             <p className={`text-sm ${sub}`}>
-              {t.setupProfileHint || 'Taken from your signup. Change these in Admin → Clinic Settings.'}
+              {t.setupProfileHint || 'Taken from your signup. Change these in Admin → Practice Settings.'}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div><Label>{t.name || 'Practice'}</Label><p className="text-sm">{state?.practice?.name || '—'}</p></div>

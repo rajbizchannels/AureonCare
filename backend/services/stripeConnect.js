@@ -45,7 +45,7 @@ async function loadPractice(pool, practiceId) {
 }
 
 /**
- * The practice's country (ISO 3166-1 alpha-2) for its Stripe account: Clinic Settings, else its
+ * The practice's country (ISO 3166-1 alpha-2) for its Stripe account: Practice Settings, else its
  * primary location. Never guessed (a currency such as EUR spans many countries).
  */
 async function practiceCountry(pool, p) {
@@ -135,12 +135,12 @@ async function startOnboarding(pool, practiceId, { returnUrl, refreshUrl, email,
   let accountId = p.stripe_account_id;
   if (!accountId) {
     // Stripe needs the country the practice is registered in before it can take payments, and it
-    // cannot be changed later. Taken from the screen, else Clinic Settings / the primary location.
+    // cannot be changed later. Taken from the screen, else Practice Settings / the primary location.
     const { normaliseCountry } = require('../utils/practiceRegion');
     if (chosen && !normaliseCountry(chosen)) throw err(400, 'Choose the country your practice is registered in.', 'country_invalid');
     const country = normaliseCountry(chosen) || await practiceCountry(pool, p);
     if (!country) throw err(409, 'Choose the country your practice is registered in, then connect Stripe.', 'country_required');
-    // Remember it in Clinic Settings when none was set there.
+    // Remember it in Practice Settings when none was set there.
     await pool.query("UPDATE public.practices SET country = $2 WHERE id::text = $1::text AND (country IS NULL OR country = '')", [practiceId, country]);
     const contact = email || p.email;
     const account = await stripe.v2.core.accounts.create({

@@ -3060,7 +3060,7 @@ const api = {
   },
   getClinicSettings: async () => {
     const response = await authenticatedFetch(`${API_BASE_URL}/clinic-settings`);
-    if (!response.ok) throw new Error('Failed to fetch clinic settings');
+    if (!response.ok) throw new Error('Failed to fetch practice settings');
     return response.json();
   },
   saveClinicSettings: async (settings) => {
@@ -3070,7 +3070,7 @@ const api = {
     });
     if (!response.ok) {
       const body = await response.json().catch(() => ({}));
-      throw new Error(body.error || 'Failed to save clinic settings');
+      throw new Error(body.error || 'Failed to save practice settings');
     }
     return response.json();
   },

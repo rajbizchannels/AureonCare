@@ -70,7 +70,7 @@ function buildRequest(input) {
   if (!sub.memberId) missing.push("the patient's insurance member ID");
   if (!sub.firstName || !sub.lastName) missing.push("the policyholder's name");
   if (!ymd(sub.dateOfBirth)) missing.push("the policyholder's date of birth");
-  if (!input.provider || !isValidNpi(input.provider.npi)) missing.push("the practice's NPI (Clinic Settings → NPI, 10 digits)");
+  if (!input.provider || !isValidNpi(input.provider.npi)) missing.push("the practice's NPI (Practice Settings → NPI, 10 digits)");
   if (!input.provider || !clean(input.provider.name)) missing.push("the practice's name");
   if (!ymd(input.serviceDate)) missing.push("the claim's date of service");
   if (missing.length) return { body: null, missing };
