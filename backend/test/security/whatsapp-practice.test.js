@@ -196,6 +196,9 @@ const report = (err) => {
   const vin = await hook(inbound(PHONE_ID, '447700900001', `verify ${v.body.code}`, 'dup-1'));
   const me = (await call('GET', '/api/whatsapp/me', A.doctor.token)).body;
   check(`the right code from the phone verifies it (got ${vin.status})`, me.verified && me.phone && !me.phone.includes('900001') && sent.length === 2 && /verified/.test(sent[1].text.body));
+  const prefs = async () => (await pool.query('SELECT preferences FROM public.users WHERE id = $1', [A.doctor.id])).rows[0].preferences || {};
+  const p1 = await prefs();
+  check(`...and becomes their WhatsApp number in My Preferences, notifications on (${JSON.stringify(p1)})`, p1.whatsappNumber === '+447700900001' && p1.whatsappNotifications === true);
   await hook(inbound(PHONE_ID, '447700900001', `verify ${v.body.code}`, 'dup-1'));
   check("Meta's retries of a delivery are processed once", sent.length === 2);
   check('the event log keeps no message text', (await pool.query(`SELECT count(*)::int n FROM ${A.schema}.whatsapp_events WHERE error ILIKE '%verify%'`)).rows[0].n === 0);
@@ -253,6 +256,7 @@ const report = (err) => {
   sent.length = 0;
   await hook(inbound(PHONE_ID, '447700900001', 'STOP'));
   check('STOP opts out and is confirmed', (await call('GET', '/api/whatsapp/me', A.doctor.token)).body.optedOut && sent.length === 1);
+  check('...and switches WhatsApp notifications off in My Preferences, keeping the number', (await prefs()).whatsappNotifications === false && (await prefs()).whatsappNumber === '+447700900001');
   await pool.query(`DELETE FROM ${A.schema}.whatsapp_events WHERE kind = 'message_alert'`);
   await call('POST', `/api/messages/threads/${th.body.id}/messages`, A.admin.token, { body: 'After stop' });
   check('...and no more alerts are sent', sent.length === 1);
@@ -261,6 +265,7 @@ const report = (err) => {
   check('other texts get one notify-only auto-reply with the emergency note', sent.length === 2 && /not read/.test(sent[1].text.body) && /emergency/.test(sent[1].text.body));
   await hook(inbound(PHONE_ID, '447700900001', 'START'));
   check('START turns alerts back on', !(await call('GET', '/api/whatsapp/me', A.doctor.token)).body.optedOut);
+  check('...and back on in My Preferences', (await prefs()).whatsappNotifications === true);
   const off = await call('PATCH', '/api/whatsapp/me', A.doctor.token, { notifyMessages: false });
   check('a person can turn their alerts off', off.status === 200 && off.body.notifyMessages === false);
 

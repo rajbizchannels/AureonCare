@@ -81,6 +81,21 @@ router.get('/', async (req, res) => {
 });
 
 // Get single lab order
+// GET /api/lab-orders/:id/print — the lab request as a locked PDF, for a practice with no laboratory
+// connected or to hand to the patient (services/labOrderPdf.js).
+router.get('/:id/print', auditPhiRead('lab_order'), async (req, res) => {
+  try {
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const buf = await require('../services/labOrderPdf').pdf(req.app.locals.pool, req.db || req.app.locals.pool, practiceId, req.params.id);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="lab-request.pdf"', 'Cache-Control': 'no-store' });
+    res.send(buf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error printing lab order:', e.message);
+    res.status(500).json({ error: 'Failed to print the lab request' });
+  }
+});
+
 router.get('/:id', auditPhiRead('lab_order'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request

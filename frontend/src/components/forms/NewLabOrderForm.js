@@ -5,6 +5,7 @@ import ResultRecipientsMultiSelect from './ResultRecipientsMultiSelect';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { apiFetch } from '../../api/apiService';
 
 const NewLabOrderForm = ({
   theme,
@@ -208,11 +209,6 @@ const NewLabOrderForm = ({
       return;
     }
 
-    if (!formData.laboratoryId) {
-      addNotification('alert', 'Please select a laboratory.');
-      return;
-    }
-
     if (formData.status === 'recurring' && !formData.frequency) {
       addNotification('alert', 'Please select a frequency for recurring orders.');
       return;
@@ -226,8 +222,21 @@ const NewLabOrderForm = ({
     setShowConfirmation(true);
   };
 
+  // No laboratory chosen (or none set up): the order is saved and printed, for the patient to take
+  // to any laboratory (GET /api/lab-orders/:id/print). The window opens now, while the click still
+  // counts as the user's, and is pointed at the PDF once it is ready.
+  const printing = !formData.laboratoryId;
+  const openPrintout = async (id, w) => {
+    const r = await apiFetch(`/lab-orders/${encodeURIComponent(id)}/print`);
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'Could not prepare the printout'); }
+    const url = URL.createObjectURL(await r.blob());
+    if (w && !w.closed) w.location.href = url; else window.open(url, '_blank', 'noopener');
+  };
+
   const handleActualSubmit = async () => {
     setIsSubmitting(true);
+    let printWindow = null;
+    if (printing) { try { printWindow = window.open('', '_blank'); } catch (_) { printWindow = null; } }
     // NOT closed here: ConfirmationModal awaits this handler and closes itself
     // afterwards, showing a spinner meanwhile. Closing it first took that away and
     // left the user on a screen with no sign that anything was happening.
@@ -240,7 +249,7 @@ const NewLabOrderForm = ({
     const labOrderData = {
       patient_id: formData.patientId,
       provider_id: formData.providerId,
-      laboratory_id: formData.laboratoryId,
+      laboratory_id: formData.laboratoryId || null,
       linked_diagnosis_id: formData.linkedDiagnosisId || null,
       order_type: 'lab_test',
       priority: formData.priority,
@@ -296,6 +305,12 @@ const NewLabOrderForm = ({
         : 'patient';
       const action = editLabOrder ? 'updated' : 'created';
       await addNotification('success', `Lab order ${action} for ${patientName}`);
+      if (printing) {
+        const orderId = (editLabOrder && editLabOrder.id) || (result && (result.id || (result.labOrder && result.labOrder.id)));
+        if (orderId) {
+          openPrintout(orderId, printWindow).catch((e) => { if (printWindow && !printWindow.closed) printWindow.close(); addNotification('alert', e.message); });
+        } else if (printWindow && !printWindow.closed) printWindow.close();
+      }
 
       // Create diagnosis if requested (only for new orders)
       if (createDiagnosis && !editLabOrder && createDiagnosisOption) {
@@ -412,12 +427,13 @@ const NewLabOrderForm = ({
                       <p className={`font-semibold text-sm ${
                         theme === 'dark' ? 'text-yellow-300' : 'text-yellow-800'
                       }`}>
-                        No Laboratories Available
+                        No laboratory connected
                       </p>
                       <p className={`text-sm mt-1 ${
                         theme === 'dark' ? 'text-yellow-400' : 'text-yellow-700'
                       }`}>
-                        Please add a laboratory first from the <strong>Laboratory Management</strong> module before creating lab orders.
+                        Create the order as usual: it is saved and printed, and the patient takes the printed request to any laboratory.
+                        To send orders straight to a laboratory, add it in <strong>Laboratory Management</strong>.
                       </p>
                     </div>
                   </div>
@@ -533,15 +549,14 @@ const NewLabOrderForm = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-                    Laboratory *
+                    Laboratory
                   </label>
                   <ThemedSelect
                     theme={theme}
-                    required
                     value={formData.laboratoryId}
                     onChange={(e) => setFormData({ ...formData, laboratoryId: e.target.value })}
                   >
-                    <option value="">Select Laboratory</option>
+                    <option value="">None — print the request</option>
                     {laboratories.map((lab) => (
                       <option key={lab.id} value={lab.id}>
                         {lab.labName}
@@ -757,7 +772,7 @@ const NewLabOrderForm = ({
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  {editLabOrder ? 'Update Order' : 'Create Order'}
+                  {editLabOrder ? (printing ? 'Update and print' : 'Update Order') : (printing ? 'Create and print' : 'Create Order')}
                 </>
               )}
             </button>

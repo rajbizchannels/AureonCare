@@ -18,6 +18,45 @@ router.get('/subprocessors', (req, res) => {
   res.json(LIST);
 });
 
+// The list as it applies to the signed-in practice (Settings → Data processing). The US-only
+// connections (Availity, SSI Group, Surescripts, Labcorp) are listed only for a US practice that has
+// set them up; nobody else sends them anything.
+const US_VENDORS = [
+  { vendor: 'availity', match: /^Availity/ },
+  { vendor: 'ssi_group', match: /^The SSI Group/ },
+];
+const US_NOT_IN_USE = [
+  { vendor: 'surescripts', name: 'Surescripts, LLC', service: 'US e-prescribing network: prescriptions sent to pharmacies.', location: 'United States.' },
+  { vendor: 'labcorp', name: 'Laboratory Corporation of America (Labcorp)', service: 'US laboratory orders and results.', location: 'United States.' },
+];
+router.get('/subprocessors/practice', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const practiceId = practiceOf(req);
+    const us = await require('../utils/practiceRegion').usIdentifiersApplyFor(req.app.locals.pool, practiceId);
+    let configured = new Set();
+    if (us && req.db) {
+      try {
+        const { rows } = await req.db.query(
+          `SELECT vendor_type FROM vendor_integration_settings
+            WHERE is_enabled IS TRUE OR client_id IS NOT NULL OR api_key IS NOT NULL OR username IS NOT NULL
+               OR (settings IS NOT NULL AND settings::text NOT IN ('{}', 'null'))`);
+        configured = new Set(rows.map((r) => r.vendor_type));
+      } catch (e) { if (e.code !== '42P01') throw e; }
+    }
+    const optional = LIST.optional.filter((s) => {
+      const v = US_VENDORS.find((x) => x.match.test(s.name));
+      return !v || configured.has(v.vendor);
+    });
+    for (const v of US_NOT_IN_USE) {
+      if (configured.has(v.vendor)) optional.push({ name: v.name, service: v.service, location: v.location, when: 'Set up by your practice (Settings → Integrations).' });
+    }
+    res.json({ ...LIST, optional, us });
+  } catch (e) {
+    console.error('[legal] practice subprocessors:', e.message);
+    res.status(500).json({ error: 'Failed to load the subprocessor list' });
+  }
+});
+
 const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id) || null;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const clip = (v, n) => String(v == null ? '' : v).trim().slice(0, n);

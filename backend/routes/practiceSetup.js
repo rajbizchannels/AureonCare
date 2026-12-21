@@ -72,6 +72,31 @@ async function getPractice(db, practiceId) {
 // GET /api/practice-setup/state
 // Read by every authenticated client, because the shell needs hiddenModules and
 // terminology on load — not only by the wizard.
+// Practice options (setup.practiceOptions): which optional parts of the patient chart the practice
+// uses. Until an admin sets one, it follows what the practice already does:
+//   memberships: it has at least one membership plan
+//   part2:       its Business Associate Agreement says it runs a 42 CFR Part 2 programme
+//   insurance:   on (a self-pay or private practice switches it off)
+const OPTION_KEYS = ['memberships', 'part2', 'insurance'];
+async function practiceOptions(req, setup) {
+  const set = (setup && setup.practiceOptions) || {};
+  const out = {};
+  const db = db_(req);
+  for (const k of OPTION_KEYS) if (typeof set[k] === 'boolean') out[k] = set[k];
+  if (out.memberships === undefined) {
+    try { const { rows } = await db.query('SELECT 1 FROM membership_plans LIMIT 1'); out.memberships = rows.length > 0; } catch { out.memberships = false; }
+  }
+  if (out.part2 === undefined) {
+    try {
+      const { rows: [b] } = await req.app.locals.pool.query(
+        'SELECT part2_program FROM public.baa_acceptances WHERE practice_id::text = $1::text ORDER BY accepted_at DESC LIMIT 1', [practiceId_(req)]);
+      out.part2 = !!(b && b.part2_program);
+    } catch { out.part2 = false; }
+  }
+  if (out.insurance === undefined) out.insurance = true;
+  return out;
+}
+
 router.get('/state', async (req, res) => {
   try {
     const practice = await getPractice(db_(req), practiceId_(req));
@@ -95,6 +120,7 @@ router.get('/state', async (req, res) => {
       terminologyByLanguage: setup.terminologyByLanguage || null,
       // An admin can always re-show what a pack hid. The pack sets defaults, not limits.
       pinnedModules: setup.pinnedModules || [],
+      practiceOptions: await practiceOptions(req, setup),
       steps: STEPS,
     });
   } catch (err) { fail(res, err, 'to read setup state'); }
@@ -409,6 +435,29 @@ router.put('/modules', authorize('admin'), async (req, res) => {
     );
     res.json({ pinnedModules: (rows[0].setup || {}).pinnedModules || [] });
   } catch (err) { fail(res, err, 'to update module visibility'); }
+});
+
+// PUT /api/practice-setup/options { memberships?, part2?, insurance? } — booleans; others ignored.
+router.put('/options', authorize('admin'), async (req, res) => {
+  const body = req.body || {};
+  const patch = {};
+  for (const k of OPTION_KEYS) {
+    if (body[k] === undefined) continue;
+    if (typeof body[k] !== 'boolean') return res.status(400).json({ error: `${k} must be true or false` });
+    patch[k] = body[k];
+  }
+  try {
+    const db = db_(req);
+    const practiceId = practiceId_(req);
+    await getPractice(db, practiceId);
+    const { rows } = await db.query(
+      `UPDATE public.practices
+          SET setup = jsonb_set(COALESCE(setup, '{}'::jsonb), '{practiceOptions}', COALESCE(setup->'practiceOptions', '{}'::jsonb) || $2::jsonb, true),
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 RETURNING setup`,
+      [practiceId, JSON.stringify(patch)]);
+    res.json({ practiceOptions: await practiceOptions(req, rows[0].setup || {}) });
+  } catch (err) { fail(res, err, 'to update practice options'); }
 });
 
 // PUT /api/practice-setup/terminology { terminology: {key: label} }

@@ -69,6 +69,22 @@ router.get('/', async (req, res) => {
   }
 });
 
+// Which vendor groups apply to this practice: the US ones (clearinghouse, Surescripts, Labcorp)
+// only in the US and its territories; European e-prescribing only in the EU, EEA, CH or UK.
+router.get('/region', async (req, res) => {
+  try {
+    const pool = req.db || req.app.locals.pool;
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id) || null;
+    const { usIdentifiersApplyFor } = require('../utils/practiceRegion');
+    const E = require('../services/euErx');
+    const country = await E.practiceCountry(pool);
+    res.json({ us: await usIdentifiersApplyFor(req.app.locals.pool, practiceId), europe: !!country && E.EUROPE.has(country), country });
+  } catch (e) {
+    console.error('[vendors] region:', e.message);
+    res.json({ us: false, europe: false, country: null });
+  }
+});
+
 // Get single vendor settings
 router.get('/:vendorType', async (req, res) => {
   try {

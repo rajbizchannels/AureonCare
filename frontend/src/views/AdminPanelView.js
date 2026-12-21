@@ -40,6 +40,7 @@ import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
 import EuErxTab from '../components/admin/EuErxTab';
+import PracticeOptionsCard from '../components/admin/PracticeOptionsCard';
 import SmsTab from '../components/admin/SmsTab';
 import SpeechToTextTab from '../components/admin/SpeechToTextTab';
 import DpaTab from '../components/admin/DpaTab';
@@ -290,7 +291,7 @@ const AdminPanelView = ({
   onCurrencyChange,
 }) => {
   // ==================== CONTEXT ====================
-  const { updateUserPreferences, user } = useApp();
+  const { updateUserPreferences, user, setUser } = useApp();
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const euErxAvailable = useEuErx(whatsappKey(user)).available;
 
@@ -393,6 +394,18 @@ const AdminPanelView = ({
   useEffect(() => {
     setPrefWhatsappNumber(user?.preferences?.whatsappNumber ?? user?.phone ?? '');
   }, [user?.preferences?.whatsappNumber, user?.phone]);
+  // A number verified on the WhatsApp page (Settings → WhatsApp → verify) is saved to the server as
+  // this person's WhatsApp number with notifications on. Re-read it whenever My Preferences opens.
+  useEffect(() => {
+    if (activeTab !== ADMIN_TABS.MY_PREFERENCES || !setUser) return undefined;
+    let alive = true;
+    api.getCurrentUser().then((me) => {
+      const fresh = me && (me.preferences || (me.user && me.user.preferences));
+      if (!alive || !fresh || typeof fresh !== 'object') return;
+      setUser((prev) => (prev ? { ...prev, preferences: { ...(prev.preferences || {}), ...fresh } } : prev));
+    }).catch(() => {});
+    return () => { alive = false; };
+  }, [activeTab, setUser, api]);
 
   // User form inline state
   const [showUserForm, setShowUserForm] = useState(false);
@@ -1982,6 +1995,8 @@ const AdminPanelView = ({
           {isSaving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
+
+      <PracticeOptionsCard theme={theme} isAdmin={isAdmin(user)} us={usIdentifiersApply(clinicSettings)} addNotification={addNotification} />
     </div>
   );
 

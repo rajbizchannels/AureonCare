@@ -15,6 +15,7 @@ import PatientHealthMetricsForm from '../components/forms/PatientHealthMetricsFo
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import EPrescribeModal from '../components/modals/ePrescribeModal';
 import { useAudit } from '../hooks/useAudit';
+import { apiFetch } from '../api/apiService';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import AIAssistButton from '../components/integrations/AIAssistButton';
 import PortalInvitePanel from '../components/patients/PortalInvitePanel';
@@ -1009,141 +1010,19 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     </div>
   );
 
-  const printLabOrder = (order) => {
-    const printWindow = window.open('', '_blank');
-    const testCodes = order.test_codes ? (typeof order.test_codes === 'string' ? JSON.parse(order.test_codes) : order.test_codes) : [];
-    const diagnosisCodes = order.diagnosis_codes ? (typeof order.diagnosis_codes === 'string' ? JSON.parse(order.diagnosis_codes) : order.diagnosis_codes) : [];
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Lab Order - ${order.order_number}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 40px; color: #000; }
-          .header { border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
-          .header h1 { margin: 0; font-size: 24px; }
-          .header p { margin: 5px 0; color: #555; }
-          .section { margin: 20px 0; }
-          .section-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
-          .field { margin: 8px 0; }
-          .field-label { font-weight: bold; display: inline-block; width: 150px; }
-          .field-value { display: inline; }
-          .badge { display: inline-block; padding: 4px 8px; background: #e5e7eb; border-radius: 4px; font-size: 12px; margin: 2px; }
-          .badge-priority { background: #fef3c7; }
-          .badge-urgent { background: #fecaca; }
-          .footer { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 12px; color: #666; }
-          @media print {
-            body { padding: 20px; }
-          }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>Laboratory Order</h1>
-          <p>Order Number: ${order.order_number}</p>
-          <p>Order Date: ${formatDate(order.created_at)}</p>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Patient Information</div>
-          <div class="field">
-            <span class="field-label">Name:</span>
-            <span class="field-value">${patientData.first_name} ${patientData.last_name}</span>
-          </div>
-          <div class="field">
-            <span class="field-label">MRN:</span>
-            <span class="field-value">${patientData.mrn || 'N/A'}</span>
-          </div>
-          <div class="field">
-            <span class="field-label">Date of Birth:</span>
-            <span class="field-value">${patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : 'N/A'}</span>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Order Details</div>
-          <div class="field">
-            <span class="field-label">Priority:</span>
-            <span class="badge ${order.priority === 'urgent' || order.priority === 'stat' ? 'badge-urgent' : 'badge-priority'}">${(order.priority || 'routine').toUpperCase()}</span>
-          </div>
-          ${order.order_status ? `
-          <div class="field">
-            <span class="field-label">Status:</span>
-            <span class="field-value">${order.order_status.replace('-', ' ').toUpperCase()}</span>
-          </div>` : ''}
-          ${order.order_status_date ? `
-          <div class="field">
-            <span class="field-label">${order.order_status === 'future' ? 'Scheduled Date:' : 'Latest Date:'}</span>
-            <span class="field-value">${formatDate(order.order_status_date)}</span>
-          </div>` : ''}
-          ${order.frequency ? `
-          <div class="field">
-            <span class="field-label">Frequency:</span>
-            <span class="field-value">${toTitleCase(order.frequency)}</span>
-          </div>` : ''}
-          ${order.collection_class ? `
-          <div class="field">
-            <span class="field-label">Collection Class:</span>
-            <span class="field-value">${toTitleCase(order.collection_class)}</span>
-          </div>` : ''}
-          ${order.result_recipients ? `
-          <div class="field">
-            <span class="field-label">Result Recipients:</span>
-            <span class="field-value">${(() => {
-              let recipients = order.result_recipients;
-              if (typeof recipients === 'string') {
-                try {
-                  recipients = JSON.parse(recipients);
-                } catch (e) {
-                  return toTitleCase(recipients.replace(/-/g, ', '));
-                }
-              }
-              if (Array.isArray(recipients)) {
-                return recipients.map(r => typeof r === 'object' ? (r.name || r.type || r) : r).map(r => toTitleCase(String(r))).join(', ');
-              }
-              return '';
-            })()}</span>
-          </div>` : ''}
-        </div>
-
-        <div class="section">
-          <div class="section-title">Laboratory Tests</div>
-          ${testCodes.length > 0 ? testCodes.map(code => `<div class="badge">${code}</div>`).join('') : '<p>No test codes specified</p>'}
-        </div>
-
-        ${diagnosisCodes.length > 0 ? `
-        <div class="section">
-          <div class="section-title">Diagnosis Codes</div>
-          ${diagnosisCodes.map(code => `<div class="badge">${code}</div>`).join('')}
-        </div>` : ''}
-
-        ${order.clinical_notes ? `
-        <div class="section">
-          <div class="section-title">Clinical Notes</div>
-          <p>${order.clinical_notes}</p>
-        </div>` : ''}
-
-        ${order.special_instructions ? `
-        <div class="section">
-          <div class="section-title">Special Instructions</div>
-          <p>${order.special_instructions}</p>
-        </div>` : ''}
-
-        <div class="footer">
-          <p>Printed on: ${new Date().toLocaleString()}</p>
-          <p>This is an official laboratory order. Please retain for your records.</p>
-        </div>
-
-        <script>
-          window.onload = () => {
-            window.print();
-          };
-        </script>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+  // The lab request as a locked PDF from the server (GET /api/lab-orders/:id/print), on the practice
+  // letterhead. The window opens now, while the click still counts as the user's.
+  const printLabOrder = async (order) => {
+    const w = window.open('', '_blank');
+    try {
+      const r = await apiFetch(`/lab-orders/${encodeURIComponent(order.id)}/print`);
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'Could not prepare the printout'); }
+      const url = URL.createObjectURL(await r.blob());
+      if (w && !w.closed) w.location.href = url; else window.open(url, '_blank', 'noopener');
+    } catch (e) {
+      if (w && !w.closed) w.close();
+      addNotification('alert', e.message);
+    }
   };
 
   const renderLabOrders = () => {
@@ -1185,18 +1064,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             </div>
             <button
               onClick={() => {
-                if (laboratories.length > 0) {
-                  setEditingLabOrder(null);
-                  setShowLabOrderForm(true);
-                }
+                setEditingLabOrder(null);
+                setShowLabOrderForm(true);
               }}
-              disabled={laboratories.length === 0}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                laboratories.length === 0
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white'
-              }`}
-              title={laboratories.length === 0 ? 'No laboratories available. Add a laboratory first from Laboratory Management.' : 'Create new lab order'}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white"
+              title={laboratories.length === 0 ? 'No laboratory connected: the order is saved and printed for the patient to take to a laboratory.' : 'Create new lab order'}
             >
               <Plus className="w-4 h-4" />
               New Lab Order
@@ -1599,9 +1471,10 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
               ...(isStaff && clinical.homeopathy ? [{ id: 'remedies', label: 'Remedies', icon: Leaf, count: null }] : []),
               ...(isStaff && clinical.herbalFormulas ? [{ id: 'herbal', label: 'Herbal formulas', icon: Sprout, count: null }] : []),
-              ...(isStaff ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
-              ...(isStaff ? [{ id: 'insurance', label: 'Insurance', icon: BadgeCheck, count: null }] : []),
-              ...(isStaff ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])
+              // Only what the practice uses (Settings → Clinic settings → Practice options).
+              ...(isStaff && clinical.options.memberships ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
+              ...(isStaff && clinical.options.insurance ? [{ id: 'insurance', label: 'Insurance', icon: BadgeCheck, count: null }] : []),
+              ...(isStaff && clinical.options.part2 ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1814,13 +1687,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         {activeTab === 'herbal' && isStaff && clinical.herbalFormulas && (patientData?.id || patient?.id) && (
           <HerbalFormulasPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
-        {activeTab === 'membership' && isStaff && (patientData?.id || patient?.id) && (
+        {activeTab === 'membership' && isStaff && clinical.options.memberships && (patientData?.id || patient?.id) && (
           <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
-        {activeTab === 'insurance' && isStaff && (patientData?.id || patient?.id) && (
+        {activeTab === 'insurance' && isStaff && clinical.options.insurance && (patientData?.id || patient?.id) && (
           <InsuranceDetailsPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
         )}
-        {activeTab === 'part2' && isStaff && (patientData?.id || patient?.id) && (
+        {activeTab === 'part2' && isStaff && clinical.options.part2 && (patientData?.id || patient?.id) && (
           <Part2Panel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} role={user?.role} />
         )}
         {activeTab === 'psychNotes' && isStaff && clinician && (patientData?.id || patient?.id) && (

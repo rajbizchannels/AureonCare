@@ -40,6 +40,9 @@ export const FEATURE_SPECIALTIES = {
 };
 export const featuresFor = (codes = []) => Object.fromEntries(Object.entries(FEATURE_SPECIALTIES).map(([k, list]) => [k, codes.some((c) => list.includes(c))]));
 
+// Practice options (Settings → Clinic: what the practice uses). Until known: insurance shown, the rest hidden.
+export const DEFAULT_OPTIONS = { memberships: false, part2: false, insurance: true };
+
 let cache = null;
 const EVENT = 'aureoncare:clinical-features-changed';
 /** Call after the practice's specialties change (Practice Setup → apply a pack): every chart re-reads its features. */
@@ -58,8 +61,8 @@ export function useClinicalFeatures(enabled = true) {
   useEffect(() => {
     if (!enabled) return;
     if (cache) { setFeatures(cache); return; }
-    cj('/practice-setup/state').then((s) => { cache = featuresFor(s.specialtyCodes || []); setFeatures(cache); })
-      .catch(() => setFeatures(featuresFor([])));
+    cj('/practice-setup/state').then((s) => { cache = { ...featuresFor(s.specialtyCodes || []), options: { ...DEFAULT_OPTIONS, ...(s.practiceOptions || {}) } }; setFeatures(cache); })
+      .catch(() => setFeatures({ ...featuresFor([]), options: DEFAULT_OPTIONS }));
   }, [enabled, version]);
-  return features || featuresFor([]);
+  return features || { ...featuresFor([]), options: DEFAULT_OPTIONS, loading: true };
 }
