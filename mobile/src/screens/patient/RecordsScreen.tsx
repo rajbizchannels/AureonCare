@@ -15,7 +15,7 @@ import type { MedicalRecord } from '@/lib/api';
  *
  * A record the patient sent themselves reads "Awaiting review" until a
  * clinician accepts it — the same rule the web chart follows, so nothing
- * unverified is ever presented as though the clinic authored it.
+ * unverified is ever presented as though the practice authored it.
  */
 export const PatientRecordsScreen: React.FC = () => {
   const { colors } = useTheme();

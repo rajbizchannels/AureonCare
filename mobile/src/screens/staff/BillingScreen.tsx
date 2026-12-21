@@ -96,7 +96,7 @@ export const StaffBillingScreen: React.FC = () => {
 
 /**
  * Currency is shown without a hardcoded symbol: the practice's currency is a
- * clinic setting on the server, so guessing "$" here would be wrong for most
+ * practice setting on the server, so guessing "$" here would be wrong for most
  * of the deployments this app is meant to serve.
  */
 const money = (value: number): string =>

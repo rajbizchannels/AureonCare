@@ -140,7 +140,7 @@ a session list reachable in one tap from Today loses nothing by not having a tab
 | Intake status at a glance | `PatientIntakeView.js` | ✅ read-only | ✅ full |
 | Provider availability — own schedule | `ProviderManagementView.js` | ✅ own only | ✅ team |
 | AI assistant / help | `EnhancedAIAssistant.js`, `HelpDrawer.js` | ✅ (chat is natively mobile) | ✅ |
-| Clinic directory: pharmacies, labs | `PharmacyManagementView.js`, `LaboratoryManagementView.js` | ✅ read-only | ✅ |
+| Practice directory: pharmacies, labs | `PharmacyManagementView.js`, `LaboratoryManagementView.js` | ✅ read-only | ✅ |
 
 ---
 

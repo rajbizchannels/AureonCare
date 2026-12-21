@@ -15,7 +15,7 @@ import type { FormSubmission } from '@/lib/api';
  *
  * A patient sees what they have been asked for and can acknowledge a document
  * they have read. Staff see the same queue across patients, to know what is
- * still outstanding before a clinic starts.
+ * still outstanding before a visit starts.
  *
  * Template forms are filled in on the device (FormFillScreen): the renderer
  * draws every field type the web renderer does — sections, show-when
