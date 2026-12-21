@@ -12,7 +12,7 @@ module.exports = {
   moduleLabel: 'Settings ▸ Practice',
   audience: 'Admin',
   intro: 'The settings everything else inherits — identity, hours, and the rules scheduling follows.',
-  journey: 'Clinic Settings → Working Hours → Appointment Settings',
+  journey: 'Practice Settings → Working Hours → Appointment Settings',
   youtubeTitle: 'AureonCare: Configure Your Clinic (Settings, Hours, Appointment Rules)',
   description:
     'Clinic configuration in AureonCare. Sets clinic identity, address, tax ID, NPI and currency; '
@@ -40,10 +40,10 @@ module.exports = {
     };
 
     d.chapter('Who the clinic is');
-    await d.step('Step 1 — Clinic Settings');
-    await d.nav('Settings', 'Clinic Settings');
+    await d.step('Step 1 — Practice Settings');
+    await d.nav('Settings', 'Practice Settings');
     await d.say(
-      'Settings ▸ <b>Clinic Settings</b> is the clinic&rsquo;s identity — and almost every other screen reads from it.',
+      'Settings ▸ <b>Practice Settings</b> is the clinic&rsquo;s identity — and almost every other screen reads from it.',
       4400
     );
     await d.say(

@@ -2,7 +2,7 @@ import React from 'react';
 import useWhatsAppAvailable, { whatsappKey } from './hooks/useWhatsAppAvailable';
 import useEuErx from './hooks/useEuErx';
 import useFileSecurityAccess from './hooks/useFileSecurityAccess';
-import { Bot, X, AlertCircle } from 'lucide-react';
+import { X, AlertCircle } from 'lucide-react';
 import { GoogleOAuthProvider } from '@react-oauth/google';
 import { MsalProvider } from '@azure/msal-react';
 import { PublicClientApplication } from '@azure/msal-browser';
@@ -114,6 +114,7 @@ import SearchPanel from './components/panels/SearchPanel';
 import HelpDrawer from './components/help/HelpDrawer';
 import OnboardingTour from './components/help/OnboardingTour';
 import EnhancedAIAssistant from './components/help/EnhancedAIAssistant';
+import FloatingAssistantButton from './components/help/FloatingAssistantButton';
 
 // Quick Views
 import AppointmentsQuickView from './components/quickViews/AppointmentsQuickView';
@@ -1380,12 +1381,7 @@ function App() {
 
       {/* Floating AI Assistant Button */}
       {!showAIAssistant && (
-        <button
-          onClick={() => setShowAIAssistant(true)}
-          className="fixed bottom-6 right-6 w-14 h-14 bg-gradient-to-br from-cyan-700 to-blue-600 rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all flex items-center justify-center text-white z-40"
-        >
-          <Bot className="w-6 h-6" />
-        </button>
+        <FloatingAssistantButton onOpen={() => setShowAIAssistant(true)} />
       )}
 
       {/* Quick Views */}

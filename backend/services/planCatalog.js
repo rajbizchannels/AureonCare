@@ -3,7 +3,7 @@
  * has one, otherwise the tier's DEFAULT variant (migration 107).
  *
  *   currencyForCountry('ES') → 'eur'          a clinic's likely currency from its country
- *   practiceCurrency(db, practiceId) → 'eur'  the currency set in Clinic Settings (else from country)
+ *   practiceCurrency(db, practiceId) → 'eur'  the currency set in Practice Settings (else from country)
  *   pickForCurrency(plans, currency, { keepIds }) → plans, one per tier, cheapest first
  *
  * `plans` are rows of public.subscription_plans with tier, is_tier_default and currency. A plan in
@@ -29,7 +29,7 @@ function currencyForCountry(country) {
 
 const norm = (c) => (c ? String(c).trim().toLowerCase() : null);
 
-/** The clinic's currency preference: Clinic Settings currency, else its country's. */
+/** The clinic's currency preference: Practice Settings currency, else its country's. */
 async function practiceCurrency(db, practiceId) {
   if (!practiceId) return null;
   try {

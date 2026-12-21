@@ -9,6 +9,9 @@ import { isPhoneValid, validateOptionalPhone, normalisePhone } from '../../utils
  *   SMS      → users.phone (the profile's phone number)
  *   WhatsApp → users.preferences.whatsappNumber (falls back to the phone number until set)
  * The email address is shown only; it is the sign-in and changes from the profile.
+ * When one number is saved while the other is empty, the person is asked whether to use the
+ * same number for both. "No" keeps the other one empty (WhatsApp then no longer borrows the
+ * phone number).
  */
 
 function NumberRow({ theme, value, placeholder, label, onSave }) {
@@ -76,6 +79,8 @@ function Switch({ on, disabled, label, onClick }) {
 
 export default function MyNotificationPreferences({ theme, t = {}, user, setUser, api, updateUserPreferences, addNotification, whatsappAvailable }) {
   const dark = theme === 'dark';
+  const [offer, setOffer] = useState(null); // { to: 'sms' | 'whatsapp', number }
+  const [offerBusy, setOfferBusy] = useState(false);
   if (!user) return null;
   const prefs = user.preferences || {};
   const smsNumber = user.phone || '';
@@ -91,11 +96,10 @@ export default function MyNotificationPreferences({ theme, t = {}, user, setUser
   };
 
   // SMS number: the profile's phone number.
-  const saveSms = async (val) => {
+  const writeSms = async (val) => {
     try {
       await api.updateUser(user.id, { phone: val });
       setUser?.((prev) => (prev ? { ...prev, phone: val } : prev));
-      saved();
       return true;
     } catch (e) {
       addNotification?.('alert', e.message || 'The number could not be saved');
@@ -103,10 +107,39 @@ export default function MyNotificationPreferences({ theme, t = {}, user, setUser
     }
   };
   // WhatsApp number: kept in the profile's preferences.
+  const writeWhatsapp = (val) =>
+    updateUserPreferences({ whatsappNumber: val, ...(val ? {} : { whatsappNotifications: false }) });
+
+  const saveSms = async (val) => {
+    const otherEmpty = whatsappAvailable && !smsNumber && !prefs.whatsappNumber;
+    const ok = await writeSms(val);
+    if (!ok) return false;
+    saved();
+    if (val && otherEmpty) setOffer({ to: 'whatsapp', number: val });
+    return true;
+  };
   const saveWhatsapp = async (val) => {
-    const ok = await updateUserPreferences({ whatsappNumber: val, ...(val ? {} : { whatsappNotifications: false }) });
-    if (ok) saved();
-    return ok;
+    const otherEmpty = !smsNumber;
+    const ok = await writeWhatsapp(val);
+    if (!ok) return false;
+    saved();
+    if (val && otherEmpty) setOffer({ to: 'sms', number: val });
+    return true;
+  };
+  const answerOffer = async (yes) => {
+    const o = offer;
+    if (!o) return;
+    setOfferBusy(true);
+    let ok = true;
+    if (o.to === 'sms') {
+      if (yes) ok = await writeSms(o.number);
+    } else {
+      // Yes: store it as the WhatsApp number. No: store "none", so WhatsApp stays empty instead
+      // of falling back to the phone number.
+      ok = await writeWhatsapp(yes ? o.number : '');
+    }
+    setOfferBusy(false);
+    if (ok) { setOffer(null); if (yes) saved(); }
   };
 
   const smsOn = (prefs.smsAlerts ?? true) && isPhoneValid(smsNumber);
@@ -120,6 +153,24 @@ export default function MyNotificationPreferences({ theme, t = {}, user, setUser
           My Notification Preferences
         </h3>
         <div className="space-y-4">
+          {offer && (
+            <div role="alertdialog" aria-label="Use the same number" data-testid="same-number-offer"
+              className={`rounded-lg border p-3 flex flex-col sm:flex-row sm:items-center gap-3 ${dark ? 'bg-blue-950/40 border-blue-800 text-blue-100' : 'bg-blue-50 border-blue-200 text-blue-900'}`}>
+              <p className="flex-1 text-sm">
+                Use <span className="font-medium whitespace-nowrap">{offer.number}</span> for {offer.to === 'sms' ? 'SMS alerts' : 'WhatsApp'} too?
+              </p>
+              <div className="flex gap-2 shrink-0">
+                <button type="button" disabled={offerBusy} onClick={() => answerOffer(true)}
+                  className="px-3 py-1.5 rounded-md text-sm font-medium bg-blue-700 hover:bg-blue-800 text-white disabled:opacity-50 inline-flex items-center gap-1.5">
+                  {offerBusy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}Yes, use it
+                </button>
+                <button type="button" disabled={offerBusy} onClick={() => answerOffer(false)}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium border disabled:opacity-50 ${dark ? 'border-slate-600 text-slate-200 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-white'}`}>
+                  No
+                </button>
+              </div>
+            </div>
+          )}
           {/* Email */}
           <div className={box} data-testid="pref-email">
             <div className="flex items-center justify-between gap-3">
@@ -166,7 +217,7 @@ export default function MyNotificationPreferences({ theme, t = {}, user, setUser
                 <Switch on={waOn} disabled={!isPhoneValid(whatsappNumber)} label="WhatsApp notifications" onClick={() => toggle('whatsappNotifications', false)} />
               </div>
               <NumberRow theme={theme} value={whatsappNumber} label="WhatsApp number" placeholder="+49 151 2345 6789" onSave={saveWhatsapp} />
-              <p className={hint}>{prefs.whatsappNumber ? 'Saved on your profile as your WhatsApp number.' : 'Using your phone number until you set a different one.'}</p>
+              <p className={hint}>{prefs.whatsappNumber ? 'Saved on your profile as your WhatsApp number.' : prefs.whatsappNumber === '' ? 'No WhatsApp number set.' : 'Using your phone number until you set a different one.'}</p>
             </div>
           )}
         </div>

@@ -18,13 +18,13 @@ test('initials only, for any name shape', () => {
 });
 
 test('a patient event names the clinician and visit type, never the reason', () => {
-  const e = buildCalendarEvent(appt({ meeting_url: 'https://meet.example.com/abc' }), { audience: 'patient', practiceName: 'Demo Clinic' });
+  const e = buildCalendarEvent(appt({ meeting_url: 'https://meet.example.com/abc' }), { audience: 'patient', practiceName: 'Demo Practice' });
   assert.equal(e.title, 'Follow-up with Jordan Lee');
   assert.equal(e.startDate.getHours(), 10);
   assert.equal(e.endDate.getMinutes(), 45);
   assert.equal(e.location, 'Video visit');
   assert.equal(e.url, 'https://meet.example.com/abc');
-  assert.match(e.notes, /Demo Clinic/);
+  assert.match(e.notes, /Demo Practice/);
   assert.match(e.notes, /Join the video visit: https:\/\/meet\.example\.com\/abc/);
   assert.doesNotMatch(JSON.stringify(e), /Knee|Clinical note/);
 });
@@ -40,8 +40,8 @@ test('a staff event carries initials only and nothing clinical', () => {
 });
 
 test('location falls back to the site, then the practice; unsafe links are dropped', () => {
-  assert.equal(buildCalendarEvent(appt(), { audience: 'patient', practiceName: 'Demo Clinic' }).location, 'Demo Clinic');
-  assert.equal(buildCalendarEvent(appt(), { audience: 'patient', place: 'North site', practiceName: 'Demo Clinic' }).location, 'North site');
+  assert.equal(buildCalendarEvent(appt(), { audience: 'patient', practiceName: 'Demo Practice' }).location, 'Demo Practice');
+  assert.equal(buildCalendarEvent(appt(), { audience: 'patient', place: 'North site', practiceName: 'Demo Practice' }).location, 'North site');
   const e = buildCalendarEvent(appt({ meeting_url: 'javascript:alert(1)' }), { audience: 'patient' });
   assert.equal(e.url, undefined);
   assert.equal(e.location, '');

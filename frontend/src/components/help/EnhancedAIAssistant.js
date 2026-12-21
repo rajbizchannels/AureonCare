@@ -190,8 +190,8 @@ const EnhancedAIAssistant = ({
 
     if (lowerQuery.includes('currency') || lowerQuery.includes('currency symbol') || lowerQuery.includes('change currency')) {
       return {
-        content: "Currency is controlled from your Clinic Settings! 💱\n\n**To change currency:**\n1. Go to Admin Panel\n2. Click the 'Clinic Settings' tab\n3. Find the Currency field\n4. Select your currency (USD, EUR, GBP, CAD, AUD, and more)\n5. Click 'Save Clinic Settings'\n\nThe change takes effect immediately — all financial cards on the Dashboard, Accounts, Inventory, RCM, and Reports will update to the new currency symbol.",
-        suggestions: ['Where are Clinic Settings?', 'What currencies are supported?', 'How to access Admin Panel?'],
+        content: "Currency is controlled from your Practice Settings! 💱\n\n**To change currency:**\n1. Go to Admin Panel\n2. Click the 'Practice Settings' tab\n3. Find the Currency field\n4. Select your currency (USD, EUR, GBP, CAD, AUD, and more)\n5. Click 'Save Clinic Settings'\n\nThe change takes effect immediately — all financial cards on the Dashboard, Accounts, Inventory, RCM, and Reports will update to the new currency symbol.",
+        suggestions: ['Where are Practice Settings?', 'What currencies are supported?', 'How to access Admin Panel?'],
         articles: relevantArticles
       };
     }

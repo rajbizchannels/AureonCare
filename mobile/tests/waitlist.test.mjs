@@ -50,11 +50,11 @@ test('call and email links are only built for usable contact details', () => {
   assert.equal(telUrl('020 7946 0000'), 'tel:02079460000');
   assert.equal(telUrl('n/a'), null);
   assert.equal(mailtoUrl('not-an-email'), null);
-  const url = mailtoUrl('robin@example.com', { firstName: 'Robin', practice: 'Demo Clinic', date: 'Dec 14, 2026' });
+  const url = mailtoUrl('robin@example.com', { firstName: 'Robin', practice: 'Demo Practice', date: 'Dec 14, 2026' });
   assert.ok(url.startsWith('mailto:robin@example.com?subject='));
   const body = decodeURIComponent(url.split('body=')[1]);
   assert.match(body, /Hello Robin/);
-  assert.match(body, /around Dec 14, 2026 has become available at Demo Clinic/);
+  assert.match(body, /around Dec 14, 2026 has become available at Demo Practice/);
 });
 
 test('an offer shows the hours it is still held', () => {

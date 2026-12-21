@@ -1471,7 +1471,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
               ...(isStaff && clinical.homeopathy ? [{ id: 'remedies', label: 'Remedies', icon: Leaf, count: null }] : []),
               ...(isStaff && clinical.herbalFormulas ? [{ id: 'herbal', label: 'Herbal formulas', icon: Sprout, count: null }] : []),
-              // Only what the practice uses (Settings → Clinic settings → Practice options).
+              // Only what the practice uses (Settings → Practice settings → Practice options).
               ...(isStaff && clinical.options.memberships ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
               ...(isStaff && clinical.options.insurance ? [{ id: 'insurance', label: 'Insurance', icon: BadgeCheck, count: null }] : []),
               ...(isStaff && clinical.options.part2 ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])

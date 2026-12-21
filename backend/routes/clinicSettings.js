@@ -70,7 +70,7 @@ router.get('/', async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching clinic settings:', error);
-    res.status(500).json({ error: 'Failed to fetch clinic settings' });
+    res.status(500).json({ error: 'Failed to fetch practice settings' });
   }
 });
 
@@ -124,8 +124,8 @@ router.post('/', adminOnly, async (req, res) => {
   } catch (error) {
     console.error('Error saving clinic settings:', error);
     // A constraint the request broke is the caller's to fix, not a server fault.
-    if (sendDbError(res, error, 'Failed to save clinic settings')) return;
-    res.status(500).json({ error: 'Failed to save clinic settings' });
+    if (sendDbError(res, error, 'Failed to save practice settings')) return;
+    res.status(500).json({ error: 'Failed to save practice settings' });
   }
 });
 

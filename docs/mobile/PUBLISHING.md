@@ -431,7 +431,7 @@ Reviewers must be able to sign in and see real screens. Prepare this **once**
 and keep it working:
 
 1. Create a dedicated **demo practice** tenant on the production server
-   (`app.aureoncare.tech`), e.g. "AureonCare Demo Clinic". Fill it with
+   (`app.aureoncare.tech`), e.g. "AureonCare Demo Practice". Fill it with
    **invented data only**: patients such as "Alex Sample" and "Sam Example",
    a few appointments today and next week (one with a video link), an unpaid
    invoice, a pending intake form and a message thread. Never copy real

@@ -140,7 +140,7 @@ a session list reachable in one tap from Today loses nothing by not having a tab
 | Intake status at a glance | `PatientIntakeView.js` | ✅ read-only | ✅ full |
 | Provider availability — own schedule | `ProviderManagementView.js` | ✅ own only | ✅ team |
 | AI assistant / help | `EnhancedAIAssistant.js`, `HelpDrawer.js` | ✅ (chat is natively mobile) | ✅ |
-| Clinic directory: pharmacies, labs | `PharmacyManagementView.js`, `LaboratoryManagementView.js` | ✅ read-only | ✅ |
+| Practice directory: pharmacies, labs | `PharmacyManagementView.js`, `LaboratoryManagementView.js` | ✅ read-only | ✅ |
 
 ---
 
@@ -229,7 +229,7 @@ rebuilding them — this is the main thing keeping the mobile UI uncrowded.
 - Custom report builder
 - Accounting ledger: chart of accounts, journal, reconciliation, statements (`AccountsView.js`)
 - EDI, insurance payer setup (`edi.js`, `insurance-payers.js`)
-- Clinic settings, working hours, appointment types setup (`clinicSettings.js`, `appointment-types.js`)
+- Practice settings, working hours, appointment types setup (`clinicSettings.js`, `appointment-types.js`)
 - Site (location) creation and editing (`locations.js`) — listed read-only on mobile
 - Camp planning, staffing, supply allocation and sponsor reporting (`CampPlanningPanel.js`, `camp-reports.js`) — the desk and board *are* on mobile
 - Self-serve signup, staff invitations, domain join approval (`signup.js`, `invites.js`, `teamAccess.js`)

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ToggleLeft, ToggleRight, Loader2 } from 'lucide-react';
 import { cj, refreshClinicalFeatures } from '../clinical/clinicalApi';
 
-// Settings → Clinic settings → Practice options: which optional parts of the patient chart the
+// Settings → Practice settings → Practice options: which optional parts of the patient chart the
 // practice uses. Each switch saves at once. Off hides the chart tab; nothing recorded is deleted.
 const OPTIONS = [
   { key: 'insurance', label: 'We accept insurance', help: 'Shows the Insurance tab in the patient chart. Switch off for a self-pay or private practice.' },

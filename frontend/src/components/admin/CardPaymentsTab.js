@@ -86,7 +86,7 @@ const CardPaymentsTab = ({ theme, addNotification }) => {
                 <option value="">Choose a country…</option>
                 {countryOptions(typeof navigator !== 'undefined' ? (navigator.language || 'en').slice(0, 2) : 'en').map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
               </select>
-              <p className={`mt-1 text-xs ${muted}`}>Stripe uses this for your account and it cannot be changed later. It is also saved to Clinic Settings if none is set there.</p>
+              <p className={`mt-1 text-xs ${muted}`}>Stripe uses this for your account and it cannot be changed later. It is also saved to Practice Settings if none is set there.</p>
               <button type="button" onClick={connect} disabled={!!busy} className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium disabled:opacity-60">
                 {busy === 'connect' ? <Loader2 className="w-4 h-4 animate-spin" /> : null} Connect Stripe
               </button>

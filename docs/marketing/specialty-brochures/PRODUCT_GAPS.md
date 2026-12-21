@@ -1,6 +1,8 @@
 # Product gaps by audience, with an action plan
 
-> **Shipped since (December 2026):** PHQ-9/GAD-7 in the psychiatry pack · vitals screen (X4) · automatic member pricing · DAP/BIRP/therapy SOAP notes · TCM and homeopathy forms · deposits and no-show / late-cancellation fees (X3) · gift vouchers · gum charting · recalls · osteopathy pack · more outcome measures · typed, printed and emailed prescriptions · photos on body-chart findings with compare (X6) · imaging upload and viewer · a 962-food database with USDA FoodData Central lookup · patient food diary · medication monitoring alerts · specialty features switched on by the practice's specialties. · specialty packs in German, French, Spanish and Arabic, with add-or-replace when the specialty changes · membership plans managed as offerings · recall priority scoring with contact log and AI outreach drafts · deleted or inactive catalogue entries kept on past records · medication and payer pickers on intake forms · multi-code CDT/ICD/CPT pickers · account and chart identity kept in step. See the tracker at the end.
+> **Status, 21 December 2026:** most of the November list has shipped. Section 1–2 keep every original gap
+> so the history is visible: ~~struck through~~ means done. Section 3 lists only what is still open. The
+> tracker in section 4 covers deployment, compliance and integration work.
 
 Found while writing the eight specialty brochures (November 2026). Each gap was checked against the
 code, not assumed. The brochures state the gaps that matter to a buyer under "Straight answers", so
@@ -11,112 +13,102 @@ on ethical grounds and is not on this plan. The psychiatry brochure says so plai
 
 ## 1. Cross-cutting (affects every audience)
 
-| # | Gap | Evidence in the code | Why it matters | Action | Size |
-|---|---|---|---|---|---|
-| X1 | **Specialty starter content has not had clinical review.** | `specialtyPack.js` refuses to apply a pack whose `clinical_review_status` is not `approved` unless `acknowledgeUnreviewed` is sent. All 41 packs are unreviewed. | Brochures can only call it "a draft you review". A reviewed set is a selling point and lowers clinical risk. | Recruit one reviewing clinician per specialty (paid or advisory). Review services, codes, forms and terminology. Record `reviewed_by` and mark the pack approved. Start with the eight brochure specialties. | M, mostly outside code |
-| X2 | ~~**No SMS channel.**~~ Done (December 2026): SMS reminders through Twilio or Vonage, opt-in, STOP honoured. | Reminders and alerts go by email and WhatsApp only. There is no SMS sender in `services/`. | Many older patients, and some markets, expect SMS. | Add SMS through the existing Twilio provider. Use the same notification preferences, with opt-out by STOP. | S–M |
-| X3 | **No deposits or no-show / late-cancellation fees.** | No deposit or fee capture at booking. | Self-pay, dental, aesthetic and therapy practices lose revenue to no-shows. | Add an optional deposit per appointment type, taken by Stripe Checkout at online booking. Add a no-show fee charged by pay link. | M |
-| X4 | **No vitals / body-measure screen.** | `routes/vitals.js` records values and returns trends, but no frontend component uses it. | Dietitians, GPs and psychiatrists (weight on antipsychotics) need to see trends. | Add a Vitals panel on the patient chart with entry and trend charts for weight, BMI, waist and blood pressure. | S |
-| X5 | **Outcome measures limited to PHQ-9 and GAD-7.** | `services/outcomeMeasures.js` defines two measures. | Mental-health, psychiatry and chiropractic buyers expect more. | Generalise the scorer into a measures registry. Add CORE-10, PCL-5, AUDIT, PHQ-A, Oswestry Disability Index, Neck Disability Index and a 0–10 pain scale. Check each measure's licence before adding it (some are free; others need permission). | M |
-| X6 | **Clinical photos are not linked to chart findings.** | Body-chart findings have no image field; photos are separate documents. | Dermatology, wound care and aesthetics compare photos over time. | Attach encrypted photos to a body-chart finding, with a side-by-side "compare visits" view. Exclude them from the portal unless shared. | M |
-| X7 | **No recall lists.** | No `recall` concept anywhere. | Dental hygiene recalls, annual skin checks and maintenance care drive repeat revenue. | Add a recall rule per service (e.g. 6 months after a scale and polish), a due list, and reminders through the existing channels. | M |
+| # | Gap | Status |
+|---|---|---|
+| X1 | **Specialty starter content has not had clinical review.** All packs are unreviewed; `specialtyPack.js` asks the practice to acknowledge that. | **Open.** Recruit one reviewing clinician per specialty, record `reviewed_by`, mark the pack approved. Start with the eight brochure specialties. Mostly outside code. |
+| X2 | ~~No SMS channel~~ | Done: SMS reminders through the practice's Twilio or Vonage account, opt-in, STOP honoured. |
+| X3 | ~~No deposits or no-show / late-cancellation fees~~ | Done: deposits at online booking, no-show and late-cancellation fees. |
+| X4 | ~~No vitals / body-measure screen~~ | Done: Vitals panel with trends. |
+| X5 | ~~Outcome measures limited to PHQ-9 and GAD-7~~ | Done for free-to-use measures (PHQ-9, GAD-7, PCL-5, K10, WHO-5, AUDIT, EPDS, pain, PSFS). **Still open:** licensed measures (CORE-10, Oswestry, NDI, MADRS, YMRS) need permission first. |
+| X6 | ~~Clinical photos not linked to chart findings~~ | Done: photos on body-chart findings with side-by-side and overlay compare. |
+| X7 | ~~No recall lists~~ | Done: recall rules, due list, priority scoring, contact log and AI outreach drafts. |
+| X8 | ~~Messages only from AureonCare's WhatsApp number~~ | Done: each practice connects its own WhatsApp number in one click and chooses which messages it sends; appointment Confirm / Reschedule / Cancel buttons. |
+| X9 | ~~Chart shows every tab to every practice~~ | Done: Membership, 42 CFR Part 2 and Insurance shown only when the practice uses them; specialty tabs (meal plans, remedies, herbal formulas) by specialty; US-only and Europe-only integrations by country. |
+| X10 | ~~Uploads could not be screened~~ | Done: every upload scanned in the app (file-type check, YARA rules, known-malware list), quarantine and release under Settings → Security; patient uploads wait in an approvals queue on web and mobile. |
 
 ## 2. By audience
 
 ### Self-pay practices
-- **X3 deposits / no-show fees** and **X2 SMS** (above).
-- **Gift vouchers** are not supported. Add voucher codes that are sold, redeemed and tracked against a balance, built on the coupon tables. *S–M*
-- **In-person card terminal** is not supported. Online pay links and the portal only. Add Stripe Terminal on the practice's connected account. *M*
-- **Automatic member pricing** is missing. The membership discount is shown when invoicing but not applied automatically. Apply the member discount, and use included sessions, when an invoice is created from an appointment. *S*
+- ~~Deposits / no-show fees~~, ~~SMS~~, ~~gift vouchers~~, ~~automatic member pricing~~: done.
+- ~~In-person card terminal~~: done (Stripe card readers and Tap to Pay on the phone). Needs each practice's Stripe onboarding.
+- ~~Saved cards, autopay with retries, cash / cheque / transfer recording, plain invoice PDF~~: done.
 
 ### Dermatologists
-- **X6 photos on findings**: the main ask.
-- **Dermatoscope / teledermatology images** are not integrated. Import from common dermatoscope apps (DICOM or JPEG with metadata) into X6. *M–L*
-- **Pathology loop**: no tracking of "biopsy sent → result back → patient told". Add a tracked status on biopsy findings and a due-results list. *S–M*
+- ~~Photos on findings~~: done.
+- **Dermatoscope / teledermatology import** — open. Import from common dermatoscope apps (DICOM or JPEG with metadata). *M–L*
+- **Pathology loop** — open. Track "biopsy sent → result back → patient told" with a due-results list. *S–M*
 
 ### Dentists
-- **Periodontal charting** is missing: six pocket depths per tooth, bleeding, recession, furcation and mobility. Add a perio grid to the dental chart with a printable perio report. *M*
-- **Imaging**: no X-ray or intra-oral sensor integration. Start with DICOM/JPEG upload linked to a tooth, then integrate common sensors. *M–L*
-- **X7 recalls** for hygiene.
-- **Dental claims**: no 837D or ADA claim form; the claim engine produces 837P. *US market only:* add 837D generation from completed procedures. *M*
-- **Lab cases** (crowns, dentures): no tracking. Add lab case orders with due dates, linked to the planned treatment. *S*
+- ~~Periodontal charting~~, ~~recalls~~, ~~imaging upload by tooth with viewer~~: done.
+- ~~837D dental claims and ADA claim form~~: built (837D, printing on pre-printed ADA forms, eligibility with dental benefits, claim status). **Open:** first file through a live clearinghouse; ADA print offsets on a real blank form.
+- **Direct sensor / PACS link** — open; images are exported and uploaded. *M–L*
+- **Lab cases** (crowns, dentures) — open: orders with due dates linked to the treatment plan. *S*
 
 ### Chiropractors
-- **X5 Oswestry / NDI / pain scale** outcome measures.
-- **Imaging**: no X-ray viewer; same as dental imaging upload. *M*
-- **Care-plan billing**: a 12-visit plan is a priced service, but visits are not drawn down automatically. Link a prepaid package to the series so each visit uses one session. *S–M*
+- ~~Pain scale and PSFS~~, ~~X-ray viewer with ruler~~, ~~care-plan series drawn down per visit~~: done.
+- **Oswestry / NDI** — open (licensed).
+- **CT / MRI series viewer** — open; one image at a time. *M*
 
 ### Dietitians & nutritionists
-- **Food database depth**: about 116 common foods. Add country food-composition tables (e.g. UK CoFID, USDA SR Legacy, CIQUAL, BLS) via an import, plus practice-shared branded products. Check each table's licence. *M*
-- **X4 vitals screen** for weight and waist trends.
-- **Patient food diary**: patients can't log meals in the portal or mobile app. Add a simple diary with photos, reviewed against the plan. *M*
+- ~~Vitals~~, ~~food diary (portal and mobile app, with photos)~~, ~~barcode scanning (FoodData Central, then Open Food Facts)~~: done.
+- ~~Food database depth~~: done (migration 120): 962 foods in 14 categories (ready meals, dairy alternatives, supplements, baby foods and more), values compiled from USDA SR Legacy and UK CoFID, EU-14 allergens; plus a live USDA FoodData Central lookup and Open Food Facts for barcodes.
 
 ### Psychiatrists
 - **EPCS: deliberately excluded.** Not planned.
-- **PHQ-9 / GAD-7 forms ship only in the behavioural-health pack.** A psychiatry-only practice gets the scoring but not the questionnaires. Add both forms to the psychiatry pack. *XS — do first*
-- **X5 more measures** (e.g. AUDIT; MADRS or YMRS where licensed).
-- **Monitoring alerts**: clozapine and lithium monitoring exist as services but are not driven by results. Add monitoring schedules with due-lab reminders. *M*
-- ~~**Europe e-prescribing**~~ Built (December 2026): Germany, France, Italy, Spain, Portugal, Sweden and a generic FHIR gateway; each needs national onboarding. NHS EPS (England) added the same month; it needs NHS England onboarding. *L*
+- ~~PHQ-9 / GAD-7 in the psychiatry pack~~, ~~monitoring alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics)~~: done.
+- ~~European e-prescribing~~: built for Germany, France, Italy, Spain, Portugal, Sweden, a generic FHIR gateway and NHS EPS (England), also from the mobile app. Each country needs national onboarding (section 4).
+- **Laboratory results imported automatically** — open; entered by hand. *M*
 
 ### Therapists & counsellors
-- **X5 measures** (CORE-10, PCL-5).
-- **Structured note templates** (DAP, BIRP, SOAP for therapy) are missing. Ship them as form templates in the behavioural-health pack. *XS–S*
-- **42 CFR Part 2** (US substance-use records): built (consent-gated disclosure, emergency access, redisclosure notice, accounting).
+- ~~DAP / BIRP / therapy SOAP notes~~, ~~42 CFR Part 2~~ (consents, single-entry protection, patients signing in the portal and on mobile): done.
+- **CORE-10** — open (licensed).
+- ~~Shared group note~~: done (migration 153): one DAP, BIRP, SOAP or free-text note per group session — the group part written once, a short part per member, attendance, optional Part 2 protection; signing files one entry in each attending member's chart without naming anyone else. Shown for specialties that run clinical groups (not antenatal or fertility classes).
 
 ### Naturopathy, homeopathy, osteopathy & TCM
-- ~~**No homeopathy records**~~ Built (December 2026): Homeopathy specialty, remedy library (127 remedies plus the practice's own) and a Remedies chart tab with potency, dose and response. *S*
-- **No TCM forms**: pattern differentiation, tongue and pulse. Add TCM intake and follow-up form templates, plus a tongue/pulse section. *S*
-- ~~**No herbal formula dispensing**~~: built: formula builder with safety checks, dispensing from inventory and labels (migration 151). *Done*
-- **No osteopathy pack**: osteopathy has no dedicated starter set. Add an osteopathy pack (services, forms, body chart regions) with a reviewing osteopath (X1). *S*
+- ~~TCM and homeopathy forms~~, ~~osteopathy pack~~: done.
+- ~~Homeopathy~~: remedy library, Remedies chart tab, rubric search with Kent-based repertories (English and German). Synthesis and Complete need commercial licences — not included.
+- ~~Herbal formula builder~~: safety checks, dispensing from stock and labels. The herb library needs a qualified herbalist's review before marketing.
 - **Wording**: brochures and packs must avoid medical claims for complementary therapies. Keep the review step in X1.
 
-## 3. Action plan
+## 3. Action plan (open items only)
 
-**Now (next 2–4 weeks)**
-1. PHQ-9 and GAD-7 forms into the psychiatry pack. *XS*
-2. Vitals panel (X4). *S*
-3. Auto-apply member discount and included sessions on invoices. *S*
-4. Therapy note templates (DAP/BIRP) and TCM / homeopathy forms. *S*
-5. Start clinical review of the eight brochure packs (X1), in parallel.
+**Now**
+1. Clinical review of the eight brochure packs (X1) and the herb library.
+2. Live-clearinghouse test of 837P / 837D and the ADA print alignment (dentists, US).
+3. Dental lab cases. *S*
 
 **Next (1–3 months)**
-6. Photos on body-chart findings with compare view (X6).
-7. Recall lists (X7).
-8. Deposits and no-show fees (X3).
-9. SMS channel (X2).
-10. Outcome-measure registry with licensed additions (X5).
-11. Periodontal charting.
-12. Osteopathy pack and herbal formula builder.
+4. Biopsy tracking list (dermatologists). *S–M*
+5. Laboratory results imported into monitoring (psychiatrists). *M*
+6. Licensed outcome measures once permission is obtained (CORE-10, Oswestry, NDI, MADRS, YMRS).
 
 **Later (3–6 months)**
-13. Imaging upload and viewer (dental, chiropractic).
-14. Larger food-composition import.
-15. Patient food diary.
-16. Stripe Terminal.
-17. Gift vouchers.
-18. Clozapine and lithium monitoring alerts.
-19. US-only: 837D and 42 CFR Part 2 (both built).
-20. EU e-prescribing, decided country by country.
+7. Dermatoscope import. *M–L*
+8. Sensor / PACS links and a CT / MRI series viewer. *M–L*
+9. European e-prescribing go-live, country by country (onboarding in section 4).
 
 **When an item ships:** remove its line from "Straight answers" in `audiences.js` and rebuild the
-brochures, so the brochures keep matching the product.
+brochures, so the brochures keep matching the product. (Done 21 December 2026 for SMS, card readers,
+837D, barcode scanning, the mobile food diary, the remedy library and dispensing.)
 
-## 4. Tracker — pending and deferred items only (16 December 2026)
+## 4. Tracker — pending and deferred items only (21 December 2026)
 
-Production has migrations up to 147; 148–151 are new. Everything below is open; finished work is listed at the end.
+Production has every migration up to 152 applied; 153 (group notes) is new. Everything below is open; finished work is listed at the end.
 
 ### To go live (deployment, in order)
 
 | # | Item | Status |
 |---|---|---|
-| 1 | Paste migrations 148–151 in order | Pending |
+| 1 | ~~Paste migrations 148–152~~ | Done |
+| 1a | Paste migration 153 (group notes) | Pending |
 | 2 | Deploy the web app and server from `claude/security-audit-impact-vEc4g` | Pending |
 | 3 | Finish the practice's Stripe onboarding | Pending: card payments, saved cards, autopay, card readers, deposits and vouchers depend on it |
 | 4 | Mobile: `eas init`, `eas update:configure`, push keys (APNs, FCM V1), store records, demo practice and reviewer accounts | Pending (`docs/mobile/PUBLISHING.md`) |
 | 4a | Apple Tap to Pay on iPhone entitlement; then add it to `app.json` and rebuild | Pending: request now, Apple reviews it (guide section 10) |
 | 5 | Test on real phones: staying signed in after sharing, sign out and in, PDF viewer, calendar, meal photos, waitlist call/email, cancel and delete confirmations, push taps and the 24-hour reminder, 3-D Secure fallback, autopay, a card reader, Tap to Pay (iPhone XS+ and an NFC Android), barcode scanning, an OTA update, the Privacy screen, deleting a Google/Microsoft account | Pending: the web preview cannot run these |
 | 6 | Counsel reviews `/dpa.html`, `/subprocessors.html`, `/hipaa.html` and the privacy policy's Part 2 section | Pending |
-| 7 | Meta WhatsApp setup | Optional |
+| 7 | ~~Meta WhatsApp setup~~ | Done: Tech Provider approved, app settings in Vercel, one-click setup per practice |
+| 8 | Each existing practice: check Settings → Practice Settings → Practice options | Insurance off if self-pay; Membership or Part 2 on if used |
 
 ### HIPAA (before saying "HIPAA compliant"; `docs/compliance/HIPAA_ASSESSMENT.md`)
 
@@ -176,13 +168,16 @@ Production has migrations up to 147; 148–151 are new. Everything below is open
 | Imaging: sensor / PACS links, compressed DICOM, CT/MRI series | Dentists, chiropractors, osteopaths | One image at a time |
 | Dermatoscope import; biopsy result tracking | Dermatologists | |
 | ~~Homeopathic repertory (rubric search)~~ | Homeopaths | Done (December 2026): a curated starter repertory of 247 rubrics, practice-added rubrics, totality and coverage ranking, saved to the chart. Full repertories added the same month: Repertorium Publicum (English, built on Kent, 74,481 rubrics) and Kent in German (68,120), GPL v3. Synthesis and Complete (commercial licences) are not included |
-| ~~WhatsApp appointment buttons~~; notices from the practice's own number | Everyone | Buttons built (December 2026, migration 152): Confirm / Reschedule / Cancel on reminders and booking messages, off by default per practice; live once Meta approves the two button templates. Notices from the practice's own number: not started |
+| ~~WhatsApp appointment buttons~~; ~~notices from the practice's own number~~ | Everyone | Done (December 2026, migration 152): Confirm / Reschedule / Cancel buttons, off by default per practice. Each practice connects its own number in one click; all message types are created in its own WhatsApp account and each can be switched on or off |
+| WhatsApp: AlphaClinic go-live check | Everyone | Wait for its messages to show Ready, then send the test message and one live reminder from its own number |
+| WhatsApp: AureonCare's own account | Everyone | Re-run the templates workflow; delete the old Marketing `aureoncare_general_update` |
 | ~~Herbal formula builder with dispensing from stock~~ | TCM, naturopathy | Built (migration 151); herb library needs a qualified herbalist's review before marketing |
 
 ### Marketing and listings
 
 | Item | Notes |
 |---|---|
+| G2 / Capterra ratings | Check once reviews come in |
 | Vector master of the logo | Optional; the traced SVG is in use for G2 |
 
 ### Done since 1 December 2026
@@ -209,16 +204,21 @@ visit recording in the mobile app; help on autopay retries and 2FA; the competit
 in older practices; providers from other practices no longer shown; report columns sortable, reorderable and hideable,
 with IDs only in the record popup; report exports follow the on-screen layout; file security (in-app scanning of every
 upload, quarantine, release, block, activity log and policy under Settings → Security); blocking deletes cloud
-copies; licence-checked community YARA rules; herbal formula builder with dispensing and labels.
+copies; licence-checked community YARA rules; herbal formula builder with dispensing and labels; the uploads approval
+queue on web and mobile with in-app preview, Forward to staff and Save for patients' own documents; WhatsApp one-click
+setup per practice with its own message types; US-only and Europe-only integrations shown by practice country;
+lab requests printed when no laboratory is connected; Membership, Part 2 and Insurance shown only when the practice
+uses them; email, SMS and WhatsApp numbers in My Preferences (with an offer to reuse one number for both); the
+movable AI assistant button; "Clinic Settings" renamed "Practice Settings" on web and mobile; shared group notes.
 
-## 5. Readiness by audience (after steps 1–3)
+## 5. Readiness by audience (21 December 2026)
 
 | Audience | Verdict | Strong today | Main gaps |
 |---|---|---|---|
-| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; 837D not yet run through a live clearinghouse |
+| Dentists | Ready to pilot (self-pay / EU) | Dental chart (FDI + Universal), CDT 2026, treatment plan → invoice, gum charting, X-rays by tooth with viewer, measure and compare, recalls, deposits and no-show fees | No direct sensor link; 837D and ADA forms built, not yet run through a live clearinghouse; no lab-case tracking |
 | Dermatologists | Ready to pilot | Body chart with size and severity, dated photos on each finding with side-by-side and overlay compare, dermatology services, aesthetics billing, recalls | No dermatoscope import; no biopsy-result tracking list |
 | Psychiatrists | Ready to pilot | Private psychotherapy notes, nine scored measures with risk flags, medication monitoring with alerts (clozapine, lithium, valproate, carbamazepine, antipsychotics), ePrescribe with checks, printed or emailed prescriptions, vitals | No controlled-drug e-prescribing (deliberate); lab results entered by hand |
-| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods plus USDA FoodData Central, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | Barcode lookup covers US (FoodData Central) and Europe (Open Food Facts) |
+| Dietitians / nutritionists | Ready to pilot | Meal plans with targets and allergy checks, 962 foods (USDA SR Legacy and UK CoFID values) plus FoodData Central and Open Food Facts barcodes, patient food diary with photos reviewed in the chart, weight and waist trends, groups, programmes and memberships | Nutrient values are reference figures for planning; packs not yet reviewed by a dietitian |
 | Chiropractors | Ready to pilot | Spine body chart, X-rays with viewer and ruler, care plans as one series, pain and PSFS scores, maintenance memberships, recalls | Licensed measures (Oswestry) excluded; no CT/MRI series viewer |
 | Osteopaths | Ready to pilot | Starter content, body chart, imaging, pain and PSFS, consent and treatment note | Content not yet reviewed by an osteopath |
-| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, remedies given with the response at follow-up, memberships, online booking and vouchers | Full Kent-based repertory (English) and Kent (German); no Synthesis or Complete; no dispensing from stock |
+| Homeopaths | Ready to pilot | Homeopathy specialty: case-taking and follow-up forms, remedy library with keynotes and potencies, rubric search on Kent-based repertories, remedies given with the response at follow-up, memberships, online booking and vouchers | No Synthesis or Complete repertory (commercial); content not yet reviewed by a homeopath |

@@ -456,7 +456,7 @@ const AdminPanelView = ({
    */
   const tabs = useMemo(
     () => [
-      { id: ADMIN_TABS.CLINIC, label: t.clinicSettings || 'Clinic Settings', icon: Building2 },
+      { id: ADMIN_TABS.CLINIC, label: t.clinicSettings || 'Practice Settings', icon: Building2 },
       { id: ADMIN_TABS.PROFILE, label: t.practiceProfile || 'Practice Profile', icon: Globe },
       { id: ADMIN_TABS.LOCATIONS, label: t.locations || 'Locations', icon: MapPin },
       { id: ADMIN_TABS.USERS, label: t.userManagement || 'User Management', icon: Users },
@@ -1732,7 +1732,7 @@ const AdminPanelView = ({
   // ==================== RENDER HELPERS ====================
 
   /**
-   * Render Clinic Settings Tab
+   * Render Practice Settings Tab
    * TODO: Extract to separate component ClinicSettingsTab.js
    */
   const renderClinicSettingsTab = () => (
@@ -1979,6 +1979,8 @@ const AdminPanelView = ({
         </div>
       </div>
 
+      <PracticeOptionsCard theme={theme} isAdmin={isAdmin(user)} us={usIdentifiersApply(clinicSettings)} addNotification={addNotification} />
+
       <div className="flex justify-end">
         <button
           onClick={handleSaveClinicSettingsClick}
@@ -1991,8 +1993,6 @@ const AdminPanelView = ({
           {isSaving ? 'Saving...' : 'Save Settings'}
         </button>
       </div>
-
-      <PracticeOptionsCard theme={theme} isAdmin={isAdmin(user)} us={usIdentifiersApply(clinicSettings)} addNotification={addNotification} />
     </div>
   );
 

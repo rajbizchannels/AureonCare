@@ -7,7 +7,7 @@ import {
 const ok = normaliseSummary({ canDelete: true, blockers: [], confirmPhrase: 'DELETE MY ACCOUNT', deletes: ['Sign-in'], keeps: ['Chart'] });
 
 test('normaliseSummary fills gaps and never allows deletion with a blocker', () => {
-  const s = normaliseSummary({ canDelete: true, blockers: [{ code: 'last_admin', practiceName: 'Demo Clinic' }] });
+  const s = normaliseSummary({ canDelete: true, blockers: [{ code: 'last_admin', practiceName: 'Demo Practice' }] });
   assert.equal(s.canDelete, false);
   assert.equal(s.confirmPhrase, 'DELETE MY ACCOUNT');
   assert.deepEqual(s.deletes, []);
@@ -16,8 +16,8 @@ test('normaliseSummary fills gaps and never allows deletion with a blocker', () 
 
 test('blockerText prefers the server sentence, else explains by code', () => {
   assert.equal(blockerText({ code: 'last_admin', message: 'From the server.' }), 'From the server.');
-  assert.match(blockerText({ code: 'last_admin', practiceName: 'Demo Clinic' }), /only administrator of Demo Clinic/);
-  assert.match(blockerText({ code: 'owner_subscription', practiceName: 'Demo Clinic' }), /subscription/);
+  assert.match(blockerText({ code: 'last_admin', practiceName: 'Demo Practice' }), /only administrator of Demo Practice/);
+  assert.match(blockerText({ code: 'owner_subscription', practiceName: 'Demo Practice' }), /subscription/);
   assert.match(blockerText({ code: 'other' }), /privacy@/);
 });
 

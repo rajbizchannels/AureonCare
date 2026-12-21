@@ -792,7 +792,7 @@ Every module in AureonCare lives in exactly one workspace group. Use this map to
 - Custom report builder
 
 **🔧 Settings**
-- *Practice:* Practice setup, Clinic settings, Practice profile, Locations, Working hours, Appointment settings
+- *Practice:* Practice setup, Practice settings, Practice profile, Locations, Working hours, Appointment settings
 - *Access:* Users, Roles, Permissions, Plans
 - *System:* Integrations (including AI), Telehealth setup, Backup, Archive, Audit logs
 
@@ -3419,7 +3419,7 @@ https://<your-domain>/book/<practice-slug>
 
 **Setting It Up:**
 
-1. Go to **Settings → Clinic Settings**
+1. Go to **Settings → Practice Settings**
 2. Find **Public Booking Link**
 3. Set the practice slug (the readable name in the URL)
 4. Toggle **Enable public booking**

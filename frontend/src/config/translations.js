@@ -317,7 +317,7 @@ export const translations = {
     updateFailed: 'Failed to update',
 
     // Admin Panel
-    clinicSettings: 'Clinic Settings',
+    clinicSettings: 'Practice Settings',
     userManagement: 'User Management',
     rolesPermissions: 'Roles & Permissions',
     workingHours: 'Working Hours',
@@ -347,7 +347,7 @@ export const translations = {
     setupStep_forms: "Forms",
     setupStep_review: "Review and apply",
     setupStepOf: "Step {n} of {total}",
-    setupProfileHint: "Taken from your signup. Change these in Admin → Clinic Settings.",
+    setupProfileHint: "Taken from your signup. Change these in Admin → Practice Settings.",
     setupSpecialtyHint: "Pick one, or several for a multi-specialty hospital. The first one you pick leads: it decides terminology and defaults where packs disagree.",
     setupPrimary: "primary",
     setupPackAvailable: "pack v{v}",
@@ -581,7 +581,7 @@ export const translations = {
     taxId: 'Tax ID',
     npiNumber: 'NPI Number',
     website: 'Website',
-    manageClinicSettingsUsers: 'Manage clinic settings and users',
+    manageClinicSettingsUsers: 'Manage practice settings and users',
     subscriptionPlans: 'Subscription Plans',
     subscriptionPlansDescription: 'Choose the plan that best fits your practice needs. Upgrade or downgrade anytime.',
     currentPlan: 'Current Plan',
@@ -775,7 +775,7 @@ export const translations = {
     preferredPharmacyUpdated: 'Preferred pharmacy updated successfully',
     appointmentBookedSuccessfully: 'Appointment booked successfully',
     profileUpdatedSuccessfully: 'Profile updated successfully',
-    clinicSettingsSaved: 'Clinic settings saved successfully',
+    clinicSettingsSaved: 'Practice settings saved successfully',
     userDeletedSuccessfully: 'User deleted successfully',
     userApprovedSuccessfully: 'User approved successfully',
     rolePermissionsSaved: 'Role permissions saved successfully',
@@ -804,7 +804,7 @@ export const translations = {
     failedToUpdatePharmacy: 'Failed to update preferred pharmacy',
     failedToLoadPatientData: 'Failed to load patient data',
     failedToUpdateProfile: 'Failed to update profile',
-    failedToSaveClinicSettings: 'Failed to save clinic settings',
+    failedToSaveClinicSettings: 'Failed to save practice settings',
     failedToDeleteUser: 'Failed to delete user',
     failedToApproveUser: 'Failed to approve user',
     failedToSaveRolePermissions: 'Failed to save role permissions',
@@ -820,7 +820,7 @@ export const translations = {
     passwordLastChanged: 'Click "Change Password" to update your password',
     failedToCreatePatient: 'Failed to create patient. Please try again.',
     // Settings Modal
-    manageClinicSettings: 'Manage clinic settings, users, and system configuration',
+    manageClinicSettings: 'Manage practice settings, users, and system configuration',
     openAdminPanel: 'Open Admin Panel',
     generalSettings: 'General Settings',
     receiveEmailUpdates: 'Receive email updates for appointments and tasks',
@@ -3102,7 +3102,7 @@ export const translations = {
     updateFailed: 'Error al actualizar',
 
     // Admin Panel
-    clinicSettings: 'Configuración de Clínica',
+    clinicSettings: 'Configuración de la consulta',
     userManagement: 'Gestión de Usuarios',
     rolesPermissions: 'Roles y Permisos',
     workingHours: 'Horario de Trabajo',
@@ -5888,7 +5888,7 @@ export const translations = {
     updateFailed: 'Échec de la mise à jour',
 
     // Admin Panel
-    clinicSettings: 'Paramètres de la Clinique',
+    clinicSettings: 'Paramètres du cabinet',
     userManagement: 'Gestion des Utilisateurs',
     rolesPermissions: 'Rôles et Permissions',
     workingHours: 'Heures de Travail',
@@ -8674,7 +8674,7 @@ export const translations = {
     updateFailed: 'Aktualisierung fehlgeschlagen',
 
     // Admin Panel
-    clinicSettings: 'Klinikeinstellungen',
+    clinicSettings: 'Praxiseinstellungen',
     userManagement: 'Benutzerverwaltung',
     rolesPermissions: 'Rollen und Berechtigungen',
     workingHours: 'Arbeitszeiten',
@@ -8938,7 +8938,7 @@ export const translations = {
     taxId: 'Steuer-ID',
     npiNumber: 'NPI-Nummer',
     website: 'Webseite',
-    manageClinicSettingsUsers: 'Klinikeinstellungen und Benutzer verwalten',
+    manageClinicSettingsUsers: 'Praxiseinstellungen und Benutzer verwalten',
     subscriptionPlans: 'Abonnementpläne',
     subscriptionPlansDescription: 'Wählen Sie den Plan, der am besten zu den Bedürfnissen Ihrer Praxis passt. Jederzeit upgraden oder downgraden.',
     currentPlan: 'Aktueller Plan',
@@ -9132,7 +9132,7 @@ export const translations = {
     preferredPharmacyUpdated: 'Bevorzugte Apotheke erfolgreich aktualisiert',
     appointmentBookedSuccessfully: 'Termin erfolgreich gebucht',
     profileUpdatedSuccessfully: 'Profil erfolgreich aktualisiert',
-    clinicSettingsSaved: 'Klinikeinstellungen erfolgreich gespeichert',
+    clinicSettingsSaved: 'Praxiseinstellungen erfolgreich gespeichert',
     userDeletedSuccessfully: 'Benutzer erfolgreich gelöscht',
     userApprovedSuccessfully: 'Benutzer erfolgreich genehmigt',
     rolePermissionsSaved: 'Rollenberechtigungen erfolgreich gespeichert',
@@ -9161,7 +9161,7 @@ export const translations = {
     failedToUpdatePharmacy: 'Fehler beim Aktualisieren der bevorzugten Apotheke',
     failedToLoadPatientData: 'Fehler beim Laden der Patientendaten',
     failedToUpdateProfile: 'Fehler beim Aktualisieren des Profils',
-    failedToSaveClinicSettings: 'Fehler beim Speichern der Klinikeinstellungen',
+    failedToSaveClinicSettings: 'Fehler beim Speichern der Praxiseinstellungen',
     failedToDeleteUser: 'Fehler beim Löschen des Benutzers',
     failedToApproveUser: 'Fehler beim Genehmigen des Benutzers',
     failedToSaveRolePermissions: 'Fehler beim Speichern der Rollenberechtigungen',
@@ -9177,7 +9177,7 @@ export const translations = {
     passwordLastChanged: 'Klicken Sie auf "Passwort ändern", um Ihr Passwort zu aktualisieren',
     failedToCreatePatient: 'Fehler beim Erstellen des Patienten. Bitte versuchen Sie es erneut.',
     // Settings Modal
-    manageClinicSettings: 'Klinikeinstellungen, Benutzer und Systemkonfiguration verwalten',
+    manageClinicSettings: 'Praxiseinstellungen, Benutzer und Systemkonfiguration verwalten',
     openAdminPanel: 'Admin-Panel Öffnen',
     generalSettings: 'Allgemeine Einstellungen',
     receiveEmailUpdates: 'E-Mail-Updates für Termine und Aufgaben erhalten',
