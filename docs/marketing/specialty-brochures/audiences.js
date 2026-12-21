@@ -48,7 +48,7 @@ const AUDIENCES = [
       ['Know who is coming back', 'Every membership, visit and payment sits on the same patient record the clinician uses.'],
     ],
     second: { screen: 'selfpay-chart', caption: '<b>Patients ▸ Patient History ▸ Membership</b> · plan, period, sessions left and member discount on the patient’s own record · demo data' },
-    gaps: ['Reminders go by email and WhatsApp; SMS is not offered.', 'Card payments are online (pay links and the portal); an in-person card terminal is not supported yet.'],
+    gaps: ['SMS reminders use the practice’s own Twilio or Vonage account.', 'Card readers and Tap to Pay on the phone need the practice’s Stripe account set up first.'],
   },
   {
     key: 'dermatology',
@@ -106,7 +106,7 @@ const AUDIENCES = [
       ['X-rays on the record', 'Upload bitewings, periapicals and panoramics (JPEG, PNG or DICOM) against the tooth. View with zoom, contrast and invert, measure in millimetres, and compare two dates side by side.'],
     ],
     second: { screen: 'dental-full', caption: '<b>Patient History</b> · the dental chart sits beside appointments, documents and the rest of the record · demo data' },
-    gaps: ['X-ray sensors are not connected directly: export the image (JPEG, PNG or uncompressed DICOM) and upload it.', 'Dental insurance claims (837D, US) are not generated; patients get an itemised invoice.'],
+    gaps: ['X-ray sensors are not connected directly: export the image (JPEG, PNG or uncompressed DICOM) and upload it.', 'US dental claims (837D) and the ADA claim form are built but have not yet been sent through a live clearinghouse.'],
   },
   {
     key: 'chiropractic',
@@ -164,7 +164,7 @@ const AUDIENCES = [
       ['Weight and measures over time', 'Record weight, waist, body fat and blood pressure at each visit and see the trends, with BMI worked out for you.'],
     ],
     second: { screen: 'nutrition-group', caption: '<b>Scheduling ▸ Group Sessions</b> · a healthy-eating workshop with places and online booking · demo data' },
-    gaps: ['No barcode scanning; branded products are found by name in USDA FoodData Central (strongest for US products).', 'The food diary is in the web portal; the mobile app does not have it yet.'],
+    gaps: ['Barcode scanning uses USDA FoodData Central and Open Food Facts; coverage of local brands varies by country.', 'National food-composition tables (e.g. UK CoFID, CIQUAL, BLS) are not imported yet.'],
   },
   {
     key: 'psychiatry',
@@ -251,7 +251,7 @@ const AUDIENCES = [
       ['TCM and homeopathy forms', 'TCM intake and follow-up with tongue, pulse and pattern; homeopathic case-taking and follow-up with remedy and potency.'],
     ],
     second: { screen: 'integrative-memberships', caption: '<b>Billing ▸ Memberships</b> · a wellbeing membership with included sessions · demo data' },
-    gaps: ['Typed formulas are printed, not sent electronically; dispensing from your own stock is not supported yet.', 'Homeopathic remedies are recorded on the forms; there is no remedy library yet.'],
+    gaps: ['Herbal formulas are dispensed from your stock and printed; they are not sent electronically to an outside dispensary.', 'Commercial repertories (Synthesis, Complete) are not included; Kent-based repertories in English and German are.'],
   },
 ];
 
