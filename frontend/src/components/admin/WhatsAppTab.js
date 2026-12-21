@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MessageCircle, Loader2, CheckCircle, AlertTriangle, ToggleLeft, ToggleRight } from 'lucide-react';
 import { apiFetch } from '../../api/apiService';
 import InfoTip from '../common/InfoTip';
@@ -23,15 +23,27 @@ const loadFacebookSdk = (appId, version) => new Promise((resolve, reject) => {
   document.body.appendChild(s);
 });
 
-// Where WhatsApp's check of each message AureonCare created stands.
+// Where WhatsApp's check of each message AureonCare created stands. Colours follow the app theme.
+const TONES = {
+  good: ['bg-green-100 text-green-800', 'bg-green-900/40 text-green-300'],
+  wait: ['bg-amber-100 text-amber-800', 'bg-amber-900/40 text-amber-300'],
+  bad: ['bg-red-100 text-red-800', 'bg-red-900/40 text-red-300'],
+  plain: ['bg-gray-100 text-gray-700', 'bg-slate-700 text-slate-300'],
+};
 const TEMPLATE_STATE = {
-  approved: { words: 'Ready', tone: 'bg-green-500/15 text-green-700 dark:text-green-400' },
-  in_review: { words: 'Being checked by WhatsApp', tone: 'bg-amber-500/15 text-amber-700 dark:text-amber-400' },
-  rejected: { words: 'Not accepted', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
-  paused: { words: 'Paused by WhatsApp', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
-  disabled: { words: 'Turned off by WhatsApp', tone: 'bg-red-500/15 text-red-700 dark:text-red-400' },
-  missing: { words: 'Not set up', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
-  unknown: { words: 'Checking…', tone: 'bg-gray-500/15 text-gray-700 dark:text-slate-300' },
+  approved: { words: 'Ready', tone: 'good' },
+  in_review: { words: 'Being checked by WhatsApp', tone: 'wait' },
+  rejected: { words: 'Not accepted', tone: 'bad' },
+  paused: { words: 'Paused by WhatsApp', tone: 'bad' },
+  disabled: { words: 'Turned off by WhatsApp', tone: 'bad' },
+  missing: { words: 'Not added yet', tone: 'bad' },
+  adding: { words: 'Adding to WhatsApp…', tone: 'wait' },
+  off: { words: 'Off', tone: 'plain' },
+  unknown: { words: 'Checking…', tone: 'plain' },
+};
+const stateOf = (status, dark) => {
+  const st = TEMPLATE_STATE[status] || TEMPLATE_STATE.unknown;
+  return { words: st.words, tone: TONES[st.tone][dark ? 1 : 0] };
 };
 const BAD = ['missing', 'rejected', 'disabled'];
 const needsSetup = (t) => !t || BAD.includes(t.alert && t.alert.status) || BAD.includes(t.test && t.test.status)
@@ -63,6 +75,19 @@ const WhatsAppTab = ({ theme, addNotification }) => {
   }, []);
   const reload = useCallback(() => call('').then((x) => { setS(x); setTpl({ templateName: x.templateName || '', templateLanguage: x.templateLanguage || '' }); }), [call]);
   useEffect(() => { reload().catch((e) => setError(e.message)); }, [reload]);
+  // Messages that are chosen but not in the practice's WhatsApp account yet (a practice connected
+  // before they existed, or one WhatsApp refused): add them as soon as the page opens, once.
+  const [autoSetup, setAutoSetup] = useState(false);
+  const autoTried = useRef(false);
+  useEffect(() => {
+    if (!s || !s.connected || !s.templates || autoTried.current || !needsSetup(s.templates)) return;
+    autoTried.current = true;
+    setAutoSetup(true);
+    call('/templates', 'POST')
+      .then((r) => { if (r && r.templates) setS((prev) => ({ ...prev, templates: r.templates })); return reload(); })
+      .catch((e) => setError(e.message))
+      .finally(() => setAutoSetup(false));
+  }, [s, call, reload]);
   useEffect(() => { call('/appointment-buttons').then(setApptButtons).catch(() => setApptButtons(null)); }, [call]);
   const toggleApptButtons = () => run('apptButtons', async () => {
     const next = await call('/appointment-buttons', 'PUT', { enabled: !(apptButtons && apptButtons.enabled) });
@@ -174,7 +199,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
             <ul className="mt-3 space-y-2">
               {[['alert', 'New secure message alert'], ['test', 'Test message']].map(([k, label]) => {
                 const st = s.templates && s.templates[k];
-                const { tone, words } = TEMPLATE_STATE[st ? st.status : 'unknown'] || TEMPLATE_STATE.unknown;
+                const { tone, words } = stateOf(autoSetup && st && BAD.includes(st.status) ? 'adding' : (st ? st.status : 'unknown'), dark);
                 return (
                   <li key={k} className="flex items-center justify-between gap-3 text-sm">
                     <span className={text}>{label}</span>
@@ -187,12 +212,13 @@ const WhatsAppTab = ({ theme, addNotification }) => {
               <div className="mt-4" data-testid="wa-catalogue">
                 <h4 className={`text-sm font-semibold ${text}`}>Messages sent from your number</h4>
                 <p className={`mt-1 text-xs ${muted}`}>
-                  Switch on the messages your practice wants patients to get from its own WhatsApp number. A message you switch on is added to your WhatsApp account and checked by WhatsApp;
-                  one you switch off stays there unused. Messages that are off, or still being checked, go out from AureonCare’s number instead.
+                  The switch chooses whether a message goes out from your own number; the label next to it says where WhatsApp’s check stands.
+                  A message you switch on is added to your WhatsApp account and checked by WhatsApp (usually minutes, at most 24 hours); one you switch off stays there unused.
+                  Until a message is Ready, or while it is off, it goes out from AureonCare’s number instead.
                 </p>
                 <ul className={`mt-2 divide-y ${dark ? 'divide-slate-700' : 'divide-gray-100'}`}>
                   {s.templates.catalogue.map((c) => {
-                    const { tone, words } = TEMPLATE_STATE[c.status] || TEMPLATE_STATE.unknown;
+                    const { tone, words } = stateOf(!c.selected ? 'off' : (autoSetup && BAD.includes(c.status) ? 'adding' : c.status), dark);
                     const toggle = () => run(`cat:${c.key}`, async () => {
                       const keys = s.templates.catalogue.filter((x) => (x.key === c.key ? !x.selected : x.selected)).map((x) => x.key);
                       const r = await call('/templates', 'PUT', { keys });
@@ -206,7 +232,7 @@ const WhatsAppTab = ({ theme, addNotification }) => {
                           <p className={`text-xs ${muted}`}>{c.use}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          {c.selected ? <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${tone}`} title={c.reason || undefined}>{words}</span> : null}
+                          <span className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap ${tone}`} title={c.reason || undefined}>{words}</span>
                           <button type="button" role="switch" aria-checked={c.selected} aria-label={`${c.label}: ${c.selected ? 'on' : 'off'}`} disabled={!!busy} onClick={toggle}>
                             {busy === `cat:${c.key}` ? <Loader2 className="w-6 h-6 animate-spin" />
                               : c.selected ? <ToggleRight className="w-8 h-8 text-green-500" /> : <ToggleLeft className={`w-8 h-8 ${dark ? 'text-slate-500' : 'text-gray-400'}`} />}
@@ -219,7 +245,8 @@ const WhatsAppTab = ({ theme, addNotification }) => {
               </div>
             ) : null}
             {s.usingOwnAlertTemplate ? <p className={`mt-2 text-xs ${muted}`}>Alerts use your own template, <code>{s.templateName}</code> ({s.templateLanguage}).</p> : null}
-            {needsSetup(s.templates) ? (
+            {s.lastError && !autoSetup ? <p className={`mt-3 text-xs flex gap-2 ${dark ? 'text-amber-300' : 'text-amber-700'}`}><AlertTriangle className="w-4 h-4 shrink-0" /> {s.lastError}</p> : null}
+            {needsSetup(s.templates) && !autoSetup ? (
               <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-cyan-700 text-white inline-flex items-center gap-2`}
                 onClick={() => run('templates', async () => { const r = await call('/templates', 'POST'); await reload();
                   addNotification?.(r.ok ? 'success' : 'alert', r.ok ? 'Sent to WhatsApp for checking.' : 'WhatsApp did not accept the messages. See the note above.'); })}>
