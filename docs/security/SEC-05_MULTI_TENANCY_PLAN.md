@@ -24,10 +24,17 @@ by record id only, never by an owner tied to `req.user`.
 
 **Model D — schema-per-tenant.** One Postgres schema per clinic, a shared `control`
 schema as the control plane, and a golden `template` schema that new tenants are
-stamped from. **Model C was not taken: there is no Row-Level Security anywhere in the
-codebase** (`grep -riE 'ROW LEVEL SECURITY|CREATE POLICY' --include=*.sql` → 0 hits).
-Isolation is the schema boundary plus `search_path`, enforced in application code and
-policed by CI — not by the database.
+stamped from. **Model C was not taken: no tenant isolation is enforced by Row-Level
+Security.** Isolation is the schema boundary plus `search_path`, enforced in application
+code and policed by CI — not by the database.
+
+> The one `ENABLE ROW LEVEL SECURITY` in the tree is **not** Model C. Migration
+> `133_push_devices.sql` enables RLS on `public.push_devices` and creates **no policy**,
+> which denies all access to roles that neither own the table nor bypass RLS; paired with
+> `REVOKE ALL ... FROM anon`, it exists to keep Supabase's PostgREST `anon` role out of a
+> table the API only ever reaches through its own pool. No policy keyed on a tenant or
+> practice exists on any PHI table, so a query that forgets its scoping is still
+> unprotected by the database. `grep -riE 'CREATE POLICY' --include=*.sql` → 0 hits.
 
 | Piece | Where |
 |---|---|
@@ -47,15 +54,55 @@ reliable. See `requestTenantDb.js`.
 
 ### The sweep is not finished
 
-Of 60 route files, **44 use the tenant-scoped `req.db` and 56 still reference
-`app.locals.pool` directly** — the two sets overlap, because a file can do both. The
-remaining raw-pool use is held to an explicit `RAW_POOL_ALLOWLIST` in
+Of **107** route files, **86 use the tenant-scoped `req.db` and 91 still reference
+`app.locals.pool` directly** — the two sets overlap, because a file can do both. Bare raw
+bindings are held to an explicit `RAW_POOL_ALLOWLIST` in
 `scripts/check-tenant-scoping.js` (identity plane, shared master data, control-plane
-billing), and CI fails on anything new that is not listed.
+billing, onboarding, and routes verified raw-pool-by-design), and CI fails on anything new
+that is not listed.
+
+#### What the allowlist was hiding
+
+Counting raw *bindings* measures a naming convention, not isolation. The bug that matters
+is an **unqualified tenant table read through the raw pool**: with no tenant `search_path`
+on that handle, the statement resolves to whatever the database default points at — today
+`tenant_default`, set by migration 066 — so it reads and writes the *default* tenant's rows
+whichever tenant the request belongs to. An allowlisted file is exempt from the binding
+check entirely, so these sites were invisible.
+
+Two defects were found and are now closed in the guard itself:
+
+- **The tenant-table list was parsed from two hardcoded filenames** (064, 068), taking only
+  the first `INSERT` block in each. Once the migrations were reorganized under
+  `migrations/history/`, the guard still reported OK over a set it could no longer build
+  properly: it knew **78** of the **167** registered tenant tables, leaving 89 — among them
+  `clinical_images`, `dental_chart_entries`, `form_submissions` and `ai_phi_token_map` —
+  outside the "pinned to `public.`" check. It now walks every migration and takes every
+  insert block, and **fails closed** if the set ever comes back empty.
+- **A new check (E)** flags unqualified tenant-table access through a raw pool handle in
+  *every* file, allowlisted or not, held to a shrink-only ratchet.
+
+**8 such sites remain**, recorded in `RAW_UNQUALIFIED_BASELINE`:
+
+| Site | What it does |
+|---|---|
+| `stripeWebhook.js` (7) | Legacy pre-Connect handlers (`handlePaymentIntentSucceeded`, `...Failed`, `handleChargeRefunded`) write `payments` and `billing_invoices` on the raw pool with no tenant resolved, while the rest of the file correctly resolves one via `ledger.tenantForCustomer()`. Patient card payments now arrive through Connect (`stripeConnectWebhook.js` → `stripeConnect.recordCheckoutPayment`), which does resolve the schema. |
+| `plans.js` (1) | `GET /features` counts seats and usage against `patients` on the raw pool, so every practice is measured against the default tenant's patient count. |
+
+Fixing the Stripe sites is a payments-correctness decision rather than a mechanical
+rename — whether those handlers are obsolete, or need the same `tenantForCustomer`
+treatment — so they are recorded rather than rewritten.
+
+> **Migration 066's guardrail no longer holds.** It said "do not provision a SECOND tenant
+> until the route query sweep is complete", because un-swept routes lean on the database
+> default `search_path`. Tenants are now provisioned per practice — `signup.js`,
+> `platform.js` and `stripeWebhook.js` all call `provisionTenant` — so every remaining site
+> above is a live cross-tenant read or write, not a latent one.
 
 This is the live gap. §1's original framing — that there is no repository layer to
 centralize a `WHERE`, and that this is why RLS was attractive — still applies to the
-files that have not been converted. Anyone reducing the allowlist should start there.
+files that have not been converted. Anyone reducing the allowlist should start with the
+table above, not with the binding count.
 
 ---
 
@@ -560,6 +607,11 @@ rollout are reflected in the shipped control plane, the `template` schema and th
 migration fan-out runner. The cross-tenant test the plan asked to build behind now exists
 and gates CI (`backend/test/sec05/isolation.test.js`).
 
-**Still open:** the raw-pool allowlist described in §0.1 — 56 of 60 route files still
-touch `app.locals.pool`. Closing that is the remaining SEC-05 work; everything else in
+**Still open:** the 8 unqualified raw-pool tenant reads in §0.1 — 7 in `stripeWebhook.js`,
+1 in `plans.js` — each a live cross-tenant read or write now that tenants are provisioned
+per practice. They are pinned by a shrink-only ratchet in
+`scripts/check-tenant-scoping.js`, so no new ones can appear, but the existing ones need
+a decision on the legacy Stripe payment handlers. The broader `app.locals.pool` count (91
+of 107 route files) is *not* itself the gap: most of that use is verified
+raw-pool-by-design. Closing the ratchet is the remaining SEC-05 work; everything else in
 this plan is done. See `docs/engineering/ARCHITECTURE.md` §2 for the current-state view.

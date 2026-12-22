@@ -1006,6 +1006,9 @@ function App() {
       />
     );
   }
+  if (publicRoute?.kind === 'join') {
+    return <JoinPracticePage theme={theme} api={api} onSignIn={goToSignIn} />;
+  }
   if (publicRoute?.kind === 'acceptInvite') {
     return publicPage(
       <AcceptInvitePage
