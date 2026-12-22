@@ -5,6 +5,8 @@ Issues of the AureonCare LinkedIn newsletter, one per training video in
 manager can read on a phone in three minutes and forward to whoever is training
 the new hire.
 
+### Wave 1 — Getting Started
+
 | Issue | Source video | Video link | File |
 | --- | --- | --- | --- |
 | 01 | V01 — Find your way around AureonCare | *pending* | [`v01-find-your-way-around.md`](v01-find-your-way-around.md) |
@@ -16,12 +18,28 @@ the new hire.
 | 07 | V07 — Create and submit a claim | *pending* | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
 | 08 | V08 — What your patients see | [`Amf1rgmKgSg`](https://youtu.be/Amf1rgmKgSg) | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
 
+### Wave 2 — Revenue and Clinical
+
+| Issue | Source video | Video link | File |
+| --- | --- | --- | --- |
+| 09 | V09 — Get a pre-authorization approved | [`biesDHsSbeM`](https://youtu.be/biesDHsSbeM) | [`v09-get-a-pre-authorization-approved.md`](v09-get-a-pre-authorization-approved.md) |
+
 **Wave 1 is complete** — eight issues, one per video, covering everything a new
-clinic needs before go-live. Issue 08 closes the series rather than teeing up a
-ninth, and names the Wave 2 subjects (pre-authorisation, working a denial,
+clinic needs before go-live. Issue 08 closes that series rather than teeing up a
+ninth.
+
+**Wave 2 has begun.** It is a different proposition and the copy says so: Wave 1
+taught a new clinic the product, Wave 2 is for people who already use it and
+need the revenue cycle to behave. Seven subjects remain — working a denial,
 posting a payment, quote to invoice, e-prescribing, lab orders, recording a
-diagnosis, scheduling setup) without promising a date. No Wave 2 issues are
-written. Do not add a date to that closing line until the schedule is real.
+diagnosis, scheduling setup. Unlike Wave 1 it is not meant to be read end to
+end, so each issue should stand alone rather than assume the one before it.
+
+**A runtime conflict to settle.** For V09 the per-video metadata says 2:31 and
+the Wave 2 `YOUTUBE_UPLOAD_COPY.md` playlist description says 2:14; the subtitle
+track corroborates the metadata. Issue 09 uses 2:31. One of those files is wrong
+at source, and the playlist's 19:45 total is built from the smaller numbers —
+worth checking the other seven before more issues inherit a bad figure.
 
 Each issue file is a publishing document, not a draft: fenced blocks are pasted
 verbatim into LinkedIn, everything outside them is production notes. Assets are

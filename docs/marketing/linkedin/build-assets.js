@@ -677,7 +677,75 @@ const v08 = {
     'See the portal from your patients&rsquo; side, in your own workspace.') },
 };
 
-const ISSUES = { v01, v02, v03, v04, v05, v06, v07, v08 };
+/* ─────────────────────────────────────────────────────────────────────────────
+ * Issue 09 — Get a pre-authorization approved (video V09) — first of Wave 2
+ * ────────────────────────────────────────────────────────────────────────── */
+
+const v09 = {
+  '01-cover.png': { w: 1200, h: 627, html: () => coverCard(
+    'Issue 09',
+    'Get a pre-auth<br>approved',
+    'The one billing step that happens before the work.'
+  ) },
+
+  '02-before-the-visit.png': { w: 1200, h: 675, html: () => statementCard(
+    'Why it comes first',
+    'The work is already<br>done when the<br>refusal arrives',
+    'Every other billing step happens after the service. This one is the '
+    + 'exception, and that is the whole reason it exists &mdash; a denial here '
+    + 'costs a phone call, a denial later costs the visit.') },
+
+  /* Three statuses, and what each one actually means for the day. */
+  '03-three-statuses.png': { w: 1200, h: 675, html: () => {
+    const status = (label, note, accent, hollow) => `
+      <div style="flex:1;border-radius:20px;border:1px solid ${accent}3d;
+        background:${accent}12;padding:30px 26px;display:flex;flex-direction:column;gap:20px;">
+        <div style="width:16px;height:16px;border-radius:999px;box-sizing:border-box;
+          ${hollow ? `border:4px solid ${accent};` : `background:${accent};`}"></div>
+        <div style="font-size:29px;font-weight:700;">${label}</div>
+        <div style="font-size:21px;color:${BRAND.slate};line-height:1.35;">${note}</div>
+      </div>`;
+
+    return card('The queue', `
+      ${headline('Three answers, three<br>different days', 900)}
+      <div style="display:flex;gap:24px;margin-top:54px;">
+        ${status('Pending', 'Waiting on<br>the payer', BRAND.tealLight, true)}
+        ${status('Approved', 'Good to go', BRAND.teal)}
+        ${status('Denied', 'Needs another<br>route', BRAND.amber)}
+      </div>`,
+      'Billing &#9656; Pre-Authorizations &mdash; asking the payer to agree first');
+  } },
+
+  /* The three fields that decide which answer you get. */
+  '04-what-decides-it.png': { w: 1200, h: 675, html: () => {
+    const row = (label, text) => `
+      <div style="display:flex;align-items:baseline;gap:26px;">
+        <span style="flex:0 0 240px;font-size:27px;font-weight:800;color:${BRAND.amberLight};">${label}</span>
+        <span style="flex:0 0 2px;align-self:stretch;background:rgba(148,163,184,.25);"></span>
+        <span style="font-size:24px;color:${BRAND.slate};line-height:1.35;">${text}</span>
+      </div>`;
+
+    return card('The request', `
+      ${headline('Three fields decide<br>the answer', 900)}
+      <div style="display:flex;flex-direction:column;gap:30px;margin-top:50px;">
+        ${row('The service', 'In the payer&rsquo;s language, not shorthand.<br>A vague description is a slow decision.')}
+        ${row('The diagnosis', 'Why the service is needed. Searched<br>from the code set, never typed.')}
+        ${row('What you tried', 'The box a reviewer actually reads.')}
+      </div>`,
+      'Approved gives you an authorization number &mdash; it goes on the claim');
+  } },
+
+  '05-recap.png': { w: 1200, h: 675, html: () => recapCard([
+    'Billing &#9656; Pre-Authorizations, read by status',
+    'Describe the service in the payer&rsquo;s language; the diagnosis says why',
+    'Approval returns a number &mdash; put it on the claim or the claim is denied',
+  ], 'Wave 2, video 1 of 8 &nbsp;&middot;&nbsp; 2 min 31 s &nbsp;&middot;&nbsp; AureonCare') },
+
+  '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
+    'Raise a pre-authorization in your own workspace.') },
+};
+
+const ISSUES = { v01, v02, v03, v04, v05, v06, v07, v08, v09 };
 
 /** Shared across issues, so it sits at the root of assets/ rather than in one. */
 const SHARED = { 'newsletter-logo.png': { w: 300, h: 300, html: logoSquare } };
