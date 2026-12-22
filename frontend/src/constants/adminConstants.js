@@ -195,6 +195,7 @@ export const ADMIN_TABS = {
   LOCATIONS: 'locations',
   PROFILE: 'practiceProfile',
   IMPORT: 'dataImport',
+  API_WEBHOOKS: 'apiWebhooks',
   USERS: 'users',
   ROLES: 'roles',
   TEAM_ACCESS: 'teamAccess',

@@ -81,7 +81,7 @@ const DataImportTab = ({ theme, addNotification }) => {
   const loadKeys = useCallback(async () => {
     const r = await apiFetch('/import/keys');
     const b = await readJson(r);
-    if (r.ok) { setKeys(b); setKeysNote(null); } else setKeysNote(b.error || 'API keys are not available.');
+    if (r.ok) { setKeys((Array.isArray(b) ? b : []).filter((k) => !k.role)); setKeysNote(null); } else setKeysNote(b.error || 'API keys are not available.');
   }, []);
   useEffect(() => { loadKeys().catch(() => {}); }, [loadKeys]);
 
@@ -279,7 +279,7 @@ const DataImportTab = ({ theme, addNotification }) => {
 
       <div className={card}>
         <h3 className={`font-semibold flex items-center gap-2 ${strong}`}><KeyRound className="w-4 h-4" /> Import by API (automation)</h3>
-        <p className={`text-sm mt-1 ${muted}`}>Send the same columns as CSV, or JSON rows, from another system on a schedule. A key works only for importing into this practice; it cannot read records. The full format is published at <span className="font-mono">{apiBase}/formats</span>.</p>
+        <p className={`text-sm mt-1 ${muted}`}>Send the same columns as CSV, or JSON rows, from another system on a schedule. A key works only for importing into this practice; it cannot read records. To let another app read or update records, use Settings → API & webhooks. The full format is published at <span className="font-mono">{apiBase}/formats</span>.</p>
         <pre className={`mt-3 p-3 rounded text-xs overflow-x-auto ${dark ? 'bg-slate-900 text-slate-200' : 'bg-gray-50 text-gray-800'}`}>{curl}</pre>
         <p className={`text-xs mt-1 ${muted}`}>Remove <span className="font-mono">dryRun=true</span> to import. JSON: POST {apiBase}/{kind} with {'{ "rows": [ {…} ], "mode": "upsert" }'}. Excel files: convert to CSV for the API, or use this screen.</p>
 
