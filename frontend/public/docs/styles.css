@@ -540,3 +540,8 @@ section:first-of-type h2 {
     font-size: 1.75rem;
   }
 }
+
+.card-grid a {
+    color: inherit;
+    text-decoration: none;
+}

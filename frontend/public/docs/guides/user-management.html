@@ -1,44 +1,72 @@
 <!DOCTYPE html>
-<html><head><title>User Management - AureonCare</title><link rel="stylesheet" href="../styles.css"></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users and Roles - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
 <body>
-<header class="doc-header"><div class="doc-header-content"><div class="doc-header-left"><a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a><div class="doc-header-title"><h1>👥 User Management</h1><p>Managing system users and access</p></div></div><span class="version-badge">v1.6</span></div></header>
-<div class="doc-container"><a href="../index.html" class="back-link">← Back</a>
-<div class="article-card"><h1>User Management</h1>
-<p><strong>🆕 Updated in v1.2:</strong> Enhanced with language preferences and inline forms!</p>
-<h2>Adding New Users</h2>
-<ol><li>Go to <strong>Admin Panel</strong> > <strong>Users</strong></li><li>Click <strong>+ Add New User</strong></li><li>Full-screen inline form appears</li><li>Fill in user details</li></ol>
-<h3>User Information</h3>
-<p><strong>Personal:</strong></p>
-<ul><li>First Name, Last Name</li><li>Email (login username)</li><li>Phone Number</li><li>Address, Date of Birth</li></ul>
-<p><strong>Professional:</strong></p>
-<ul><li>License Number</li><li>NPI Number (for billing)</li><li>DEA Number (for prescribing)</li><li>Specialty, Credentials</li></ul>
-<p><strong>🆕 Language Preference:</strong></p>
-<ul><li>Select from 5 languages</li><li>Interface auto-switches on login</li><li>Supported: English, Spanish, French, German, Arabic</li></ul>
-<h3>Assign Roles</h3>
-<p>Select one or more roles:</p>
-<ul><li><strong>Administrator:</strong> Full system access</li><li><strong>Doctor:</strong> Clinical provider</li><li><strong>Nurse:</strong> Clinical support staff</li><li><strong>Receptionist:</strong> Front desk, scheduling</li><li><strong>Billing Manager:</strong> Revenue cycle</li><li><strong>CRM Manager:</strong> Marketing, outreach</li></ul>
-<h3>User Status</h3>
-<ul><li><strong>Active:</strong> Can log in</li><li><strong>Pending:</strong> Account created, not activated</li><li><strong>Blocked:</strong> Cannot log in</li></ul>
-<h2>Editing Users</h2>
-<ol><li>Find user in list</li><li>Click user row or <strong>Edit</strong> button</li><li>Full-screen inline form opens</li><li>Make changes</li><li>Click <strong>Save Changes</strong></li></ol>
-<h2>Managing Roles</h2>
-<ol><li>Open user record</li><li>Go to <strong>Roles</strong> section</li><li>Check/uncheck roles</li><li>Click <strong>Update Roles</strong></li></ol>
-<p>⚠️ <strong>Users must have at least one role.</strong></p>
-<h2>Deactivating Users</h2>
-<ol><li>Open user record</li><li>Change status to <strong>Blocked</strong></li><li>User cannot log in</li><li>Historical data preserved</li></ol>
-<h2>Password Management</h2>
-<p><strong>Resetting passwords:</strong></p>
-<ol><li>Edit user</li><li>Click <strong>Reset Password</strong></li><li>User receives email with reset link</li></ol>
-<p><strong>Password requirements:</strong></p>
-<ul><li>Minimum 8 characters</li><li>1 uppercase, 1 lowercase</li><li>1 number, 1 special character</li></ul>
-<h2>User Permissions</h2>
-<p><strong>🆕 Expanded in v1.2:</strong> Granular permissions for all 14 modules</p>
-<p>Each role can have permissions for:</p>
-<ul><li>View, Create, Edit, Delete</li></ul>
-<p>Across modules:</p>
-<ul><li>Patients, Appointments, Providers</li><li>EHR, Prescriptions, Diagnoses</li><li>Lab Orders, Telehealth, RCM</li><li>Pharmacy, Offerings, CRM</li><li>Administration, Reports</li></ul>
-<h2>Best Practices</h2>
-<ul><li>✓ Use principle of least privilege</li><li>✓ Review user access quarterly</li><li>✓ Deactivate terminated employees immediately</li><li>✓ Use strong password policy</li><li>✓ Monitor failed login attempts</li><li>✓ Document access changes</li></ul>
-</div></div>
-<footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;"><p>AureonCare v1.6</p></footer>
-</body></html>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>👤 Users and Roles</h1><p>Inviting people and deciding what they can do</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#users">User Management</a></li><li><a href="#roles">Roles &amp; Permissions</a></li><li><a href="#lockout">Locked Accounts</a></li><li><a href="#domain-join">Letting Colleagues Join by Work Email</a></li></ul>
+<h2 id="users">User Management</h2>
+<p><strong>Add someone to your practice</strong></p>
+<ol>
+<li>Go to <strong>Settings → User Management</strong>
+</li>
+<li>Under <strong>Invite team members</strong>, enter their name, email and role
+</li>
+<li>Send the invitation. They can join with a password, Google or Microsoft
+</li>
+<li>If the email does not arrive, give them the link or QR code. It works once
+</li></ol>
+<p>Choosing the role <strong>Patient</strong> sends a portal invitation instead of a staff account.</p>
+<p><strong>Edit, block or unlock</strong></p>
+<div style="overflow-x:auto"><table><tr><th>Action</th><th>What it does</th></tr>
+<tr><td><strong>Edit user</strong></td><td>Change contact details, role, specialty, licence, language and the identifiers used for prescriptions and claims</td></tr>
+<tr><td><strong>Approve</strong></td><td>Lets in someone who is waiting</td></tr>
+<tr><td><strong>Block user</strong></td><td>Stops sign-in and keeps the history. Use it when someone leaves</td></tr>
+<tr><td><strong>Unlock</strong></td><td>Ends a lock after 4 wrong passwords</td></tr>
+<tr><td><strong>Delete user</strong></td><td>Cannot be undone. Prefer Block</td></tr>
+</table></div>
+<p>US prescribers and billing clinicians need their own <strong>NPI</strong>. A <strong>DEA number</strong> is only for controlled substances.</p>
+<h2 id="roles">Roles &amp; Permissions</h2>
+<ol>
+<li>Go to <strong>Settings → Roles &amp; Permissions</strong>
+</li>
+<li>To add a role, enter a <strong>Role name</strong> under <strong>Create Custom Role</strong> and click <strong>Create role</strong>. It starts with no access
+</li>
+<li>In <strong>Module Permissions</strong>, tick what each role may do: View, Create, Edit, Delete, Approve or Export
+</li></ol>
+<p>Changes save at once. A row marked <em>default</em> follows the built-in access; <strong>Reset to the role default</strong> undoes your change. Administrators always have full access.</p>
+<p>The built-in roles are Admin, Doctor, Nurse, Receptionist, Billing manager, CRM manager, Staff and Patient. A person has one role in each practice.</p>
+<h2 id="lockout">Locked Accounts</h2>
+<p>Four wrong passwords or codes lock an address for 15 minutes. It then unlocks by itself. To unlock someone sooner, open <strong>Settings → User Management</strong> and click <strong>Unlock</strong>, or <strong>Unlock now</strong> in a patient's portal panel. Resetting the password also unlocks it.</p>
+<h2 id="domain-join">Letting Colleagues Join by Work Email</h2>
+<ol>
+<li>In <strong>Team access &amp; security</strong>, enter your domain and click <strong>Claim domain</strong>
+</li>
+<li>Add the TXT record shown to your domain's DNS settings
+</li>
+<li>Verify the domain
+</li>
+<li>Choose the role for new people and whether they need approval
+</li></ol>
+<p>Free mail domains such as gmail.com cannot be claimed. Keep <strong>Need approval</strong> on: a work address does not prove someone should see patient records.</p>
+<h2>Related guides</h2><ul><li><a href="account-security.html">Account Security</a></li><li><a href="subscription-plans.html">Subscription Plans</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Users and Roles</p></footer>
+    </div>
+</body>
+</html>
