@@ -440,7 +440,25 @@ const { AsyncLocalStorage } = require('async_hooks');
 const eventContext = new AsyncLocalStorage();
 
 
+// Events that also go to the practice's webhooks (services/webhooks.js), with ids only.
+const WEBHOOK_EVENTS = {
+  'appointment.created': 'appointment.created', 'appointment.updated': 'appointment.updated',
+  'appointment.status_changed': 'appointment.updated', 'appointment.rescheduled': 'appointment.updated',
+  'appointment.cancelled': 'appointment.cancelled', 'payment.received': 'payment.received',
+};
+async function toWebhooks(pool, eventType, data) {
+  const type = WEBHOOK_EVENTS[eventType];
+  if (!type) return;
+  const a = data && data.appointment; const p = data && data.payment;
+  const body = a ? { object: 'appointment', id: a.id, patient_id: a.patient_id || null }
+    : p ? { object: 'payment', id: p.id, patient_id: p.patient_id || data.patient_id || null, invoice_id: p.invoice_id || null } : null;
+  if (!body || !body.id) return;
+  const practiceId = (a && a.practice_id) || await require('./staffNotifications').practiceIdOf(pool);
+  await require('./webhooks').emit(require('../db'), practiceId, type, body);
+}
+
 async function dispatch(pool, eventType, data) {
+  toWebhooks(pool, eventType, data).catch((e) => console.error('[webhooks] from dispatch:', e.message));
   try {
     await initWhatsApp(pool);
     const handler = EVENTS[eventType];

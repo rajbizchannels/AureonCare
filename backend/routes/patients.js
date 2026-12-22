@@ -154,6 +154,7 @@ router.post('/', enforcePatientQuota, async (req, res) => {
         .catch((e) => console.error('[patients] identity sync after create failed:', e.message));
     }
     res.status(201).json(newPatient);
+    if (req.tenant) require('../services/webhooks').emit(req.app.locals.pool, req.tenant.practiceId, 'patient.created', { object: 'patient', id: newPatient.id });
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating patient:', error);
@@ -346,6 +347,7 @@ router.put('/:id', async (req, res) => {
     }
 
     res.json(updatedPatient);
+    if (req.tenant && updatedPatient && updatedPatient.id) require('../services/webhooks').emit(req.app.locals.pool, req.tenant.practiceId, 'patient.updated', { object: 'patient', id: updatedPatient.id });
   } catch (error) {
     if (identity.sendIdentityError(res, error.statusCode ? error : null)) return;
     console.error('Error updating patient:', error);

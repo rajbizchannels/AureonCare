@@ -42,6 +42,8 @@ router.get('/reminders', cronAuth, async (req, res) => {
     try { out.fileSecurity = await require('../services/fileSecurity/fingerprints').runAll(req.app.locals.pool, { budgetMs: 15000 }); } catch (e) { console.error('[cron] file security failed:', e.message); }
     // AureonCare's WhatsApp messages in each connected practice's own account: create any missing.
     try { out.whatsappTemplates = await require('../services/practiceWhatsApp').syncAllPractices(req.app.locals.pool); } catch (e) { console.error('[cron] WhatsApp template sync failed:', e.message); }
+    // Webhook deliveries still waiting for a retry; /webhooks runs them alone (as often as an outside scheduler likes).
+    try { out.webhooks = await require('../services/webhooks').runDue(req.app.locals.pool, { limit: 500 }); } catch (e) { console.error('[cron] webhooks failed:', e.message); }
     // So do medication-monitoring notices to prescribers (overdue checks, red results).
     try { out.medMonitoring = await require('../services/medMonitoring').runReminders(req.app.locals.pool); } catch (e) { console.error('[cron] med monitoring failed:', e.message); }
     console.log('[cron] reminders:', JSON.stringify(out), `${Date.now() - started} ms`);
@@ -50,6 +52,11 @@ router.get('/reminders', cronAuth, async (req, res) => {
     console.error('[cron] reminders failed:', e);
     res.status(500).json({ error: 'The reminder job failed.' });
   }
+});
+
+router.get('/webhooks', cronAuth, async (req, res) => {
+  try { res.json({ ok: true, webhooks: await require('../services/webhooks').runDue(req.app.locals.pool, { limit: 500 }) }); }
+  catch (e) { console.error('[cron] webhooks failed:', e.message); res.status(500).json({ ok: false, error: e.message }); }
 });
 
 router.get('/memberships', cronAuth, async (req, res) => {

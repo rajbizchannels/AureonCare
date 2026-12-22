@@ -311,6 +311,10 @@ async function applyCardPayment(pool, schema, { invoiceId, amount, intent, sessi
          updated_at = now()
        WHERE id = $2`, [amount, inv.id, sessionId]);
     await client.query('COMMIT');
+    pool.query('SELECT practice_id FROM control.tenants WHERE schema_name = $1 LIMIT 1', [schema])
+      .then(({ rows: [t] }) => t && require('./webhooks').emit(pool, t.practice_id, 'payment.received',
+        { object: 'payment', id: pay.id, patient_id: inv.patient_id || null, invoice_id: inv.id }))
+      .catch(() => {});
     return { recorded: true, paymentId: pay.id, invoiceId: inv.id, amount };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});

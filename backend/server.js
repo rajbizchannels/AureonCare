@@ -205,6 +205,10 @@ app.use('/p', require('./routes/publicGiftVouchers')); // /p/<slug>/gift-voucher
 app.use('/p', require('./routes/publicProfile'));
 app.use('/', require('./routes/directory').sitemap);   // /sitemap-practices.xml
 
+// Integration API v1 (routes/v1): API-key only — it never reads the session cookie, so it sits before
+// the CSRF check (a key sent as X-API-Key is no more forgeable cross-site than a Bearer header).
+app.use('/api/v1', require('./routes/v1'));
+
 // SEC-15: CSRF protection for cookie-authenticated requests. The session cookie must be
 // SameSite=None (the SPA and API are on different origins), so SameSite offers no
 // protection and this double-submit check is what prevents forged state-changing
