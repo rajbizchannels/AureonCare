@@ -102,6 +102,24 @@ const kindOk = (req, res) => {
 // ── key management (signed-in admins only) ────────────────────────────────────────
 const adminOnly = [authenticate, authorize('admin')];
 
+// What the key form offers: scopes (with which of the practice's roles may hold each), roles and time limits.
+router.get('/keys/options', adminOnly, async (req, res) => {
+  try {
+    const db = req.db || pool(req);
+    const scopes = [];
+    for (const [scope, description] of Object.entries(keys.SCOPES)) {
+      if (scope === 'import') continue;
+      const roles = [];
+      for (const r of keys.KEY_ROLES) if (await keys.roleAllows(db, r, scope)) roles.push(r);
+      scopes.push({ scope, description, roles });
+    }
+    const { rows: [p] } = await pool(req).query('SELECT 1 FROM public.practices WHERE id = $1', [req.tenant.practiceId]);
+    const { apiAccessFor } = require('./v1/auth');
+    res.json({ scopes, roles: keys.KEY_ROLES, expiry_days: keys.EXPIRY_DAYS, default_expiry_days: keys.DEFAULT_EXPIRY_DAYS,
+      api_access: p ? await apiAccessFor(pool(req), req.tenant.practiceId) : false });
+  } catch (e) { console.error('[import] key options:', e.message); res.status(500).json({ error: 'Could not load the key options.' }); }
+});
+
 router.get('/keys', adminOnly, async (req, res) => {
   try { res.json(await keys.list(pool(req), req.tenant.practiceId)); }
   catch (e) {
@@ -114,9 +132,15 @@ router.post('/keys', adminOnly, enforceActiveBilling, async (req, res) => {
   try {
     const name = String((req.body && req.body.name) || '').trim();
     if (!name) return res.status(400).json({ error: 'Give the key a name, e.g. the system that will use it.' });
-    const out = await keys.create(pool(req), { practiceId: req.tenant.practiceId, name, createdBy: req.user.id });
+    const b = req.body || {};
+    if (b.scopes !== undefined && !(await require('./v1/auth').apiAccessFor(pool(req), req.tenant.practiceId))) {
+      return res.status(402).json({ error: "Your plan does not include API access. Upgrade under Settings → Subscription Plans to create integration keys." });
+    }
+    const out = await keys.create(pool(req), { practiceId: req.tenant.practiceId, name, createdBy: req.user.id, scopes: b.scopes,
+      role: b.role, expiresInDays: b.expires_in_days, allowedIps: b.allowed_ips, tenantDb: req.db || pool(req) });
     res.status(201).json({ ...out.record, key: out.key });
   } catch (e) {
+    if (e.statusCode === 400) return res.status(400).json({ error: e.message });
     if (e.code === '42P01') return res.status(503).json({ error: 'API keys need migration 103.' });
     console.error('[import] create key:', e.message); res.status(500).json({ error: 'Could not create the API key.' });
   }
@@ -130,6 +154,52 @@ router.delete('/keys/:id', adminOnly, async (req, res) => {
   } catch (e) {
     console.error('[import] revoke key:', e.message); res.status(500).json({ error: 'Could not revoke the API key.' });
   }
+});
+
+// ── webhooks (signed-in admins; integrations can also manage them with webhooks:manage) ──────
+const WH = require('../services/webhooks');
+const whFail = (res, e, what) => {
+  if (e.statusCode && e.statusCode < 500) return res.status(e.statusCode).json({ error: e.message });
+  if (e.code === '42P01') return res.status(503).json({ error: 'Webhooks need migration 154.' });
+  console.error(`[webhooks] ${what}:`, e.message); return res.status(500).json({ error: `Could not ${what}.` });
+};
+router.get('/webhooks', adminOnly, async (req, res) => {
+  try {
+    res.json({ endpoints: await WH.list(pool(req), req.tenant.practiceId),
+      events: Object.entries(WH.EVENTS).map(([type, description]) => ({ type, description })), expiry_days: WH.EXPIRY_DAYS });
+  } catch (e) { whFail(res, e, 'list the webhooks'); }
+});
+router.post('/webhooks', adminOnly, enforceActiveBilling, async (req, res) => {
+  try {
+    const b = req.body || {};
+    res.status(201).json(await WH.create(pool(req), req.tenant.practiceId,
+      { url: b.url, events: b.events, description: b.description, expiresInDays: b.expires_in_days }, { userId: req.user.id }));
+  } catch (e) { whFail(res, e, 'add the webhook'); }
+});
+router.patch('/webhooks/:id', adminOnly, async (req, res) => {
+  try {
+    const b = req.body || {};
+    const out = await WH.update(pool(req), req.tenant.practiceId, req.params.id, { url: b.url, events: b.events, description: b.description, enabled: b.enabled });
+    if (!out) return res.status(404).json({ error: 'No webhook with that id.' });
+    res.json(out);
+  } catch (e) { whFail(res, e, 'change the webhook'); }
+});
+router.delete('/webhooks/:id', adminOnly, async (req, res) => {
+  try {
+    if (!(await WH.remove(pool(req), req.tenant.practiceId, req.params.id))) return res.status(404).json({ error: 'No webhook with that id.' });
+    res.json({ deleted: true });
+  } catch (e) { whFail(res, e, 'delete the webhook'); }
+});
+router.post('/webhooks/:id/test', adminOnly, async (req, res) => {
+  try {
+    const r = await WH.test(pool(req), req.tenant.practiceId, req.params.id);
+    if (!r) return res.status(404).json({ error: 'No webhook with that id.' });
+    res.json({ delivered: r.ok, status_code: r.status, error: r.error });
+  } catch (e) { whFail(res, e, 'send the test'); }
+});
+router.get('/webhooks/:id/deliveries', adminOnly, async (req, res) => {
+  try { res.json(await WH.deliveries(pool(req), req.tenant.practiceId, req.params.id, 50)); }
+  catch (e) { whFail(res, e, 'load the deliveries'); }
 });
 
 // ── sample data (free trials start with it) ──────────────────────────────────────

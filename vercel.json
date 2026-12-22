@@ -95,6 +95,14 @@
       "dest": "frontend/index.html"
     },
     {
+      "src": "/docs/?",
+      "dest": "frontend/docs/index.html"
+    },
+    {
+      "src": "/docs/api/?",
+      "dest": "frontend/docs/api/index.html"
+    },
+    {
       "src": "/((?!.*\\.)[^?]*)",
       "dest": "frontend/index.html"
     },

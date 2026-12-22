@@ -20,7 +20,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
 import useEuErx from '../hooks/useEuErx';
 import PropTypes from 'prop-types';
-import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Bell, BookOpen, Package, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Bell, BookOpen, Package, ToggleLeft, ToggleRight, Webhook } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import InviteStaffPanel from '../components/InviteStaffPanel';
@@ -36,6 +36,7 @@ import ArchiveManagementTab from '../components/admin/ArchiveManagementTab';
 import LocationsTab from '../components/admin/LocationsTab';
 import PracticeProfileTab from '../components/admin/PracticeProfileTab';
 import DataImportTab from '../components/admin/DataImportTab';
+import ApiWebhooksTab from '../components/admin/ApiWebhooksTab';
 import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
@@ -479,6 +480,7 @@ const AdminPanelView = ({
       { id: ADMIN_TABS.APPOINTMENTS, label: t.appointmentSettings || 'Appointment Settings', icon: Settings },
       // Import is admin-only; the API refuses anyone else (authorize('admin') or an API key).
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.IMPORT, label: t.dataImport || 'Import Data', icon: Upload }] : []),
+      ...(isAdmin(user) ? [{ id: ADMIN_TABS.API_WEBHOOKS, label: t.apiWebhooks || 'API & webhooks', icon: Webhook }] : []),
       { id: ADMIN_TABS.BACKUP, label: 'Backup & Restore', icon: HardDrive },
       { id: ADMIN_TABS.ARCHIVE, label: 'Archive Management', icon: Archive },
       { id: ADMIN_TABS.AUDIT, label: 'Audit Logs', icon: FileText },
@@ -3903,6 +3905,9 @@ const AdminPanelView = ({
           {activeTab === ADMIN_TABS.IMPORT && (isAdmin(user)
             ? <DataImportTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can import data.</p>)}
+          {activeTab === ADMIN_TABS.API_WEBHOOKS && (isAdmin(user)
+            ? <ApiWebhooksTab theme={theme} addNotification={addNotification} />
+            : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can manage API keys and webhooks.</p>)}
           {activeTab === ADMIN_TABS.USERS && renderUserManagementTab()}
           {activeTab === ADMIN_TABS.ROLES && renderRolesPermissionsTab()}
           {activeTab === ADMIN_TABS.TEAM_ACCESS && (isAdmin(user) ? renderTeamAccessTab() : null)}

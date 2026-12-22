@@ -2090,3 +2090,19 @@ Notes:
 5. To dispense from stock, the practice creates inventory items in g/kg (raw herbs, granules) or ml/l (liquid
    extracts) and links them in the Herbal library.
 
+
+## Migration 154: Integration API v1 (API keys, webhooks, FHIR) — docs at /docs/api/
+
+1. Paste `backend/migrations/154_integration_api.sql` into the Supabase SQL editor (safe to re-run). It adds a role,
+   time limit and IP allowlist to `public.practice_api_keys`, and the `public.webhook_endpoints` and
+   `public.webhook_deliveries` tables. No tenant-schema changes.
+2. Redeploy. The API is at `https://app.aureoncare.tech/api/v1` and the reference at
+   `https://app.aureoncare.tech/docs/api/` (OpenAPI document at `/api/v1/openapi.json`).
+3. Only plans with `features.apiAccess = true` (today: Enterprise and On-premise) can create integration keys.
+   To offer it on another plan, set that flag on the plan in `public.subscription_plans`.
+4. Webhook retries run when a practice's next events go out and with the daily reminders job. For retries within
+   minutes, schedule `GET /api/internal/cron/webhooks` (same `CRON_SECRET` as the other crons) every 5 minutes with
+   an external scheduler; Vercel's free cron slots are already used.
+5. After changing the API, run `npm run docs:api` to republish the reference (a test fails if it is out of date).
+6. Smoke test: Settings → Integrations → API & webhooks → create a key (Practice: read, 1 day), then
+   `curl -H "Authorization: Bearer <key>" https://app.aureoncare.tech/api/v1/practice`. Revoke the key afterwards.

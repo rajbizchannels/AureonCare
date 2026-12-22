@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integration API reference - AureonCare</title>
+<meta name="description" content="AureonCare Integration API v1: OpenAPI 3.1 reference, authentication, scopes, webhooks and FHIR R4.">
+<style>
+:root {
+  --bg: #f8fafc; --panel: #ffffff; --text: #0f172a; --muted: #475569; --line: #e2e8f0;
+  --brand: #1e40af; --brand-2: #3b82f6; --code-bg: #0f172a; --code-text: #e2e8f0; --chip: #eef2ff;
+  --get: #047857; --post: #1d4ed8; --patch: #b45309; --delete: #b91c1c; --warn-bg: #fffbeb; --warn-line: #f59e0b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1220; --panel: #111a2e; --text: #e5e7eb; --muted: #9ca3af; --line: #1f2a44;
+    --brand: #93c5fd; --brand-2: #60a5fa; --code-bg: #020617; --code-text: #e2e8f0; --chip: #1e293b;
+    --get: #34d399; --post: #93c5fd; --patch: #fbbf24; --delete: #f87171; --warn-bg: #1f1a0b; --warn-line: #b45309;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1220; --panel: #111a2e; --text: #e5e7eb; --muted: #9ca3af; --line: #1f2a44;
+  --brand: #93c5fd; --brand-2: #60a5fa; --code-bg: #020617; --code-text: #e2e8f0; --chip: #1e293b;
+  --get: #34d399; --post: #93c5fd; --patch: #fbbf24; --delete: #f87171; --warn-bg: #1f1a0b; --warn-line: #b45309;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--brand-2); }
+header.top { background: linear-gradient(135deg, #1e40af, #3b82f6); color: #fff; padding: 14px 16px; }
+header.top .in { max-width: 1240px; margin: 0 auto; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+header.top a { color: #fff; text-decoration: none; font-weight: 600; }
+header.top h1 { margin: 0; font-size: 20px; }
+header.top .meta { font-size: 13px; opacity: .9; }
+header.top button { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 10px; cursor: pointer; font: inherit; font-size: 13px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 28px; padding: 20px 16px 80px; }
+nav.side { position: sticky; top: 12px; align-self: start; max-height: calc(100vh - 24px); overflow: auto; font-size: 14px; }
+nav.side h4 { margin: 16px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+nav.side a { display: block; padding: 3px 8px; border-radius: 6px; color: var(--text); text-decoration: none; }
+nav.side a:hover { background: var(--chip); }
+nav.side input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; }
+main section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 18px; }
+main h2 { margin: 0 0 10px; font-size: 22px; }
+main h3 { margin: 20px 0 8px; font-size: 17px; }
+p, li { color: var(--text); }
+.muted { color: var(--muted); }
+code { overflow-wrap: anywhere; background: var(--chip); padding: 1px 5px; border-radius: 4px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+pre { background: var(--code-bg); color: var(--code-text); padding: 14px; border-radius: 10px; overflow: auto; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+td code { overflow-wrap: normal; white-space: nowrap; }
+pre code { background: none; padding: 0; color: inherit; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+.table-scroll { overflow-x: auto; }
+.note { background: var(--warn-bg); border-left: 4px solid var(--warn-line); padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.op { border: 1px solid var(--line); border-radius: 10px; margin: 12px 0; overflow: hidden; }
+.op > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.op > summary::-webkit-details-marker { display: none; }
+.op[open] > summary { border-bottom: 1px solid var(--line); }
+.op .body { padding: 6px 14px 14px; }
+.m { font: 700 12px ui-monospace, monospace; padding: 3px 7px; border-radius: 6px; border: 1px solid currentColor; min-width: 58px; text-align: center; }
+.m.get { color: var(--get); } .m.post { color: var(--post); } .m.patch { color: var(--patch); } .m.delete { color: var(--delete); }
+.path { font: 600 14px ui-monospace, monospace; word-break: break-all; }
+.chip { font-size: 12px; background: var(--chip); padding: 2px 8px; border-radius: 999px; color: var(--muted); }
+.req { color: var(--delete); font-size: 12px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); } nav.side { position: static; max-height: 45vh; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--panel); } main section { padding: 16px; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div>
+    <a href="/docs/">← AureonCare documentation</a>
+    <h1>Integration API reference <span class="meta">v1 · OpenAPI 3.1 · FHIR R4</span></h1>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <a href="openapi.json" download>Download OpenAPI (JSON)</a>
+    <button id="themeBtn" type="button" aria-label="Switch light or dark theme">Theme</button>
+  </div>
+</div></header>
+
+<div class="wrap">
+<nav class="side" aria-label="Contents">
+  <input id="filter" type="search" placeholder="Filter endpoints…" aria-label="Filter endpoints">
+  <h4>Guide</h4>
+  <a href="#overview">Overview</a>
+  <a href="#quickstart">Quick start</a>
+  <a href="#auth">Authentication &amp; keys</a>
+  <a href="#scopes">Scopes &amp; roles</a>
+  <a href="#security">Security &amp; HIPAA</a>
+  <a href="#plans">Plans &amp; subscription</a>
+  <a href="#conventions">Conventions</a>
+  <a href="#errors">Errors</a>
+  <a href="#limits">Rate limits</a>
+  <a href="#webhooks">Webhooks</a>
+  <a href="#fhir">FHIR R4</a>
+  <a href="#versioning">Versioning</a>
+  <h4>Reference</h4>
+  <div id="navRef"><span class="muted">Loading…</span></div>
+</nav>
+
+<main>
+<section id="overview">
+  <h2>Overview</h2>
+  <p>The AureonCare Integration API connects a practice's other systems to AureonCare: a website booking widget, a CRM, accounting or analytics tools, or another clinical system. It covers <strong>patients</strong> (demographics and contact details), <strong>scheduling</strong> (providers, appointment types, free times, appointments), <strong>billing</strong> (invoices and payments, read only) and <strong>webhooks</strong>, plus a read-only <strong>HL7 FHIR R4</strong> interface.</p>
+  <p>It is built on open standards:</p>
+  <ul>
+    <li><strong>OpenAPI 3.1</strong> description: <a href="openapi.json">openapi.json</a> (also at <code>https://app.aureoncare.tech/api/v1/openapi.json</code>). Load it into Postman, Insomnia or an OpenAPI code generator to get a client.</li>
+    <li><strong>OAuth 2.0 Bearer tokens</strong> (RFC 6750) for authentication, with scopes.</li>
+    <li><strong>Problem Details</strong> (RFC 9457) for errors, <strong>JSON Merge Patch</strong> (RFC 7396) for updates, <strong>Web Linking</strong> (RFC 8288) for paging, <strong>RFC 3339</strong> timestamps, <strong>ISO 3166</strong> countries and <strong>ISO 4217</strong> currencies.</li>
+    <li><strong>Standard Webhooks</strong> for signed event delivery.</li>
+    <li><strong>HL7 FHIR R4 (4.0.1)</strong> for Patient, Practitioner, Appointment and Location.</li>
+  </ul>
+  <p>Base URL: <code>https://app.aureoncare.tech/api/v1</code>. HTTPS only; plain HTTP is not accepted.</p>
+  <div class="note"><strong>Not in the API:</strong> clinical notes, diagnoses, prescriptions, lab results, psychotherapy notes, and any patient protected under 42 CFR Part 2 (those patients and their appointments and invoices are left out entirely). This follows HIPAA's minimum-necessary standard: integrations get what scheduling and billing need, and no more.</div>
+</section>
+
+<section id="quickstart">
+  <h2>Quick start</h2>
+  <ol>
+    <li>An admin opens <strong>Settings → Integrations → API &amp; webhooks</strong> and creates a key: a name, the scopes the integration needs, the role it acts as, a time limit and (optionally) the IP addresses it may be used from. The key is shown once; store it in your secret manager.</li>
+    <li>Call the API with the key as a Bearer token:</li>
+  </ol>
+<pre><code>curl https://app.aureoncare.tech/api/v1/practice \
+  -H "Authorization: Bearer ack_XXXXXXXXXXXX_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"</code></pre>
+  <p>Book an appointment in three calls:</p>
+<pre><code># 1. find or create the patient
+curl "https://app.aureoncare.tech/api/v1/patients?email=maria@example.com" -H "Authorization: Bearer $KEY"
+
+# 2. find a free time
+curl "https://app.aureoncare.tech/api/v1/availability?provider_id=$PROVIDER&amp;date=2026-03-02&amp;appointment_type_id=3&amp;days=7" \
+  -H "Authorization: Bearer $KEY"
+
+# 3. book it
+curl -X POST https://app.aureoncare.tech/api/v1/appointments \
+  -H "Authorization: Bearer $KEY" -H "Content-Type: application/json" \
+  -d '{"patient_id":"…","provider_id":"…","appointment_type_id":"3","start":"2026-03-02T09:30:00"}'</code></pre>
+</section>
+
+<section id="auth">
+  <h2>Authentication &amp; keys</h2>
+  <p>Send the practice API key in the <code>Authorization</code> header as a Bearer token (RFC 6750). <code>X-API-Key: ack_…</code> is also accepted. Keys belong to one practice; every call reads and writes only that practice's data.</p>
+  <h3>What a key carries</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Setting</th><th>What it does</th></tr>
+    <tr><td>Scopes</td><td>What the key may do (see <a href="#scopes">Scopes &amp; roles</a>). There is no "everything" scope.</td></tr>
+    <tr><td>Role</td><td>The practice role the key acts as (admin, doctor, nurse, receptionist, billing manager, staff). Every call also needs that role's permission in <strong>Settings → Roles &amp; Permissions</strong>, checked live: take a permission from the role and its keys lose it at once.</td></tr>
+    <tr><td>Time limit</td><td>1, 7, 30, 90 (default), 180 or 365 days, or none. After it the key stops working. The expiry is sent on every response in the <code>AureonCare-Key-Expires</code> header so you can rotate in time.</td></tr>
+    <tr><td>IP allowlist</td><td>Optional. IPv4 addresses or ranges (e.g. <code>203.0.113.0/24</code>) and IPv6 addresses. Calls from anywhere else get <code>403 ip_not_allowed</code>.</td></tr>
+  </table></div>
+  <h3>When a key stops working</h3>
+  <ul>
+    <li>It expires, or an admin revokes it (<code>401 invalid_key</code>).</li>
+    <li>The admin who created it is no longer an active admin of the practice (<code>403 key_suspended</code>). Another admin issues a new key.</li>
+    <li>The practice's plan no longer includes API access (<code>402 plan_required</code>).</li>
+  </ul>
+  <p>Keys are stored only as a SHA-256 hash; AureonCare cannot show a key again. Keep keys on servers: never put them in a browser, a mobile app or a public repository. If a key may have leaked, revoke it in Settings and create a new one.</p>
+</section>
+
+<section id="scopes">
+  <h2>Scopes &amp; roles</h2>
+  <div class="table-scroll"><table>
+    <tr><th>Scope</th><th>Allows</th><th>Also needs the role's permission</th></tr>
+    <tr><td><code>practice:read</code></td><td>Practice details, providers, locations, appointment types</td><td>Providers &amp; Locations → view</td></tr>
+    <tr><td><code>patients:read</code></td><td>Patient demographics and contact details</td><td>Patients → view</td></tr>
+    <tr><td><code>patients:write</code></td><td>Create and update patients</td><td>Patients → create and edit</td></tr>
+    <tr><td><code>appointments:read</code></td><td>Appointments and free times</td><td>Appointments → view</td></tr>
+    <tr><td><code>appointments:write</code></td><td>Book, reschedule, change status, cancel</td><td>Appointments → create and edit</td></tr>
+    <tr><td><code>billing:read</code></td><td>Invoices and payments</td><td>Accounts → invoices and payments → view</td></tr>
+    <tr><td><code>webhooks:manage</code></td><td>Webhook endpoints</td><td>The key must act as admin</td></tr>
+  </table></div>
+  <p>A missing scope returns <code>403 insufficient_scope</code> with <code>WWW-Authenticate: Bearer error="insufficient_scope", scope="…"</code>. A role without the permission returns <code>403 role_permission_denied</code>. Specialty-specific modules (for example meal plans or herbal formulas) are not in v1; when they are added they will also need the practice's specialty (<code>403 not_available_for_specialty</code>).</p>
+</section>
+
+<section id="security">
+  <h2>Security &amp; HIPAA</h2>
+  <p>The Integration API applies the HIPAA Security Rule's technical safeguards (45 CFR 164.312) to every call:</p>
+  <div class="table-scroll"><table>
+    <tr><th>Safeguard</th><th>How the API meets it</th></tr>
+    <tr><td>Access control (164.312(a))</td><td>Unique key per integration; scopes plus the role's live permissions; automatic expiry; optional IP allowlist; revocation; suspension when the issuing admin leaves; read-only access when the subscription lapses.</td></tr>
+    <tr><td>Audit controls (164.312(b))</td><td>Every read, list, create, update and cancel of patient data is written to the practice's audit log against the key (Settings → Audit log), alongside staff activity.</td></tr>
+    <tr><td>Integrity (164.312(c))</td><td>Writes go through the same validation and business rules as the app (clash checks, fees, recalls). Webhooks are signed with HMAC-SHA256 so receivers can reject forged or altered events.</td></tr>
+    <tr><td>Authentication (164.312(d))</td><td>High-entropy keys (44 random characters), stored hashed; only admins (who sign in with two-factor authentication) can create them.</td></tr>
+    <tr><td>Transmission security (164.312(e))</td><td>HTTPS (TLS 1.2+) only; webhook URLs must be public HTTPS and are checked against internal addresses on every delivery; redirects are not followed.</td></tr>
+    <tr><td>Minimum necessary (164.502(b))</td><td>No clinical content; webhook payloads carry ids only; responses are never cached (<code>Cache-Control: no-store</code>).</td></tr>
+    <tr><td>42 CFR Part 2</td><td>Part 2-protected patients, and their appointments, invoices and payments, are never returned.</td></tr>
+  </table></div>
+  <div class="note">Before a practice connects a third-party app that will receive patient data, it needs a <strong>Business Associate Agreement</strong> with that vendor. AureonCare's own BAA covers AureonCare only.</div>
+</section>
+
+<section id="plans">
+  <h2>Plans &amp; subscription</h2>
+  <p>The Integration API is included in the <strong>Enterprise</strong> and <strong>On-premise</strong> plans. On other plans, keys cannot be created and existing keys get <code>402 plan_required</code>. When a subscription is past due, cancelled or a trial has ended, the API is read-only: changes return <code>402</code> until billing is updated. Creating patients counts towards the plan's patient limit.</p>
+</section>
+
+<section id="conventions">
+  <h2>Conventions</h2>
+  <h3>Requests and responses</h3>
+  <ul>
+    <li>JSON bodies with <code>Content-Type: application/json</code>. Field names are <code>snake_case</code>. Every object has an <code>object</code> field naming its type.</li>
+    <li>Updates (<code>PATCH</code>) use JSON Merge Patch: send only what changes; <code>null</code> clears a field. <code>application/merge-patch+json</code> is accepted.</li>
+    <li>Ids are UUIDs, except appointment types (string ids).</li>
+    <li>Money is a number in the practice's currency (ISO 4217 code in <code>currency</code>).</li>
+    <li><code>201 Created</code> responses include a <code>Location</code> header.</li>
+  </ul>
+  <h3>Paging</h3>
+  <p>Lists return <code>{"data": [...], "next_cursor": "…"}</code>. Pass <code>cursor=&lt;next_cursor&gt;</code> for the next page; <code>next_cursor</code> is <code>null</code> on the last page. <code>limit</code> is 1–100 (default 25). The next page is also given in a <code>Link: &lt;…&gt;; rel="next"</code> header (RFC 8288).</p>
+  <h3>Syncing</h3>
+  <p>Patients, appointments and invoices accept <code>updated_since</code> (RFC 3339) to fetch only what changed. Combine it with <a href="#webhooks">webhooks</a> for near-real-time sync.</p>
+  <h3>Times and time zones</h3>
+  <p>Appointment <code>start</code> and <code>end</code> are the practice's local clock time without an offset, for example <code>2026-03-02T09:30:00</code>; the practice's IANA time zone is in <code>timezone</code> (and in <code>GET /practice</code>). When booking, you may send a local time or a time with an offset (<code>2026-03-02T08:30:00Z</code>); it is converted to the practice's time. Record timestamps (<code>created_at</code>, <code>updated_at</code>) are UTC. FHIR responses use full instants with offsets.</p>
+</section>
+
+<section id="errors">
+  <h2>Errors</h2>
+  <p>Errors are <code>application/problem+json</code> (RFC 9457) with a stable <code>code</code>:</p>
+<pre><code>{
+  "type": "https://app.aureoncare.tech/docs/api/#error-validation_failed",
+  "title": "Unprocessable Content",
+  "status": 422,
+  "code": "validation_failed",
+  "detail": "date_of_birth must be YYYY-MM-DD.",
+  "errors": [{ "field": "date_of_birth", "detail": "date_of_birth must be YYYY-MM-DD." }]
+}</code></pre>
+  <div class="table-scroll"><table>
+    <tr><th>Status</th><th>code</th><th>Meaning</th></tr>
+    <tr id="error-invalid_json"><td>400</td><td><code>invalid_json</code>, <code>invalid_cursor</code></td><td>The body is not valid JSON, or the cursor was altered.</td></tr>
+    <tr id="error-unauthenticated"><td>401</td><td><code>unauthenticated</code></td><td>No key was sent.</td></tr>
+    <tr id="error-invalid_key"><td>401</td><td><code>invalid_key</code></td><td>The key is wrong, expired or revoked.</td></tr>
+    <tr id="error-plan_required"><td>402</td><td><code>plan_required</code></td><td>The plan does not include API access.</td></tr>
+    <tr><td>402</td><td><code>SubscriptionInactive</code></td><td>The subscription is read-only; the call would change data.</td></tr>
+    <tr id="error-insufficient_scope"><td>403</td><td><code>insufficient_scope</code></td><td>The key lacks the scope.</td></tr>
+    <tr id="error-role_permission_denied"><td>403</td><td><code>role_permission_denied</code></td><td>The role the key acts as lacks the permission.</td></tr>
+    <tr id="error-ip_not_allowed"><td>403</td><td><code>ip_not_allowed</code></td><td>The call came from an IP not on the key's allowlist.</td></tr>
+    <tr id="error-key_suspended"><td>403</td><td><code>key_suspended</code></td><td>The admin who created the key is no longer an admin.</td></tr>
+    <tr id="error-import_only_key"><td>403</td><td><code>import_only_key</code></td><td>A data-import key was used; create an integration key.</td></tr>
+    <tr id="error-practice_inactive"><td>403</td><td><code>practice_inactive</code></td><td>The practice is not active.</td></tr>
+    <tr id="error-not_available_for_specialty"><td>403</td><td><code>not_available_for_specialty</code></td><td>The module is not offered for the practice's specialty.</td></tr>
+    <tr id="error-not_found"><td>404</td><td><code>not_found</code></td><td>No such record at this practice (or a Part 2-protected one).</td></tr>
+    <tr id="error-slot_unavailable"><td>409</td><td><code>slot_unavailable</code></td><td>The time clashes or is outside working hours; <code>conflict</code> says why.</td></tr>
+    <tr id="error-appointment_cancelled"><td>409</td><td><code>appointment_cancelled</code></td><td>The appointment is cancelled.</td></tr>
+    <tr id="error-mrn_taken"><td>409</td><td><code>mrn_taken</code></td><td>Another patient has that MRN.</td></tr>
+    <tr id="error-body_too_large"><td>413</td><td><code>body_too_large</code></td><td>The body is over 200 KB.</td></tr>
+    <tr id="error-validation_failed"><td>422</td><td><code>validation_failed</code></td><td>A field is missing or invalid; <code>errors</code> lists them.</td></tr>
+    <tr id="error-rate_limited"><td>429</td><td><code>rate_limited</code></td><td>Too many requests; wait for <code>Retry-After</code>.</td></tr>
+    <tr id="error-server_error"><td>500</td><td><code>server_error</code></td><td>Our fault. Retry with backoff; contact support if it persists.</td></tr>
+  </table></div>
+</section>
+
+<section id="limits">
+  <h2>Rate limits</h2>
+  <p>300 requests a minute per key, and 1,000 requests per 15 minutes per client IP across the whole API. Responses carry the IETF <code>RateLimit-Limit</code>, <code>RateLimit-Remaining</code> and <code>RateLimit-Reset</code> headers; a <code>429</code> includes <code>Retry-After</code>. Back off and retry; use webhooks instead of polling.</p>
+</section>
+
+<section id="webhooks">
+  <h2>Webhooks</h2>
+  <p>Webhooks tell your system when something changes. Add an endpoint in Settings → Integrations → API &amp; webhooks, or with <code>POST /webhooks</code> (key acting as admin, scope <code>webhooks:manage</code>). The URL must be public HTTPS. The signing secret (<code>whsec_…</code>) is shown once.</p>
+  <h3>Events</h3>
+  <div class="table-scroll"><table>
+    <tr><th>Type</th><th>When</th></tr>
+    <tr><td><code>patient.created</code></td><td>A patient was added (in the app or the API)</td></tr>
+    <tr><td><code>patient.updated</code></td><td>A patient's details changed</td></tr>
+    <tr><td><code>appointment.created</code></td><td>An appointment was booked (staff, portal, online booking, API)</td></tr>
+    <tr><td><code>appointment.updated</code></td><td>Time, provider, status or details changed</td></tr>
+    <tr><td><code>appointment.cancelled</code></td><td>An appointment was cancelled</td></tr>
+    <tr><td><code>payment.received</code></td><td>A payment was recorded (card, cash, cheque, transfer)</td></tr>
+  </table></div>
+  <h3>Payload</h3>
+  <p>Payloads carry ids only, never names, dates of birth or notes. Fetch the record with your key: access stays scoped and audited.</p>
+<pre><code>POST /your/endpoint
+webhook-id: evt_5f1c2a9b0d3e4f6a7b8c9d0e
+webhook-timestamp: 1772360100
+webhook-signature: v1,K5o1k0+2E0r6wqvYfX4C8m7m1m1w0s7yB3wqJm6xv1E=
+Content-Type: application/json
+
+{
+  "id": "evt_5f1c2a9b0d3e4f6a7b8c9d0e",
+  "type": "appointment.created",
+  "timestamp": "2026-03-01T10:15:00.000Z",
+  "practice_id": "0c1d2e3f-…",
+  "data": { "object": "appointment", "id": "7a8b9c0d-…", "patient_id": "9b2f6c1e-…" }
+}</code></pre>
+  <h3>Verifying the signature</h3>
+  <p>Signatures follow the <a href="https://www.standardwebhooks.com" rel="noopener">Standard Webhooks</a> specification, so its libraries verify them. By hand: compute HMAC-SHA256 over <code>{webhook-id}.{webhook-timestamp}.{raw body}</code> with the secret's base64 part (after <code>whsec_</code>) decoded as the key, base64-encode it, and compare it in constant time with the value after <code>v1,</code>. Reject timestamps more than 5 minutes off.</p>
+<pre><code>// Node.js
+const crypto = require('crypto');
+function verify(secret, headers, rawBody) {
+  const id = headers['webhook-id'], ts = headers['webhook-timestamp'];
+  if (Math.abs(Date.now() / 1000 - Number(ts)) &gt; 300) return false;
+  const key = Buffer.from(secret.replace(/^whsec_/, ''), 'base64');
+  const want = crypto.createHmac('sha256', key).update(`${id}.${ts}.${rawBody}`).digest('base64');
+  return headers['webhook-signature'].split(' ').some((s) =&gt; {
+    const got = s.replace(/^v1,/, '');
+    return got.length === want.length &amp;&amp; crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
+  });
+}</code></pre>
+<pre><code># Python
+import base64, hashlib, hmac, time
+def verify(secret, headers, raw_body: bytes) -&gt; bool:
+    msg_id, ts = headers["webhook-id"], headers["webhook-timestamp"]
+    if abs(time.time() - int(ts)) &gt; 300: return False
+    key = base64.b64decode(secret.removeprefix("whsec_"))
+    want = base64.b64encode(hmac.new(key, f"{msg_id}.{ts}.".encode() + raw_body, hashlib.sha256).digest()).decode()
+    return any(hmac.compare_digest(s.removeprefix("v1,"), want) for s in headers["webhook-signature"].split())</code></pre>
+  <h3>Delivery and retries</h3>
+  <ul>
+    <li>Answer with any 2xx within 10 seconds. Do the work afterwards.</li>
+    <li>Anything else is retried after 1 minute, 5 minutes, 30 minutes, 2 hours, 8 hours and 24 hours (7 tries). Retries also run whenever the practice's next events go out and with the daily jobs.</li>
+    <li>The <code>webhook-id</code> is the same on every retry: use it to ignore duplicates. Events can arrive out of order; use <code>timestamp</code> or fetch the record.</li>
+    <li>After 25 failed deliveries in a row the endpoint is switched off and the practice's admins are told. Turn it back on in Settings once fixed.</li>
+    <li>An endpoint created with a key stops when that key expires or is revoked. Endpoints created in Settings can have their own time limit.</li>
+    <li><code>POST /webhooks/{id}/test</code> sends a <code>webhook.test</code> event; <code>GET /webhooks/{id}/deliveries</code> shows recent attempts.</li>
+  </ul>
+</section>
+
+<section id="fhir">
+  <h2>FHIR R4</h2>
+  <p>A read-only HL7 FHIR R4 (4.0.1) interface at <code>https://app.aureoncare.tech/api/v1/fhir</code>, with the same keys, scopes, role permissions and audit trail. Responses are <code>application/fhir+json</code>; searches return <code>searchset</code> Bundles with <code>next</code> links; errors are <code>OperationOutcome</code>s. The <code>CapabilityStatement</code> at <code>/fhir/metadata</code> needs no key.</p>
+  <div class="table-scroll"><table>
+    <tr><th>Resource</th><th>Search parameters</th><th>Scope</th></tr>
+    <tr><td>Patient</td><td><code>_id</code>, <code>family</code>, <code>given</code>, <code>name</code>, <code>birthdate</code>, <code>email</code>, <code>phone</code>, <code>identifier</code> (MRN)</td><td><code>patients:read</code></td></tr>
+    <tr><td>Practitioner</td><td><code>_id</code>, <code>family</code>, <code>name</code></td><td><code>practice:read</code></td></tr>
+    <tr><td>Appointment</td><td><code>_id</code>, <code>patient</code>, <code>practitioner</code>, <code>date</code> (with <code>ge</code>/<code>le</code>/<code>gt</code>/<code>lt</code>/<code>eq</code> prefixes), <code>status</code></td><td><code>appointments:read</code></td></tr>
+    <tr><td>Location</td><td><code>_id</code></td><td><code>practice:read</code></td></tr>
+  </table></div>
+  <p>Paging: <code>_count</code> (up to 100) and <code>_offset</code>.</p>
+<pre><code>curl "https://app.aureoncare.tech/api/v1/fhir/Appointment?patient=Patient/9b2f6c1e-…&amp;date=ge2026-03-01" \
+  -H "Authorization: Bearer $KEY" -H "Accept: application/fhir+json"</code></pre>
+</section>
+
+<section id="versioning">
+  <h2>Versioning</h2>
+  <p>The version is in the path (<code>/api/v1</code>). Within v1 we only make backward-compatible changes: new endpoints, new optional parameters, new response fields and new event types. Ignore fields and event types you do not know. Breaking changes come as <code>/api/v2</code>, announced at least 6 months ahead, with v1 kept running in that time. Changes are listed in the OpenAPI document's version.</p>
+</section>
+
+<div id="reference"><section><h2>Reference</h2><p class="muted">Loading the OpenAPI document…</p></section></div>
+</main>
+</div>
+
+<script>
+(function () {
+  // Theme toggle (light / dark / system), remembered on this device only.
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem('ac-docs-theme'); if (saved) root.setAttribute('data-theme', saved); } catch (e) {}
+  document.getElementById('themeBtn').addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ac-docs-theme', next); } catch (e) {}
+  });
+
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var md = function (s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); };
+
+  fetch('openapi.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(render).catch(function () {
+    document.getElementById('reference').innerHTML = '<section><h2>Reference</h2><p>The OpenAPI document could not be loaded. <a href="openapi.json">Open it directly</a>.</p></section>';
+  });
+
+  function render(spec) {
+    var deref = function (o) {
+      var guard = 0;
+      while (o && o.$ref && guard++ < 10) { o = o.$ref.replace('#/', '').split('/').reduce(function (a, k) { return a && a[k]; }, spec); }
+      return o || {};
+    };
+    var typeOf = function (s) {
+      s = s || {};
+      if (s.$ref) return '<a href="#schema-' + s.$ref.split('/').pop() + '">' + esc(s.$ref.split('/').pop()) + '</a>';
+      if (s.allOf) return s.allOf.map(typeOf).join(' + ');
+      if (s.oneOf) return s.oneOf.map(typeOf).join(' | ');
+      if (s.const !== undefined) return '<code>' + esc(JSON.stringify(s.const)) + '</code>';
+      var t = Array.isArray(s.type) ? s.type.join(' | ') : (s.type || 'any');
+      if (t.indexOf('array') === 0 && s.items) t = 'array of ' + typeOf(s.items);
+      if (s.format) t += ' (' + esc(s.format) + ')';
+      if (s.enum) t += ': ' + s.enum.filter(function (e) { return e !== null; }).map(function (e) { return '<code>' + esc(e) + '</code>'; }).join(', ');
+      return t;
+    };
+    var propsTable = function (schema) {
+      var s = deref(schema);
+      if (s.allOf) return s.allOf.map(propsTable).join('');
+      if (!s.properties) return '<p class="muted">' + typeOf(schema) + (s.description ? ' — ' + md(s.description) : '') + '</p>';
+      var req = s.required || [];
+      return (s.description ? '<p class="muted">' + md(s.description) + '</p>' : '') + '<div class="table-scroll"><table><tr><th>Field</th><th>Type</th><th>Description</th></tr>' +
+        Object.keys(s.properties).map(function (k) {
+          var p = s.properties[k];
+          return '<tr><td><code>' + esc(k) + '</code>' + (req.indexOf(k) >= 0 ? ' <span class="req">required</span>' : '') + '</td><td>' + typeOf(p) + '</td><td>' + md(deref(p).description || p.description || '') + '</td></tr>';
+        }).join('') + '</table></div>';
+    };
+    var paramsTable = function (params) {
+      params = (params || []).map(deref);
+      if (!params.length) return '';
+      return '<h4>Parameters</h4><div class="table-scroll"><table><tr><th>Name</th><th>In</th><th>Type</th><th>Description</th></tr>' + params.map(function (p) {
+        return '<tr><td><code>' + esc(p.name) + '</code>' + (p.required ? ' <span class="req">required</span>' : '') + '</td><td>' + esc(p.in) + '</td><td>' + typeOf(p.schema) + '</td><td>' + md(p.description || '') + '</td></tr>';
+      }).join('') + '</table></div>';
+    };
+    var curl = function (method, path, op) {
+      var url = spec.servers[0].url + path;
+      var lines = ['curl' + (method !== 'get' ? ' -X ' + method.toUpperCase() : '') + ' "' + url + '"'];
+      if (!op.security || op.security.length) lines.push('  -H "Authorization: Bearer $AUREONCARE_API_KEY"');
+      var body = op.requestBody && op.requestBody.content && (op.requestBody.content['application/json'] || op.requestBody.content['application/merge-patch+json']);
+      if (body) { lines.push('  -H "Content-Type: application/json"'); if (body.example) lines.push("  -d '" + JSON.stringify(body.example) + "'"); }
+      return '<pre><code>' + esc(lines.join(' \\\n')) + '</code></pre>';
+    };
+
+    var byTag = {};
+    Object.keys(spec.paths).forEach(function (path) {
+      Object.keys(spec.paths[path]).forEach(function (method) {
+        var op = spec.paths[path][method];
+        var tag = (op.tags || ['Other'])[0];
+        (byTag[tag] = byTag[tag] || []).push({ path: path, method: method, op: op });
+      });
+    });
+
+    var nav = '', html = '';
+    (spec.tags || []).forEach(function (t) {
+      var ops = byTag[t.name] || [];
+      var id = 'tag-' + t.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      nav += '<a href="#' + id + '">' + esc(t.name) + '</a>';
+      html += '<section id="' + id + '" class="tag"><h2>' + esc(t.name) + '</h2><p class="muted">' + md(t.description || '') + '</p>';
+      ops.forEach(function (o) {
+        var op = o.op;
+        var scope = op['x-required-scope'];
+        html += '<details class="op" id="op-' + esc(op.operationId) + '" data-search="' + esc((o.method + ' ' + o.path + ' ' + (op.summary || '')).toLowerCase()) + '">' +
+          '<summary><span class="m ' + o.method + '">' + o.method.toUpperCase() + '</span><span class="path">' + esc(o.path) + '</span><span>' + esc(op.summary || '') + '</span>' +
+          (scope ? '<span class="chip">' + esc(scope) + '</span>' : '<span class="chip">no key</span>') + '</summary><div class="body">' +
+          (op.description ? '<p>' + md(op.description) + '</p>' : '') + paramsTable(op.parameters);
+        if (op.requestBody) {
+          var c = op.requestBody.content || {}; var ct = Object.keys(c)[0];
+          html += '<h4>Request body <span class="muted">(' + esc(Object.keys(c).join(', ')) + ')</span></h4>' + propsTable(c[ct].schema);
+        }
+        html += '<h4>Responses</h4><div class="table-scroll"><table><tr><th>Status</th><th>Description</th></tr>' + Object.keys(op.responses || {}).map(function (code) {
+          var r = deref(op.responses[code]);
+          var c = r.content || {}; var ct = Object.keys(c)[0];
+          var schema = ct && c[ct].schema;
+          return '<tr><td><code>' + esc(code) + '</code></td><td>' + md(r.description || '') + (schema && /^2/.test(code) ? '<br><span class="muted">' + typeOf(schema) + '</span>' : '') + '</td></tr>';
+        }).join('') + '</table></div><h4>Example</h4>' + curl(o.method, o.path, op) + '</div></details>';
+      });
+      html += '</section>';
+    });
+
+    nav += '<a href="#schemas">Schemas</a>';
+    html += '<section id="schemas"><h2>Schemas</h2>';
+    Object.keys(spec.components.schemas).forEach(function (name) {
+      html += '<h3 id="schema-' + esc(name) + '">' + esc(name) + '</h3>' + propsTable({ $ref: '#/components/schemas/' + name });
+    });
+    html += '</section>';
+
+    document.getElementById('navRef').innerHTML = nav;
+    document.getElementById('reference').innerHTML = html;
+
+    var f = document.getElementById('filter');
+    f.addEventListener('input', function () {
+      var q = f.value.trim().toLowerCase();
+      document.querySelectorAll('.op').forEach(function (d) {
+        var hit = !q || d.getAttribute('data-search').indexOf(q) >= 0;
+        d.style.display = hit ? '' : 'none';
+        if (q && hit) d.open = true;
+      });
+    });
+    if (location.hash) { var el = document.getElementById(location.hash.slice(1)); if (el) { if (el.tagName === 'DETAILS') el.open = true; el.scrollIntoView(); } }
+  }
+})();
+</script>
+</body>
+</html>

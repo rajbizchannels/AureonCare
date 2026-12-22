@@ -2539,6 +2539,38 @@
           ]
         }
       ]
+    },
+    {
+      "id": "developers",
+      "title": "Integrations & API",
+      "icon": "🔌",
+      "articles": [
+        {
+          "id": "integration-api",
+          "title": "Integration API, keys and webhooks",
+          "path": "/docs/api/",
+          "url": "/docs/api/",
+          "keywords": [
+            "api",
+            "api key",
+            "integration",
+            "webhook",
+            "fhir",
+            "openapi",
+            "developer",
+            "zapier",
+            "crm",
+            "website booking",
+            "time limit",
+            "expiry",
+            "ip allowlist"
+          ],
+          "content": "Connect other apps (a website booking form, a CRM, accounting or analytics tools) to AureonCare with the Integration API. Included in the Enterprise and On-premise plans.\n\n**Create an API key (admins):**\n1. Go to Settings → Integrations → API & webhooks\n2. Click Create key and give it a name (e.g. 'Website booking')\n3. Choose the role the key acts as. Keys can only do what that role may do in Roles & Permissions, checked on every call\n4. Tick only the scopes the app needs (e.g. Appointments: read and write)\n5. Pick a time limit: 1, 7, 30, 90 (default), 180 or 365 days, or none. The key stops working after it\n6. Optional: limit the key to your office or the vendor's IP addresses\n7. Copy the key. It is shown once; give it to the vendor through a secure channel\n\n**When a key stops working:** it expires, an admin revokes it, the admin who made it stops being an admin, or the plan no longer includes API access. Create a new key and give it to the vendor.\n\n**Webhooks:** In the same screen, add the vendor's HTTPS address and choose events (patient created/updated, appointment booked/changed/cancelled, payment received). Copy the signing secret (shown once). Payloads carry record ids only, never patient names or notes. Use Send test and Deliveries to check it works. After 25 failures in a row an endpoint is switched off and admins are told.\n\n**What the API never shares:** clinical notes, diagnoses, prescriptions, lab results, and patients protected under 42 CFR Part 2.\n\n**Before connecting a vendor** that will receive patient data, sign a Business Associate Agreement with them.\n\n**Audit:** every call that reads or changes patient data appears in Settings → Audit log under the key's name.\n\nDevelopers: the full reference is at app.aureoncare.tech/docs/api/",
+          "roles": [
+            "admin"
+          ]
+        }
+      ]
     }
   ],
   "contextualHelp": {

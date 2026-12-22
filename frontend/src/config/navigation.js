@@ -1,4 +1,5 @@
 import {
+  Webhook,
   Home,
   LayoutDashboard,
   CalendarDays,
@@ -1076,6 +1077,15 @@ export const getNavigation = (t = {}) => [
             icon: Video,
             module: 'admin',
             tab: ADMIN_TABS.TELEHEALTH,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.apiWebhooks',
+            label: t.apiWebhooks || 'API & webhooks',
+            description: t.apiWebhooksNavDescription || 'Connect other apps: API keys, webhooks, FHIR',
+            icon: Webhook,
+            module: 'admin',
+            tab: ADMIN_TABS.API_WEBHOOKS,
             access: 'adminPanel',
           },
           {

@@ -123,6 +123,10 @@ async function record(db, invoiceId, body, actor = {}, { tz = null } = {}) {
     await db.query('COMMIT');
     await audit(db, actor, { action: 'create', invoice: inv, payment: pay, description: `Recorded a ${apiMethod(method).replace('_', ' ')} payment of ${amount.toFixed(2)}` });
     const { rows: [full] } = await db.query(`${PAYMENT_SELECT} WHERE bp.id = $1`, [pay.id]);
+    require('./staffNotifications').practiceIdOf(db)
+      .then((practiceId) => require('./webhooks').emit(require('../db'), practiceId, 'payment.received',
+        { object: 'payment', id: pay.id, patient_id: pay.patient_id || null, invoice_id: inv.id }))
+      .catch(() => {});
     return { payment: paymentView(full), invoice: invoiceView(await loadInvoice(db, inv.id)) };
   } catch (e) {
     await db.query('ROLLBACK').catch(() => {});
