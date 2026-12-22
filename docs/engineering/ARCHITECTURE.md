@@ -142,11 +142,33 @@ A blind index keeps the shared routing table from being a readable "which patien
 
 | Metric | Value |
 |---|---|
-| Route files using tenant-scoped `req.db` | 44 |
-| Route files still using `app.locals.pool` directly | 56 |
-| Enforcement | `backend/scripts/check-tenant-scoping.js` + explicit `RAW_POOL_ALLOWLIST` |
-| Allowlist rationale | identity plane, shared master data, control-plane billing |
+| Route files total | 107 |
+| Route files using tenant-scoped `req.db` | 86 |
+| Route files still referencing `app.locals.pool` | 91 (sets overlap — a file can do both) |
+| Registered tenant tables | 167 |
+| **Unqualified tenant reads on the raw pool** | **8** — the real gap (see below) |
+| Enforcement | `backend/scripts/check-tenant-scoping.js` — checks A, B, C, E |
+| Allowlist rationale | identity plane, shared master data, control-plane billing, onboarding, verified raw-pool-by-design |
 | CI gates | SEC-05 Tenant-Scoping Guard + Cross-Tenant Isolation Test |
+
+**The binding count is not the gap.** Most `app.locals.pool` use is correct by design:
+a route that has no authenticated user (public pages, signature-verified webhooks), one
+that bootstraps `req.db` itself via `makeTenantDb`, one doing cross-tenant routing, or one
+handing the pool to a service that resolves the tenant schema itself. `stripeConnect.js`
+makes this explicit with a two-handle convention — `(pool, db, …)`, raw pool for
+`control.*` and `public.practices`, a scoped handle for tenant tables.
+
+What actually breaks isolation is an **unqualified tenant table read through the raw
+pool**: with no tenant `search_path` on that handle the statement resolves to the database
+default — today `tenant_default` (migration 066) — so it touches the *default* tenant's
+rows whichever tenant the request belongs to. Check E flags these in every file, including
+allowlisted ones, on a shrink-only ratchet. 8 remain: 7 in `stripeWebhook.js` (legacy
+pre-Connect payment handlers) and 1 in `plans.js` (`GET /features` counting seats).
+
+> Migration 066's guardrail — "do not provision a SECOND tenant until the route query
+> sweep is complete" — has been overtaken. `signup.js`, `platform.js` and
+> `stripeWebhook.js` all call `provisionTenant`, so each remaining site is a live
+> cross-tenant access rather than a latent one.
 
 > [`SEC-05_MULTI_TENANCY_PLAN.md`](../security/SEC-05_MULTI_TENANCY_PLAN.md) is the design record for this work and is now marked **superseded**; its §0.1 carries the shipped-state summary. Read it for *why* Model D was chosen over app-only scoping or RLS — not as a description of the system.
 
@@ -163,7 +185,7 @@ graph TB
         MASTER["medical_codes · medications<br/>insurance_payers · pharmacies<br/>laboratories"]
     end
 
-    subgraph CONTROL["control — control plane (13 tables)"]
+    subgraph CONTROL["control — control plane (15 tables)"]
         TENANTS["tenants"]
         TTABLES["tenant_tables"]
         CFG["config_baseline"]
@@ -196,16 +218,25 @@ graph TB
 
 ```mermaid
 graph LR
-    subgraph G["Global track"]
-        GM["backend/migrations/*.sql<br/>001 – 082"]
-        GR["run-migrations.js<br/>targets public + control"]
+    subgraph BL["Baseline"]
+        BASE["migrations/baseline/000_baseline.sql<br/>history folded in — see contains.txt"]
     end
 
-    subgraph DB_LAYER["Data Access Layer"]
-        DBJS["db.js<br/>PostgreSQL Pool (pg)"]
-        ARCHDB["archiveDb.js<br/>Data Archival"]
+    subgraph G["Global track — public + control"]
+        GM["migrations/*.sql<br/>078 – 153 · 58 files"]
+        GH["migrations/history/global/<br/>118 applied, superseded by baseline"]
+        GR["run-migrations.js"]
     end
 
+    subgraph T["Tenant fan-out track — every tenant + template"]
+        TM["migrations/tenant/*.sql<br/>003 – 053 · 37 files"]
+        TH["migrations/history/tenant/<br/>16 applied"]
+        TR["run-tenant-migrations.js<br/>npm run migrate:tenants"]
+    end
+
+    BASE --> GM
+    GH -.folded into.-> BASE
+    TH -.folded into.-> BASE
     GM --> GR
     TM --> TR
     GR -->|"1. first"| DEPLOY["Deploy"]
@@ -268,20 +299,36 @@ graph TB
     RL --> RLS
 ```
 
-### New route modules
+### Route surface — 107 modules, 109 mounts
+
+The control-plane, onboarding and tenancy-sensitive routes are listed individually,
+because those are where isolation decisions live. The rest are grouped by domain.
 
 | Route | Mount | Purpose |
 |---|---|---|
 | `platform.js` | `/api/platform` | Control-plane console API — tenant fleet, subscriptions, break-glass. Operators authenticate against `control.operators` with a **separate secret and their own TOTP**. |
-| `signup.js` | `/api/signup` | Public self-serve signup — plan selection, coupon preview, Stripe checkout. Two-phase commit across DB + Stripe. |
+| `signup.js` | `/api/signup` | Public self-serve signup — plan selection, coupon preview, Stripe checkout. Two-phase commit across DB + Stripe. **Calls `provisionTenant`.** |
 | `invites.js` | `/api/invites` | Staff invites; binds OAuth-created accounts to a practice (closes the `practice_id IS NULL` → `public` hole). |
 | `teamAccess.js` | `/api/team-access` | Verified email-domain claims, self-service join requests with admin approval, **and security-policy endpoints**. |
 | `messages.js` | `/api/messages` | Secure messaging — care-team and patient threads, attachments, AES-256-GCM at rest. |
-| `accounts.js` | `/api/accounts` | Accounting / general ledger. |
-| `inventory.js` | `/api/inventory` | Inventory management. |
-| `licenses.js` | `/api/licenses` | Provider license tracking. |
-| `stripeSettings.js` | `/api/stripe-settings` | Stripe configuration. |
-| `stripeWebhook.js` | `/api/stripe-webhook` | Raw-body webhook receiver for signature verification. |
+| `stripeWebhook.js` | `/api/stripe-webhook` | **Platform** webhook (raw body, mounted before the JSON parser). Subscriptions, signup completion, the billing ledger — and the 7 legacy pre-Connect payment handlers in §2's ratchet. |
+| `stripeConnectWebhook.js` | `/api/stripe-connect-webhook` | **Per-practice Connect** webhook; resolves the tenant schema via `stripeConnect.recordCheckoutPayment`. |
+| `cardPayments.js` | `/api/card-payments` | A practice connecting its own Stripe account (Connect onboarding). Admins only. |
+| `publicProfile.js` | `/p/:slug` | **Unauthenticated** public practice page — no `req.user`, resolves `control.tenants` itself. |
+| `shortLinks.js` | `/s/:code` · `/api/short-links` | Public short-link resolution plus staff link creation; does **cross-tenant** routing checks by design. |
+| `practiceProfile.js` | `/api/practice-profile` | Directory listing profile, provider consents, photos. |
+| `patient-portal.js` | `/api/patient-portal` | Patient-facing portal; tenant resolved from the portal session, not a staff JWT. |
+
+**By domain** (representative mounts):
+
+| Domain | Modules |
+|---|---|
+| **Clinical** | `homeopathy` (serves the repertory — there is no separate `repertory` route) · `herbal` · `imaging` · `psychotherapyNotes` · `groupSessions` · `sickNotes` · `intake-forms` · `form-management` · `outcomeMeasures` · `medMonitoring` · `mealPlans` · `diagnosis` |
+| **Scheduling** | `appointments` · `appointmentSeries` · `appointmentFees` · `bookingRequests` · `waitlist` · `calendar-sync` · `camps` · `camp-registrations` · `camp-reports` |
+| **RCM** | `claims` · `denials` · `eligibility` · `payment-postings` · `payments` · `insurance-payers` |
+| **Integrations** | `fhir` · `fhir-tracking` · `aiIntegrations` (`/api/ai`) · `integrationOAuth` · `laboratories` · `medical-codes` · `medications` |
+| **Ops & data** | `archive` · `archiveRules` · `backup` · `backupProviders` · `dataImport` (`/api/import`) · `audit` |
+| **Practice admin** | `accounts` · `inventory` · `licenses` · `locations` · `memberships` · `offerings` · `giftVouchers` · `campaigns` · `notificationSettings` |
 
 ---
 
@@ -759,9 +806,20 @@ graph TB
         VOL["volumes: pgdata · uploads-data<br/>network: aureoncare-net"]
     end
 
-    subgraph Supabase["Supabase Cloud"]
-        %% Database only. The app speaks the Postgres wire protocol; it uses no Supabase HTTP API.
-        PG_SB["PostgreSQL Database<br/>76 Tables"]
+    subgraph K8s["Model 3 — Kubernetes / Helm"]
+        CHART["helm/aureoncare"]
+        DEPL["backend-deployment · frontend-deployment<br/>services.yaml"]
+        CFG["configmap · secret"]
+        ING["ingress"]
+        HPA["hpa — autoscaling"]
+        PVC["pvc — uploads"]
+        PROF["values.saas.yaml<br/>values.customer-cloud.yaml<br/>values.onprem.yaml"]
+    end
+
+    subgraph Data["Data layer (per model)"]
+        PG_SB["Supabase PostgreSQL<br/>Postgres wire protocol only —<br/>no Supabase HTTP API"]
+        PG_LOCAL["in-cluster / in-compose<br/>postgres:15-alpine"]
+        REDIS["Redis — rate-limit store<br/>+ send quota (AC_RD_H / AC_RD_URL)"]
     end
 
     subgraph Onprem["On-Premises Lifecycle"]
@@ -770,24 +828,22 @@ graph TB
         ARGO["deployment/saas/argocd-app.yaml"]
     end
 
-    subgraph ExtAPIs["External APIs"]
-        OAUTH_EXT["OAuth Providers<br/>Google · Microsoft"]
-        HEALTH_APIS["Healthcare APIs<br/>LabCorp · Optum · SureScripts"]
-        VIDEO_APIS["Video APIs<br/>Zoom · Google Meet · Webex"]
-        EMAIL_SVC["Email Services<br/>SMTP · SendGrid"]
-    end
-
-    USER_BR -->|"HTTPS"| CDN_VERCEL
-    PATIENT_BR -->|"HTTPS"| CDN_VERCEL
-    CDN_VERCEL --> REACT_BUILD
-    REACT_BUILD -->|"API calls /api/*"| NODE_SLS
-    NODE_SLS --> API_FUNC
-    API_FUNC -->|"pg driver + SSL"| PG_SB
-    API_FUNC -->|"ioredis"| REDIS_INST
-    API_FUNC -->|"HTTPS"| OAUTH_EXT
-    API_FUNC -->|"HTTPS"| HEALTH_APIS
-    API_FUNC -->|"HTTPS"| VIDEO_APIS
-    API_FUNC -->|"SMTP/TLS"| EMAIL_SVC
+    Vercel --> PG_SB
+    Vercel --> REDIS
+    Compose --> PG_LOCAL
+    Compose --> REDIS
+    K8s --> CHART
+    CHART --> DEPL
+    CHART --> CFG
+    CHART --> ING
+    CHART --> HPA
+    CHART --> PVC
+    CHART --> PROF
+    K8s --> PG_LOCAL
+    Compose --> UA
+    UA --> AGENT
+    Onprem --> INST
+    K8s --> ARGO
 ```
 
 **Health check:** exactly one endpoint — `GET /health` (`backend/server.js:127`), pinging Postgres. Referenced by `vercel.json`, both Helm probes, and the compose healthcheck. There is **no `/api/health`**; the mobile client probes `['/health', '/api/health']` in order purely as proxy tolerance.
@@ -805,7 +861,7 @@ graph TB
         J2["2 · Docker Build Verification<br/>backend · frontend · update-agent<br/>GHA cache, no push"]
         J3["3 · Helm Lint<br/>chart + all 3 values files<br/>+ dry-run template render"]
         J4["4 · SEC-05 Tenant-Scoping Guard<br/>npm run check:tenant-scoping"]
-        J5["5 · SEC-05 Cross-Tenant Isolation Test<br/>postgres:16 service<br/>schema + migrations 063–073<br/>tenant fan-out<br/>isolation.test.js<br/>+ check-db-role.js (not superuser)"]
+        J5["5 · SEC-05 Cross-Tenant Isolation Test<br/>postgres:16 service<br/>baseline/000_baseline.sql + everything after<br/>via run-migrations.js, then tenant fan-out<br/>isolation.test.js<br/>+ check-db-role.js (not superuser)"]
     end
 
     subgraph REL[".github/workflows/release.yml — on v*.*.* tags"]
@@ -876,7 +932,7 @@ graph TB
 | **Clinic web** | React 18, CRA/craco, Tailwind, React Router v6 | Active |
 | **Mobile** | React Native 0.81, Expo SDK 54, React Navigation v7, TypeScript | Active |
 | **Platform console** | Static HTML/JS served by backend at `/platform` | Active |
-| **Backend** | Node.js 18, Express 4, 59 route modules, 20+ services | Active |
+| **Backend** | Node.js 18, Express 4, 107 route modules, 95 services, 11 middleware | Active |
 | **Database** | PostgreSQL — `public` + `control` + `template` + per-tenant schemas | Active |
 | **Tenancy** | Schema-per-tenant, `search_path` pinned per statement | Active |
 | **Cache** | Redis — rate-limit store + send quota | Partial (client commented out in `server.js`) |

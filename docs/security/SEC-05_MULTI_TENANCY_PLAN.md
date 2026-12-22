@@ -24,10 +24,17 @@ by record id only, never by an owner tied to `req.user`.
 
 **Model D — schema-per-tenant.** One Postgres schema per clinic, a shared `control`
 schema as the control plane, and a golden `template` schema that new tenants are
-stamped from. **Model C was not taken: there is no Row-Level Security anywhere in the
-codebase** (`grep -riE 'ROW LEVEL SECURITY|CREATE POLICY' --include=*.sql` → 0 hits).
-Isolation is the schema boundary plus `search_path`, enforced in application code and
-policed by CI — not by the database.
+stamped from. **Model C was not taken: no tenant isolation is enforced by Row-Level
+Security.** Isolation is the schema boundary plus `search_path`, enforced in application
+code and policed by CI — not by the database.
+
+> The one `ENABLE ROW LEVEL SECURITY` in the tree is **not** Model C. Migration
+> `133_push_devices.sql` enables RLS on `public.push_devices` and creates **no policy**,
+> which denies all access to roles that neither own the table nor bypass RLS; paired with
+> `REVOKE ALL ... FROM anon`, it exists to keep Supabase's PostgREST `anon` role out of a
+> table the API only ever reaches through its own pool. No policy keyed on a tenant or
+> practice exists on any PHI table, so a query that forgets its scoping is still
+> unprotected by the database. `grep -riE 'CREATE POLICY' --include=*.sql` → 0 hits.
 
 | Piece | Where |
 |---|---|
