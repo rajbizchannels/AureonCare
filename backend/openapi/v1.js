@@ -46,6 +46,7 @@ module.exports = {
     ].join('\n'),
     contact: { name: 'AureonCare support', url: 'https://app.aureoncare.tech/docs/', email: 'support@aureoncare.tech' },
     termsOfService: 'https://app.aureoncare.tech/terms.html',
+    license: { name: 'Proprietary — use under the AureonCare Terms of Service', url: 'https://app.aureoncare.tech/terms.html' },
   },
   servers: [{ url: 'https://app.aureoncare.tech/api/v1', description: 'Production' }],
   security: [{ apiKey: [] }],
@@ -157,7 +158,7 @@ module.exports = {
     '/webhooks/{id}/test': { post: op({ tags: ['Webhooks'], operationId: 'testWebhook', summary: 'Send a test event', ...secured('webhooks:manage'), parameters: [idParam('webhook endpoint')], responses: { 200: ok('What the endpoint answered.', { type: 'object', properties: { delivered: { type: 'boolean' }, status_code: { type: ['integer', 'null'] }, error: { type: ['string', 'null'] } } }) }, extraErrors: [404] }) },
     '/webhooks/{id}/deliveries': { get: op({ tags: ['Webhooks'], operationId: 'listWebhookDeliveries', summary: 'Recent deliveries', ...secured('webhooks:manage'), parameters: [idParam('webhook endpoint'), q('limit', 'Up to 200.', { type: 'integer', default: 50 })], responses: { 200: ok('Deliveries, newest first.', list('WebhookDelivery')) }, extraErrors: [404] }) },
 
-    '/fhir/metadata': { get: { tags: ['FHIR R4'], operationId: 'fhirCapabilities', summary: 'CapabilityStatement', security: [], responses: { 200: fhirJson('What this FHIR server supports. No key needed.') } } },
+    '/fhir/metadata': { get: { tags: ['FHIR R4'], operationId: 'fhirCapabilities', summary: 'CapabilityStatement', security: [], responses: { 200: fhirJson('What this FHIR server supports. No key needed.'), 429: R('RateLimited') } } },
     '/fhir/Patient': { get: { operationId: 'fhirSearchPatient', ...fhirOp('patients:read', 'Search Patient', ['_id', 'family', 'given', 'name', 'birthdate', 'email', 'phone', 'identifier', '_count', '_offset'].map((n) => q(n, `FHIR search parameter \`${n}\`.`))) } },
     '/fhir/Patient/{id}': { get: { operationId: 'fhirReadPatient', ...fhirOp('patients:read', 'Read Patient', [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }]) } },
     '/fhir/Practitioner': { get: { operationId: 'fhirSearchPractitioner', ...fhirOp('practice:read', 'Search Practitioner', ['_id', 'family', 'name', '_count', '_offset'].map((n) => q(n, `FHIR search parameter \`${n}\`.`))) } },
@@ -170,6 +171,7 @@ module.exports = {
   webhooks: {
     event: {
       post: {
+        operationId: 'receiveEvent',
         summary: 'An event at the practice',
         description: 'Sent to each endpoint subscribed to the event type, signed per Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`). Answer 2xx within 10 seconds. The payload holds ids only; fetch the record with your key.',
         parameters: [
