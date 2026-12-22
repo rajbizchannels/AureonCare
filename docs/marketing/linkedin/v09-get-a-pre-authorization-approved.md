@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 09
 
 **Based on:** Video 9, *Get a pre-authorization approved*
-(`docs/demo/video-library/wave2/v09-get-a-pre-authorization-approved.*`, 2:31)
+(`docs/demo/video-library/wave2/v09-get-a-pre-authorization-approved.*`, 2:32)
 **Video reference:** https://youtu.be/biesDHsSbeM
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
@@ -15,13 +15,15 @@ for whoever publishes and does not get pasted anywhere.
 > share token is not used — it is a share-attribution token tied to whoever
 > copied a link, and does not belong in published copy.
 >
-> **One thing still to settle — the runtime is contested in the repository.**
-> The per-video metadata file says **2:31**; the Wave 2 playlist description in
-> `docs/demo/video-library/wave2/YOUTUBE_UPLOAD_COPY.md` says **2:14**. The
-> subtitle file's last cue ends at 2:27 and runs on for about nine seconds
-> after it, which corroborates the metadata. **2:31 is used below.** One of
-> those two files is wrong and should be corrected at source — the playlist
-> total of 19:45 is built from the smaller figures.
+> **The runtime is settled: 2:32**, the duration YouTube reports for the
+> published video. Neither repository figure was right. The per-video metadata
+> says 2:31 — one second low, because it truncates the encoded length where
+> YouTube rounds up; that pattern holds for all nine videos checked. The Wave 2
+> playlist description in `docs/demo/video-library/wave2/YOUTUBE_UPLOAD_COPY.md`
+> says 2:14, which is not a rounding difference but a stale figure from an
+> earlier cut. Every issue in this newsletter now quotes the published duration,
+> because that is the number a reader can check. See the README for what still
+> needs correcting in `docs/demo`.
 
 > **This is the first issue of Wave 2.** The series changes character here: Wave
 > 1 taught a new clinic the product, Wave 2 is for people who already use it and

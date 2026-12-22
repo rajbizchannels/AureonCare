@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 01
 
 **Based on:** Video 1, *Find your way around AureonCare*
-(`docs/demo/video-library/wave1/v01-find-your-way-around-aureoncare.*`, 2:21)
+(`docs/demo/video-library/wave1/v01-find-your-way-around-aureoncare.*`, 2:42)
 **Video reference:** https://youtu.be/sIyC7a0o5H0
 **Call to action:** https://app.aureoncare.tech
 
@@ -123,7 +123,7 @@ Onboarding cost is not paid once. It is paid per person, forever — every new h
 
 So the first video in our Getting Started series does not tour features. It teaches the model: three panes, one search box, a top bar that does not move. Two minutes, with chapters and proper subtitles, so it can be watched at a desk with the sound off before a shift starts.
 
-It is video 1 of 8. The other seven cover registering a patient, booking an appointment, reading your day on the dashboard, documenting a visit, running a telehealth call, creating and submitting a claim, and what your patients see in their own portal. Under eighteen minutes for the set.
+It is video 1 of 8. The other seven cover registering a patient, booking an appointment, reading your day on the dashboard, documenting a visit, running a telehealth call, creating and submitting a claim, and what your patients see in their own portal. Just over eighteen minutes for the set.
 
 Where to start, by role:
 
@@ -230,5 +230,7 @@ NODE_PATH=$(npm root -g) node docs/marketing/linkedin/build-assets.js v01
 Every claim in the body traces to the video or its script — the three panes and
 the `workspace ▸ module` convention, universal search across patients,
 appointments, claims and tasks, the bell, contextual help, the theme switch and
-the assistant, the 2:21 runtime, and the eight-video / 17:50 series shape. No
+the assistant, and the eight-video series shape. Runtimes are the durations
+YouTube reports for the published videos (2:42 here, 18:18 across Wave 1), not
+the figures in the repository, which disagree with each other. No
 statistics are quoted, because none in the source material are ours to quote.

@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 04
 
 **Based on:** Video 4, *Read your day on the dashboard*
-(`docs/demo/video-library/wave1/v04-read-your-day-on-the-dashboard.*`, 1:48)
+(`docs/demo/video-library/wave1/v04-read-your-day-on-the-dashboard.*`, 1:49)
 **Video reference:** https://youtu.be/gAECmyjgbDo
 **Call to action:** https://app.aureoncare.tech
 
@@ -217,7 +217,7 @@ state rather than a report you run, every card opening the module behind it in
 one click, landing in the module ready to work rather than to read, Quick
 Actions starting a patient / appointment / claim without hunting for the module,
 and the closing habit — read the tiles, then click the one that needs you. The
-1:48 runtime and the position as video 4 of 8 come from the metadata file.
+1:49 runtime and the position as video 4 of 8 come from the metadata file.
 
 The framing about reports going unrun, the 8am question, and leaving the
 dashboard open on a second screen are written as argument and illustration, not

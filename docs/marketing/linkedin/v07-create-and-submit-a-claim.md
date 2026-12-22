@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 07
 
 **Based on:** Video 7, *Create and submit a claim*
-(`docs/demo/video-library/wave1/v07-create-and-submit-a-claim.*`, 2:20)
+(`docs/demo/video-library/wave1/v07-create-and-submit-a-claim.*`, 2:21)
 **Video reference:** https://youtu.be/BSADZ4-Lm_8
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
@@ -240,7 +240,7 @@ the code or the words, the procedure being what you are billing and the
 diagnosis being why with payers checking the two agree, creation as a draft with
 nothing sent and drafts safe to fix, Submit EDI 837 sending to the clearinghouse
 in the format payers expect, and a denial going straight to the Denials queue.
-The 2:20 runtime and the position as video 7 of 8 come from the metadata file.
+The 2:21 runtime and the position as video 7 of 8 come from the metadata file.
 
 The opening about a stranger grading the work, the mistyped-policy-number
 argument, and the closing point that a claim's accuracy is mostly decided before

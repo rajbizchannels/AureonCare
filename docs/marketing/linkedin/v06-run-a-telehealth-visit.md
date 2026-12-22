@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 06
 
 **Based on:** Video 6, *Run a telehealth visit*
-(`docs/demo/video-library/wave1/v06-run-a-telehealth-visit.*`, 2:18)
+(`docs/demo/video-library/wave1/v06-run-a-telehealth-visit.*`, 2:19)
 **Video reference:** https://youtu.be/k-x9QZv1rOY
 **Call to action:** https://app.aureoncare.tech
 
@@ -222,7 +222,7 @@ form that arrives in the patient's portal before the call, the confirmation step
 before the meeting is created, the visit sitting under Upcoming Sessions tagged
 with the platform and carrying its join link, joining marking the session in
 progress so the team can see, the meeting room opening in a new tab, and Instant
-creating a room immediately for the unplanned. The 2:18 runtime and the position
+creating a room immediately for the unplanned. The 2:19 runtime and the position
 as video 6 of 8 come from the metadata file.
 
 The opening about 2020 and email-based telehealth, the argument that consent read

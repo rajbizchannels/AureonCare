@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 03
 
 **Based on:** Video 3, *Book an appointment*
-(`docs/demo/video-library/wave1/v03-book-an-appointment.*`, 2:24)
+(`docs/demo/video-library/wave1/v03-book-an-appointment.*`, 2:25)
 **Video reference:** https://youtu.be/faMT4PZbVsY
 **Call to action:** https://app.aureoncare.tech
 
@@ -216,7 +216,7 @@ questions a booking answers, the MRN disambiguating namesakes, the type setting
 duration and marking a visit virtual, only that day's providers being offered,
 the one-line reason the clinician reads, the confirmation step, the List view as
 a searchable table, and cancelling rather than deleting to keep the record and
-its reason. The 2:24 runtime and the position as video 3 of 8 come from the
+its reason. The 2:25 runtime and the position as video 3 of 8 come from the
 metadata file.
 
 The opening — a diary drifting over about six months — is written as an

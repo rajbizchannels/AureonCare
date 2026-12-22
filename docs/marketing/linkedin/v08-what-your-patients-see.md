@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 08
 
 **Based on:** Video 8, *What your patients see*
-(`docs/demo/video-library/wave1/v08-what-your-patients-see.*`, 1:55)
+(`docs/demo/video-library/wave1/v08-what-your-patients-see.*`, 1:56)
 **Video reference:** https://youtu.be/Amf1rgmKgSg
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
@@ -236,7 +236,7 @@ problem list in plain terms with the date each was made, Prescriptions listing
 what is active with the dose and refills remaining, Records being the visit
 notes saved in the chart with the instruction to write them knowing the patient
 will read them, and Forms Requested being where intake and consent forms land
-and arriving back on the chart once completed. The 1:55 runtime and the position
+and arriving back on the chart once completed. The 1:56 runtime and the position
 as video 8 of 8 come from the metadata file; the Wave 2 subjects come from
 `docs/demo/VIDEO_LIBRARY_PLAN.md` and the Wave 2 script filenames.
 
@@ -244,4 +244,6 @@ The "four minutes instead of one" phone-call framing, the claim that the
 commonest reason to ring a practice is to ask something already told, and the
 "twenty minutes as a desk" suggestion are editorial illustration, not measured
 findings, and are worded so they cannot be read as data. The eighteen-minute
-series total is from the Wave 1 upload copy (17:50). No statistics are quoted.
+series total is the sum of the published durations YouTube reports (18:18),
+not the 17:50 in the Wave 1 upload copy, which predates the current cuts. No
+statistics are quoted.

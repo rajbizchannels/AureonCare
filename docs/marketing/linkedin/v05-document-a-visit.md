@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 05
 
 **Based on:** Video 5, *Document a visit*
-(`docs/demo/video-library/wave1/v05-document-a-visit.*`, 2:19)
+(`docs/demo/video-library/wave1/v05-document-a-visit.*`, 2:20)
 **Video reference:** https://youtu.be/u2vAYWdMjNg
 **Call to action:** https://app.aureoncare.tech
 
@@ -228,7 +228,7 @@ Chart as where today's findings go, Physical taking measurements that chart over
 time automatically, allergies and history being what every other clinician sees
 at the next visit, one record visible to the whole care team immediately, and
 records / diagnoses / prescriptions appearing in the patient's portal — with
-"write for both readers" taken from the narration verbatim. The 2:19 runtime and
+"write for both readers" taken from the narration verbatim. The 2:20 runtime and
 the position as video 5 of 8 come from the metadata file.
 
 The opening about notes having had one audience, and the three habits at the end

@@ -35,11 +35,37 @@ posting a payment, quote to invoice, e-prescribing, lab orders, recording a
 diagnosis, scheduling setup. Unlike Wave 1 it is not meant to be read end to
 end, so each issue should stand alone rather than assume the one before it.
 
-**A runtime conflict to settle.** For V09 the per-video metadata says 2:31 and
-the Wave 2 `YOUTUBE_UPLOAD_COPY.md` playlist description says 2:14; the subtitle
-track corroborates the metadata. Issue 09 uses 2:31. One of those files is wrong
-at source, and the playlist's 19:45 total is built from the smaller numbers —
-worth checking the other seven before more issues inherit a bad figure.
+**Runtimes come from YouTube, not the repository.** Every issue quotes the
+duration YouTube reports for the published video, because that is the number a
+reader can check by clicking the link.
+
+The repository's two sources both disagree with it, in different ways:
+
+| | YouTube | `*.metadata.md` | playlist copy |
+| --- | --- | --- | --- |
+| V01 Find your way around | 2:42 | 2:41 | 2:21 |
+| V02 Register a new patient | 2:26 | 2:25 | 2:25 |
+| V03 Book an appointment | 2:25 | 2:24 | 2:24 |
+| V04 Read your day | 1:49 | 1:48 | 1:46 |
+| V05 Document a visit | 2:20 | 2:19 | 2:19 |
+| V06 Telehealth visit | 2:19 | 2:18 | 2:25 |
+| V07 Submit a claim | 2:21 | 2:20 | 2:18 |
+| V08 What patients see | 1:56 | 1:55 | 1:52 |
+| V09 Pre-authorization | 2:32 | 2:31 | 2:14 |
+
+The **metadata files are consistently one second low** — they truncate the
+encoded length where YouTube rounds up. That is a presentation difference, not
+an error, and it is harmless as long as nobody publishes those figures as the
+runtime a viewer will see.
+
+The **playlist descriptions are stale in six of the nine** (V01, V04, V06, V07,
+V08, V09), by up to eighteen seconds. Those are not rounding; they are figures
+from earlier cuts, and the Wave 1 total of 17:50 and the Wave 2 total of 19:45
+are built from them. Wave 1 actually runs **18:18**.
+
+Fixing those files is a `docs/demo` job and belongs on a branch that carries
+`docs/demo`, not this one. Nothing here depends on it — the newsletter already
+uses the published figures.
 
 Each issue file is a publishing document, not a draft: fenced blocks are pasted
 verbatim into LinkedIn, everything outside them is production notes. Assets are
