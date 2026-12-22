@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { X, Zap, Mail, MessageCircle } from 'lucide-react';
+import React, { useEffect, useState, useCallback } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
+import { X, MessageCircle, ToggleLeft, ToggleRight } from 'lucide-react';
 import { getTranslations } from '../../config/translations';
 import ConfirmationModal from './ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
@@ -22,8 +23,9 @@ const SettingsModal = ({
   api,
   addNotification
 }) => {
-  const { logModalOpen, logModalClose, logError, startAction } = useAudit();
+  const { logModalOpen, logModalClose, startAction } = useAudit();
   const t = getTranslations(language);
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   const [whatsappEnabled, setWhatsappEnabled] = useState(false);
   const [loadingWhatsApp, setLoadingWhatsApp] = useState(true);
   const [whatsappPhoneNumber, setWhatsappPhoneNumber] = useState('');
@@ -69,7 +71,7 @@ const SettingsModal = ({
   }, [user.id, user.role, user.phone, api]);
 
   // Handle close with audit logging
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     logModalClose('SettingsModal', {
       module: 'Settings',
       metadata: {
@@ -77,7 +79,7 @@ const SettingsModal = ({
       },
     });
     onClose();
-  };
+  }, [logModalClose, onClose, user?.role]);
 
   // ESC key handler
   useEffect(() => {
@@ -108,7 +110,9 @@ const SettingsModal = ({
   };
 
   const handleActualSubmit = async () => {
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
     await addNotification('success', t.settingsSaved);
     handleClose();
   };
@@ -152,7 +156,7 @@ const SettingsModal = ({
                       handleClose();
                       setCurrentModule('admin');
                     }}
-                    className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors text-white"
+                    className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors text-white"
                   >
                     {t.openAdminPanel}
                   </button>
@@ -170,22 +174,15 @@ const SettingsModal = ({
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.receiveEmailUpdates}</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!((user.preferences?.emailNotifications ?? true))}
                     type="button"
                     onClick={async () => {
                       const newValue = !(user.preferences?.emailNotifications ?? true);
                       await updateUserPreferences({ emailNotifications: newValue });
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      (user.preferences?.emailNotifications ?? true)
-                        ? 'bg-blue-500'
-                        : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        (user.preferences?.emailNotifications ?? true) ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(user.preferences?.emailNotifications ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
                 <div className="flex items-center justify-between">
@@ -194,26 +191,19 @@ const SettingsModal = ({
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.getTextReminders}</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!((user.preferences?.smsAlerts ?? true))}
                     type="button"
                     onClick={async () => {
                       const newValue = !(user.preferences?.smsAlerts ?? true);
                       await updateUserPreferences({ smsAlerts: newValue });
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      (user.preferences?.smsAlerts ?? true)
-                        ? 'bg-blue-500'
-                        : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        (user.preferences?.smsAlerts ?? true) ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(user.preferences?.smsAlerts ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-                {/* WhatsApp Notifications - Patient only */}
-                {user.role === 'patient' && (
+                {/* WhatsApp Notifications - Patient only; not for US practices */}
+                {user.role === 'patient' && whatsappAvailable && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
@@ -226,6 +216,7 @@ const SettingsModal = ({
                         </div>
                       </div>
                       <button
+                        role="switch" aria-checked={!!(whatsappEnabled)}
                         disabled={loadingWhatsApp}
                         onClick={async () => {
                           const newValue = !whatsappEnabled;
@@ -239,17 +230,9 @@ const SettingsModal = ({
                             await addNotification('alert', 'Failed to update WhatsApp preference');
                           }
                         }}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 ${
-                          whatsappEnabled
-                            ? 'bg-green-500'
-                            : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                        } ${loadingWhatsApp ? 'opacity-50 cursor-not-allowed' : ''}`}
+                        className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                       >
-                        <span
-                          className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                            whatsappEnabled ? 'translate-x-6' : 'translate-x-1'
-                          }`}
-                        />
+                        {(whatsappEnabled) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                       </button>
                     </div>
 
@@ -271,7 +254,7 @@ const SettingsModal = ({
                               : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400'
                           }`}
                         />
-                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           {t.whatsappPhoneHint || 'Include country code (e.g., +1 for US)'}
                         </p>
                       </div>
@@ -284,22 +267,15 @@ const SettingsModal = ({
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.browserNotifications}</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!((user.preferences?.pushNotifications ?? true))}
                     type="button"
                     onClick={async () => {
                       const newValue = !(user.preferences?.pushNotifications ?? true);
                       await updateUserPreferences({ pushNotifications: newValue });
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      (user.preferences?.pushNotifications ?? true)
-                        ? 'bg-blue-500'
-                        : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        (user.preferences?.pushNotifications ?? true) ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(user.preferences?.pushNotifications ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
               </div>
@@ -315,23 +291,16 @@ const SettingsModal = ({
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.useDarkTheme}</p>
                   </div>
                   <button
+                    role="switch" aria-checked={!!(theme === 'dark')}
                     type="button"
                     onClick={async () => {
                       const isDark = theme !== 'dark';
                       setTheme(isDark ? 'dark' : 'light');
                       await updateUserPreferences({ darkMode: isDark });
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      theme === 'dark'
-                        ? 'bg-blue-500'
-                        : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        theme === 'dark' ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(theme === 'dark') ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
               </div>
@@ -347,7 +316,7 @@ const SettingsModal = ({
                       <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.twoFactorAuth}</p>
                       <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.enhancedSecurity}</p>
                     </div>
-                    <span className="px-3 py-1 bg-green-500/20 text-green-400 rounded-lg text-sm">{t.enabled}</span>
+                    <span className="px-3 py-1 bg-green-500/20 text-green-700 dark:text-green-400 rounded-lg text-sm">{t.enabled}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <div>

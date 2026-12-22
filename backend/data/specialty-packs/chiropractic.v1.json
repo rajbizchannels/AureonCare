@@ -1,0 +1,375 @@
+{
+  "code": "chiropractic",
+  "version": 1,
+  "label": "Chiropractic",
+  "description": "Starting configuration for a chiropractic clinic: new-patient examination, adjustments and maintenance care, spinal manipulation codes, a new-patient intake and consent to treatment. Pairs with body-region charting for subluxations and restricted motion.",
+  "modules": {
+    "hide": [
+      "camps",
+      "clinicalServices"
+    ]
+  },
+  "terminology": {
+    "provider": "Chiropractor",
+    "providers": "Chiropractors",
+    "appointment": "Visit",
+    "appointments": "Visits"
+  },
+  "appointmentTypes": [
+    {
+      "name": "New Patient Examination",
+      "durationMinutes": 45,
+      "color": "#2563EB",
+      "displayOrder": 10
+    },
+    {
+      "name": "Report of Findings",
+      "durationMinutes": 20,
+      "color": "#7C3AED",
+      "displayOrder": 20
+    },
+    {
+      "name": "Adjustment",
+      "durationMinutes": 15,
+      "color": "#059669",
+      "displayOrder": 30
+    },
+    {
+      "name": "Extended Treatment",
+      "durationMinutes": 30,
+      "color": "#0D9488",
+      "displayOrder": 40
+    },
+    {
+      "name": "Re-examination",
+      "durationMinutes": 30,
+      "color": "#D97706",
+      "displayOrder": 50
+    },
+    {
+      "name": "Maintenance Care",
+      "durationMinutes": 15,
+      "color": "#64748B",
+      "displayOrder": 60
+    }
+  ],
+  "serviceCategories": [
+    {
+      "name": "Examination",
+      "icon": "clipboard-list",
+      "displayOrder": 10
+    },
+    {
+      "name": "Manipulation",
+      "icon": "activity",
+      "displayOrder": 20
+    },
+    {
+      "name": "Soft Tissue and Rehabilitation",
+      "icon": "dumbbell",
+      "displayOrder": 30
+    },
+    {
+      "name": "Treatment Plans",
+      "icon": "calendar-range",
+      "displayOrder": 40
+    }
+  ],
+  "offerings": [
+    {
+      "name": "New Patient Examination",
+      "categoryName": "Examination",
+      "durationMinutes": 45,
+      "cptCodes": [
+        "99203"
+      ]
+    },
+    {
+      "name": "Re-examination",
+      "categoryName": "Examination",
+      "durationMinutes": 30,
+      "cptCodes": [
+        "99213"
+      ]
+    },
+    {
+      "name": "Spinal Manipulation, 1-2 Regions",
+      "categoryName": "Manipulation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "98940"
+      ]
+    },
+    {
+      "name": "Spinal Manipulation, 3-4 Regions",
+      "categoryName": "Manipulation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "98941"
+      ]
+    },
+    {
+      "name": "Spinal Manipulation, 5 Regions",
+      "categoryName": "Manipulation",
+      "durationMinutes": 20,
+      "cptCodes": [
+        "98942"
+      ]
+    },
+    {
+      "name": "Extraspinal Manipulation",
+      "categoryName": "Manipulation",
+      "durationMinutes": 10,
+      "cptCodes": [
+        "98943"
+      ]
+    },
+    {
+      "name": "Manual Therapy / Soft Tissue",
+      "categoryName": "Soft Tissue and Rehabilitation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97140"
+      ]
+    },
+    {
+      "name": "Therapeutic Exercise",
+      "categoryName": "Soft Tissue and Rehabilitation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97110"
+      ]
+    },
+    {
+      "name": "Neuromuscular Re-education",
+      "categoryName": "Soft Tissue and Rehabilitation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97112"
+      ]
+    },
+    {
+      "name": "Mechanical Traction",
+      "categoryName": "Soft Tissue and Rehabilitation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97012"
+      ]
+    },
+    {
+      "name": "Electrical Stimulation",
+      "categoryName": "Soft Tissue and Rehabilitation",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "97014"
+      ]
+    },
+    {
+      "name": "Corrective Care Plan (12 visits)",
+      "categoryName": "Treatment Plans",
+      "durationMinutes": 15,
+      "cptCodes": [
+        "98941"
+      ]
+    }
+  ],
+  "formTemplates": [
+    {
+      "slug": "chiropractic-new-patient",
+      "name": "Chiropractic New Patient Intake",
+      "templateType": "onboarding",
+      "categorySlug": "onboarding",
+      "version": "1.0",
+      "languages": [
+        "en"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "fields": [
+        {
+          "id": "main_complaint",
+          "type": "textarea",
+          "label": "What brings you in today?",
+          "required": true
+        },
+        {
+          "id": "areas",
+          "type": "checkboxes",
+          "label": "Where do you feel it?",
+          "options": [
+            "Neck",
+            "Upper back",
+            "Lower back",
+            "Shoulder",
+            "Arm or hand",
+            "Hip",
+            "Leg or foot",
+            "Headache",
+            "Jaw"
+          ],
+          "required": true
+        },
+        {
+          "id": "onset",
+          "type": "select",
+          "label": "How did it start?",
+          "options": [
+            "Gradually",
+            "Suddenly",
+            "After an accident or fall",
+            "After lifting or exercise",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "duration",
+          "type": "text",
+          "label": "How long have you had it?"
+        },
+        {
+          "id": "pain_now",
+          "type": "scale",
+          "label": "Pain right now, out of 10"
+        },
+        {
+          "id": "pain_worst",
+          "type": "scale",
+          "label": "Pain at its worst, out of 10"
+        },
+        {
+          "id": "radiating",
+          "type": "radio",
+          "label": "Does pain travel into an arm or leg?",
+          "options": [
+            "No",
+            "Yes, arm",
+            "Yes, leg"
+          ]
+        },
+        {
+          "id": "red_flags",
+          "type": "checkboxes",
+          "label": "Have you had any of these? (tell us before treatment)",
+          "options": [
+            "Loss of bladder or bowel control",
+            "Numbness around the groin",
+            "Unexplained weight loss",
+            "Fever with back pain",
+            "History of cancer",
+            "Recent significant trauma",
+            "Osteoporosis",
+            "Blood-thinning medication",
+            "None of these"
+          ],
+          "required": true
+        },
+        {
+          "id": "previous_care",
+          "type": "textarea",
+          "label": "Previous chiropractic, physiotherapy or other treatment for this"
+        },
+        {
+          "id": "work_activity",
+          "type": "textarea",
+          "label": "Your work and daily activities"
+        },
+        {
+          "id": "goals",
+          "type": "textarea",
+          "label": "What would you like to be able to do again?"
+        }
+      ]
+    },
+    {
+      "slug": "chiropractic-treatment-consent",
+      "name": "Consent to Chiropractic Treatment",
+      "templateType": "consent",
+      "categorySlug": "consent",
+      "version": "1.0",
+      "languages": [
+        "en"
+      ],
+      "complianceTags": [
+        "HIPAA"
+      ],
+      "requireSignature": true,
+      "fields": [
+        {
+          "id": "intro",
+          "type": "paragraph",
+          "label": "Chiropractic care may include spinal and joint manipulation (adjustments), soft-tissue work, exercise and other therapies. Your chiropractor will explain the findings, the proposed care, the alternatives and the risks before treatment."
+        },
+        {
+          "id": "risks",
+          "type": "paragraph",
+          "label": "Common effects are temporary soreness or stiffness. Rare but serious risks include fractures in weakened bone, disc injury and, very rarely, stroke after neck manipulation. You may ask questions and may decline or stop any part of the treatment at any time."
+        },
+        {
+          "id": "understood",
+          "type": "checkbox",
+          "label": "I have read and understood this, and my questions have been answered.",
+          "required": true
+        },
+        {
+          "id": "consent",
+          "type": "checkbox",
+          "label": "I consent to examination and chiropractic treatment.",
+          "required": true
+        },
+        {
+          "id": "signature",
+          "type": "signature",
+          "label": "Signature",
+          "required": true
+        },
+        {
+          "id": "date",
+          "type": "date",
+          "label": "Date",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "codeSets": {
+    "icd10": [
+      "M99.01",
+      "M99.02",
+      "M99.03",
+      "M99.04",
+      "M54.2",
+      "M54.6",
+      "M54.50",
+      "M53.3",
+      "M62.830",
+      "G44.209",
+      "S13.4XXA",
+      "S33.5XXA"
+    ],
+    "cpt": [
+      "98940",
+      "98941",
+      "98942",
+      "98943",
+      "97140",
+      "97110",
+      "97112",
+      "97012",
+      "97014",
+      "99203",
+      "99213"
+    ]
+  },
+  "settings": {
+    "defaultAppointmentDuration": 15,
+    "slotIntervalMinutes": 15
+  },
+  "reports": {
+    "show": [
+      "clinical",
+      "operational",
+      "financial"
+    ]
+  }
+}

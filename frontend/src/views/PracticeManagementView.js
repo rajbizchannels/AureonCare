@@ -1,4 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { showToast } from '../utils/toast';
+import BookingRequestsPanel from '../components/scheduling/BookingRequestsPanel';
+import SickNoteRequestsQueue from '../components/scheduling/SickNoteRequestsQueue';
 import { Plus, List, Calendar, Eye, Edit, Trash2, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Search, Filter, X, Clock, User, CheckCircle, Bell, Video, Loader2, RefreshCw } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
@@ -102,6 +105,9 @@ const PracticeManagementView = ({
     if (appointmentViewType === 'waitlist') {
       loadWaitlist();
     }
+    // Deliberate triggers: the view and the status filter. loadWaitlist is a new function on
+    // every render; listing it would refetch after every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appointmentViewType, waitlistStatusFilter]);
 
   const handleConfirmAppointment = (entry) => {
@@ -300,10 +306,10 @@ const PracticeManagementView = ({
 
   // Helper function to get appointments for a specific date
   const getAppointmentsForDate = (date) => {
-    return filteredAppointments.filter(apt => {
-      const aptDate = getAppointmentDateTime(apt);
-      return aptDate.toDateString() === date.toDateString();
-    });
+    // A day reads top to bottom from the earliest visit, whatever order the list uses.
+    return filteredAppointments
+      .filter(apt => getAppointmentDateTime(apt).toDateString() === date.toDateString())
+      .sort((a, b) => getAppointmentDateTime(a) - getAppointmentDateTime(b));
   };
 
   // Get current week dates
@@ -389,6 +395,10 @@ const PracticeManagementView = ({
       />
 
     <div className="space-y-6">
+      {/* Guest bookings from the public booking page, waiting to be confirmed. */}
+      <BookingRequestsPanel theme={theme} api={api} addNotification={addNotification}
+        onChanged={() => api.getAppointments().then((a) => setAppointments && setAppointments(a)).catch(() => {})} />
+      <SickNoteRequestsQueue theme={theme} api={api} addNotification={addNotification} />
       <div className="flex items-center justify-end flex-wrap gap-4">
         <div className="flex items-center gap-3">
           {/* View Type Toggle */}
@@ -397,7 +407,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('list')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'list'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -408,7 +418,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('calendar')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'calendar'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -419,7 +429,7 @@ const PracticeManagementView = ({
               onClick={() => setAppointmentViewType('waitlist')}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md transition-colors ${
                 appointmentViewType === 'waitlist'
-                  ? 'bg-cyan-500 text-white'
+                  ? 'bg-cyan-700 text-white'
                   : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -435,7 +445,7 @@ const PracticeManagementView = ({
                 onClick={() => setCalendarViewType('day')}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
                   calendarViewType === 'day'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-purple-600 text-white'
                     : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -445,7 +455,7 @@ const PracticeManagementView = ({
                 onClick={() => setCalendarViewType('week')}
                 className={`px-3 py-1.5 rounded-md transition-colors ${
                   calendarViewType === 'week'
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-purple-600 text-white'
                     : theme === 'dark' ? 'text-slate-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
@@ -474,7 +484,7 @@ const PracticeManagementView = ({
             onClick={() => setShowFilters(!showFilters)}
             className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
               showFilters
-                ? 'bg-purple-500 text-white'
+                ? 'bg-purple-600 text-white'
                 : theme === 'dark'
                   ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -591,14 +601,19 @@ const PracticeManagementView = ({
       {/* Appointment Form */}
       {showForm === 'appointment' && (
         <div className={`mb-6 p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-white border-gray-300'}`}>
+          {/* `user` is passed so a doctor scheduling from the practice calendar is
+              defaulted into the provider field rather than the first provider listed. */}
           <NewAppointmentForm
             theme={theme}
             api={api}
             patients={patients}
             users={users}
+            user={user}
             onClose={() => setShowForm(null)}
-            onSuccess={(newAppointment) => {
-              setAppointments([...appointments, newAppointment]);
+            onSuccess={(newAppointment, extra) => {
+              // A recurring series returns every session; add them all.
+              const added = (extra && Array.isArray(extra.appointments) && extra.appointments.length) ? extra.appointments : [newAppointment];
+              setAppointments([...appointments.filter((a) => !added.some((n) => n.id === a.id)), ...added]);
               setShowForm(null);
             }}
             addNotification={addNotification}
@@ -693,9 +708,9 @@ const PracticeManagementView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{appointmentType}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                          apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                         }`}>
-                          {apt.status}
+                          {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                         </span>
                       </td>
                       <td className="px-6 py-4">
@@ -747,7 +762,7 @@ const PracticeManagementView = ({
                                   await addNotification('alert', t.appointmentDeletedSuccessfully || 'Appointment deleted successfully');
                                 } catch (err) {
                                   console.error('Error deleting appointment:', err);
-                                  alert(t.failedToDeleteAppointment || 'Failed to delete appointment');
+                                  showToast('alert', t.failedToDeleteAppointment || 'Failed to delete appointment');
                                 }
                               }
                             }}
@@ -852,7 +867,7 @@ const PracticeManagementView = ({
                           : theme === 'dark' ? 'bg-slate-800/50 border-slate-700 hover:bg-slate-800' : 'bg-white border-gray-300 hover:bg-gray-50'
                       }`}
                     >
-                      <div className={`text-sm font-semibold mb-2 ${isToday ? 'text-cyan-400' : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      <div className={`text-sm font-semibold mb-2 ${isToday ? (theme === 'dark' ? 'text-cyan-400' : 'text-cyan-700') : theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {date.getDate()}
                       </div>
                       <div className="space-y-1">
@@ -876,6 +891,7 @@ const PracticeManagementView = ({
                             >
                               <div className="font-semibold truncate">{formatTime(aptDateTime)}</div>
                               <div className="truncate">{patientName}</div>
+                              {apt.responded_via === 'whatsapp' ? <div className="truncate opacity-80">{`${apt.status === 'confirmed' ? 'Confirmed' : 'Answered'} via WhatsApp`}</div> : null}
                             </div>
                           );
                         })}
@@ -948,9 +964,9 @@ const PracticeManagementView = ({
                         {/* Right: status badge + action buttons */}
                         <div className="flex items-center gap-2 shrink-0">
                           <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                            apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                           }`}>
-                            {apt.status}
+                            {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                           </span>
                           {/* Video button — only for Telehealth appointments, providers/patients only */}
                           {!['completed', 'cancelled', 'canceled'].includes((apt.status || '').toLowerCase()) &&
@@ -999,7 +1015,7 @@ const PracticeManagementView = ({
                                   await addNotification('alert', t.appointmentDeletedSuccessfully || 'Appointment deleted successfully');
                                 } catch (err) {
                                   console.error('Error deleting appointment:', err);
-                                  alert(t.failedToDeleteAppointment || 'Failed to delete appointment');
+                                  showToast('alert', t.failedToDeleteAppointment || 'Failed to delete appointment');
                                 }
                               }
                             }}
@@ -1129,7 +1145,7 @@ const PracticeManagementView = ({
                       <div className="flex items-center gap-3 flex-wrap">
                         {getStatusBadge(entry.status)}
                         {entry.priority && getPriorityBadge(entry.priority)}
-                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <span className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           Added: {formatDate(entry.createdAt)}
                         </span>
                       </div>
@@ -1141,7 +1157,7 @@ const PracticeManagementView = ({
                         <>
                           <button
                             onClick={() => handleConfirmAppointment(entry)}
-                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                             title="Confirm & Schedule"
                           >
                             <CheckCircle className="w-4 h-4" />
@@ -1152,7 +1168,7 @@ const PracticeManagementView = ({
                             className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                               theme === 'dark'
                                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                                : 'bg-blue-500 hover:bg-blue-600 text-white'
+                                : 'bg-blue-600 hover:bg-blue-700 text-white'
                             }`}
                             title="Notify Patient"
                           >
@@ -1164,7 +1180,7 @@ const PracticeManagementView = ({
                       {entry.status === 'notified' && (
                         <button
                           onClick={() => handleConfirmAppointment(entry)}
-                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all text-sm font-medium"
+                          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all text-sm font-medium"
                           title="Confirm & Schedule"
                         >
                           <CheckCircle className="w-4 h-4" />

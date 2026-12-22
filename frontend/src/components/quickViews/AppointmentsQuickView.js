@@ -34,9 +34,9 @@ const AppointmentsQuickView = ({ theme, t, appointments, patients, onClose, onVi
                     </div>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                    apt.status === 'Confirmed' || apt.status === 'confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                   }`}>
-                    {apt.status}
+                    {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                   </span>
                 </div>
                 <div className={`flex items-center gap-4 text-sm ml-13 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>

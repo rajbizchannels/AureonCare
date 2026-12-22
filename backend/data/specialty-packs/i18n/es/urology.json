@@ -1,0 +1,153 @@
+{
+  "code": "urology",
+  "language": "es",
+  "label": "Urología",
+  "description": "Configuración inicial para una consulta de urología: tipos de cita de consulta, cistoscopia y flujometría, con un catálogo de próstata, litiasis y continencia.",
+  "terminology": {
+    "provider": "Urólogo/a",
+    "providers": "Urólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Prostate": {
+      "name": "Próstata"
+    },
+    "Stones": {
+      "name": "Cálculos"
+    },
+    "Continence": {
+      "name": "Continencia"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Cistoscopia flexible"
+    },
+    "Uroflowmetry": {
+      "name": "Flujometría"
+    },
+    "Prostate Biopsy": {
+      "name": "Biopsia de próstata"
+    },
+    "Catheter Change": {
+      "name": "Cambio de sonda"
+    }
+  },
+  "offerings": {
+    "New Patient Urology Consultation": {
+      "name": "Consulta de urología, paciente nuevo"
+    },
+    "Follow-up Urology Consultation": {
+      "name": "Consulta de urología, seguimiento"
+    },
+    "Flexible Cystoscopy": {
+      "name": "Cistoscopia flexible",
+      "preparationInstructions": "Beba con normalidad antes de la prueba. Es posible que le pidamos una muestra de orina al llegar; avísenos si cree que tiene una infección, ya que podría ser necesario aplazar la prueba."
+    },
+    "Uroflowmetry and Post-void Residual": {
+      "name": "Flujometría y residuo posmiccional",
+      "preparationInstructions": "Acuda con la vejiga moderadamente llena. Beba aproximadamente medio litro de agua una hora antes."
+    },
+    "Prostate Assessment": {
+      "name": "Valoración prostática"
+    },
+    "Prostate Biopsy": {
+      "name": "Biopsia de próstata"
+    },
+    "PSA Review": {
+      "name": "Revisión del PSA"
+    },
+    "Kidney Stone Review": {
+      "name": "Revisión de cálculos renales"
+    },
+    "Stone Prevention Counselling": {
+      "name": "Asesoramiento para prevenir cálculos"
+    },
+    "Urinary Incontinence Assessment": {
+      "name": "Valoración de incontinencia urinaria"
+    },
+    "Catheter Change": {
+      "name": "Cambio de sonda"
+    },
+    "Recurrent Urinary Infection Review": {
+      "name": "Revisión de infecciones urinarias recurrentes"
+    }
+  },
+  "inventoryCategories": {
+    "uro_catheters": {
+      "name": "Sondas y drenaje"
+    },
+    "uro_cystoscopy": {
+      "name": "Consumibles de cistoscopia"
+    },
+    "uro_biopsy": {
+      "name": "Material de biopsia"
+    }
+  },
+  "formTemplates": {
+    "urology-intake": {
+      "name": "Admisión de urología",
+      "fields": {
+        "main_problem": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Difficulty passing urine": "Dificultad para orinar",
+            "Going too often": "Orinar con demasiada frecuencia",
+            "Getting up at night": "Levantarse por la noche a orinar",
+            "Leaking": "Escapes de orina",
+            "Blood in urine": "Sangre en la orina",
+            "Pain": "Dolor",
+            "Raised PSA": "PSA elevado",
+            "Stones": "Cálculos"
+          }
+        },
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
+        "nocturia": {
+          "label": "¿Cuántas veces se levanta por la noche a orinar?"
+        },
+        "stream": {
+          "label": "Chorro de orina",
+          "options": {
+            "Normal": "Normal",
+            "Slow": "Lento",
+            "Very slow": "Muy lento",
+            "Stop-start": "Entrecortado",
+            "Needing to strain": "Necesito hacer fuerza"
+          }
+        },
+        "leakage": {
+          "label": "Escapes de orina",
+          "options": {
+            "None": "Ninguno",
+            "On coughing or exercise": "Al toser o hacer ejercicio",
+            "With sudden urgency": "Con urgencia repentina",
+            "Both": "Ambos",
+            "Continuous": "Continuo"
+          }
+        },
+        "blood": {
+          "label": "¿Ha visto alguna vez sangre en la orina?"
+        },
+        "stone_history": {
+          "label": "Cálculos previos y cómo se trataron"
+        },
+        "previous_surgery": {
+          "label": "Cirugía urológica previa"
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        }
+      }
+    }
+  }
+}

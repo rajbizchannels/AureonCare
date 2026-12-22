@@ -1,0 +1,143 @@
+{
+  "code": "nutrition",
+  "language": "es",
+  "label": "Nutrición y dietética",
+  "description": "Configuración inicial para un servicio de dietética: tipos de cita de valoración y revisión basados en la terapia nutricional médica.",
+  "terminology": {
+    "provider": "Dietista-nutricionista",
+    "providers": "Dietistas-nutricionistas"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Evaluación"
+    },
+    "Medical Nutrition Therapy": {
+      "name": "Terapia nutricional médica"
+    },
+    "Group Programmes": {
+      "name": "Programas grupales"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Dietetic Assessment": {
+      "name": "Valoración dietética inicial"
+    },
+    "Follow-up Review": {
+      "name": "Revisión de seguimiento"
+    },
+    "Group Session": {
+      "name": "Sesión grupal"
+    },
+    "Body Composition Assessment": {
+      "name": "Valoración de la composición corporal"
+    },
+    "Telephone Review": {
+      "name": "Revisión telefónica"
+    }
+  },
+  "offerings": {
+    "Medical Nutrition Therapy, Initial Assessment": {
+      "name": "Terapia nutricional médica, valoración inicial"
+    },
+    "Medical Nutrition Therapy, Follow-up": {
+      "name": "Terapia nutricional médica, seguimiento"
+    },
+    "Group Medical Nutrition Therapy": {
+      "name": "Terapia nutricional médica grupal"
+    },
+    "Diabetes Nutrition Counselling": {
+      "name": "Asesoramiento nutricional en diabetes"
+    },
+    "Weight Management Programme": {
+      "name": "Programa de control del peso"
+    },
+    "Coeliac and Food Intolerance Counselling": {
+      "name": "Asesoramiento en celiaquía e intolerancias alimentarias"
+    },
+    "Renal Diet Counselling": {
+      "name": "Asesoramiento dietético renal"
+    },
+    "Enteral Feeding Review": {
+      "name": "Revisión de la nutrición enteral"
+    },
+    "Paediatric Nutrition Assessment": {
+      "name": "Valoración nutricional pediátrica"
+    },
+    "Body Composition Analysis": {
+      "name": "Análisis de la composición corporal"
+    }
+  },
+  "inventoryCategories": {
+    "nut_supplements": {
+      "name": "Suplementos nutricionales"
+    },
+    "nut_enteral": {
+      "name": "Fórmulas enterales y sistemas de administración"
+    },
+    "nut_measurement": {
+      "name": "Equipos de medición"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "name": "Valoración dietética",
+      "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
+        "weight_history": {
+          "label": "Historial de peso y cambios recientes"
+        },
+        "typical_day": {
+          "label": "Lo que come y bebe en un día típico"
+        },
+        "restrictions": {
+          "label": "Restricciones alimentarias",
+          "options": {
+            "Vegetarian": "Vegetariana",
+            "Vegan": "Vegana",
+            "Halal": "Halal",
+            "Kosher": "Kosher",
+            "Gluten free": "Sin gluten",
+            "Dairy free": "Sin lácteos",
+            "Nut free": "Sin frutos secos",
+            "Other": "Otro"
+          }
+        },
+        "allergies": {
+          "label": "Alergias e intolerancias alimentarias"
+        },
+        "appetite": {
+          "label": "Apetito",
+          "options": {
+            "Good": "Bueno",
+            "Reduced": "Disminuido",
+            "Poor": "Escaso",
+            "Increased": "Aumentado"
+          }
+        },
+        "gi_symptoms": {
+          "label": "¿Alguno de estos?",
+          "options": {
+            "Nausea": "Náuseas",
+            "Vomiting": "Vómitos",
+            "Constipation": "Estreñimiento",
+            "Diarrhoea": "Diarrea",
+            "Reflux": "Reflujo",
+            "Bloating": "Hinchazón abdominal",
+            "Difficulty swallowing": "Dificultad para tragar"
+          }
+        },
+        "supplements": {
+          "label": "Suplementos que toma"
+        },
+        "activity": {
+          "label": "Actividad física en una semana típica"
+        },
+        "goals": {
+          "label": "Qué le gustaría conseguir"
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Tag, X } from 'lucide-react';
 import ThemedSelect from './ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 
 const emptyLineItem = () => ({
   id: Date.now() + Math.random(),
@@ -75,7 +76,8 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings();
+        // Only services still offered can be picked for a new line.
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);
@@ -312,7 +314,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
           {/* Patient Selection */}
           <div>
             <label className={labelClass}>
-              {t?.patient || 'Patient'} <span className="text-red-400">*</span>
+              {t?.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -334,7 +336,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
           <div>
             <div className="flex items-center justify-between mb-4">
               <label className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t?.lineItems || 'Line Items'} <span className="text-red-400">*</span>
+                {t?.lineItems || 'Line Items'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <button
                 type="button"
@@ -412,6 +414,10 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
                             ? (t?.loading || 'Loading...')
                             : (t?.noneOffering || 'None')}
                         </option>
+                        {/* A line billed from a service that has since been turned off or deleted keeps it, marked. */}
+                        {item.offeringId && !offerings.some((o) => String(o.id) === String(item.offeringId)) && (
+                          <option value={item.offeringId}>{`${item.description || (t?.service || 'Service')}${statusSuffix('inactive', t || {})}`}</option>
+                        )}
                         {offerings.map((o) => (
                           <option key={o.id} value={o.id}>
                             {o.name}{o.price != null ? ` - $${parseFloat(o.price).toFixed(2)}` : ''}
@@ -424,7 +430,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
                   {/* Description */}
                   <div className="mb-3">
                     <label className={`block text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                      {t?.description || 'Description'} <span className="text-red-400">*</span>
+                      {t?.description || 'Description'} <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -525,7 +531,7 @@ const NewQuoteForm = ({ theme, api, patients, onClose, onSuccess, addNotificatio
                   type="button"
                   onClick={handleRemoveCoupon}
                   disabled={submitting}
-                  className="px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors text-sm"
+                  className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors text-sm"
                 >
                   {t?.remove || 'Remove'}
                 </button>

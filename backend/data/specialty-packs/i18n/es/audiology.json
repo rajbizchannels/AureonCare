@@ -1,0 +1,165 @@
+{
+  "code": "audiology",
+  "language": "es",
+  "label": "Audiología y logopedia",
+  "description": "Configuración inicial para un servicio de audiología y logopedia: tipos de cita de valoración auditiva, audífonos y terapia.",
+  "terminology": {
+    "provider": "Audiólogo/a",
+    "providers": "Audiólogos"
+  },
+  "serviceCategories": {
+    "Hearing Assessment": {
+      "name": "Valoración auditiva"
+    },
+    "Hearing Aids": {
+      "name": "Audífonos"
+    },
+    "Tinnitus and Balance": {
+      "name": "Acúfenos y equilibrio"
+    },
+    "Speech and Language": {
+      "name": "Habla y lenguaje"
+    }
+  },
+  "appointmentTypes": {
+    "Hearing Assessment": {
+      "name": "Valoración auditiva"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Adaptación de audífonos"
+    },
+    "Hearing Aid Review": {
+      "name": "Revisión de audífonos"
+    },
+    "Tinnitus Consultation": {
+      "name": "Consulta de acúfenos"
+    },
+    "Speech and Language Assessment": {
+      "name": "Valoración del habla y el lenguaje"
+    },
+    "Speech Therapy Session": {
+      "name": "Sesión de logopedia"
+    }
+  },
+  "offerings": {
+    "Comprehensive Audiometry": {
+      "name": "Audiometría completa"
+    },
+    "Tympanometry": {
+      "name": "Timpanometría"
+    },
+    "Otoacoustic Emissions Testing": {
+      "name": "Prueba de otoemisiones acústicas"
+    },
+    "Paediatric Hearing Assessment": {
+      "name": "Valoración auditiva pediátrica"
+    },
+    "Hearing Aid Assessment": {
+      "name": "Valoración para audífonos"
+    },
+    "Hearing Aid Fitting": {
+      "name": "Adaptación de audífonos"
+    },
+    "Hearing Aid Adjustment": {
+      "name": "Ajuste de audífonos"
+    },
+    "Earmould Impression": {
+      "name": "Toma de impresión para molde auricular"
+    },
+    "Tinnitus Assessment and Counselling": {
+      "name": "Valoración y asesoramiento de acúfenos"
+    },
+    "Balance Assessment": {
+      "name": "Valoración del equilibrio"
+    },
+    "Speech and Language Assessment": {
+      "name": "Valoración del habla y el lenguaje"
+    },
+    "Speech Therapy Session": {
+      "name": "Sesión de logopedia"
+    }
+  },
+  "inventoryCategories": {
+    "aud_aids": {
+      "name": "Audífonos y accesorios"
+    },
+    "aud_earmoulds": {
+      "name": "Materiales para moldes auriculares"
+    },
+    "aud_batteries": {
+      "name": "Pilas y material fungible"
+    }
+  },
+  "formTemplates": {
+    "audiology-intake": {
+      "name": "Admisión de audiología",
+      "fields": {
+        "main_concern": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Hearing loss": "Pérdida de audición",
+            "Ringing in the ears": "Pitidos en los oídos",
+            "Dizziness": "Mareo",
+            "Ear discharge": "Supuración del oído",
+            "Speech difficulty": "Dificultad en el habla",
+            "Hearing aid problem": "Problema con el audífono"
+          }
+        },
+        "side": {
+          "label": "¿Qué lado?",
+          "options": {
+            "Left": "Izquierdo",
+            "Right": "Derecho",
+            "Both": "Ambos"
+          }
+        },
+        "onset": {
+          "label": "¿Cómo empezó?",
+          "options": {
+            "Gradually": "Poco a poco",
+            "Suddenly": "De repente",
+            "Since birth": "Desde el nacimiento",
+            "After an illness or injury": "Tras una enfermedad o lesión"
+          }
+        },
+        "noise_exposure": {
+          "label": "Exposición al ruido",
+          "options": {
+            "Loud workplace": "Lugar de trabajo ruidoso",
+            "Firearms": "Armas de fuego",
+            "Music": "Música",
+            "Machinery": "Maquinaria",
+            "None": "Ninguno"
+          }
+        },
+        "difficulty_situations": {
+          "label": "¿Dónde le cuesta más oír?",
+          "options": {
+            "In groups": "En grupo",
+            "On the phone": "Por teléfono",
+            "Watching television": "Viendo la televisión",
+            "In quiet one to one": "En silencio, cara a cara",
+            "Background noise": "Con ruido de fondo"
+          }
+        },
+        "current_aids": {
+          "label": "¿Usa actualmente audífonos?",
+          "options": {
+            "No": "No",
+            "One": "Uno",
+            "Both ears": "En ambos oídos"
+          }
+        },
+        "tinnitus_impact": {
+          "label": "Si tiene acúfenos, ¿cuánto le molestan, sobre 10?"
+        },
+        "ear_surgery": {
+          "label": "Cirugías o infecciones de oído previas"
+        },
+        "family_hearing": {
+          "label": "Pérdida de audición en la familia"
+        }
+      }
+    }
+  }
+}

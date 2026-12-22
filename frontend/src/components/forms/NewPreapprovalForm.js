@@ -1,8 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { FileCheck, X, Save, Search, Plus, Trash2, Printer, AlertCircle, Shield } from 'lucide-react';
-import ConfirmationModal from '../modals/ConfirmationModal';
+import AIAssistButton from '../integrations/AIAssistButton';
+import { FileCheck, X, Save, Printer, AlertCircle, Shield, Loader2 } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import MedicalCodeMultiSelect from './MedicalCodeMultiSelect';
+import { useClinicalFeatures } from '../clinical/clinicalApi';
+
+// The code search returns { code, description, type }; a preauthorization stores
+// { code, display }. Keep both, so chips (description/type) and payload (display) agree.
+const asCode = (type) => (c) => ({
+  ...c,
+  type: c.type || type,
+  description: c.description || c.display || c.code,
+  display: c.display || c.description || c.code,
+});
 
 const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotification, t }) => {
   const { logFormView, logCreate, logError, startAction } = useAudit();
@@ -15,19 +26,19 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
     estimatedCost: '',
     clinicalNotes: ''
   });
-  const [showConfirmation, setShowConfirmation] = useState(false);
   const [showNoClearinghouseModal, setShowNoClearinghouseModal] = useState(false);
+  // This form had no busy state at all: submitting a pre-authorisation posts to a
+  // clearinghouse, which is among the slowest calls in the app, and the button gave no
+  // sign of it.
+  const [submitting, setSubmitting] = useState(false);
   const [clearinghouseStatus, setClearinghouseStatus] = useState({ hasClearinghouse: false });
   const [insurancePayers, setInsurancePayers] = useState([]);
-  const [loadingPayers, setLoadingPayers] = useState(true);
+  const [, setLoadingPayers] = useState(true);
   const [selectedDiagnoses, setSelectedDiagnoses] = useState([]);
   const [selectedProcedures, setSelectedProcedures] = useState([]);
-  const [diagnosisSearch, setDiagnosisSearch] = useState('');
-  const [procedureSearch, setProcedureSearch] = useState('');
-  const [diagnosisResults, setDiagnosisResults] = useState([]);
-  const [procedureResults, setProcedureResults] = useState([]);
-  const [searchingDiagnosis, setSearchingDiagnosis] = useState(false);
-  const [searchingProcedure, setSearchingProcedure] = useState(false);
+  // Dental practices request preauthorization with CDT codes (charted in CDT), not CPT.
+  const [selectedDentalProcedures, setSelectedDentalProcedures] = useState([]);
+  const { dentalChart: dental } = useClinicalFeatures();
   const [selectedPatientInsurer, setSelectedPatientInsurer] = useState(null);
   const [diagnoses, setDiagnoses] = useState([]);
   const [loadingDiagnoses, setLoadingDiagnoses] = useState(false);
@@ -112,52 +123,6 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
     checkClearinghouse();
   }, [api]);
 
-  // Search diagnoses (ICD codes) with debounce
-  useEffect(() => {
-    const searchDiagnoses = async () => {
-      if (!diagnosisSearch || diagnosisSearch.length < 2) {
-        setDiagnosisResults([]);
-        return;
-      }
-
-      setSearchingDiagnosis(true);
-      try {
-        const results = await api.searchMedicalCodes(diagnosisSearch, 'icd');
-        setDiagnosisResults(results);
-      } catch (error) {
-        console.error('Error searching diagnoses:', error);
-      } finally {
-        setSearchingDiagnosis(false);
-      }
-    };
-
-    const timer = setTimeout(searchDiagnoses, 300);
-    return () => clearTimeout(timer);
-  }, [diagnosisSearch, api]);
-
-  // Search procedures (CPT codes) with debounce
-  useEffect(() => {
-    const searchProcedures = async () => {
-      if (!procedureSearch || procedureSearch.length < 2) {
-        setProcedureResults([]);
-        return;
-      }
-
-      setSearchingProcedure(true);
-      try {
-        const results = await api.searchMedicalCodes(procedureSearch, 'cpt');
-        setProcedureResults(results);
-      } catch (error) {
-        console.error('Error searching procedures:', error);
-      } finally {
-        setSearchingProcedure(false);
-      }
-    };
-
-    const timer = setTimeout(searchProcedures, 300);
-    return () => clearTimeout(timer);
-  }, [procedureSearch, api]);
-
   // ESC key handler
   useEffect(() => {
     const handleEsc = (e) => {
@@ -170,30 +135,6 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
     window.addEventListener('keydown', handleEsc, true);
     return () => window.removeEventListener('keydown', handleEsc, true);
   }, [onClose]);
-
-  const handleAddDiagnosis = (diagnosis) => {
-    if (!selectedDiagnoses.find(d => d.code === diagnosis.code)) {
-      setSelectedDiagnoses([...selectedDiagnoses, diagnosis]);
-      setDiagnosisSearch('');
-      setDiagnosisResults([]);
-    }
-  };
-
-  const handleRemoveDiagnosis = (code) => {
-    setSelectedDiagnoses(selectedDiagnoses.filter(d => d.code !== code));
-  };
-
-  const handleAddProcedure = (procedure) => {
-    if (!selectedProcedures.find(p => p.code === procedure.code)) {
-      setSelectedProcedures([...selectedProcedures, procedure]);
-      setProcedureSearch('');
-      setProcedureResults([]);
-    }
-  };
-
-  const handleRemoveProcedure = (code) => {
-    setSelectedProcedures(selectedProcedures.filter(p => p.code !== code));
-  };
 
   // Handle diagnosis selection - populate form fields from diagnosis
   const handleDiagnosisSelection = async (diagnosisId) => {
@@ -225,15 +166,16 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           try {
             const codeData = await api.getMedicalCodeByCode(codeStr);
             if (codeData) {
-              icdCodes.push({
+              icdCodes.push(asCode('ICD-10')({
                 code: codeData.code,
+                description: codeData.description,
                 display: codeData.display || codeData.description || codeStr
-              });
+              }));
             }
           } catch (error) {
             console.error(`Error fetching ICD code ${codeStr}:`, error);
             // Add as fallback even if fetch fails
-            icdCodes.push({ code: codeStr, display: codeStr });
+            icdCodes.push(asCode('ICD-10')({ code: codeStr, display: codeStr }));
           }
         }
       }
@@ -251,7 +193,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
             const match = entry.match(/^(\d+)\s*\(([^)]+)\)/);
             if (match) {
               const [, code, description] = match;
-              cptCodes.push({ code, display: description });
+              cptCodes.push(asCode('CPT')({ code, display: description }));
             }
           }
         }
@@ -284,17 +226,27 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
   };
 
   const submitPreapproval = async (submitToClearinghouse = false) => {
-    // Generate preapproval number
-    const timestamp = Date.now();
-    const preapprovalNumber = `PA-${timestamp}`;
+    // Wrapped here rather than in handleSubmit: the no-clearinghouse modal also submits
+    // through this function, so this is the one place both paths pass.
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      return await doSubmitPreapproval(submitToClearinghouse);
+    } finally {
+      // A rejected submission must leave the button usable; otherwise a validation error
+      // from the payer would need a page reload to retry.
+      setSubmitting(false);
+    }
+  };
 
+  const doSubmitPreapproval = async (submitToClearinghouse = false) => {
+    // The server assigns the number (PA-YYYY-NNNNNN).
     const preapprovalData = {
-      preapproval_number: preapprovalNumber,
       patient_id: formData.patientId,
       insurance_payer_id: formData.insurancePayerId,
       requested_service: formData.requestedService,
       diagnosis_codes: JSON.stringify(selectedDiagnoses.map(d => ({ code: d.code, display: d.display }))),
-      procedure_codes: JSON.stringify(selectedProcedures.map(p => ({ code: p.code, display: p.display }))),
+      procedure_codes: JSON.stringify([...selectedProcedures, ...selectedDentalProcedures].map(p => ({ code: p.code, display: p.display }))),
       service_start_date: formData.serviceStartDate,
       service_end_date: formData.serviceEndDate,
       estimated_cost: parseFloat(formData.estimatedCost) || 0,
@@ -304,7 +256,16 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
     try {
       const newPreapproval = await api.createPreapproval(preapprovalData);
-      addNotification('success', 'Pre-authorization request created successfully');
+      // What the clearinghouse answered, when it was asked: a decision, or why it was not sent.
+      if (submitToClearinghouse && newPreapproval && newPreapproval.clearinghouse_error) {
+        addNotification('alert', `Pre-authorization saved, but not sent: ${newPreapproval.clearinghouse_error}`);
+      } else if (submitToClearinghouse && newPreapproval && newPreapproval.status === 'Approved') {
+        addNotification('success', `Pre-authorization approved${newPreapproval.authorization_number ? ` (authorisation ${newPreapproval.authorization_number})` : ''}`);
+      } else if (submitToClearinghouse && newPreapproval && newPreapproval.status === 'Denied') {
+        addNotification('alert', 'The payer denied this pre-authorization. The response is saved on the request.');
+      } else {
+        addNotification('success', submitToClearinghouse ? 'Pre-authorization request sent to the clearinghouse' : 'Pre-authorization request created successfully');
+      }
 
       // Log successful creation
       logCreate('NewPreapprovalForm', preapprovalData, {
@@ -382,10 +343,10 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
             </table>
           </div>
           <div class="section">
-            <h2>Procedure Codes (CPT)</h2>
+            <h2>Procedure Codes (${selectedDentalProcedures.length ? 'CPT / CDT' : 'CPT'})</h2>
             <table>
               <tr><th>Code</th><th>Description</th></tr>
-              ${selectedProcedures.map(p => `<tr><td>${p.code}</td><td>${p.display}</td></tr>`).join('')}
+              ${[...selectedProcedures, ...selectedDentalProcedures].map(p => `<tr><td>${p.code}</td><td>${p.display}</td></tr>`).join('')}
             </table>
           </div>
           <div class="section">
@@ -574,167 +535,40 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           </div>
         </div>
 
-        {/* Diagnosis Codes */}
-        <div>
-          <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Diagnosis Codes (ICD-10)
-          </label>
-          <div className="relative">
-            <div className="flex gap-2">
-              <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-              <input
-                type="text"
-                value={diagnosisSearch}
-                onChange={(e) => setDiagnosisSearch(e.target.value)}
-                className={`flex-1 pl-10 pr-4 py-2 rounded-lg border ${
-                  theme === 'dark'
-                    ? 'bg-slate-700 border-slate-600 text-white'
-                    : 'bg-white border-gray-300 text-gray-900'
-                } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                placeholder="Search ICD-10 codes..."
-              />
-            </div>
-            {searchingDiagnosis && (
-              <div className={`absolute right-3 top-3 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                Searching...
-              </div>
-            )}
-            {diagnosisResults.length > 0 && (
-              <div className={`absolute z-10 w-full mt-1 rounded-lg border shadow-lg max-h-60 overflow-y-auto ${
-                theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'
-              }`}>
-                {diagnosisResults.map((result, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleAddDiagnosis(result)}
-                    className={`px-4 py-2 cursor-pointer flex justify-between items-center ${
-                      theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-100'
-                    }`}
-                  >
-                    <div>
-                      <div className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                        {result.code}
-                      </div>
-                      <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                        {result.display}
-                      </div>
-                    </div>
-                    <Plus className="w-4 h-4 text-blue-500" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          {selectedDiagnoses.length > 0 && (
-            <div className="mt-2 space-y-2">
-              {selectedDiagnoses.map((diagnosis) => (
-                <div
-                  key={diagnosis.code}
-                  className={`flex justify-between items-center px-3 py-2 rounded-lg ${
-                    theme === 'dark' ? 'bg-slate-600' : 'bg-gray-100'
-                  }`}
-                >
-                  <div>
-                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                      {diagnosis.code}
-                    </span>
-                    <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      {diagnosis.display}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveDiagnosis(diagnosis.code)}
-                    className="text-red-500 hover:text-red-600"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Diagnosis Codes — search, multi-select, chips (as on the Diagnosis form) */}
+        <MedicalCodeMultiSelect
+          theme={theme}
+          api={api}
+          value={selectedDiagnoses}
+          onChange={(codes) => setSelectedDiagnoses(codes.map(asCode('ICD-10')))}
+          codeType="icd"
+          label="Diagnosis Codes (ICD-10)"
+          placeholder="Search for ICD codes by code or description..."
+        />
 
         {/* Procedure Codes */}
-        <div>
-          <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Procedure Codes (CPT)
-          </label>
-          <div className="relative">
-            <div className="flex gap-2">
-              <Search className={`absolute left-3 top-3 w-4 h-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`} />
-              <input
-                type="text"
-                value={procedureSearch}
-                onChange={(e) => setProcedureSearch(e.target.value)}
-                className={`flex-1 pl-10 pr-4 py-2 rounded-lg border ${
-                  theme === 'dark'
-                    ? 'bg-slate-700 border-slate-600 text-white'
-                    : 'bg-white border-gray-300 text-gray-900'
-                } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
-                placeholder="Search CPT codes..."
-              />
-            </div>
-            {searchingProcedure && (
-              <div className={`absolute right-3 top-3 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-                Searching...
-              </div>
-            )}
-            {procedureResults.length > 0 && (
-              <div className={`absolute z-10 w-full mt-1 rounded-lg border shadow-lg max-h-60 overflow-y-auto ${
-                theme === 'dark' ? 'bg-slate-700 border-slate-600' : 'bg-white border-gray-300'
-              }`}>
-                {procedureResults.map((result, index) => (
-                  <div
-                    key={index}
-                    onClick={() => handleAddProcedure(result)}
-                    className={`px-4 py-2 cursor-pointer flex justify-between items-center ${
-                      theme === 'dark' ? 'hover:bg-slate-600' : 'hover:bg-gray-100'
-                    }`}
-                  >
-                    <div>
-                      <div className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                        {result.code}
-                      </div>
-                      <div className={`text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                        {result.display}
-                      </div>
-                    </div>
-                    <Plus className="w-4 h-4 text-blue-500" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          {selectedProcedures.length > 0 && (
-            <div className="mt-2 space-y-2">
-              {selectedProcedures.map((procedure) => (
-                <div
-                  key={procedure.code}
-                  className={`flex justify-between items-center px-3 py-2 rounded-lg ${
-                    theme === 'dark' ? 'bg-slate-600' : 'bg-gray-100'
-                  }`}
-                >
-                  <div>
-                    <span className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                      {procedure.code}
-                    </span>
-                    <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
-                      {procedure.display}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveProcedure(procedure.code)}
-                    className="text-red-500 hover:text-red-600"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <MedicalCodeMultiSelect
+          theme={theme}
+          api={api}
+          value={selectedProcedures}
+          onChange={(codes) => setSelectedProcedures(codes.map(asCode('CPT')))}
+          codeType="cpt"
+          label="Procedure Codes (CPT)"
+          placeholder="Search for CPT codes by code or description..."
+        />
+
+        {/* Dental procedures (CDT) — practices with dentistry switched on */}
+        {(dental || selectedDentalProcedures.length > 0) && (
+          <MedicalCodeMultiSelect
+            theme={theme}
+            api={api}
+            value={selectedDentalProcedures}
+            onChange={(codes) => setSelectedDentalProcedures(codes.map(asCode('CDT')))}
+            codeType="cdt"
+            label="Dental Procedure Codes (CDT)"
+            placeholder="Search for CDT codes by code or description..."
+          />
+        )}
 
         {/* Estimated Cost */}
         <div>
@@ -757,9 +591,20 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
 
         {/* Clinical Notes */}
         <div>
-          <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
-            Clinical Notes
-          </label>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <label className={`block text-sm font-medium ${theme === 'dark' ? 'text-gray-300' : 'text-gray-700'}`}>
+              Clinical Notes
+            </label>
+            {/* AI drafts the medical-necessity letter; only on click, inserted only after review */}
+            <AIAssistButton featureKey="prior_auth" theme={theme} t={t}
+              patientId={formData.patientId || null} entityType="preapproval"
+              labelKey="aiDraftLetter" label="Draft letter"
+              getInput={() => [
+                formData.requestedService && `Requested service: ${formData.requestedService}`,
+                formData.clinicalNotes && `Clinical facts:\n${formData.clinicalNotes}`,
+              ].filter(Boolean).join('\n\n')}
+              onApply={(text) => setFormData((prev) => ({ ...prev, clinicalNotes: text }))} />
+          </div>
           <textarea
             value={formData.clinicalNotes}
             onChange={(e) => setFormData({ ...formData, clinicalNotes: e.target.value })}
@@ -788,10 +633,16 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
           </button>
           <button
             type="submit"
-            className="flex items-center gap-2 px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+            disabled={submitting}
+            aria-busy={submitting || undefined}
+            className={`flex items-center gap-2 px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors ${
+              submitting ? 'opacity-70 cursor-wait' : ''
+            }`}
           >
-            <Save className="w-4 h-4" />
-            Submit Pre-Authorization Request
+            {submitting
+              ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+              : <Save className="w-4 h-4" />}
+            {submitting ? 'Submitting…' : 'Submit Pre-Authorization Request'}
           </button>
         </div>
       </form>
@@ -836,7 +687,7 @@ const NewPreapprovalForm = ({ theme, api, patients, onClose, onSuccess, addNotif
               </button>
               <button
                 onClick={() => handleNoClearinghouseAction('print')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Printer className="w-4 h-4" />
                 Print & Save

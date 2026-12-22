@@ -99,7 +99,7 @@ const PharmacyManagementView = ({
             </button>
             <button
               onClick={() => setShowForm(true)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg hover:from-green-600 hover:to-emerald-600 transition-all"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg hover:from-green-800 hover:to-emerald-800 transition-all"
             >
               <Plus className="w-4 h-4" />
               Add Pharmacy

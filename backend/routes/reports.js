@@ -2,6 +2,8 @@ const express = require('express');
 const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
+// Compliance reports read the audit trail: administrators only, like /api/audit.
+const complianceReader = require('../middleware/auth').authorize('admin');
 
 const getDateRange = (query) => {
   const { startDate, endDate, days } = query;
@@ -19,6 +21,12 @@ const getDateRange = (query) => {
 // ─────────────────────────────────────────────
 // OPERATIONAL REPORTS
 // ─────────────────────────────────────────────
+
+// providers is one table shared by every practice: a report listing providers keeps this practice's
+// own (active members) and anyone who has appointments here (a clinician who has since left).
+const PRACTICE_PROVIDER = `(EXISTS (SELECT 1 FROM public.memberships mem WHERE mem.user_id = pr.id AND mem.practice_id::text = $3::text)
+        OR EXISTS (SELECT 1 FROM appointments ax WHERE ax.provider_id = pr.id))`;
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practiceId) || null;
 
 router.get('/operational/daily-appointments', async (req, res) => {
   try {
@@ -83,9 +91,10 @@ router.get('/operational/provider-utilization', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_appointments DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT
@@ -854,9 +863,10 @@ router.get('/provider/productivity', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY completed DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT
@@ -895,9 +905,10 @@ router.get('/provider/appointment-volume', async (req, res) => {
       FROM providers pr
       LEFT JOIN appointments a ON pr.id = a.provider_id
         AND DATE(a.start_time) BETWEEN $1 AND $2
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_appointments DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const summaryResult = await pool.query(`
       SELECT
@@ -942,9 +953,10 @@ router.get('/provider/revenue', async (req, res) => {
       LEFT JOIN claims c ON c.patient_id = a.patient_id
         AND c.service_date BETWEEN $1 AND $2
         AND DATE(a.start_time) = c.service_date
+      WHERE ${PRACTICE_PROVIDER}
       GROUP BY pr.id, pr.first_name, pr.last_name, pr.specialization
       ORDER BY total_billed DESC
-    `, [startDate, endDate]);
+    `, [startDate, endDate, practiceOf(req)]);
 
     const detailResult = await pool.query(`
       SELECT
@@ -1014,7 +1026,7 @@ router.get('/provider/telehealth-usage', async (req, res) => {
 // COMPLIANCE REPORTS
 // ─────────────────────────────────────────────
 
-router.get('/compliance/audit-logs', async (req, res) => {
+router.get('/compliance/audit-logs', complianceReader, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { startDate, endDate } = getDateRange(req.query);
@@ -1048,7 +1060,7 @@ router.get('/compliance/audit-logs', async (req, res) => {
   }
 });
 
-router.get('/compliance/access-logs', async (req, res) => {
+router.get('/compliance/access-logs', complianceReader, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { startDate, endDate } = getDateRange(req.query);
@@ -1085,7 +1097,7 @@ router.get('/compliance/access-logs', async (req, res) => {
   }
 });
 
-router.get('/compliance/hipaa', async (req, res) => {
+router.get('/compliance/hipaa', complianceReader, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { startDate, endDate } = getDateRange(req.query);
@@ -1114,9 +1126,11 @@ router.get('/compliance/hipaa', async (req, res) => {
       LIMIT 200
     `, [startDate, endDate]);
 
-    const userStats = await pool.query(`
-      SELECT role, COUNT(*)::int AS count FROM users GROUP BY role ORDER BY count DESC
-    `);
+    // Scoped to this practice's members (this counted every account on the platform).
+    const userStats = await req.app.locals.pool.query(`
+      SELECT role, COUNT(*)::int AS count FROM public.memberships
+       WHERE practice_id = $1 AND status = 'active' GROUP BY role ORDER BY count DESC
+    `, [req.user.practiceId || null]);
 
     res.json({
       phiAccess: phiResult.rows,
@@ -1130,7 +1144,7 @@ router.get('/compliance/hipaa', async (req, res) => {
   }
 });
 
-router.get('/compliance/data-access-history', async (req, res) => {
+router.get('/compliance/data-access-history', complianceReader, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { startDate, endDate } = getDateRange(req.query);

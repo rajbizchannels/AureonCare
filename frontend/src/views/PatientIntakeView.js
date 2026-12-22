@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Eye, Edit, Trash2, FileText, GitBranch, FileCheck, Search, X, Filter } from 'lucide-react';
+import { Plus, Eye, Edit, Trash2, FileText, GitBranch, FileCheck, Search, X } from 'lucide-react';
 import { formatDate } from '../utils/formatters';
 import NewIntakeFormForm from '../components/forms/NewIntakeFormForm';
 import NewIntakeFlowForm from '../components/forms/NewIntakeFlowForm';
 import NewConsentFormForm from '../components/forms/NewConsentFormForm';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { useAudit } from '../hooks/useAudit';
+import AIAssistButton from '../components/integrations/AIAssistButton';
 
 const PatientIntakeView = ({
   theme,
@@ -39,7 +40,7 @@ const PatientIntakeView = ({
   const [intakeForms, setIntakeForms] = useState([]);
   const [intakeFlows, setIntakeFlows] = useState([]);
   const [consentForms, setConsentForms] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   // Search states
   const [intakeFormSearch, setIntakeFormSearch] = useState('');
@@ -128,21 +129,21 @@ const PatientIntakeView = ({
 
   const getStatusColor = (status) => {
     const statusColors = {
-      'draft': 'bg-gray-500/20 text-gray-400',
-      'submitted': 'bg-blue-500/20 text-blue-400',
-      'reviewed': 'bg-purple-500/20 text-purple-400',
-      'approved': 'bg-green-500/20 text-green-400',
-      'rejected': 'bg-red-500/20 text-red-400',
-      'in_progress': 'bg-yellow-500/20 text-yellow-400',
-      'completed': 'bg-green-500/20 text-green-400',
-      'abandoned': 'bg-gray-500/20 text-gray-400',
-      'expired': 'bg-red-500/20 text-red-400',
-      'pending': 'bg-yellow-500/20 text-yellow-400',
-      'signed': 'bg-green-500/20 text-green-400',
-      'declined': 'bg-red-500/20 text-red-400',
-      'revoked': 'bg-orange-500/20 text-orange-400'
+      'draft': 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      'submitted': 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+      'reviewed': 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
+      'approved': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'rejected': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'in_progress': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      'completed': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'abandoned': 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      'expired': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'pending': 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      'signed': 'bg-green-500/20 text-green-700 dark:text-green-400',
+      'declined': 'bg-red-500/20 text-red-700 dark:text-red-400',
+      'revoked': 'bg-orange-500/20 text-orange-700 dark:text-orange-400'
     };
-    return statusColors[status] || 'bg-gray-500/20 text-gray-400';
+    return statusColors[status] || 'bg-gray-500/20 text-gray-700 dark:text-gray-400';
   };
 
   const renderIntakeForms = () => (
@@ -169,9 +170,22 @@ const PatientIntakeView = ({
       {viewingIntakeForm && (
         <div className={`mb-4 p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-white border-gray-300'}`}>
           <div className="flex justify-between items-center mb-6">
-            <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {viewingIntakeForm.form_name}
-            </h3>
+            <div className="flex items-center gap-3 flex-wrap">
+              <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                {viewingIntakeForm.form_name}
+              </h3>
+              {/* AI pulls structured fields out of the submitted form; staff confirm before filing */}
+              <AIAssistButton featureKey="document_extraction" theme={theme} t={t}
+                patientId={viewingIntakeForm.patient_id || null} entityType="intake_form" entityId={viewingIntakeForm.id || null}
+                labelKey="aiExtractFields" label="Extract fields"
+                getInput={() => {
+                  const { id, patient_id, ...rest } = viewingIntakeForm;
+                  return Object.entries(rest)
+                    .filter(([, v]) => v !== null && v !== undefined && v !== '')
+                    .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : v}`)
+                    .join('\n');
+                }} />
+            </div>
             <button
               onClick={() => setViewingIntakeForm(null)}
               className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
@@ -244,7 +258,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {form.form_type}</div>
                 <div>Created: {formatDate(form.created_at)}</div>
               </div>
@@ -394,7 +408,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {flow.flow_type}</div>
                 <div>Progress: Step {flow.current_step} of {flow.total_steps}</div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mt-2">
@@ -560,7 +574,7 @@ const PatientIntakeView = ({
                 </span>
               </div>
 
-              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+              <div className={`text-xs mb-3 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                 <div>Type: {consent.consent_type}</div>
                 <div>Version: {consent.version}</div>
                 {consent.signed_at && <div>Signed: {formatDate(consent.signed_at)}</div>}
@@ -662,7 +676,7 @@ const PatientIntakeView = ({
               setEditingIntakeForm(null);
               setShowIntakeFormForm(!showIntakeFormForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
             New Intake Form
@@ -674,7 +688,7 @@ const PatientIntakeView = ({
               setEditingFlow(null);
               setShowFlowForm(!showFlowForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <GitBranch className="w-4 h-4" />
             New Intake Flow
@@ -686,7 +700,7 @@ const PatientIntakeView = ({
               setEditingConsent(null);
               setShowConsentForm(!showConsentForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
             New Consent Form

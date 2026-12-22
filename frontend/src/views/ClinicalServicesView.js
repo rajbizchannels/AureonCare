@@ -93,6 +93,9 @@ const ClinicalServicesView = ({
     } else if (activeTab === 'fhir') {
       loadFhirResources();
     }
+    // Deliberate triggers: load when the tab or FHIR resource type changes. The loaders are new
+    // functions on every render; listing them would refetch after every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeTab, selectedResourceType]);
 
   // Close forms when tab changes
@@ -653,7 +656,7 @@ const ClinicalServicesView = ({
               onClick={() => setSelectedResourceType(type)}
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                 selectedResourceType === type
-                  ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white'
+                  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -782,7 +785,7 @@ const ClinicalServicesView = ({
             {activeTab !== 'fhir' && (
               <button
                 onClick={() => activeTab === 'pharmacies' ? setShowPharmacyForm(true) : setShowLabForm(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg hover:from-purple-600 hover:to-pink-600 transition-all"
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:from-purple-700 hover:to-pink-700 transition-all"
               >
                 <Plus className="w-4 h-4" />
                 Add {activeTab === 'pharmacies' ? 'Pharmacy' : 'Laboratory'}

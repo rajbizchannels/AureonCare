@@ -101,7 +101,7 @@ const SecondaryNav = ({
                 {item.label}
               </span>
               {item.description && (
-                <span className={`block text-xs truncate ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                <span className={`block text-xs truncate ${dark ? 'text-slate-400' : active ? 'text-gray-600' : 'text-gray-500'}`}>
                   {item.description}
                 </span>
               )}
@@ -114,7 +114,7 @@ const SecondaryNav = ({
               aria-expanded={expanded}
               aria-label={`${expanded ? 'Collapse' : 'Expand'} ${item.label}`}
               className={`px-1.5 rounded-lg transition-colors ${
-                dark ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
+                dark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
               }`}
             >
               {expanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
@@ -155,7 +155,7 @@ const SecondaryNav = ({
                 onClick={onToggleCollapsed}
                 title="Collapse this pane"
                 className={`p-1.5 rounded-lg transition-colors ${
-                  dark ? 'text-slate-500 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
+                  dark ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
                 }`}
               >
                 <PanelLeftClose className="w-4 h-4" />
@@ -177,7 +177,7 @@ const SecondaryNav = ({
                 {section.label && (
                   <p
                     className={`px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-wider ${
-                      dark ? 'text-slate-500' : 'text-gray-400'
+                      dark ? 'text-slate-400' : 'text-gray-500'
                     }`}
                   >
                     {section.label}

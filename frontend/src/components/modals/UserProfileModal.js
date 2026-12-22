@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { X, MessageCircle, Phone, Edit2, Check } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
+import { X, Edit2, Check, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from './ConfirmationModal';
 import { getTranslations } from '../../config/translations';
 import { useAudit } from '../../hooks/useAudit';
-import { isPhoneValid, validateOptionalPhone } from '../../utils/validators';
+import { isPhoneValid, validateOptionalPhone, normalisePhone } from '../../utils/validators';
 import TwoFactorPanel from '../TwoFactorPanel';
+import ProviderListingPanel from '../ProviderListingPanel';
+import DeleteAccountDialog from '../account/DeleteAccountDialog';
+import { openPracticeChooser } from '../layout/PracticeChooser';
 
 const UserProfileModal = ({
   theme,
@@ -22,6 +26,7 @@ const UserProfileModal = ({
 }) => {
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
   const t = getTranslations(language || 'en');
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // Local state for password change
   const [localPasswordData, setLocalPasswordData] = useState({
     currentPassword: '',
@@ -29,12 +34,19 @@ const UserProfileModal = ({
     confirmPassword: ''
   });
   const [showConfirmation, setShowConfirmation] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
 
   // WhatsApp state — defaults to the user's phone number
   const [whatsappNumber, setWhatsappNumber] = useState(
     user?.preferences?.whatsappNumber ?? user?.phone ?? ''
   );
   const [editingWhatsapp, setEditingWhatsapp] = useState(false);
+  // How many practices this person works at; the "Switch practice" row shows only for 2+.
+  const [practiceCount, setPracticeCount] = useState(0);
+  useEffect(() => {
+    if (user?.role === 'patient') return;
+    api?.getMyPractices?.().then((d) => setPracticeCount((d && d.practices && d.practices.length) || 0)).catch(() => {});
+  }, [user?.role, api]);
   const [whatsappDraft, setWhatsappDraft] = useState('');
   const [whatsappDraftError, setWhatsappDraftError] = useState('');
 
@@ -51,7 +63,7 @@ const UserProfileModal = ({
   }, [logModalOpen, startAction, user?.id, user?.role]);
 
   // Handle close with audit logging
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     logModalClose('UserProfileModal', {
       module: 'Profile',
       metadata: {
@@ -61,7 +73,7 @@ const UserProfileModal = ({
     });
     setShowChangePassword(false);
     onClose();
-  };
+  }, [logModalClose, onClose, setShowChangePassword, user?.id, user?.role]);
 
   // ESC key handler
   useEffect(() => {
@@ -148,7 +160,7 @@ const UserProfileModal = ({
             <div>
               <h3 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.name}</h3>
               <p className={`capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{user.role}</p>
-              <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{user.practice}</p>
+              <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{user.practice}</p>
             </div>
           </div>
 
@@ -173,112 +185,10 @@ const UserProfileModal = ({
               <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.phone || 'Phone'}</p>
               <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.phone || t.notApplicable || 'N/A'}</p>
             </div>
-            <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-              <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</p>
-              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.license || t.notApplicable || 'N/A'}</p>
-            </div>
-            <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-              <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.specialty || 'Specialty'}</p>
-              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.specialty || t.notApplicable || 'N/A'}</p>
-            </div>
-          </div>
-
-          {/* Security before preferences: this is the control that matters, and burying it
-              under notification toggles is how it goes unused. */}
-          <TwoFactorPanel theme={theme} api={api} addNotification={addNotification} />
-
-          <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-            <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferences || 'Preferences'}</h4>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.emailNotifications || 'Email Notifications'}</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const newValue = !(user.preferences?.emailNotifications ?? true);
-                    const success = await updateUserPreferences({ emailNotifications: newValue });
-                    if (success) {
-                      await addNotification('success', t.preferenceSaved);
-                    }
-                  }}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    (user.preferences?.emailNotifications ?? true)
-                      ? 'bg-blue-500'
-                      : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      (user.preferences?.emailNotifications ?? true) ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-              {/* Moved here when the header settings dialog was removed. This modal is the
-                  only place every staff role can reach their own preferences — the Settings
-                  group in pane 1 is admin-only — so the toggle had to come with it. */}
-              <div className="flex items-center justify-between">
-                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.pushNotifications || 'Push Notifications'}
-                </span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const newValue = !(user.preferences?.pushNotifications ?? true);
-                    const success = await updateUserPreferences({ pushNotifications: newValue });
-                    if (success) {
-                      await addNotification('success', t.preferenceSaved);
-                    }
-                  }}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    (user.preferences?.pushNotifications ?? true)
-                      ? 'bg-blue-500'
-                      : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      (user.preferences?.pushNotifications ?? true) ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.smsAlerts || 'SMS Alerts'}</span>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const newValue = !(user.preferences?.smsAlerts ?? true);
-                    const success = await updateUserPreferences({ smsAlerts: newValue });
-                    if (success) {
-                      await addNotification('success', t.preferenceSaved);
-                    }
-                  }}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    (user.preferences?.smsAlerts ?? true)
-                      ? 'bg-blue-500'
-                      : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      (user.preferences?.smsAlerts ?? true) ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-              {/* WhatsApp Number + Notification Toggle */}
-              <div className={`rounded-lg p-3 space-y-3 ${theme === 'dark' ? 'bg-slate-700/50' : 'bg-gray-100'}`}>
-                <div className="flex items-center gap-2 mb-1">
-                  <MessageCircle className="w-4 h-4 text-green-500" />
-                  <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
-                    WhatsApp
-                  </span>
-                </div>
-
-                {/* WhatsApp number field */}
+            {whatsappAvailable && (
+              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`} data-testid="profile-whatsapp">
+                <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>WhatsApp</p>
                 <div className="flex items-center gap-2">
-                  <Phone className={`w-4 h-4 flex-shrink-0 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-400'}`} />
                   {editingWhatsapp ? (
                     <>
                       <div className="flex-1 flex flex-col gap-1">
@@ -286,7 +196,8 @@ const UserProfileModal = ({
                           type="tel"
                           value={whatsappDraft}
                           onChange={e => { setWhatsappDraft(e.target.value); setWhatsappDraftError(''); }}
-                          placeholder="+1 555 000 0000"
+                          placeholder="+49 151 2345 6789"
+                          aria-label="WhatsApp number"
                           className={`w-full text-sm px-2 py-1 rounded border focus:outline-none ${
                             whatsappDraftError
                               ? 'border-red-500 focus:border-red-500'
@@ -305,7 +216,7 @@ const UserProfileModal = ({
                       <button
                         type="button"
                         onClick={async () => {
-                          const trimmed = whatsappDraft.trim();
+                          const trimmed = normalisePhone(whatsappDraft.trim());
                           const err = validateOptionalPhone(trimmed);
                           if (err) { setWhatsappDraftError(err); return; }
                           setWhatsappNumber(trimmed);
@@ -330,7 +241,7 @@ const UserProfileModal = ({
                     </>
                   ) : (
                     <>
-                      <span className={`flex-1 text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                      <span className={`flex-1 min-w-0 break-all ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                         {whatsappNumber || (t.notApplicable || 'N/A')}
                       </span>
                       <button
@@ -343,26 +254,134 @@ const UserProfileModal = ({
                           theme === 'dark' ? 'text-slate-400 hover:text-white hover:bg-slate-600' : 'text-gray-400 hover:text-gray-700 hover:bg-gray-200'
                         }`}
                         title="Edit WhatsApp number"
+                        aria-label="Edit WhatsApp number"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
                     </>
                   )}
                 </div>
+              </div>
+            )}
+            <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+              <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</p>
+              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.license || t.notApplicable || 'N/A'}</p>
+            </div>
+            <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+              <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.specialty || 'Specialty'}</p>
+              <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{user.specialty || t.notApplicable || 'N/A'}</p>
+            </div>
+          </div>
 
-                {/* WhatsApp notifications toggle */}
+          {/* Security before preferences: this is the control that matters, and burying it
+              under notification toggles is how it goes unused. */}
+          <TwoFactorPanel theme={theme} api={api} addNotification={addNotification} />
+
+          {/* Providers only: consent to appear on the practice's public profile. */}
+          <ProviderListingPanel theme={theme} api={api} addNotification={addNotification} />
+
+          <div className={`rounded-lg p-4 border ${theme === 'dark' ? 'border-red-900/60 bg-red-950/20' : 'border-red-200 bg-red-50'}`}>
+            <h4 className={`font-semibold ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>Delete my account</h4>
+            <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+              Removes your sign-in and personal settings. Records you wrote stay with the practice and keep your name.
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowDeleteAccount(true)}
+              className="mt-3 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white"
+            >
+              Delete my account
+            </button>
+          </div>
+          {showDeleteAccount && (
+            <DeleteAccountDialog
+              theme={theme}
+              api={api}
+              mode="staff"
+              addNotification={addNotification}
+              onClose={() => setShowDeleteAccount(false)}
+              onDeleted={async () => {
+                try { await api.logout(); } catch (e) { /* signed out locally anyway */ }
+                api.clearToken();
+                window.location.assign('/');
+              }}
+            />
+          )}
+
+          <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+            <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferences || 'Preferences'}</h4>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.emailNotifications || 'Email Notifications'}</span>
+                <button
+                  role="switch" aria-checked={!!((user.preferences?.emailNotifications ?? true))}
+                  type="button"
+                  onClick={async () => {
+                    const newValue = !(user.preferences?.emailNotifications ?? true);
+                    const success = await updateUserPreferences({ emailNotifications: newValue });
+                    if (success) {
+                      await addNotification('success', t.preferenceSaved);
+                    }
+                  }}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
+                >
+                  {(user.preferences?.emailNotifications ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
+                </button>
+              </div>
+              {/* Moved here when the header settings dialog was removed. This modal is the
+                  only place every staff role can reach their own preferences — the Settings
+                  group in pane 1 is admin-only — so the toggle had to come with it. */}
+              <div className="flex items-center justify-between">
+                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                  {t.pushNotifications || 'Push Notifications'}
+                </span>
+                <button
+                  role="switch" aria-checked={!!((user.preferences?.pushNotifications ?? true))}
+                  type="button"
+                  onClick={async () => {
+                    const newValue = !(user.preferences?.pushNotifications ?? true);
+                    const success = await updateUserPreferences({ pushNotifications: newValue });
+                    if (success) {
+                      await addNotification('success', t.preferenceSaved);
+                    }
+                  }}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
+                >
+                  {(user.preferences?.pushNotifications ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
+                </button>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.smsAlerts || 'SMS Alerts'}</span>
+                <button
+                  role="switch" aria-checked={!!((user.preferences?.smsAlerts ?? true))}
+                  type="button"
+                  onClick={async () => {
+                    const newValue = !(user.preferences?.smsAlerts ?? true);
+                    const success = await updateUserPreferences({ smsAlerts: newValue });
+                    if (success) {
+                      await addNotification('success', t.preferenceSaved);
+                    }
+                  }}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
+                >
+                  {(user.preferences?.smsAlerts ?? true) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
+                </button>
+              </div>
+              {/* WhatsApp notifications: the number itself is with the other contact details above */}
+              {whatsappAvailable && (
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className={`text-sm ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                       {t.whatsappNotifications || 'WhatsApp Notifications'}
                     </span>
                     {!isPhoneValid(whatsappNumber) && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                       </p>
                     )}
                   </div>
                   <button
+                    role="switch" aria-checked={!!((user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber)))}
                     type="button"
                     disabled={!isPhoneValid(whatsappNumber)}
                     onClick={async () => {
@@ -371,26 +390,17 @@ const UserProfileModal = ({
                       const success = await updateUserPreferences({ whatsappNotifications: newValue });
                       if (success) await addNotification('success', t.preferenceSaved || 'Preference saved');
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      !isPhoneValid(whatsappNumber)
-                        ? `opacity-40 cursor-not-allowed ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                        : (user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber))
-                          ? 'bg-green-500 cursor-pointer'
-                          : `cursor-pointer ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        (user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber)) ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(user.preferences?.whatsappNotifications && isPhoneValid(whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-              </div>
+              )}
 
               <div className="flex items-center justify-between">
                 <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.darkMode || 'Dark Mode'}</span>
                 <button
+                  role="switch" aria-checked={!!(theme === 'dark')}
                   type="button"
                   onClick={async () => {
                     const isDark = theme !== 'dark';
@@ -400,21 +410,27 @@ const UserProfileModal = ({
                       await addNotification('success', t.themePreferenceSaved);
                     }
                   }}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    theme === 'dark'
-                      ? 'bg-blue-500'
-                      : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      theme === 'dark' ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(theme === 'dark') ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
             </div>
           </div>
+
+          {/* People at several practices switch here (it used to sit in the top bar). */}
+          {practiceCount > 1 && (
+            <div className={`rounded-lg p-4 flex items-center justify-between gap-3 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+              <div>
+                <h4 className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Practice</h4>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>You work at {practiceCount} practices.</p>
+              </div>
+              <button type="button" onClick={() => { handleClose(); openPracticeChooser(); }}
+                      className="px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-700 hover:bg-teal-800 text-white">
+                Switch practice
+              </button>
+            </div>
+          )}
 
           {/* Change Password Section */}
           <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
@@ -491,7 +507,7 @@ const UserProfileModal = ({
                 </div>
                 <button
                   type="submit"
-                  className="w-full px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors text-white"
+                  className="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors text-white"
                 >
                   {t.updatePassword || 'Update Password'}
                 </button>

@@ -1,0 +1,156 @@
+{
+  "code": "general_surgery",
+  "language": "es",
+  "label": "Cirugía general",
+  "description": "Configuración inicial para una consulta de cirugía general: tipos de cita de consulta, preoperatorio y quirófano, con un catálogo de hernias, vesícula biliar y partes blandas.",
+  "terminology": {
+    "provider": "Cirujano/a",
+    "providers": "Cirujanos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Hernia": {
+      "name": "Hernias"
+    },
+    "Upper GI and Gallbladder": {
+      "name": "Tracto digestivo superior y vesícula biliar"
+    },
+    "Soft Tissue": {
+      "name": "Partes blandas"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
+    "Day Surgery": {
+      "name": "Cirugía ambulatoria"
+    },
+    "Minor Procedure": {
+      "name": "Procedimiento menor"
+    },
+    "Post-operative Review": {
+      "name": "Revisión postoperatoria"
+    },
+    "Wound Review": {
+      "name": "Revisión de la herida"
+    }
+  },
+  "offerings": {
+    "New Patient Surgical Consultation": {
+      "name": "Consulta quirúrgica, paciente nuevo"
+    },
+    "Follow-up Surgical Consultation": {
+      "name": "Consulta quirúrgica, seguimiento"
+    },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
+    "Inguinal Hernia Repair": {
+      "name": "Reparación de hernia inguinal",
+      "preparationInstructions": "No coma nada durante las seis horas previas ni beba nada durante las dos horas previas. Organice que alguien le lleve a casa y se quede con usted esa noche."
+    },
+    "Umbilical Hernia Repair": {
+      "name": "Reparación de hernia umbilical"
+    },
+    "Incisional Hernia Repair": {
+      "name": "Reparación de hernia incisional"
+    },
+    "Laparoscopic Cholecystectomy": {
+      "name": "Colecistectomía laparoscópica",
+      "preparationInstructions": "No coma nada durante las seis horas previas ni beba nada durante las dos horas previas. Organice que alguien le lleve a casa."
+    },
+    "Appendicectomy": {
+      "name": "Apendicectomía"
+    },
+    "Excision of Skin or Soft Tissue Lesion": {
+      "name": "Extirpación de lesión cutánea o de partes blandas"
+    },
+    "Incision and Drainage of Abscess": {
+      "name": "Incisión y drenaje de absceso"
+    },
+    "Ingrown Toenail Procedure": {
+      "name": "Tratamiento de uña encarnada"
+    },
+    "Post-operative Wound Review": {
+      "name": "Revisión postoperatoria de la herida"
+    }
+  },
+  "inventoryCategories": {
+    "surg_theatre": {
+      "name": "Material fungible de quirófano"
+    },
+    "surg_sutures": {
+      "name": "Suturas y grapadoras"
+    },
+    "surg_mesh": {
+      "name": "Mallas para hernia"
+    },
+    "surg_dressings": {
+      "name": "Apósitos postoperatorios"
+    }
+  },
+  "formTemplates": {
+    "surgical-pre-operative-assessment": {
+      "name": "Valoración preoperatoria",
+      "fields": {
+        "planned_procedure": {
+          "label": "Procedimiento previsto"
+        },
+        "side": {
+          "label": "Lado, cuando proceda",
+          "options": {
+            "Not applicable": "No procede",
+            "Left": "Izquierdo",
+            "Right": "Derecho",
+            "Both": "Ambos"
+          }
+        },
+        "conditions": {
+          "label": "Enfermedades"
+        },
+        "previous_anaesthetic": {
+          "label": "Anestesias previas y cualquier problema con ellas"
+        },
+        "anaesthetic_family": {
+          "label": "¿Algún familiar ha tenido una reacción grave a la anestesia?"
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        },
+        "anticoagulants": {
+          "label": "¿Toma algún anticoagulante?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "allergies": {
+          "label": "Alergias, incluidos el látex y los esparadrapos"
+        },
+        "smoking": {
+          "label": "Tabaquismo",
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        },
+        "loose_teeth": {
+          "label": "Dientes flojos, fundas o coronas"
+        },
+        "escort": {
+          "label": "He organizado que alguien me lleve a casa y se quede conmigo"
+        }
+      }
+    }
+  }
+}

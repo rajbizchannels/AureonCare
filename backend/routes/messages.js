@@ -4,6 +4,7 @@ const router = express.Router();
 const { resolveActor, requireStaffActor } = require('../middleware/messagingAuth');
 const { encrypt, decrypt, decryptToBuffer } = require('../utils/messageCrypto');
 const { fileAttachment, unfileMessage } = require('../services/messageDocumentFiling');
+const { sendDbError } = require('../utils/dbErrors');
 
 /**
  * Secure messaging API.
@@ -143,11 +144,99 @@ const presentMessage = (row) => {
   };
 };
 
-/** Validate that a participant descriptor points at a real user/patient. */
-const participantExists = async (pool, kind, id) => {
-  const table = kind === 'user' ? 'users' : 'patients';
-  const result = await pool.query(`SELECT 1 FROM ${table} WHERE id = $1`, [id]);
+/**
+ * Validate that a participant descriptor points at a real user/patient OF THIS PRACTICE. Patients
+ * live in the practice's own schema; staff accounts are shared (public.users), so a staff member
+ * qualifies only while an active member of the caller's practice — colleague-to-colleague
+ * messaging never crosses practices.
+ */
+const participantExists = async (req, pool, kind, id) => {
+  if (kind !== 'user') return (await pool.query('SELECT 1 FROM patients WHERE id = $1', [id])).rowCount > 0;
+  const practiceId = await callerPracticeId(req);
+  if (!practiceId) return (await pool.query('SELECT 1 FROM users WHERE id = $1', [id])).rowCount > 0;
+  const result = await req.app.locals.pool.query(
+    `SELECT 1 FROM public.users u WHERE u.id::text = $1::text AND (
+       EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = u.id AND m.practice_id = $2 AND m.status = 'active')
+       OR (u.practice_id = $2 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = u.id AND m2.practice_id = $2)))`,
+    [id, practiceId]);
   return result.rowCount > 0;
+};
+
+/** The practice this request acts in (portal patients carry only the tenant). */
+const callerPracticeId = async (req) => {
+  if (!req.tenant) return null;
+  if (req.tenant.practiceId) return req.tenant.practiceId;
+  if (!req.tenant.tenantId) return null;
+  try {
+    const { rows: [t] } = await req.app.locals.pool.query('SELECT practice_id FROM control.tenants WHERE id = $1', [req.tenant.tenantId]);
+    req.tenant.practiceId = (t && t.practice_id) || null;
+  } catch (_) { return null; }
+  return req.tenant.practiceId;
+};
+
+/** WhatsApp alert (notify-only, no content) to the thread's other participants. Never fails the request. */
+const alertOnWhatsApp = async (req, threadId) => {
+  try {
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId || !req.tenant || !req.tenant.schemaName || req.tenant.schemaName === 'public') return;
+    await Promise.race([
+      require('../services/practiceWhatsApp').notifyNewMessage(req.app.locals.pool, {
+        practiceId, schemaName: req.tenant.schemaName, threadId, sender: { kind: req.actor.kind, id: req.actor.id } }),
+      new Promise((resolve) => setTimeout(resolve, 6000)),
+    ]);
+  } catch (e) {
+    console.warn('[messages] WhatsApp alert skipped:', e.message);
+  }
+};
+
+/**
+ * Email alert (if the person chose it on My Notifications) to the thread's staff participants other
+ * than the sender. Content-free: it only says a message came. Never fails the request.
+ */
+const alertStaffByEmail = async (req, threadId) => {
+  try {
+    const practiceId = await callerPracticeId(req);
+    const db = req.db || req.app.locals.pool;
+    const { rows } = await db.query(
+      `SELECT participant_id FROM message_thread_participants
+        WHERE thread_id = $1 AND participant_kind = 'user' AND NOT (participant_kind = $2 AND participant_id = $3)`,
+      [threadId, req.actor.kind, req.actor.id]);
+    const S = require('../services/staffNotifications');
+    const base = process.env.FRONTEND_URL || '';
+    for (const r of rows) {
+      await S.notifyPerson(db, r.participant_id, 'message.received', {
+        subject: 'New secure message in AureonCare',
+        html: `<p>You have a new secure message in AureonCare.</p><p>Sign in to read it${base ? `: <a href="${base}">${base}</a>` : ''}.</p>`,
+        inApp: 'New secure message',
+      }, { practiceId });
+    }
+  } catch (e) {
+    console.warn('[messages] email alert skipped:', e.message);
+  }
+};
+
+/** A patient's upload is waiting in the approvals queue: tell the people who approve them. */
+const alertUploadsToReview = async (req, thread, filings) => {
+  try {
+    if (!req.actor || req.actor.kind !== 'patient') return;
+    const n = filings.filter((f) => f && f.destination === 'patient_records').length;
+    if (!n) return;
+    const db = req.db || req.app.locals.pool;
+    const { rows: [p] } = await db.query('SELECT first_name, last_name FROM patients WHERE id = $1', [thread.patient_id]);
+    const who = p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : 'A patient';
+    const what = n === 1 ? 'a document' : `${n} documents`;
+    await require('../services/staffNotifications').notifyEligible(db, await callerPracticeId(req), 'upload.pending_review', {
+      type: 'upload.pending_review',
+      inApp: `${who} uploaded ${what} waiting for approval.`,
+      // Email and WhatsApp leave out the patient's name.
+      subject: 'A patient upload needs approval',
+      html: '<p>A patient uploaded a document that is waiting for approval in AureonCare. Open the approvals queue to review it.</p>',
+      whatsappText: 'A patient uploaded a document that is waiting for approval in AureonCare.',
+      whatsappSummary: 'a patient upload is waiting for approval',
+    });
+  } catch (e) {
+    console.warn('[messages] upload alert skipped:', e.message);
+  }
 };
 
 const insertMessage = async (client, { threadId, actor, body, messageType = 'message' }) => {
@@ -346,7 +435,7 @@ router.post('/threads', async (req, res) => {
       const key = `${kind}:${id}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      if (!(await participantExists(pool, kind, id))) {
+      if (!(await participantExists(req, pool, kind, id))) {
         return res.status(400).json({ error: `Unknown ${kind} recipient: ${id}` });
       }
       recipients.push({ kind, id });
@@ -409,6 +498,8 @@ router.post('/threads', async (req, res) => {
       patientId: resolvedPatientId,
       metadata: { threadType, recipientCount: recipients.length },
     });
+    await alertOnWhatsApp(req, thread.id);
+    await alertStaffByEmail(req, thread.id);
 
     res.status(201).json({
       id: thread.id,
@@ -429,6 +520,8 @@ router.post('/threads', async (req, res) => {
         error: 'Messaging tables do not exist. Run migration 059_create_secure_messaging.sql.',
       });
     }
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create message thread')) return;
     res.status(500).json({ error: 'Failed to create message thread' });
   } finally {
     client.release();
@@ -548,6 +641,8 @@ router.patch('/threads/:threadId', async (req, res) => {
     res.json({ success: true, thread: result.rows[0] });
   } catch (error) {
     console.error('Error updating message thread:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update message thread')) return;
     res.status(500).json({ error: 'Failed to update message thread' });
   }
 });
@@ -665,6 +760,40 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       return res.status(409).json({ error: 'This thread is closed. Reopen it to reply.' });
     }
 
+    // Hosted storage on the practice's plan (tier billing): refuse before anything is written.
+    const incoming = attachments.reduce((n, att) => n + (att && att.contentBase64 ? Math.floor(String(att.contentBase64).length * 3 / 4) : 0), 0);
+    if (incoming > 0 && req.tenant && req.tenant.practiceId) {
+      const full = await require('../services/planAddons').storageRoom(req.app.locals.pool, req.db || req.app.locals.pool, req.tenant.practiceId, incoming);
+      if (full) return res.status(402).json({ error: 'StorageLimitReached', message: full });
+    }
+    // Upload scanning, before the transaction (a failed lookup must not abort it). Clean files
+    // go out with the message; suspicious ones are held for review and delivered on release;
+    // refused ones are reported back to the sender. Nothing is sent outside the app.
+    const fileSecurity = require('../services/fileSecurity');
+    const toStore = [];
+    const held = [];
+    const refused = [];
+    for (const att of attachments) {
+      if (!att?.contentBase64 || !att?.fileName) continue;
+      const raw = Buffer.from(att.contentBase64, 'base64');
+      if (raw.length === 0) continue;
+      if (raw.length > MAX_ATTACHMENT_BYTES) {
+        return res.status(413).json({
+          error: `Attachment "${att.fileName}" exceeds the ${MAX_ATTACHMENT_BYTES / (1024 * 1024)}MB limit`,
+        });
+      }
+      const scan = await fileSecurity.scanUpload({
+        db: pool, area: 'messages', fileName: String(att.fileName).slice(0, 255), claimedType: att.mimeType, bytes: raw, actor: req.actor,
+        context: {
+          threadId, threadSubject: thread.subject, disposition: att.disposition || null, documentAction: att.documentAction || null,
+          note: att.note || null, actorRole: req.actor.role || null, actorEmail: req.actor.email || null,
+        },
+      });
+      if (scan.verdict === 'clean') toStore.push({ att, scan });
+      else if (scan.verdict === 'quarantined') held.push({ fileName: att.fileName, message: scan.message, reasons: scan.reasons });
+      else refused.push({ fileName: att.fileName, message: scan.message, reasons: scan.reasons });
+    }
+
     await client.query('BEGIN');
     await client.query(`SET LOCAL search_path TO ${req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '') ? req.tenant.schemaName : 'public'}, public, control`); // SEC-05
 
@@ -675,19 +804,12 @@ router.post('/threads/:threadId/messages', async (req, res) => {
     // to go and check.
     const filings = [];
 
-    for (const att of attachments) {
-      if (!att?.contentBase64 || !att?.fileName) continue;
-      const raw = Buffer.from(att.contentBase64, 'base64');
-      if (raw.length === 0) continue;
-      if (raw.length > MAX_ATTACHMENT_BYTES) {
-        await client.query('ROLLBACK');
-        return res.status(413).json({
-          error: `Attachment "${att.fileName}" exceeds the ${MAX_ATTACHMENT_BYTES / (1024 * 1024)}MB limit`,
-        });
-      }
+    const stored = [];
+    for (const { att, scan } of toStore) {
+      const raw = scan.bytes; // cleaned where active content was removed
       const enc = encrypt(raw);
       const fileName = String(att.fileName).slice(0, 255);
-      const stored = await client.query(
+      const storedRow = await client.query(
         `INSERT INTO message_attachments (
            message_id, file_name, mime_type, size_bytes,
            content_ciphertext, content_iv, content_tag, key_version
@@ -696,7 +818,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
         [
           message.id,
           fileName,
-          att.mimeType || 'application/octet-stream',
+          scan.mime || 'application/octet-stream', // the detected type, never the claimed one
           raw.length,
           enc.ciphertext,
           enc.iv,
@@ -710,17 +832,19 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       // staff, on the disposition they chose at send time.
       filings.push(
         await fileAttachment(client, {
-          attachmentId: stored.rows[0].id,
+          attachmentId: storedRow.rows[0].id,
           fileName,
-          mimeType: att.mimeType,
+          mimeType: scan.mime,
           actor: req.actor,
           thread,
           messageId: message.id,
           disposition: att.disposition,
           documentAction: att.documentAction,
           note: att.note,
+          title: typeof att.title === 'string' ? att.title.trim().slice(0, 200) : null,
         })
       );
+      stored.push({ sha: scan.sha256, area: 'messages', refTable: 'message_attachments', refId: storedRow.rows[0].id, fileName });
     }
 
     // Sending is an implicit read of everything before it.
@@ -732,6 +856,7 @@ router.post('/threads/:threadId/messages', async (req, res) => {
     );
 
     await client.query('COMMIT');
+    for (const st of stored) await fileSecurity.remember(pool, st);
 
     await recordAudit(pool, req, {
       actionType: 'create',
@@ -741,6 +866,18 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       patientId: thread.patient_id,
       metadata: { threadId, attachmentCount: attachments.length, filings },
     });
+    await alertOnWhatsApp(req, threadId);
+    await alertStaffByEmail(req, threadId);
+    await alertUploadsToReview(req, thread, filings);
+    // Push to the other participants' phones. The lock screen shows only that a message came.
+    try {
+      const { rows: others } = await pool.query(
+        `SELECT participant_id FROM message_thread_participants
+          WHERE thread_id = $1 AND NOT (participant_kind = $2 AND participant_id = $3)`, [threadId, req.actor.kind, req.actor.id]);
+      await require('../services/pushNotifications').notifyUsers(req.app.locals.pool, others.map((o) => o.participant_id), {
+        title: 'New secure message', body: 'Open AureonCare to read it.', data: { type: 'message', threadId },
+      });
+    } catch (e) { console.warn('[push] message alert skipped:', e.message); }
 
     res.status(201).json({
       ...presentMessage({
@@ -751,10 +888,15 @@ router.post('/threads/:threadId/messages', async (req, res) => {
         read_by: [],
       }),
       filings,
+      // Files held for a security review or refused by the scan, so the composer can say so.
+      held,
+      refused,
     });
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Error sending message:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to send message')) return;
     res.status(500).json({ error: 'Failed to send message' });
   } finally {
     client.release();
@@ -808,6 +950,8 @@ router.post('/threads/:threadId/read', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Error marking thread read:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to mark thread as read')) return;
     res.status(500).json({ error: 'Failed to mark thread as read' });
   } finally {
     client.release();
@@ -885,6 +1029,8 @@ router.delete('/messages/:messageId', async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     console.error('Error withdrawing message:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to withdraw message')) return;
     res.status(500).json({ error: 'Failed to withdraw message' });
   }
 });
@@ -918,6 +1064,12 @@ router.get('/attachments/:attachmentId', async (req, res) => {
     if (!membership) {
       return res.status(403).json({ error: 'You are not a participant in this thread' });
     }
+    const held = await require('../services/fileSecurity').storedStatus(pool, 'message_attachments', attachment.id);
+    if (held !== 'ok') {
+      return res.status(held === 'blocked' ? 410 : 423).json({ error: held === 'blocked'
+        ? 'This file was removed after a security review.'
+        : 'This file is being held for a security review.' });
+    }
 
     let payload;
     try {
@@ -939,11 +1091,8 @@ router.get('/attachments/:attachmentId', async (req, res) => {
     });
 
     res.setHeader('Content-Type', attachment.mime_type || 'application/octet-stream');
-    // Quote-escape the filename so a comma or quote cannot break the header.
-    res.setHeader(
-      'Content-Disposition',
-      `attachment; filename="${String(attachment.file_name).replace(/"/g, '')}"`
-    );
+    // Always a download, never rendered by the browser as a page.
+    require('../services/fileSecurity').safeDownloadHeaders(res, { fileName: attachment.file_name, mime: attachment.mime_type });
     res.send(payload);
   } catch (error) {
     console.error('Error downloading attachment:', error);
@@ -976,7 +1125,7 @@ router.post('/threads/:threadId/participants', requireStaffActor, async (req, re
     if (!membership) {
       return res.status(403).json({ error: 'You are not a participant in this thread' });
     }
-    if (!(await participantExists(pool, kind, participantId))) {
+    if (!(await participantExists(req, pool, kind, participantId))) {
       return res.status(400).json({ error: `Unknown ${kind}: ${participantId}` });
     }
 
@@ -1034,6 +1183,8 @@ router.post('/threads/:threadId/participants', requireStaffActor, async (req, re
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Error adding thread participant:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to add participant')) return;
     res.status(500).json({ error: 'Failed to add participant' });
   } finally {
     client.release();
@@ -1097,6 +1248,8 @@ router.delete('/threads/:threadId/participants/:participantRowId', requireStaffA
   } catch (error) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('Error removing thread participant:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to remove participant')) return;
     res.status(500).json({ error: 'Failed to remove participant' });
   } finally {
     client.release();
@@ -1114,17 +1267,22 @@ router.get('/recipients', requireStaffActor, async (req, res) => {
     const q = req.query.q ? `%${req.query.q}%` : '%';
     const limit = Math.min(parseInt(req.query.limit, 10) || 25, 100);
 
+    // Colleagues of THIS practice only (staff accounts are shared across practices).
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId) return res.status(409).json({ error: 'Your practice could not be found for this session' });
     const [staff, patients] = await Promise.all([
-      pool.query(
+      req.app.locals.pool.query(
         `SELECT id, first_name, last_name, email, role, specialty
-           FROM users
+           FROM public.users
           WHERE status = 'active'
             AND role <> 'patient'
             AND id <> $1
             AND (first_name ILIKE $2 OR last_name ILIKE $2 OR email ILIKE $2)
+            AND (EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = id AND m.practice_id = $4 AND m.status = 'active')
+                 OR (practice_id = $4 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = id AND m2.practice_id = $4)))
           ORDER BY first_name, last_name
           LIMIT $3`,
-        [req.actor.id, q, limit]
+        [req.actor.id, q, limit, practiceId]
       ),
       pool.query(
         `SELECT id, first_name, last_name, email, mrn
@@ -1191,17 +1349,21 @@ router.get('/care-team', async (req, res) => {
       }
     }
 
-    const result = await pool.query(
+    const practiceId = await callerPracticeId(req);
+    if (!practiceId) return res.status(409).json({ error: 'Your practice could not be found for this session' });
+    const { rows: seenBy } = await pool.query(
+      'SELECT DISTINCT provider_id FROM appointments WHERE patient_id = $1 AND provider_id IS NOT NULL', [patientId]);
+    // Members of THIS practice only: the patient's own clinicians, plus its front desk.
+    const result = await req.app.locals.pool.query(
       `SELECT DISTINCT u.id, u.first_name, u.last_name, u.email, u.role, u.specialty
-         FROM users u
+         FROM public.users u
         WHERE u.status = 'active'
-          AND (
-            u.id IN (SELECT provider_id FROM appointments WHERE patient_id = $1 AND provider_id IS NOT NULL)
-            OR u.role IN ('receptionist', 'admin')
-          )
+          AND (u.id = ANY($1::uuid[]) OR u.role IN ('receptionist', 'admin'))
+          AND (EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id = u.id AND m.practice_id = $2 AND m.status = 'active')
+                 OR (u.practice_id = $2 AND NOT EXISTS (SELECT 1 FROM public.memberships m2 WHERE m2.user_id = u.id AND m2.practice_id = $2)))
         ORDER BY u.first_name, u.last_name
         LIMIT 50`,
-      [patientId]
+      [seenBy.map((r) => r.provider_id), practiceId]
     );
 
     res.json(
@@ -1218,6 +1380,59 @@ router.get('/care-team', async (req, res) => {
     console.error('Error loading care team:', error);
     res.status(500).json({ error: 'Failed to load your care team' });
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// File security: deliver a released attachment, and remove a stored one that turned out to
+// match known malware. A released file arrives as a new message in the same thread, so the
+// other participants are told it has come; it is filed to the chart as the sender asked.
+// ─────────────────────────────────────────────────────────────────────────────
+require('../services/fileSecurity').registerDelivery('messages', async ({ db, item, bytes, req }) => {
+  const ctx = item.context || {};
+  const schema = req && req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '') ? req.tenant.schemaName : null;
+  const pool = (req && req.app && req.app.locals.pool) || null;
+  if (!schema || !pool) throw new Error('No practice context for delivery');
+  const { rows: [thread] } = await db.query('SELECT * FROM message_threads WHERE id = $1', [ctx.threadId]);
+  if (!thread) throw Object.assign(new Error('The conversation this file was sent to no longer exists'), { status: 409 });
+  const sender = { kind: item.uploaded_by_kind === 'patient' ? 'patient' : 'user', id: item.uploaded_by, role: ctx.actorRole || null, displayName: item.uploaded_by_name, email: ctx.actorEmail || null };
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SET LOCAL search_path TO ${schema}, public, control`);
+    const message = await insertMessage(client, {
+      threadId: thread.id, actor: sender, messageType: 'system',
+      body: `${item.uploaded_by_name || 'The sender'} sent "${item.file_name}". It was held for a security review and has now been released.`,
+    });
+    const enc = encrypt(bytes);
+    const { rows: [att] } = await client.query(
+      `INSERT INTO message_attachments (message_id, file_name, mime_type, size_bytes, content_ciphertext, content_iv, content_tag, key_version)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+      [message.id, item.file_name, require('../services/fileSecurity/types').TYPES[item.detected_type]?.mime || 'application/octet-stream',
+        bytes.length, enc.ciphertext, enc.iv, enc.tag, enc.keyVersion]);
+    let filing = null;
+    if (sender.id) {
+      filing = await fileAttachment(client, {
+        attachmentId: att.id, fileName: item.file_name, mimeType: null, actor: sender, thread, messageId: message.id,
+        disposition: ctx.disposition, documentAction: ctx.documentAction, note: ctx.note,
+      });
+    }
+    await client.query('COMMIT');
+    await require('../services/fileSecurity').remember(db, { sha: require('../services/fileSecurity').sha256(bytes), area: 'messages', refTable: 'message_attachments', refId: att.id, fileName: item.file_name });
+    return { messageId: message.id, attachmentId: att.id, threadId: thread.id, filing };
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+});
+
+require('../services/fileSecurity').registerDelivery('messages:remove', async ({ db, item }) => {
+  if (item.stored_ref && item.stored_ref.ref_table === 'message_attachments') {
+    const r = await db.query("UPDATE message_attachments SET content_ciphertext = '', content_iv = '', content_tag = '' WHERE id = $1", [item.stored_ref.ref_id]);
+    return { attachment: r.rowCount ? 'deleted' : 'not_found' };
+  }
+  return null;
 });
 
 module.exports = router;

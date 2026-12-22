@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2, ShieldCheck, ShieldAlert, Copy, Check, Trash2, UserCheck, UserX, Globe } from 'lucide-react';
+import { Loader2, ShieldCheck, ShieldAlert, Copy, Check, Trash2, UserCheck, UserX, Globe, ToggleLeft, ToggleRight } from 'lucide-react';
 
 /**
  * Team access — claimed email domains and the people waiting on them.
@@ -29,11 +29,11 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
       const next = await api.updateSecurityPolicy(patch);
       setSecurityPolicy((p) => ({ ...p, ...next }));
       setIdleDraft(next.sessionIdleMinutes == null ? '' : String(next.sessionIdleMinutes));
-      addNotification?.('Security policy updated.', 'success');
+      addNotification?.('success', 'Security policy updated.');
     } catch (err) {
       // The lockout refusal names the administrators without a second factor; showing it
       // verbatim is the difference between a fixable message and a dead end.
-      addNotification?.(err.message || 'Could not update the security policy.', 'error');
+      addNotification?.('error', err.message || 'Could not update the security policy.');
       load();
     } finally {
       setBusy('');
@@ -65,10 +65,10 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
     try {
       await api.claimDomain({ domain: domain.trim(), joinPolicy: policy, defaultRole: role });
       setDomain('');
-      addNotification?.('Domain claimed. Publish the TXT record, then verify.', 'success');
+      addNotification?.('success', 'Domain claimed. Publish the TXT record, then verify.');
       load();
     } catch (err) {
-      addNotification?.(err.message || 'Could not claim that domain.', 'error');
+      addNotification?.('error', err.message || 'Could not claim that domain.');
     } finally {
       setBusy('');
     }
@@ -78,10 +78,10 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
     setBusy(`verify:${id}`);
     try {
       await api.verifyDomain(id);
-      addNotification?.('Domain verified.', 'success');
+      addNotification?.('success', 'Domain verified.');
       load();
     } catch (err) {
-      addNotification?.(err.message || 'Verification failed.', 'error');
+      addNotification?.('error', err.message || 'Verification failed.');
     } finally {
       setBusy('');
     }
@@ -92,7 +92,7 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
       await api.updateDomain(id, { joinPolicy });
       load();
     } catch (err) {
-      addNotification?.(err.message || 'Could not update the policy.', 'error');
+      addNotification?.('error', err.message || 'Could not update the policy.');
     }
   };
 
@@ -101,18 +101,23 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
       await api.removeDomain(id);
       load();
     } catch (err) {
-      addNotification?.(err.message || 'Could not remove the domain.', 'error');
+      addNotification?.('error', err.message || 'Could not remove the domain.');
     }
   };
 
   const decide = async (id, decision) => {
     setBusy(`decide:${id}`);
     try {
-      await api.decideJoinRequest(id, decision);
-      addNotification?.(decision === 'approve' ? 'Access approved.' : 'Request rejected.', 'success');
+      const out = await api.decideJoinRequest(id, decision);
+      // A request from the public profile page has no account yet: approving sends an invitation.
+      const msg = decision !== 'approve' ? 'Request rejected.'
+        : out?.invite ? (out.invite.emailed ? 'Approved. An invitation has been emailed to them.'
+          : `Approved, but the invitation email could not be sent. Share this link with them: ${out.invite.inviteUrl || ''}`)
+        : 'Access approved.';
+      addNotification?.('success', msg);
       load();
     } catch (err) {
-      addNotification?.(err.message || 'Could not record the decision.', 'error');
+      addNotification?.('error', err.message || 'Could not record the decision.');
     } finally {
       setBusy('');
     }
@@ -172,13 +177,15 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                     {`${r.first_name || ''} ${r.last_name || ''}`.trim() || r.email}
                   </div>
                   <div className={`text-xs ${muted}`}>
-                    {r.email} · wants {r.requested_role} · verified via {r.email_verified_via || 'unknown'}
+                    {r.email} · wants {r.requested_role} · {r.source === 'profile'
+                      ? 'asked from your public profile page (email confirmed); approving sends an invitation'
+                      : `verified via ${r.email_verified_via || 'unknown'}`}
                   </div>
                 </div>
                 <button
                   onClick={() => decide(r.id, 'approve')}
                   disabled={busy === `decide:${r.id}`}
-                  className="px-3 py-1.5 rounded-lg bg-green-600 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
+                  className="px-3 py-1.5 rounded-lg bg-green-700 text-white text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-60"
                 >
                   <UserCheck className="w-4 h-4" /> Approve
                 </button>
@@ -208,7 +215,7 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                 <input
                   type="number" min="5" max="1440" value={idleDraft}
                   onChange={(e) => setIdleDraft(e.target.value)}
-                  placeholder="No limit"
+                  placeholder={securityPolicy.defaultIdleMinutes ? `${securityPolicy.defaultIdleMinutes} (default)` : 'No limit'}
                   className={`${field} w-32`}
                 />
                 <span className={`text-sm ${muted}`}>minutes</span>
@@ -234,20 +241,20 @@ const TeamAccessPanel = ({ theme, api, addNotification }) => {
                 {securityPolicy.staffWithoutMfa > 0
                   ? `${securityPolicy.staffWithoutMfa} of ${securityPolicy.totalStaff} staff have not set it up yet.`
                   : `All ${securityPolicy.totalStaff} staff have it set up.`}
-                {' '}Everyone sets theirs up from their own profile.
+                {' '}{securityPolicy.requireMfa
+                  ? 'Anyone without it sets it up the next time they sign in. Once on, it cannot be switched off.'
+                  : 'Once on, anyone without it sets it up the next time they sign in, and it cannot be switched off.'}
               </div>
             </div>
             <button
+              role="switch" aria-checked={!!(securityPolicy.requireMfa)}
               type="button"
               onClick={() => savePolicy({ requireMfa: !securityPolicy.requireMfa })}
-              disabled={busy === 'policy'}
-              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                securityPolicy.requireMfa ? 'bg-blue-500' : dark ? 'bg-slate-600' : 'bg-gray-300'
-              }`}
+              disabled={busy === 'policy' || !!securityPolicy.requireMfa}
+              title={securityPolicy.requireMfa ? 'Required for every AureonCare practice' : undefined}
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
             >
-              <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                securityPolicy.requireMfa ? 'translate-x-6' : 'translate-x-1'
-              }`} />
+              {(securityPolicy.requireMfa) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, AlertCircle, CreditCard } from 'lucide-react';
+import { Check, Loader2, AlertCircle, CreditCard, Minus, Plus, Users, MapPin, HardDrive } from 'lucide-react';
 
 /**
  * The practice's real subscription, and the plans it can move to.
@@ -18,16 +18,21 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
   const [error, setError] = useState('');
   const [pending, setPending] = useState(null);   // { plan, preview }
   const [busy, setBusy] = useState(false);
+  const [usage, setUsage] = useState(null);
+  const [extras, setExtras] = useState(null); // { provider, location } being edited
 
   const load = useCallback(async () => {
     setError('');
     try {
-      const [p, c] = await Promise.all([
+      const [p, c, u] = await Promise.all([
         api.getSubscriptionPlans(),
         api.getCurrentSubscription().catch(() => null),
+        api.getPlanUsage ? api.getPlanUsage().catch(() => null) : null,
       ]);
       setPlans(p);
       setCurrent(c);
+      setUsage(u);
+      setExtras(u ? { provider: u.providers.extra, location: u.locations.extra } : null);
     } catch (e) {
       setError(e.message || 'Could not load subscription information.');
     } finally {
@@ -52,11 +57,44 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
     }
   };
 
+  // A free trial (not billed by Stripe yet) subscribes through Stripe Checkout.
+  const subscribe = async (plan) => {
+    setBusy(true); setError('');
+    try {
+      const { checkoutUrl } = await api.subscribeCheckout(plan.id);
+      window.location.assign(checkoutUrl);
+    } catch (e) {
+      setError(e.message || 'Could not start checkout.');
+      setBusy(false);
+    }
+  };
+
+  const saveExtras = async () => {
+    const dProv = extras.provider - usage.providers.extra;
+    const dLoc = extras.location - usage.locations.extra;
+    const cost = dProv * (usage.providers.price || 0) + dLoc * (usage.locations.price || 0);
+    const what = [dProv ? `${dProv > 0 ? 'add' : 'remove'} ${Math.abs(dProv)} provider place${Math.abs(dProv) === 1 ? '' : 's'}` : null,
+      dLoc ? `${dLoc > 0 ? 'add' : 'remove'} ${Math.abs(dLoc)} location${Math.abs(dLoc) === 1 ? '' : 's'}` : null].filter(Boolean).join(' and ');
+    const billing = usage.billedByStripe
+      ? `Your bill changes by ${money(cost, usage.plan.currency)} a month, prorated on your next invoice.`
+      : `That is ${money(cost, usage.plan.currency)} a month on your plan.`;
+    if (!window.confirm(`Confirm: ${what}? ${billing}`)) return;
+    setBusy(true); setError('');
+    try {
+      const u = await api.setPlanAddons({ extraProviders: extras.provider, extraLocations: extras.location });
+      setUsage(u); setExtras({ provider: u.providers.extra, location: u.locations.extra });
+      addNotification?.('success', 'Your plan extras were updated.');
+    } catch (e) {
+      setError(e.message || 'Could not change your plan extras.');
+      setExtras({ provider: usage.providers.extra, location: usage.locations.extra });
+    } finally { setBusy(false); }
+  };
+
   const confirmChange = async () => {
     setBusy(true);
     try {
       const res = await api.changePlan(pending.plan.id, pending.preview.prorationDate);
-      addNotification?.(res.message || 'Plan changed.', 'success');
+      addNotification?.('success', res.message || 'Plan changed.');
       setPending(null);
       load();
     } catch (e) {
@@ -68,9 +106,12 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
 
   const card = dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
   const text = dark ? 'text-white' : 'text-gray-900';
-  const muted = dark ? 'text-slate-400' : 'text-gray-500';
-  const money = (v, cur) =>
-    v == null ? '—' : `${Number(v).toFixed(2)} ${(cur || 'usd').toUpperCase()}`;
+  const muted = dark ? 'text-slate-400' : 'text-gray-600';
+  const money = (v, cur) => {
+    if (v == null) return '—';
+    try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: String(cur || 'eur').toUpperCase() }).format(Number(v)); }
+    catch { return `${Number(v).toFixed(2)} ${String(cur || '').toUpperCase()}`; }
+  };
   const limit = (v) => (v == null || Number(v) < 0 ? 'Unlimited' : v);
 
   if (loading) {
@@ -78,6 +119,18 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
   }
 
   const currentPlanId = current && current.plan_id;
+  const onTrial = current && !current.billing_linked && ['trialing', 'trial_expired'].includes(current.status);
+  // The free Listing plan moves up by a free trial (once) or by subscribing — never a free switch.
+  const onListing = Boolean(current && current.features && (current.features.listing === true || current.features.listing === 'true'));
+  const startTrial = async (plan) => {
+    setBusy(true); setError('');
+    try {
+      await api.startPlanTrial(plan.id);
+      addNotification?.('success', `Your ${plan.trial_days}-day free trial of ${plan.display_name || plan.name} has started.`);
+      window.location.reload();
+    } catch (e) { setError(e.message || 'Could not start the trial.'); setBusy(false); }
+  };
+  const trialDaysLeft = current && current.trial_end ? Math.max(0, Math.ceil((new Date(current.trial_end) - Date.now()) / 86400000)) : null;
 
   return (
     <div className="space-y-6">
@@ -93,13 +146,69 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
         ) : (
           <p className={`mt-1 text-sm ${muted}`}>No subscription record found for this practice.</p>
         )}
-        {current && current.billing_linked === false && (
+        {onTrial && (
+          <div className={`mt-3 p-3 rounded-lg border text-sm ${current.status === 'trial_expired' ? 'bg-amber-50 border-amber-300 text-amber-900' : (dark ? 'bg-blue-500/10 border-blue-500/30 text-blue-100' : 'bg-blue-50 border-blue-200 text-blue-900')}`} role="status">
+            {current.status === 'trial_expired'
+              ? 'Your free trial has ended, so the workspace is read-only. Subscribe to a plan below to carry on — all your data is kept.'
+              : `Free trial: ${trialDaysLeft} day${trialDaysLeft === 1 ? '' : 's'} left${current.trial_end ? ` (until ${new Date(current.trial_end).toLocaleDateString()})` : ''}. Subscribe any time — you will not be charged before the trial ends.`}
+          </div>
+        )}
+        {onListing && (
+          <div className={`mt-3 p-3 rounded-lg border text-sm ${dark ? 'bg-blue-500/10 border-blue-500/30 text-blue-100' : 'bg-blue-50 border-blue-200 text-blue-900'}`} role="status">
+            You are on the free Listing plan: your public page and online booking requests.{current.trial_end ? ' Subscribe to a plan below for the rest of AureonCare.' : ' Start a free trial of any plan below — no card needed — or subscribe.'}
+          </div>
+        )}
+        {current && current.billing_linked === false && !onTrial && !onListing && (
           <p className={`mt-2 text-sm ${muted}`}>
             This practice is not billed through Stripe, so plan changes are recorded but
             nothing is charged.
           </p>
         )}
       </div>
+
+      {usage && extras && (usage.providers.included != null || usage.locations.included != null) && (
+        <div className={`border rounded-lg p-5 ${card}`} data-testid="plan-usage">
+          <h3 className={`font-semibold ${text}`}>What your plan includes</h3>
+          <div className="mt-3 grid gap-4 md:grid-cols-3">
+            {[['provider', 'Providers', Users, usage.providers], ['location', 'Locations', MapPin, usage.locations]].map(([key, label, Icon, info]) => {
+              if (info.included == null) return null;
+              const limit = info.included + extras[key];
+              const capped = info.max != null && info.max !== -1;
+              const canAdd = info.price > 0 && (!capped || limit < info.max);
+              const canRemove = extras[key] > 0 && limit - 1 >= info.used;
+              return (
+                <div key={key}>
+                  <p className={`text-sm flex items-center gap-1.5 ${muted}`}><Icon className="w-4 h-4" /> {label}</p>
+                  <p className={`text-lg font-semibold ${text}`}>{info.used} of {limit} in use</p>
+                  <p className={`text-xs ${muted}`}>{info.included} included{extras[key] ? ` + ${extras[key]} extra` : ''}{capped ? ` · up to ${info.max} on this plan` : ''}</p>
+                  {info.price > 0 ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <button type="button" aria-label={`Fewer extra ${label.toLowerCase()}`} disabled={!canRemove || busy}
+                        onClick={() => setExtras((x) => ({ ...x, [key]: x[key] - 1 }))} className={`p-1 rounded border ${card} disabled:opacity-40`}><Minus className="w-4 h-4" /></button>
+                      <span className={`text-sm ${text}`}>{extras[key]} extra</span>
+                      <button type="button" aria-label={`More extra ${label.toLowerCase()}`} disabled={!canAdd || busy}
+                        onClick={() => setExtras((x) => ({ ...x, [key]: x[key] + 1 }))} className={`p-1 rounded border ${card} disabled:opacity-40`}><Plus className="w-4 h-4" /></button>
+                      <span className={`text-xs ${muted}`}>{money(info.price, usage.plan.currency)} each / month</span>
+                    </div>
+                  ) : <p className={`mt-2 text-xs ${muted}`}>Need more? Move to a larger plan.</p>}
+                </div>
+              );
+            })}
+            <div>
+              <p className={`text-sm flex items-center gap-1.5 ${muted}`}><HardDrive className="w-4 h-4" /> File storage</p>
+              <p className={`text-lg font-semibold ${text}`}>{(usage.storage.usedBytes / 1024 ** 3).toFixed(2)} GB{usage.storage.limitGb != null && usage.storage.limitGb !== -1 ? ` of ${usage.storage.limitGb} GB` : ''}</p>
+              <p className={`text-xs ${muted}`}>Message attachments and profile photos. Records go to your own cloud storage.</p>
+            </div>
+          </div>
+          {(extras.provider !== usage.providers.extra || extras.location !== usage.locations.extra) && (
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={saveExtras} disabled={busy} className="px-4 py-2 rounded-lg bg-blue-600 text-white font-medium disabled:opacity-60">Save changes</button>
+              <button type="button" onClick={() => setExtras({ provider: usage.providers.extra, location: usage.locations.extra })} disabled={busy} className={`px-4 py-2 rounded-lg border ${card} ${text}`}>Cancel</button>
+            </div>
+          )}
+          <p className={`mt-3 text-xs ${muted}`}>Staff accounts (reception, admin, billing) and patients are unlimited. AI and messaging use your own provider accounts, so they are not limited here.</p>
+        </div>
+      )}
 
       {error && (
         <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800">
@@ -124,18 +233,39 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                 {plan.description && <p className={`mt-2 text-sm ${muted}`}>{plan.description}</p>}
 
                 <ul className={`mt-4 space-y-1 text-sm ${muted}`}>
-                  <li>{limit(plan.max_users)} users</li>
-                  <li>{limit(plan.max_providers)} providers</li>
-                  <li>{limit(plan.max_patients)} patients</li>
+                  {plan.included_providers != null ? (<>
+                    <li>{plan.included_providers} provider{plan.included_providers === 1 ? '' : 's'} included{plan.extra_provider_price > 0 ? ` · +${money(plan.extra_provider_price, plan.currency)} each${plan.max_providers > 0 ? `, up to ${plan.max_providers}` : ''}` : ''}</li>
+                    <li>{plan.included_locations} location{plan.included_locations === 1 ? '' : 's'} included{plan.extra_location_price > 0 ? ` · +${money(plan.extra_location_price, plan.currency)} each${plan.max_locations > 0 ? `, up to ${plan.max_locations}` : ''}` : ''}</li>
+                    <li>Unlimited staff and patients</li>
+                    {plan.storage_gb != null && <li>{plan.storage_gb === -1 ? 'Unlimited' : `${plan.storage_gb} GB`} file storage</li>}
+                  </>) : (<>
+                    <li>{limit(plan.max_users)} users</li>
+                    <li>{limit(plan.max_providers)} providers</li>
+                    <li>{limit(plan.max_patients)} patients</li>
+                  </>)}
                   {plan.trial_days > 0 && <li>{plan.trial_days}-day trial</li>}
                 </ul>
 
+                {onListing && !isCurrent && Number(plan.price) > 0 ? (
+                  <div className="mt-5 space-y-2">
+                    {plan.trial_days > 0 && !current.trial_end ? (
+                      <button onClick={() => startTrial(plan)} disabled={busy} className="w-full py-2 rounded-lg font-medium bg-blue-600 text-white disabled:opacity-60">Start {plan.trial_days}-day free trial</button>
+                    ) : null}
+                    <button onClick={() => subscribe(plan)} disabled={busy || !plan.purchasable}
+                      className={`w-full py-2 rounded-lg font-medium border ${card} ${text} disabled:opacity-60`}>{plan.purchasable ? 'Subscribe' : 'Contact us to subscribe'}</button>
+                  </div>
+                ) : onTrial ? (
+                  <button onClick={() => subscribe(plan)} disabled={busy || !plan.purchasable}
+                    className="mt-5 w-full py-2 rounded-lg font-medium bg-blue-600 text-white disabled:opacity-60">
+                    {!plan.purchasable ? 'Contact us to subscribe' : isCurrent ? 'Subscribe to this plan' : 'Subscribe to this plan instead'}
+                  </button>
+                ) : (
                 <button
                   onClick={() => startChange(plan)}
                   disabled={isCurrent || busy || !plan.purchasable}
                   className={`mt-5 w-full py-2 rounded-lg font-medium ${
                     isCurrent
-                      ? (dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-500')
+                      ? (dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-600')
                       : 'bg-blue-600 text-white disabled:opacity-60'
                   }`}
                 >
@@ -143,6 +273,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                     <span className="flex items-center justify-center gap-1"><Check className="w-4 h-4" /> Current plan</span>
                   ) : !plan.purchasable ? 'Not available' : 'Switch to this plan'}
                 </button>
+                )}
               </div>
             );
           })}
@@ -175,12 +306,28 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                   </ul>
                 )}
                 <p className={`mt-3 font-semibold ${text}`}>
-                  Due on next invoice: {money(pending.preview.amountDue, pending.preview.currency)}
+                  {pending.preview.source === 'local' ? 'Prorated amount: ' : 'Due on next invoice: '}
+                  {money(pending.preview.amountDue, pending.preview.currency)}
                 </p>
+                {pending.preview.effectiveAt && (
+                  <p className={`mt-1 text-xs ${muted}`}>
+                    Effective {new Date(pending.preview.effectiveAt).toLocaleString()} — the change is
+                    prorated from that moment.
+                  </p>
+                )}
+                {/* Said plainly, because "prorated" reads as "charged" and for these
+                    practices no card is charged at all. */}
+                {pending.preview.source === 'local' && (
+                  <p className={`mt-2 text-xs ${muted}`}>
+                    This practice is invoiced manually, so nothing is charged to a card. The
+                    amount above is recorded against your account for your next invoice.
+                  </p>
+                )}
               </>
             ) : (
               <p className={`mt-3 text-sm ${muted}`}>
-                This practice is not billed through Stripe, so nothing will be charged.
+                Nothing will be charged.
+                {pending.preview.reason ? ` ${pending.preview.reason}` : ''}
               </p>
             )}
 

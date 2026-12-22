@@ -1,18 +1,28 @@
+// Sign-in provider tokens are sealed at rest (utils/secretBox).
+const { seal } = require('../utils/secretBox');
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const lockout = require('../services/loginLockout');
 const { signToken, authenticate } = require('../middleware/auth');
 const { validateSocialToken } = require('../utils/socialTokenValidator');
-const { sendEmail, buildEmailHtml } = require('../services/notificationService');
-const { BCRYPT_COST, validatePassword } = require('../utils/passwordPolicy');
-const { issueAuthCookies, clearAuthCookies } = require('../utils/authCookies');
+const { sendEmail } = require('../services/notificationService');
+const { renderPasswordResetEmail } = require('../services/emailTemplates');
+const { shorten } = require('../services/shortLinks');
+const { BCRYPT_COST, checkNewPassword } = require('../utils/passwordPolicy');
+const { issueAuthCookies, clearAuthCookies, issuePortalCookies, getPortalCookie } = require('../utils/authCookies');
+const { tenantForSession, forgetSession } = require('../services/portalRouting');
+const { withTenant } = require('../db/tenantClient');
+const { issuePortalSession, revokePortalSessions } = require('../services/portalSession');
 const { exchangeAuthCode } = require('../utils/oauthExchange');
-const { findUsableInvite, claimInvite } = require('./invites');
+const { findUsableInvite, claimInvite, adoptUnboundAccount, addMembershipFromInvite } = require('./invites');
 const { resolveDomainClaim } = require('../services/domainJoin');
+const { sendDbError } = require('../utils/dbErrors');
 const {
   beginEnrolment, verifyTotp, verifySecondFactor, generateBackupCodes,
 } = require('../services/userMfa');
+const mfaSetupTicket = require('../services/mfaSetupTicket');
 
 /**
  * Does this account's practice mandate a second factor?
@@ -27,6 +37,124 @@ async function mfaRequiredFor(pool, user) {
     'SELECT require_mfa FROM public.practices WHERE id = $1', [user.practice_id]
   );
   return Boolean(rows[0] && rows[0].require_mfa);
+}
+
+
+// ── Phase 1: practices this person belongs to ───────────────────────────────────────
+/**
+ * Start a sign-in in a STAFF membership when the account's default is a patient one (or
+ * none). Mutates `user` (practice_id, role) for the token and moves the default there.
+ * Returns false when the person has no active staff membership anywhere.
+ */
+async function preferStaffMembership(pool, user) {
+  if (user.role !== 'patient' && user.practice_id) return true;
+  try {
+    const { rows: [m] } = await pool.query(
+      `SELECT practice_id, role FROM public.memberships
+        WHERE user_id = $1 AND status = 'active' AND role <> 'patient'
+        ORDER BY last_used_at DESC NULLS LAST, created_at ASC LIMIT 1`, [user.id]);
+    if (!m) return user.role !== 'patient';
+    user.practice_id = m.practice_id; user.role = m.role;
+    await pool.query('UPDATE users SET practice_id = $2, role = $3 WHERE id = $1', [user.id, m.practice_id, m.role]);
+    return true;
+  } catch (e) {
+    if (e.code === '42P01') return user.role !== 'patient';   // before migration 093
+    throw e;
+  }
+}
+
+
+/**
+ * A patient account signed in on the staff page with Google or Microsoft. The identity is
+ * already proven and the one-time code is spent, so it cannot be "retried" against the
+ * portal the way a password can: sign them in to their portal here. Returns the response.
+ */
+async function answerPatientAccount(req, res, pool, user, verifiedEmail = null) {
+  const meta = { ip: req.ip, userAgent: req.get('user-agent') };
+  let session = await issuePortalSession(pool, { ...user, role: 'patient' }, meta);
+
+  // Not on the portal yet, but the practice has INVITED this person, to the very address the
+  // provider has just verified: signing in with that account is accepting the invitation
+  // (the same thing "Continue with Google/Microsoft" on the invitation page does). Without
+  // this, a patient who went to the main sign-in page instead of the invitation link was
+  // told portal access was off, although their practice had just asked them to join.
+  let chartFound = null;
+  if (!session && verifiedEmail) {
+    try {
+      const { resolveTenantForUser } = require('../services/tenantCatalog');
+      const { registerIdentity } = require('../services/portalRouting');
+      const tenant = await resolveTenantForUser(pool, user.id);
+      if (tenant && tenant.tenantId && tenant.schemaName && tenant.schemaName !== 'public') {
+        const used = await withTenant(pool, tenant.schemaName, async (c) => {
+          const { rows: [chart] } = await c.query('SELECT id FROM patients WHERE id = $1', [user.id]);
+          chartFound = Boolean(chart);
+          if (!chart) return [];
+          const { rows } = await c.query(
+            `UPDATE portal_invites SET used_at = now()
+              WHERE patient_id = $1 AND used_at IS NULL AND revoked_at IS NULL AND expires_at > now()
+                AND LOWER(email) = LOWER($2)
+              RETURNING token_hash`, [user.id, verifiedEmail]);
+          if (rows.length) await c.query('UPDATE patients SET portal_enabled = true WHERE id = $1', [user.id]);
+          return rows;
+        });
+        if (used.length) {
+          for (const r of used) {
+            await pool.query('SELECT control.forget_portal_invite($1)', [r.token_hash])
+              .catch((e) => console.warn('[auth] could not drop invite route:', e.message));
+          }
+          await registerIdentity(pool, verifiedEmail, tenant.tenantId);
+          console.log(`[auth] portal invitation accepted by ${req.body && req.body.provider ? req.body.provider : 'social'} sign-in for patient ${user.id}`);
+          session = await issuePortalSession(pool, { ...user, role: 'patient' }, meta);
+        }
+      } else {
+        chartFound = false;
+      }
+    } catch (e) {
+      console.warn('[auth] invitation check during social sign-in failed:', e.message);
+    }
+  }
+
+  if (!session) {
+    return res.status(403).json({
+      error: chartFound === false
+        ? 'We could not find your patient record at a practice. Ask your practice to invite you to the patient portal, then use the link in their email.'
+        : 'Your practice has not switched on patient portal access for you yet. Please contact the practice, or use the invitation link they emailed you.',
+      patientAccount: true,
+    });
+  }
+  const csrfToken = issuePortalCookies(res, session.sessionToken, { expiresAt: session.expiresAt });
+  await lockout.clear(pool, 'portal', user.email);
+  return res.json({
+    message: 'Signed in to your patient portal',
+    portal: true,
+    patient: { id: user.id, first_name: user.first_name, last_name: user.last_name, email: user.email, role: 'patient' },
+    sessionToken: session.sessionToken,
+    csrfToken,
+    expiresAt: session.expiresAt,
+  });
+}
+
+/**
+ * Phase 1: when the default practice requires 2FA and the account has none, start the
+ * sign-in in another active staff membership whose practice does not require it. Mutates
+ * `user` and the account's default. Returns false when there is no such practice.
+ */
+async function startInPracticeWithoutMfaRule(pool, user) {
+  try {
+    const { rows: [m] } = await pool.query(
+      `SELECT m.practice_id, m.role FROM public.memberships m
+         JOIN public.practices p ON p.id = m.practice_id
+         JOIN control.tenants t ON t.practice_id = m.practice_id AND t.status = 'active'
+        WHERE m.user_id = $1 AND m.status = 'active' AND m.role <> 'patient' AND NOT COALESCE(p.require_mfa, false)
+        ORDER BY m.last_used_at DESC NULLS LAST, m.created_at ASC LIMIT 1`, [user.id]);
+    if (!m) return false;
+    user.practice_id = m.practice_id; user.role = m.role;
+    await pool.query('UPDATE users SET practice_id = $2, role = $3 WHERE id = $1', [user.id, m.practice_id, m.role]);
+    return true;
+  } catch (e) {
+    if (e.code === '42P01') return false;
+    throw e;
+  }
 }
 
 // SEC-17: a fixed dummy bcrypt hash (of a random string) used to run a real compare
@@ -56,6 +184,50 @@ const toCamelCase = (obj) => {
 };
 
 // Login endpoint
+/**
+ * Issue the staff session after every factor is proven: JWT (body + HttpOnly cookie), CSRF
+ * token, cleared lockouts and, for a patient account, a portal session. Shared by password
+ * sign-in and by finishing 2FA set-up at sign-in.
+ */
+async function finishSignIn(req, res, pool, user, email) {
+  // Don't send password_hash back to client
+  const { password_hash, reset_token, reset_token_expires, mfa_secret, mfa_backup_codes,
+    ...userData } = user;
+
+  const token = signToken(user);
+  // Start the idle clock at sign-in; without this the first request after login would be
+  // measured against a null last_activity_at.
+  await pool.query('UPDATE users SET last_activity_at = now() WHERE id = $1', [user.id]);
+
+  // SEC-15: also deliver the session as an HttpOnly cookie so a browser client never
+  // has to keep it in JS-readable storage. `token` stays in the body for existing
+  // clients; the frontend migrates to the cookie and stops storing it.
+  const csrfToken = issueAuthCookies(res, token);
+  await lockout.clear(pool, 'staff', email);   // a successful sign-in wipes earlier wrong tries
+  await lockout.clear(pool, 'portal', email);
+
+  // A patient signing in here lands in the portal, whose routes accept only a portal
+  // session token — the JWT above is not one. Null for every non-patient, and for a
+  // patient whose portal access is off.
+  const portalSession = await issuePortalSession(pool, user, {
+    ip: req.ip,
+    userAgent: req.get('user-agent'),
+  });
+
+  // SEC-15: the portal session travels in its own HttpOnly cookie, sharing this CSRF token.
+  if (portalSession) issuePortalCookies(res, portalSession.sessionToken, { expiresAt: portalSession.expiresAt, csrfToken });
+
+  res.json({
+    message: 'Login successful',
+    token,
+    csrfToken,
+    user: toCamelCase(userData),
+    ...(portalSession ? { portalSessionToken: portalSession.sessionToken } : {}),
+    // Only when 2FA was just set up at sign-in: shown once, never again.
+    ...(res.locals.backupCodes ? { backupCodes: res.locals.backupCodes } : {}),
+  });
+}
+
 router.post('/login', async (req, res) => {
   try {
     const { email, password, mfaCode } = req.body || {};
@@ -65,6 +237,11 @@ router.post('/login', async (req, res) => {
     }
 
     const pool = req.app.locals.pool;
+    // Locked after repeated wrong passwords: refused before the password is looked at.
+    // Unknown addresses lock exactly the same way, so this reveals nothing.
+    const lock = await lockout.status(pool, 'staff', email);
+    if (lock.locked) return res.status(423).json({ error: lock.message, locked: true });
+
     const result = await pool.query(
       'SELECT * FROM users WHERE email = $1',
       [email]
@@ -79,7 +256,8 @@ router.post('/login', async (req, res) => {
     const isMatch = await bcrypt.compare(password, hashToCompare);
 
     if (!user || !user.password_hash || !isMatch) {
-      return res.status(401).json({ error: 'Invalid email or password' });
+      const f = await lockout.recordFailure(pool, 'staff', email, 'Invalid email or password.');
+      return res.status(f.locked ? 423 : 401).json({ error: f.message, locked: f.locked || undefined });
     }
 
     // Only after the credentials are proven correct do we reveal account-state
@@ -90,6 +268,21 @@ router.post('/login', async (req, res) => {
     if (user.status === 'pending') {
       return res.status(403).json({ error: 'Your account is pending approval. Please wait for an administrator to approve your account.' });
     }
+    // Patients sign in to the patient portal, never here. A 'patient' row in users is a
+    // leftover of the old self-registration (no practice, no chart): a staff session for it
+    // reached nothing but 401/403 on every screen. Checked AFTER the password, so this
+    // answer does not reveal which emails belong to patient accounts.
+    if (!(await preferStaffMembership(pool, user))) {
+      // 401, not 403: both the web sign-in page and the mobile app treat a 401 as "not a
+      // staff account" and carry straight on to the patient-portal sign-in with the same
+      // details, so a patient who typed them here simply lands in their portal. (A 403 was
+      // a dead end: the mobile app stopped there, and the web page showed this message.)
+      // The password was right, so this is not counted as a failed attempt.
+      return res.status(401).json({
+        error: 'This is a patient account. Signing you in to your patient portal…',
+        patientAccount: true,
+      });
+    }
 
     // Second factor. Asked for only after the password is proven, so the prompt itself
     // never reveals that an address has an account.
@@ -99,7 +292,9 @@ router.post('/login', async (req, res) => {
       }
       const check = verifySecondFactor(user, mfaCode);
       if (!check.ok) {
-        return res.status(401).json({ mfaRequired: true, error: 'That code is not valid.' });
+        // Wrong codes count toward the same lock as wrong passwords.
+        const f = await lockout.recordFailure(pool, 'staff', email, 'That code is not valid.');
+        return res.status(f.locked ? 423 : 401).json({ mfaRequired: !f.locked, error: f.message, locked: f.locked || undefined });
       }
       if (check.usedBackupCode) {
         // Single use. Struck immediately, before the session is issued, so a replayed
@@ -109,38 +304,27 @@ router.post('/login', async (req, res) => {
           [user.id, check.usedBackupCode]
         );
       }
-    } else if (await mfaRequiredFor(pool, user)) {
+    } else if (await mfaRequiredFor(pool, user) && !(await startInPracticeWithoutMfaRule(pool, user))) {
       // The practice requires a second factor and this account has none. Refused rather
       // than waved through — but told plainly what to do, since the fix is self-service.
+      // (Phase 1: someone who also works at a practice WITHOUT that rule signs in there
+      // instead; switching into this one then asks for 2FA.)
+      // The password is proven, so hand back a short-lived set-up ticket: it can only start and
+      // finish two-factor enrolment for this account, and the session is issued only once a code
+      // from the new authenticator verifies. Without it a new practice's first admin (and every
+      // invited colleague) would be locked out of the very screen that sets 2FA up.
       return res.status(403).json({
         mfaEnrolmentRequired: true,
-        error: 'Your practice requires two-factor authentication. Sign in on a device where '
-          + 'you can set it up, or ask an administrator for help.',
+        enrolmentToken: mfaSetupTicket.issue(user),
+        error: 'Your practice requires two-factor authentication. Set it up now to finish signing in.',
       });
     }
 
-    // Don't send password_hash back to client
-    const { password_hash, reset_token, reset_token_expires, mfa_secret, mfa_backup_codes,
-      ...userData } = user;
-
-    const token = signToken(user);
-    // Start the idle clock at sign-in; without this the first request after login would be
-    // measured against a null last_activity_at.
-    await pool.query('UPDATE users SET last_activity_at = now() WHERE id = $1', [user.id]);
-
-    // SEC-15: also deliver the session as an HttpOnly cookie so a browser client never
-    // has to keep it in JS-readable storage. `token` stays in the body for existing
-    // clients; the frontend migrates to the cookie and stops storing it.
-    const csrfToken = issueAuthCookies(res, token);
-
-    res.json({
-      message: 'Login successful',
-      token,
-      csrfToken,
-      user: toCamelCase(userData)
-    });
+    return finishSignIn(req, res, pool, user, email);
   } catch (error) {
     console.error('Error during login:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to login')) return;
     res.status(500).json({ error: 'Failed to login' });
   }
 });
@@ -157,7 +341,7 @@ router.post('/change-password', authenticate, async (req, res) => {
     }
 
     // SEC-12: enforce the shared password policy (length + complexity)
-    const pwCheck = validatePassword(newPassword);
+    const pwCheck = await checkNewPassword(newPassword);
     if (!pwCheck.valid) {
       return res.status(400).json({ error: pwCheck.message });
     }
@@ -193,7 +377,7 @@ router.post('/change-password', authenticate, async (req, res) => {
     );
 
     // SEC-18: also revoke any active patient-portal sessions for this account.
-    await pool.query('DELETE FROM patient_portal_sessions WHERE patient_id = $1', [userId]);
+    await revokePortalSessions(pool, userId); // in the user's tenant schema, not public
 
     const token = signToken({
       id: userId,
@@ -206,12 +390,72 @@ router.post('/change-password', authenticate, async (req, res) => {
     res.json({ message: 'Password changed successfully', token, csrfToken });
   } catch (error) {
     console.error('Error changing password:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to change password')) return;
     res.status(500).json({ error: 'Failed to change password' });
   }
 });
 
 // SEC-15: current-user endpoint. The browser no longer persists the user object, so it
 // re-fetches identity here after a reload. Returns UI/identity fields only — never the
+
+/**
+ * GET /api/auth/memberships — the practices this person works at, and which one this
+ * session is in. POST /api/auth/switch-practice { practiceId } — continue in another one:
+ * a new session for that practice (its role, its data, its two-factor rule). The choice
+ * also becomes where the next sign-in starts.
+ */
+router.get('/memberships', authenticate, async (req, res) => {
+  try {
+    const { rows } = await req.app.locals.pool.query(
+      `SELECT m.practice_id, p.name AS practice_name, m.role, (u.practice_id = m.practice_id) AS is_default
+         FROM public.memberships m
+         JOIN public.practices p ON p.id = m.practice_id
+         JOIN public.users u ON u.id = m.user_id
+         JOIN control.tenants t ON t.practice_id = m.practice_id AND t.status = 'active'
+        WHERE m.user_id = $1 AND m.status = 'active' AND m.role <> 'patient'
+        ORDER BY p.name`, [req.user.id]);
+    res.json({
+      active: req.user.practiceId || null,
+      practices: rows.map((r) => ({ practiceId: r.practice_id, name: r.practice_name, role: r.role, isDefault: r.is_default,
+        active: String(r.practice_id) === String(req.user.practiceId) })),
+    });
+  } catch (err) {
+    console.error('[auth] memberships:', err.message);
+    res.status(500).json({ error: 'Could not load your practices' });
+  }
+});
+
+router.post('/switch-practice', authenticate, async (req, res) => {
+  const pool = req.app.locals.pool;
+  const practiceId = String((req.body || {}).practiceId || '');
+  try {
+    const { rows: [m] } = await pool.query(
+      `SELECT m.role FROM public.memberships m
+         JOIN control.tenants t ON t.practice_id = m.practice_id AND t.status = 'active'
+        WHERE m.user_id = $1 AND m.practice_id::text = $2 AND m.status = 'active' AND m.role <> 'patient'`,
+      [req.user.id, practiceId]);
+    if (!m) return res.status(404).json({ error: 'You are not a member of that practice.' });
+    const { rows: [user] } = await pool.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
+    if (await mfaRequiredFor(pool, { practice_id: practiceId }) && !user.mfa_enabled) {
+      return res.status(403).json({ mfaEnrolmentRequired: true,
+        error: 'That practice requires two-factor authentication. Set it up in My profile, then switch again.' });
+    }
+    await pool.query('UPDATE public.memberships SET last_used_at = now() WHERE user_id = $1 AND practice_id = $2', [user.id, practiceId]);
+    await pool.query('UPDATE users SET practice_id = $2, role = $3, last_activity_at = now() WHERE id = $1', [user.id, practiceId, m.role]);
+    try { require('../services/tenantCatalog').invalidateUserTenant(user.id); } catch (_) { /* cache only */ }
+    const next = { ...user, practice_id: practiceId, role: m.role };
+    const token = signToken(next);
+    const csrfToken = issueAuthCookies(res, token);
+    const { password_hash, reset_token, reset_token_expires, mfa_secret, mfa_backup_codes, ...userData } = next;
+    const { rows: [pr] } = await pool.query('SELECT name FROM public.practices WHERE id = $1', [practiceId]);
+    res.json({ user: { ...toCamelCase(userData), practiceName: pr ? pr.name : null }, token, csrfToken });
+  } catch (err) {
+    console.error('[auth] switch practice:', err.message);
+    res.status(500).json({ error: 'Could not switch practice' });
+  }
+});
+
 // clinical record, which the relevant view fetches on its own.
 router.get('/me', authenticate, async (req, res) => {
   try {
@@ -223,7 +467,17 @@ router.get('/me', authenticate, async (req, res) => {
       [req.user.id]
     );
     if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
-    res.json(toCamelCase(rows[0]));
+    // Phase 1: the role and practice of THIS session (its active membership).
+    const me = toCamelCase(rows[0]);
+    me.role = req.user.role;
+    me.practiceId = req.user.practiceId || me.practiceId || null;
+    // US practices get no WhatsApp anywhere (services/whatsappPolicy.js); the apps hide it.
+    me.whatsappAvailable = await require('../services/whatsappPolicy').whatsappAllowedForPractice(req.app.locals.pool, me.practiceId);
+    // Settings → Security → File security is shown to admins and to anyone granted the
+    // "Security / File quarantine" permission in Roles & Permissions.
+    me.fileSecurityReviewer = me.role === 'admin' || (me.role !== 'patient' && await require('../middleware/modulePermissions')
+      .can(req.db || pool, { role: me.role, module: 'security', resource: 'file_quarantine', action: 'view' }).catch(() => false));
+    res.json(me);
   } catch (error) {
     console.error('Error fetching current user:', error);
     res.status(500).json({ error: 'Failed to fetch current user' });
@@ -247,16 +501,17 @@ router.get('/tenant-status', authenticate, async (req, res) => {
   try {
     const pool = req.app.locals.pool;
     const { rows } = await pool.query(
-      `SELECT u.practice_id,
+      // Phase 1: the practice this SESSION works in (req.user.practiceId), not the default.
+      `SELECT p.id AS practice_id,
               p.name  AS practice_name,
               t.id    AS tenant_id,
               t.status AS tenant_status,
               t.schema_name
          FROM public.users u
-         LEFT JOIN public.practices  p ON p.id = u.practice_id
-         LEFT JOIN control.tenants   t ON t.practice_id = u.practice_id
+         LEFT JOIN public.practices  p ON p.id = COALESCE($2::uuid, u.practice_id)
+         LEFT JOIN control.tenants   t ON t.practice_id = p.id
         WHERE u.id = $1`,
-      [req.user.id]
+      [req.user.id, req.user.practiceId || null]
     );
     const r = rows[0] || {};
     const resolved = req.tenant && req.tenant.schemaName;
@@ -462,6 +717,78 @@ router.get('/tenant-status', authenticate, async (req, res) => {
 // ── Two-factor authentication ────────────────────────────────────────────────
 
 /** Where this account stands: enrolled, required by policy, codes remaining. */
+/**
+ * 2FA set-up during sign-in, for a practice that requires it. Both steps take the ticket from
+ * the refused sign-in instead of a session: the ticket is signed with its own key, so it can
+ * never pass as a session token, lasts 10 minutes, and is void once 2FA is on.
+ */
+router.post('/mfa/setup-at-sign-in', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const user = await mfaSetupTicket.redeem(pool, (req.body || {}).enrolmentToken, 'setup');
+    if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
+    const enrolment = await beginEnrolment(user.email);
+    await pool.query('UPDATE users SET mfa_secret = $1 WHERE id = $2', [enrolment.base32, user.id]);
+    res.json({ ...enrolment, note: 'Scan the QR code, or type the key by hand. Then enter a code to finish signing in.' });
+  } catch (err) {
+    console.error('[mfa] setup at sign-in error:', err);
+    res.status(500).json({ error: 'Failed to start two-factor set-up' });
+  }
+});
+
+router.post('/mfa/setup-at-sign-in/verify', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const { enrolmentToken, code } = req.body || {};
+    const user = await mfaSetupTicket.redeem(pool, enrolmentToken, 'setup');
+    if (!user) return res.status(401).json({ error: 'This set-up link has expired. Sign in again.' });
+    if (!user.mfa_secret) return res.status(400).json({ error: 'Start set-up first.' });
+    if (!verifyTotp(user.mfa_secret, code)) {
+      return res.status(400).json({ error: 'That code is not valid. Check your device clock and try again.' });
+    }
+    const { codes, hashes } = generateBackupCodes();
+    const { rows: [fresh] } = await pool.query(
+      `UPDATE users SET mfa_enabled = true, mfa_enrolled_at = now(), mfa_backup_codes = $2
+        WHERE id = $1 AND NOT mfa_enabled RETURNING *`, [user.id, hashes]);
+    if (!fresh) return res.status(409).json({ error: 'Two-factor authentication is already on. Sign in again.' });
+    res.locals.backupCodes = codes;
+    return finishSignIn(req, res, pool, fresh, fresh.email);
+  } catch (err) {
+    console.error('[mfa] setup at sign-in verify error:', err);
+    if (sendDbError(res, err, 'Failed to enable two-factor authentication')) return;
+    res.status(500).json({ error: 'Failed to enable two-factor authentication' });
+  }
+});
+
+/**
+ * The second step of a Google/Microsoft sign-in for an account with 2FA on: the ticket that
+ * sign-in returned, plus a code from the authenticator (or a recovery code).
+ */
+router.post('/mfa/code-at-sign-in', async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const { mfaTicket, code } = req.body || {};
+    const user = await mfaSetupTicket.redeem(pool, mfaTicket, 'verify');
+    if (!user) return res.status(401).json({ error: 'This sign-in has expired. Sign in again.' });
+    const lock = await lockout.status(pool, 'staff', user.email);
+    if (lock.locked) return res.status(423).json({ error: lock.message, locked: true });
+    const check = verifySecondFactor(user, code);
+    if (!check.ok) {
+      const f = await lockout.recordFailure(pool, 'staff', user.email, 'That code is not valid.');
+      return res.status(f.locked ? 423 : 401).json({ mfaRequired: !f.locked, error: f.message, locked: f.locked || undefined });
+    }
+    if (check.usedBackupCode) {
+      await pool.query('UPDATE users SET mfa_backup_codes = array_remove(mfa_backup_codes, $2) WHERE id = $1',
+        [user.id, check.usedBackupCode]);
+    }
+    await pool.query('UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [user.id]);
+    return finishSignIn(req, res, pool, user, user.email);
+  } catch (err) {
+    console.error('[mfa] code at sign-in error:', err);
+    res.status(500).json({ error: 'Failed to sign in' });
+  }
+});
+
 router.get('/mfa/status', authenticate, async (req, res) => {
   try {
     const pool = req.app.locals.pool;
@@ -471,9 +798,9 @@ router.get('/mfa/status', authenticate, async (req, res) => {
               COALESCE(p.require_mfa, false) AS required,
               p.session_idle_minutes
          FROM public.users u
-         LEFT JOIN public.practices p ON p.id = u.practice_id
+         LEFT JOIN public.practices p ON p.id = COALESCE($2::uuid, u.practice_id)
         WHERE u.id = $1`,
-      [req.user.id]
+      [req.user.id, req.user.practiceId || null]
     );
     const r = rows[0] || {};
     res.json({
@@ -481,7 +808,7 @@ router.get('/mfa/status', authenticate, async (req, res) => {
       enrolledAt: r.mfa_enrolled_at || null,
       backupCodesRemaining: Number(r.backup_codes_remaining || 0),
       requiredByPractice: Boolean(r.required),
-      sessionIdleMinutes: r.session_idle_minutes || null,
+      sessionIdleMinutes: require('../utils/sessionPolicy').effectiveIdleMinutes(r.session_idle_minutes),
     });
   } catch (err) {
     console.error('[mfa] status error:', err);
@@ -512,6 +839,8 @@ router.post('/mfa/enroll', authenticate, async (req, res) => {
     });
   } catch (err) {
     console.error('[mfa] enrol error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to start enrolment')) return;
     res.status(500).json({ error: 'Failed to start enrolment' });
   }
 });
@@ -543,6 +872,8 @@ router.post('/mfa/verify', authenticate, async (req, res) => {
     res.json({ enabled: true, backupCodes: codes });
   } catch (err) {
     console.error('[mfa] verify error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to enable two-factor authentication')) return;
     res.status(500).json({ error: 'Failed to enable two-factor authentication' });
   }
 });
@@ -587,6 +918,8 @@ router.post('/mfa/disable', authenticate, async (req, res) => {
     res.json({ enabled: false });
   } catch (err) {
     console.error('[mfa] disable error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to disable two-factor authentication')) return;
     res.status(500).json({ error: 'Failed to disable two-factor authentication' });
   }
 });
@@ -611,6 +944,8 @@ router.post('/mfa/backup-codes', authenticate, async (req, res) => {
     res.json({ backupCodes: codes });
   } catch (err) {
     console.error('[mfa] backup codes error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to regenerate recovery codes')) return;
     res.status(500).json({ error: 'Failed to regenerate recovery codes' });
   }
 });
@@ -619,6 +954,43 @@ router.post('/mfa/backup-codes', authenticate, async (req, res) => {
 // clinician JWT currently held for this account (this device and any other), and we
 // clear any portal sessions too. The client still discards its local token, but this
 // guarantees a stolen/old token cannot be replayed after logout.
+// End this browser's session (SEC-40). Called when the app opens in a NEW browser session
+// (a reopened browser or restored tab with no live AureonCare tab): per the session policy
+// a fresh browser session starts signed out, and that must be true on the server as well,
+// not just on screen.
+//
+// Unlike /logout this does NOT bump token_version, so the person's sessions on OTHER
+// devices are unaffected — it ends only the session this browser holds. The session
+// cookies are HttpOnly, so only the server can remove them. A portal session presented
+// here is revoked outright (it is stored server-side); a staff JWT is stateless, and with
+// its cookie gone this browser no longer holds it. No authentication is needed: it can
+// only ever remove the caller's own cookies.
+router.post('/session/end', async (req, res) => {
+  try {
+    const portalToken = getPortalCookie(req);
+    if (portalToken) {
+      const pool = req.app.locals.pool;
+      const tokenHash = require('crypto').createHash('sha256').update(portalToken).digest('hex');
+      try {
+        const routed = await tenantForSession(pool, tokenHash);
+        if (routed && routed.schemaName && routed.schemaName !== 'public') {
+          await withTenant(pool, routed.schemaName, (c) =>
+            c.query('DELETE FROM patient_portal_sessions WHERE session_token = $1', [tokenHash]));
+        }
+        await forgetSession(pool, tokenHash);
+      } catch (e) {
+        console.warn('[auth] could not revoke portal session on session end:', e.message);
+      }
+    }
+    clearAuthCookies(res);
+    res.json({ ended: true });
+  } catch (error) {
+    console.error('Error ending browser session:', error);
+    clearAuthCookies(res);
+    res.json({ ended: true });
+  }
+});
+
 router.post('/logout', authenticate, async (req, res) => {
   try {
     const pool = req.app.locals.pool;
@@ -628,7 +1000,7 @@ router.post('/logout', authenticate, async (req, res) => {
       'UPDATE users SET token_version = token_version + 1, updated_at = NOW() WHERE id = $1',
       [userId]
     );
-    await pool.query('DELETE FROM patient_portal_sessions WHERE patient_id = $1', [userId]);
+    await revokePortalSessions(pool, userId); // in the user's tenant schema, not public
 
     // SEC-15: drop the browser's session + CSRF cookies as well as revoking server-side.
     clearAuthCookies(res);
@@ -636,6 +1008,8 @@ router.post('/logout', authenticate, async (req, res) => {
     res.json({ message: 'Logged out successfully' });
   } catch (error) {
     console.error('Error during logout:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to logout')) return;
     res.status(500).json({ error: 'Failed to logout' });
   }
 });
@@ -679,20 +1053,11 @@ router.post('/forgot-password', async (req, res) => {
     const user = userResult.rows[0];
     const firstName = user.first_name || 'there';
     const frontendBase = (process.env.FRONTEND_URL || '').split(',')[0].trim();
+    // Short link on our own domain; it dies with the reset token (1 hour).
     const resetLink = frontendBase
-      ? `${frontendBase}/reset-password?token=${resetToken}`
+      ? await shorten(`${frontendBase}/reset-password?token=${resetToken}`, { expiresAt: resetTokenExpires, kind: 'password-reset' })
       : null;
-    const html = buildEmailHtml(
-      'Password Reset Request',
-      '#2563eb',
-      `Hi ${firstName},`,
-      'We received a request to reset your AureonCare password. Use the reset code below — it expires in 1 hour. If you did not request this, you can safely ignore this email.',
-      `<tr><td style="padding:8px 12px;font-weight:bold;color:#555;width:35%">Reset code</td>
-        <td style="padding:8px 12px;color:#111;font-family:monospace;font-size:15px;word-break:break-all">${resetToken}</td></tr>`,
-      resetLink
-        ? `Or click here to reset your password: <a href="${resetLink}">${resetLink}</a>`
-        : 'Enter this code in the password reset screen to choose a new password.'
-    );
+    const html = renderPasswordResetEmail({ firstName, resetToken, resetLink });
     console.log(`[DEBUG sec04-email] sending reset email to ${email} (token ${resetToken.slice(0, 6)}…)`);
     await sendEmail(email, 'Reset your AureonCare password', html);
 
@@ -701,6 +1066,8 @@ router.post('/forgot-password', async (req, res) => {
     });
   } catch (error) {
     console.error('Error requesting password reset:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to process password reset request')) return;
     res.status(500).json({ error: 'Failed to process password reset request' });
   }
 });
@@ -715,7 +1082,7 @@ router.post('/reset-password', async (req, res) => {
     }
 
     // SEC-12: enforce the shared password policy (length + complexity)
-    const pwCheck = validatePassword(newPassword);
+    const pwCheck = await checkNewPassword(newPassword);
     if (!pwCheck.valid) {
       return res.status(400).json({ error: pwCheck.message });
     }
@@ -746,11 +1113,15 @@ router.post('/reset-password', async (req, res) => {
       'UPDATE users SET password_hash = $1, reset_token = NULL, reset_token_expires = NULL, token_version = token_version + 1, updated_at = NOW() WHERE id = $2',
       [newPasswordHash, user.id]
     );
-    await pool.query('DELETE FROM patient_portal_sessions WHERE patient_id = $1', [user.id]);
+    await revokePortalSessions(pool, user.id); // in the user's tenant schema, not public
+    // Proving control of the mailbox unlocks the account.
+    await lockout.clear(pool, 'staff', user.email);
 
     res.json({ message: 'Password reset successfully' });
   } catch (error) {
     console.error('Error resetting password:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to reset password')) return;
     res.status(500).json({ error: 'Failed to reset password' });
   }
 });
@@ -848,7 +1219,10 @@ const socialLoginHandler = async (req, res) => {
     // those logins WITHOUT trusting client input, adopt an existing row only when the
     // PROVIDER-VERIFIED email (from the validated token, never the client) matches the
     // account the row is linked to, then re-key it to the canonical id so it self-heals.
-    if (socialRows.length === 0 && verified.email) {
+    // SEC-48: only a PROVIDER-VERIFIED email may re-link. An unverified claim (a Microsoft
+    // UPN with no mailbox, a mail attribute a foreign tenant's admin can set to anything)
+    // re-keyed the victim's link to the attacker's account and signed them in as the victim.
+    if (socialRows.length === 0 && verified.email && providerEmailVerified) {
       const relink = await pool.query(
         `SELECT sa.* FROM social_auth sa
          JOIN users u ON u.id = sa.user_id
@@ -875,7 +1249,7 @@ const socialLoginHandler = async (req, res) => {
       const userResult = await pool.query('SELECT * FROM users WHERE id = $1', [userId]);
 
       if (userResult.rows.length === 0) {
-        return res.status(404).json({ error: 'User not found. Please register a new account.' });
+        return res.status(404).json({ error: 'No account found. Ask your practice to send you an invitation.' });
       }
 
       user = userResult.rows[0];
@@ -893,18 +1267,27 @@ const socialLoginHandler = async (req, res) => {
       // An existing but unbound account (created by social signup before invites existed)
       // adopts the practice when it presents a matching invite. Only ever fills a NULL —
       // an invite can never move a user from one practice to another.
+      // Phase 1: an account that already works elsewhere joins this practice too.
+      if (invite && user.practice_id) {
+        const c = await pool.connect();
+        try {
+          await c.query('BEGIN');
+          const added = await addMembershipFromInvite(c, user.id, invite);
+          await c.query('COMMIT');
+          if (added) user = added;
+        } catch (e) {
+          await c.query('ROLLBACK').catch(() => {});
+          console.error('[auth] invite membership failed:', e.message);
+        } finally { c.release(); }
+      }
       if (invite && !user.practice_id) {
         const bindClient = await pool.connect();
         try {
           await bindClient.query('BEGIN');
-          if (await claimInvite(bindClient, invite.id, user.id)) {
-            const upd = await bindClient.query(
-              `UPDATE users SET practice_id = $2, role = $3, updated_at = NOW()
-                WHERE id = $1 AND practice_id IS NULL RETURNING *`,
-              [user.id, invite.practice_id, invite.role]
-            );
-            if (upd.rows[0]) user = upd.rows[0];
-          }
+          // Keeps only the identity signing in now; other links made before the email was
+          // proved are dropped and earlier sessions revoked (see adoptUnboundAccount).
+          const adopted = await adoptUnboundAccount(bindClient, user.id, invite, { keepSocialId: socialRows[0].id });
+          if (adopted) user = adopted;
           await bindClient.query('COMMIT');
         } catch (bindErr) {
           await bindClient.query('ROLLBACK').catch(() => {});
@@ -919,7 +1302,7 @@ const socialLoginHandler = async (req, res) => {
         UPDATE social_auth
         SET access_token = $1, refresh_token = $2, profile_data = $3, updated_at = CURRENT_TIMESTAMP
         WHERE id = $4
-      `, [accessToken, refreshToken, JSON.stringify(profileData), socialRows[0].id]);
+      `, [seal(accessToken), seal(refreshToken), JSON.stringify(profileData), socialRows[0].id]);
 
     } else {
       // No existing social auth — check if user exists by email
@@ -953,15 +1336,72 @@ const socialLoginHandler = async (req, res) => {
           return res.status(403).json({ error: 'Your account is pending approval. Please wait for an administrator to approve your account.' });
         }
 
+        // An unbound leftover account (no practice) presented with a matching invite is
+        // adopted by the invited person first, so they land in the practice instead of a
+        // dead-end account. This also clears any identity linked before the email was proved.
+        if (invite && user.practice_id) {
+          const c = await pool.connect();
+          try {
+            await c.query('BEGIN');
+            const added = await addMembershipFromInvite(c, user.id, invite);
+            await c.query('COMMIT');
+            if (added) user = added;
+          } catch (e) {
+            await c.query('ROLLBACK').catch(() => {});
+            console.error('[auth] invite membership failed:', e.message);
+          } finally { c.release(); }
+        }
+        if (invite && !user.practice_id) {
+          const adoptClient = await pool.connect();
+          try {
+            await adoptClient.query('BEGIN');
+            const adopted = await adoptUnboundAccount(adoptClient, user.id, invite);
+            if (adopted) user = adopted;
+            await adoptClient.query('COMMIT');
+          } catch (adoptErr) {
+            await adoptClient.query('ROLLBACK').catch(() => {});
+            console.error('[auth] invite adoption failed:', adoptErr.message);
+          } finally {
+            adoptClient.release();
+          }
+        }
+
+        // A patient account: no staff identity is attached; they go to their portal.
+        if (!(await preferStaffMembership(pool, user))) {
+          return answerPatientAccount(req, res, pool, user, providerEmailVerified ? verified.email : null);
+        }
+
         await pool.query(`
           INSERT INTO social_auth (user_id, patient_id, provider, provider_user_id, access_token, refresh_token, profile_data)
           VALUES ($1, $1, $2, $3, $4, $5, $6)
-        `, [user.id, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+        `, [user.id, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
       } else {
+        // A NEW account is created only when something says which practice it belongs to:
+        //   * a staff invitation (matched to the provider-verified email above), or
+        //   * a provider-verified email at a domain a practice has claimed and verified.
+        // Both halves of the second are required: a claim without a provider-verified
+        // email would let anyone type a colleague's address, and a verified email at an
+        // unclaimed domain says nothing about where they belong.
+        //
+        // Anything else used to fall through to a patient "self-registration" with no
+        // practice — an account that could never reach a chart (SEC-39). Patients join
+        // through their practice's portal invitation (routes/portalInvites.js), so an
+        // unknown identity with neither is refused and nothing is written.
+        const domainClaim = (!invite && providerEmailVerified)
+          ? await resolveDomainClaim(pool, email)
+          : null;
+        if (!invite && !domainClaim) {
+          return res.status(404).json({
+            error: `No account found for ${email}. Ask your practice to send you an invitation.`,
+            noAccount: true,
+          });
+        }
+        const claimPending = Boolean(domainClaim) && domainClaim.join_policy === 'auto_request';
+
         isNewUser = true;
-        // Create new active patient user — use a transaction so that a failure in
-        // patient/role/social_auth creation does not leave an orphaned users row.
+        // Create the user in a transaction so a failure in role/social_auth creation does
+        // not leave an orphaned users row.
         const sl_client = await pool.connect();
         try {
           await sl_client.query('BEGIN');
@@ -969,22 +1409,8 @@ const socialLoginHandler = async (req, res) => {
           const sl_firstName = firstName || '';
           const sl_lastName = lastName || '';
 
-          // No invite, but the provider vouched for this address and its domain may be
-          // claimed by a practice. Both halves are required: a claim without a
-          // provider-verified email would let anyone type a colleague's address, and a
-          // verified email at an unclaimed domain says nothing about where they belong.
-          // `auto_request` creates the account in 'pending' — the login route already
-          // refuses that with a clear message — rather than letting an unbound account
-          // through to an empty workspace.
-          const domainClaim = (!invite && providerEmailVerified)
-            ? await resolveDomainClaim(pool, email)
-            : null;
-          const claimPending = Boolean(domainClaim) && domainClaim.join_policy === 'auto_request';
-
-          // An invite makes this a STAFF signup: the account is created with the inviting
-          // practice's id and role. Without one it stays a patient self-registration, as
-          // before. practice_id set here is what binds every later request to a tenant —
-          // an unbound user resolves to `public`, which holds no tenant tables.
+          // An invite or a domain claim makes this a STAFF account with that practice's id
+          // and role. practice_id set here is what binds every later request to a tenant.
           const newUserResult = await sl_client.query(`
             INSERT INTO users (id, email, first_name, last_name, role, status, avatar, practice_id, created_at, updated_at)
             VALUES (gen_random_uuid(), $1, $2, $3, $5, $7, $4, $6, NOW(), NOW())
@@ -994,8 +1420,8 @@ const socialLoginHandler = async (req, res) => {
             sl_firstName,
             sl_lastName,
             `${(sl_firstName[0] || '')}${(sl_lastName[0] || '')}`.toUpperCase(),
-            invite ? invite.role : (domainClaim ? domainClaim.default_role : 'patient'),
-            invite ? invite.practice_id : (domainClaim ? domainClaim.practice_id : null),
+            invite ? invite.role : domainClaim.default_role,
+            invite ? invite.practice_id : domainClaim.practice_id,
             claimPending ? 'pending' : 'active'
           ]);
 
@@ -1016,46 +1442,12 @@ const socialLoginHandler = async (req, res) => {
             );
           }
 
-          // Staff do not get a patient chart. Skip straight past patient/role creation —
-          // the rest of this block is the patient self-registration path. A domain claim
-          // makes this a staff signup just as an invite does, so it skips it too;
-          // otherwise a new clinician would silently acquire a patient record.
-          if (!invite && !domainClaim) {
-          // Create patient record — patients.id = users.id in current schema
-          const sl_patientCheck = await sl_client.query(
-            'SELECT id FROM patients WHERE id = $1 OR email = $2 LIMIT 1',
-            [user.id, user.email]
-          );
-          if (sl_patientCheck.rows.length === 0) {
-            const sl_mrnResult = await sl_client.query(
-              "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn LIKE 'MRN-%'"
-            );
-            const sl_mrn = `MRN-${(sl_mrnResult.rows[0].max_mrn || 1000) + 1}`;
-            await sl_client.query(
-              `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, email, status, created_at, updated_at)
-               VALUES ($1, $2, $3, $4, '1990-01-01', $5, 'active', NOW(), NOW())`,
-              [user.id, sl_firstName, sl_lastName, sl_mrn, user.email]
-            );
-          }
-
-          // Assign patient role
-          const sl_roleResult = await sl_client.query(
-            "SELECT id FROM roles WHERE name = 'patient' AND is_active = true LIMIT 1"
-          );
-          if (sl_roleResult.rows.length > 0) {
-            await sl_client.query(
-              `INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
-              [user.id, sl_roleResult.rows[0].id]
-            );
-          }
-          } // end patient self-registration path
-
           // Create social auth entry — set both user_id and patient_id to the same UUID
           // (patients.id = users.id in current schema, so both columns hold user.id)
           await sl_client.query(`
             INSERT INTO social_auth (user_id, patient_id, provider, provider_user_id, access_token, refresh_token, profile_data)
             VALUES ($1, $1, $2, $3, $4, $5, $6)
-          `, [user.id, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+          `, [user.id, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
           await sl_client.query('COMMIT');
         } catch (txErr) {
@@ -1065,6 +1457,29 @@ const socialLoginHandler = async (req, res) => {
           sl_client.release();
         }
       }
+    }
+
+    // Patients use the patient portal; a leftover 'patient' users row gets no staff session
+    // (it could reach nothing — every staff route refuses it). An invite adopts it above.
+    if (!(await preferStaffMembership(pool, user))) {
+      return answerPatientAccount(req, res, pool, user, providerEmailVerified ? verified.email : null);
+    }
+
+    // Two-factor applies to Google and Microsoft sign-in exactly as to a password. The provider's
+    // one-time code cannot be sent again, so the code (or the set-up) continues with a ticket.
+    if (user.mfa_enabled) {
+      return res.status(401).json({
+        mfaRequired: true,
+        mfaTicket: mfaSetupTicket.issue(user, 'verify'),
+        error: 'Enter the code from your authenticator app.',
+      });
+    }
+    if (await mfaRequiredFor(pool, user) && !(await startInPracticeWithoutMfaRule(pool, user))) {
+      return res.status(403).json({
+        mfaEnrolmentRequired: true,
+        enrolmentToken: mfaSetupTicket.issue(user, 'setup'),
+        error: 'Your practice requires two-factor authentication. Set it up now to finish signing in.',
+      });
     }
 
     // Update last login
@@ -1080,12 +1495,21 @@ const socialLoginHandler = async (req, res) => {
 
     const csrfToken = issueAuthCookies(res, token);
 
+    // Same as the password path: a patient needs a portal session, not just the JWT.
+    const portalSession = await issuePortalSession(pool, user, {
+      ip: req.ip,
+      userAgent: req.get('user-agent'),
+    });
+
+    if (portalSession) issuePortalCookies(res, portalSession.sessionToken, { expiresAt: portalSession.expiresAt, csrfToken });
+
     res.json({
       message: 'Social login successful',
       token,
       csrfToken,
       user: toCamelCase(userData),
-      isNewUser
+      isNewUser,
+      ...(portalSession ? { portalSessionToken: portalSession.sessionToken } : {})
     });
 
   } catch (error) {
@@ -1142,8 +1566,17 @@ router.post('/oauth/microsoft/exchange', async (req, res) => {
     req.body = { provider: 'microsoft', providerId: null, accessToken, refreshToken, profileData: {}, inviteToken: (req.body || {}).inviteToken };
     return socialLoginHandler(req, res);
   } catch (err) {
-    if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
+    if (err.statusCode) {
+      // providerError is the short OAuth/AADSTS code, set by exchangeAuthCode. It is the
+      // difference between "try again" and knowing the client secret is wrong.
+      return res.status(err.statusCode).json({
+        error: err.message,
+        providerError: err.providerError || undefined,
+      });
+    }
     console.error('Error during microsoft code exchange:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Social login failed')) return;
     res.status(500).json({ error: 'Social login failed' });
   }
 });
@@ -1158,163 +1591,99 @@ router.post('/oauth/google/exchange', async (req, res) => {
     req.body = { provider: 'google', providerId: null, accessToken, refreshToken, profileData: {}, inviteToken: (req.body || {}).inviteToken };
     return socialLoginHandler(req, res);
   } catch (err) {
-    if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
+    if (err.statusCode) {
+      // providerError is the short OAuth/AADSTS code, set by exchangeAuthCode. It is the
+      // difference between "try again" and knowing the client secret is wrong.
+      return res.status(err.statusCode).json({
+        error: err.message,
+        providerError: err.providerError || undefined,
+      });
+    }
     console.error('Error during google code exchange:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Social login failed')) return;
     res.status(500).json({ error: 'Social login failed' });
   }
 });
 
-// Social registration endpoint (Google, Microsoft)
-// Creates a new pending account linked to the social provider.
-// Unlike /social-login, this never rejects with 403 for pending status —
-// returning 201 + a message is the expected success path.
-router.post('/social-register', async (req, res) => {
+// ── Google / Microsoft sign-in from the mobile app (services/mobileOAuth.js) ──────────
+// The server runs the provider sign-in and hands the app a one-time code over its own link;
+// the app redeems it with its PKCE verifier and gets exactly what the web sign-in returns.
+const mobileOAuth = require('../services/mobileOAuth');
+const mobileErrorPage = (res, status, message) => {
+  res.status(status).set('Cache-Control', 'no-store')
+    .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'")
+    .type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-in · AureonCare</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#0F172A;color:#E2E8F0;display:flex;min-height:100vh;align-items:center;justify-content:center}
+.c{max-width:420px;margin:24px;padding:24px;background:#1E293B;border-radius:14px;border-top:4px solid #08B39C}</style></head>
+<body><main class="c"><h1 style="font-size:18px;margin-top:0">Sign-in did not complete</h1><p>${String(message).replace(/[&<>"']/g, '')}</p>
+<p style="color:#94A3B8">Close this window and go back to the AureonCare app.</p></main></body></html>`);
+};
+
+// The exact addresses to register with Google and Microsoft for this server (public facts,
+// no secrets): open it in a browser on the server's own address.
+router.get('/mobile/oauth/setup', (req, res) => {
+  res.set('Cache-Control', 'no-store').json({
+    register: {
+      google: { where: 'Google Cloud Console > APIs & Services > Credentials > the Web OAuth client > Authorized redirect URIs',
+        redirectUri: mobileOAuth.callbackUrl(req, 'google'), configured: mobileOAuth.configured('google') },
+      microsoft: { where: 'Microsoft Entra > App registrations > the app > Authentication > Web platform > Redirect URIs',
+        redirectUri: mobileOAuth.callbackUrl(req, 'microsoft'), configured: mobileOAuth.configured('microsoft') },
+    },
+  });
+});
+
+router.get('/mobile/oauth/:provider/start', async (req, res) => {
   try {
-    const pool = req.app.locals.pool;
-    const {
-      provider,
-      providerId,
-      accessToken,
-      email: clientEmail,
-      firstName: clientFirstName,
-      lastName: clientLastName,
-      profileData
-    } = req.body;
-
-    if (!provider || !providerId || !accessToken) {
-      return res.status(400).json({ error: 'Provider, provider ID, and access token are required' });
-    }
-
-    // Validate the access token server-side before creating any account
-    let verified;
-    try {
-      verified = await validateSocialToken(provider, accessToken);
-    } catch (validationErr) {
-      return res.status(401).json({ error: 'Social provider token validation failed. Please try again.' });
-    }
-
-    // canonicalProviderId comes from the provider API — never from the client.
-    // Microsoft personal accounts use a pairwise MSA id in homeAccountId that differs
-    // from Graph's id, so we skip the strict claimed/verified match check here.
-    // Token validation (above) is the security gate.
-    const email = verified.email || clientEmail;
-    const firstName = verified.firstName || clientFirstName || '';
-    const lastName = verified.lastName || clientLastName || '';
-    const canonicalProviderId = verified.providerId;
-    // SEC-07: true only when the PROVIDER itself vouches for the email. Used to
-    // decide whether this social identity may attach to a pre-existing account.
-    const providerEmailVerified = verified.emailVerified === true && Boolean(verified.email);
-
-    if (!email) {
-      return res.status(400).json({ error: 'Could not determine email from social provider' });
-    }
-
-    // SEC-19: match only on the provider-verified canonical id (plus the verified
-    // OID-prefix fallback for un-migrated Microsoft rows). Never the client id.
-    const existingSocial = await pool.query(
-      `SELECT id FROM social_auth
-       WHERE provider = $1
-         AND (provider_user_id = $2
-              OR ($1 = 'microsoft' AND provider_user_id LIKE $2 || '.%'))`,
-      [provider, canonicalProviderId]
-    );
-    if (existingSocial.rows.length > 0) {
-      return res.status(409).json({ error: 'An account already exists for this social profile. Please sign in instead.' });
-    }
-
-    // If the email is already registered, tell the user to sign in or link
-    const existingEmail = await pool.query(
-      'SELECT id FROM users WHERE email = $1',
-      [email]
-    );
-    if (existingEmail.rows.length > 0) {
-      return res.status(409).json({ error: 'This email is already registered. Please sign in or link your social account from your profile settings.' });
-    }
-
-    // Create user + patient + social_auth atomically so no orphaned rows on failure
-    const firstName_ = firstName || '';
-    const lastName_ = lastName || '';
-    const avatarInitials = `${(firstName_[0] || '')}${(lastName_[0] || '')}`.toUpperCase();
-
-    const regClient = await pool.connect();
-    let newUser;
-    try {
-      await regClient.query('BEGIN');
-
-      const newUserResult = await regClient.query(`
-        INSERT INTO users (id, email, first_name, last_name, role, status, avatar, created_at, updated_at)
-        VALUES (gen_random_uuid(), $1, $2, $3, 'patient', 'active', $4, NOW(), NOW())
-        RETURNING id, email, first_name, last_name, role, status
-      `, [email, firstName_, lastName_, avatarInitials]);
-      newUser = newUserResult.rows[0];
-
-      // Create patient record — patients.id = users.id in current schema
-      const patientCheck = await regClient.query(
-        'SELECT id FROM patients WHERE id = $1 OR email = $2 LIMIT 1',
-        [newUser.id, newUser.email]
-      );
-      if (patientCheck.rows.length === 0) {
-        const mrnResult = await regClient.query(
-          "SELECT MAX(CAST(SUBSTRING(mrn FROM 5) AS INTEGER)) as max_mrn FROM patients WHERE mrn LIKE 'MRN-%'"
-        );
-        const mrn = `MRN-${(mrnResult.rows[0].max_mrn || 1000) + 1}`;
-        await regClient.query(
-          `INSERT INTO patients (id, first_name, last_name, mrn, date_of_birth, email, status, created_at, updated_at)
-           VALUES ($1, $2, $3, $4, '1990-01-01', $5, 'active', NOW(), NOW())`,
-          [newUser.id, firstName_, lastName_, mrn, newUser.email]
-        );
-      }
-
-      // Assign patient role
-      const patientRoleResult = await regClient.query(
-        "SELECT id FROM roles WHERE name = 'patient' AND is_active = true LIMIT 1"
-      );
-      if (patientRoleResult.rows.length > 0) {
-        await regClient.query(
-          `INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`,
-          [newUser.id, patientRoleResult.rows[0].id]
-        );
-      }
-
-      // Link social auth — set both user_id and patient_id to the same UUID
-      await regClient.query(`
-        INSERT INTO social_auth (user_id, patient_id, provider, provider_user_id, access_token, profile_data)
-        VALUES ($1, $1, $2, $3, $4, $5)
-      `, [newUser.id, provider, canonicalProviderId, accessToken, JSON.stringify(profileData || {})]);
-
-      await regClient.query('COMMIT');
-    } catch (txErr) {
-      await regClient.query('ROLLBACK');
-      throw txErr;
-    } finally {
-      regClient.release();
-    }
-
-    const token = signToken(newUser);
-
-    res.status(201).json({
-      message: 'Registration successful! Your account is ready to use.',
-      token,
-      user: {
-        id: newUser.id,
-        email: newUser.email,
-        firstName: newUser.first_name,
-        lastName: newUser.last_name,
-        role: newUser.role,
-        status: newUser.status
-      }
+    const r = await mobileOAuth.start(req.app.locals.pool, req, req.params.provider, {
+      redirectUri: req.query.redirect_uri, codeChallenge: req.query.code_challenge, method: req.query.code_challenge_method,
     });
-  } catch (error) {
-    console.error('Error during social registration:', error);
-    res.status(500).json({
-      error: 'Registration failed. Please try again.',
-      detail: error.message
-    });
+    if (r.error) return mobileErrorPage(res, r.status, r.error);
+    res.set('Cache-Control', 'no-store').redirect(302, r.url);
+  } catch (err) {
+    console.error('[mobile-oauth] start failed:', err.message);
+    mobileErrorPage(res, 500, err.code === '42P01' ? 'Mobile sign-in is not set up on this server yet.' : 'Sign-in could not start. Please try again.');
   }
 });
 
+router.get('/mobile/oauth/:provider/callback', async (req, res) => {
+  try {
+    const r = await mobileOAuth.callback(req.app.locals.pool, req, req.params.provider,
+      { code: req.query.code, state: req.query.state, error: req.query.error }, exchangeAuthCode);
+    if (r.error) return mobileErrorPage(res, r.status, r.error);
+    res.set('Cache-Control', 'no-store').redirect(302, r.redirect);
+  } catch (err) {
+    console.error('[mobile-oauth] callback failed:', err.message);
+    mobileErrorPage(res, 500, 'Sign-in could not complete. Please try again.');
+  }
+});
+
+router.post('/mobile/oauth/redeem', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const r = await mobileOAuth.redeem(req.app.locals.pool, { code: b.code, codeVerifier: b.code_verifier || b.codeVerifier });
+    if (r.error) return res.status(r.status).json({ error: r.error });
+    // Exactly the web path from here: staff session, patient portal (or invitation
+    // accepted), "no account", blocked, pending… all answered the same way.
+    req.body = { provider: r.provider, providerId: null, accessToken: r.accessToken, refreshToken: r.refreshToken, profileData: {} };
+    return socialLoginHandler(req, res);
+  } catch (err) {
+    console.error('[mobile-oauth] redeem failed:', err.message);
+    if (sendDbError(res, err, 'Social login failed')) return;
+    res.status(500).json({ error: 'Social login failed' });
+  }
+});
+
+// Social self-registration (POST /social-register and the code-exchange
+// POST /oauth/:provider/register) was removed with the public sign-up page it served
+// (SEC-39). A visitor who signs up has no practice to belong to, so it could never create a
+// working account; patients now join through a practice's portal invitation
+// (routes/portalInvites.js) and staff through staff invitations (routes/invites.js).
+
 // Link social account to existing user — requires a valid JWT; can only link to own account
-router.post('/link-social-account', authenticate, async (req, res) => {
+// SEC-20: takes a provider token posted by the browser; no screen calls it. Closed with the
+// other legacy social routes.
+router.post('/link-social-account', authenticate, legacySocialGuard, async (req, res) => {
   try {
     const pool = req.app.locals.pool;
     // userId comes from the verified JWT, not the request body
@@ -1359,12 +1728,14 @@ router.post('/link-social-account', authenticate, async (req, res) => {
         refresh_token = $5,
         profile_data = $6,
         updated_at = CURRENT_TIMESTAMP
-    `, [userId, provider, canonicalProviderId, accessToken, refreshToken, JSON.stringify(profileData)]);
+    `, [userId, provider, canonicalProviderId, seal(accessToken), seal(refreshToken), JSON.stringify(profileData)]);
 
     res.json({ message: 'Social account linked successfully' });
 
   } catch (error) {
     console.error('Error linking social account:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to link social account')) return;
     res.status(500).json({ error: 'Failed to link social account' });
   }
 });
@@ -1394,6 +1765,8 @@ router.post('/unlink-social-account', authenticate, async (req, res) => {
 
   } catch (error) {
     console.error('Error unlinking social account:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to unlink social account')) return;
     res.status(500).json({ error: 'Failed to unlink social account' });
   }
 });

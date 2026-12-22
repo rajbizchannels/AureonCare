@@ -1,0 +1,145 @@
+{
+  "code": "dermatology",
+  "language": "de",
+  "label": "Dermatologie",
+  "description": "Startkonfiguration für eine dermatologische Praxis: Sprechstunden- und Eingriffstermine sowie ein Leistungskatalog für Hautveränderungen, Biopsien und Phototherapie.",
+  "terminology": {
+    "provider": "Dermatologe/Dermatologin",
+    "providers": "Dermatologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Lesion Management": {
+      "name": "Behandlung von Hautläsionen"
+    },
+    "Inflammatory Skin Disease": {
+      "name": "Entzündliche Hauterkrankungen"
+    },
+    "Allergy Testing": {
+      "name": "Allergietestung"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Mole and Skin Check": {
+      "name": "Muttermal- und Hautkontrolle"
+    },
+    "Minor Procedure": {
+      "name": "Kleiner Eingriff"
+    },
+    "Phototherapy": {
+      "name": "Phototherapie"
+    },
+    "Patch Test Application": {
+      "name": "Anlage Epikutantest"
+    }
+  },
+  "offerings": {
+    "New Patient Dermatology Consultation": {
+      "name": "Dermatologische Erstkonsultation"
+    },
+    "Follow-up Dermatology Consultation": {
+      "name": "Dermatologische Folgekonsultation"
+    },
+    "Full Skin Examination": {
+      "name": "Ganzkörper-Hautuntersuchung"
+    },
+    "Skin Biopsy, Tangential": {
+      "name": "Hautbiopsie, tangential (Shave)"
+    },
+    "Skin Biopsy, Punch": {
+      "name": "Hautbiopsie, Stanze"
+    },
+    "Cryotherapy, First Lesion": {
+      "name": "Kryotherapie, erste Läsion"
+    },
+    "Cryotherapy, Additional Lesions": {
+      "name": "Kryotherapie, weitere Läsionen"
+    },
+    "Excision of Benign Lesion": {
+      "name": "Exzision einer benignen Läsion"
+    },
+    "Acne Review": {
+      "name": "Akne-Kontrolle"
+    },
+    "Eczema Review": {
+      "name": "Ekzem-Kontrolle"
+    },
+    "Psoriasis Review": {
+      "name": "Psoriasis-Kontrolle"
+    },
+    "Patch Testing": {
+      "name": "Epikutantestung",
+      "preparationInstructions": "Halten Sie den Testbereich trocken und waschen Sie Ihren Rücken nicht, solange die Pflaster 48 Stunden lang aufgeklebt sind. Tragen Sie eine Woche vorher keine Kortisoncremes auf den Rücken auf."
+    }
+  },
+  "inventoryCategories": {
+    "derm_biopsy": {
+      "name": "Biopsie- und Exzisionssets"
+    },
+    "derm_cryo": {
+      "name": "Kryotherapie-Zubehör"
+    },
+    "derm_patch": {
+      "name": "Epikutantest-Allergene"
+    },
+    "derm_topicals": {
+      "name": "Topische Therapeutika"
+    }
+  },
+  "formTemplates": {
+    "dermatology-intake": {
+      "name": "Dermatologische Aufnahme",
+      "fields": {
+        "main_concern": {
+          "label": "Was sollen wir uns ansehen?"
+        },
+        "location": {
+          "label": "An welcher Körperstelle?"
+        },
+        "duration": {
+          "label": "Seit wann besteht es?"
+        },
+        "changing": {
+          "label": "Hat es sich verändert?",
+          "options": {
+            "Grown": "Gewachsen",
+            "Changed colour": "Farbe verändert",
+            "Bled": "Geblutet",
+            "Itched": "Gejuckt",
+            "Become painful": "Schmerzhaft geworden",
+            "No change": "Keine Veränderung"
+          }
+        },
+        "sun_exposure": {
+          "label": "Sonnenexposition im Laufe Ihres Lebens",
+          "options": {
+            "Minimal": "Gering",
+            "Moderate": "Mäßig",
+            "Heavy": "Stark",
+            "Sunbed use": "Solariumnutzung"
+          }
+        },
+        "skin_cancer_history": {
+          "label": "Hatten Sie schon einmal Hautkrebs?"
+        },
+        "family_melanoma": {
+          "label": "Melanom bei einem nahen Verwandten"
+        },
+        "treatments_tried": {
+          "label": "Bereits ausprobierte Cremes oder Behandlungen"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente"
+        }
+      }
+    }
+  }
+}

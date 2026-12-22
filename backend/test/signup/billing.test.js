@@ -87,6 +87,18 @@ async function webhook(event) {
   const tok = login.body && login.body.token;
   check('operator signed in', !!tok);
 
+  // The console is served on the app's origin, so a browser also signed in to the APP sends its
+  // staff session cookie (and app CSRF cookie) along. That must not block the operator login:
+  // it answered 403 "CSRF validation failed" before.
+  const both = await fetch(BASE + '/api/platform/login', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Cookie: 'ac_session=staff-session; ac_csrf=staff-csrf' },
+    body: JSON.stringify({ email: opEmail, password: 'A-Strong-Passphrase!23' }) });
+  check(`operator signs in while also signed in to the app in the same browser (got ${both.status})`, both.status === 200);
+  // ...but a request carrying the OPERATOR cookie still needs the operator CSRF token.
+  const opCookie = (both.headers.getSetCookie ? both.headers.getSetCookie() : []).map((c) => c.split(';')[0]).join('; ');
+  const forged = await fetch(BASE + '/api/platform/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: opCookie } });
+  check(`...an operator-cookie request without its CSRF token is still refused (got ${forged.status})`, /ac_platform=/.test(opCookie) && forged.status === 403);
+
   // ── operator plan change reaches Stripe, prorated ──
   const prev = await api('GET', `/api/platform/tenants/${t.tenant.id}/subscription/preview/${planB.id}`, undefined, tok);
   check('operator can preview the proration', prev.status === 200 && prev.body.prorated === true && prev.body.amountDue === 33);

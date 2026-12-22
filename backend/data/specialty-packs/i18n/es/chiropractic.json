@@ -1,0 +1,181 @@
+{
+  "code": "chiropractic",
+  "language": "es",
+  "label": "Quiropráctica",
+  "description": "Configuración inicial para una clínica de quiropráctica: exploración de paciente nuevo, ajustes y cuidados de mantenimiento, códigos de manipulación vertebral, admisión de paciente nuevo y consentimiento al tratamiento. Se complementa con el registro por regiones corporales de subluxaciones y restricciones de movilidad.",
+  "terminology": {
+    "provider": "Quiropráctico/a",
+    "providers": "Quiroprácticos",
+    "appointment": "Visita",
+    "appointments": "Visitas"
+  },
+  "serviceCategories": {
+    "Examination": {
+      "name": "Exploración"
+    },
+    "Manipulation": {
+      "name": "Manipulación"
+    },
+    "Soft Tissue and Rehabilitation": {
+      "name": "Tejidos blandos y rehabilitación"
+    },
+    "Treatment Plans": {
+      "name": "Planes de tratamiento"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Exploración de paciente nuevo"
+    },
+    "Report of Findings": {
+      "name": "Informe de hallazgos"
+    },
+    "Adjustment": {
+      "name": "Ajuste"
+    },
+    "Extended Treatment": {
+      "name": "Tratamiento ampliado"
+    },
+    "Re-examination": {
+      "name": "Reexploración"
+    },
+    "Maintenance Care": {
+      "name": "Cuidados de mantenimiento"
+    }
+  },
+  "offerings": {
+    "New Patient Examination": {
+      "name": "Exploración de paciente nuevo"
+    },
+    "Re-examination": {
+      "name": "Reexploración"
+    },
+    "Spinal Manipulation, 1-2 Regions": {
+      "name": "Manipulación vertebral, 1-2 regiones"
+    },
+    "Spinal Manipulation, 3-4 Regions": {
+      "name": "Manipulación vertebral, 3-4 regiones"
+    },
+    "Spinal Manipulation, 5 Regions": {
+      "name": "Manipulación vertebral, 5 regiones"
+    },
+    "Extraspinal Manipulation": {
+      "name": "Manipulación extravertebral"
+    },
+    "Manual Therapy / Soft Tissue": {
+      "name": "Terapia manual / tejidos blandos"
+    },
+    "Therapeutic Exercise": {
+      "name": "Ejercicio terapéutico"
+    },
+    "Neuromuscular Re-education": {
+      "name": "Reeducación neuromuscular"
+    },
+    "Mechanical Traction": {
+      "name": "Tracción mecánica"
+    },
+    "Electrical Stimulation": {
+      "name": "Electroestimulación"
+    },
+    "Corrective Care Plan (12 visits)": {
+      "name": "Plan de cuidados correctivos (12 visitas)"
+    }
+  },
+  "formTemplates": {
+    "chiropractic-new-patient": {
+      "name": "Admisión quiropráctica de paciente nuevo",
+      "fields": {
+        "main_complaint": {
+          "label": "¿Cuál es el motivo de su visita hoy?"
+        },
+        "areas": {
+          "label": "¿Dónde lo nota?",
+          "options": {
+            "Neck": "Cuello",
+            "Upper back": "Parte alta de la espalda",
+            "Lower back": "Parte baja de la espalda",
+            "Shoulder": "Hombro",
+            "Arm or hand": "Brazo o mano",
+            "Hip": "Cadera",
+            "Leg or foot": "Pierna o pie",
+            "Headache": "Dolor de cabeza",
+            "Jaw": "Mandíbula"
+          }
+        },
+        "onset": {
+          "label": "¿Cómo empezó?",
+          "options": {
+            "Gradually": "Poco a poco",
+            "Suddenly": "De repente",
+            "After an accident or fall": "Tras un accidente o una caída",
+            "After lifting or exercise": "Tras levantar peso o hacer ejercicio",
+            "Not sure": "No estoy seguro/a"
+          }
+        },
+        "duration": {
+          "label": "¿Desde cuándo lo tiene?"
+        },
+        "pain_now": {
+          "label": "Dolor ahora mismo, sobre 10"
+        },
+        "pain_worst": {
+          "label": "Dolor en su peor momento, sobre 10"
+        },
+        "radiating": {
+          "label": "¿El dolor se irradia a un brazo o una pierna?",
+          "options": {
+            "No": "No",
+            "Yes, arm": "Sí, al brazo",
+            "Yes, leg": "Sí, a la pierna"
+          }
+        },
+        "red_flags": {
+          "label": "¿Ha tenido alguno de estos? (indíquelo antes del tratamiento)",
+          "options": {
+            "Loss of bladder or bowel control": "Pérdida del control de la vejiga o del intestino",
+            "Numbness around the groin": "Entumecimiento en la zona de la ingle",
+            "Unexplained weight loss": "Pérdida de peso sin explicación",
+            "Fever with back pain": "Fiebre con dolor de espalda",
+            "History of cancer": "Antecedentes de cáncer",
+            "Recent significant trauma": "Traumatismo importante reciente",
+            "Osteoporosis": "Osteoporosis",
+            "Blood-thinning medication": "Medicación anticoagulante",
+            "None of these": "Ninguno de estos"
+          }
+        },
+        "previous_care": {
+          "label": "Tratamiento previo de quiropráctica, fisioterapia u otro para este problema"
+        },
+        "work_activity": {
+          "label": "Su trabajo y sus actividades diarias"
+        },
+        "goals": {
+          "label": "¿Qué le gustaría volver a poder hacer?"
+        }
+      }
+    },
+    "chiropractic-treatment-consent": {
+      "name": "Consentimiento al tratamiento quiropráctico",
+      "fields": {
+        "intro": {
+          "label": "La atención quiropráctica puede incluir manipulación vertebral y articular (ajustes), trabajo de tejidos blandos, ejercicio y otras terapias. Su quiropráctico le explicará los hallazgos, el tratamiento propuesto, las alternativas y los riesgos antes del tratamiento."
+        },
+        "risks": {
+          "label": "Los efectos frecuentes son molestias o rigidez pasajeras. Entre los riesgos raros pero graves están las fracturas en huesos debilitados, la lesión discal y, muy raramente, el ictus tras una manipulación cervical. Puede hacer preguntas y rechazar o interrumpir cualquier parte del tratamiento en cualquier momento."
+        },
+        "understood": {
+          "label": "He leído y comprendido lo anterior, y se han respondido mis preguntas."
+        },
+        "consent": {
+          "label": "Doy mi consentimiento para la exploración y el tratamiento quiropráctico."
+        },
+        "signature": {
+          "label": "Firma"
+        },
+        "date": {
+          "label": "Fecha"
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   User, Calendar, Activity, FileText, Pill,
-  Edit, Trash2, Plus, Clock, MapPin, Phone, Mail, Microscope, Printer,
-  Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download
+  Edit, Trash2, Plus, Clock, Phone, Microscope, Printer,
+  Heart, Ruler, Scale, Droplet, Users, Video, Loader2, Download,
+  Smile, PersonStanding, LineChart, Lock, Apple, BadgeCheck, ScanLine, BellRing, Leaf, Sprout
 } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { isProvider, isPatient } from '../utils/rolePermissions';
 import DiagnosisForm from '../components/forms/DiagnosisForm';
-import MedicalCodeMultiSelect from '../components/forms/MedicalCodeMultiSelect';
 import NewLabOrderForm from '../components/forms/NewLabOrderForm';
 import NewAppointmentForm from '../components/forms/NewAppointmentForm';
 import MedicalRecordUploadForm from '../components/forms/MedicalRecordUploadForm';
@@ -15,7 +15,38 @@ import PatientHealthMetricsForm from '../components/forms/PatientHealthMetricsFo
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import EPrescribeModal from '../components/modals/ePrescribeModal';
 import { useAudit } from '../hooks/useAudit';
+import { apiFetch } from '../api/apiService';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import AIAssistButton from '../components/integrations/AIAssistButton';
+import PortalInvitePanel from '../components/patients/PortalInvitePanel';
+import SickNotesPanel from '../components/patients/SickNotesPanel';
+import DentalChartPanel from '../components/clinical/DentalChartPanel';
+import GumChartPanel from '../components/clinical/GumChartPanel';
+import BodyChartPanel from '../components/clinical/BodyChartPanel';
+import OutcomeMeasuresPanel from '../components/clinical/OutcomeMeasuresPanel';
+import PsychotherapyNotesPanel from '../components/clinical/PsychotherapyNotesPanel';
+import Part2Panel from '../components/clinical/Part2Panel';
+import InsuranceDetailsPanel from '../components/billing/InsuranceDetailsPanel';
+import MealPlansPanel from '../components/clinical/MealPlansPanel';
+import MembershipPanel from '../components/clinical/MembershipPanel';
+import VitalsPanel from '../components/clinical/VitalsPanel';
+import ImagingPanel from '../components/clinical/ImagingPanel';
+import FoodDiaryPanel from '../components/clinical/FoodDiaryPanel';
+import MedMonitoringPanel, { MonitoringAlerts } from '../components/clinical/MedMonitoringPanel';
+import RemediesPanel from '../components/clinical/RemediesPanel';
+import HerbalFormulasPanel from '../components/clinical/HerbalFormulasPanel';
+import { useClinicalFeatures } from '../components/clinical/clinicalApi';
+
+// Compact one-line summaries of chart rows, used as the context an AI assist button
+// OFFERS to send (the user sees and can edit it before anything is sent).
+const pick = (row, keys) => keys.map((k) => row && row[k]).filter((v) => v !== undefined && v !== null && v !== '').join(' · ');
+const summariseChart = ({ diagnoses = [], prescriptions = [], labOrders = [], appointments = [], medicalRecords = [] }) => [
+  diagnoses.length && `Diagnoses:\n${diagnoses.slice(0, 20).map((d) => `- ${pick(d, ['diagnosis_name', 'diagnosisName', 'diagnosis_code', 'diagnosisCode', 'status', 'diagnosed_date', 'diagnosedDate'])}`).join('\n')}`,
+  prescriptions.length && `Prescriptions:\n${prescriptions.slice(0, 20).map((r) => `- ${pick(r, ['medication_name', 'medicationName', 'dosage', 'frequency', 'status'])}`).join('\n')}`,
+  labOrders.length && `Lab orders:\n${labOrders.slice(0, 20).map((o) => `- ${pick(o, ['test_name', 'testName', 'status', 'priority', 'results', 'result', 'notes'])}`).join('\n')}`,
+  medicalRecords.length && `Records:\n${medicalRecords.slice(0, 10).map((m) => `- ${pick(m, ['record_type', 'recordType', 'title', 'description', 'record_date', 'recordDate'])}`).join('\n')}`,
+  appointments.length && `Appointments:\n${appointments.slice(0, 20).map((a) => `- ${pick(a, ['start_time', 'startTime', 'appointment_type', 'appointmentType', 'status'])}`).join('\n')}`,
+].filter(Boolean).join('\n\n');
 
 // Helper function to convert string to Title Case
 const toTitleCase = (str) => {
@@ -30,6 +61,11 @@ const toTitleCase = (str) => {
 
 const PatientHistoryView = ({ theme, api, addNotification, user, patient, initialTab = 'overview', embedded = false }) => {
   const [activeTab, setActiveTab] = useState(initialTab);
+  // Specialty-driven chart sections (Practice Setup): dental chart, body chart, outcome measures,
+  // psychotherapy notes (mental health only, clinicians only — the API enforces both).
+  const isStaff = user?.role !== 'patient';
+  const clinical = useClinicalFeatures(isStaff);
+  const clinician = ['doctor', 'nurse', 'admin', 'therapist', 'psychologist', 'counsellor'].includes(user?.role);
   const [loading, setLoading] = useState(true);
 
   // Data states
@@ -66,7 +102,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
   const [showRecordUploadForm, setShowRecordUploadForm] = useState(false);
 
   // Patient edit state
-  const [editingPatient, setEditingPatient] = useState(false);
+  const [, setEditingPatient] = useState(false);
 
   // Health metrics edit state
   const [showHealthMetricsForm, setShowHealthMetricsForm] = useState(false);
@@ -254,23 +290,6 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     }
   };
 
-  const handleSavePrescription = async (prescriptionData) => {
-    try {
-      if (editingPrescription) {
-        await api.updatePrescription(editingPrescription.id, prescriptionData);
-        addNotification('success', 'Prescription updated successfully');
-      } else {
-        await api.createPrescription({ ...prescriptionData, patient_id: patient.id });
-        addNotification('success', 'Prescription created successfully');
-      }
-      setShowPrescriptionForm(false);
-      setEditingPrescription(null);
-      fetchPatientHistory();
-    } catch (error) {
-      console.error('Error saving prescription:', error);
-      addNotification('error', 'Failed to save prescription');
-    }
-  };
 
   const handleStartTelehealth = async (apt = null) => {
     // Only providers and patients may launch telehealth sessions
@@ -366,17 +385,30 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     return (
       <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-white border-gray-300'}`}>
         <div className="max-w-4xl mx-auto space-y-6">
+          {/* Medication monitoring alerts (psychiatry): red results and overdue checks, at the top of the chart */}
+          {isStaff && clinical.medicationMonitoring && (patientData.id || patient?.id) ? (
+            <MonitoringAlerts patientId={patientData.id || patient.id} compact onOpen={() => setActiveTab('monitoring')} />
+          ) : null}
           {/* Patient Header Card */}
           <div className="p-6 rounded-xl">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-2xl">
+                <div className="w-20 h-20 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-white font-bold text-2xl">
                   {patientData.first_name?.charAt(0)}{patientData.last_name?.charAt(0)}
                 </div>
                 <div>
                   <h3 className={`font-semibold text-2xl ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                     {patientData.first_name} {patientData.last_name}
                   </h3>
+                  {/* Ask the chart a question; read-only, nothing is written back */}
+                  {user?.role !== 'patient' && (
+                    <div className="mt-1">
+                      <AIAssistButton featureKey="chart_copilot" theme={theme} patientId={patientData.id || null}
+                        entityType="patient" entityId={patientData.id || null}
+                        labelKey="aiAskChart" label="Ask the chart"
+                        getInput={() => `Question: \n\n${summariseChart({ diagnoses, prescriptions, labOrders, appointments, medicalRecords })}`} />
+                    </div>
+                  )}
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                     MRN: {patientData.mrn || 'N/A'}
                   </p>
@@ -384,7 +416,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               </div>
               <button
                 onClick={() => setShowHealthMetricsForm(true)}
-                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+                className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
               >
                 <Edit className="w-4 h-4" />
                 Edit Patient Chart
@@ -441,6 +473,12 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                   {patientData.phone || 'Not provided'}
                 </p>
               </div>
+              {user?.role !== 'patient' && (patientData.id || patient?.id) && (
+                <div className="col-span-2">
+                  <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient portal</p>
+                  <PortalInvitePanel patientId={patientData.id || patient.id} theme={theme} api={api} addNotification={addNotification} />
+                </div>
+              )}
               <div className="col-span-2">
                 <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Address</p>
                 <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -466,7 +504,24 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             </div>
           </div>
 
-          {/* Physical Measurements Card */}
+          {/* Vitals and body measures, recorded and trended in the chart itself (staff) */}
+          {isStaff && (patientData.id || patient?.id) ? (
+          <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`} data-testid="chart-vitals">
+            <p className={`text-sm mb-3 flex items-center gap-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+              <Droplet className="w-4 h-4 text-red-500" /> Blood group: <strong>{patientData.blood_type || 'not recorded'}</strong>
+            </p>
+            <VitalsPanel patientId={patientData.id || patient.id} theme={theme} addNotification={addNotification} />
+          </div>
+          ) : null}
+          {/* Food diary the patient keeps in the portal, reviewed here in the chart (nutrition practices) */}
+          {isStaff && clinical.foodDiary && (patientData.id || patient?.id) ? (
+          <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`} data-testid="chart-food-diary">
+            <FoodDiaryPanel patientId={patientData.id || patient.id} theme={theme} addNotification={addNotification} />
+          </div>
+          ) : null}
+          {isStaff && (patientData.id || patient?.id) ? (
+          null
+          ) : (
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
             <h4 className={`text-lg font-semibold mb-4 flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
               <Ruler className="w-5 h-5 text-blue-500" />
@@ -502,6 +557,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               </div>
             </div>
           </div>
+          )}
 
           {/* Social History Card */}
           <div className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-50 border-gray-200'}`}>
@@ -551,7 +607,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         {med.dosage_form && <span>{med.dosage_form}</span>}
                       </p>
                       {med.generic_name && (
-                        <p className={`text-xs italic ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                        <p className={`text-xs italic ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           {med.generic_name}
                         </p>
                       )}
@@ -616,7 +672,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         </h3>
         <button
           onClick={() => setShowRecordUploadForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
           Upload Record
@@ -672,7 +728,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     <button
                       type="button"
                       onClick={() => handleReviewDocument(record, 'accepted')}
-                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600"
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-700 to-blue-600 text-white hover:from-cyan-800 hover:to-blue-700"
                     >
                       Accept
                     </button>
@@ -743,7 +799,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             setEditingDiagnosis(null);
             setShowDiagnosisForm(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-teal-500 hover:from-green-600 hover:to-teal-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-700 to-teal-700 hover:from-green-800 hover:to-teal-800 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Diagnosis
@@ -856,7 +912,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             setEditingPrescription(null);
             setShowPrescriptionForm(true);
           }}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           New ePrescription
@@ -880,13 +936,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     {rx.medicationName || rx.medication_name}
                   </h4>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       Prescribed by: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
                   )}
                   {(rx.prescribedDate || rx.prescribed_date) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       Date: {new Date(rx.prescribedDate || rx.prescribed_date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
                     </p>
                   )}
@@ -954,141 +1010,19 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
     </div>
   );
 
-  const printLabOrder = (order) => {
-    const printWindow = window.open('', '_blank');
-    const testCodes = order.test_codes ? (typeof order.test_codes === 'string' ? JSON.parse(order.test_codes) : order.test_codes) : [];
-    const diagnosisCodes = order.diagnosis_codes ? (typeof order.diagnosis_codes === 'string' ? JSON.parse(order.diagnosis_codes) : order.diagnosis_codes) : [];
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <title>Lab Order - ${order.order_number}</title>
-        <style>
-          body { font-family: Arial, sans-serif; padding: 40px; color: #000; }
-          .header { border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 20px; }
-          .header h1 { margin: 0; font-size: 24px; }
-          .header p { margin: 5px 0; color: #555; }
-          .section { margin: 20px 0; }
-          .section-title { font-size: 16px; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #ccc; padding-bottom: 5px; }
-          .field { margin: 8px 0; }
-          .field-label { font-weight: bold; display: inline-block; width: 150px; }
-          .field-value { display: inline; }
-          .badge { display: inline-block; padding: 4px 8px; background: #e5e7eb; border-radius: 4px; font-size: 12px; margin: 2px; }
-          .badge-priority { background: #fef3c7; }
-          .badge-urgent { background: #fecaca; }
-          .footer { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 20px; font-size: 12px; color: #666; }
-          @media print {
-            body { padding: 20px; }
-          }
-        </style>
-      </head>
-      <body>
-        <div class="header">
-          <h1>Laboratory Order</h1>
-          <p>Order Number: ${order.order_number}</p>
-          <p>Order Date: ${formatDate(order.created_at)}</p>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Patient Information</div>
-          <div class="field">
-            <span class="field-label">Name:</span>
-            <span class="field-value">${patientData.first_name} ${patientData.last_name}</span>
-          </div>
-          <div class="field">
-            <span class="field-label">MRN:</span>
-            <span class="field-value">${patientData.mrn || 'N/A'}</span>
-          </div>
-          <div class="field">
-            <span class="field-label">Date of Birth:</span>
-            <span class="field-value">${patientData.date_of_birth ? formatDate(patientData.date_of_birth) : patientData.dob ? formatDate(patientData.dob) : 'N/A'}</span>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Order Details</div>
-          <div class="field">
-            <span class="field-label">Priority:</span>
-            <span class="badge ${order.priority === 'urgent' || order.priority === 'stat' ? 'badge-urgent' : 'badge-priority'}">${(order.priority || 'routine').toUpperCase()}</span>
-          </div>
-          ${order.order_status ? `
-          <div class="field">
-            <span class="field-label">Status:</span>
-            <span class="field-value">${order.order_status.replace('-', ' ').toUpperCase()}</span>
-          </div>` : ''}
-          ${order.order_status_date ? `
-          <div class="field">
-            <span class="field-label">${order.order_status === 'future' ? 'Scheduled Date:' : 'Latest Date:'}</span>
-            <span class="field-value">${formatDate(order.order_status_date)}</span>
-          </div>` : ''}
-          ${order.frequency ? `
-          <div class="field">
-            <span class="field-label">Frequency:</span>
-            <span class="field-value">${toTitleCase(order.frequency)}</span>
-          </div>` : ''}
-          ${order.collection_class ? `
-          <div class="field">
-            <span class="field-label">Collection Class:</span>
-            <span class="field-value">${toTitleCase(order.collection_class)}</span>
-          </div>` : ''}
-          ${order.result_recipients ? `
-          <div class="field">
-            <span class="field-label">Result Recipients:</span>
-            <span class="field-value">${(() => {
-              let recipients = order.result_recipients;
-              if (typeof recipients === 'string') {
-                try {
-                  recipients = JSON.parse(recipients);
-                } catch (e) {
-                  return toTitleCase(recipients.replace(/-/g, ', '));
-                }
-              }
-              if (Array.isArray(recipients)) {
-                return recipients.map(r => typeof r === 'object' ? (r.name || r.type || r) : r).map(r => toTitleCase(String(r))).join(', ');
-              }
-              return '';
-            })()}</span>
-          </div>` : ''}
-        </div>
-
-        <div class="section">
-          <div class="section-title">Laboratory Tests</div>
-          ${testCodes.length > 0 ? testCodes.map(code => `<div class="badge">${code}</div>`).join('') : '<p>No test codes specified</p>'}
-        </div>
-
-        ${diagnosisCodes.length > 0 ? `
-        <div class="section">
-          <div class="section-title">Diagnosis Codes</div>
-          ${diagnosisCodes.map(code => `<div class="badge">${code}</div>`).join('')}
-        </div>` : ''}
-
-        ${order.clinical_notes ? `
-        <div class="section">
-          <div class="section-title">Clinical Notes</div>
-          <p>${order.clinical_notes}</p>
-        </div>` : ''}
-
-        ${order.special_instructions ? `
-        <div class="section">
-          <div class="section-title">Special Instructions</div>
-          <p>${order.special_instructions}</p>
-        </div>` : ''}
-
-        <div class="footer">
-          <p>Printed on: ${new Date().toLocaleString()}</p>
-          <p>This is an official laboratory order. Please retain for your records.</p>
-        </div>
-
-        <script>
-          window.onload = () => {
-            window.print();
-          };
-        </script>
-      </body>
-      </html>
-    `);
-    printWindow.document.close();
+  // The lab request as a locked PDF from the server (GET /api/lab-orders/:id/print), on the practice
+  // letterhead. The window opens now, while the click still counts as the user's.
+  const printLabOrder = async (order) => {
+    const w = window.open('', '_blank');
+    try {
+      const r = await apiFetch(`/lab-orders/${encodeURIComponent(order.id)}/print`);
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'Could not prepare the printout'); }
+      const url = URL.createObjectURL(await r.blob());
+      if (w && !w.closed) w.location.href = url; else window.open(url, '_blank', 'noopener');
+    } catch (e) {
+      if (w && !w.closed) w.close();
+      addNotification('alert', e.message);
+    }
   };
 
   const renderLabOrders = () => {
@@ -1104,6 +1038,13 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             Lab Orders
           </h3>
           <div className="flex items-center gap-3">
+            {/* Plain-language explanation for the patient; provider reviews before sharing */}
+            {user?.role !== 'patient' && (
+              <AIAssistButton featureKey="lab_explanations" theme={theme} patientId={patientData.id || null}
+                entityType="lab_orders" entityId={patientData.id || null}
+                labelKey="aiExplainResults" label="Explain results"
+                getInput={() => summariseChart({ labOrders })} />
+            )}
             {/* Status Filter Dropdown */}
             <div className="flex items-center gap-2">
               <label className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
@@ -1123,18 +1064,11 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
             </div>
             <button
               onClick={() => {
-                if (laboratories.length > 0) {
-                  setEditingLabOrder(null);
-                  setShowLabOrderForm(true);
-                }
+                setEditingLabOrder(null);
+                setShowLabOrderForm(true);
               }}
-              disabled={laboratories.length === 0}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                laboratories.length === 0
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white'
-              }`}
-              title={laboratories.length === 0 ? 'No laboratories available. Add a laboratory first from Laboratory Management.' : 'Create new lab order'}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 text-white"
+              title={laboratories.length === 0 ? 'No laboratory connected: the order is saved and printed for the patient to take to a laboratory.' : 'Create new lab order'}
             >
               <Plus className="w-4 h-4" />
               New Lab Order
@@ -1218,7 +1152,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                     </p>
 
                     {order.provider_name && (
-                      <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <p className={`text-xs mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         Ordered by: Dr. {order.provider_name}
                       </p>
                     )}
@@ -1368,13 +1302,22 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         <h3 className={`text-xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
           Appointments
         </h3>
+        <div className="flex items-center gap-2">
+        {/* No-show risk from this patient's history; staff decide what to do */}
+        {user?.role !== 'patient' && (
+          <AIAssistButton featureKey="no_show_prediction" theme={theme} patientId={patientData.id || null}
+            entityType="patient" entityId={patientData.id || null}
+            labelKey="aiNoShowRisk" label="No-show risk"
+            getInput={() => summariseChart({ appointments })} />
+        )}
         <button
           onClick={() => setShowAppointmentForm(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
         >
           <Plus className="w-4 h-4" />
           New Appointment
         </button>
+        </div>
       </div>
       {appointments.length === 0 ? (
         <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
@@ -1411,7 +1354,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                         rel="noopener noreferrer"
                         className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
                           theme === 'dark'
-                            ? 'bg-cyan-500/20 text-cyan-400 hover:bg-cyan-500/30'
+                            ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 hover:bg-cyan-500/30'
                             : 'bg-cyan-100 text-cyan-700 hover:bg-cyan-200'
                         }`}
                       >
@@ -1489,7 +1432,7 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
                 <button
                   onClick={() => handleStartTelehealth()}
                   disabled={telehealthLoading}
-                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
+                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg transition-all shadow-md hover:shadow-lg font-medium"
                   title="Start Telehealth Session"
                 >
                   {telehealthLoading ? (
@@ -1515,7 +1458,23 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
               { id: 'prescriptions', label: 'Prescriptions', icon: Pill, count: prescriptions.length },
               { id: 'labOrders', label: 'Lab Orders', icon: Microscope, count: labOrders.length },
               { id: 'appointments', label: 'Appointments', icon: Calendar, count: appointments.length },
-              { id: 'records', label: 'Records', icon: FileText, count: medicalRecords.length }
+              { id: 'records', label: 'Records', icon: FileText, count: medicalRecords.length },
+              // Staff only: the patient sees their own notes in the portal.
+              ...(user?.role !== 'patient' ? [{ id: 'sickNotes', label: 'Sick Notes', icon: FileText, count: null }] : []),
+              ...(isStaff && clinical.dentalChart ? [{ id: 'dental', label: 'Dental Chart', icon: Smile, count: null }] : []),
+              ...(isStaff && clinical.dentalChart ? [{ id: 'perio', label: 'Gum Chart', icon: Smile, count: null }] : []),
+              ...(isStaff && clinical.bodyChart ? [{ id: 'bodyChart', label: 'Body Chart', icon: PersonStanding, count: null }] : []),
+              ...(isStaff && clinical.outcomeMeasures ? [{ id: 'outcomes', label: 'Outcome Measures', icon: LineChart, count: null }] : []),
+              ...(isStaff && clinician && clinical.psychotherapyNotes ? [{ id: 'psychNotes', label: 'Psychotherapy Notes', icon: Lock, count: null }] : []),
+              ...(isStaff && clinical.mealPlans ? [{ id: 'mealPlans', label: 'Meal Plans', icon: Apple, count: null }] : []),
+              ...(isStaff && clinical.imaging ? [{ id: 'imaging', label: 'Imaging', icon: ScanLine, count: null }] : []),
+              ...(isStaff && clinical.medicationMonitoring ? [{ id: 'monitoring', label: 'Monitoring', icon: BellRing, count: null }] : []),
+              ...(isStaff && clinical.homeopathy ? [{ id: 'remedies', label: 'Remedies', icon: Leaf, count: null }] : []),
+              ...(isStaff && clinical.herbalFormulas ? [{ id: 'herbal', label: 'Herbal formulas', icon: Sprout, count: null }] : []),
+              // Only what the practice uses (Settings → Practice settings → Practice options).
+              ...(isStaff && clinical.options.memberships ? [{ id: 'membership', label: 'Membership', icon: BadgeCheck, count: null }] : []),
+              ...(isStaff && clinical.options.insurance ? [{ id: 'insurance', label: 'Insurance', icon: BadgeCheck, count: null }] : []),
+              ...(isStaff && clinical.options.part2 ? [{ id: 'part2', label: '42 CFR Part 2', icon: Lock, count: null }] : [])
             ].map(tab => {
               const Icon = tab.icon;
               return (
@@ -1556,13 +1515,16 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
 
       {/* Inline Forms Area - Between tabs and content */}
       <div className={`${frame} py-6`}>
-        {/* Appointment Form - shown when adding new appointment */}
+        {/* Appointment Form - shown when adding new appointment.
+            `patients` is the full list, not just this one: `patient` is the DEFAULT
+            selection and the booking can still be reassigned. Passing only [patientData]
+            left the dropdown with nothing to change to. */}
         {showAppointmentForm && (
           <div className={`mb-6 p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/30 border-slate-700' : 'bg-white border-gray-300'}`}>
             <NewAppointmentForm
               theme={theme}
               api={api}
-              patients={[patientData]}
+              patients={patients.length ? patients : [patientData]}
               patient={patientData}
               users={providers}
               user={user}
@@ -1698,6 +1660,48 @@ const PatientHistoryView = ({ theme, api, addNotification, user, patient, initia
         {activeTab === 'labOrders' && renderLabOrders()}
         {activeTab === 'appointments' && renderAppointments()}
         {activeTab === 'records' && renderRecords()}
+        {activeTab === 'dental' && isStaff && (patientData?.id || patient?.id) && (
+          <DentalChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'perio' && isStaff && (patientData?.id || patient?.id) && (
+          <GumChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'bodyChart' && isStaff && (patientData?.id || patient?.id) && (
+          <BodyChartPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'outcomes' && isStaff && (patientData?.id || patient?.id) && (
+          <OutcomeMeasuresPanel patientId={patientData?.id || patient?.id} theme={theme} />
+        )}
+        {activeTab === 'mealPlans' && isStaff && (patientData?.id || patient?.id) && (
+          <MealPlansPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'imaging' && isStaff && clinical.imaging && (patientData?.id || patient?.id) && (
+          <ImagingPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} dental={!!clinical.dentalChart} />
+        )}
+        {activeTab === 'monitoring' && isStaff && clinical.medicationMonitoring && (patientData?.id || patient?.id) && (
+          <MedMonitoringPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'remedies' && isStaff && clinical.homeopathy && (patientData?.id || patient?.id) && (
+          <RemediesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'herbal' && isStaff && clinical.herbalFormulas && (patientData?.id || patient?.id) && (
+          <HerbalFormulasPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'membership' && isStaff && clinical.options.memberships && (patientData?.id || patient?.id) && (
+          <MembershipPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'insurance' && isStaff && clinical.options.insurance && (patientData?.id || patient?.id) && (
+          <InsuranceDetailsPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'part2' && isStaff && clinical.options.part2 && (patientData?.id || patient?.id) && (
+          <Part2Panel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} role={user?.role} />
+        )}
+        {activeTab === 'psychNotes' && isStaff && clinician && (patientData?.id || patient?.id) && (
+          <PsychotherapyNotesPanel patientId={patientData?.id || patient?.id} theme={theme} addNotification={addNotification} />
+        )}
+        {activeTab === 'sickNotes' && user?.role !== 'patient' && (patientData?.id || patient?.id) && (
+          <SickNotesPanel patientId={patientData?.id || patient?.id} theme={theme} api={api} addNotification={addNotification} />
+        )}
       </div>
 
       {/* Modals */}

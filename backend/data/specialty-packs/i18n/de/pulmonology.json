@@ -1,0 +1,151 @@
+{
+  "code": "pulmonology",
+  "language": "de",
+  "label": "Pneumologie",
+  "description": "Startkonfiguration für eine pneumologische Praxis: Terminarten für Lungenfunktion und Schlafmedizin, mit einem Katalog für Asthma, COPD und Schlafapnoe.",
+  "terminology": {
+    "provider": "Pneumologe/Pneumologin",
+    "providers": "Pneumologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Lung Function": {
+      "name": "Lungenfunktion"
+    },
+    "Sleep Medicine": {
+      "name": "Schlafmedizin"
+    },
+    "Treatment": {
+      "name": "Behandlung"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Lung Function Testing": {
+      "name": "Lungenfunktionsprüfung"
+    },
+    "Sleep Study Review": {
+      "name": "Besprechung der Schlafuntersuchung"
+    },
+    "CPAP Review": {
+      "name": "CPAP-Kontrolle"
+    },
+    "Nebuliser Treatment": {
+      "name": "Inhalationsbehandlung (Vernebler)"
+    }
+  },
+  "offerings": {
+    "New Patient Respiratory Consultation": {
+      "name": "Pneumologische Erstkonsultation"
+    },
+    "Follow-up Respiratory Consultation": {
+      "name": "Pneumologische Folgekonsultation"
+    },
+    "Spirometry": {
+      "name": "Spirometrie",
+      "preparationInstructions": "Verwenden Sie Ihr Bedarfsspray vier Stunden und Ihr Dauertherapie-Spray zwölf Stunden vorher nicht, sofern Ihnen nichts anderes gesagt wurde. Rauchen Sie am Untersuchungstag nicht."
+    },
+    "Spirometry with Bronchodilator": {
+      "name": "Spirometrie mit Bronchospasmolyse"
+    },
+    "Nebulisation": {
+      "name": "Inhalation (Vernebler)"
+    },
+    "Asthma Review": {
+      "name": "Asthma-Kontrolle"
+    },
+    "COPD Review": {
+      "name": "COPD-Kontrolle"
+    },
+    "Sleep Apnoea Assessment": {
+      "name": "Abklärung Schlafapnoe"
+    },
+    "CPAP Titration and Review": {
+      "name": "CPAP-Titration und Kontrolle"
+    },
+    "Smoking Cessation Counselling": {
+      "name": "Raucherentwöhnungsberatung"
+    },
+    "Inhaler Technique Review": {
+      "name": "Überprüfung der Inhalationstechnik"
+    },
+    "Pulmonary Rehabilitation Session": {
+      "name": "Pneumologische Rehabilitation (Sitzung)"
+    }
+  },
+  "inventoryCategories": {
+    "resp_spirometry": {
+      "name": "Spirometrie-Verbrauchsmaterial"
+    },
+    "resp_nebuliser": {
+      "name": "Vernebler-Zubehör"
+    },
+    "resp_cpap": {
+      "name": "CPAP-Masken und Schläuche"
+    },
+    "resp_oxygen": {
+      "name": "Sauerstoffversorgung"
+    }
+  },
+  "formTemplates": {
+    "respiratory-intake": {
+      "name": "Pneumologische Aufnahme",
+      "fields": {
+        "main_symptom": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Breathlessness": "Atemnot",
+            "Cough": "Husten",
+            "Wheeze": "Pfeifende Atmung",
+            "Chest tightness": "Engegefühl in der Brust",
+            "Coughing blood": "Bluthusten",
+            "Snoring or daytime sleepiness": "Schnarchen oder Tagesmüdigkeit"
+          }
+        },
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
+        "breathless_when": {
+          "label": "Wann sind Sie kurzatmig?",
+          "options": {
+            "Not breathless": "Keine Atemnot",
+            "Hurrying or uphill": "Bei Eile oder bergauf",
+            "Walking on the flat": "Gehen in der Ebene",
+            "After 100 metres": "Nach 100 Metern",
+            "Dressing or at rest": "Beim Anziehen oder in Ruhe"
+          }
+        },
+        "smoking": {
+          "label": "Rauchen",
+          "options": {
+            "Never smoked": "Nie geraucht",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
+          }
+        },
+        "pack_years": {
+          "label": "Falls Sie geraucht haben: ungefähr wie viel und wie lange?"
+        },
+        "occupational_exposure": {
+          "label": "Belastung durch Staub, Dämpfe oder Asbest am Arbeitsplatz"
+        },
+        "inhalers": {
+          "label": "Verwendete Inhalatoren und wie häufig"
+        },
+        "admissions": {
+          "label": "Krankenhausaufenthalte wegen Atemproblemen im letzten Jahr"
+        },
+        "epworth": {
+          "label": "Wie wahrscheinlich ist es, dass Sie tagsüber einnicken (auf einer Skala bis 10)?"
+        }
+      }
+    }
+  }
+}

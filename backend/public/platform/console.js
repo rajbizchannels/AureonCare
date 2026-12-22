@@ -112,6 +112,12 @@
 
   // Everything the server returns is escaped through esc(); this page never builds
   // markup from unescaped data.
+  // A number input for the plan form; empty means "not set".
+  function num(name, label, v, step) {
+    return '<label>' + esc(label) + '<input name="' + name + '" type="number"' + (step ? ' step="' + step + '" min="0"' : ' min="-1" step="1"') +
+      ' value="' + esc(v == null ? '' : v) + '" /></label>';
+  }
+
   async function loadPlans() {
     var el = $('plansList');
     el.textContent = 'Loading…';
@@ -133,6 +139,9 @@
           ' <span class="small" style="font-weight:400">' + (sellable ? '✓ ' : '· ') + esc(why) + '</span></h3>' +
           '<p class="muted small">' + (p.price != null ? esc(p.price) + ' ' + esc((p.currency || 'usd').toUpperCase()) : 'no price') +
           ' · ' + esc(p.billing_cycle || 'monthly') +
+          ' · tier <strong>' + esc(p.tier || p.name) + '</strong>' + (p.is_tier_default ? ' (default variant)' : '') +
+          (p.included_providers != null ? ' · ' + esc(p.included_providers) + ' provider(s) incl.' + (p.extra_provider_price != null ? ', +' + esc(p.extra_provider_price) + ' each' : '') : '') +
+          (p.stripe_provider_price_id || p.stripe_location_price_id ? ' · add-ons in Stripe' : '') +
           (p.stripe_price_id ? ' · ' + esc(p.stripe_price_id) : '') + '</p>' +
           '<form class="planForm" data-id="' + esc(p.id) + '">' +
             '<label class="check"><input type="checkbox" name="isActive"' +
@@ -144,15 +153,28 @@
             '<label>Currency<select name="currency">' + currencyOptions(p.currency) + '</select></label>' +
             '<label>Stripe price id<input name="stripePriceId" placeholder="price_…" value="' +
               esc(p.stripe_price_id || '') + '" /></label>' +
+            '<fieldset class="small"><legend>Tier allowances (-1 = no limit; extra price empty = not sold)</legend>' +
+              num('includedProviders', 'Providers included', p.included_providers) +
+              num('maxProviders', 'Max providers', p.max_providers) +
+              num('extraProviderPrice', 'Extra provider / month', p.extra_provider_price, '0.01') +
+              num('includedLocations', 'Locations included', p.included_locations) +
+              num('maxLocations', 'Max locations', p.max_locations) +
+              num('extraLocationPrice', 'Extra location / month', p.extra_location_price, '0.01') +
+              num('storageGb', 'Hosted storage (GB)', p.storage_gb) +
+            '</fieldset>' +
             '<label>Trial days<input name="trialDays" type="number" min="0" value="' +
               esc(p.trial_days == null ? 0 : p.trial_days) + '" /></label>' +
             '<label>Free months<input name="freeMonths" type="number" min="0" value="' +
               esc(p.free_months == null ? 0 : p.free_months) + '" /></label>' +
             '<label>Display name<input name="displayName" value="' + esc(p.display_name || '') + '" /></label>' +
             '<label>Key<input name="name" value="' + esc(p.name || '') + '" /></label>' +
+            '<label title="Plans with the same tier are one plan in different currencies; clinics see the one in their currency, else the default.">Tier<input name="tier" value="' + esc(p.tier || p.name || '') + '" /></label>' +
+            '<label class="check"><input type="checkbox" name="isTierDefault"' + (p.is_tier_default ? ' checked' : '') +
+              ' /> <span>Default variant (shown when a clinic\'s currency has no variant)</span></label>' +
             '<button type="submit" class="primary">Save</button>' +
             '<button type="button" class="pushStripe" data-id="' + esc(p.id) + '">' +
               (p.stripe_price_id ? 'Re-create price in Stripe' : 'Create in Stripe') + '</button>' +
+            (p.stripe_price_id ? '<button type="button" class="applySubscribers" data-id="' + esc(p.id) + '">Apply price to existing subscribers</button>' : '') +
             '<span class="planMsg small"></span>' +
           '</form>' +
         '</div>';
@@ -169,7 +191,7 @@
     var msg = form.querySelector('.planMsg');
     msg.textContent = 'Saving…';
     try {
-      await api('/plans/' + encodeURIComponent(form.dataset.id), {
+      var saved = await api('/plans/' + encodeURIComponent(form.dataset.id), {
         method: 'PUT',
         body: {
           isActive: form.isActive.checked,
@@ -181,14 +203,46 @@
           freeMonths: form.freeMonths.value === '' ? null : Number(form.freeMonths.value),
           displayName: form.displayName.value.trim() || null,
           name: form.name.value.trim() || null,
+          tier: form.tier.value.trim() || null,
+          isTierDefault: form.isTierDefault.checked,
+          includedProviders: form.includedProviders.value === '' ? undefined : Number(form.includedProviders.value),
+          maxProviders: form.maxProviders.value === '' ? undefined : Number(form.maxProviders.value),
+          extraProviderPrice: form.extraProviderPrice.value === '' ? null : Number(form.extraProviderPrice.value),
+          includedLocations: form.includedLocations.value === '' ? undefined : Number(form.includedLocations.value),
+          maxLocations: form.maxLocations.value === '' ? undefined : Number(form.maxLocations.value),
+          extraLocationPrice: form.extraLocationPrice.value === '' ? null : Number(form.extraLocationPrice.value),
+          storageGb: form.storageGb.value === '' ? undefined : Number(form.storageGb.value),
         },
       });
-      msg.textContent = 'Saved.';
+      var sync = saved && saved.stripeSync;
+      msg.textContent = !sync ? 'Saved.'
+        : sync.pushed ? 'Saved, and the new price is in Stripe (' + sync.priceId + '). Practices see it now; use "Apply price to existing subscribers" to bill them from their next renewal.'
+          : 'Saved here, but Stripe did not take the new price: ' + sync.error + ' Use "Re-create price in Stripe" to retry.';
+      if (sync && !sync.pushed) toast(msg.textContent, true);
       // Re-read from the server: the badge must reflect what was stored, not what was typed.
       loadPlans();
     } catch (err) {
       msg.textContent = err.message;
     }
+  });
+
+  // Platform -> practices billed by Stripe: move them to the plan's current price at renewal.
+  document.addEventListener('click', async function (e) {
+    var btn = e.target.closest('button.applySubscribers');
+    if (!btn) return;
+    var msg = btn.closest('form.planForm').querySelector('.planMsg');
+    if (!window.confirm('Move every practice Stripe bills on this plan to its current price?\n\n' +
+      'They keep the price already paid until their next renewal; nobody is charged now.')) return;
+    btn.disabled = true; msg.textContent = 'Applying…';
+    try {
+      var out = await api('/plans/' + encodeURIComponent(btn.dataset.id) + '/apply-to-subscribers', { method: 'POST' });
+      msg.textContent = out.checked === 0 ? 'No practice is billed by Stripe on this plan.'
+        : out.moved + ' moved from their next renewal, ' + out.unchanged + ' already on this price' +
+          (out.skipped ? ', ' + out.skipped + ' cancelled' : '') + (out.errors.length ? ', ' + out.errors.length + ' failed' : '') + '.';
+      if (out.errors.length) toast(out.errors.length + ' subscriptions could not be moved — see the audit log.', true);
+    } catch (err) {
+      msg.textContent = err.message; toast(err.message, true);
+    } finally { btn.disabled = false; }
   });
 
   // Create the Product and Price in Stripe, so an operator never has to copy a price id
@@ -240,11 +294,12 @@
           displayName: $('pDisplay').value.trim(),
           description: $('pDesc').value.trim() || null,
           price: Number($('pPrice').value),
-          currency: $('pCurrency').value.trim() || 'usd',
+          currency: $('pCurrency').value.trim() || 'eur',
           billingCycle: $('pCycle').value,
           trialDays: Number($('pTrial').value || 0),
           maxUsers: Number($('pMaxUsers').value || -1),
           maxProviders: Number($('pMaxProviders').value || -1),
+          tier: $('pTier').value.trim() || null,
         },
       });
       msg.textContent = 'Created. Now use "Create in Stripe", then tick "Sell on the public signup page".';
@@ -299,7 +354,9 @@
       var rows = await api('/billing/tenants');
       ten.innerHTML = rows.length
         ? '<table><tr><th>Tenant</th><th>Plan</th><th>Status</th><th>MRR</th>' +
-          '<th>Collected</th><th>Refunded</th><th>Net</th><th>Last payment</th></tr>' +
+          '<th>Collected</th><th>Refunded</th><th>Net</th><th title="Prorated credits and ' +
+          'charges from mid-period plan changes, recognised but not yet invoiced. Not ' +
+          'included in Collected.">Unbilled</th><th>Last payment</th></tr>' +
           rows.map(function (r) {
             return '<tr><td>' + esc(r.name || r.slug) + '</td>' +
               '<td>' + esc(r.plan_name || '—') + '</td>' +
@@ -308,6 +365,7 @@
               '<td>' + esc(money(r.collected, r.currency)) + '</td>' +
               '<td>' + esc(money(r.refunded, r.currency)) + '</td>' +
               '<td>' + esc(money(r.net, r.currency)) + '</td>' +
+              '<td>' + (r.accrued ? esc(money(r.accrued, r.currency)) : '—') + '</td>' +
               '<td>' + esc(r.last_payment_at ? new Date(r.last_payment_at).toLocaleDateString() : '—') + '</td></tr>';
           }).join('') + '</table>'
         : '<p class="muted small">No tenants.</p>';
@@ -318,11 +376,18 @@
     try {
       var events = await api('/billing/events?limit=50');
       ev.innerHTML = events.length
-        ? '<table><tr><th>When</th><th>Tenant</th><th>Event</th><th>Amount</th><th>Detail</th></tr>' +
+        // "When" is occurred_at, which for a proration is the date the plan change took
+        // effect rather than the moment the row was written — the column means the same
+        // thing an accountant means by a posting date.
+        ? '<table><tr><th>When</th><th>Tenant</th><th>Event</th><th>Kind</th><th>Amount</th><th>Detail</th></tr>' +
           events.map(function (e2) {
+            var accrual = e2.entry_kind === 'accrual';
             return '<tr><td>' + esc(new Date(e2.occurred_at).toLocaleString()) + '</td>' +
               '<td>' + esc(e2.tenant_name || e2.tenant_slug || '—') + '</td>' +
               '<td>' + esc(e2.event_type) + '</td>' +
+              '<td>' + (accrual
+                ? '<span class="pill" title="Recognised now, settled on the next invoice. Not counted as collected revenue.">accrual</span>'
+                : '<span class="muted small">cash</span>') + '</td>' +
               '<td>' + esc(money(e2.amount, e2.currency)) + '</td>' +
               '<td>' + esc(e2.description || '') + '</td></tr>';
           }).join('') + '</table>'
@@ -600,6 +665,88 @@
     } catch (err) { toast(err.message, true); }
   });
 
+
+  // ── code catalogue (ICD-10, CPT, CDT) ─────────────────────────────────────────
+  var ciBook = null; // parsed workbook
+  async function loadCodes() {
+    try {
+      var s = await api('/codes');
+      $('codeCounts').innerHTML = '<div class="item"><div class="row">' + (s.counts.length ? s.counts.map(function (c) {
+        return '<span class="pill">' + esc(c.code_type) + ': ' + esc(c.active) + ' active' + (c.total !== c.active ? ' (' + esc(c.total) + ' total)' : '') + '</span>';
+      }).join(' ') : 'No codes yet.') + '</div></div>';
+      $('codeImports').innerHTML = s.imports.length ? s.imports.map(function (i) {
+        return '<div class="item small">' + esc(fmt(i.created_at)) + ' · <strong>' + esc(i.code_type) + '</strong>' + (i.filename ? ' · ' + esc(i.filename) : '') +
+          (i.source ? ' · ' + esc(i.source) : '') + (i.version ? ' (' + esc(i.version) + ')' : '') +
+          ' — ' + esc(i.inserted) + ' added, ' + esc(i.updated) + ' updated, ' + esc(i.unchanged) + ' unchanged, ' + esc(i.skipped) + ' skipped' +
+          (i.imported_by_email ? ' · ' + esc(i.imported_by_email) : '') + '</div>';
+      }).join('') : '<p class="muted small">No imports yet.</p>';
+    } catch (e) { toast(e.message, true); }
+  }
+  function ciRows() {
+    if (!ciBook) throw new Error('Choose a file first.');
+    var ws = ciBook.Sheets[$('ciSheet').value || ciBook.SheetNames[0]];
+    return window.XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+  }
+  $('ciFile').addEventListener('change', function () {
+    var f = $('ciFile').files[0];
+    ciBook = null; $('ciSheet').innerHTML = ''; $('ciResult').innerHTML = ''; $('ciMsg').textContent = '';
+    if (!f) return;
+    if (!window.XLSX) { $('ciMsg').textContent = 'The spreadsheet reader did not load; reload the page.'; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        ciBook = window.XLSX.read(new Uint8Array(reader.result), { type: 'array' });
+        // Pick the first sheet whose header row has a code column.
+        var pick = ciBook.SheetNames.find(function (n) {
+          var head = (window.XLSX.utils.sheet_to_json(ciBook.Sheets[n], { header: 1, defval: '' })[0] || []).map(function (h) { return String(h).toLowerCase(); });
+          return head.some(function (h) { return /code/.test(h); });
+        }) || ciBook.SheetNames[0];
+        $('ciSheet').innerHTML = ciBook.SheetNames.map(function (n) { return '<option' + (n === pick ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
+        var n = ciRows().length;
+        $('ciMsg').textContent = n + ' rows in "' + pick + '". Check the file first, then import.';
+        var name = f.name.toLowerCase();
+        if (/cdt|dental/.test(name)) $('ciType').value = 'CDT'; else if (/cpt/.test(name)) $('ciType').value = 'CPT'; else if (/icd/.test(name)) $('ciType').value = 'ICD-10';
+      } catch (e) { $('ciMsg').textContent = 'Could not read the file: ' + e.message; }
+    };
+    reader.readAsArrayBuffer(f);
+  });
+  $('ciSheet').addEventListener('change', function () { try { $('ciMsg').textContent = ciRows().length + ' rows in "' + $('ciSheet').value + '".'; } catch (e) { /* none */ } });
+  async function ciRun(dryRun) {
+    var rows;
+    try { rows = ciRows(); } catch (e) { $('ciMsg').textContent = e.message; return; }
+    if (!rows.length) { $('ciMsg').textContent = 'The sheet is empty.'; return; }
+    if (!dryRun && !window.confirm('Import ' + rows.length + ' rows as ' + $('ciType').value + ' codes for every practice?')) return;
+    var BATCH = 2000;
+    var total = { received: 0, valid: 0, inserted: 0, updated: 0, unchanged: 0, duplicates: 0, skipped: [], otherType: [] };
+    $('ciCheck').disabled = true; $('ciImport').disabled = true;
+    try {
+      for (var i = 0; i < rows.length; i += BATCH) {
+        $('ciMsg').textContent = (dryRun ? 'Checking' : 'Importing') + ' rows ' + (i + 1) + '–' + Math.min(i + BATCH, rows.length) + ' of ' + rows.length + '…';
+        var out = await api('/codes/import', { method: 'POST', body: {
+          code_type: $('ciType').value, rows: rows.slice(i, i + BATCH), source: $('ciSource').value.trim() || null, version: $('ciVersion').value.trim() || null,
+          mode: $('ciMode').value, dry_run: dryRun, filename: ($('ciFile').files[0] || {}).name || null,
+        } });
+        ['received', 'valid', 'inserted', 'updated', 'unchanged', 'duplicates'].forEach(function (k) { total[k] += out[k] || 0; });
+        out.skipped.forEach(function (s) { s.row += i; total.skipped.push(s); });
+        total.otherType = total.otherType.concat(out.otherType || []);
+        if (i === 0 && out.columns) total.columns = out.columns;
+      }
+      $('ciMsg').textContent = dryRun ? 'Check finished — nothing was saved.' : 'Import finished.';
+      $('ciResult').innerHTML = '<div class="item">' +
+        '<p><strong>' + (dryRun ? 'Would add ' : 'Added ') + total.inserted + ', ' + (dryRun ? 'would update ' : 'updated ') + total.updated + '</strong>, unchanged ' + total.unchanged +
+        ', duplicates in the file ' + total.duplicates + ', skipped ' + total.skipped.length + (total.otherType.length ? ', already another type ' + total.otherType.length : '') + ' (of ' + total.received + ' rows).</p>' +
+        (total.columns ? '<p class="small muted">Columns used: ' + Object.keys(total.columns).map(function (k) { return esc(k) + ' ← "' + esc(total.columns[k]) + '"'; }).join(', ') + '</p>' : '') +
+        (total.skipped.length ? '<p class="small">Skipped:</p><ul class="small">' + total.skipped.slice(0, 50).map(function (s) { return '<li>Row ' + esc(s.row) + (s.code ? ' (' + esc(s.code) + ')' : '') + ': ' + esc(s.reason) + '</li>'; }).join('') + (total.skipped.length > 50 ? '<li>…</li>' : '') + '</ul>' : '') +
+        (total.otherType.length ? '<p class="small">Not changed — the code exists as another type: ' + total.otherType.slice(0, 20).map(function (o) { return esc(o.code) + ' (' + esc(o.existingType) + ')'; }).join(', ') + '</p>' : '') +
+        '</div>';
+      if (!dryRun) loadCodes();
+    } catch (e) {
+      $('ciMsg').textContent = (dryRun ? 'Check' : 'Import') + ' stopped: ' + e.message;
+    } finally { $('ciCheck').disabled = false; $('ciImport').disabled = false; }
+  }
+  $('ciCheck').addEventListener('click', function () { ciRun(true); });
+  $('codeImportForm').addEventListener('submit', function (e) { e.preventDefault(); ciRun(false); });
+
   // ── tabs ───────────────────────────────────────────────────────────────────
   $('tabs').addEventListener('click', function (e) {
     var btn = e.target.closest('button[data-tab]');
@@ -617,6 +764,7 @@
     if (tab === 'billing') loadBilling();
     if (tab === 'coupons') loadCoupons();
     if (tab === 'operators') { loadOperators(); loadNotifications(); }
+    if (tab === 'codes') loadCodes();
   });
 
   // ── tenants ────────────────────────────────────────────────────────────────
@@ -673,15 +821,43 @@
             }).join('') + '</select></label>' +
           '<label>Seats<input data-f="seats" type="number" min="0" value="' + esc(sub && sub.seats || 0) + '" /></label>' +
           '<button data-act="save-sub" class="primary">Save</button></div>' +
-          '<p class="muted small">past_due or canceled makes the workspace read-only.</p>';
+          '<p class="muted small">past_due or canceled makes the workspace read-only. ' +
+          'A plan change is prorated from the moment you confirm it.</p>';
+        detail.dataset.planWas = sub && sub.plan_id != null ? String(sub.plan_id) : '';
       } else if (btn.dataset.act === 'save-sub') {
         var body = {
           planId: Number(detail.querySelector('[data-f=plan]').value),
           status: detail.querySelector('[data-f=status]').value,
           seats: Number(detail.querySelector('[data-f=seats]').value)
         };
-        await api('/tenants/' + id + '/subscription', { method: 'PUT', body: body });
-        toast('Subscription updated');
+        // Quote the change and have the operator confirm the figure BEFORE it is applied.
+        // Moving a customer between tiers is a charge on their card; doing that without
+        // ever showing what it costs is how a support call becomes a chargeback. The
+        // quoted proration date is sent back so they are billed the amount they saw.
+        if (String(body.planId) !== detail.dataset.planWas) {
+          var q = await api('/tenants/' + id + '/subscription/preview/' + body.planId)
+            .catch(function () { return null; });
+          if (q && q.prorated) {
+            var lines = (q.lines || []).map(function (l) {
+              return '\n  ' + l.description + ': ' + (l.amount < 0 ? '-' : '') + Math.abs(l.amount).toFixed(2);
+            }).join('');
+            if (!confirm('Change this tenant\'s plan?\n\nDue now: ' +
+                         Number(q.amountDue).toFixed(2) + ' ' + String(q.currency || '').toUpperCase() +
+                         lines + '\n\nThe credit and charge appear on their next invoice.')) return;
+            body.prorationDate = q.prorationDate;
+          } else if (!confirm('Change this tenant\'s plan?\n\nThis tenant is not billed through Stripe, ' +
+                              'so nothing will be charged automatically. The prorated amount is recorded ' +
+                              'against their account for manual invoicing.')) {
+            return;
+          }
+        }
+        var saved = await api('/tenants/' + id + '/subscription', { method: 'PUT', body: body });
+        toast(saved && saved.proration && saved.proration.net
+          ? 'Subscription updated — ' + saved.proration.net.toFixed(2) + ' ' +
+            String(saved.proration.currency || '').toUpperCase() + ' prorated from ' +
+            new Date(saved.proration.effectiveAt).toLocaleString()
+          : 'Subscription updated');
+        if (saved && saved.accountingWarning) toast(saved.accountingWarning, true);
         detail.hidden = true;
       } else if (btn.dataset.act === 'bg') {
         var reason = prompt('Break-glass access is time-boxed and audited.\n\nWhy do you need to read this tenant\'s activity? (min 8 characters)');
@@ -730,9 +906,14 @@
     try {
       var rows = await api('/audit?limit=100');
       if (!rows.length) { el.textContent = 'No entries.'; return; }
-      el.innerHTML = '<table><tr><th>When</th><th>Operator</th><th>Action</th><th>Target</th><th>Detail</th></tr>' +
+      // "Who" rather than "Operator": a practice admin changing their own plan and the
+      // Stripe webhook both appear here, and labelling them as operators — or leaving them
+      // as a blank dash, which is what happened before — misreads the trail.
+      el.innerHTML = '<table><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Detail</th></tr>' +
         rows.map(function (r) {
-          return '<tr><td>' + esc(fmt(r.created_at)) + '</td><td>' + esc(r.operator_email || '—') +
+          var who = esc(r.actor_email || '—');
+          if (r.actor && r.actor !== 'operator') who += ' <span class="muted small">(' + esc(r.actor) + ')</span>';
+          return '<tr><td>' + esc(fmt(r.created_at)) + '</td><td>' + who +
             '</td><td>' + esc(r.action) + '</td><td>' + esc(r.target_type || '') + ' ' + esc((r.target_id || '').slice(0, 8)) +
             '</td><td class="small muted">' + esc(r.detail ? JSON.stringify(r.detail) : '') + '</td></tr>';
         }).join('') + '</table>';

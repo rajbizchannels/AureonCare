@@ -1,4 +1,5 @@
 import { Platform, useWindowDimensions } from 'react-native';
+import { darkPalette } from '@/theme/tokens';
 
 /**
  * Device class drives layout, and the scope doc drives device class:
@@ -69,7 +70,7 @@ export const platform = {
   elevation: (level: number) =>
     Platform.select({
       ios: {
-        shadowColor: '#000',
+        shadowColor: darkPalette.shadow,
         shadowOpacity: 0.28,
         shadowRadius: level * 2,
         shadowOffset: { width: 0, height: level },

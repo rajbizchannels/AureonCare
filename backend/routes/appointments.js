@@ -1,11 +1,40 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
+const { requireModuleAccess } = require('../middleware/modulePermissions');
 const router = express.Router();
 router.use(authenticate);
+// Fine-grained permissions, enforced. The method decides the action (GET=view,
+// POST=create, PUT/PATCH=edit, DELETE=delete); an administrator edits this under
+// Admin Panel -> Roles & Permissions. Absent grants fall back to the role defaults in
+// utils/permissionRegistry.js, so this changes nothing until somebody edits something.
+router.use(requireModuleAccess('appointments', 'appointments'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const WhatsAppService = require('../services/whatsappService');
 const TelehealthProviderManager = require('../services/telehealthProviders/index');
 const notificationService = require('../services/notificationService');
+const { sendDbError } = require('../utils/dbErrors');
+
+// Whether the type and service this appointment was booked with have since been turned off or
+// deleted ('inactive' / 'deleted', null while live or when the type is free text), so screens can
+// mark them. The appointment itself keeps its type name and service either way.
+//
+// A type renamed since the booking is matched through its previous_names: the status is then
+// 'renamed' and appointment_type_current_name carries what it is called now.
+const CATALOGUE_STATUS = `
+             (SELECT CASE WHEN lower(t.name) <> lower(a.appointment_type) THEN 'renamed'
+                          WHEN t.deleted_at IS NOT NULL THEN 'deleted' WHEN t.is_active = false THEN 'inactive' END
+                FROM appointment_types t
+               WHERE lower(t.name) = lower(a.appointment_type)
+                  OR lower(a.appointment_type) = ANY(SELECT lower(x) FROM unnest(t.previous_names) x)
+               ORDER BY (lower(t.name) = lower(a.appointment_type)) DESC, (t.deleted_at IS NULL) DESC, t.is_active DESC LIMIT 1) AS appointment_type_status,
+             (SELECT t.name FROM appointment_types t
+               WHERE lower(t.name) <> lower(a.appointment_type)
+                 AND lower(a.appointment_type) = ANY(SELECT lower(x) FROM unnest(t.previous_names) x)
+                 AND NOT EXISTS (SELECT 1 FROM appointment_types t2 WHERE lower(t2.name) = lower(a.appointment_type))
+               ORDER BY (t.deleted_at IS NULL) DESC LIMIT 1) AS appointment_type_current_name,
+             (SELECT ho.name FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_name,
+             (SELECT CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END
+                FROM healthcare_offerings ho WHERE ho.id = a.offering_id) AS offering_status`;
 
 // Get all appointments
 router.get('/', async (req, res) => {
@@ -19,7 +48,7 @@ router.get('/', async (req, res) => {
              CONCAT(pr.first_name, ' ', pr.last_name) as doctor,
              pr.first_name as provider_first_name,
              pr.last_name as provider_last_name,
-             pr.specialization as provider_specialization
+             pr.specialization as provider_specialization,${CATALOGUE_STATUS}
       FROM appointments a
       LEFT JOIN patients p ON a.patient_id::text = p.id::text
       LEFT JOIN providers pr ON a.provider_id::text = pr.id::text
@@ -46,7 +75,7 @@ router.get('/:id', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(
-      'SELECT * FROM appointments WHERE id::text = $1::text',
+      `SELECT a.*,${CATALOGUE_STATUS} FROM appointments a WHERE a.id::text = $1::text`,
       [req.params.id]
     );
     if (result.rows.length === 0) {
@@ -63,7 +92,11 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   let {
     patient_id, user_id, provider_id, practice_id, appointment_type,
-    start_time, end_time, duration_minutes, reason, notes, status
+    start_time, end_time, duration_minutes, reason, notes, status,
+    // The booking form has offered a Service field all along, and this route dropped it
+    // on the floor: the column was simply absent from the INSERT, so every appointment
+    // was stored with no service however carefully one was chosen.
+    offering_id
   } = req.body;
 
   try {
@@ -210,6 +243,14 @@ router.post('/', async (req, res) => {
           [provider_id, start_time, end_time]
         );
 
+        // A group session blocks the provider's time even before anyone has booked it.
+        if (!providerConflict.rows.length) {
+          const { rows: gs } = await pool.query(
+            `SELECT title FROM group_sessions WHERE provider_id::text = $1::text AND status = 'scheduled' AND start_time < $3 AND end_time > $2 LIMIT 1`,
+            [provider_id, start_time, end_time]).catch(() => ({ rows: [] }));
+          if (gs.length) return res.status(409).json({ error: `The provider is running the group session "${gs[0].title}" at that time.`, conflictType: 'provider' });
+        }
+
         if (providerConflict.rows.length > 0) {
           const conflict = providerConflict.rows[0];
           return res.status(409).json({
@@ -262,11 +303,11 @@ router.post('/', async (req, res) => {
     const result = await pool.query(
       `INSERT INTO appointments
        (patient_id, provider_id, practice_id, appointment_type, start_time, end_time,
-        duration_minutes, reason, notes, status, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NOW())
+        duration_minutes, reason, notes, status, offering_id, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW(), NOW())
        RETURNING *`,
       [patient_id, provider_id, practice_id, appointment_type, start_time, end_time,
-       duration_minutes, reason, notes, status || 'scheduled']
+       duration_minutes, reason, notes, status || 'scheduled', offering_id || null]
     );
 
     const newAppointment = result.rows[0];
@@ -294,7 +335,9 @@ router.post('/', async (req, res) => {
         const providerManager = new TelehealthProviderManager(pool);
         const activeProvider = await providerManager.getActiveProvider();
 
-        let meetingResult;
+        // Only a provider the practice connected (Zoom, Meet, Teams, Webex) creates a link. Without one
+        // the appointment is saved without a link, and the practice adds its own.
+        let meetingResult = null;
         if (activeProvider && activeProvider.is_enabled) {
           meetingResult = await providerManager.createMeeting({
             topic: `Telehealth Appointment`,
@@ -302,12 +345,9 @@ router.post('/', async (req, res) => {
             duration: duration_minutes || 30,
             recordingEnabled: false,
           });
-        } else {
-          // No provider configured — generate a default AureonCare room link
-          meetingResult = providerManager.createDefaultMeeting({});
         }
 
-        const meetingUrl = meetingResult.meetingUrl || meetingResult.meeting_url;
+        const meetingUrl = meetingResult && (meetingResult.meetingUrl || meetingResult.meeting_url);
         if (meetingUrl) {
           await pool.query(
             'UPDATE appointments SET meeting_url = $1 WHERE id = $2',
@@ -335,7 +375,10 @@ router.post('/', async (req, res) => {
       }
     }
 
-    res.status(201).json(finalAppointment);
+    // A deposit, when the appointment type asks for one from staff bookings too (services/appointmentFees.js).
+    const deposit = await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, newAppointment, { source: 'staff' });
+    await require('../services/recalls').onAppointment(pool, newAppointment, 'created');
+    res.status(201).json(deposit ? { ...finalAppointment, deposit } : finalAppointment);
 
     // Send notifications (non-blocking)
     notificationService.dispatch(pool, 'appointment.created', { appointment: finalAppointment }).catch(() => {});
@@ -348,15 +391,14 @@ router.post('/', async (req, res) => {
       console.error('This usually means the database schema needs to be updated.');
       console.error('Please run: npm run migrate');
 
-      return res.status(500).json({
-        error: 'Database schema issue detected',
-        details: 'The appointments table has an outdated foreign key constraint. Please run database migrations to fix this issue. Contact your system administrator.',
-        technicalDetails: 'Foreign key constraint "appointments_provider_id_fkey" is pointing to the wrong table. Run: npm run migrate',
-        code: 'FK_CONSTRAINT_ERROR'
-      });
+      return // A constraint the request broke is the caller's to fix, not a server fault.
+ if (sendDbError(res, error, 'Database schema issue detected')) return;
+ res.status(500).json({ error: 'Database schema issue detected' });
     }
 
-    res.status(500).json({ error: 'Failed to create appointment', details: error.message });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create appointment')) return;
+    res.status(500).json({ error: 'Failed to create appointment' });
   }
 });
 
@@ -372,6 +414,7 @@ router.patch('/:id/status', async (req, res) => {
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const { rows: [beforeChange] } = await pool.query('SELECT * FROM appointments WHERE id::text = $1::text', [req.params.id]);
 
     const result = await pool.query(
       `UPDATE appointments SET status = $1, updated_at = NOW() WHERE id::text = $2::text RETURNING *`,
@@ -399,7 +442,20 @@ router.patch('/:id/status', async (req, res) => {
     );
 
     const updated = fullResult.rows[0] || result.rows[0];
-    res.json(updated);
+    // A group-session place cancelled from the diary frees the place (the waitlist moves up);
+    // a completed visit counts against the patient's membership.
+    try {
+      const schema = req.tenant && req.tenant.schemaName;
+      if (updated.group_session_id && ['cancelled', 'canceled'].includes(status) && schema) {
+        await require('../services/groupSessions').cancelAttendee(req.app.locals.pool, schema, updated.group_session_id, updated.patient_id, { reason: 'Cancelled from the diary' }, req.user && req.user.id)
+          .catch((e) => { if (e.statusCode !== 404) throw e; });
+      }
+      if (status === 'completed') await require('../services/memberships').recordUse(pool, updated);
+    } catch (e) { console.error('[appointments] group/membership follow-up failed:', e.message); }
+    // No-show / late-cancellation fee, or a deposit to refund (services/appointmentFees.js).
+    const fee = beforeChange ? await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, beforeChange, result.rows[0]) : null;
+    if (!beforeChange || beforeChange.status !== status) await require('../services/recalls').onAppointment(pool, result.rows[0], 'status');
+    res.json(fee ? { ...updated, fee } : updated);
 
     // Send notification (non-blocking)
     notificationService.dispatch(pool, 'appointment.status_changed', {
@@ -408,7 +464,9 @@ router.patch('/:id/status', async (req, res) => {
     }).catch(() => {});
   } catch (error) {
     console.error('Error updating appointment status:', error);
-    res.status(500).json({ error: 'Failed to update appointment status', details: error.message });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update appointment status')) return;
+    res.status(500).json({ error: 'Failed to update appointment status' });
   }
 });
 
@@ -416,8 +474,13 @@ router.patch('/:id/status', async (req, res) => {
 router.put('/:id', async (req, res) => {
   const {
     patient_id, provider_id, practice_id, appointment_type,
-    start_time, end_time, duration_minutes, reason, notes, status
+    start_time, end_time, duration_minutes, reason, notes, status, offering_id
   } = req.body;
+
+  // Whether the caller SENT offering_id, which is not the same as its value: null means
+  // "clear the service", absent means "leave it alone". Without the distinction, adding
+  // this column to the update would wipe the service on any caller that does not send it.
+  const setsOffering = Object.prototype.hasOwnProperty.call(req.body || {}, 'offering_id');
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -493,11 +556,14 @@ router.put('/:id', async (req, res) => {
       `UPDATE appointments
        SET patient_id = $1, provider_id = $2, practice_id = $3, appointment_type = $4,
            start_time = $5, end_time = $6, duration_minutes = $7, reason = $8,
-           notes = $9, status = $10, updated_at = NOW()
+           notes = $9, status = $10,
+           offering_id = CASE WHEN $12 THEN $13::uuid ELSE offering_id END,
+           updated_at = NOW()
        WHERE id::text = $11::text
        RETURNING *`,
       [patient_id, provider_id, practice_id, appointment_type, start_time, end_time,
-       duration_minutes, reason, notes, status, req.params.id]
+       duration_minutes, reason, notes, status, req.params.id,
+       setsOffering, offering_id || null]
     );
 
     // Re-query with JOINs to include patient and doctor names (matches GET response format)
@@ -572,7 +638,10 @@ router.put('/:id', async (req, res) => {
       // Don't fail the request if notification fails
     }
 
-    res.json(updatedAppointment);
+    // A no-show / late cancellation set from the edit form raises the fee too (services/appointmentFees.js).
+    const fee = await require('../services/appointmentFees').onStatusChange(req.app.locals.pool, pool, req.tenant && req.tenant.practiceId, oldAppointment, result.rows[0]);
+    if (oldAppointment.status !== status) await require('../services/recalls').onAppointment(pool, result.rows[0], 'status');
+    res.json(fee ? { ...updatedAppointment, fee } : updatedAppointment);
 
     // Send notification (non-blocking)
     const isCancelled = status === 'cancelled' || status === 'canceled';
@@ -581,6 +650,8 @@ router.put('/:id', async (req, res) => {
     }).catch(() => {});
   } catch (error) {
     console.error('Error updating appointment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update appointment')) return;
     res.status(500).json({ error: 'Failed to update appointment' });
   }
 });
@@ -652,6 +723,8 @@ router.delete('/:id', async (req, res) => {
     notificationService.dispatch(pool, 'appointment.cancelled', { appointment: deletedAppointment }).catch(() => {});
   } catch (error) {
     console.error('Error deleting appointment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete appointment')) return;
     res.status(500).json({ error: 'Failed to delete appointment' });
   }
 });

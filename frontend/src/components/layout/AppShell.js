@@ -108,7 +108,7 @@ const AppShell = ({
   );
 
   return (
-    <div className={`h-screen flex flex-col overflow-hidden ${dark ? 'bg-slate-950' : 'bg-gray-100'}`}>
+    <div className={`h-screen flex flex-col overflow-hidden ${dark ? 'bg-slate-950 text-slate-100' : 'bg-gray-100 text-gray-900'}`}>
       <TopBar
         {...topBar}
         theme={theme}
@@ -141,6 +141,7 @@ const AppShell = ({
         <main className={`flex-1 min-w-0 flex flex-col ${dark ? 'bg-slate-950' : 'bg-gray-50'}`}>
           {activeItem && (
             <div
+              data-breadcrumb-bar   /* toasts line up with this row (components/common/Toaster.js) */
               className={`flex-shrink-0 flex items-center gap-3 px-4 sm:px-6 h-14 border-b ${
                 dark ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-gray-200'
               }`}
@@ -148,7 +149,7 @@ const AppShell = ({
               {/* Group, then every branch down to the open sub-module — a report
                   reads Insights › Financial › Revenue Summary. */}
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-sm truncate ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                <span className={`text-sm truncate ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   {activeGroup?.label}
                 </span>
                 {trail.map((crumb, index) => (
@@ -158,7 +159,7 @@ const AppShell = ({
                       className={`text-sm truncate ${
                         index === trail.length - 1
                           ? `font-semibold ${dark ? 'text-white' : 'text-gray-900'}`
-                          : dark ? 'text-slate-500' : 'text-gray-400'
+                          : dark ? 'text-slate-400' : 'text-gray-500'
                       }`}
                     >
                       {crumb.label}

@@ -1,0 +1,153 @@
+{
+  "code": "podiatry",
+  "language": "de",
+  "label": "Podologie",
+  "description": "Startkonfiguration für eine podologische Praxis: Terminarten für Routinebehandlung, Nagelchirurgie und Biomechanik, mit einem Katalog für den diabetischen Fuß.",
+  "terminology": {
+    "provider": "Podologe/Podologin",
+    "providers": "Podologen"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Routine Care": {
+      "name": "Routinebehandlung"
+    },
+    "Diabetic Foot": {
+      "name": "Diabetischer Fuß"
+    },
+    "Biomechanics": {
+      "name": "Biomechanik"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Assessment": {
+      "name": "Erstbefund Neupatient"
+    },
+    "Routine Foot Care": {
+      "name": "Routinemäßige Fußpflege"
+    },
+    "Diabetic Foot Check": {
+      "name": "Diabetische Fußkontrolle"
+    },
+    "Nail Surgery": {
+      "name": "Nagelchirurgie"
+    },
+    "Biomechanical Assessment": {
+      "name": "Biomechanische Untersuchung"
+    },
+    "Orthotic Fitting": {
+      "name": "Anpassung von Einlagen"
+    }
+  },
+  "offerings": {
+    "New Patient Podiatry Assessment": {
+      "name": "Podologischer Erstbefund"
+    },
+    "Nail Debridement": {
+      "name": "Nageldebridement"
+    },
+    "Paring of Corn or Callus, Single Lesion": {
+      "name": "Abtragung eines Hühnerauges oder einer Schwiele, eine Läsion"
+    },
+    "Paring of Corns or Calluses, Multiple": {
+      "name": "Abtragung von Hühneraugen oder Schwielen, mehrere"
+    },
+    "Ingrown Toenail Surgery": {
+      "name": "Operation eines eingewachsenen Zehennagels",
+      "preparationInstructions": "Tragen Sie zum Termin offenes oder weites Schuhwerk und bringen Sie eine Begleitperson mit, wenn Sie nicht allein nach Hause fahren möchten."
+    },
+    "Diabetic Foot Screening": {
+      "name": "Diabetisches Fußscreening"
+    },
+    "Diabetic Foot Ulcer Care": {
+      "name": "Versorgung eines diabetischen Fußulkus"
+    },
+    "Offloading and Footwear Advice": {
+      "name": "Druckentlastung und Schuhberatung"
+    },
+    "Biomechanical Assessment": {
+      "name": "Biomechanische Untersuchung"
+    },
+    "Gait Analysis": {
+      "name": "Ganganalyse"
+    },
+    "Custom Orthotic Casting": {
+      "name": "Abdruck für individuelle Einlagen"
+    },
+    "Verruca Treatment": {
+      "name": "Warzenbehandlung"
+    }
+  },
+  "inventoryCategories": {
+    "pod_instruments": {
+      "name": "Podologische Instrumente"
+    },
+    "pod_orthotics": {
+      "name": "Einlagenmaterialien"
+    },
+    "pod_dressings": {
+      "name": "Fußverbände"
+    },
+    "pod_nailsurgery": {
+      "name": "Sets für Nagelchirurgie"
+    }
+  },
+  "formTemplates": {
+    "podiatry-intake": {
+      "name": "Podologische Aufnahme",
+      "fields": {
+        "main_concern": {
+          "label": "Was sollen wir uns ansehen?"
+        },
+        "which_foot": {
+          "label": "Welcher Fuß?",
+          "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits"
+          }
+        },
+        "pain_walking": {
+          "label": "Haben Sie Schmerzen beim Gehen?"
+        },
+        "diabetes": {
+          "label": "Haben Sie Diabetes?",
+          "options": {
+            "No": "Nein",
+            "Type 1": "Typ 1",
+            "Type 2": "Typ 2"
+          }
+        },
+        "circulation": {
+          "label": "Wurde bei Ihnen eines der folgenden festgestellt?",
+          "options": {
+            "Poor circulation": "Durchblutungsstörungen",
+            "Nerve damage in the feet": "Nervenschäden an den Füßen",
+            "Previous foot ulcer": "Früheres Fußgeschwür",
+            "Previous amputation": "Frühere Amputation",
+            "None of these": "Nichts davon"
+          }
+        },
+        "footwear": {
+          "label": "Welches Schuhwerk tragen Sie normalerweise?"
+        },
+        "activity": {
+          "label": "Arbeit und Aktivität – wie viel sind Sie auf den Beinen?"
+        },
+        "self_care": {
+          "label": "Können Sie Ihre Füße selbst erreichen und sehen?",
+          "options": {
+            "Yes": "Ja",
+            "With difficulty": "Mit Mühe",
+            "No": "Nein"
+          }
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
+        }
+      }
+    }
+  }
+}

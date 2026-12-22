@@ -19,7 +19,7 @@
                     <p>Insurance claims and revenue cycle</p>
                 </div>
             </div>
-            <span class="version-badge">v1.3</span>
+            <span class="version-badge">v1.6</span>
         </div>
     </header>
     <div class="doc-container">
@@ -66,10 +66,14 @@
 
             <h2>Eligibility Verification</h2>
             <ol>
-                <li>Click <strong>Verify Coverage</strong> button</li>
-                <li>System contacts payer real-time</li>
-                <li>Returns: Coverage status, deductible, copay, coinsurance</li>
+                <li>Open the patient's record (Insurance Information) or the claim, and click <strong>Check eligibility</strong></li>
+                <li>AureonCare asks the payer through your clearinghouse (X12 270/271)</li>
+                <li>Shows: coverage active or not on the date of service, copay, deductible left, coinsurance, out-of-pocket left, plan dates</li>
             </ol>
+            <p>Needs your practice's clearinghouse connection (Settings → Integrations → Optum), the practice NPI in Practice Settings, the payer's electronic payer ID and the patient's member ID — anything missing is named when you click.</p>
+
+            <h2>Claim Check Before Submission</h2>
+            <p>Every claim is checked when you save it and again when you submit it. <strong>Errors</strong> (missing member ID, a non-billable ICD-10 category code, past the filing limit, a duplicate, coverage inactive…) must be fixed before submitting; <strong>warnings</strong> can be submitted. With the AI Claim Scrubbing feature on, an AI review lists likely denial reasons — advisory only. An admin or billing manager can override errors with a recorded reason.</p>
 
             <h2>Submitting Claims</h2>
             <h3>Electronic (EDI 837)</h3>
@@ -119,10 +123,26 @@
                 <li>Submit appeal</li>
             </ol>
 
+            <h2 id="era-fetch">ERAs Fetched From Your Clearinghouse</h2>
+            <p>When a clearinghouse is switched on, AureonCare checks its mailbox for new ERA (835) files every night and posts the payments against your claims. To check now, open <strong>RCM → Payment Postings</strong> and click <strong>Fetch ERAs now</strong>. <strong>Recent files</strong> shows each file and what happened to it:</p>
+            <ul>
+                <li><strong>Posted:</strong> payments were added for the claims it names. Claims it names that AureonCare does not have are counted as unmatched.</li>
+                <li><strong>Already posted:</strong> the same ERA was posted before, for example by upload. Nothing is posted twice.</li>
+                <li><strong>Not an ERA:</strong> acknowledgements (999, 277CA) and reports in the same mailbox are ignored.</li>
+                <li><strong>Failed — will retry:</strong> the download or the file failed; the next fetch tries again.</li>
+            </ul>
+            <p>Set-up for each clearinghouse (Settings → Clearinghouse, see the <strong>i</strong> next to each one):</p>
+            <ul>
+                <li><strong>Optum:</strong> the Medical Network Reports API on your Optum app.</li>
+                <li><strong>Availity:</strong> your Availity EDI (SFTP) username and password; files are read from <em>ReceiveFiles</em>.</li>
+                <li><strong>SSI Group:</strong> the SFTP host, and the folder SSI puts 835 files in (default <em>/outbound</em>).</li>
+            </ul>
+            <p>Enrol for ERAs with each payer through your clearinghouse first. You can still upload an 835 file by hand with <strong>Upload EDI 835 (ERA)</strong>. Only administrators and billing managers can fetch ERAs.</p>
+
             <h2>Payment Posting</h2>
             <p>When payment received:</p>
             <ol>
-                <li>System receives ERA (Electronic Remittance)</li>
+                <li>System receives ERA (Electronic Remittance), fetched nightly or uploaded</li>
                 <li>Post payment amounts</li>
                 <li>Apply adjustments/write-offs</li>
                 <li>Update patient balance</li>
@@ -142,7 +162,7 @@
         </div>
     </div>
     <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
-        <p>AureonCare v1.3 | <a href="../index.html" style="color: white;">Documentation</a></p>
+        <p>AureonCare v1.6 | <a href="../index.html" style="color: white;">Documentation</a></p>
     </footer>
 </body>
 </html>

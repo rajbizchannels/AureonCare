@@ -1,3 +1,4 @@
+const { seal } = require('../../utils/secretBox'); // tokens are sealed at rest
 const axios = require('axios');
 
 /**
@@ -57,7 +58,7 @@ class TeamsService {
         'school accounts, and Microsoft drops it silently rather than failing. ' +
         'Reconnect using a Microsoft 365 work account that has a Teams licence. ' +
         'If it already is a work account, check that the permission is on the ' +
-        'app registration matching AC_MS_CID (Azure Portal > App registrations > ' +
+        'app registration matching REACT_APP_MS_CID (Azure Portal > App registrations > ' +
         'API permissions > Microsoft Graph > Delegated > OnlineMeetings.ReadWrite, ' +
         'then Grant admin consent), and reconnect Teams in Admin Settings.'
       );
@@ -91,7 +92,7 @@ class TeamsService {
     if (!clientId || !clientSecret) {
       throw new Error(
         'Microsoft Teams client credentials are missing. ' +
-        'Please set AC_MS_CID and AC_MS_CSK environment variables, or reconnect Teams in Admin Settings.'
+        'Please set REACT_APP_MS_CID and AC_MS_CSK environment variables, or reconnect Teams in Admin Settings.'
       );
     }
 
@@ -122,7 +123,7 @@ class TeamsService {
                token_expires_at = $3,
                updated_at       = CURRENT_TIMESTAMP
            WHERE provider_type = 'microsoft_teams'`,
-          [tokens.access_token, tokens.refresh_token || null, newExpiresAt]
+          [seal(tokens.access_token), seal(tokens.refresh_token || null), newExpiresAt]
         );
       } catch (e) {
         console.error('Failed to persist Teams tokens:', e.message);
@@ -150,7 +151,7 @@ class TeamsService {
     const meetingData = {
       subject:
         sessionData.topic ||
-        `Telehealth Session - ${sessionData.patientName}`,
+        'Telehealth session',
       startDateTime: startDateTime.toISOString(),
       endDateTime: endDateTime.toISOString(),
       lobbyBypassSettings: {

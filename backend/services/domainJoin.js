@@ -13,6 +13,9 @@
 const dns = require('dns').promises;
 const crypto = require('crypto');
 
+// Logged once, not per request: a missing table is a deployment state, not an event.
+let warnedMissingTable = false;
+
 const TXT_PREFIX = 'aureoncare-domain-verification=';
 
 /** Domains nobody may claim: control of a mailbox here says nothing about an employer. */
@@ -96,20 +99,101 @@ async function resolveDomainClaim(pool, email) {
   const domain = domainOf(email);
   if (!domain || PUBLIC_EMAIL_DOMAINS.has(domain)) return null;
 
-  const { rows } = await pool.query(
-    `SELECT d.id, d.practice_id, d.domain, d.join_policy, d.default_role, p.name AS practice_name
-       FROM public.practice_domains d
-       JOIN public.practices p ON p.id = d.practice_id
-      WHERE LOWER(d.domain) = $1
-        AND d.verified_at IS NOT NULL
-        AND d.join_policy <> 'disabled'
-      LIMIT 1`,
-    [domain]
-  );
+  let rows;
+  try {
+    ({ rows } = await pool.query(
+      `SELECT d.id, d.practice_id, d.domain, d.join_policy, d.default_role, p.name AS practice_name
+         FROM public.practice_domains d
+         JOIN public.practices p ON p.id = d.practice_id
+        WHERE LOWER(d.domain) = $1
+          AND d.verified_at IS NOT NULL
+          AND d.join_policy <> 'disabled'
+        LIMIT 1`,
+      [domain]
+    ));
+  } catch (err) {
+    // Migration 080 has not been applied here. This lookup runs on the SOCIAL SIGN-IN
+    // path, so letting 42P01 escape turned "no domain claims exist" into a 500 on every
+    // Google and Microsoft login that had no invite — the feature is additive and must
+    // never be able to break authentication on a database that predates it.
+    if (err.code === '42P01') {
+      if (!warnedMissingTable) {
+        warnedMissingTable = true;
+        console.warn(
+          '[domainJoin] public.practice_domains is missing — treating every address as '
+          + 'unclaimed. Apply migration 080_domain_join_requests.sql to enable '
+          + 'domain-verified self-service joining.'
+        );
+      }
+      return null;
+    }
+    throw err;
+  }
   return rows[0] || null;
 }
 
+/**
+ * Which practice, if any, has VERIFIED this domain — whatever its join policy.
+ *
+ * Used where the question is ownership rather than admission: a new practice may not be
+ * signed up with an address at a domain another practice has proven it controls (the person
+ * belongs with that practice, and should be invited or ask to join), and a domain cannot be
+ * verified by a second practice. An unverified claim is not ownership, so it never appears
+ * here: several practices may register the same domain until one of them verifies it
+ * (migration 127 makes verified domains unique).
+ *
+ * Returns { practiceId, practiceName, joinPolicy, domain } or null.
+ */
+async function verifiedDomainOwner(pool, domainOrEmail, { excludePracticeId = null } = {}) {
+  const raw = String(domainOrEmail || '').trim().toLowerCase();
+  const domain = raw.includes('@') ? domainOf(raw) : raw;
+  if (!domain || PUBLIC_EMAIL_DOMAINS.has(domain)) return null;
+  try {
+    const { rows } = await pool.query(
+      `SELECT d.practice_id, d.domain, d.join_policy, p.name AS practice_name
+         FROM public.practice_domains d
+         JOIN public.practices p ON p.id = d.practice_id
+        WHERE LOWER(d.domain) = $1 AND d.verified_at IS NOT NULL
+          AND ($2::uuid IS NULL OR d.practice_id <> $2::uuid)
+        LIMIT 1`,
+      [domain, excludePracticeId]
+    );
+    if (!rows[0]) return null;
+    return {
+      practiceId: rows[0].practice_id,
+      practiceName: rows[0].practice_name,
+      joinPolicy: rows[0].join_policy,
+      domain: rows[0].domain,
+    };
+  } catch (err) {
+    if (err.code === '42P01') return null; // migration 080 not applied: nothing is claimed
+    throw err;
+  }
+}
+
+/**
+ * The refusal a sign-up gets when its email domain is verified by an existing practice.
+ * The practice name is included only when that practice accepts join requests — the same
+ * thing GET /api/team-access/lookup already discloses — so a domain held with joining
+ * disabled reveals nothing about who holds it.
+ */
+function domainTakenBody(owner) {
+  const canJoin = owner.joinPolicy !== 'disabled';
+  const who = canJoin && owner.practiceName ? `${owner.practiceName}` : 'an existing practice';
+  return {
+    error: `The email domain ${owner.domain} is already verified by ${who} on AureonCare, so a new `
+      + 'practice cannot be registered with it. Ask that practice\'s administrator to invite you'
+      + (canJoin ? ', or use "Ask to join".' : '.'),
+    code: 'domain_verified_elsewhere',
+    domain: owner.domain,
+    practiceName: canJoin ? owner.practiceName : undefined,
+    canRequestJoin: canJoin,
+  };
+}
+
 module.exports = {
+  verifiedDomainOwner,
+  domainTakenBody,
   domainOf,
   isClaimable,
   newToken,

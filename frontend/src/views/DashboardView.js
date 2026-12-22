@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Bot, Shield, Users, Video, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning, Download, X, Loader2 } from 'lucide-react';
+import { Bot, Shield, Users, ChevronRight, Calendar, Clock, DollarSign, Check, FileText, Activity, ChevronDown, Zap, FileWarning } from 'lucide-react';
 import StatCard from '../components/cards/StatCard';
+import { HIPAA_BAAS_SIGNED } from '../config/compliance';
 import ModuleCard from '../components/cards/ModuleCard';
-import { formatTime, formatDate, formatCurrency, getCurrencySymbol, toLocalDateString } from '../utils/formatters';
+import { formatTime, formatDate, getCurrencySymbol, toLocalDateString } from '../utils/formatters';
 import { hasPermission } from '../utils/rolePermissions';
 import NewAppointmentForm from '../components/forms/NewAppointmentForm';
 import NewPatientForm from '../components/forms/NewPatientForm';
@@ -44,10 +45,9 @@ const DashboardView = ({
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [showEPrescribeModal, setShowEPrescribeModal] = useState(false);
   const [prescribePatient, setPrescribePatient] = useState(null);
-  const [prescribeDiagnosis, setPrescribeDiagnosis] = useState(null);
+  const [, setPrescribeDiagnosis] = useState(null);
   // Documents patients sent through secure messages that nobody has verified.
   const [pendingDocuments, setPendingDocuments] = useState([]);
-  const [reviewingId, setReviewingId] = useState(null);
 
   // Load clinic name from database dynamically
   const { logViewAccess } = useAudit();
@@ -77,52 +77,6 @@ const DashboardView = ({
     loadPendingDocuments();
   }, [loadPendingDocuments]);
 
-  const handleReviewDocument = async (record, decision) => {
-    setReviewingId(record.id);
-    try {
-      await api.reviewPatientDocument(record.id, decision);
-      addNotification(
-        'success',
-        decision === 'accepted'
-          ? `Accepted "${record.title}" into ${record.patient_name}'s chart`
-          : `Rejected "${record.title}"`
-      );
-      // Drop it locally rather than refetching — the row is gone either way,
-      // and the queue should not flicker while the request settles.
-      setPendingDocuments((current) => current.filter((d) => d.id !== record.id));
-    } catch (error) {
-      console.error('Error reviewing document:', error);
-      addNotification('alert', error.message || 'Failed to review document');
-    } finally {
-      setReviewingId(null);
-    }
-  };
-
-  const handleOpenPendingDocument = async (record) => {
-    const attachment = (record.attachments || []).find((a) => a?.messageAttachmentId);
-    if (!attachment) {
-      addNotification('alert', 'This record has no document attached');
-      return;
-    }
-    try {
-      const blob = await api.downloadRecordAttachment(
-        record.id,
-        attachment.messageAttachmentId,
-        record.patient_id
-      );
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = attachment.originalName || record.title || 'document';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Error opening document:', error);
-      addNotification('alert', error.message || 'Failed to open document');
-    }
-  };
 
   // Load clinic name from localStorage
   useEffect(() => {
@@ -188,10 +142,13 @@ const DashboardView = ({
             <Bot className="w-4 h-4 text-cyan-500" />
             <span className="text-xs text-cyan-500 font-medium">AI Enabled</span>
           </div>
-          <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg whitespace-nowrap">
-            <Shield className="w-4 h-4 text-green-500" />
-            <span className="text-xs text-green-500 font-medium">HIPAA Compliant</span>
-          </div>
+          {/* HIPAA: "compliant" only once the hosting BAAs are signed (docs/compliance/HIPAA_ASSESSMENT.md). */}
+          <a href="/hipaa.html" target="_blank" rel="noopener noreferrer" data-testid="hipaa-badge"
+            title={HIPAA_BAAS_SIGNED ? 'HIPAA compliant: safeguards in place and Business Associate Agreements signed' : 'HIPAA Security Rule safeguards are built in; see what they cover'}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-green-500/20 to-emerald-500/20 border border-green-500/30 rounded-lg whitespace-nowrap hover:border-green-500/60">
+            <Shield className="w-4 h-4 text-green-700 dark:text-green-400" />
+            <span className="text-xs text-green-700 dark:text-green-400 font-medium">{HIPAA_BAAS_SIGNED ? 'HIPAA compliant' : 'HIPAA safeguards'}</span>
+          </a>
 
           {/* Quick Actions Dropdown */}
           {permittedQuickActions.length > 0 && (
@@ -200,7 +157,7 @@ const DashboardView = ({
                 onClick={() => setShowQuickActions(!showQuickActions)}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                   showQuickActions
-                    ? 'bg-blue-500 text-white'
+                    ? 'bg-blue-600 text-white'
                     : theme === 'dark'
                       ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                       : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -386,14 +343,19 @@ const DashboardView = ({
       {/* Forms - Quick actions are now in header dropdown */}
       {showForm === 'appointment' && (
         <div className={`mb-6 rounded-xl border overflow-hidden ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
+          {/* `user` is passed so a doctor booking from their dashboard is defaulted into
+              the provider field instead of whichever provider happens to come first. */}
           <NewAppointmentForm
             theme={theme}
             api={api}
             patients={patients}
             users={users}
+            user={user}
             onClose={() => setShowForm(null)}
-            onSuccess={(newAppointment) => {
-              setAppointments([...appointments, newAppointment]);
+            onSuccess={(newAppointment, extra) => {
+              // A recurring series returns every session; add them all.
+              const added = (extra && Array.isArray(extra.appointments) && extra.appointments.length) ? extra.appointments : [newAppointment];
+              setAppointments([...appointments.filter((a) => !added.some((n) => n.id === a.id)), ...added]);
               setShowForm(null);
             }}
             addNotification={addNotification}
@@ -533,6 +495,10 @@ const DashboardView = ({
 
                 return false;
               })
+              // Soonest first. The list arrives in whatever order the caller holds it (newest
+              // first from the server, or re-sorted elsewhere), so the next three were not
+              // necessarily the three shown.
+              .sort((a, b) => new Date(String(a.start_time).replace(' ', 'T')) - new Date(String(b.start_time).replace(' ', 'T')))
               .slice(0, 3)
               .map(apt => {
               const patient = patients.find(p => p.id === apt.patient_id);
@@ -556,9 +522,9 @@ const DashboardView = ({
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{appointmentDateTime} - {appointmentType}</p>
                   </div>
                   <span className={`px-2 py-1 rounded text-xs ${
-                    apt.status === 'Confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                    apt.status === 'Confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                   }`}>
-                    {apt.status}
+                    {apt.status}{apt.responded_via === 'whatsapp' ? ' · via WhatsApp' : ''}
                   </span>
                 </div>
               );
@@ -595,99 +561,34 @@ const DashboardView = ({
           </div>
         </div>
 
-      </div>
-
-      {/* ── Patient uploads awaiting review ────────────────────────────────
-          Rendered only when the queue is non-empty: an "all clear" panel
-          would take a block of the dashboard to say nothing. */}
-      {canReviewDocuments && pendingDocuments.length > 0 && (
-        <div
-          className={`rounded-xl border p-6 ${
-            theme === 'dark'
-              ? 'bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-amber-500/30'
-              : 'bg-gradient-to-br from-amber-50/60 to-white border-amber-300/60'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-4 gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-lg bg-amber-500/15">
+        {/* Approvals pending: patient uploads waiting to be accepted into the chart.
+            Shown only while something is waiting. */}
+        {canReviewDocuments && pendingDocuments.length > 0 && (
+          <div
+            onClick={() => setCurrentModule('uploadReview')}
+            className={`bg-gradient-to-br rounded-xl p-6 border cursor-pointer transition-all ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-amber-500/40 hover:border-amber-400/70' : 'from-amber-50/70 to-white border-amber-300/70 hover:border-amber-500'}`}
+          >
+            <div className="flex items-center justify-between mb-4">
+              <h3 className={`text-lg font-semibold flex items-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                 <FileWarning className="w-5 h-5 text-amber-600" />
-              </div>
-              <div>
-                <h3 className={`text-lg font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                  {t.documentsAwaitingReview || 'Patient uploads awaiting review'}
-                </h3>
-                <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Sent by patients through secure messaging — not yet verified into the chart
-                </p>
-              </div>
+                {t.approvalsPending || 'Approvals pending'}
+                <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/15 text-amber-700">{pendingDocuments.length}</span>
+              </h3>
+              <ChevronRight className={`w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
             </div>
-            <span className="shrink-0 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-600">
-              {pendingDocuments.length}
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            {pendingDocuments.map((record) => (
-              <div
-                key={record.id}
-                className={`flex items-center justify-between gap-3 flex-wrap p-3 rounded-lg ${
-                  theme === 'dark' ? 'bg-slate-800/40' : 'bg-white/70'
-                }`}
-              >
-                <div className="flex-1 min-w-0">
-                  <p className={`font-medium text-sm truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-                    {record.title}
-                  </p>
-                  <p className={`text-xs truncate ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                    {record.patient_name}
-                    {record.patient_mrn ? ` · ${record.patient_mrn}` : ''} · {formatDate(record.created_at)}
+            <div className="space-y-3">
+              {pendingDocuments.slice(0, 3).map((record) => (
+                <div key={record.id} className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-800/30' : 'bg-white/60'}`}>
+                  <p className={`font-medium text-sm truncate ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{record.title || 'Untitled document'}</p>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                    {record.patient_name || 'Unknown patient'} · patient upload · {formatDate(record.created_at)}
                   </p>
                 </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenPendingDocument(record)}
-                    title="Open the document"
-                    className={`p-2 rounded-lg transition-colors ${
-                      theme === 'dark' ? 'hover:bg-slate-700 text-slate-300' : 'hover:bg-gray-200 text-gray-600'
-                    }`}
-                  >
-                    <Download className="w-4 h-4" />
-                  </button>
-
-                  {/* Reading the document before accepting it is the whole
-                      point of the queue, so Open sits first and the decision
-                      buttons are deliberately not one-click-adjacent. */}
-                  <button
-                    type="button"
-                    disabled={reviewingId === record.id}
-                    onClick={() => handleReviewDocument(record, 'accepted')}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-cyan-500 to-blue-500 text-white hover:from-cyan-600 hover:to-blue-600 disabled:opacity-50"
-                  >
-                    {reviewingId === record.id
-                      ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      : <Check className="w-3.5 h-3.5" />}
-                    Accept
-                  </button>
-                  <button
-                    type="button"
-                    disabled={reviewingId === record.id}
-                    onClick={() => handleReviewDocument(record, 'rejected')}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium disabled:opacity-50 ${
-                      theme === 'dark' ? 'bg-slate-700 text-slate-300 hover:bg-slate-600' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    <X className="w-3.5 h-3.5" />
-                    Reject
-                  </button>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {/* ePrescribe Modal */}
       {showEPrescribeModal && prescribePatient && (

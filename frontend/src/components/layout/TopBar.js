@@ -1,5 +1,6 @@
 import React from 'react';
-import { Bell, HelpCircle, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
+import { Bell, FileCheck, HelpCircle, LogOut, Menu, MessageSquare, Moon, Search, Sun } from 'lucide-react';
+import BrandLogo from '../common/BrandLogo';
 
 /**
  * The app-shell top bar. Spans all three panes and owns the global actions
@@ -10,6 +11,8 @@ const TopBar = ({
   user,
   notificationCount = 0,
   messageCount = 0,
+  approvalCount = 0,
+  onApprovals,
   onLogoClick,
   onToggleMobileNav,
   onSearch,
@@ -53,13 +56,12 @@ const TopBar = ({
         <Menu className="w-5 h-5" />
       </button>
 
-      <button onClick={onLogoClick} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-        <img
-          src="/assets/aureoncare-logo-wide.png"
-          alt="AureonCare"
-          className="h-9 w-auto object-contain"
-          style={{ aspectRatio: '3/1' }}
-        />
+      {/* The tagline is hidden on the narrowest screens, where the row has to hold the
+          menu, search, messages, notifications and the avatar. It is the first thing to
+          give up space, and it is decoration rather than navigation. */}
+      <button onClick={onLogoClick} className="flex items-center hover:opacity-80 transition-opacity">
+        <BrandLogo theme={theme} size={40} showTagline={false} className="sm:hidden" />
+        <BrandLogo theme={theme} size={40} className="hidden sm:inline-flex" />
       </button>
 
       <div className="flex-1" />
@@ -88,6 +90,24 @@ const TopBar = ({
                 {messageCount > 9 ? '9+' : messageCount}
               </span>
             )}
+          </button>
+        )}
+
+        {/* Approvals: patient uploads waiting to be accepted into the chart. Shown only
+            while something is waiting, so it doubles as the alert. */}
+        {onApprovals && approvalCount > 0 && (
+          <button
+            onClick={onApprovals}
+            className={`${iconButton} relative`}
+            title={`Approvals (${approvalCount} waiting)`}
+            aria-label={`Approvals, ${approvalCount} waiting`}
+          >
+            <FileCheck className="w-5 h-5" />
+            <span className={`absolute -top-0.5 -right-0.5 min-w-[1.15rem] h-[1.15rem] px-1 flex items-center justify-center rounded-full text-[0.65rem] font-semibold leading-none text-white bg-amber-600 ring-2 ${
+              dark ? 'ring-slate-900' : 'ring-white'
+            }`}>
+              {approvalCount > 9 ? '9+' : approvalCount}
+            </span>
           </button>
         )}
 
@@ -123,7 +143,7 @@ const TopBar = ({
           }`}
           title={`${fullName} (${user?.role || 'user'})`}
         >
-          <div className="w-8 h-8 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
+          <div className="w-8 h-8 bg-gradient-to-br from-cyan-700 to-blue-600 rounded-full flex items-center justify-center text-white text-sm font-medium flex-shrink-0">
             {initials}
           </div>
           <div className="hidden md:block text-left">

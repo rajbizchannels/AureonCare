@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { showToast } from '../../utils/toast';
 import { CheckSquare, X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
@@ -46,7 +47,7 @@ const NewTaskForm = ({ theme, api, onClose, onSuccess, addNotification, t }) => 
 
     // Validation
     if (!formData.title.trim()) {
-      alert(t.pleaseEnterTaskTitle || 'Please enter a task title');
+      showToast('warning', t.pleaseEnterTaskTitle || 'Please enter a task title');
       return;
     }
 
@@ -55,7 +56,9 @@ const NewTaskForm = ({ theme, api, onClose, onSuccess, addNotification, t }) => 
   };
 
   const handleActualSubmit = async () => {
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     const taskData = {
       title: formData.title,
@@ -249,7 +252,7 @@ const NewTaskForm = ({ theme, api, onClose, onSuccess, addNotification, t }) => 
             </button>
             <button
               type="submit"
-              className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
+              className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
             >
               <Save className="w-5 h-5" />
               {t.createTask || 'Create Task'}

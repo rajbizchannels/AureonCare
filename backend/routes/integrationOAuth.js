@@ -1,10 +1,20 @@
+// OAuth tokens and client secrets are sealed at rest (utils/secretBox) and opened only on the server.
+const { seal, open, sealSettings, openRow } = require('../utils/secretBox');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize } = require('../middleware/auth');
+
+// SEC-36: connecting, re-keying, refreshing and disconnecting the practice's OAuth integrations (Zoom,
+// Google Drive, OneDrive...) was open to any signed-in user, and the credentials read returned
+// the stored client secret. These are admin-only; the secret is masked. The callback stays
+// unauthenticated by design — it authorises on its signed state (see the router.use above).
+const adminOnly = authorize('admin');
 const { makeTenantDb } = require('../db/requestTenantDb');
+const { microsoftClientId, googleClientId } = require('../utils/oauthClientIds');
 const router = express.Router();
 const crypto = require('crypto');
 const axios = require('axios');
+const { sendDbError } = require('../utils/dbErrors');
 
 const JWT_SECRET = process.env.AC_TK_S;
 
@@ -37,12 +47,12 @@ const signOAuthState = (providerType, userId, tenantId) =>
   jwt.sign(
     { providerType, uid: String(userId), tid: tenantId ? String(tenantId) : null },
     JWT_SECRET,
-    { expiresIn: '10m' }
+    { expiresIn: '10m', algorithm: 'HS256' }
   );
 
 const verifyOAuthState = (state, providerType) => {
   try {
-    const claims = jwt.verify(state, JWT_SECRET);
+    const claims = jwt.verify(state, JWT_SECRET, { algorithms: ['HS256'] }); // SEC-11
     return claims.providerType === providerType ? claims : null;
   } catch (err) {
     return null;
@@ -189,6 +199,27 @@ const PROVIDER_ENV_MAP = {
 };
 
 function resolveProviderEnv(key) {
+  // Client ids resolve through the shared helper so this file, oauthExchange and
+  // cloudBackupStorage cannot disagree about which app registration we are. They did:
+  // sign-in read AC_MS_CID while this read REACT_APP_MS_CID, so two names holding
+  // different values sent each flow to a different app.
+  if (key === 'ONEDRIVE_CLIENT_ID' || key === 'MICROSOFT_TEAMS_CLIENT_ID'
+      || key === 'TEAMS_CLIENT_ID') {
+    return microsoftClientId() || process.env[key] || null;
+  }
+  // Drive genuinely shares the sign-in client — .env.example says so, and it only ever
+  // read AC_GG_CID/REACT_APP_GG_CID.
+  if (key === 'GOOGLE_DRIVE_CLIENT_ID') {
+    return googleClientId() || process.env[key] || null;
+  }
+  // Meet does NOT. It has its own pair, AC_GM_CID / AC_GM_CSK, and always did — so its own
+  // id must win. Folding it into the shared helper took the id from the sign-in client
+  // while the secret still came from AC_GM_CSK, and Google rejects a mismatched pair with
+  // invalid_client. Consolidating names that pointed at ONE client was right; forcing two
+  // genuinely different clients together was not.
+  if (key === 'GOOGLE_MEET_CLIENT_ID') {
+    return process.env.AC_GM_CID || googleClientId() || process.env[key] || null;
+  }
   const mappedKey = PROVIDER_ENV_MAP[key];
   if (mappedKey) {
     // Try the canonical abbreviated var first, then the legacy full-name var
@@ -202,36 +233,66 @@ function resolveProviderEnv(key) {
  * Env vars (AC_ZM_CID, etc.) take precedence over DB values so that
  * updating credentials after Marketplace approval takes effect immediately.
  */
-function resolveClientCredentials(providerType, dbRow) {
-  const prefix = providerType.toUpperCase();
-  const envPrefixes = providerType === 'microsoft_teams'
-    ? ['TEAMS', prefix]
-    : [prefix];
+/**
+ * The environment variables that hold each provider's OAuth client, as PAIRS.
+ *
+ * An id and a secret are one credential. Resolving them independently is what produced
+ * `invalid_client` on Google Meet: with AC_GM_CID unset, the id fell through to the
+ * sign-in client while the secret still came from AC_GM_CSK, so the two halves belonged to
+ * different OAuth clients — and both reported as coming from "env", which is true and
+ * useless. There is no cross-provider fallback for an id here; a provider whose own id
+ * variable is unset is reported as unset rather than silently lent someone else's.
+ *
+ * Where two names appear for an id, they are two names for the SAME client (the
+ * REACT_APP_-prefixed one is what the browser authorises with, so it wins).
+ */
+const PROVIDER_CREDENTIALS = {
+  zoom:            { id: ['AC_ZM_CID'],                       secret: ['AC_ZM_CSK'] },
+  google_meet:     { id: ['AC_GM_CID'],                       secret: ['AC_GM_CSK'] },
+  webex:           { id: ['AC_WBX_CID'],                      secret: ['AC_WBX_CSK'] },
+  microsoft_teams: { id: ['REACT_APP_MS_CID', 'AC_MS_CID'],   secret: ['AC_MS_CSK'] },
+  onedrive:        { id: ['REACT_APP_MS_CID', 'AC_MS_CID'],   secret: ['AC_OD_CSK'] },
+  google_drive:    { id: ['REACT_APP_GG_CID', 'AC_GG_CID'],   secret: ['AC_GD_CSK'] },
+};
 
-  let envClientId = null;
-  let envClientSecret = null;
-  for (const ep of envPrefixes) {
-    envClientId = envClientId || resolveProviderEnv(`${ep}_CLIENT_ID`) || null;
-    envClientSecret = envClientSecret || resolveProviderEnv(`${ep}_CLIENT_SECRET`) || null;
+/** First variable in the list that holds a value, with the name that supplied it. */
+function firstEnv(names) {
+  for (const n of names || []) {
+    const v = process.env[n];
+    if (v && String(v).trim()) return { value: String(v).trim(), from: n };
   }
+  return { value: null, from: null };
+}
 
-  const client_id = envClientId || dbRow?.client_id || null;
-  const client_secret = envClientSecret || dbRow?.client_secret || null;
+function resolveClientCredentials(providerType, dbRow) {
+  const spec = PROVIDER_CREDENTIALS[providerType];
+  const prefix = providerType.toUpperCase();
+
+  const envId = spec ? firstEnv(spec.id) : { value: null, from: null };
+  const envSecret = spec ? firstEnv(spec.secret) : { value: null, from: null };
+
+  const client_id = envId.value || dbRow?.client_id || null;
+  const client_secret = envSecret.value || open(dbRow?.client_secret) || null;
 
   // SEC-05: the DB columns are DEPRECATED — the OAuth client id/secret are global and
   // belong in the environment, not duplicated into every tenant's settings row. The
   // fallback is retained so an environment that has not set its env vars yet keeps
   // working, but it is reported so it gets fixed, then cleared with
   // scripts/deprecate-oauth-credentials.js.
-  if (!envClientSecret && dbRow?.client_secret) {
+  if (!envSecret.value && dbRow?.client_secret) {
     console.warn(
       `[integrationOAuth] DEPRECATED: using database-stored client_secret for "${providerType}". ` +
-      `Set ${prefix}_CLIENT_ID / ${prefix}_CLIENT_SECRET in the environment, then run ` +
-      `scripts/deprecate-oauth-credentials.js to clear the stored copy.`
+      `Set ${(spec ? spec.id[0] : prefix + '_CLIENT_ID')} / ${(spec ? spec.secret[0] : prefix + '_CLIENT_SECRET')} ` +
+      `in the environment, then run scripts/deprecate-oauth-credentials.js to clear the stored copy.`
     );
   }
 
-  return { client_id, client_secret };
+  // Name the actual VARIABLE behind each half, never its value. "env" alone could not
+  // distinguish a matched pair from two halves of different clients.
+  const idSource = envId.from || (dbRow?.client_id ? 'database' : `unset (${spec ? spec.id.join(' or ') : '?'})`);
+  const secretSource = envSecret.from || (dbRow?.client_secret ? 'database' : `unset (${spec ? spec.secret.join(' or ') : '?'})`);
+
+  return { client_id, client_secret, idSource, secretSource };
 }
 
 const OAUTH_CONFIGS = {
@@ -303,7 +364,7 @@ function getTableInfo(providerType) {
 
 // ─── Initiate OAuth flow ────────────────────────────────────────────────────
 
-router.get('/:providerType/initiate', async (req, res) => {
+router.get('/:providerType/initiate', adminOnly, async (req, res) => {
   try {
     const { providerType } = req.params;
     const config = OAUTH_CONFIGS[providerType];
@@ -336,13 +397,17 @@ router.get('/:providerType/initiate', async (req, res) => {
     const dbRow = result.rows[0] || null;
 
     // Resolve credentials (DB → env vars)
-    const { client_id, client_secret } = resolveClientCredentials(providerType, dbRow);
+    const { client_id, client_secret, idSource, secretSource } =
+      resolveClientCredentials(providerType, dbRow);
 
     if (!client_id || !client_secret) {
+      // The hint used to name variables that do not exist (GOOGLE_MEET_CLIENT_ID rather
+      // than AC_GM_CID), sending whoever read it to set the wrong thing. idSource and
+      // secretSource carry the real names.
       return res.status(400).json({
         error: 'Provider not configured',
         needsEnvSetup: true,
-        hint: `Set ${providerType.toUpperCase()}_CLIENT_ID and ${providerType.toUpperCase()}_CLIENT_SECRET environment variables on the server.`,
+        hint: `Client id: ${idSource}. Client secret: ${secretSource}.`,
       });
     }
 
@@ -435,10 +500,14 @@ router.get('/:providerType/callback', async (req, res) => {
       [providerType]
     );
     const dbRow = result.rows[0] || null;
-    const { client_id, client_secret } = resolveClientCredentials(providerType, dbRow);
+    const { client_id, client_secret, idSource, secretSource } = resolveClientCredentials(providerType, dbRow);
 
     if (!client_id || !client_secret) {
-      return sendOAuthResult(res, false, providerType, 'Provider not configured — missing Client ID or Secret on the server.');
+      // Name the variable that is missing rather than the category. With the pairwise
+      // resolution above this is now reachable where it previously borrowed another
+      // provider's id and failed later as invalid_client instead.
+      return sendOAuthResult(res, false, providerType,
+        `Provider not configured — id from ${idSource}, secret from ${secretSource}.`);
     }
 
     const redirectUri = `${getBaseUrl(req)}/api/integrations/oauth/${providerType}/callback`;
@@ -466,8 +535,16 @@ router.get('/:providerType/callback', async (req, res) => {
         tokenType: tokens.token_type,
       });
     } catch (tokenError) {
-      console.error('Token exchange error:', tokenError.response?.data || tokenError.message);
-      return sendOAuthResult(res, false, providerType, 'Token exchange failed — check your Client Secret and Redirect URL.');
+      const detail = tokenError.response?.data;
+      console.error('Token exchange error:', detail || tokenError.message);
+      // Name the provider's own error. "check your Client Secret and Redirect URL" is the
+      // same sentence for a mismatched client, a wrong secret and an unregistered redirect,
+      // and the one fact that separates them went only to the log.
+      const code = detail && (detail.error || detail.error_description);
+      const where = `id from ${idSource}, secret from ${secretSource}`;
+      return sendOAuthResult(res, false, providerType,
+        'Token exchange failed — check your Client Secret and Redirect URL.'
+        + (code ? ` [${String(code).slice(0, 120)} | ${where}]` : ` [${where}]`));
     }
 
     const expiresAt = tokens.expires_in ? Date.now() + tokens.expires_in * 1000 : null;
@@ -513,8 +590,8 @@ router.get('/:providerType/callback', async (req, res) => {
       }
 
       const settingsJson = JSON.stringify({
-        access_token: tokens.access_token,
-        refresh_token: tokens.refresh_token || null,
+        access_token: seal(tokens.access_token),
+        refresh_token: seal(tokens.refresh_token || null),
         expires_at: expiresAt,
         scope: tokens.scope || config.scope,
         token_type: tokens.token_type || 'Bearer',
@@ -546,9 +623,9 @@ router.get('/:providerType/callback', async (req, res) => {
         [
           providerType,
           client_id,
-          client_secret,
-          tokens.access_token,
-          tokens.refresh_token || null,
+          seal(client_secret),
+          seal(tokens.access_token),
+          seal(tokens.refresh_token || null),
           tokens.token_type || 'Bearer',
           tokens.scope || config.scope,
           expiresAt,
@@ -575,7 +652,7 @@ router.get('/:providerType/callback', async (req, res) => {
            SET settings = $2::jsonb,
                is_enabled = true,
                updated_at = CURRENT_TIMESTAMP`,
-        [providerType, JSON.stringify(settingsData)]
+        [providerType, JSON.stringify(sealSettings(settingsData))]
       );
     }
 
@@ -668,7 +745,7 @@ router.get('/:providerType/redirect-url', (req, res) => {
 
 // ─── Get provider client credentials (for editing) ─────────────────────────
 
-router.get('/:providerType/credentials', async (req, res) => {
+router.get('/:providerType/credentials', adminOnly, async (req, res) => {
   try {
     const { providerType } = req.params;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped (OAuth callback falls back to default tenant)
@@ -696,7 +773,8 @@ router.get('/:providerType/credentials', async (req, res) => {
 
     res.json({
       client_id: result.rows[0].client_id,
-      client_secret: result.rows[0].client_secret,
+      // Masked like the platform fallback above: the browser never needs the secret back.
+      client_secret: result.rows[0].client_secret ? '••••' + String(open(result.rows[0].client_secret) || '').slice(-4) : '',
       source: 'database',
     });
   } catch (error) {
@@ -707,7 +785,7 @@ router.get('/:providerType/credentials', async (req, res) => {
 
 // ─── Save provider client credentials ───────────────────────────────────────
 
-router.post('/:providerType/credentials', async (req, res) => {
+router.post('/:providerType/credentials', adminOnly, async (req, res) => {
   try {
     const { providerType } = req.params;
     const { client_id, client_secret } = req.body;
@@ -736,30 +814,34 @@ router.post('/:providerType/credentials', async (req, res) => {
     );
 
     if (existing.rows.length > 0) {
+      // A masked value (as the credentials read returns it) means "unchanged".
+      const keep = String(client_secret).startsWith('••••');
       await pool.query(
         `UPDATE ${info.table}
-         SET client_id = $1, client_secret = $2, updated_at = CURRENT_TIMESTAMP
+         SET client_id = $1, client_secret = COALESCE($2, client_secret), updated_at = CURRENT_TIMESTAMP
          WHERE ${info.field} = $3`,
-        [client_id, client_secret, providerType]
+        [client_id, keep ? null : seal(client_secret), providerType]
       );
     } else {
       await pool.query(
         `INSERT INTO ${info.table} (${info.field}, client_id, client_secret, is_enabled)
          VALUES ($1, $2, $3, false)`,
-        [providerType, client_id, client_secret]
+        [providerType, client_id, seal(client_secret)]
       );
     }
 
     res.json({ success: true, message: 'Credentials saved successfully' });
   } catch (error) {
     console.error('Error saving credentials:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to save credentials')) return;
     res.status(500).json({ error: 'Failed to save credentials' });
   }
 });
 
 // ─── Refresh OAuth access token ─────────────────────────────────────────────
 
-router.post('/:providerType/refresh', async (req, res) => {
+router.post('/:providerType/refresh', adminOnly, async (req, res) => {
   try {
     const { providerType } = req.params;
     const config = OAUTH_CONFIGS[providerType];
@@ -776,7 +858,7 @@ router.post('/:providerType/refresh', async (req, res) => {
       return res.status(404).json({ error: 'Provider not configured' });
     }
 
-    const row = result.rows[0];
+    const row = openRow(info.table, result.rows[0]);
     const { client_id, client_secret } = resolveClientCredentials(providerType, row);
 
     // Use dedicated column first, fall back to JSONB
@@ -821,8 +903,8 @@ router.post('/:providerType/refresh', async (req, res) => {
              updated_at = CURRENT_TIMESTAMP
          WHERE provider_type = $6`,
         [
-          tokens.access_token,
-          tokens.refresh_token || null,
+          seal(tokens.access_token),
+          seal(tokens.refresh_token || null),
           expiresAt,
           tokens.scope || null,
           Date.now(),
@@ -841,20 +923,22 @@ router.post('/:providerType/refresh', async (req, res) => {
         `UPDATE ${info.table}
          SET settings = $1, updated_at = CURRENT_TIMESTAMP
          WHERE ${info.field} = $2`,
-        [JSON.stringify(newSettings), providerType]
+        [JSON.stringify(sealSettings(newSettings)), providerType]
       );
     }
 
     res.json({ success: true, message: 'Token refreshed successfully' });
   } catch (error) {
     console.error('Error refreshing token:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to refresh token')) return;
     res.status(500).json({ error: 'Failed to refresh token' });
   }
 });
 
 // ─── Disconnect / clear OAuth tokens ────────────────────────────────────────
 
-router.delete('/:providerType', async (req, res) => {
+router.delete('/:providerType', adminOnly, async (req, res) => {
   try {
     const { providerType } = req.params;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped (OAuth callback falls back to default tenant)
@@ -891,6 +975,8 @@ router.delete('/:providerType', async (req, res) => {
     res.json({ success: true, message: 'OAuth configuration cleared' });
   } catch (error) {
     console.error('Error deleting OAuth configuration:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete OAuth configuration')) return;
     res.status(500).json({ error: 'Failed to delete OAuth configuration' });
   }
 });

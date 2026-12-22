@@ -20,6 +20,15 @@ const PREF_KEYS = {
   serverUrl: 'aureoncare.server.url',
   account: 'aureoncare.session.account',
   biometrics: 'aureoncare.pref.biometrics',
+  appearance: 'aureoncare.pref.appearance',
+  /** Appointment → device-calendar event id, so an event is updated, not duplicated. */
+  calendarLinks: 'aureoncare.calendar.links',
+  /** This phone's Expo push token, once registered with the server (so sign-out can switch it off). */
+  pushToken: 'aureoncare.push.token',
+  /** 'off' when the person turned notifications off in More → Notifications on this phone. */
+  pushEnabled: 'aureoncare.push.enabled',
+  /** The Stripe Terminal reader staff used last on this phone, preselected next time. */
+  lastReader: 'aureoncare.payments.reader',
 } as const;
 
 /** SecureStore throws on some devices (no passcode set); never let that crash a boot. */

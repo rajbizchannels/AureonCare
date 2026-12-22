@@ -1,3 +1,5 @@
+// Stored tokens and secrets are sealed at rest (utils/secretBox); provider classes get them opened.
+const { openRow } = require('../../utils/secretBox');
 const ZoomService = require('./zoomService');
 const GoogleMeetService = require('./googleMeetService');
 const WebexService = require('./webexService');
@@ -8,12 +10,22 @@ const TeamsService = require('./teamsService');
  * Manages different telehealth provider integrations
  */
 
+// `id` may be a plain variable name or a resolver. Teams shares the platform's Azure app
+// registration, whose client id also has to be readable by the browser, so it resolves
+// through utils/oauthClientIds rather than naming one variable — otherwise Teams and
+// sign-in could end up on different app registrations.
+const { microsoftClientId } = require('../../utils/oauthClientIds');
+
 const ENV_CREDENTIALS = {
   zoom:             { id: 'AC_ZM_CID',  secret: 'AC_ZM_CSK' },
   google_meet:      { id: 'AC_GM_CID',  secret: 'AC_GM_CSK' },
   webex:            { id: 'AC_WBX_CID', secret: 'AC_WBX_CSK' },
-  microsoft_teams:  { id: 'AC_MS_CID',  secret: 'AC_MS_CSK' },
+  microsoft_teams:  { id: microsoftClientId, secret: 'AC_MS_CSK' },
 };
+
+/** An entry is either an env var name or a function that returns the value. */
+const readCred = (entry) =>
+  typeof entry === 'function' ? entry() : process.env[entry];
 
 class TelehealthProviderManager {
   constructor(pool) {
@@ -40,7 +52,7 @@ class TelehealthProviderManager {
         return null;
       }
 
-      return result.rows[0];
+      return openRow('telehealth_provider_settings', result.rows[0]);
     } catch (error) {
       console.error(`Error getting ${providerType} config:`, error);
       return null;
@@ -55,7 +67,7 @@ class TelehealthProviderManager {
       const result = await this.pool.query(
         'SELECT * FROM telehealth_provider_settings WHERE is_enabled = true ORDER BY id'
       );
-      return result.rows;
+      return result.rows.map((r) => openRow('telehealth_provider_settings', r));
     } catch (error) {
       console.error('Error getting enabled providers:', error);
       return [];
@@ -72,13 +84,13 @@ class TelehealthProviderManager {
       );
 
       if (result.rows.length === 0) {
-        return { provider_type: 'aureoncare', is_enabled: false };
+        return { provider_type: 'none', is_enabled: false };
       }
 
-      return result.rows[0];
+      return openRow('telehealth_provider_settings', result.rows[0]);
     } catch (error) {
       console.error('Error getting active provider:', error);
-      return { provider_type: 'aureoncare', is_enabled: false };
+      return { provider_type: 'none', is_enabled: false };
     }
   }
 
@@ -131,8 +143,9 @@ class TelehealthProviderManager {
     // DB row has NULL client_id / client_secret.
     const envCreds = ENV_CREDENTIALS[providerType];
     if (envCreds) {
-      if (!config.client_id && process.env[envCreds.id]) {
-        config.client_id = process.env[envCreds.id];
+      const envClientId = readCred(envCreds.id);
+      if (!config.client_id && envClientId) {
+        config.client_id = envClientId;
       }
       if (!config.client_secret && process.env[envCreds.secret]) {
         config.client_secret = process.env[envCreds.secret];
@@ -249,34 +262,12 @@ class TelehealthProviderManager {
   }
 
   /**
-   * Create a default AureonCare meeting (fallback)
-   */
-  createDefaultMeeting(sessionData) {
-    const crypto = require('crypto');
-    const roomId = `room-${crypto.randomBytes(16).toString('hex')}`;
-
-    return {
-      success: true,
-      meetingId: roomId,
-      meetingUrl: `https://meet.aureoncare.tech/${roomId}`,
-      roomId: roomId,
-      provider: 'aureoncare'
-    };
-  }
-
-  /**
    * Get meeting details
    */
   async getMeeting(meetingId, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          meeting: {
-            id: meetingId,
-            provider: 'aureoncare'
-          }
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);
@@ -292,11 +283,8 @@ class TelehealthProviderManager {
    */
   async updateMeeting(meetingId, updates, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          message: 'Default meeting updated'
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);
@@ -312,11 +300,8 @@ class TelehealthProviderManager {
    */
   async deleteMeeting(meetingId, providerType) {
     try {
-      if (providerType === 'aureoncare') {
-        return {
-          success: true,
-          message: 'Default meeting deleted'
-        };
+      if (!providerType || providerType === 'none' || providerType === 'aureoncare') {
+        throw new Error('This appointment has no video meeting from a connected provider.');
       }
 
       const provider = await this.getProvider(providerType);

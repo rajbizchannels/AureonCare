@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, Trash2, Tag, Bell, X } from 'lucide-react';
 import ThemedSelect from './ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 
 const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotification, editingInvoice, t }) => {
   const [loading, setLoading] = useState(false);
@@ -65,7 +66,8 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
 
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings();
+        // Only services still offered can be picked for a new line.
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);
@@ -339,7 +341,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClass}>
-                {t?.patient || 'Patient'} <span className="text-red-400">*</span>
+                {t?.patient || 'Patient'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -359,7 +361,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
 
             <div>
               <label className={labelClass}>
-                {t?.dueDate || 'Due Date'} <span className="text-red-400">*</span>
+                {t?.dueDate || 'Due Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -430,7 +432,7 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
                   {/* Description */}
                   <div className="mb-3">
                     <label className={labelClass}>
-                      {t?.description || 'Description'} <span className="text-red-400">*</span>
+                      {t?.description || 'Description'} <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -536,6 +538,10 @@ const NewInvoiceForm = ({ theme, api, patients, onClose, onSuccess, addNotificat
                         <option value="">
                           {loadingOfferings ? (t?.loading || 'Loading...') : (t?.noneOffering || 'None')}
                         </option>
+                        {/* A line billed from a service that has since been turned off or deleted keeps it, marked. */}
+                        {item.offeringId && !offerings.some((o) => String(o.id) === String(item.offeringId)) && (
+                          <option value={item.offeringId}>{`${item.description || (t?.service || 'Service')}${statusSuffix('inactive', t || {})}`}</option>
+                        )}
                         {offerings.map(o => (
                           <option key={o.id} value={o.id}>
                             {o.name}{o.price != null ? ` - $${parseFloat(o.price).toFixed(2)}` : (o.base_price != null ? ` - $${parseFloat(o.base_price).toFixed(2)}` : '')}

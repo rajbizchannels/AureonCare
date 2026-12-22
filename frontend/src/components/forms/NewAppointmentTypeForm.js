@@ -1,18 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, X, Save } from 'lucide-react';
+import { Calendar, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 
-const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotification, t }) => {
-  const { logFormView, logCreate, logError, startAction } = useAudit();
-  const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    durationMinutes: '30',
-    color: '#3B82F6',
-    isActive: true,
-    displayOrder: '0'
-  });
+// Creates a type, or edits one when `editingAppointmentType` is given (saved with PUT).
+const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotification, t, editingAppointmentType = null }) => {
+  const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
+  const editing = editingAppointmentType;
+  const isEdit = !!(editing && editing.id != null);
+  const [formData, setFormData] = useState(() => ({
+    name: editing?.name || '',
+    description: editing?.description || '',
+    durationMinutes: String(editing?.durationMinutes ?? editing?.duration_minutes ?? 30),
+    color: editing?.color || '#3B82F6',
+    isActive: editing ? (editing.isActive ?? editing.is_active ?? true) !== false : true,
+    displayOrder: String(editing?.displayOrder ?? editing?.display_order ?? 0)
+  }));
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [showSuccessConfirmation, setShowSuccessConfirmation] = useState(false);
 
@@ -22,10 +25,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
     logFormView('NewAppointmentTypeForm', {
       module: 'Admin',
       metadata: {
-        mode: 'create',
+        mode: isEdit ? 'edit' : 'create',
       },
     });
-  }, [logFormView, startAction]);
+  }, [logFormView, startAction, isEdit]);
 
   // ESC key handler
   useEffect(() => {
@@ -49,7 +52,9 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
   };
 
   const handleActualSubmit = async () => {
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     const appointmentTypeData = {
       name: formData.name,
@@ -61,6 +66,19 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
     };
 
     try {
+      if (isEdit) {
+        const updated = await api.updateAppointmentType(editing.id, appointmentTypeData);
+        logUpdate('NewAppointmentTypeForm', editing, appointmentTypeData, {
+          module: 'Admin',
+          resource_id: editing.id,
+          metadata: { name: appointmentTypeData.name },
+        });
+        await addNotification('success', `${t.appointmentTypeUpdated || 'Appointment type updated'}: ${(updated && updated.name) || appointmentTypeData.name}`);
+        onSuccess(updated);
+        onClose();
+        return;
+      }
+
       const newAppointmentType = await api.createAppointmentType(appointmentTypeData);
 
       // Log successful creation
@@ -85,8 +103,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
         onClose();
       }, 2000);
     } catch (err) {
-      console.error('Error creating appointment type:', err);
-      addNotification('alert', err.message || t.failedToCreateAppointmentType || 'Failed to create appointment type. Please try again.');
+      console.error(isEdit ? 'Error updating appointment type:' : 'Error creating appointment type:', err);
+      addNotification('alert', err.message || (isEdit
+        ? (t.failedToUpdateAppointmentType || 'Failed to save the appointment type. Please try again.')
+        : (t.failedToCreateAppointmentType || 'Failed to create appointment type. Please try again.')));
 
       // Log error
       logError('NewAppointmentTypeForm', 'form', err.message || 'Failed to create appointment type', {
@@ -114,10 +134,10 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title="Add Appointment Type"
-        message="Are you sure you want to add this appointment type?"
+        title={isEdit ? 'Save Appointment Type' : 'Add Appointment Type'}
+        message={isEdit ? 'Save the changes to this appointment type?' : 'Are you sure you want to add this appointment type?'}
         type="confirm"
-        confirmText="Add"
+        confirmText={isEdit ? 'Save' : 'Add'}
         cancelText="Cancel"
       />
       <ConfirmationModal
@@ -140,7 +160,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
             <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
               <Calendar className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
             </div>
-            <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.newAppointmentType || 'New Appointment Type'}</h2>
+            <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{isEdit ? (t.editAppointmentType || 'Edit Appointment Type') : (t.newAppointmentType || 'New Appointment Type')}</h2>
           </div>
           <button onClick={onClose} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-800' : 'hover:bg-gray-100'}`}>
             <X className={`w-5 h-5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
@@ -153,7 +173,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
             <div className="grid grid-cols-1 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  {t.appointmentTypeName || 'Appointment Type Name'} <span className="text-red-400">*</span>
+                  {t.appointmentTypeName || 'Appointment Type Name'} <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="text"
@@ -181,7 +201,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-400">*</span>
+                    {t.durationMinutes || 'Duration (minutes)'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="number"
@@ -250,17 +270,12 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
                   {t.activeStatus || 'Active (visible to patients when booking)'}
                 </span>
                 <button
+                  role="switch" aria-checked={!!(formData.isActive)}
                   type="button"
                   onClick={() => setFormData({...formData, isActive: !formData.isActive})}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 ${
-                    formData.isActive ? 'bg-purple-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(formData.isActive) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
             </div>
@@ -279,7 +294,7 @@ const NewAppointmentTypeForm = ({ theme, api, onClose, onSuccess, addNotificatio
               className={`flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
             >
               <Save className="w-5 h-5" />
-              {t.addAppointmentType || 'Add Appointment Type'}
+              {isEdit ? (t.saveChanges || 'Save Changes') : (t.addAppointmentType || 'Add Appointment Type')}
             </button>
           </div>
         </form>

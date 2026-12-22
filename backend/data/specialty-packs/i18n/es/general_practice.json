@@ -1,0 +1,150 @@
+{
+  "code": "general_practice",
+  "language": "es",
+  "label": "Medicina general",
+  "description": "Configuración inicial para una consulta de medicina de familia o medicina general: tipos de cita programada y en el día, un catálogo de prevención y atención a crónicos, y un formulario general de admisión.",
+  "terminology": {
+    "provider": "Médico/a de familia",
+    "providers": "Médicos de familia"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Preventive Care": {
+      "name": "Atención preventiva"
+    },
+    "Chronic Disease Management": {
+      "name": "Atención a enfermedades crónicas"
+    },
+    "Minor Procedures": {
+      "name": "Procedimientos menores"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Routine Appointment": {
+      "name": "Cita programada"
+    },
+    "Same-day / Urgent": {
+      "name": "En el día / urgente"
+    },
+    "Chronic Disease Review": {
+      "name": "Revisión de enfermedad crónica"
+    },
+    "Health Check": {
+      "name": "Chequeo de salud"
+    },
+    "Immunisation": {
+      "name": "Vacunación"
+    },
+    "Telephone Consultation": {
+      "name": "Consulta telefónica"
+    }
+  },
+  "offerings": {
+    "New Patient Office Visit": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Established Patient Office Visit, Brief": {
+      "name": "Consulta de paciente habitual, breve"
+    },
+    "Established Patient Office Visit, Standard": {
+      "name": "Consulta de paciente habitual, estándar"
+    },
+    "Established Patient Office Visit, Extended": {
+      "name": "Consulta de paciente habitual, prolongada"
+    },
+    "Adult Preventive Visit, 18-39": {
+      "name": "Revisión preventiva de adultos, 18-39"
+    },
+    "Adult Preventive Visit, 40-64": {
+      "name": "Revisión preventiva de adultos, 40-64"
+    },
+    "Adult Preventive Visit, 65+": {
+      "name": "Revisión preventiva de adultos, 65+"
+    },
+    "Immunisation Administration": {
+      "name": "Administración de vacunas"
+    },
+    "Venepuncture": {
+      "name": "Extracción de sangre"
+    },
+    "Diabetes Review": {
+      "name": "Revisión de diabetes"
+    },
+    "Hypertension Review": {
+      "name": "Revisión de hipertensión"
+    },
+    "Asthma / COPD Review": {
+      "name": "Revisión de asma / EPOC"
+    },
+    "Medication Review": {
+      "name": "Revisión de la medicación"
+    },
+    "Wound Care and Dressing": {
+      "name": "Cura de heridas y apósitos"
+    },
+    "Ear Syringing": {
+      "name": "Lavado de oídos"
+    }
+  },
+  "inventoryCategories": {
+    "gp_consumables": {
+      "name": "Material fungible de consulta"
+    },
+    "gp_vaccines": {
+      "name": "Vacunas"
+    },
+    "gp_dressings": {
+      "name": "Apósitos y cura de heridas"
+    },
+    "gp_diagnostics": {
+      "name": "Pruebas diagnósticas en el punto de atención"
+    }
+  },
+  "formTemplates": {
+    "gp-new-patient-intake": {
+      "name": "Admisión de paciente nuevo",
+      "fields": {
+        "reason": {
+          "label": "¿Cuál es el motivo de su visita hoy?"
+        },
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
+        "past_conditions": {
+          "label": "Enfermedades actuales"
+        },
+        "medications": {
+          "label": "Medicación actual, incluida la que compra sin receta"
+        },
+        "allergies": {
+          "label": "Alergias y qué le ocurre"
+        },
+        "surgeries": {
+          "label": "Operaciones previas"
+        },
+        "family_history": {
+          "label": "Enfermedades presentes en su familia"
+        },
+        "smoking": {
+          "label": "¿Fuma?",
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        },
+        "alcohol": {
+          "label": "Alcohol en una semana típica"
+        },
+        "exercise": {
+          "label": "Ejercicio en una semana típica"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "name": "W7 Weekly GTM report",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a7000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "weeks", "weeksInterval": 1, "triggerAtDay": [1], "triggerAtHour": 8 } ] }
+      },
+      "id": "a7000000-0000-4000-8000-000000000002",
+      "name": "Weekly Monday 08:00 (disabled)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 200],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/opportunities",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [ { "name": "limit", "value": "500" } ] },
+        "options": {}
+      },
+      "id": "a7000000-0000-4000-8000-000000000003",
+      "name": "Twenty Opportunities",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:9000/api/campaigns",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": { "parameters": [ { "name": "per_page", "value": "all" } ] },
+        "options": {}
+      },
+      "id": "a7000000-0000-4000-8000-000000000004",
+      "name": "Listmonk Campaigns",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 200],
+      "credentials": { "httpBasicAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Listmonk GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build one CSV: campaign sends and opportunity counts by stage.\nconst weekStart = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);\nconst opps = $('Twenty Opportunities').first().json.data?.opportunities ?? [];\nconst camps = $('Listmonk Campaigns').first().json.data?.results ?? [];\nconst byStage = {};\nfor (const o of opps) byStage[o.stage || 'unknown'] = (byStage[o.stage || 'unknown'] || 0) + 1;\nconst lines = ['section,key,value', 'report_week_start,' + weekStart + ',' ];\nfor (const [stage, n] of Object.entries(byStage)) lines.push('opportunity_stage,' + stage + ',' + n);\nfor (const c of camps) lines.push('campaign,' + JSON.stringify(c.name) + ',' + (c.sent ?? 0));\nconst csv = lines.join('\\n');\nreturn [{ json: { fileName: 'gtm-weekly-' + weekStart + '.csv', csv } }];"
+      },
+      "id": "a7000000-0000-4000-8000-000000000005",
+      "name": "Build CSV",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 100]
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=/mnt/d/marketingtools/exports/{{ $json.fileName }}",
+        "dataPropertyName": "csv",
+        "options": {}
+      },
+      "id": "a7000000-0000-4000-8000-000000000006",
+      "name": "Write CSV to D drive",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [720, 100]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [ [ { "node": "Twenty Opportunities", "type": "main", "index": 0 } ] ] },
+    "Weekly Monday 08:00 (disabled)": { "main": [ [ { "node": "Twenty Opportunities", "type": "main", "index": 0 } ] ] },
+    "Twenty Opportunities": { "main": [ [ { "node": "Listmonk Campaigns", "type": "main", "index": 0 } ] ] },
+    "Listmonk Campaigns": { "main": [ [ { "node": "Build CSV", "type": "main", "index": 0 } ] ] },
+    "Build CSV": { "main": [ [ { "node": "Write CSV to D drive", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

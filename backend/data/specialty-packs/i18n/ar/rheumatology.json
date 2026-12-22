@@ -1,0 +1,150 @@
+{
+  "code": "rheumatology",
+  "language": "ar",
+  "label": "أمراض الروماتيزم",
+  "description": "إعداد أولي لعيادة أمراض الروماتيزم: أنواع مواعيد للمراجعة والحقن، مع قائمة خدمات لحقن المفاصل ومتابعة العلاجات البيولوجية.",
+  "terminology": {
+    "provider": "طبيب روماتيزم",
+    "providers": "أطباء الروماتيزم"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Injections": {
+      "name": "الحقن"
+    },
+    "Inflammatory Arthritis": {
+      "name": "التهاب المفاصل الالتهابي"
+    },
+    "Infusions": {
+      "name": "التسريب الوريدي"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Joint Injection": {
+      "name": "حقن المفصل"
+    },
+    "Infusion": {
+      "name": "التسريب الوريدي"
+    },
+    "Disease Activity Review": {
+      "name": "مراجعة نشاط المرض"
+    },
+    "Monitoring Blood Review": {
+      "name": "مراجعة تحاليل الدم الدورية"
+    }
+  },
+  "offerings": {
+    "New Patient Rheumatology Consultation": {
+      "name": "استشارة روماتيزم لمريض جديد"
+    },
+    "Follow-up Rheumatology Consultation": {
+      "name": "استشارة روماتيزم للمتابعة"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "حقن أو سحب سائل من مفصل كبير"
+    },
+    "Intermediate Joint Injection": {
+      "name": "حقن مفصل متوسط الحجم"
+    },
+    "Small Joint Injection": {
+      "name": "حقن مفصل صغير"
+    },
+    "Soft Tissue Injection": {
+      "name": "حقن الأنسجة الرخوة"
+    },
+    "Therapeutic Injection, Intramuscular": {
+      "name": "حقنة علاجية في العضل"
+    },
+    "Rheumatoid Arthritis Review": {
+      "name": "مراجعة التهاب المفاصل الروماتويدي"
+    },
+    "Psoriatic Arthritis Review": {
+      "name": "مراجعة التهاب المفاصل الصدفي"
+    },
+    "Axial Spondyloarthritis Review": {
+      "name": "مراجعة التهاب الفقار المحوري"
+    },
+    "Biologic Infusion": {
+      "name": "تسريب العلاج البيولوجي"
+    },
+    "DMARD Monitoring Review": {
+      "name": "مراجعة متابعة الأدوية المعدّلة لسير المرض (DMARD)"
+    }
+  },
+  "inventoryCategories": {
+    "rheum_injectables": {
+      "name": "الستيرويدات القابلة للحقن والمخدّر الموضعي"
+    },
+    "rheum_biologics": {
+      "name": "العوامل البيولوجية"
+    },
+    "rheum_procedure": {
+      "name": "أطقم حقن المفاصل"
+    }
+  },
+  "formTemplates": {
+    "rheumatology-intake": {
+      "name": "استمارة استقبال أمراض الروماتيزم",
+      "fields": {
+        "affected_joints": {
+          "label": "ما المفاصل المصابة؟",
+          "options": {
+            "Hands": "اليدان",
+            "Wrists": "الرسغان",
+            "Elbows": "المرفقان",
+            "Shoulders": "الكتفان",
+            "Neck": "الرقبة",
+            "Back": "الظهر",
+            "Hips": "الوركان",
+            "Knees": "الركبتان",
+            "Ankles": "الكاحلان",
+            "Feet": "القدمان"
+          }
+        },
+        "morning_stiffness": {
+          "label": "التيبّس الصباحي",
+          "options": {
+            "None": "لا يوجد",
+            "Under 30 minutes": "أقل من 30 دقيقة",
+            "30 to 60 minutes": "من 30 إلى 60 دقيقة",
+            "Over an hour": "أكثر من ساعة"
+          }
+        },
+        "pattern": {
+          "label": "هل يزداد الألم مع الراحة أم مع الاستخدام؟",
+          "options": {
+            "Worse with rest, better with movement": "يزداد مع الراحة ويتحسّن مع الحركة",
+            "Worse with use": "يزداد مع الاستخدام",
+            "No clear pattern": "لا يوجد نمط واضح"
+          }
+        },
+        "swelling": {
+          "label": "هل تتورّم المفاصل؟"
+        },
+        "skin_psoriasis": {
+          "label": "هل لديك أنت أو أحد أفراد عائلتك صدفية؟"
+        },
+        "eye_symptoms": {
+          "label": "هل تعاني من احمرار أو ألم في العينين؟"
+        },
+        "previous_dmards": {
+          "label": "أي أدوية معدّلة لسير المرض تناولتها سابقاً، وسبب إيقافها"
+        },
+        "infections": {
+          "label": "أي عدوى حديثة أو متكررة، أو تعرّض لمرض السل"
+        },
+        "medications": {
+          "label": "الأدوية الحالية مع الجرعات"
+        }
+      }
+    }
+  }
+}

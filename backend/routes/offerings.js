@@ -1,7 +1,14 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
+const { requireModuleAccess } = require('../middleware/modulePermissions');
+const { sendDbError } = require('../utils/dbErrors');
 const router = express.Router();
 router.use(authenticate);
+// Fine-grained permissions, enforced. The method decides the action (GET=view,
+// POST=create, PUT/PATCH=edit, DELETE=delete); an administrator edits this under
+// Admin Panel -> Roles & Permissions. Absent grants fall back to the role defaults in
+// utils/permissionRegistry.js, so this changes nothing until somebody edits something.
+router.use(requireModuleAccess('offerings', 'offerings'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 
 // ==================== SERVICE CATEGORIES ====================
@@ -15,6 +22,7 @@ router.get('/categories', async (req, res) => {
              COUNT(DISTINCT ho.id) as offering_count
       FROM service_categories sc
       LEFT JOIN healthcare_offerings ho ON sc.id = ho.category_id AND ho.is_active = true
+      WHERE sc.deleted_at IS NULL
       GROUP BY sc.id
       ORDER BY sc.display_order, sc.name
     `);
@@ -63,6 +71,8 @@ router.post('/categories', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error creating category:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create category')) return;
     res.status(500).json({ error: 'Failed to create category' });
   }
 });
@@ -76,7 +86,10 @@ router.put('/categories/:id', async (req, res) => {
   try {
     const result = await pool.query(
       `UPDATE service_categories
-       SET name = COALESCE($1, name),
+       SET -- A user edit makes this row the practice's own: a pack upgrade must never
+           -- overwrite it afterwards (tenant/007, services/specialtyPack.js).
+           is_customised = true,
+           name = COALESCE($1, name),
            description = COALESCE($2, description),
            icon = COALESCE($3, icon),
            color = COALESCE($4, color),
@@ -93,30 +106,27 @@ router.put('/categories/:id', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error updating category:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update category')) return;
     res.status(500).json({ error: 'Failed to update category' });
   }
 });
 
 // Delete service category
+//
+// A soft delete: the row stays, turned off and stamped deleted_at. It leaves the category
+// list and every picker, while the services filed under it keep their category and show it
+// marked as deleted. Marked customised so a specialty-pack upgrade never brings it back.
 router.delete('/categories/:id', async (req, res) => {
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const { id } = req.params;
 
   try {
-    // Check if category has offerings
-    const checkResult = await pool.query(
-      'SELECT COUNT(*) as count FROM healthcare_offerings WHERE category_id = $1',
-      [id]
-    );
-
-    if (parseInt(checkResult.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete category with associated offerings. Please reassign or delete offerings first.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM service_categories WHERE id = $1 RETURNING *',
+      `UPDATE service_categories
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 
@@ -126,6 +136,8 @@ router.delete('/categories/:id', async (req, res) => {
     res.json({ message: 'Category deleted successfully' });
   } catch (error) {
     console.error('Error deleting category:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete category')) return;
     res.status(500).json({ error: 'Failed to delete category' });
   }
 });
@@ -151,6 +163,8 @@ router.get('/', async (req, res) => {
       SELECT ho.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              COALESCE(
                (SELECT json_agg(json_build_object(
                  'id', op.id,
@@ -171,10 +185,13 @@ router.get('/', async (req, res) => {
              COALESCE(
                (SELECT COUNT(*) FROM offering_reviews WHERE offering_id = ho.id AND is_approved = true),
                0
-             ) as review_count
+             ) as review_count,
+             -- A membership offering carries its billing terms (membership_plans, migration 129).
+             (SELECT row_to_json(mp) FROM (SELECT id, price, billing_interval, included_sessions, included_offering_ids, discount_percent,
+                                                 signup_fee, min_term_periods, is_active FROM membership_plans WHERE offering_id = ho.id) mp) as membership_plan
       FROM healthcare_offerings ho
       LEFT JOIN service_categories sc ON ho.category_id = sc.id
-      WHERE 1=1
+      WHERE ho.deleted_at IS NULL
     `;
 
     const params = [];
@@ -252,6 +269,8 @@ router.get('/:id', async (req, res) => {
       SELECT ho.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              u.first_name || ' ' || u.last_name as created_by_name,
              COALESCE(
                (SELECT AVG(rating) FROM offering_reviews WHERE offering_id = ho.id AND is_approved = true),
@@ -387,7 +406,13 @@ router.post('/', async (req, res) => {
         min_age, max_age, gender_restriction || 'any',
         contraindications, prerequisites, allowed_provider_specializations,
         image_url, video_url, brochure_url,
-        _consent_form_required || false, _consent_form_url || _consent_form_id,
+        // consent_form_url and consent_form_id are TWO columns and need two values. This
+        // list supplied 28 values for 29 placeholders, so every POST /api/offerings failed
+        // outright with `bind message supplies 28 parameters, but prepared statement
+        // requires 29` — creating an offering through the API never worked. The old
+        // `_consent_form_url || _consent_form_id` also meant consent_form_id was never
+        // populated, so an offering could not reference its consent form at all.
+        _consent_form_required || false, _consent_form_url || null, _consent_form_id || null,
         seo_title, seo_description, seo_keywords, created_by
       ]
     );
@@ -395,6 +420,8 @@ router.post('/', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error creating offering:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create offering')) return;
     res.status(500).json({ error: 'Failed to create offering' });
   }
 });
@@ -443,8 +470,11 @@ router.put('/:id', async (req, res) => {
 
   try {
     // Build dynamic update query
+    // Column names are written into the SQL, so only plain lower-case names pass; deleted_at
+    // and is_customised are set by the delete and the edit themselves, never by the body.
     const fields = Object.keys(updates).filter(key =>
-      !['id', 'created_at', 'updated_at', 'view_count', 'booking_count'].includes(key)
+      /^[a-z][a-z0-9_]*$/.test(key) &&
+      !['id', 'created_at', 'updated_at', 'view_count', 'booking_count', 'deleted_at', 'is_customised'].includes(key)
     );
 
     if (fields.length === 0) {
@@ -454,52 +484,61 @@ router.put('/:id', async (req, res) => {
     const setClause = fields.map((field, index) => `${field} = $${index + 2}`).join(', ');
     const values = [id, ...fields.map(field => updates[field])];
 
+    // is_customised is appended rather than being one of `fields`, so it is set by the
+    // edit itself and cannot be spoofed through the request body. The view_count bump
+    // further up deliberately does NOT stamp: reading an offering is not customising it.
     const result = await pool.query(
-      `UPDATE healthcare_offerings SET ${setClause} WHERE id = $1 RETURNING *`,
+      `UPDATE healthcare_offerings SET ${setClause}, is_customised = true WHERE id = $1 RETURNING *`,
       values
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Offering not found' });
     }
+    // A membership offering's name, description and online flag are the plan's too.
+    if (result.rows[0].offering_kind === 'membership') await require('../services/memberships').onOfferingChanged(pool, result.rows[0].id);
 
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error updating offering:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update offering')) return;
     res.status(500).json({ error: 'Failed to update offering' });
   }
 });
 
 // Delete healthcare offering
+//
+// A soft delete: the row stays, turned off and stamped deleted_at, so its pricing, form
+// links, reviews and enrolments (which cascade on a real delete) are kept, and the
+// appointments, invoice lines and packages that name it still do. It leaves the service list
+// and every picker. Marked customised so a specialty-pack upgrade never brings it back.
 router.delete('/:id', async (req, res) => {
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const { id } = req.params;
 
   try {
-    // Check for dependencies
-    const appointmentCheck = await pool.query(
-      'SELECT COUNT(*) as count FROM appointments WHERE offering_id = $1',
-      [id]
-    );
-
-    if (parseInt(appointmentCheck.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete offering with associated appointments. Consider deactivating instead.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM healthcare_offerings WHERE id = $1 RETURNING *',
+      `UPDATE healthcare_offerings
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Offering not found' });
     }
+    // Deleting a membership offering retires its plan: current members keep it, nobody new can join.
+    if (result.rows[0].offering_kind === 'membership') {
+      await pool.query('UPDATE membership_plans SET is_active = false, updated_at = now() WHERE offering_id = $1', [result.rows[0].id]).catch(() => {});
+    }
 
     res.json({ message: 'Offering deleted successfully' });
   } catch (error) {
     console.error('Error deleting offering:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete offering')) return;
     res.status(500).json({ error: 'Failed to delete offering' });
   }
 });
@@ -566,6 +605,8 @@ router.post('/:id/pricing', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error creating pricing:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create pricing')) return;
     res.status(500).json({ error: 'Failed to create pricing' });
   }
 });
@@ -615,6 +656,8 @@ router.put('/pricing/:pricing_id', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error updating pricing:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update pricing')) return;
     res.status(500).json({ error: 'Failed to update pricing' });
   }
 });
@@ -637,6 +680,8 @@ router.delete('/pricing/:pricing_id', async (req, res) => {
     res.json({ message: 'Pricing option deleted successfully' });
   } catch (error) {
     console.error('Error deleting pricing:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete pricing')) return;
     res.status(500).json({ error: 'Failed to delete pricing' });
   }
 });
@@ -653,6 +698,8 @@ router.get('/packages/all', async (req, res) => {
       SELECT op.*,
              sc.name as category_name,
              sc.color as category_color,
+             sc.is_active as category_is_active,
+             sc.deleted_at as category_deleted_at,
              COALESCE(
                (SELECT json_agg(json_build_object(
                  'offering_id', po.offering_id,
@@ -823,6 +870,8 @@ router.post('/packages', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating package:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create package')) return;
     res.status(500).json({ error: 'Failed to create package' });
   } finally {
     client.release();
@@ -910,6 +959,8 @@ router.put('/packages/:id', async (req, res) => {
     }
   } catch (error) {
     console.error('Error updating package:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update package')) return;
     res.status(500).json({ error: 'Failed to update package' });
   }
 });
@@ -932,6 +983,8 @@ router.delete('/packages/:id', async (req, res) => {
     res.json({ message: 'Package deleted successfully' });
   } catch (error) {
     console.error('Error deleting package:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete package')) return;
     res.status(500).json({ error: 'Failed to delete package' });
   }
 });
@@ -1018,6 +1071,8 @@ router.post('/enrollments', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error creating enrollment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create enrollment')) return;
     res.status(500).json({ error: 'Failed to create enrollment' });
   }
 });
@@ -1072,6 +1127,8 @@ router.put('/enrollments/:id', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error updating enrollment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update enrollment')) return;
     res.status(500).json({ error: 'Failed to update enrollment' });
   }
 });
@@ -1138,6 +1195,8 @@ router.post('/:id/reviews', async (req, res) => {
       return res.status(400).json({ error: 'Review already exists for this appointment' });
     }
     console.error('Error creating review:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create review')) return;
     res.status(500).json({ error: 'Failed to create review' });
   }
 });
@@ -1167,6 +1226,8 @@ router.put('/reviews/:review_id/moderate', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error moderating review:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to moderate review')) return;
     res.status(500).json({ error: 'Failed to moderate review' });
   }
 });
@@ -1256,6 +1317,8 @@ router.post('/promotions/validate', async (req, res) => {
     });
   } catch (error) {
     console.error('Error validating promo code:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to validate promo code')) return;
     res.status(500).json({ error: 'Failed to validate promo code' });
   }
 });
@@ -1310,6 +1373,8 @@ router.post('/promotions', async (req, res) => {
       return res.status(400).json({ error: 'Promo code already exists' });
     }
     console.error('Error creating promotion:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create promotion')) return;
     res.status(500).json({ error: 'Failed to create promotion' });
   }
 });
@@ -1344,6 +1409,8 @@ router.put('/promotions/:id', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error updating promotion:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update promotion')) return;
     res.status(500).json({ error: 'Failed to update promotion' });
   }
 });
@@ -1383,6 +1450,8 @@ router.post('/:id/forms', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error linking form to offering:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to link form to offering')) return;
     res.status(500).json({ error: 'Failed to link form to offering' });
   }
 });
@@ -1398,6 +1467,8 @@ router.delete('/:id/forms/:formTemplateId', async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     console.error('Error unlinking form from offering:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to unlink form from offering')) return;
     res.status(500).json({ error: 'Failed to unlink form from offering' });
   }
 });

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { ArrowLeft, FileText, ChevronDown, ChevronRight, Shield, Users, CreditCard, AlertTriangle, Lock, Scale, Globe, Settings, Ban, RefreshCw, Mail, Stethoscope } from 'lucide-react';
+import { ArrowLeft, FileText, ChevronDown, ChevronRight, Shield, Users, CreditCard, AlertTriangle, Lock, Scale, Globe, Settings, Ban, RefreshCw, Stethoscope } from 'lucide-react';
 
 const EFFECTIVE_DATE = 'February 28, 2026';
 const LAST_UPDATED = 'February 28, 2026';
 const CONTACT_EMAIL = 'legal@aureoncare.tech';
-const CONTACT_ADDRESS = 'AureonCare, Inc., Legal Department, 97816 Lohr am Main, BY, Germany';
+const CONTACT_ADDRESS = 'RAJ Technologies, Legal Department, 97816 Lohr am Main, BY, Germany';
 const SUPPORT_EMAIL = 'support@aureoncare.tech';
 const GOVERNING_STATE = 'California';
 const GOVERNING_COUNTRY = 'United States';
@@ -84,7 +84,7 @@ const TermsOfServicePage = ({ theme, onClose }) => {
           {/* ── 1. Acceptance ── */}
           <Section title="1. Acceptance of Terms" icon={FileText} theme={theme} defaultOpen>
             <p>
-              These Terms of Service ("Terms") constitute a legally binding agreement between you ("User," "you," or "your") and <strong>AureonCare, Inc.</strong> ("AureonCare," "we," "us," or "our"), governing your access to and use of the AureonCare healthcare practice management platform, including all software, services, APIs, and related content (collectively, the "Service").
+              These Terms of Service ("Terms") constitute a legally binding agreement between you ("User," "you," or "your") and <strong>RAJ Technologies</strong>, the company that provides AureonCare ("RAJ Technologies," "AureonCare," "we," "us," or "our"), governing your access to and use of the AureonCare healthcare practice management platform, including all software, services, APIs, and related content (collectively, the "Service").
             </p>
             <p>
               By creating an account, clicking "I Agree," or otherwise accessing or using the Service, you represent that:
@@ -445,11 +445,11 @@ const TermsOfServicePage = ({ theme, onClose }) => {
       <div className={`flex-shrink-0 border-t ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            AureonCare, Inc. &copy; {new Date().getFullYear()} &mdash; HIPAA &amp; GDPR Compliant
+            RAJ Technologies &copy; {new Date().getFullYear()} &mdash; AureonCare is a product of RAJ Technologies &mdash; HIPAA &amp; GDPR Compliant
           </p>
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back

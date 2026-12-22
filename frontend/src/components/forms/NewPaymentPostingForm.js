@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { DollarSign, X, Save, FileText } from 'lucide-react';
+import { DollarSign, X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
@@ -108,7 +108,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
     // Validation
     if (!formData.patientId || !formData.claimId || !formData.payment_amount || !formData.posting_date) {
-      addNotification('Please fill in all required fields', 'error');
+      addNotification('error', 'Please fill in all required fields');
       return;
     }
 
@@ -120,8 +120,6 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
     setProcessing(true);
 
     const patient = patients.find(p => p.id.toString() === formData.patientId);
-    const claim = claims.find(c => c.id.toString() === formData.claimId);
-    const payer = insurancePayers.find(ip => ip.id === formData.insurance_payer_id);
 
     const postingData = {
       claim_id: formData.claimId,
@@ -166,12 +164,14 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         },
       });
 
-      setShowConfirmation(false);
+      // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
       onSuccess(result);
       onClose();
     } catch (error) {
       console.error('Error creating payment posting:', error);
-      addNotification(error.message || 'Failed to create payment posting', 'error');
+      addNotification('error', error.message || 'Failed to create payment posting');
 
       // Log error
       logError('NewPaymentPostingForm', 'form', error.message || 'Failed to create payment posting', {
@@ -222,7 +222,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Patient <span className="text-red-500">*</span>
+              Patient <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -242,7 +242,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Claim <span className="text-red-500">*</span>
+              Claim <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <ThemedSelect
               theme={theme}
@@ -319,7 +319,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Posting Date <span className="text-red-500">*</span>
+              Posting Date <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
               type="date"
@@ -358,7 +358,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className={`block text-sm font-medium mb-2 ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-              Payment Amount <span className="text-red-500">*</span>
+              Payment Amount <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <div className="relative">
               <span className={`absolute left-4 top-1/2 transform -translate-y-1/2 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
@@ -611,7 +611,7 @@ const NewPaymentPostingForm = ({ theme, api, patients, claims, insurancePayers, 
           <button
             type="submit"
             disabled={processing}
-            className="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Save size={20} />
             {processing ? 'Creating...' : 'Create Payment Posting'}

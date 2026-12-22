@@ -1,18 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
-import { X, Key, User, Zap,  Eye, EyeOff, CheckCircle, ChevronDown, ChevronUp, ExternalLink, Shield } from 'lucide-react';
+import { X, Key, User, Zap,  CheckCircle, ChevronDown, ChevronUp, ExternalLink, Shield } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 
-/**
- * CredentialModal - Themed modal for collecting OAuth credentials
- * Replaces browser prompts with a professional UI
- * Supports both create and edit modes
- *
- * For Zoom (and other providers with saved credentials), shows a
- * "One-Click Connect" experience instead of raw text boxes.
- */
-
-const ONECLICK_PROVIDERS = ['zoom', 'google_meet', 'webex'];
 
 const CredentialModal = ({
   isOpen,
@@ -332,7 +322,7 @@ const CredentialModal = ({
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium text-sm transition-colors"
+                className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition-colors"
               >
                 Update Credentials
               </button>
@@ -351,7 +341,7 @@ const CredentialModal = ({
         <label className={`block text-sm font-medium mb-2 ${
           theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
         }`}>
-          {config.clientIdLabel} <span className="text-red-500">*</span>
+          {config.clientIdLabel} <span className="text-red-600 dark:text-red-400">*</span>
         </label>
         <div className="relative">
           <User className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${
@@ -382,7 +372,7 @@ const CredentialModal = ({
         <label className={`block text-sm font-medium mb-2 ${
           theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
         }`}>
-          {config.clientSecretLabel} <span className="text-red-500">*</span>
+          {config.clientSecretLabel} <span className="text-red-600 dark:text-red-400">*</span>
         </label>
         <div className="relative">
           <Key className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${
@@ -453,7 +443,7 @@ const CredentialModal = ({
             <label className={`block text-sm font-medium mb-2 ${
               theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
             }`}>
-              {config.apiKeyLabel || 'API Key'} <span className="text-red-500">*</span>
+              {config.apiKeyLabel || 'API Key'} <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <div className="relative">
               <Key className={`absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 ${

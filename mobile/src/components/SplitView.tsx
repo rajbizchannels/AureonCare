@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLayout } from '@/lib/device';
-import { palette } from '@/theme/tokens';
+import { makeStyles } from '@/theme';
 import { EmptyState } from '@/components/ui';
 
 /**
@@ -20,6 +20,7 @@ export const SplitView: React.FC<{
   hasSelection: boolean;
   emptyDetail?: { title: string; hint?: string };
 }> = ({ master, detail, hasSelection, emptyDetail }) => {
+  const styles = useStyles();
   const { isSplit, masterWidth } = useLayout();
 
   if (!isSplit) {
@@ -43,9 +44,9 @@ export const SplitView: React.FC<{
   );
 };
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((c) => StyleSheet.create({
   fill: { flex: 1 },
   row: { flex: 1, flexDirection: 'row' },
-  master: { borderRightWidth: 1, borderRightColor: palette.border },
+  master: { borderRightWidth: 1, borderRightColor: c.border },
   detail: { flex: 1, minWidth: 0 },
-});
+}));

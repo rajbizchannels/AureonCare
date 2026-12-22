@@ -1,0 +1,147 @@
+{
+  "code": "gastroenterology",
+  "language": "es",
+  "label": "Gastroenterología",
+  "description": "Configuración inicial para una consulta de gastroenterología: tipos de cita de endoscopia y consulta, con los procedimientos y las instrucciones de preparación que necesita una agenda de pruebas.",
+  "terminology": {
+    "provider": "Gastroenterólogo/a",
+    "providers": "Gastroenterólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Endoscopy": {
+      "name": "Endoscopia"
+    },
+    "Inflammatory Bowel Disease": {
+      "name": "Enfermedad inflamatoria intestinal"
+    },
+    "Liver": {
+      "name": "Hígado"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Upper GI Endoscopy": {
+      "name": "Gastroscopia"
+    },
+    "Colonoscopy": {
+      "name": "Colonoscopia"
+    },
+    "Pre-procedure Assessment": {
+      "name": "Valoración previa al procedimiento"
+    },
+    "Infusion Review": {
+      "name": "Revisión de infusión"
+    }
+  },
+  "offerings": {
+    "New Patient Gastroenterology Consultation": {
+      "name": "Consulta de gastroenterología, paciente nuevo"
+    },
+    "Follow-up Gastroenterology Consultation": {
+      "name": "Consulta de gastroenterología, seguimiento"
+    },
+    "Upper GI Endoscopy, Diagnostic": {
+      "name": "Gastroscopia diagnóstica",
+      "preparationInstructions": "No coma nada durante las seis horas previas ni beba nada durante las dos horas previas al procedimiento. Si va a recibir sedación, organice que alguien le lleve a casa."
+    },
+    "Upper GI Endoscopy with Biopsy": {
+      "name": "Gastroscopia con biopsia"
+    },
+    "Colonoscopy, Diagnostic": {
+      "name": "Colonoscopia diagnóstica",
+      "preparationInstructions": "Siga exactamente las instrucciones de preparación intestinal, empezando el día anterior. Solo líquidos claros desde la mañana del día anterior. Organice que alguien le lleve a casa."
+    },
+    "Colonoscopy with Biopsy": {
+      "name": "Colonoscopia con biopsia"
+    },
+    "Colonoscopy with Polypectomy": {
+      "name": "Colonoscopia con polipectomía"
+    },
+    "Inflammatory Bowel Disease Review": {
+      "name": "Revisión de enfermedad inflamatoria intestinal"
+    },
+    "Biologic Infusion": {
+      "name": "Infusión de fármaco biológico"
+    },
+    "Liver Clinic Review": {
+      "name": "Revisión en consulta de hepatología"
+    },
+    "Coeliac Disease Review": {
+      "name": "Revisión de enfermedad celíaca"
+    },
+    "Helicobacter Breath Test": {
+      "name": "Prueba del aliento para Helicobacter",
+      "preparationInstructions": "Sin antibióticos durante las cuatro semanas previas ni antisecretores durante las dos semanas previas. No coma nada durante seis horas."
+    }
+  },
+  "inventoryCategories": {
+    "gi_endoscopy": {
+      "name": "Accesorios de endoscopia"
+    },
+    "gi_bowel_prep": {
+      "name": "Preparación intestinal"
+    },
+    "gi_biologics": {
+      "name": "Fármacos biológicos"
+    },
+    "gi_sedation": {
+      "name": "Fármacos de sedación"
+    }
+  },
+  "formTemplates": {
+    "gastroenterology-intake": {
+      "name": "Admisión de gastroenterología",
+      "fields": {
+        "symptoms": {
+          "label": "¿Qué le trae por aquí?",
+          "options": {
+            "Abdominal pain": "Dolor abdominal",
+            "Heartburn": "Ardor de estómago",
+            "Difficulty swallowing": "Dificultad para tragar",
+            "Nausea or vomiting": "Náuseas o vómitos",
+            "Diarrhoea": "Diarrea",
+            "Constipation": "Estreñimiento",
+            "Blood in stool": "Sangre en las heces",
+            "Weight loss": "Pérdida de peso"
+          }
+        },
+        "duration": {
+          "label": "¿Desde cuándo le pasa?"
+        },
+        "bowel_pattern": {
+          "label": "Ritmo intestinal habitual y cómo ha cambiado"
+        },
+        "weight_change": {
+          "label": "Cualquier cambio de peso no buscado y en qué periodo"
+        },
+        "previous_endoscopy": {
+          "label": "Gastroscopia o colonoscopia previa y cuándo"
+        },
+        "family_bowel_cancer": {
+          "label": "Cáncer colorrectal en un familiar cercano"
+        },
+        "medications": {
+          "label": "Medicación actual, sobre todo anticoagulantes y antiinflamatorios"
+        },
+        "anticoagulants": {
+          "label": "¿Toma algún anticoagulante?",
+          "options": {
+            "No": "No",
+            "Yes": "Sí"
+          }
+        },
+        "alcohol": {
+          "label": "Alcohol en una semana típica"
+        }
+      }
+    }
+  }
+}

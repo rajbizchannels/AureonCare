@@ -83,15 +83,15 @@ const RevenueQuickView = ({ theme, t, claims, patients, onClose, onViewAll, setE
                   <div className="text-right">
                     <p className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(claim.amount, currency)}</p>
                     <span className={`px-2 py-0.5 rounded text-xs font-medium ${
-                      claim.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                      claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      claim.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {claim.status}
                     </span>
                   </div>
                 </div>
-                <p className={`text-sm ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{claim.payer} • {formatDate(claim.service_date || claim.serviceDate || claim.date)}</p>
+                <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{claim.payer} • {formatDate(claim.service_date || claim.serviceDate || claim.date)}</p>
               </div>
             );
           })}

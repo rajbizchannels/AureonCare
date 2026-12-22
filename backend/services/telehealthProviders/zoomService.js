@@ -1,3 +1,4 @@
+const { seal } = require('../../utils/secretBox'); // tokens are sealed at rest
 const axios = require('axios');
 const jwt = require('jsonwebtoken');
 
@@ -73,8 +74,8 @@ class ZoomService {
              updated_at = CURRENT_TIMESTAMP
          WHERE provider_type = $7`,
         [
-          tokenData.access_token || null,
-          tokenData.refresh_token || null,
+          seal(tokenData.access_token || null),
+          seal(tokenData.refresh_token || null),
           tokenData.expires_at || null,
           tokenData.scope || null,
           tokenData.token_type || 'Bearer',
@@ -242,7 +243,7 @@ class ZoomService {
         (this.config.settings && this.config.settings.user_id) || 'me';
 
       const meetingData = {
-        topic: sessionData.topic || `Telehealth Session - ${sessionData.patientName}`,
+        topic: sessionData.topic || 'Telehealth session',
         type: sessionData.instant ? 1 : 2,
         start_time: sessionData.instant ? undefined : sessionData.startTime,
         duration: sessionData.duration || 30,

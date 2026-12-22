@@ -1,5 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Home, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight } from 'lucide-react';
+import React, { useState, useEffect, useMemo } from 'react';
+import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
+import SickNoteRequestPanel from '../components/patients/SickNoteRequestPanel';
+import PortalBillsPanel from '../components/portal/PortalBillsPanel';
+import PortalClassesPanel from '../components/portal/PortalClassesPanel';
+import PortalMealPlanPanel from '../components/portal/PortalMealPlanPanel';
+import PortalFoodDiaryPanel from '../components/portal/PortalFoodDiaryPanel';
+import PortalPart2Panel from '../components/portal/PortalPart2Panel';
+import { usePortalFeatures } from '../components/portal/portalApi';
+import { openPdf } from '../utils/openPdf';
+import { Calendar, FileText, User, Edit, Check, X, Lock, Trash2, XCircle, Upload, Printer, MessageCircle, Activity, Pill, Plus, Heart, Star, Clock, ClipboardList, AlertCircle, ChevronRight, Search, Stethoscope, ToggleLeft, ToggleRight, Receipt, Users, Apple, CalendarClock } from 'lucide-react';
 import DynamicFormRenderer from '../components/forms/DynamicFormRenderer';
 import { FORM_TEMPLATES } from '../data/formTemplates';
 import { formatDate, formatTime, toLocalDateString } from '../utils/formatters';
@@ -15,10 +24,26 @@ import AddToCalendarButton from '../components/calendar/AddToCalendarButton';
 import { useCalendarSync } from '../components/calendar/useCalendarSync';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import SecureMessaging from '../components/messaging/SecureMessaging';
+import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
+import DeleteAccountDialog from '../components/account/DeleteAccountDialog';
+
+// A provider record carries its specialty as `specialization` (providers table)
+// or `specialty` (users table), depending on which query filled it in.
+const providerSpecialtyOf = (provider) =>
+  (provider.specialization || provider.specialty || '').trim();
+
+const providerNameOf = (provider) =>
+  `${provider.firstName || provider.first_name || ''} ${provider.lastName || provider.last_name || ''}`.trim();
+
+// A request is waiting for the patient until it is completed — the same rule the server
+// (PUT /portal/:id/form-requests/:sid) and the mobile app use.
+const FORM_DONE = ['submitted', 'reviewed', 'approved', 'completed'];
+const isFormOutstanding = (f) => !FORM_DONE.includes(String(f.status || '').toLowerCase());
 
 const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shellTab, onTabChange, requestedTab = null }) => {
-  const { language, setLanguage, setTheme } = useApp();
+  const { language, setLanguage } = useApp();
   const t = getTranslations(language);
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // profile (overview), appointments, diagnoses, prescriptions, records,
   // forms, bookAppointment — listed in the shell's secondary pane when the
   // portal is rendered inside it.
@@ -27,22 +52,34 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // Google Calendar status, read once and shared by the connect card and the
   // per-appointment "Add to Google Calendar" buttons.
   const calendarSync = useCalendarSync(user?.id);
+  // The food diary tab appears only where the practice's specialties switch it on (nutrition).
+  // Specialty features of the patient's practice: Classes, Meal plan and Food diary appear only where
+  // the practice's specialties use them (services/clinicalFeatures.js).
+  const portalFeatures = usePortalFeatures(api, user?.id);
+  // 42 CFR Part 2: the Privacy tab appears only for a patient the practice marked as Part 2.
+  const [part2, setPart2] = React.useState(null);
+  React.useEffect(() => {
+    if (!user?.id || !api.portalGetPart2) return;
+    api.portalGetPart2(user.id).then(setPart2).catch(() => setPart2(null));
+  }, [api, user?.id]);
+  const foodDiaryOn = portalFeatures.foodDiary;
 
   // Data states
   const [appointments, setAppointments] = useState([]);
   const [medicalRecords, setMedicalRecords] = useState([]);
   const [diagnoses, setDiagnoses] = useState([]);
+  const [sickNotes, setSickNotes] = useState([]);
   const [prescriptions, setPrescriptions] = useState([]);
   const [providers, setProviders] = useState([]);
   const [loadingProviders, setLoadingProviders] = useState(false);
   const [providersError, setProvidersError] = useState(null);
   const [appointmentTypes, setAppointmentTypes] = useState([]);
-  const [loadingAppointmentTypes, setLoadingAppointmentTypes] = useState(false);
+  const [, setLoadingAppointmentTypes] = useState(false);
   const [waitlistEntries, setWaitlistEntries] = useState([]);
-  const [loadingWaitlist, setLoadingWaitlist] = useState(false);
+  const [, setLoadingWaitlist] = useState(false);
   // Drives the badge on the Messages tab. Polled rather than pushed — the
   // deployment has no websocket server wired up yet.
-  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [, setUnreadMessages] = useState(0); // the top bar's Messages button shows the unread count
   const [editingProfile, setEditingProfile] = useState(false);
   const [profileData, setProfileData] = useState(user || {});
   const [showConfirmation, setShowConfirmation] = useState(false);
@@ -69,6 +106,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const [loadingForms, setLoadingForms] = useState(false);
   const [activePendingForm, setActivePendingForm] = useState(null);
   const [activeFormData, setActiveFormData] = useState({});
+  const [activeFormErrors, setActiveFormErrors] = useState({});
   const [submittingForm, setSubmittingForm] = useState(false);
 
   // Appointment booking state
@@ -81,6 +119,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   });
   const [availableSlots, setAvailableSlots] = useState([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
+  // Narrows the booking provider list. Kept out of bookingData so clearing the
+  // form after a booking leaves the patient's search where they left it.
+  const [providerSpecialtyFilter, setProviderSpecialtyFilter] = useState('');
+  const [providerSearchQuery, setProviderSearchQuery] = useState('');
 
   // Appointment editing state
   const [editingAppointment, setEditingAppointment] = useState(null);
@@ -93,6 +135,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   });
   const [editAvailableSlots, setEditAvailableSlots] = useState([]);
   const [loadingEditSlots, setLoadingEditSlots] = useState(false);
+  // Reschedule mode: the edit form shows only the slot picker and confirms the move.
+  const [rescheduleMode, setRescheduleMode] = useState(false);
+  const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const [appointmentToDelete, setAppointmentToDelete] = useState(null);
   const [appointmentToCancel, setAppointmentToCancel] = useState(null);
   const [waitlistConfirmation, setWaitlistConfirmation] = useState(null);
@@ -101,6 +146,43 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const [recordToDelete, setRecordToDelete] = useState(null);
   const [editingRecord, setEditingRecord] = useState(null);
   const [editRecordData, setEditRecordData] = useState({ title: '', description: '', providerId: '' });
+
+  // Specialties actually present among this practice's providers, de-duplicated
+  // case-insensitively so "Cardiology" and "cardiology" collapse to one entry.
+  const specialtyOptions = useMemo(() => {
+    const byKey = new Map();
+    providers.forEach((provider) => {
+      const specialty = providerSpecialtyOf(provider);
+      if (specialty && !byKey.has(specialty.toLowerCase())) {
+        byKey.set(specialty.toLowerCase(), specialty);
+      }
+    });
+    return [...byKey.values()].sort((a, b) => a.localeCompare(b));
+  }, [providers]);
+
+  const filteredProviders = useMemo(() => {
+    const query = providerSearchQuery.trim().toLowerCase();
+    return providers.filter((provider) => {
+      const specialty = providerSpecialtyOf(provider);
+      if (providerSpecialtyFilter && specialty.toLowerCase() !== providerSpecialtyFilter.toLowerCase()) {
+        return false;
+      }
+      if (!query) return true;
+      return `${providerNameOf(provider)} ${specialty}`.toLowerCase().includes(query);
+    });
+  }, [providers, providerSpecialtyFilter, providerSearchQuery]);
+
+  // A provider the filter has hidden must not stay selected, or the patient
+  // submits a booking against someone they can no longer see.
+  useEffect(() => {
+    if (!bookingData.providerId) return;
+    const stillListed = filteredProviders.some(
+      (provider) => String(provider.id) === String(bookingData.providerId)
+    );
+    if (!stillListed) {
+      setBookingData((prev) => ({ ...prev, providerId: '', time: '' }));
+    }
+  }, [filteredProviders, bookingData.providerId]);
 
   const { logViewAccess } = useAudit();
 
@@ -116,8 +198,27 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   // still reopens it after the patient has navigated away.
   useEffect(() => {
     if (requestedTab?.tab) setCurrentView(requestedTab.tab);
+    if (requestedTab?.appointmentId) setPendingAppointmentAction({ id: String(requestedTab.appointmentId), action: requestedTab.action || null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestedTab?.nonce]);
+
+  // An email link named one appointment: act on it once the list has loaded. A visit
+  // that is gone, past or already cancelled just leaves the patient on the list.
+  const [pendingAppointmentAction, setPendingAppointmentAction] = useState(null);
+  useEffect(() => {
+    if (!pendingAppointmentAction || !appointments.length) return;
+    const apt = appointments.find((a) => String(a.id) === pendingAppointmentAction.id);
+    setPendingAppointmentAction(null);
+    if (!apt) return;
+    const upcoming = new Date(apt.start_time || apt.startTime) > new Date() && !['cancelled', 'completed', 'no_show'].includes(String(apt.status || '').toLowerCase());
+    if (!upcoming) {
+      addNotification('info', t.appointmentNoLongerChangeable || 'That appointment can no longer be changed.');
+      return;
+    }
+    if (pendingAppointmentAction.action === 'cancel') setAppointmentToCancel(apt);
+    else if (pendingAppointmentAction.action === 'reschedule') handleEditAppointment(apt, { reschedule: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAppointmentAction, appointments]);
 
   // Keep the Messages tab badge current. Failures stay silent: an unreachable
   // count is not worth an error toast on a page showing five other things.
@@ -153,8 +254,15 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const loadWhatsAppPreference = async () => {
     if (user && user.id) {
       try {
-        const preferences = await api.getNotificationPreferences(user.id);
+        const preferences = await api.portalGetNotificationPreferences(user.id);
         const whatsappPref = preferences.find(p => p.channel_type === 'whatsapp');
+        // Email and SMS switches live in the same preferences table.
+        const byChannel = (c) => preferences.find(p => p.channel_type === c);
+        setProfileData(prev => ({
+          ...prev,
+          ...(byChannel('email') ? { email_notifications: byChannel('email').is_enabled } : {}),
+          ...(byChannel('sms') ? { sms_notifications: byChannel('sms').is_enabled } : {}),
+        }));
         if (whatsappPref) {
           setWhatsappEnabled(whatsappPref.is_enabled);
           setWhatsappPhoneNumber(whatsappPref.contact_info || user.phone || '');
@@ -184,7 +292,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         throw new Error('User not authenticated');
       }
 
-      const providersList = await api.getProviders();
+      const providersList = await api.portalGetProviders(user.id);
       console.log('Providers loaded:', providersList?.length || 0);
       setProviders(providersList || []);
       if (!providersList || providersList.length === 0) {
@@ -203,7 +311,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const fetchAppointmentTypes = async () => {
     setLoadingAppointmentTypes(true);
     try {
-      const types = await api.getAppointmentTypes();
+      const types = await api.portalGetAppointmentTypes(user.id);
       setAppointmentTypes(types || []);
       // Set default type if types are loaded and current type is default
       if (types && types.length > 0 && bookingData.type === 'General Consultation') {
@@ -227,7 +335,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const fetchWaitlist = async () => {
     setLoadingWaitlist(true);
     try {
-      const entries = await api.getMyWaitlist();
+      const entries = await api.portalGetWaitlist(user.id);
       setWaitlistEntries(entries || []);
     } catch (error) {
       console.error('Error fetching waitlist:', error);
@@ -239,7 +347,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const fetchInsurancePayers = async () => {
     setLoadingPayers(true);
     try {
-      const payers = await api.getInsurancePayers(true); // true = only active payers
+      const payers = await api.portalGetInsurancePayers(user.id); // active payers only
       setInsurancePayers(payers || []);
     } catch (error) {
       console.error('Error fetching insurance payers:', error);
@@ -252,12 +360,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const fetchPharmacyData = async () => {
     try {
       // Fetch all pharmacies for selection
-      const allPharmacies = await api.getPharmacies();
+      const allPharmacies = await api.portalGetPharmacies(user.id);
       setPharmacies(allPharmacies || []);
 
       // Fetch patient's preferred pharmacies
       if (user?.id) {
-        const patientPreferred = await api.getPatientPreferredPharmacies(user.id);
+        const patientPreferred = await api.portalGetPreferredPharmacies(user.id);
         setPreferredPharmacies(patientPreferred || []);
 
         // Set the primary preferred pharmacy as selected
@@ -295,7 +403,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const loadFeaturedOfferings = async () => {
     try {
       setLoadingOfferings(true);
-      const offerings = await api.getOfferings({ featured: true, active: true });
+      const offerings = await api.portalGetOfferings(user.id, { featured: true });
       setFeaturedOfferings(offerings || []);
     } catch (error) {
       console.error('Error loading featured offerings:', error);
@@ -313,25 +421,19 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       // Fetch appointments, medical records, diagnoses, prescriptions, and full profile for the patient
       const [appts, records, diags, presc, profile] = await Promise.all([
-        api.getAppointments().then(all => {
-          // SEC-14: do not log patient appointment records to the console.
-          // Filter appointments by patient_id
-          const filtered = all.filter(a => {
-            const appointmentPatientId = a.patient_id?.toString();
-            const userPatientId = patientId?.toString();
-            return appointmentPatientId === userPatientId;
-          });
-          return filtered;
-        }),
-        api.getMedicalRecords ? api.getMedicalRecords(patientId) : Promise.resolve([]),
-        api.getDiagnoses ? api.getDiagnoses(patientId) : Promise.resolve([]),
-        api.getPatientActivePrescriptions(patientId).catch(() => []),
+        // Portal endpoints only: each returns this patient's own rows (the old staff
+        // calls fetched every appointment in the practice and filtered here).
+        api.getPatientAppointments(patientId),
+        api.getPatientMedicalRecords(patientId),
+        api.portalGetDiagnoses(patientId).catch(() => []),
+        api.portalGetActivePrescriptions(patientId).catch(() => []),
         api.getPatientProfile(patientId).catch(() => null)
       ]);
       setAppointments(appts);
       setMedicalRecords(records);
       setDiagnoses(diags);
       setPrescriptions(presc);
+      api.portalGetSickNotes(patientId).then(setSickNotes).catch(() => setSickNotes([]));
 
       // Update profileData with the full profile from database
       if (profile) {
@@ -412,6 +514,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     loadWhatsAppPreference();
     // Load featured offerings hide preference
     loadFeaturedOfferingsPreference();
+    // Deliberate trigger: load everything when the signed-in user changes. The fetchers are
+    // new functions on every render; listing them would refetch the whole portal per render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
   const handleDismissFeaturedOfferings = () => {
@@ -444,7 +549,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     }
 
     try {
-      const result = await api.addToWaitlist({
+      const result = await api.portalAddToWaitlist(user.id, {
         providerId: bookingData.providerId,
         preferredDate: bookingData.date,
         appointmentType: bookingData.type,
@@ -475,7 +580,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
   const handleRemoveFromWaitlist = async (id) => {
     try {
-      const result = await api.removeFromWaitlist(id);
+      const result = await api.portalRemoveFromWaitlist(user.id, id);
       addNotification('success', result.message || 'Removed from waitlist');
       fetchWaitlist();
     } catch (error) {
@@ -492,14 +597,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     setLoadingSlots(true);
     try {
-      const response = await apiFetch(`/scheduling/slots/${providerId}?date=${date}`);
-      if (response.ok) {
-        const slots = await response.json();
-        setAvailableSlots(slots);
-      } else {
-        console.error('Failed to fetch available slots');
-        setAvailableSlots([]);
-      }
+      // The portal's own slot list: the same rules the booking itself is checked against.
+      const slots = await api.portalGetAppointmentSlots(user.id, { providerId, date, appointmentType: bookingData.type });
+      setAvailableSlots(Array.isArray(slots) ? slots : []);
     } catch (error) {
       console.error('Error fetching available slots:', error);
       setAvailableSlots([]);
@@ -515,7 +615,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     } else {
       setAvailableSlots([]);
     }
-  }, [bookingData.providerId, bookingData.date]);
+    // The appointment type sets the slot length. fetchAvailableSlots is recreated each render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bookingData.providerId, bookingData.date, bookingData.type]);
 
   const fetchEditAvailableSlots = async (providerId, date) => {
     if (!providerId || !date) {
@@ -525,14 +627,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     setLoadingEditSlots(true);
     try {
-      const response = await apiFetch(`/scheduling/slots/${providerId}?date=${date}`);
-      if (response.ok) {
-        const slots = await response.json();
-        setEditAvailableSlots(slots);
-      } else {
-        console.error('Failed to fetch available slots for editing');
-        setEditAvailableSlots([]);
-      }
+      // appointment_id: the slots keep this appointment's length and it never blocks its own time.
+      const slots = await api.portalGetAppointmentSlots(user.id, { providerId, date, appointmentId: editingAppointment && editingAppointment.id });
+      setEditAvailableSlots(Array.isArray(slots) ? slots : []);
     } catch (error) {
       console.error('Error fetching available slots for editing:', error);
       setEditAvailableSlots([]);
@@ -548,6 +645,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     } else {
       setEditAvailableSlots([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editAppointmentData.providerId, editAppointmentData.date, editingAppointment]);
 
   const handleAddPreferredPharmacy = async () => {
@@ -558,7 +656,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
     try {
       // Save the new preferred pharmacy (backend will delete old ones and insert new one)
-      await api.addPreferredPharmacy(user.id, selectedPharmacyId, true);
+      await api.portalAddPreferredPharmacy(user.id, selectedPharmacyId, true);
 
       // Clear current preferred pharmacies immediately to prevent showing stale data
       setPreferredPharmacies([]);
@@ -580,7 +678,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   const fetchMedicalRecords = async () => {
     try {
       const patientId = user.id;
-      const records = await (api.getMedicalRecords ? api.getMedicalRecords(patientId) : Promise.resolve([]));
+      const records = await api.getPatientMedicalRecords(patientId);
       setMedicalRecords(records);
     } catch (error) {
       console.error('Error fetching medical records:', error);
@@ -596,12 +694,18 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       const timeStr = bookingData.time; // HH:MM
       const startTimeStr = `${dateStr} ${timeStr}:00`; // YYYY-MM-DD HH:MM:SS
 
-      // Calculate end time (30 minutes later) without timezone conversion
+      // The chosen slot carries its end (the appointment type's length); 30 minutes otherwise.
+      const chosen = availableSlots.find(sl => String(sl.startTime || '').slice(0, 16) === `${dateStr}T${timeStr}`);
       const [hours, minutes] = timeStr.split(':').map(Number);
       const endMinutes = minutes + 30;
       const endHours = hours + Math.floor(endMinutes / 60);
       const endMins = endMinutes % 60;
-      const endTimeStr = `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
+      const endTimeStr = chosen && chosen.endTime
+        ? String(chosen.endTime).replace('T', ' ')
+        : `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
+      const durationMinutes = chosen && chosen.endTime
+        ? Math.round((new Date(chosen.endTime) - new Date(chosen.startTime)) / 60000)
+        : 30;
 
       const appointmentData = {
         // Send the user's id as both patient_id and user_id for backend to resolve
@@ -610,14 +714,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         provider_id: bookingData.providerId || null,
         start_time: startTimeStr,
         end_time: endTimeStr,
-        duration_minutes: 30,
+        duration_minutes: durationMinutes,
         appointment_type: bookingData.type,
         reason: bookingData.reason,
         status: 'Scheduled'
       };
 
       // SEC-14: no PHI (appointment/user objects) to the console.
-      const result = await api.createAppointment(appointmentData);
+      await api.portalBookAppointment(user.id, appointmentData);
 
       addNotification('success', t.appointmentBookedSuccessfully);
 
@@ -645,7 +749,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     }
   };
 
-  const handleEditAppointment = (appointment) => {
+  const handleEditAppointment = (appointment, { reschedule = false } = {}) => {
     // Prevent editing canceled or completed appointments
     if (appointment.status === 'cancelled' || appointment.status === 'canceled') {
       addNotification('alert', 'Cannot edit a cancelled appointment');
@@ -661,6 +765,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     const date = toLocalDateString(startTime);
     const time = startTime.toTimeString().slice(0, 5);
 
+    setRescheduleMode(reschedule);
     setEditingAppointment(appointment);
     setEditAppointmentData({
       date: date,
@@ -671,46 +776,50 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     });
   };
 
+  const closeAppointmentEditor = () => {
+    setEditingAppointment(null);
+    setRescheduleMode(false);
+    setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
+    setEditAvailableSlots([]);
+  };
+
+  // A new time or provider is a reschedule (the server checks the slot, the notice period and the
+  // practice's rules, and keeps any deposit on the same appointment); otherwise only the reason changes.
   const handleUpdateAppointment = async (e) => {
     e.preventDefault();
+    if (!editingAppointment) return;
+    const dateStr = (editAppointmentData.date || '').split('T')[0]; // YYYY-MM-DD
+    const timeStr = editAppointmentData.time; // HH:MM
+    const startTimeStr = dateStr && timeStr ? `${dateStr} ${timeStr}:00` : null; // practice clock time
+    const current = new Date(editingAppointment.start_time);
+    const currentStr = `${toLocalDateString(current)} ${current.toTimeString().slice(0, 5)}:00`;
+    const providerChanged = Boolean(editAppointmentData.providerId)
+      && String(editAppointmentData.providerId) !== String(editingAppointment.provider_id || '');
+    const moving = Boolean(startTimeStr && (startTimeStr !== currentStr || providerChanged));
     try {
-      // Format date and time without timezone conversion
-      // User selects local time, we should send exactly what they selected
-      const dateStr = editAppointmentData.date.split('T')[0]; // YYYY-MM-DD
-      const timeStr = editAppointmentData.time; // HH:MM
-      const startTimeStr = `${dateStr} ${timeStr}:00`; // YYYY-MM-DD HH:MM:SS
-
-      // Calculate end time (30 minutes later) without timezone conversion
-      const [hours, minutes] = timeStr.split(':').map(Number);
-      const endMinutes = minutes + 30;
-      const endHours = hours + Math.floor(endMinutes / 60);
-      const endMins = endMinutes % 60;
-      const endTimeStr = `${dateStr} ${String(endHours).padStart(2, '0')}:${String(endMins).padStart(2, '0')}:00`;
-
-      const appointmentData = {
-        startTime: startTimeStr,
-        endTime: endTimeStr,
-        appointmentType: editAppointmentData.type,
-        providerId: editAppointmentData.providerId || null,
-        reason: editAppointmentData.reason
-      };
-
-      await api.updatePatientAppointment(user.id, editingAppointment.id, appointmentData);
-
-      addNotification('success', t.appointmentUpdatedSuccessfully || 'Appointment updated successfully');
-
-      // Show success confirmation
-      setConfirmationMessage('Your appointment has been updated successfully!');
+      if (moving) {
+        const moved = await api.portalRescheduleAppointment(user.id, editingAppointment.id, {
+          start_time: startTimeStr,
+          ...(providerChanged ? { provider_id: editAppointmentData.providerId } : {}),
+          ...(!rescheduleMode && editAppointmentData.reason ? { reason: editAppointmentData.reason } : {}),
+        });
+        const depositNote = moved && moved.deposit && moved.deposit.carriedOver
+          ? ' Your deposit stays with this appointment.' : '';
+        addNotification('success', t.appointmentRescheduled || 'Appointment rescheduled');
+        setConfirmationMessage(`Your appointment has been moved to ${formatDate(startTimeStr.replace(' ', 'T'))} at ${formatTime(startTimeStr.replace(' ', 'T'))}.${depositNote}`);
+      } else {
+        await api.updatePatientAppointment(user.id, editingAppointment.id, { reason: editAppointmentData.reason });
+        addNotification('success', t.appointmentUpdatedSuccessfully || 'Appointment updated successfully');
+        setConfirmationMessage('Your appointment has been updated successfully!');
+      }
       setShowConfirmation(true);
-
-      // Reset editing state and refresh data
-      setEditingAppointment(null);
-      setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
-      setEditAvailableSlots([]);
+      closeAppointmentEditor();
       fetchPatientData();
     } catch (error) {
-      console.error('Error updating appointment:', error);
-      addNotification('alert', t.failedToUpdateAppointment || 'Failed to update appointment');
+      console.error('Error updating appointment:', error.message);
+      // The server says why (taken, outside hours, too close to the appointment, not allowed online).
+      addNotification('alert', error.message || t.failedToUpdateAppointment || 'Failed to update appointment');
+      if (error.conflictType) fetchEditAvailableSlots(editAppointmentData.providerId, editAppointmentData.date);
     }
   };
 
@@ -796,28 +905,17 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     if (!appointmentToCancel) return;
 
     try {
-      const response = await apiFetch(`/scheduling/cancel/${appointmentToCancel.id}`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          cancellationReason: cancellationReason || 'Patient cancelled',
-          cancelledBy: user.id
-        })
+      const result = await api.portalCancelAppointment(user.id, appointmentToCancel.id, {
+        reason: cancellationReason || 'Patient cancelled',
       });
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to cancel appointment');
-      }
+      addNotification('success', 'Appointment cancelled successfully');
 
-      const result = await response.json();
-
-      addNotification('success', result.message || 'Appointment cancelled successfully');
-
-      // Show success confirmation
-      setConfirmationMessage('Your appointment has been cancelled successfully!');
+      // Show success confirmation. A late cancellation carries the practice's fee.
+      const fee = result && result.fee;
+      setConfirmationMessage(fee && Number(fee.amount) > 0
+        ? `Your appointment has been cancelled. A late-cancellation fee of ${Number(fee.amount).toFixed(2)} applies; you will find it under Bills.`
+        : 'Your appointment has been cancelled successfully!');
       setShowConfirmation(true);
 
       // Reset state and refresh data
@@ -836,7 +934,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     e.preventDefault();
     try {
       // Update patient profile
-      const updated = await api.updatePatient(user.id, {
+      const updated = await api.updatePatientProfile(user.id, {
         first_name: profileData.first_name,
         last_name: profileData.last_name,
         phone: profileData.phone,
@@ -852,15 +950,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         current_medications: profileData.current_medications,
         language: profileData.language,
         country: profileData.country,
-        insurance_payer_id: profileData.insurance_payer_id || null,
-        email_notifications: profileData.email_notifications || false,
-        sms_notifications: profileData.sms_notifications || false
+        insurance_payer_id: profileData.insurance_payer_id || null
       });
 
       // Update preferred pharmacy if one is selected
       if (selectedPharmacyId && user?.id) {
         try {
-          await api.addPreferredPharmacy(user.id, selectedPharmacyId, true);
+          await api.portalAddPreferredPharmacy(user.id, selectedPharmacyId, true);
           // Clear and refresh pharmacy data
           setPreferredPharmacies([]);
           await fetchPharmacyData();
@@ -936,7 +1032,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     }
 
     try {
-      await api.changePassword(passwordData.currentPassword, passwordData.newPassword);
+      await api.portalChangePassword(user.id, passwordData.currentPassword, passwordData.newPassword);
 
       addNotification('success', t.passwordChangedSuccessfully || 'Password changed successfully');
       setShowChangePassword(false);
@@ -961,10 +1057,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         [notificationType]: updatedValue
       });
 
-      // Save to backend
-      await api.updatePatient(user.id, {
-        [notificationType]: updatedValue
-      });
+      // Save to backend — the portal's notification preferences, one row per channel.
+      await api.portalSetNotificationPreference(user.id,
+        notificationType === 'email_notifications' ? 'email' : 'sms', updatedValue);
 
       addNotification('success', `${notificationType === 'email_notifications' ? 'Email' : 'SMS'} notifications ${updatedValue ? 'enabled' : 'disabled'}`);
     } catch (error) {
@@ -983,7 +1078,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     setWhatsappEnabled(newValue);
 
     try {
-      await api.updateNotificationPreference(user.id, 'whatsapp', newValue, whatsappPhoneNumber);
+      await api.portalSetNotificationPreference(user.id, 'whatsapp', newValue, whatsappPhoneNumber);
       addNotification('success', `WhatsApp notifications ${newValue ? 'enabled' : 'disabled'}`);
     } catch (error) {
       console.error('Error updating WhatsApp preference:', error);
@@ -994,7 +1089,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
   const handleWhatsAppPhoneUpdate = async () => {
     try {
-      await api.updateNotificationPreference(user.id, 'whatsapp', whatsappEnabled, whatsappPhoneNumber);
+      await api.portalSetNotificationPreference(user.id, 'whatsapp', whatsappEnabled, whatsappPhoneNumber);
       addNotification('success', 'WhatsApp phone number updated');
     } catch (error) {
       console.error('Error updating WhatsApp phone:', error);
@@ -1019,7 +1114,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         </h2>
         <button
           onClick={() => setCurrentView('bookAppointment')}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 rounded-lg text-white font-medium transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-medium transition-colors"
         >
           <Plus className="w-4 h-4" />
           {t.bookAppointmentTab || 'Book Appointment'}
@@ -1040,6 +1135,16 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               {editingAppointment?.id === apt.id ? (
                 // Edit mode
                 <form onSubmit={handleUpdateAppointment} className="space-y-4">
+                  {rescheduleMode && (
+                    <div>
+                      <h3 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                        {t.rescheduleAppointment || 'Reschedule appointment'}
+                      </h3>
+                      <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                        {t.currentlyBookedFor || 'Currently'}: {formatDate(apt.start_time)} at {formatTime(apt.start_time)}
+                      </p>
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1048,12 +1153,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       <input
                         type="date"
                         value={editAppointmentData.date}
-                        onChange={(e) => setEditAppointmentData({...editAppointmentData, date: e.target.value, providerId: '', time: ''})}
+                        onChange={(e) => setEditAppointmentData({...editAppointmentData, date: e.target.value, providerId: rescheduleMode ? editAppointmentData.providerId : '', time: ''})}
                         required
                         min={new Date().toISOString().split('T')[0]}
                         className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                       />
                     </div>
+                    {!rescheduleMode && (
                     <div>
                       <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                         {t.appointmentTypeRequired}
@@ -1063,11 +1169,20 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         value={editAppointmentData.type}
                         onChange={(e) => setEditAppointmentData({...editAppointmentData, type: e.target.value})}
                       >
+                        {/* Only types the practice still offers are listed. One this booking
+                            already has that is no longer offered stays, marked, so it is kept. */}
+                        {editingAppointment?.appointment_type && appointmentTypes.length > 0
+                          && !appointmentTypes.some(type => type.name === editingAppointment.appointment_type) && (
+                          <option value={editingAppointment.appointment_type}>
+                            {`${editingAppointment.appointment_type} (${t.noLongerOffered || 'no longer offered'})`}
+                          </option>
+                        )}
                         {appointmentTypes.map(type => (
                           <option key={type.id} value={type.name}>{type.name}</option>
                         ))}
                       </ThemedSelect>
                     </div>
+                    )}
                   </div>
 
                   {/* Provider Selection - shown after date */}
@@ -1144,6 +1259,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   )}
 
                   {/* Reason for Visit */}
+                  {!rescheduleMode && (
                   <div>
                     <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                       {t.reasonForVisit}
@@ -1156,21 +1272,29 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                       className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
                     />
                   </div>
+                  )}
+                  {/* Confirm step: says plainly what will change before the move is made. */}
+                  {rescheduleMode && editAppointmentData.date && editAppointmentData.time && (
+                    <div className={`p-3 rounded-lg text-sm ${theme === 'dark' ? 'bg-blue-900/30 text-blue-200' : 'bg-blue-50 text-blue-800'}`}>
+                      {t.moveAppointmentFrom || 'Move your appointment from'} {formatDate(apt.start_time)} {formatTime(apt.start_time)} {t.to || 'to'}{' '}
+                      {formatDate(`${editAppointmentData.date}T${editAppointmentData.time}:00`)} {formatTime(`${editAppointmentData.date}T${editAppointmentData.time}:00`)}?
+                      {apt.deposit_status && apt.deposit_status !== 'none' && (
+                        <span className="block mt-1">{t.depositCarriedOver || 'Your deposit stays with this appointment.'}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+                      disabled={rescheduleMode && !editAppointmentData.time}
+                      className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 disabled:opacity-50 rounded-lg text-white font-medium transition-colors"
                     >
                       <Check className="w-4 h-4" />
-                      {t.saveChanges}
+                      {rescheduleMode ? (t.confirmNewTime || 'Confirm new time') : t.saveChanges}
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
-                        setEditingAppointment(null);
-                        setEditAppointmentData({ date: '', time: '', type: '', providerId: '', reason: '' });
-                        setEditAvailableSlots([]);
-                      }}
+                      onClick={closeAppointmentEditor}
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'}`}
                     >
                       <X className="w-4 h-4" />
@@ -1182,7 +1306,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 // View mode
                 <div className="flex justify-between items-start">
                   <div className="flex-1">
-                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.provider || 'Provider'}
                     </p>
                     <h3 className={`font-semibold text-lg ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1193,7 +1317,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         : apt.doctor || t.providerTBD}
                     </h3>
                     {apt.provider_specialization && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {apt.provider_specialization}
                       </p>
                     )}
@@ -1211,10 +1335,10 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   </div>
                   <div className="flex flex-col items-end gap-2">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      apt.status === 'scheduled' ? 'bg-blue-500/20 text-blue-400' :
-                      apt.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                      apt.status === 'cancelled' ? 'bg-red-500/20 text-red-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      apt.status === 'scheduled' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      apt.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      apt.status === 'cancelled' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {apt.status === 'scheduled' ? t.scheduled :
                        apt.status === 'cancelled' ? 'Cancelled' :
@@ -1222,6 +1346,16 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                        apt.status}
                     </span>
                     <div className="flex gap-2 mt-2">
+                      {['scheduled', 'confirmed', 'pending'].includes(apt.status) && new Date(apt.start_time) > new Date() && (
+                        <button
+                          onClick={() => handleEditAppointment(apt, { reschedule: true })}
+                          className={`flex items-center gap-1 px-3 py-2 rounded-lg text-sm transition-colors ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-blue-300' : 'bg-gray-200 hover:bg-gray-300 text-blue-700'}`}
+                          title={t.reschedule || 'Reschedule'}
+                        >
+                          <CalendarClock className="w-4 h-4" />
+                          {t.reschedule || 'Reschedule'}
+                        </button>
+                      )}
                       {apt.status !== 'cancelled' && apt.status !== 'completed' && (
                         <button
                           onClick={() => handleEditAppointment(apt)}
@@ -1274,9 +1408,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-2">
                       <span className={`px-2 py-1 rounded text-xs font-medium ${
-                        entry.status === 'active' ? 'bg-orange-500/20 text-orange-400' :
-                        entry.status === 'notified' ? 'bg-blue-500/20 text-blue-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        entry.status === 'active' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                        entry.status === 'notified' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {entry.status === 'active' ? 'Waiting' :
                          entry.status === 'notified' ? 'Notified' :
@@ -1315,6 +1449,44 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               </div>
             ))}
           </div>
+        </div>
+      )}
+    </div>
+  );
+
+  // Sick notes the practice issued — view and print. A voided one prints marked VOID.
+  // The locked PDF (print only), in a new tab.
+  const printSickNote = (n) => {
+    openPdf(() => api.portalGetSickNotePdf(user.id, n.id), `sick-note-${n.reference}.pdf`)
+      .catch((e) => addNotification('alert', e.message));
+  };
+  const renderSickNotes = () => (
+    <div className="space-y-6">
+      <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.sickNotes || 'Sick Notes'}</h2>
+      <SickNoteRequestPanel patientId={user.id} theme={theme} api={api} addNotification={addNotification}
+                            onChanged={() => api.portalGetSickNotes(user.id).then(setSickNotes).catch(() => {})} />
+      {sickNotes.length === 0 ? (
+        <div className={`text-center py-12 rounded-xl border ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
+          <FileText className={`w-12 h-12 mx-auto mb-4 ${theme === 'dark' ? 'text-slate-600' : 'text-gray-400'}`} />
+          <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>No sick notes.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {sickNotes.map((n) => (
+            <div key={n.id} className={`p-4 rounded-xl border flex flex-wrap justify-between gap-3 ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'} ${n.status === 'voided' ? 'opacity-70' : ''}`}>
+              <div className="min-w-0">
+                <div className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                  {n.fitness === 'not_fit' ? 'Not fit' : 'May be fit'} · {formatDate(n.startDate)} – {formatDate(n.endDate)} ({n.days} day{n.days === 1 ? '' : 's'})
+                  {n.status === 'voided' && <span className="ml-2 text-xs font-semibold text-red-600">VOID</span>}
+                </div>
+                <div className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{n.reference} · {n.issuerName}</div>
+              </div>
+              <button type="button" onClick={() => printSickNote(n)}
+                      className="self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium bg-teal-700 hover:bg-teal-800 text-white">
+                <FileText className="w-4 h-4" /> View / print
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </div>
@@ -1404,7 +1576,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         {!showUploadForm && (
           <button
             onClick={() => setShowUploadForm(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 rounded-lg text-white font-medium transition-colors"
           >
             <Upload className="w-4 h-4" />
             Upload Record
@@ -1414,13 +1586,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       {showUploadForm && (
         <MedicalRecordUploadForm
+          portal
           patientId={user.id}
           theme={theme}
           providers={providers}
           onSuccess={(record) => {
             setShowUploadForm(false);
             fetchMedicalRecords();
-            addNotification('success', 'Medical record uploaded successfully!');
+            addNotification('success', 'Sent to your care team. It shows in your records as "awaiting review" until the practice checks it.');
           }}
           onCancel={() => setShowUploadForm(false)}
         />
@@ -1493,7 +1666,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <div className="flex items-center gap-4">
-          <div className={`w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xl font-bold text-white`}>
+          <div className={`w-16 h-16 bg-gradient-to-br from-purple-600 to-pink-600 rounded-full flex items-center justify-center text-xl font-bold text-white`}>
             {user?.avatar || `${user?.first_name?.charAt(0) || ''}${user?.last_name?.charAt(0) || ''}`.toUpperCase()}
           </div>
           <div>
@@ -1506,7 +1679,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         {!editingProfile && (
           <button
             onClick={() => setEditingProfile(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 rounded-lg text-white font-medium transition-colors"
           >
             <Edit className="w-4 h-4" />
             {t.editProfile}
@@ -1515,13 +1688,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       </div>
 
       {/* Pending Forms Alert */}
-      {!editingProfile && pendingForms.filter(f => f.status === 'draft').length > 0 && (
+      {!editingProfile && pendingForms.filter(f => isFormOutstanding(f)).length > 0 && (
         <div className={`p-4 rounded-xl border flex items-center justify-between ${theme === 'dark' ? 'bg-teal-900/20 border-teal-700/50' : 'bg-teal-50 border-teal-200'}`}>
           <div className="flex items-center gap-3">
             <AlertCircle className="w-5 h-5 text-teal-500 flex-shrink-0" />
             <div>
               <p className={`font-semibold text-sm ${theme === 'dark' ? 'text-teal-300' : 'text-teal-800'}`}>
-                You have {pendingForms.filter(f => f.status === 'draft').length} form{pendingForms.filter(f => f.status === 'draft').length > 1 ? 's' : ''} requested — please complete them
+                You have {pendingForms.filter(f => isFormOutstanding(f)).length} form{pendingForms.filter(f => isFormOutstanding(f)).length > 1 ? 's' : ''} requested — please complete them
               </p>
               <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-teal-400' : 'text-teal-600'}`}>
                 Forms sent by your care team are waiting in your "Forms Requested" tab
@@ -1530,7 +1703,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           </div>
           <button
             onClick={() => setCurrentView('forms')}
-            className="flex items-center gap-1 px-3 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
+            className="flex items-center gap-1 px-3 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors flex-shrink-0"
           >
             Fill Now <ChevronRight className="w-4 h-4" />
           </button>
@@ -1612,6 +1785,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
 
       {editingProfile ? (
         <form onSubmit={handleUpdateProfile} className={`p-6 rounded-xl border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-gray-100/50 border-gray-300'}`}>
+          {/* Name, date of birth and email identify the patient to the practice and to sign-in:
+              the practice changes them, not the portal (the server refuses changes too). */}
+          <p id="identity-note" className={`mb-4 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+            {t.profileIdentityNote || 'To change your name, date of birth or email, contact your practice — they are how your practice and sign-in recognise you.'}
+          </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1620,8 +1798,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <input
                 type="text"
                 value={profileData.first_name || ''}
-                onChange={(e) => setProfileData({ ...profileData, first_name: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                readOnly
+                aria-describedby="identity-note"
+                className={`w-full px-4 py-2 border rounded-lg cursor-not-allowed ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-gray-100 border-gray-300 text-gray-700'}`}
               />
             </div>
             <div>
@@ -1631,8 +1810,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <input
                 type="text"
                 value={profileData.last_name || ''}
-                onChange={(e) => setProfileData({ ...profileData, last_name: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                readOnly
+                aria-describedby="identity-note"
+                className={`w-full px-4 py-2 border rounded-lg cursor-not-allowed ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-gray-100 border-gray-300 text-gray-700'}`}
               />
             </div>
             <div>
@@ -1653,8 +1833,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <input
                 type="email"
                 value={profileData.email || ''}
-                onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                readOnly
+                aria-describedby="identity-note"
+                className={`w-full px-4 py-2 border rounded-lg cursor-not-allowed ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-gray-100 border-gray-300 text-gray-700'}`}
               />
             </div>
             <div className="col-span-2">
@@ -1672,8 +1853,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <input
                 type="date"
                 value={((profileData.date_of_birth || profileData.dob) || '').split('T')[0]}
-                onChange={(e) => setProfileData({ ...profileData, date_of_birth: e.target.value, dob: e.target.value })}
-                className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
+                readOnly
+                aria-describedby="identity-note"
+                className={`w-full px-4 py-2 border rounded-lg cursor-not-allowed ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-gray-100 border-gray-300 text-gray-700'}`}
               />
             </div>
             <div>
@@ -1877,19 +2059,12 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {t.emailNotifications || 'Email Notifications'}
                 </label>
                 <button
+                  role="switch" aria-checked={!!(profileData.email_notifications)}
                   type="button"
                   onClick={() => handleNotificationToggle('email_notifications')}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    profileData.email_notifications
-                      ? 'bg-cyan-500'
-                      : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      profileData.email_notifications ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(profileData.email_notifications) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
 
@@ -1899,24 +2074,17 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {t.smsAlerts || 'SMS Alerts'}
                 </label>
                 <button
+                  role="switch" aria-checked={!!(profileData.sms_notifications)}
                   type="button"
                   onClick={() => handleNotificationToggle('sms_notifications')}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                    profileData.sms_notifications
-                      ? 'bg-cyan-500'
-                      : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      profileData.sms_notifications ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(profileData.sms_notifications) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
 
               {/* WhatsApp Notifications Toggle */}
-              <div className="space-y-3">
+              {whatsappAvailable && (<div className="space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <MessageCircle className="w-4 h-4 text-green-500" />
@@ -1925,20 +2093,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     </label>
                   </div>
                   <button
+                    role="switch" aria-checked={!!(whatsappEnabled)}
                     type="button"
                     disabled={loadingWhatsApp}
                     onClick={handleWhatsAppToggle}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                      whatsappEnabled
-                        ? 'bg-green-500'
-                        : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                    } ${loadingWhatsApp ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        whatsappEnabled ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(whatsappEnabled) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
 
@@ -1961,8 +2122,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     />
                   </div>
                 )}
-              </div>
+              </div>)}
             </div>
+          </div>
+
+          {/* WhatsApp alerts from the practice's own number (notify-only) */}
+          <div className="mt-6">
+            <WhatsAppAlertsCard api={api} theme={theme} addNotification={addNotification} />
           </div>
 
           {/* Security Section */}
@@ -2039,7 +2205,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 <button
                   type="button"
                   onClick={handleChangePassword}
-                  className="w-full px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
+                  className="w-full px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2"
                 >
                   <Lock className="w-4 h-4" />
                   {t.updatePassword || 'Update Password'}
@@ -2051,7 +2217,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           <div className="flex gap-3 mt-6">
             <button
               type="submit"
-              className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 rounded-lg text-white font-medium transition-colors"
             >
               <Check className="w-4 h-4" />
               {t.saveChanges}
@@ -2222,7 +2388,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {pharmacy.pharmacyName || pharmacy.pharmacy_name}
                       {(pharmacy.isPreferred || pharmacy.is_preferred) && (
-                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary}</span>
+                        <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">{t.primary}</span>
                       )}
                     </p>
                     <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -2268,7 +2434,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   type="button"
                   className={`px-4 py-2 rounded-lg font-medium transition-colors ${
                     selectedPharmacyId
-                      ? 'bg-cyan-500 hover:bg-cyan-600 text-white'
+                      ? 'bg-cyan-700 hover:bg-cyan-800 text-white'
                       : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   }`}
                 >
@@ -2278,6 +2444,37 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             )}
           </div>
         </div>
+      )}
+
+      {!editingProfile && (
+        <div className={`mt-6 rounded-xl p-4 border ${theme === 'dark' ? 'border-red-900/60 bg-red-950/20' : 'border-red-200 bg-red-50'}`}>
+          <h3 className={`font-semibold ${theme === 'dark' ? 'text-red-300' : 'text-red-700'}`}>Delete my account</h3>
+          <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-600'}`}>
+            Closes your portal sign-in. Your practice keeps your medical record, appointments and invoices, as the law requires.
+          </p>
+          <button
+            type="button"
+            onClick={() => setShowDeleteAccount(true)}
+            className="mt-3 px-4 py-2 rounded-lg text-sm font-medium bg-red-600 hover:bg-red-700 text-white"
+          >
+            Delete my account
+          </button>
+        </div>
+      )}
+      {showDeleteAccount && (
+        <DeleteAccountDialog
+          theme={theme}
+          api={api}
+          mode="patient"
+          patientId={user.id}
+          addNotification={addNotification}
+          onClose={() => setShowDeleteAccount(false)}
+          onDeleted={async () => {
+            try { await api.logout(); } catch (e) { /* signed out locally anyway */ }
+            api.clearToken();
+            window.location.assign('/');
+          }}
+        />
       )}
     </div>
   );
@@ -2611,7 +2808,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                     {rx.medicationName || rx.medication_name}
                   </h3>
                   {(rx.providerFirstName || rx.providerLastName || rx.providerName) && (
-                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {t.prescribedBy || 'Prescribed by'}: Dr. {rx.providerFirstName && rx.providerLastName ? `${rx.providerFirstName} ${rx.providerLastName}` : rx.providerName}
                       {rx.providerSpecialization && ` (${rx.providerSpecialization})`}
                     </p>
@@ -2646,7 +2843,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    rx.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                    rx.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {rx.status}
                   </span>
@@ -2690,44 +2887,94 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <input
               type="date"
               value={bookingData.date}
-              onChange={(e) => setBookingData({...bookingData, date: e.target.value, providerId: '', time: ''})}
+              onChange={(e) => setBookingData({...bookingData, date: e.target.value, time: ''})}
               required
               min={new Date().toISOString().split('T')[0]}
               className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-white' : 'bg-white border-gray-300 text-gray-900'}`}
             />
           </div>
 
-          {/* Step 2: Provider Selection (only after date is selected) */}
-          {bookingData.date && (
-            <div>
-              <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                2. {t.selectProvider}
-              </label>
-              {loadingProviders ? (
-                <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
-                  Loading providers...
+          {/* Step 2: Provider Selection. Not gated on the date — searching for a
+              provider by specialty is how a patient decides who to book with, so
+              it has to be reachable before they have a date in mind. */}
+          <div>
+            <label className={`block text-sm mb-2 font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+              2. {t.selectProvider}
+            </label>
+            {loadingProviders ? (
+              <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-500'}`}>
+                Loading providers...
+              </div>
+            ) : providersError ? (
+              <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
+                {providersError}. Please refresh the page or contact support.
+              </div>
+            ) : providers.length === 0 ? (
+              /* No providers and no error: the fetch never ran, because it is
+                 gated on `user` being loaded. Say so rather than rendering a
+                 search box over an empty list, which looks like broken search. */
+              <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
+                {t.failedToLoadProviders || 'Failed to load providers'}. Please refresh the page or contact support.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {/* Narrow the list before picking: by specialty, by name, or both. */}
+                <div className={`grid grid-cols-1 gap-3 ${specialtyOptions.length > 0 ? 'sm:grid-cols-2' : ''}`}>
+                  {specialtyOptions.length > 0 && (
+                    <div>
+                      <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                        <Stethoscope className="w-3 h-3 inline mr-1" />
+                        {t.filterBySpecialty || 'Filter by Specialty'}
+                      </label>
+                      <ThemedSelect
+                        theme={theme}
+                        value={providerSpecialtyFilter}
+                        onChange={(e) => setProviderSpecialtyFilter(e.target.value)}
+                      >
+                        <option value="">{t.allSpecialties || 'All Specialties'}</option>
+                        {specialtyOptions.map(specialty => (
+                          <option key={specialty} value={specialty}>{specialty}</option>
+                        ))}
+                      </ThemedSelect>
+                    </div>
+                  )}
+                  <div>
+                    <label className={`block text-xs mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                      <Search className="w-3 h-3 inline mr-1" />
+                      {t.search || 'Search'}
+                    </label>
+                    <input
+                      type="text"
+                      value={providerSearchQuery}
+                      onChange={(e) => setProviderSearchQuery(e.target.value)}
+                      placeholder={t.searchProvidersPlaceholder || 'Search by provider name or specialty...'}
+                      className={`w-full min-h-[42px] px-3 py-2 border rounded-lg outline-none transition-colors ${theme === 'dark' ? 'bg-slate-800 border-slate-600 text-white placeholder-slate-500 focus:border-blue-500' : 'bg-white border-gray-300 text-gray-900 placeholder-gray-400 focus:border-blue-500'}`}
+                    />
+                  </div>
                 </div>
-              ) : providersError ? (
-                <div className={`w-full px-4 py-2 border rounded-lg ${theme === 'dark' ? 'bg-red-900/20 border-red-700 text-red-400' : 'bg-red-50 border-red-300 text-red-600'}`}>
-                  {providersError}. Please refresh the page or contact support.
-                </div>
-              ) : (
-                <ThemedSelect
-                  theme={theme}
-                  value={bookingData.providerId}
-                  onChange={(e) => setBookingData({...bookingData, providerId: e.target.value, time: ''})}
-                  required
-                >
-                  <option value="">Select a provider</option>
-                  {providers.map(provider => (
-                    <option key={provider.id} value={provider.id}>
-                      Dr. {provider.firstName || provider.first_name} {provider.lastName || provider.last_name} {(provider.specialization || provider.specialty) ? `- ${provider.specialization || provider.specialty}` : ''}
-                    </option>
-                  ))}
-                </ThemedSelect>
-              )}
-            </div>
-          )}
+
+                {filteredProviders.length === 0 ? (
+                  <div className={`w-full px-4 py-2 border rounded-lg text-sm ${theme === 'dark' ? 'bg-slate-700 border-slate-600 text-slate-400' : 'bg-gray-100 border-gray-300 text-gray-600'}`}>
+                    {t.noProvidersMatch || 'No providers match your search'}
+                  </div>
+                ) : (
+                  <ThemedSelect
+                    theme={theme}
+                    value={bookingData.providerId}
+                    onChange={(e) => setBookingData({...bookingData, providerId: e.target.value, time: ''})}
+                    required
+                  >
+                    <option value="">Select a provider</option>
+                    {filteredProviders.map(provider => (
+                      <option key={provider.id} value={provider.id}>
+                        Dr. {providerNameOf(provider)} {providerSpecialtyOf(provider) ? `- ${providerSpecialtyOf(provider)}` : ''}
+                      </option>
+                    ))}
+                  </ThemedSelect>
+                )}
+              </div>
+            )}
+          </div>
 
           {/* Step 3: Time Slot Selection (only after provider is selected) */}
           {bookingData.providerId && bookingData.date && (
@@ -2770,11 +3017,11 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <button
                     type="button"
                     onClick={handleJoinWaitlist}
-                    className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-orange-600 hover:bg-orange-700 text-white' : 'bg-orange-500 hover:bg-orange-600 text-white'}`}
+                    className={`w-full px-4 py-2 rounded-lg font-medium transition-colors ${theme === 'dark' ? 'bg-orange-700 hover:bg-orange-800 text-white' : 'bg-orange-700 hover:bg-orange-800 text-white'}`}
                   >
                     Join Waitlist - Get notified when a slot opens
                   </button>
-                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs text-center ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     You'll be notified via email if this slot becomes available
                   </p>
                 </div>
@@ -2813,7 +3060,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
         <div className="flex gap-3 mt-6">
           <button
             type="submit"
-            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg text-white font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 rounded-lg text-white font-medium transition-colors"
           >
             <Check className="w-4 h-4" />
             {t.bookAppointmentTab}
@@ -2831,7 +3078,18 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     </div>
   );
 
-  const handleOpenForm = (submission) => {
+  // The practice's own questions come from the server (portal form-request detail); the
+  // built-in list is only a fallback for an older server.
+  const handleOpenForm = async (submission) => {
+    setActiveFormErrors({});
+    try {
+      const d = await api.portalGetFormRequest(user.id, submission.id);
+      if (d && Array.isArray(d.fields) && d.fields.length) {
+        setActivePendingForm({ submission, fields: d.fields });
+        setActiveFormData(d.submission?.form_data || submission.form_data || {});
+        return;
+      }
+    } catch (e) { /* fall back below */ }
     const template = FORM_TEMPLATES.find(t =>
       t.name === submission.template_name ||
       (submission.metadata?.template_slug && t.id === submission.metadata.template_slug)
@@ -2844,19 +3102,23 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     if (!activePendingForm) return;
     setSubmittingForm(true);
     try {
-      await api.updateFormSubmission(activePendingForm.submission.id, {
-        form_data: activeFormData,
-        status: 'submitted'
-      });
+      await api.portalSubmitForm(user.id, activePendingForm.submission.id, activeFormData);
       setPendingForms(prev => prev.map(f =>
         f.id === activePendingForm.submission.id ? { ...f, status: 'submitted', form_data: activeFormData } : f
       ));
       setActivePendingForm(null);
       setActiveFormData({});
+      setActiveFormErrors({});
       addNotification('success', `"${activePendingForm.submission.template_name}" submitted successfully`);
     } catch (err) {
       console.error('Error submitting form:', err);
-      addNotification('alert', 'Failed to submit form. Please try again.');
+      if (err.fieldErrors) {
+        // The server checked the answers: show each problem next to its question.
+        setActiveFormErrors(err.fieldErrors);
+        addNotification('alert', `Some answers need attention (${Object.keys(err.fieldErrors).length}).`);
+      } else {
+        addNotification('alert', err.message || 'Failed to submit form. Please try again.');
+      }
     } finally {
       setSubmittingForm(false);
     }
@@ -2899,8 +3161,8 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
   };
 
   const renderForms = () => {
-    const draft = pendingForms.filter(f => f.status === 'draft');
-    const submitted = pendingForms.filter(f => f.status !== 'draft');
+    const draft = pendingForms.filter(f => isFormOutstanding(f));
+    const submitted = pendingForms.filter(f => !isFormOutstanding(f));
 
     return (
       <div className="space-y-6">
@@ -2964,7 +3226,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                             </button>
                             <button
                               onClick={() => handleAcknowledgeDocument(submission)}
-                              className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
+                              className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors"
                             >
                               {submission.document_action === 'sign' ? 'Sign' : 'Confirm'}
                               <Check className="w-4 h-4" />
@@ -2973,7 +3235,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ) : (
                           <button
                             onClick={() => handleOpenForm(submission)}
-                            className="flex items-center gap-2 px-4 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg text-sm font-medium transition-colors"
+                            className="flex items-center gap-2 px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-medium transition-colors"
                           >
                             Fill Now <ChevronRight className="w-4 h-4" />
                           </button>
@@ -3036,10 +3298,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   <DynamicFormRenderer
                     fields={activePendingForm.fields}
                     formData={activeFormData}
-                    onChange={setActiveFormData}
+                    onChange={(d) => { setActiveFormData(d); if (Object.keys(activeFormErrors).length) setActiveFormErrors({}); }}
+                    errors={activeFormErrors}
                     theme={theme}
                     language="en"
                     userRole="patient"
+                    searchMedications={(q) => api.portalSearchMedications(user.id, q)}
+                    loadPayers={() => api.portalGetInsurancePayers(user.id)}
                   />
                 ) : (
                   <div className={`p-6 rounded-lg text-center ${theme === 'dark' ? 'bg-slate-800 text-slate-400' : 'bg-gray-50 text-gray-500'}`}>
@@ -3053,7 +3318,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                 <button
                   onClick={handleSubmitForm}
                   disabled={submittingForm}
-                  className="flex items-center gap-2 px-6 py-3 bg-teal-500 hover:bg-teal-600 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
+                  className="flex items-center gap-2 px-6 py-3 bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white rounded-lg font-medium transition-colors"
                 >
                   {submittingForm ? <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white" /> : <Check className="w-4 h-4" />}
                   {submittingForm ? 'Submitting...' : 'Submit Form'}
@@ -3191,7 +3456,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
               <div className="flex gap-3 pt-4">
                 <button
                   type="submit"
-                  className="flex-1 py-2 px-4 rounded-lg font-medium transition-colors bg-cyan-500 hover:bg-cyan-600 text-white"
+                  className="flex-1 py-2 px-4 rounded-lg font-medium transition-colors bg-cyan-700 hover:bg-cyan-800 text-white"
                 >
                   Save Changes
                 </button>
@@ -3250,7 +3515,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             <div className={`p-6 border-t flex gap-3 ${theme === 'dark' ? 'border-slate-700' : 'border-gray-200'}`}>
               <button
                 onClick={handleCancelAppointment}
-                className="flex-1 px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-medium transition-colors"
+                className="flex-1 px-4 py-2 bg-orange-700 hover:bg-orange-800 text-white rounded-lg font-medium transition-colors"
               >
                 Cancel Appointment
               </button>
@@ -3291,8 +3556,14 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
           { id: 'diagnoses', label: t.diagnosesTab || 'Diagnoses', icon: Activity, count: diagnoses.length },
           { id: 'prescriptions', label: t.prescriptionsTab || 'Prescriptions', icon: Pill, count: prescriptions.length },
           { id: 'records', label: t.recordsTab || 'Records', icon: FileText, count: medicalRecords.length },
-          { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => f.status === 'draft').length || null, highlight: pendingForms.filter(f => f.status === 'draft').length > 0 },
-          { id: 'messages', label: t.messages || 'Messages', icon: MessageCircle, count: unreadMessages || null, highlight: unreadMessages > 0 }
+          { id: 'sickNotes', label: t.sickNotes || 'Sick Notes', icon: FileText, count: sickNotes.length || null },
+          { id: 'bills', label: t.billsTab || 'Bills', icon: Receipt, count: null },
+          ...(part2?.protected ? [{ id: 'part2', label: t.privacyTab || 'Privacy', icon: Lock, count: null }] : []),
+          ...(portalFeatures.groupClasses ? [{ id: 'classes', label: t.classesTab || 'Classes', icon: Users, count: null }] : []),
+          ...(portalFeatures.mealPlans ? [{ id: 'mealPlan', label: t.mealPlanTab || 'Meal plan', icon: Apple, count: null }] : []),
+          ...(foodDiaryOn ? [{ id: 'foodDiary', label: t.foodDiaryTab || 'Food diary', icon: Apple, count: null }] : []),
+          { id: 'forms', label: 'Forms Requested', icon: ClipboardList, count: pendingForms.filter(f => isFormOutstanding(f)).length || null, highlight: pendingForms.filter(f => isFormOutstanding(f)).length > 0 }
+          // Messages: opened from the Messages button in the top bar (App.js → goToMessages), not a tab.
         ].map((tab) => (
           <button
             key={tab.id}
@@ -3308,7 +3579,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
             {tab.count !== null && (
               <span className={`ml-1 px-2 py-0.5 rounded-full text-xs font-medium ${
                 tab.highlight && currentView !== tab.id
-                  ? 'bg-teal-500 text-white'
+                  ? 'bg-teal-700 text-white'
                   : currentView === tab.id
                     ? `${theme === 'dark' ? 'bg-blue-500/20' : 'bg-blue-100'}`
                     : `${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`
@@ -3328,7 +3599,13 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
       {currentView === 'diagnoses' && renderDiagnoses()}
       {currentView === 'prescriptions' && renderPrescriptions()}
       {currentView === 'records' && renderMedicalRecords()}
+      {currentView === 'sickNotes' && renderSickNotes()}
       {currentView === 'forms' && renderForms()}
+      {currentView === 'classes' && portalFeatures.groupClasses && <PortalClassesPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'mealPlan' && portalFeatures.mealPlans && <PortalMealPlanPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'foodDiary' && foodDiaryOn && <PortalFoodDiaryPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
+      {currentView === 'part2' && part2?.protected && <PortalPart2Panel theme={theme} api={api} patientId={user.id} addNotification={addNotification} data={part2} onChange={setPart2} />}
+      {currentView === 'bills' && <PortalBillsPanel theme={theme} api={api} patientId={user.id} addNotification={addNotification} />}
       {currentView === 'messages' && (
         <SecureMessaging
           theme={theme}
@@ -3356,7 +3633,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                   {selectedPrescription.medicationName || selectedPrescription.medication_name}
                 </h3>
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
-                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                 }`}>
                   {selectedPrescription.status}
                 </span>

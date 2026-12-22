@@ -1,0 +1,147 @@
+{
+  "code": "gastroenterology",
+  "language": "de",
+  "label": "Gastroenterologie",
+  "description": "Startkonfiguration für eine gastroenterologische Praxis: Terminarten für Endoskopie und Sprechstunde, mit den Eingriffen und Vorbereitungshinweisen, die ein Untersuchungsprogramm braucht.",
+  "terminology": {
+    "provider": "Gastroenterologe/Gastroenterologin",
+    "providers": "Gastroenterologen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Endoscopy": {
+      "name": "Endoskopie"
+    },
+    "Inflammatory Bowel Disease": {
+      "name": "Chronisch-entzündliche Darmerkrankungen"
+    },
+    "Liver": {
+      "name": "Leber"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Upper GI Endoscopy": {
+      "name": "Gastroskopie"
+    },
+    "Colonoscopy": {
+      "name": "Koloskopie"
+    },
+    "Pre-procedure Assessment": {
+      "name": "Voruntersuchung vor dem Eingriff"
+    },
+    "Infusion Review": {
+      "name": "Infusionskontrolle"
+    }
+  },
+  "offerings": {
+    "New Patient Gastroenterology Consultation": {
+      "name": "Gastroenterologische Erstkonsultation"
+    },
+    "Follow-up Gastroenterology Consultation": {
+      "name": "Gastroenterologische Folgekonsultation"
+    },
+    "Upper GI Endoscopy, Diagnostic": {
+      "name": "Gastroskopie, diagnostisch",
+      "preparationInstructions": "Sechs Stunden vor dem Eingriff nichts essen und zwei Stunden vorher nichts trinken. Organisieren Sie bei einer Sedierung, dass Sie jemand nach Hause bringt."
+    },
+    "Upper GI Endoscopy with Biopsy": {
+      "name": "Gastroskopie mit Biopsie"
+    },
+    "Colonoscopy, Diagnostic": {
+      "name": "Koloskopie, diagnostisch",
+      "preparationInstructions": "Befolgen Sie die Anweisungen zur Darmvorbereitung genau, beginnend am Vortag. Ab dem Morgen des Vortags nur klare Flüssigkeiten. Organisieren Sie, dass Sie jemand nach Hause bringt."
+    },
+    "Colonoscopy with Biopsy": {
+      "name": "Koloskopie mit Biopsie"
+    },
+    "Colonoscopy with Polypectomy": {
+      "name": "Koloskopie mit Polypektomie"
+    },
+    "Inflammatory Bowel Disease Review": {
+      "name": "Kontrolle bei chronisch-entzündlicher Darmerkrankung"
+    },
+    "Biologic Infusion": {
+      "name": "Biologika-Infusion"
+    },
+    "Liver Clinic Review": {
+      "name": "Kontrolle in der Leber-Sprechstunde"
+    },
+    "Coeliac Disease Review": {
+      "name": "Zöliakie-Kontrolle"
+    },
+    "Helicobacter Breath Test": {
+      "name": "Helicobacter-Atemtest",
+      "preparationInstructions": "Vier Wochen vorher keine Antibiotika und zwei Wochen vorher keine säurehemmenden Medikamente. Sechs Stunden vorher nichts essen."
+    }
+  },
+  "inventoryCategories": {
+    "gi_endoscopy": {
+      "name": "Endoskopie-Zubehör"
+    },
+    "gi_bowel_prep": {
+      "name": "Darmvorbereitung"
+    },
+    "gi_biologics": {
+      "name": "Biologika"
+    },
+    "gi_sedation": {
+      "name": "Sedierungsmedikamente"
+    }
+  },
+  "formTemplates": {
+    "gastroenterology-intake": {
+      "name": "Gastroenterologische Aufnahme",
+      "fields": {
+        "symptoms": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Abdominal pain": "Bauchschmerzen",
+            "Heartburn": "Sodbrennen",
+            "Difficulty swallowing": "Schluckbeschwerden",
+            "Nausea or vomiting": "Übelkeit oder Erbrechen",
+            "Diarrhoea": "Durchfall",
+            "Constipation": "Verstopfung",
+            "Blood in stool": "Blut im Stuhl",
+            "Weight loss": "Gewichtsverlust"
+          }
+        },
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
+        "bowel_pattern": {
+          "label": "Gewohnter Stuhlgang und wie er sich verändert hat"
+        },
+        "weight_change": {
+          "label": "Ungewollte Gewichtsveränderung und über welchen Zeitraum"
+        },
+        "previous_endoscopy": {
+          "label": "Frühere Magen- oder Darmspiegelung und wann"
+        },
+        "family_bowel_cancer": {
+          "label": "Darmkrebs bei einem nahen Verwandten"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, insbesondere Blutverdünner und Entzündungshemmer"
+        },
+        "anticoagulants": {
+          "label": "Nehmen Sie einen Blutverdünner ein?",
+          "options": {
+            "No": "Nein",
+            "Yes": "Ja"
+          }
+        },
+        "alcohol": {
+          "label": "Alkohol in einer typischen Woche"
+        }
+      }
+    }
+  }
+}

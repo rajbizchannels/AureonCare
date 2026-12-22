@@ -153,7 +153,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Patient <span className="text-red-400">*</span>
+                Patient <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -172,7 +172,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Consent Type <span className="text-red-400">*</span>
+                Consent Type <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -191,7 +191,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Consent Title <span className="text-red-400">*</span>
+              Consent Title <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <input
               type="text"
@@ -220,7 +220,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
           <div>
             <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-              Consent Content <span className="text-red-400">*</span>
+              Consent Content <span className="text-red-600 dark:text-red-400">*</span>
             </label>
             <textarea
               required
@@ -236,7 +236,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Version <span className="text-red-400">*</span>
+                Version <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -251,7 +251,7 @@ const NewConsentFormForm = ({ theme, api, patients, editingConsent, onClose, onS
 
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Status <span className="text-red-400">*</span>
+                Status <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}

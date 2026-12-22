@@ -3,6 +3,7 @@ import { Plus, Edit, Trash2, Inbox, Search } from 'lucide-react';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import NewAppointmentTypeForm from '../components/forms/NewAppointmentTypeForm';
 import { useAudit } from '../hooks/useAudit';
+import AppointmentFeesPanel from '../components/scheduling/AppointmentFeesPanel';
 
 const AppointmentTypesManagementView = ({
   theme,
@@ -33,7 +34,9 @@ const AppointmentTypesManagementView = ({
   const loadAppointmentTypes = useCallback(async () => {
     try {
       setLoading(true);
-      const data = await api.getAppointmentTypes();
+      // Admins see inactive types too, so they can edit and turn them back on. Anyone the
+      // admin-only list refuses still gets the active ones.
+      const data = await api.getAllAppointmentTypes().catch(() => api.getAppointmentTypes());
       setAppointmentTypes(data || []);
     } catch (error) {
       console.error('Error loading appointment types:', error);
@@ -98,7 +101,7 @@ const AppointmentTypesManagementView = ({
         }}
         onConfirm={handleDelete}
         title="Delete Appointment Type"
-        message="Are you sure you want to delete this appointment type? This action cannot be undone."
+        message="Delete this appointment type? It will no longer be offered when booking. Appointments already booked with it keep it."
         type="danger"
         confirmText="Delete"
         cancelText="Cancel"
@@ -111,7 +114,7 @@ const AppointmentTypesManagementView = ({
               setEditingAppointmentTypeLocal(null);
               setShowFormLocal(true);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors text-white`}
           >
             <Plus className="w-4 h-4" />
             {t.createAppointmentType || 'Create Appointment Type'}
@@ -134,8 +137,10 @@ const AppointmentTypesManagementView = ({
         {showFormLocal && (
           <div className="mb-6">
             <NewAppointmentTypeForm
+              key={editingAppointmentTypeLocal ? editingAppointmentTypeLocal.id : 'new'}
               theme={theme}
               api={api}
+              editingAppointmentType={editingAppointmentTypeLocal}
               onClose={() => {
                 setShowFormLocal(false);
                 setEditingAppointmentTypeLocal(null);
@@ -168,7 +173,7 @@ const AppointmentTypesManagementView = ({
                   setEditingAppointmentTypeLocal(null);
                   setShowFormLocal(true);
                 }}
-                className="flex items-center gap-2 px-6 py-3 bg-purple-500 hover:bg-purple-600 rounded-lg transition-colors text-white font-medium"
+                className="flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg transition-colors text-white font-medium"
               >
                 <Plus className="w-5 h-5" />
                 {t.createFirstAppointmentType || 'Create Your First Appointment Type'}
@@ -233,8 +238,8 @@ const AppointmentTypesManagementView = ({
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                           apt.isActive || apt.is_active
-                            ? 'bg-green-500/20 text-green-400'
-                            : 'bg-gray-500/20 text-gray-400'
+                            ? 'bg-green-500/20 text-green-700 dark:text-green-400'
+                            : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                         }`}>
                           {apt.isActive || apt.is_active ? 'Active' : 'Inactive'}
                         </span>
@@ -264,6 +269,7 @@ const AppointmentTypesManagementView = ({
             </div>
           </div>
         )}
+        {!loading && appointmentTypes.length > 0 && <AppointmentFeesPanel theme={theme} addNotification={addNotification} />}
       </div>
     </>
   );

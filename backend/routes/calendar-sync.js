@@ -1,16 +1,51 @@
+// Calendar tokens are sealed at rest (utils/secretBox).
+const { seal, open } = require('../utils/secretBox');
 const express = require('express');
 const jwt = require('jsonwebtoken');
-const { authenticate } = require('../middleware/auth');
+const { authenticate: authenticateStaff } = require('../middleware/auth');
+const { getPortalCookie, getSessionCookie } = require('../utils/authCookies');
+const { resolvePatientActor } = require('../middleware/messagingAuth');
+const { makeTenantDb } = require('../db/requestTenantDb');
+
+/**
+ * Staff session OR patient-portal session. Calendar sync is offered in the patient portal,
+ * whose session is the HttpOnly ac_portal cookie — not a staff JWT — so `authenticate`
+ * alone answered 401 to every portal patient. A staff credential (Bearer header or staff
+ * cookie) always takes the full staff path; otherwise the portal session is resolved to
+ * its patient and practice schema, and authorizePatientAccess below still pins the
+ * patient to their own record.
+ */
+const authenticate = async (req, res, next) => {
+  const hasBearer = (req.headers.authorization || '').startsWith('Bearer ');
+  const portalToken = getPortalCookie(req);
+  if (hasBearer || getSessionCookie(req) || !portalToken) return authenticateStaff(req, res, next);
+  try {
+    const pool = req.app.locals.pool;
+    const actor = await resolvePatientActor(pool, portalToken);
+    if (!actor) return res.status(401).json({ error: 'Invalid or expired portal session' });
+    req.user = { id: actor.id, role: 'patient', email: actor.email };
+    req.tenant = { practiceId: null, tenantId: actor.tenantId, schemaName: actor.schemaName };
+    req.db = makeTenantDb(pool, actor.schemaName, req.res);
+    next();
+  } catch (e) {
+    console.error('[calendar-sync] portal session check failed:', e.message);
+    res.status(500).json({ error: 'Authentication failed' });
+  }
+};
 const router = express.Router();
 const { google } = require('googleapis');
 
 const JWT_SECRET = process.env.AC_TK_S;
 
+const { googleClientId } = require('../utils/oauthClientIds');
+const { sendDbError } = require('../utils/dbErrors');
+
 // ─── Configuration ───────────────────────────────────────────────────────────
-// AC_GG_CID / AC_GG_CSK  Google OAuth client id + secret (Calendar API enabled)
+// REACT_APP_GG_CID      Google OAuth client id (AC_GG_CID still accepted as a fallback)
+// AC_GG_CSK             Google OAuth client secret (Calendar API enabled)
 // AC_GG_URI              OAuth redirect URI registered on that client
 // AC_FE_URL              frontend origin the callback returns the patient to
-const GOOGLE_CLIENT_ID = process.env.AC_GG_CID;
+const GOOGLE_CLIENT_ID = googleClientId();
 const GOOGLE_CLIENT_SECRET = process.env.AC_GG_CSK;
 const GOOGLE_REDIRECT_URI =
   process.env.AC_GG_URI ||
@@ -21,7 +56,7 @@ const isConfigured = () => Boolean(GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET);
 
 if (!isConfigured()) {
   console.warn(
-    '[calendar-sync] AC_GG_CID / AC_GG_CSK are not set — Google Calendar sync is disabled'
+    '[calendar-sync] REACT_APP_GG_CID / AC_GG_CSK are not set — Google Calendar sync is disabled'
   );
 }
 
@@ -67,18 +102,10 @@ const authorizePatientAccess = async (req, res, next) => {
       return next();
     }
 
-    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const owned = await pool.query(
-      'SELECT 1 FROM patients WHERE id = $1 AND user_id = $2',
-      [patientId, req.user.id]
-    );
-
-    if (owned.rows.length === 0) {
-      return res.status(403).json({ error: 'Access denied for this patient record' });
-    }
-
-    req.patientId = patientId;
-    next();
+    // patients.id = users.id (migration 023) and patients no longer has a user_id column:
+    // the lookup that used to be here failed with 42703 and answered 500. A patient may
+    // only ever act on their own record, which the equality check above already allowed.
+    return res.status(403).json({ error: 'Access denied for this patient record' });
   } catch (error) {
     console.error('Error authorizing patient access:', error);
     res.status(500).json({ error: 'Authorization check failed' });
@@ -92,11 +119,11 @@ const authorizePatientAccess = async (req, res, next) => {
  * record and bind their Google account to it.
  */
 const signOAuthState = (patientId, userId) =>
-  jwt.sign({ patientId: String(patientId), uid: String(userId) }, JWT_SECRET, { expiresIn: '10m' });
+  jwt.sign({ patientId: String(patientId), uid: String(userId) }, JWT_SECRET, { expiresIn: '10m', algorithm: 'HS256' });
 
 const verifyOAuthState = (state) => {
   try {
-    return jwt.verify(state, JWT_SECRET);
+    return jwt.verify(state, JWT_SECRET, { algorithms: ['HS256'] }); // SEC-11
   } catch (err) {
     return null;
   }
@@ -181,8 +208,8 @@ router.get('/callback', async (req, res) => {
         patientId,
         'google_calendar',
         userInfo.data.id,
-        tokens.access_token,
-        tokens.refresh_token || null,
+        seal(tokens.access_token),
+        seal(tokens.refresh_token || null),
         tokens.expiry_date ? new Date(tokens.expiry_date) : null,
         JSON.stringify(userInfo.data)
       ]
@@ -243,6 +270,8 @@ router.delete('/disconnect/:patientId', authenticate, authorizePatientAccess, as
     res.json({ message: 'Google Calendar disconnected successfully' });
   } catch (error) {
     console.error('Error disconnecting calendar:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to disconnect calendar')) return;
     res.status(500).json({ error: 'Failed to disconnect calendar' });
   }
 });
@@ -269,7 +298,8 @@ router.post('/sync-appointment', authenticate, requireGoogleConfig, authorizePat
       return res.status(404).json({ error: 'Google Calendar not connected' });
     }
 
-    const { access_token, refresh_token } = authResult.rows[0];
+    const access_token = open(authResult.rows[0].access_token);
+    const refresh_token = open(authResult.rows[0].refresh_token);
 
     // Scoped to the patient, so one patient can never sync another's appointment.
     const appointmentResult = await pool.query(
@@ -299,7 +329,8 @@ router.post('/sync-appointment', authenticate, requireGoogleConfig, authorizePat
       calendarId: 'primary',
       requestBody: {
         summary: providerName ? `Appointment with Dr. ${providerName}` : 'Medical appointment',
-        description: appointment.reason || 'Medical appointment',
+        // No visit reason in an outside calendar (it can be clinical): time and clinician only.
+        description: 'Appointment booked through AureonCare',
         start: {
           dateTime: new Date(appointment.start_time).toISOString(),
           timeZone: appointment.timezone || 'America/New_York'
@@ -333,6 +364,8 @@ router.post('/sync-appointment', authenticate, requireGoogleConfig, authorizePat
     });
   } catch (error) {
     console.error('Error syncing appointment to calendar:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to sync appointment to calendar')) return;
     res.status(500).json({ error: 'Failed to sync appointment to calendar' });
   }
 });
@@ -365,8 +398,68 @@ router.put('/auto-sync/:patientId', authenticate, authorizePatientAccess, async 
     });
   } catch (error) {
     console.error('Error updating auto-sync setting:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update auto-sync setting')) return;
     res.status(500).json({ error: 'Failed to update auto-sync setting' });
   }
 });
 
+/**
+ * After an appointment moves: move the event the patient synced to their Google Calendar
+ * (its id is kept in the appointment's notes by /sync-appointment). Best-effort and silent: no
+ * Google client, no connection or no synced event means there is nothing to move, and a failure
+ * must never undo the move itself. `db` is the tenant-scoped handle.
+ */
+async function moveSyncedEvent(db, appointment) {
+  try {
+    if (!isConfigured() || !appointment || !appointment.patient_id) return { moved: false, reason: 'not_configured' };
+    const m = /Google Calendar Event ID: (\S+)/.exec(String(appointment.notes || ''));
+    if (!m) return { moved: false, reason: 'not_synced' };
+    const { rows: [auth] } = await db.query(
+      `SELECT access_token, refresh_token FROM social_auth WHERE patient_id = $1 AND provider = 'google_calendar'`, [appointment.patient_id]);
+    if (!auth) return { moved: false, reason: 'not_connected' };
+    const oauth2Client = getOAuth2Client();
+    oauth2Client.setCredentials({ access_token: open(auth.access_token), refresh_token: open(auth.refresh_token) });
+    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+    const tz = appointment.timezone || 'America/New_York';
+    await calendar.events.patch({
+      calendarId: 'primary',
+      eventId: m[1],
+      requestBody: {
+        start: { dateTime: new Date(appointment.start_time).toISOString(), timeZone: tz },
+        end: { dateTime: new Date(appointment.end_time).toISOString(), timeZone: tz },
+      },
+    });
+    return { moved: true };
+  } catch (e) {
+    console.warn('[calendar-sync] could not move the synced event:', e.message);
+    return { moved: false, reason: 'error' };
+  }
+}
+
+/**
+ * After an appointment is cancelled: remove the event the patient synced to their Google
+ * Calendar. Best-effort and silent, like moveSyncedEvent.
+ */
+async function removeSyncedEvent(db, appointment) {
+  try {
+    if (!isConfigured() || !appointment || !appointment.patient_id) return { removed: false, reason: 'not_configured' };
+    const m = /Google Calendar Event ID: (\S+)/.exec(String(appointment.notes || ''));
+    if (!m) return { removed: false, reason: 'not_synced' };
+    const { rows: [auth] } = await db.query(
+      `SELECT access_token, refresh_token FROM social_auth WHERE patient_id = $1 AND provider = 'google_calendar'`, [appointment.patient_id]);
+    if (!auth) return { removed: false, reason: 'not_connected' };
+    const oauth2Client = getOAuth2Client();
+    oauth2Client.setCredentials({ access_token: open(auth.access_token), refresh_token: open(auth.refresh_token) });
+    const calendar = google.calendar({ version: 'v3', auth: oauth2Client });
+    await calendar.events.delete({ calendarId: 'primary', eventId: m[1] });
+    return { removed: true };
+  } catch (e) {
+    console.warn('[calendar-sync] could not remove the synced event:', e.message);
+    return { removed: false, reason: 'error' };
+  }
+}
+
 module.exports = router;
+module.exports.moveSyncedEvent = moveSyncedEvent;
+module.exports.removeSyncedEvent = removeSyncedEvent;

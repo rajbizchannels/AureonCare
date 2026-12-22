@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Edit, Trash2, Send, Calendar, Inbox, Search } from 'lucide-react';
+import { Plus, Edit, Trash2, Inbox, Search } from 'lucide-react';
 import NewCampaignForm from '../components/forms/NewCampaignForm';
 import { useAudit } from '../hooks/useAudit';
 
@@ -150,7 +150,7 @@ const CampaignsManagementView = ({
                 setEditingCampaignLocal(null);
                 setShowFormLocal(true);
               }}
-              className="flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 rounded-lg transition-colors text-white font-medium"
+              className="flex items-center gap-2 px-6 py-3 bg-red-600 hover:bg-red-700 rounded-lg transition-colors text-white font-medium"
             >
               <Plus className="w-5 h-5" />
               {t.createFirstCampaign || 'Create Your First Campaign'}
@@ -194,9 +194,9 @@ const CampaignsManagementView = ({
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        campaign.status === 'sent' ? 'bg-green-500/20 text-green-400' :
-                        campaign.status === 'scheduled' ? 'bg-blue-500/20 text-blue-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        campaign.status === 'sent' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        campaign.status === 'scheduled' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {campaign.status || 'draft'}
                       </span>

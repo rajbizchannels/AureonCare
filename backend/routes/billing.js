@@ -1,6 +1,15 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
+const { sendDbError } = require('../utils/dbErrors');
+const { requireModulePermission } = require('../middleware/modulePermissions');
 const router = express.Router();
+
+// Payments follow Accounts → Payments in Roles & Permissions: by default admin and billing_manager
+// record and void, other staff may only look.
+const canViewPayments = requireModulePermission('accounts', 'payments', 'view');
+const canRecordPayments = requireModulePermission('accounts', 'payments', 'create');
+const canEditPayments = requireModulePermission('accounts', 'payments', 'edit');
+const canVoidPayments = requireModulePermission('accounts', 'payments', 'delete');
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 
@@ -67,7 +76,11 @@ router.get('/quotes/:id', async (req, res) => {
       return res.status(404).json({ error: 'Quote not found' });
     }
     const itemsResult = await pool.query(
-      'SELECT * FROM billing_quote_items WHERE quote_id = $1 ORDER BY sort_order',
+      // The line keeps its own description; offering_status says whether the service it was
+      // billed from has since been turned off or deleted, so the screen can mark it.
+      `SELECT it.*, CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END AS offering_status
+         FROM billing_quote_items it LEFT JOIN healthcare_offerings ho ON ho.id = it.offering_id
+        WHERE it.quote_id = $1 ORDER BY it.sort_order`,
       [req.params.id]
     );
     const quote = toCamelCase(quoteResult.rows[0]);
@@ -121,6 +134,8 @@ router.post('/quotes', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating quote:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create quote')) return;
     res.status(500).json({ error: 'Failed to create quote' });
   } finally {
     client.release();
@@ -187,6 +202,8 @@ router.put('/quotes/:id', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error updating quote:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update quote')) return;
     res.status(500).json({ error: 'Failed to update quote' });
   } finally {
     client.release();
@@ -204,6 +221,8 @@ router.delete('/quotes/:id', async (req, res) => {
     res.json({ message: 'Quote deleted successfully' });
   } catch (error) {
     console.error('Error deleting quote:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete quote')) return;
     res.status(500).json({ error: 'Failed to delete quote' });
   }
 });
@@ -263,6 +282,8 @@ router.post('/quotes/:id/convert', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error converting quote to invoice:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to convert quote to invoice')) return;
     res.status(500).json({ error: 'Failed to convert quote to invoice' });
   } finally {
     client.release();
@@ -322,7 +343,11 @@ router.get('/invoices/:id', async (req, res) => {
       return res.status(404).json({ error: 'Invoice not found' });
     }
     const itemsResult = await pool.query(
-      'SELECT * FROM billing_invoice_items WHERE invoice_id = $1 ORDER BY sort_order',
+      // The line keeps its own description; offering_status says whether the service it was
+      // billed from has since been turned off or deleted, so the screen can mark it.
+      `SELECT it.*, CASE WHEN ho.deleted_at IS NOT NULL THEN 'deleted' WHEN ho.is_active = false THEN 'inactive' END AS offering_status
+         FROM billing_invoice_items it LEFT JOIN healthcare_offerings ho ON ho.id = it.offering_id
+        WHERE it.invoice_id = $1 ORDER BY it.sort_order`,
       [req.params.id]
     );
     const invoice = toCamelCase(invoiceResult.rows[0]);
@@ -336,7 +361,10 @@ router.get('/invoices/:id', async (req, res) => {
 
 // Create invoice
 router.post('/invoices', async (req, res) => {
-  const { patientId, providerId, quoteId, status, issueDate, dueDate, subtotal, discountAmount, taxAmount, totalAmount, notes, terms, diagnosisIds, offeringIds, couponId, items } = req.body;
+  const { patientId, providerId, quoteId, status, issueDate, dueDate, subtotal, discountAmount, taxAmount, totalAmount, terms, diagnosisIds, offeringIds, couponId } = req.body;
+  let { notes, items } = req.body;
+  // Member pricing and paid deposits apply automatically (opt out per invoice): services/memberPricing.js.
+  let adjusted = null;
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const client = await req.app.locals.pool.connect();
   try {
@@ -345,12 +373,35 @@ router.post('/invoices', async (req, res) => {
     const _schema = (req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '')) ? req.tenant.schemaName : 'public';
     await client.query(`SET LOCAL search_path TO ${_schema}, public, control`);
     const invoiceNumber = (await client.query('SELECT generate_invoice_number() AS num')).rows[0].num;
-    const total = totalAmount || 0;
+    let total = totalAmount || 0;
+    let sub = subtotal || 0;
+    let disc = discountAmount || 0;
+    if (patientId && Array.isArray(items) && items.length && !quoteId) {
+      const MP = require('../services/memberPricing');
+      const before = items.map((l) => (l.total != null ? Number(l.total) : MP.lineTotal(l)));
+      adjusted = await MP.adjustNewInvoice(client, patientId, items, {
+        appointmentId: req.body.appointmentId || null,
+        memberPricing: req.body.applyMemberPricing !== false,
+        deposits: req.body.applyDeposits !== false,
+      });
+      if (adjusted.changed) {
+        const r2 = (n) => Math.round(n * 100) / 100;
+        const oldSum = before.reduce((a, b) => a + b, 0);
+        const newSum = adjusted.items.reduce((a, l) => a + Number(l.total || 0), 0);
+        const depositPart = -adjusted.items.filter((l) => Number(l.unitPrice) < 0).reduce((a, l) => a + Number(l.total || 0), 0);
+        const delta = oldSum - newSum;
+        sub = r2(Number(sub) - depositPart);
+        disc = r2(Number(disc) + (delta - depositPart));
+        total = r2(Math.max(Number(total) - delta, 0));
+        items = adjusted.items;
+        notes = [notes, ...adjusted.notes].filter(Boolean).join(' ');
+      }
+    }
     const invoiceResult = await client.query(`
       INSERT INTO billing_invoices (invoice_number, quote_id, patient_id, provider_id, status, issue_date, due_date, subtotal, discount_amount, tax_amount, total_amount, amount_paid, balance_due, notes, terms, diagnosis_ids, offering_ids, coupon_id)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 0, $11, $12, $13, $14, $15, $16)
       RETURNING *
-    `, [invoiceNumber, quoteId, patientId, providerId, status || 'draft', issueDate || new Date(), dueDate, subtotal || 0, discountAmount || 0, taxAmount || 0, total, notes, terms, diagnosisIds || [], offeringIds || [], couponId]);
+    `, [invoiceNumber, quoteId, patientId, providerId, status || 'draft', issueDate || new Date(), dueDate, sub, disc, taxAmount || 0, total, notes, terms, diagnosisIds || [], offeringIds || [], couponId]);
 
     const invoice = invoiceResult.rows[0];
     if (items && items.length > 0) {
@@ -362,6 +413,9 @@ router.post('/invoices', async (req, res) => {
         `, [invoice.id, item.description, item.quantity || 1, item.unitPrice, item.discountPercent || 0, item.total, item.offeringId, item.diagnosisId, item.cptCode, item.icdCode, i]);
       }
     }
+    if (adjusted && adjusted.changed && adjusted.depositAppointmentIds.length) {
+      await require('../services/appointmentFees').markApplied(client, adjusted.depositAppointmentIds, invoice.id);
+    }
     await client.query('COMMIT');
 
     const fullResult = await pool.query(`
@@ -372,13 +426,144 @@ router.post('/invoices', async (req, res) => {
       LEFT JOIN users u ON i.provider_id = u.id
       WHERE i.id = $1
     `, [invoice.id]);
-    res.status(201).json(toCamelCase(fullResult.rows[0]));
+    res.status(201).json({ ...toCamelCase(fullResult.rows[0]), adjustments: adjusted && adjusted.changed ? adjusted.notes : [] });
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating invoice:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create invoice')) return;
     res.status(500).json({ error: 'Failed to create invoice' });
   } finally {
     client.release();
+  }
+});
+
+// A card payment link for what is still owed (Stripe Checkout on the practice's own connected
+// account — services/stripeConnect.js). Opening a new link expires the previous one.
+router.post('/invoices/:id/pay-link', async (req, res) => {
+  const { fail, appUrl } = require('./cardPayments');
+  try {
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const done = `${appUrl()}/pay/done`;
+    const out = await require('../services/stripeConnect').createPayLink(req.app.locals.pool, req.db, practiceId, req.params.id,
+      { successUrl: `${done}?status=paid`, cancelUrl: `${done}?status=cancelled` });
+    res.json(out);
+  } catch (e) { fail(res, e, 'create the pay link'); }
+});
+
+// ── Payments taken at the desk or by bank (cash, cheque, bank transfer, other) ──────────────
+// services/manualPayments.js. Card payments come from Stripe and are refunded there.
+const MP = require('../services/manualPayments');
+const paymentFail = (res, e, what) => {
+  if (e.statusCode) {
+    return res.status(e.statusCode).json({ error: e.message, ...(e.field ? { field: e.field } : {}), ...(e.code ? { code: e.code } : {}),
+      ...(e.balanceDue != null ? { balanceDue: e.balanceDue } : {}) });
+  }
+  console.error(`[billing] ${what}:`, e.message);
+  if (sendDbError(res, e, `Failed to ${what}`)) return;
+  return res.status(500).json({ error: `Failed to ${what}` });
+};
+const actorOf = (req) => ({ id: req.user && req.user.id, email: req.user && req.user.email, role: req.user && req.user.role, ip: req.ip });
+async function practiceZone(req) {
+  try {
+    const { rows: [p] } = await req.db.query('SELECT timezone FROM public.practices WHERE id::text = $1::text', [req.tenant && req.tenant.practiceId]);
+    return p && p.timezone;
+  } catch (_) { return null; }
+}
+
+router.get('/invoices/:id/payments', canViewPayments, async (req, res) => {
+  try { res.json(await MP.list(req.db, req.params.id)); } catch (e) { paymentFail(res, e, 'load the payments'); }
+});
+router.post('/invoices/:id/payments', canRecordPayments, async (req, res) => {
+  try {
+    res.status(201).json(await MP.record(req.db, req.params.id, req.body, actorOf(req), { tz: await practiceZone(req) }));
+  } catch (e) { paymentFail(res, e, 'record the payment'); }
+});
+const voidHandler = async (req, res) => {
+  try {
+    const reason = (req.body && req.body.reason) || req.query.reason;
+    res.json(await MP.voidPayment(req.db, req.params.id, req.params.paymentId, reason, actorOf(req)));
+  } catch (e) { paymentFail(res, e, 'void the payment'); }
+};
+router.post('/invoices/:id/payments/:paymentId/void', canVoidPayments, voidHandler);
+// Card-present payments on the practice's Stripe Terminal readers (services/cardPresent.js).
+const practiceOf = (req) => (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+router.get('/card-readers', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').listReaders(req.app.locals.pool, practiceOf(req))); }
+  catch (e) { require('./cardPayments').fail(res, e, 'list the card readers'); }
+});
+router.post('/invoices/:id/card-present', canRecordPayments, async (req, res) => {
+  try { res.status(201).json(await require('../services/cardPresent').startReaderPayment(req.app.locals.pool, req.db, practiceOf(req), req.params.id, req.body || {})); }
+  catch (e) { if (e.field) return paymentFail(res, e, 'send the payment to the reader'); require('./cardPayments').fail(res, e, 'send the payment to the reader'); }
+});
+// Tap to Pay on the phone (Stripe Terminal SDK in the app): a connection token for the practice's
+// account and location, then a card_present PaymentIntent to collect against. Status and cancel
+// share the reader routes below.
+router.post('/terminal/connection-token', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').connectionToken(req.app.locals.pool, practiceOf(req))); }
+  catch (e) { require('./cardPayments').fail(res, e, 'start Tap to Pay'); }
+});
+router.post('/invoices/:id/tap-to-pay', canRecordPayments, async (req, res) => {
+  try { res.status(201).json(await require('../services/cardPresent').startTapToPay(req.app.locals.pool, req.db, practiceOf(req), req.params.id, req.body || {})); }
+  catch (e) { if (e.field) return paymentFail(res, e, 'start the Tap to Pay payment'); require('./cardPayments').fail(res, e, 'start the Tap to Pay payment'); }
+});
+router.get('/invoices/:id/card-present/:intentId', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').readerPaymentStatus(req.app.locals.pool, practiceOf(req), req.params.id, req.params.intentId, req.query.readerId)); }
+  catch (e) { require('./cardPayments').fail(res, e, 'check the reader payment'); }
+});
+router.post('/invoices/:id/card-present/:intentId/cancel', canRecordPayments, async (req, res) => {
+  try { res.json(await require('../services/cardPresent').cancelReaderPayment(req.app.locals.pool, practiceOf(req), req.params.id, req.params.intentId, (req.body || {}).readerId)); }
+  catch (e) { require('./cardPayments').fail(res, e, 'cancel the reader payment'); }
+});
+router.delete('/invoices/:id/payments/:paymentId', canVoidPayments, voidHandler);
+
+// The invoice as a plain PDF, to give or send to the patient.
+router.get('/invoices/:id/pdf', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.invoiceData(req.app.locals.pool, req.db, practiceId, req.params.id);
+    const pdf = await D.renderInvoice(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="invoice-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message.replace('A superbill is made from', 'An invoice PDF is made from') });
+    console.error('[billing] invoice pdf:', e.message);
+    res.status(500).json({ error: 'Failed to build the invoice' });
+  }
+});
+
+// Superbill for one invoice (self-pay / out-of-network reimbursement). ?format=json for the data.
+router.get('/invoices/:id/superbill', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.superbillData(req.app.locals.pool, req.db, practiceId, req.params.id);
+    if (req.query.format === 'json') return res.json(data);
+    const pdf = await D.renderSuperbill(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="superbill-${data.invoice.invoice_number}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error building superbill:', e);
+    res.status(500).json({ error: 'Failed to build the superbill' });
+  }
+});
+
+// Patient statement over a period (?from=YYYY-MM-DD&to=YYYY-MM-DD, default: this year). ?format=json for the data.
+router.get('/patients/:patientId/statement', async (req, res) => {
+  try {
+    const D = require('../services/billingDocuments');
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const data = await D.statementData(req.app.locals.pool, req.db, practiceId, req.params.patientId, { from: req.query.from, to: req.query.to });
+    if (req.query.format === 'json') return res.json(data);
+    const pdf = await D.renderStatement(data);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="statement-${data.patient.mrn || data.patient.id}-${data.to}.pdf"`, 'Cache-Control': 'no-store' });
+    res.send(pdf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error building statement:', e);
+    res.status(500).json({ error: 'Failed to build the statement' });
   }
 });
 
@@ -445,6 +630,8 @@ router.put('/invoices/:id', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error updating invoice:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update invoice')) return;
     res.status(500).json({ error: 'Failed to update invoice' });
   } finally {
     client.release();
@@ -462,6 +649,8 @@ router.delete('/invoices/:id', async (req, res) => {
     res.json({ message: 'Invoice deleted successfully' });
   } catch (error) {
     console.error('Error deleting invoice:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete invoice')) return;
     res.status(500).json({ error: 'Failed to delete invoice' });
   }
 });
@@ -533,6 +722,8 @@ router.post('/coupons/validate', async (req, res) => {
     res.json({ ...toCamelCase(coupon), calculatedDiscount: discount });
   } catch (error) {
     console.error('Error validating coupon:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to validate coupon')) return;
     res.status(500).json({ error: 'Failed to validate coupon' });
   }
 });
@@ -553,6 +744,8 @@ router.post('/coupons', async (req, res) => {
     if (error.code === '23505') {
       return res.status(400).json({ error: 'Coupon code already exists' });
     }
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create coupon')) return;
     res.status(500).json({ error: 'Failed to create coupon' });
   }
 });
@@ -586,6 +779,8 @@ router.put('/coupons/:id', async (req, res) => {
     res.json(toCamelCase(result.rows[0]));
   } catch (error) {
     console.error('Error updating coupon:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update coupon')) return;
     res.status(500).json({ error: 'Failed to update coupon' });
   }
 });
@@ -601,6 +796,8 @@ router.delete('/coupons/:id', async (req, res) => {
     res.json({ message: 'Coupon deleted successfully' });
   } catch (error) {
     console.error('Error deleting coupon:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete coupon')) return;
     res.status(500).json({ error: 'Failed to delete coupon' });
   }
 });
@@ -646,7 +843,8 @@ router.get('/payments', async (req, res) => {
 });
 
 // Create billing payment
-router.post('/payments', async (req, res) => {
+// Gated like the invoice payment routes: any signed-in staff member could record a payment here.
+router.post('/payments', canRecordPayments, async (req, res) => {
   const { invoiceId, patientId, amount, paymentMethod, paymentDate, status, transactionId, referenceNumber, notes } = req.body;
   const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
   const client = await req.app.locals.pool.connect();
@@ -690,6 +888,8 @@ router.post('/payments', async (req, res) => {
   } catch (error) {
     await client.query('ROLLBACK');
     console.error('Error creating billing payment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create billing payment')) return;
     res.status(500).json({ error: 'Failed to create billing payment' });
   } finally {
     client.release();
@@ -697,7 +897,7 @@ router.post('/payments', async (req, res) => {
 });
 
 // Update billing payment
-router.put('/payments/:id', async (req, res) => {
+router.put('/payments/:id', canEditPayments, async (req, res) => {
   const { amount, paymentMethod, paymentDate, status, transactionId, referenceNumber, notes } = req.body;
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -720,12 +920,14 @@ router.put('/payments/:id', async (req, res) => {
     res.json(toCamelCase(result.rows[0]));
   } catch (error) {
     console.error('Error updating billing payment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update billing payment')) return;
     res.status(500).json({ error: 'Failed to update billing payment' });
   }
 });
 
 // Delete billing payment
-router.delete('/payments/:id', async (req, res) => {
+router.delete('/payments/:id', canVoidPayments, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query('DELETE FROM billing_payments WHERE id = $1 RETURNING *', [req.params.id]);
@@ -735,6 +937,8 @@ router.delete('/payments/:id', async (req, res) => {
     res.json({ message: 'Billing payment deleted successfully' });
   } catch (error) {
     console.error('Error deleting billing payment:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete billing payment')) return;
     res.status(500).json({ error: 'Failed to delete billing payment' });
   }
 });

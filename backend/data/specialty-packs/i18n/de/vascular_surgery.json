@@ -1,0 +1,142 @@
+{
+  "code": "vascular_surgery",
+  "language": "de",
+  "label": "Gefäßchirurgie",
+  "description": "Startkonfiguration für eine gefäßchirurgische Einrichtung: Terminarten für Sprechstunde und Duplexsonographie, mit einem Katalog für arterielle und venöse Erkrankungen sowie Aneurysma-Überwachung.",
+  "terminology": {
+    "provider": "Gefäßchirurg/Gefäßchirurgin",
+    "providers": "Gefäßchirurgen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Arterial Disease": {
+      "name": "Arterielle Erkrankungen"
+    },
+    "Venous Disease": {
+      "name": "Venenerkrankungen"
+    },
+    "Surveillance": {
+      "name": "Verlaufskontrolle"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Duplex Ultrasound": {
+      "name": "Duplexsonographie"
+    },
+    "Aneurysm Surveillance": {
+      "name": "Aneurysma-Überwachung"
+    },
+    "Varicose Vein Procedure": {
+      "name": "Krampfaderbehandlung"
+    },
+    "Wound and Ulcer Clinic": {
+      "name": "Wund- und Ulkussprechstunde"
+    }
+  },
+  "offerings": {
+    "New Patient Vascular Consultation": {
+      "name": "Gefäßchirurgische Erstkonsultation"
+    },
+    "Follow-up Vascular Consultation": {
+      "name": "Gefäßchirurgische Folgekonsultation"
+    },
+    "Carotid Duplex Ultrasound": {
+      "name": "Duplexsonographie der Halsschlagadern"
+    },
+    "Venous Duplex Ultrasound": {
+      "name": "Venöse Duplexsonographie"
+    },
+    "Ankle Brachial Pressure Index": {
+      "name": "Knöchel-Arm-Index"
+    },
+    "Claudication Assessment": {
+      "name": "Abklärung Claudicatio intermittens"
+    },
+    "Abdominal Aortic Aneurysm Surveillance": {
+      "name": "Überwachung Bauchaortenaneurysma"
+    },
+    "Varicose Vein Assessment": {
+      "name": "Abklärung Krampfadern"
+    },
+    "Endovenous Ablation": {
+      "name": "Endovenöse Ablation",
+      "preparationInstructions": "Tragen Sie eine weite Hose oder einen Rock. Danach erhalten Sie Kompressionsstrümpfe, die Sie in der Regel ein bis zwei Wochen tragen."
+    },
+    "Leg Ulcer Assessment": {
+      "name": "Abklärung Ulcus cruris"
+    },
+    "Compression Bandaging": {
+      "name": "Kompressionsverband"
+    },
+    "Diabetic Foot Vascular Review": {
+      "name": "Gefäßkontrolle diabetischer Fuß"
+    }
+  },
+  "inventoryCategories": {
+    "vasc_compression": {
+      "name": "Kompressionsverbände und -strümpfe"
+    },
+    "vasc_ablation": {
+      "name": "Ablations-Verbrauchsmaterial"
+    },
+    "vasc_dressings": {
+      "name": "Wundauflagen für Ulzera"
+    }
+  },
+  "formTemplates": {
+    "vascular-intake": {
+      "name": "Gefäßchirurgische Aufnahme",
+      "fields": {
+        "main_problem": {
+          "label": "Was führt Sie zu uns?",
+          "options": {
+            "Leg pain on walking": "Beinschmerzen beim Gehen",
+            "Leg pain at rest": "Beinschmerzen in Ruhe",
+            "Varicose veins": "Krampfadern",
+            "Leg ulcer": "Offenes Bein (Ulcus cruris)",
+            "Swelling": "Schwellung",
+            "Aneurysm follow-up": "Aneurysma-Nachsorge",
+            "Cold or discoloured foot": "Kalter oder verfärbter Fuß"
+          }
+        },
+        "walking_distance": {
+          "label": "Wie weit können Sie gehen, bevor Sie wegen der Schmerzen stehen bleiben müssen?"
+        },
+        "rest_pain": {
+          "label": "Weckt Sie der Schmerz nachts auf?"
+        },
+        "ulcer_duration": {
+          "label": "Falls Sie eine Wunde (Ulkus) haben: seit wann besteht sie?"
+        },
+        "risk_factors": {
+          "label": "Trifft eines der folgenden zu?",
+          "options": {
+            "Smoker": "Raucher",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Diabetes": "Diabetes",
+            "High blood pressure": "Bluthochdruck",
+            "High cholesterol": "Erhöhtes Cholesterin",
+            "Previous heart attack or stroke": "Früherer Herzinfarkt oder Schlaganfall"
+          }
+        },
+        "dvt_history": {
+          "label": "Hatten Sie schon einmal eine Thrombose im Bein oder eine Lungenembolie?"
+        },
+        "previous_vascular": {
+          "label": "Frühere Gefäßoperationen oder Stents"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich Blutverdünner"
+        }
+      }
+    }
+  }
+}

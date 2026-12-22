@@ -136,7 +136,9 @@ const PW = 'A-Strong-Passphrase!23';
   check('a verification token is issued', Boolean(claim.body && claim.body.verification_token));
 
   const dupe = await api('POST', '/api/team-access/domains', { domain: DOMAIN }, auth(B.token));
-  check('a second practice cannot claim the same domain', dupe.status === 409);
+  // Migration 127: several practices may register a domain nobody has verified; only one
+  // can verify it (checked below, once A has).
+  check('a second practice may register the same unverified domain', dupe.status === 201);
 
   // ── Before verification, the claim grants nothing ──────────────────────────
   const early = await api('POST', '/api/team-access/join',
@@ -157,6 +159,9 @@ const PW = 'A-Strong-Passphrase!23';
 
   const crossVerify = await api('POST', `/api/team-access/domains/${claim.body.id}/verify`, {}, auth(B.token));
   check('another practice cannot verify this claim', crossVerify.status === 404);
+  TXT[DOMAIN].push([dupe.body.verification_token]);
+  const secondVerify = await api('POST', `/api/team-access/domains/${dupe.body.id}/verify`, {}, auth(B.token));
+  check('a second practice cannot verify a domain another practice verified', secondVerify.status === 409);
 
   // ── Self-service signup, pending approval ─────────────────────────────────
   const lookup = await api('GET', `/api/team-access/lookup?email=nurse_${RUN}@${DOMAIN}`);
@@ -364,6 +369,34 @@ const PW = 'A-Strong-Passphrase!23';
     const post = await tdb.query('SELECT 1 AS x');
     check('ordinary queries work again after COMMIT', post.rows[0].x === 1);
     tdb.release();
+  }
+
+  // ── The feature must not break sign-in where it was never migrated ────────
+  // resolveDomainClaim runs on the social sign-in path. When migration 080 has not been
+  // applied, letting 42P01 escape turned "no domain claims exist" into a 500 on every
+  // Google and Microsoft login without an invite. The rename is inside a transaction, so
+  // only this connection sees the table disappear.
+  {
+    const { resolveDomainClaim } = require(path.join(BACKEND, 'services/domainJoin.js'));
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('ALTER TABLE public.practice_domains RENAME TO practice_domains_absent');
+      let threw = null, value;
+      try { value = await resolveDomainClaim(c, `anyone_${RUN}@${DOMAIN}`); }
+      catch (e) { threw = e.code || e.message; }
+      check('an unmigrated database does not break the domain lookup', threw === null);
+      check('and it reports no claim, so sign-in proceeds', value === null);
+      await c.query('ROLLBACK');
+    } finally { c.release(); }
+
+    // The real error classes must still surface — swallowing everything would hide a
+    // genuine fault behind "nobody has claimed this domain".
+    const broken = { query: async () => { const e = new Error('permission denied'); e.code = '42501'; throw e; } };
+    let propagated = null;
+    try { await resolveDomainClaim(broken, `anyone_${RUN}@${DOMAIN}`); }
+    catch (e) { propagated = e.code; }
+    check('a permission error is NOT swallowed', propagated === '42501');
   }
 
   // ── Report ────────────────────────────────────────────────────────────────

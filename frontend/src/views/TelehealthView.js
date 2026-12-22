@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Video, Calendar, Users, Clock, ExternalLink, Plus, Play, Settings, Zap, X, AlertCircle, ClipboardList, ChevronDown, ChevronUp } from 'lucide-react';
+import { Video, Calendar, Clock, ExternalLink, Plus, Play, Settings, Zap, X, AlertCircle, ClipboardList, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatDate, formatTime } from '../utils/formatters';
 import { getTranslations } from '../config/translations';
 import { useApp } from '../context/AppContext';
@@ -257,7 +257,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
     } finally {
       setLaunchingMeeting(false);
     }
-  }, [api, addNotification, activeProvider]);
+  }, [api, addNotification, activeProvider, fetchSessions]);
 
   const getUpcomingSessions = () => {
     return sessions.filter(s =>
@@ -273,9 +273,6 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
     ).sort((a, b) => new Date(b.end_time || b.start_time) - new Date(a.end_time || a.start_time));
   };
 
-  const getRecentSessions = () => {
-    return getCompletedSessions().slice(0, 5);
-  };
 
   const getAvailableAppointments = () => {
     const existingAppointmentIds = sessions.map(s => s.appointment_id);
@@ -296,7 +293,6 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
     return patient ? `${patient.first_name} ${patient.last_name}` : (t.unknownPatient || 'Unknown Patient');
   };
 
-  const isZoomActive = activeProvider?.provider_type === 'zoom';
   const upcomingSessions = getUpcomingSessions();
   const completedSessions = getCompletedSessions();
   const recentSessions = completedSessions.slice(0, 5);
@@ -402,7 +398,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                   {meetingError.message}
                 </p>
                 {meetingError.isCredentialError && (
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     The telehealth account must be connected by an administrator in Admin Panel &gt; Telehealth Integrations.
                   </p>
                 )}
@@ -426,7 +422,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                     setMeetingError(null);
                     setCurrentModule && setCurrentModule('admin');
                   }}
-                  className="flex-1 px-6 py-3 rounded-lg font-medium text-white transition-colors bg-yellow-500 hover:bg-yellow-600"
+                  className="flex-1 px-6 py-3 rounded-lg font-medium text-white transition-colors bg-yellow-700 hover:bg-yellow-800"
                 >
                   <div className="flex items-center justify-center gap-2">
                     <Settings className="w-4 h-4" />
@@ -447,14 +443,14 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
             <button
               onClick={handleLaunchInstantMeeting}
               disabled={launchingMeeting}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg text-white font-medium transition-all shadow-sm disabled:opacity-60"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 rounded-lg text-white font-medium transition-all shadow-sm disabled:opacity-60"
             >
               <Zap className="w-4 h-4" />
               {launchingMeeting ? 'Launching...' : `Instant ${providerLabel(activeProvider.provider_type)}`}
             </button>
             <button
               onClick={() => setShowNewSessionForm(!showNewSessionForm)}
-              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-white font-medium transition-colors"
+              className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg text-white font-medium transition-colors"
             >
               <Plus className="w-4 h-4" />
               {t.newSession || 'New Session'}
@@ -501,7 +497,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
               </div>
               {enabledProviders.length > 1 && (
                 <span className={`text-xs px-2 py-1 rounded-full ${
-                  theme === 'dark' ? 'bg-purple-500/20 text-purple-400' : 'bg-purple-100 text-purple-700'
+                  theme === 'dark' ? 'bg-purple-500/20 text-purple-700 dark:text-purple-400' : 'bg-purple-100 text-purple-700'
                 }`}>
                   Patient preference enabled
                 </span>
@@ -593,7 +589,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-cyan-500"></div>
                   </div>
                 ) : availableAppointments.length === 0 ? (
-                  <p className={`text-sm text-center py-4 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm text-center py-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     {t.noAppointmentsAvailable || 'No upcoming appointments available for telehealth sessions.'}
                   </p>
                 ) : (
@@ -619,7 +615,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                       </div>
                       <button
                         onClick={() => handleCreateSession(appointment.id, appointment.patient_id, appointment.provider_id)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700"
                       >
                         <Video className="w-4 h-4" />
                         {t.createSession || 'Create Session'}
@@ -682,7 +678,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                       {formatDate(session.start_time)} at {formatTime(session.start_time)}
                       {session.duration_minutes && ` · ${session.duration_minutes} ${t.min || 'min'}`}
                       {session.provider_type && (
-                        <span className={`ml-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                        <span className={`ml-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                           via {providerLabel(session.provider_type)}
                         </span>
                       )}
@@ -692,14 +688,14 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 <div className="flex items-center gap-2">
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                     session.session_status === 'scheduled'
-                      ? 'bg-blue-500/20 text-blue-400'
-                      : 'bg-green-500/20 text-green-400'
+                      ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
+                      : 'bg-green-500/20 text-green-700 dark:text-green-400'
                   }`}>
                     {session.session_status}
                   </span>
                   <button
                     onClick={() => handleJoinSession(session.id)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-blue-500 hover:bg-blue-600"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg text-white text-sm font-medium transition-colors bg-blue-600 hover:bg-blue-700"
                   >
                     <Play className="w-4 h-4" />
                     {session.provider_type === 'zoom' ? 'Launch Zoom' : (t.join || 'Join')}
@@ -771,7 +767,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 <button
                   onClick={handleLaunchInstantMeeting}
                   disabled={launchingMeeting}
-                  className="px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 rounded-lg font-medium transition-all text-white shadow-sm disabled:opacity-60"
+                  className="px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-600 hover:from-blue-700 hover:to-blue-700 rounded-lg font-medium transition-all text-white shadow-sm disabled:opacity-60"
                 >
                   <div className="flex items-center gap-2">
                     <Zap className="w-4 h-4" />
@@ -780,7 +776,7 @@ const TelehealthView = ({ theme, api, appointments, patients, addNotification, s
                 </button>
                 <button
                   onClick={() => setShowNewSessionForm(true)}
-                  className="px-6 py-3 bg-green-500 hover:bg-green-600 rounded-lg font-medium transition-colors text-white"
+                  className="px-6 py-3 bg-green-700 hover:bg-green-800 rounded-lg font-medium transition-colors text-white"
                 >
                   {t.createFirstSession || 'Create First Session'}
                 </button>

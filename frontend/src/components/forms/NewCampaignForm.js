@@ -35,7 +35,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings({ active: true });
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);
@@ -81,7 +81,9 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
 
   const handleActualSubmit = async () => {
     setLoading(true);
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     const campaignData = {
       name: formData.name.trim(),
@@ -175,7 +177,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             {/* Campaign Name */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.campaignName || 'Campaign Name'} <span className="text-red-400">*</span>
+                {t.campaignName || 'Campaign Name'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -190,7 +192,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             {/* Email Subject */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                {t.emailSubject || 'Email Subject'} <span className="text-red-400">*</span>
+                {t.emailSubject || 'Email Subject'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -301,7 +303,7 @@ const NewCampaignForm = ({ theme, api, onClose, onSuccess, addNotification, t, e
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
               disabled={loading}
             >
               {loading ? (

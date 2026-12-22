@@ -1,13 +1,21 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
+const { requireModuleAccess } = require('../middleware/modulePermissions');
 const router = express.Router();
 const { auditPhiRead } = require('../middleware/phiAccessLog');
 router.use(authenticate);
+// Fine-grained permissions, enforced. The method decides the action (GET=view,
+// POST=create, PUT/PATCH=edit, DELETE=delete); an administrator edits this under
+// Admin Panel -> Roles & Permissions. Absent grants fall back to the role defaults in
+// utils/permissionRegistry.js, so this changes nothing until somebody edits something.
+router.use(requireModuleAccess('clinical', 'prescriptions'));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const WhatsAppService = require('../services/whatsappService');
-const vendorIntegrationManager = require('../services/vendorIntegrations');
+// SEC-37: vendor clients are per practice — resolved from this request's tenant.
+const { vendorsFor } = require('../services/vendorIntegrations');
 const fhirTrackingIntegration = require('../services/fhirTrackingIntegration');
 const notificationService = require('../services/notificationService');
+const { sendDbError } = require('../utils/dbErrors');
 
 // Helper function to convert snake_case to camelCase
 const toCamelCase = (obj) => {
@@ -19,34 +27,54 @@ const toCamelCase = (obj) => {
   return newObj;
 };
 
-// Helper function to check if ePrescribing schema is available
-let ePrescribingAvailable = null;
-const checkEPrescribingSchema = async (pool) => {
-  if (ePrescribingAvailable !== null) {
-    return ePrescribingAvailable;
-  }
-
+// Is the ePrescribing schema (pharmacies etc.) available to THIS request?
+// Resolved through the request's own search_path: since the schema-per-tenant cutover the
+// tables live in each practice's schema, and the old `table_schema = 'public'` test answered
+// false for every practice — so Send/Cancel eRx always returned 501. Only a positive answer is
+// cached (per schema), so a practice migrated later is picked up without a restart.
+const ePrescribingSchemas = new Set();
+const checkEPrescribingSchema = async (pool, req) => {
+  const key = (req && req.tenant && req.tenant.schemaName) || 'default';
+  if (ePrescribingSchemas.has(key)) return true;
   try {
-    // Check if pharmacies table exists
-    const result = await pool.query(`
-      SELECT EXISTS (
-        SELECT FROM information_schema.tables
-        WHERE table_schema = 'public'
-        AND table_name = 'pharmacies'
-      );
-    `);
-    ePrescribingAvailable = result.rows[0].exists;
-    return ePrescribingAvailable;
+    const result = await pool.query(`SELECT to_regclass('pharmacies') IS NOT NULL AS ok`);
+    const ok = Boolean(result.rows[0] && result.rows[0].ok);
+    if (ok) ePrescribingSchemas.add(key);
+    return ok;
   } catch (error) {
     console.error('Error checking ePrescribing schema:', error);
-    ePrescribingAvailable = false;
     return false;
   }
 };
 
+/**
+ * The records a SCRIPT message is built from: the chart (patients), the prescriber (users)
+ * and the chosen pharmacy. The patient is read from `patients`; the old create path read
+ * `users`, which holds staff, so every NewRx went out without the patient's details.
+ */
+async function loadRxRecords(pool, prescription, pharmacyId) {
+  const [patient, provider, pharmacy] = await Promise.all([
+    pool.query('SELECT * FROM patients WHERE id::text = $1::text', [prescription.patient_id]).then((r) => r.rows[0] || {}),
+    pool.query('SELECT id, first_name, last_name, phone, email, npi, dea_number FROM users WHERE id::text = $1::text', [prescription.provider_id]).then((r) => r.rows[0] || {}),
+    pharmacyId
+      ? pool.query('SELECT * FROM pharmacies WHERE id::text = $1::text', [pharmacyId]).then((r) => r.rows[0] || null)
+      : Promise.resolve(null),
+  ]);
+  return { patient, provider, pharmacy };
+}
+
+/** A Surescripts refusal or missing data as a 422 body a prescriber can act on. */
+const erxProblem = (vendorResponse) => ({
+  error: vendorResponse.missing
+    ? 'This prescription cannot be sent electronically yet.'
+    : `Surescripts did not accept the prescription: ${vendorResponse.error || 'unknown error'}`,
+  missing: vendorResponse.missing || undefined,
+  vendorErrors: vendorResponse.errors || undefined,
+});
+
 // Helper function to ensure diagnosis_id column exists
 let diagnosisIdColumnChecked = false;
-// SEC-05: schema creation moved to migrations/tenant/001_adopt_runtime_created_tables.sql.
+// SEC-05: schema creation moved to migrations/history/tenant/001_adopt_runtime_created_tables.sql.
 // Creating tables at request time made an empty copy inside the caller's tenant schema
 // (hiding the real data) and required DDL privileges the app should not hold. Kept as a
 // no-op so existing call sites are unchanged; run the migrations to provision the tables.
@@ -57,7 +85,7 @@ router.get('/', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patient_id, provider_id, status, erx_status } = req.query;
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     let query;
     if (hasEPrescribing) {
@@ -126,6 +154,72 @@ router.get('/', async (req, res) => {
 });
 
 // Get single prescription
+// GET /api/prescriptions/print?ids=a,b — one locked PDF of a patient's prescriptions (drug-list or
+// typed in by hand), on the practice letterhead with a signature line (services/prescriptionPdf.js).
+router.get('/print', async (req, res) => {
+  try {
+    const ids = String(req.query.ids || '').split(',').map((x) => x.trim()).filter(Boolean);
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const buf = await require('../services/prescriptionPdf').pdf(req.app.locals.pool, req.db || req.app.locals.pool, practiceId, ids);
+    res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="prescription.pdf"', 'Cache-Control': 'no-store' });
+    res.send(buf);
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error printing prescriptions:', e.message);
+    res.status(500).json({ error: 'Failed to print the prescription' });
+  }
+});
+
+// POST /api/prescriptions/email { ids: [...], to, recipient: 'pharmacy'|'patient', note? } — emails the printed
+// prescription (locked PDF) as an attachment. The email body names no medicine; every send is audited.
+router.post('/email', async (req, res) => {
+  try {
+    const b = req.body || {};
+    const ids = Array.isArray(b.ids) ? b.ids.map(String) : [];
+    const to = String(b.to || '').trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) return res.status(400).json({ error: 'Enter a valid email address.' });
+    const recipient = b.recipient === 'patient' ? 'patient' : 'pharmacy';
+    const pool = req.db || req.app.locals.pool;
+    const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+    const P = require('../services/prescriptionPdf');
+    const ctx = await P.load(req.app.locals.pool, pool, practiceId, ids);
+    if (recipient === 'pharmacy' && ctx.patient && ctx.patient.id) {
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId: ctx.patient.id, purpose: 'treatment', recipient: `Pharmacy (${to})`, description: 'Prescription PDF emailed',
+        scope: { entries: ids.map((id) => ({ table: 'prescriptions', id })), diagnosisCodes: ctx.rows.map((r) => r.diagnosis_code).filter(Boolean) } }); }
+      catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+    }
+    ctx.erx = await P.erxCodes(ctx.rows);
+    const buf = await P.render(ctx);
+    const N = require('../services/notificationService');
+    const practice = ctx.practice.name || 'Your practice';
+    const who = recipient === 'patient' ? `${ctx.patient.first_name || ''}`.trim() : '';
+    const note = b.note ? `<br><br>${N.escapeHtml(String(b.note).slice(0, 500))}` : '';
+    const html = N.buildEmailHtml('Prescription', '#0f766e', `Hello${who ? ` ${N.escapeHtml(who)}` : ''},`,
+      recipient === 'patient'
+        ? `Your prescription from ${N.escapeHtml(practice)} is attached as a PDF.${note}`
+        : `${N.escapeHtml(practice)} has sent a prescription for you to dispense. It is attached as a PDF; please contact the practice with any questions.${note}`, []);
+    const out = await N.sendEmail(to, `Prescription from ${practice}`, html, {
+      attachments: [{ filename: 'prescription.pdf', content: buf, contentType: 'application/pdf' }],
+    });
+    if (out && out.sent === false) {
+      return res.status(503).json({ error: out.reason === 'smtp_not_configured' ? 'Email is not set up on this server, so the prescription was not sent. Print it instead.' : `Not sent: ${out.reason}` });
+    }
+    try {
+      await pool.query(
+        `INSERT INTO audit_logs (user_id, user_email, user_role, ip_address, user_agent, action_type, resource_type, resource_name, resource_id,
+                                 action_description, module, patient_id, status, metadata)
+         VALUES ($1,$2,$3,$4,$5,'email','prescription','Prescription',$6,$7,'EHR',$8,'success',$9)`,
+        [req.user.id, req.user.email || null, req.user.role || null, req.ip, req.get('user-agent'), ids[0],
+          `Emailed ${ids.length} prescription(s) to the ${recipient}`, ctx.rows[0].patient_id, JSON.stringify({ ids, recipient, to })]);
+    } catch (e) { console.error('[prescriptions] email audit failed:', e.message); }
+    res.json({ sent: true, to, count: ids.length });
+  } catch (e) {
+    if (e.statusCode) return res.status(e.statusCode).json({ error: e.message });
+    console.error('Error emailing prescriptions:', e.message);
+    res.status(500).json({ error: 'Failed to email the prescription' });
+  }
+});
+
 router.get('/:id', auditPhiRead('prescription'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -173,6 +267,11 @@ router.post('/', async (req, res) => {
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    if (req.body.sendToVendor) {
+      try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${medicationName || 'a medication'}`,
+        scope: { flagged: req.body.part2_protected === true, entries: diagnosisId ? [{ table: 'diagnosis', id: diagnosisId }] : [], diagnosisCodes: req.body.diagnosisCode ? [req.body.diagnosisCode] : [] } }); }
+      catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+    }
     await ensureDiagnosisIdColumn(pool);
     const result = await pool.query(
       `INSERT INTO prescriptions (
@@ -202,6 +301,11 @@ router.post('/', async (req, res) => {
     );
 
     const prescription = result.rows[0];
+    // 42 CFR Part 2: a prescription from the SUD program, marked as it is written.
+    if (req.body.part2_protected === true) {
+      await pool.query('UPDATE prescriptions SET part2_protected = true WHERE id = $1', [prescription.id]).catch(() => {});
+      prescription.part2_protected = true;
+    }
 
     // Initialize FHIR tracking for prescription
     try {
@@ -269,48 +373,14 @@ router.post('/', async (req, res) => {
     }
 
     // Send to Surescripts if enabled and send_to_vendor is requested
-    if (req.body.sendToVendor && vendorIntegrationManager.isVendorEnabled('surescripts')) {
+    if (req.body.sendToVendor && (await vendorsFor(req)).isVendorEnabled('surescripts')) {
       try {
-        // Get full patient and provider details for Surescripts
-        const patientResult = await pool.query(
-          'SELECT * FROM users WHERE id = $1',
-          [patientId]
-        );
-        const providerResult = await pool.query(
-          'SELECT * FROM users WHERE id = $1',
-          [providerId]
-        );
-
-        // Get pharmacy details if pharmacy_id is provided
-        let pharmacyInfo = null;
-        if (req.body.pharmacyId) {
-          const pharmacyResult = await pool.query(
-            'SELECT * FROM pharmacies WHERE id = $1',
-            [req.body.pharmacyId]
-          );
-          if (pharmacyResult.rows.length > 0) {
-            pharmacyInfo = pharmacyResult.rows[0];
-          }
-        }
-
-        const surescripts = vendorIntegrationManager.getSurescripts();
-
-        const vendorPrescription = {
-          ...prescription,
-          patient_id: patientId,
-          provider_id: providerId,
-          patient: patientResult.rows[0],
-          provider: providerResult.rows[0],
-          pharmacy: pharmacyInfo,
-          ndc_code: ndcCode,
-          medication_name: medicationName,
-          quantity: quantity,
-          refills: refills,
-          instructions: instructions,
-          allow_substitutions: substitutionAllowed
-        };
-
+        const { patient: rxPatient, provider: rxProvider, pharmacy: pharmacyInfo } =
+          await loadRxRecords(pool, prescription, req.body.pharmacyId);
+        const surescripts = (await vendorsFor(req)).getSurescripts();
+        const vendorPrescription = { prescription, patient: rxPatient, provider: rxProvider, pharmacy: pharmacyInfo || {} };
         const vendorResponse = await surescripts.sendPrescription(vendorPrescription);
+        if (vendorResponse.missing) prescription.vendor_missing = vendorResponse.missing;
 
         if (vendorResponse.success) {
           // Update prescription with vendor information
@@ -320,7 +390,8 @@ router.post('/', async (req, res) => {
               vendor_prescription_id = $1,
               vendor_status = $2,
               sent_to_vendor_at = $3,
-              vendor_response = $4
+              vendor_response = $4,
+              erx_message_id = $1
             WHERE id = $5
           `, [
             vendorResponse.vendorId,
@@ -334,8 +405,8 @@ router.post('/', async (req, res) => {
           prescription.vendor_status = vendorResponse.status;
 
           // Log transaction
-          await vendorIntegrationManager.logTransaction('surescripts', 'prescription_send', {
-            request: vendorPrescription,
+          await (await vendorsFor(req)).logTransaction('surescripts', 'prescription_send', {
+            request: { messageId: vendorResponse.messageId, xml: vendorResponse.request },
             response: vendorResponse.response,
             status: 'success',
             externalId: vendorResponse.vendorId,
@@ -359,8 +430,8 @@ router.post('/', async (req, res) => {
           }
         } else {
           // Log failed transaction
-          await vendorIntegrationManager.logTransaction('surescripts', 'prescription_send', {
-            request: vendorPrescription,
+          await (await vendorsFor(req)).logTransaction('surescripts', 'prescription_send', {
+            request: { messageId: vendorResponse.messageId, xml: vendorResponse.request || null, missing: vendorResponse.missing || null },
             response: vendorResponse.response,
             status: 'failed',
             error: vendorResponse.error,
@@ -405,7 +476,19 @@ router.post('/', async (req, res) => {
       }
     }
 
-    res.status(201).json(toCamelCase(prescription));
+    // Psychiatry: a medicine that needs monitoring (clozapine, lithium, valproate, carbamazepine, an
+    // antipsychotic) starts its monitoring plan, unless one is already running.
+    let monitoringStarted = [];
+    try {
+      const practiceId = (req.tenant && req.tenant.practiceId) || (req.user && req.user.practice_id);
+      const f = await require('../services/clinicalFeatures').practiceFeatures(req.app.locals.pool, practiceId);
+      if (f.medicationMonitoring && req.db) {
+        monitoringStarted = await require('../services/medMonitoring').autoStart(req.db,
+          { patientId, medicationName, prescriptionId: prescription.id, providerId }, req.user && req.user.id);
+      }
+    } catch (e) { if (e.code !== '42P01') console.error('[prescriptions] monitoring auto-start:', e.message); }
+
+    res.status(201).json({ ...toCamelCase(prescription), monitoringStarted });
 
     // Send notifications (non-blocking)
     notificationService.dispatch(pool, 'prescription.created', {
@@ -415,6 +498,8 @@ router.post('/', async (req, res) => {
     }).catch(() => {});
   } catch (error) {
     console.error('Error creating prescription:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create prescription')) return;
     res.status(500).json({ error: 'Failed to create prescription' });
   }
 });
@@ -477,6 +562,8 @@ router.put('/:id', async (req, res) => {
     res.json(toCamelCase(updatedPrescription));
   } catch (error) {
     console.error('Error updating prescription:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update prescription')) return;
     res.status(500).json({ error: 'Failed to update prescription' });
   }
 });
@@ -497,6 +584,8 @@ router.delete('/:id', async (req, res) => {
     res.json({ message: 'Prescription deleted successfully' });
   } catch (error) {
     console.error('Error deleting prescription:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete prescription')) return;
     res.status(500).json({ error: 'Failed to delete prescription' });
   }
 });
@@ -507,12 +596,16 @@ router.delete('/:id', async (req, res) => {
 router.post('/:id/send-erx', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     if (!hasEPrescribing) {
       return res.status(501).json({
         error: 'ePrescribing functionality not available',
-        message: 'Please run migration 015 to enable ePrescribing features'
+        // Written for whoever ends up reading it on screen. The migration number is
+        // an internal detail: it tells a prescriber nothing they can act on and makes
+        // the product look unfinished. The 501 status is what clients branch on, and
+        // the server log below carries the detail an administrator needs.
+        message: 'ePrescribing is not enabled for this practice yet. Please contact your administrator.'
       });
     }
 
@@ -529,20 +622,70 @@ router.post('/:id/send-erx', async (req, res) => {
     }
 
     const prescription = prescriptionResult.rows[0];
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId: prescription.patient_id, purpose: 'treatment', recipient: 'Pharmacy (e-prescription)', description: `Prescription for ${prescription.medication_name || 'a medication'}`,
+      scope: { entries: [{ table: 'prescriptions', id: prescription.id }, ...(prescription.diagnosis_id ? [{ table: 'diagnosis', id: prescription.diagnosis_id }] : [])],
+        diagnosisCodes: prescription.diagnosis_code ? [prescription.diagnosis_code] : [] } }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
+
+    // A prescription typed in by hand (not from the drug list, e.g. a herbal formula) has no NDC and
+    // cannot go over the e-prescribing network: it is printed instead.
+    if (!prescription.ndc_code) {
+      return res.status(422).json({ error: 'This prescription was typed in by hand, so it cannot be sent electronically. Print it instead.', code: 'typed_prescription' });
+    }
+
+    // With Surescripts switched on, the prescription is sent as an NCPDP SCRIPT NewRx and is
+    // only marked sent when the network accepts it. Missing data or a network Error is a 422
+    // the prescriber can act on, and nothing is marked sent. Without Surescripts the old
+    // behaviour stays: the send is recorded and queued, and the answer says it was not
+    // transmitted.
+    const vendors = await vendorsFor(req);
+    let transmitted = null;
+    if (vendors.isVendorEnabled('surescripts')) {
+      const records = await loadRxRecords(pool, prescription, pharmacyId || prescription.pharmacy_id);
+      const vendorResponse = await vendors.getSurescripts().sendPrescription({
+        ...records, pharmacy: records.pharmacy || {}, prescription, prescriberDea: prescriberDeaNumber,
+      });
+      await vendors.logTransaction('surescripts', 'prescription_send', {
+        request: { messageId: vendorResponse.messageId || null, xml: vendorResponse.request || null, missing: vendorResponse.missing || null },
+        response: vendorResponse.response || null,
+        status: vendorResponse.success ? 'success' : 'failed',
+        error: vendorResponse.success ? null : vendorResponse.error,
+        externalId: vendorResponse.messageId || null,
+        internalReferenceId: prescription.id,
+        patientId: prescription.patient_id,
+      });
+      if (!vendorResponse.success) {
+        await pool.query(
+          `UPDATE prescriptions SET erx_error_message = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2`,
+          [vendorResponse.error || null, req.params.id]);
+        if (vendorResponse.missing || vendorResponse.errors) return res.status(422).json(erxProblem(vendorResponse));
+        return res.status(502).json({ error: vendorResponse.error || 'Could not reach Surescripts. Nothing was sent.' });
+      }
+      transmitted = vendorResponse;
+    }
 
     // Update prescription with pharmacy and eRx status
-    const erxMessageId = `ERX-${Date.now()}-${req.params.id}`;
+    const erxMessageId = transmitted ? transmitted.messageId : `ERX-${Date.now()}-${req.params.id}`;
     const result = await pool.query(`
       UPDATE prescriptions SET
         pharmacy_id = $1,
         prescriber_dea_number = $2,
         erx_message_id = $3,
-        erx_status = 'sent',
+        erx_status = $5,
         erx_sent_date = CURRENT_TIMESTAMP,
+        erx_error_message = NULL,
+        vendor_prescription_id = COALESCE($6, vendor_prescription_id),
+        vendor_status = COALESCE($7, vendor_status),
+        sent_to_vendor_at = CASE WHEN $6::text IS NULL THEN sent_to_vendor_at ELSE CURRENT_TIMESTAMP END,
+        vendor_response = COALESCE($8::jsonb, vendor_response),
         updated_at = CURRENT_TIMESTAMP
       WHERE id = $4
       RETURNING *
-    `, [pharmacyId, prescriberDeaNumber, erxMessageId, req.params.id]);
+    `, [pharmacyId, prescriberDeaNumber, erxMessageId, req.params.id,
+        transmitted ? transmitted.status : 'sent',
+        transmitted ? transmitted.messageId : null,
+        transmitted ? transmitted.status : null,
+        transmitted ? JSON.stringify(transmitted.response) : null]);
 
     // Log in prescription history
     await pool.query(`
@@ -562,8 +705,8 @@ router.post('/:id/send-erx', async (req, res) => {
       'NewRx',
       'outbound',
       pharmacyId,
-      JSON.stringify({ prescriptionId: req.params.id, erxMessageId }),
-      'pending'
+      JSON.stringify({ prescriptionId: req.params.id, erxMessageId, standard: transmitted ? 'NCPDP SCRIPT 2017071' : null }),
+      transmitted ? 'sent' : 'pending'
     ]);
 
     // Send WhatsApp notification if enabled
@@ -614,10 +757,15 @@ router.post('/:id/send-erx', async (req, res) => {
 
     res.json({
       ...toCamelCase(result.rows[0]),
-      message: 'Prescription sent electronically to pharmacy'
+      transmitted: Boolean(transmitted),
+      message: transmitted
+        ? (transmitted.status === 'delivered' ? 'Prescription delivered to the pharmacy' : 'Prescription sent electronically to the pharmacy')
+        : 'Prescription recorded as sent. Electronic transmission (Surescripts) is not switched on for this practice, so give it to the pharmacy by your usual route.'
     });
   } catch (error) {
     console.error('Error sending eRx:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to send electronic prescription')) return;
     res.status(500).json({ error: 'Failed to send electronic prescription' });
   }
 });
@@ -626,20 +774,51 @@ router.post('/:id/send-erx', async (req, res) => {
 router.post('/:id/cancel-erx', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     if (!hasEPrescribing) {
       return res.status(501).json({
         error: 'ePrescribing functionality not available',
-        message: 'Please run migration 015 to enable ePrescribing features'
+        // Written for whoever ends up reading it on screen. The migration number is
+        // an internal detail: it tells a prescriber nothing they can act on and makes
+        // the product look unfinished. The 501 status is what clients branch on, and
+        // the server log below carries the detail an administrator needs.
+        message: 'ePrescribing is not enabled for this practice yet. Please contact your administrator.'
       });
     }
 
     const { reason, cancelledBy } = req.body;
 
+    // A prescription that went out over Surescripts is cancelled with a CancelRx pointing at
+    // its NewRx; the pharmacy confirms later (CancelRxResponse), so it reads cancel_requested.
+    const vendors = await vendorsFor(req);
+    let cancelStatus = 'cancelled';
+    const current = (await pool.query('SELECT * FROM prescriptions WHERE id = $1', [req.params.id])).rows[0];
+    if (!current) return res.status(404).json({ error: 'Prescription not found' });
+    if (current.vendor_prescription_id && vendors.isVendorEnabled('surescripts')) {
+      const records = await loadRxRecords(pool, current, current.pharmacy_id);
+      const vendorResponse = await vendors.getSurescripts().cancelPrescription(current.vendor_prescription_id, {
+        ...records, pharmacy: records.pharmacy || {}, prescription: current, reason,
+      });
+      await vendors.logTransaction('surescripts', 'prescription_cancel', {
+        request: { messageId: vendorResponse.messageId || null, relatesTo: current.vendor_prescription_id, missing: vendorResponse.missing || null },
+        response: vendorResponse.response || null,
+        status: vendorResponse.success ? 'success' : 'failed',
+        error: vendorResponse.success ? null : vendorResponse.error,
+        externalId: vendorResponse.messageId || null,
+        internalReferenceId: current.id,
+        patientId: current.patient_id,
+      });
+      if (!vendorResponse.success) {
+        if (vendorResponse.missing || vendorResponse.errors) return res.status(422).json(erxProblem(vendorResponse));
+        return res.status(502).json({ error: vendorResponse.error || 'Could not reach Surescripts. The prescription was not cancelled.' });
+      }
+      cancelStatus = 'cancel_requested';
+    }
+
     const result = await pool.query(`
       UPDATE prescriptions SET
-        erx_status = 'cancelled',
+        erx_status = $4,
         status = 'Cancelled',
         cancelled_reason = $1,
         cancelled_by = $2,
@@ -647,22 +826,24 @@ router.post('/:id/cancel-erx', async (req, res) => {
         updated_at = CURRENT_TIMESTAMP
       WHERE id = $3
       RETURNING *
-    `, [reason, cancelledBy, req.params.id]);
+    `, [reason, cancelledBy, req.params.id, cancelStatus]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Prescription not found' });
     }
 
-    // Log cancellation
+    // Log cancellation (old status = what it was before this request)
     await pool.query(`
       INSERT INTO prescription_history (
         prescription_id, action, action_by, old_status, new_status, notes
       ) VALUES ($1, $2, $3, $4, $5, $6)
-    `, [req.params.id, 'cancelled', cancelledBy, result.rows[0].erx_status, 'cancelled', reason]);
+    `, [req.params.id, 'cancelled', cancelledBy, current.erx_status, cancelStatus, reason]);
 
     res.json(toCamelCase(result.rows[0]));
   } catch (error) {
     console.error('Error cancelling eRx:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to cancel electronic prescription')) return;
     res.status(500).json({ error: 'Failed to cancel electronic prescription' });
   }
 });
@@ -671,12 +852,16 @@ router.post('/:id/cancel-erx', async (req, res) => {
 router.get('/:id/history', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     if (!hasEPrescribing) {
       return res.status(501).json({
         error: 'ePrescribing functionality not available',
-        message: 'Please run migration 015 to enable ePrescribing features'
+        // Written for whoever ends up reading it on screen. The migration number is
+        // an internal detail: it tells a prescriber nothing they can act on and makes
+        // the product look unfinished. The 501 status is what clients branch on, and
+        // the server log below carries the detail an administrator needs.
+        message: 'ePrescribing is not enabled for this practice yet. Please contact your administrator.'
       });
     }
 
@@ -703,12 +888,16 @@ router.get('/:id/history', async (req, res) => {
 router.post('/check-safety', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     if (!hasEPrescribing) {
       return res.status(501).json({
         error: 'ePrescribing functionality not available',
-        message: 'Please run migration 015 to enable ePrescribing features'
+        // Written for whoever ends up reading it on screen. The migration number is
+        // an internal detail: it tells a prescriber nothing they can act on and makes
+        // the product look unfinished. The 501 status is what clients branch on, and
+        // the server log below carries the detail an administrator needs.
+        message: 'ePrescribing is not enabled for this practice yet. Please contact your administrator.'
       });
     }
 
@@ -765,6 +954,8 @@ router.post('/check-safety', async (req, res) => {
     });
   } catch (error) {
     console.error('Error checking medication safety:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to check medication safety')) return;
     res.status(500).json({ error: 'Failed to check medication safety' });
   }
 });
@@ -773,7 +964,7 @@ router.post('/check-safety', async (req, res) => {
 router.get('/patient/:patientId/active', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     let query;
     if (hasEPrescribing) {
@@ -824,7 +1015,7 @@ router.get('/diagnosis/:diagnosisId', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     await ensureDiagnosisIdColumn(pool);
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     let query;
     if (hasEPrescribing) {
@@ -871,12 +1062,16 @@ router.get('/diagnosis/:diagnosisId', async (req, res) => {
 router.post('/:id/refill', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const hasEPrescribing = await checkEPrescribingSchema(pool);
+    const hasEPrescribing = await checkEPrescribingSchema(pool, req);
 
     if (!hasEPrescribing) {
       return res.status(501).json({
         error: 'ePrescribing functionality not available',
-        message: 'Please run migration 015 to enable ePrescribing features'
+        // Written for whoever ends up reading it on screen. The migration number is
+        // an internal detail: it tells a prescriber nothing they can act on and makes
+        // the product look unfinished. The 501 status is what clients branch on, and
+        // the server log below carries the detail an administrator needs.
+        message: 'ePrescribing is not enabled for this practice yet. Please contact your administrator.'
       });
     }
 
@@ -921,6 +1116,8 @@ router.post('/:id/refill', async (req, res) => {
     });
   } catch (error) {
     console.error('Error processing refill:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to process refill')) return;
     res.status(500).json({ error: 'Failed to process refill' });
   }
 });

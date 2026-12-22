@@ -71,9 +71,9 @@ const FHIRTracking = ({ trackingNumber, resourceType, resourceId, theme = 'light
   };
 
   const eventDotTone = (event) => {
-    if (event.is_error) return 'bg-red-500 text-white';
-    if (event.event_type === 'completed' || event.event_type === 'error_resolved') return 'bg-green-500 text-white';
-    if (event.event_type === 'vendor_sync') return 'bg-blue-500 text-white';
+    if (event.is_error) return 'bg-red-600 text-white';
+    if (event.event_type === 'completed' || event.event_type === 'error_resolved') return 'bg-green-700 text-white';
+    if (event.event_type === 'vendor_sync') return 'bg-blue-600 text-white';
     return dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-200 text-gray-600';
   };
 

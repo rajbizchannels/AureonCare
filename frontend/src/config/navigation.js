@@ -4,6 +4,7 @@ import {
   CalendarDays,
   Calendar,
   List,
+  ListOrdered,
   Clock,
   Stethoscope,
   CalendarClock,
@@ -30,6 +31,15 @@ import {
   Shield,
   Receipt,
   Wallet,
+  MessageCircle,
+  Gift,
+  BellRing,
+  Leaf,
+  Sprout,
+  ShieldCheck,
+  ShieldAlert,
+  Mic,
+  FileSignature,
   BookOpen,
   ArrowLeftRight,
   TrendingDown,
@@ -38,8 +48,11 @@ import {
   ShoppingCart,
   Truck,
   Tag,
+  MapPin,
+  Globe,
   Megaphone,
   Send,
+  Tent,
   Sparkles,
   BarChart3,
   Settings,
@@ -50,10 +63,12 @@ import {
   HardDrive,
   Archive,
   ScrollText,
+  FileUp,
+  Bell,
 } from 'lucide-react';
 
 import { ADMIN_TABS } from '../constants/adminConstants';
-import { REPORT_CATEGORIES } from '../views/ReportsView';
+import { getReportCategories } from '../views/ReportsView';
 
 /**
  * ── AureonCare navigation model ──────────────────────────────────────────────
@@ -131,12 +146,80 @@ export const getNavigation = (t = {}) => [
             tab: 'list',
           },
           {
+            id: 'scheduling.groupSessions',
+            label: t.groupSessions || 'Group Sessions',
+            description: t.groupSessionsDescription || 'Classes and groups with places and a waitlist',
+            icon: Users,
+            module: 'groupSessions',
+            access: 'practiceManagement',
+            feature: 'groupClasses',
+          },
+          {
             id: 'scheduling.waitlist',
             label: t.waitlist || 'Waitlist',
             description: t.waitlistDescription || 'Patients waiting for a slot',
             icon: Clock,
             module: 'waitlist',
             access: 'practiceManagement',
+          },
+          {
+            id: 'scheduling.recalls',
+            label: 'Recalls',
+            description: 'Patients due back for check-ups',
+            icon: BellRing,
+            module: 'recalls',
+            access: 'practiceManagement',
+          },
+          {
+            id: 'scheduling.eligibility',
+            label: 'Insurance checks',
+            description: 'Eligibility for the next day’s appointments, checked overnight',
+            icon: ShieldCheck,
+            module: 'eligibilityWorklist',
+            access: 'practiceManagement',
+            usOnly: true,
+          },
+        ],
+      },
+      {
+        id: 'scheduling.camps',
+        label: t.camps || 'Medical Camps',
+        items: [
+          {
+            id: 'scheduling.campsPlan',
+            label: t.campTabPlan || 'Camp Planning',
+            description: t.campsPlanDescription || 'Venue, services, staff, stations and supplies',
+            icon: Tent,
+            module: 'camps',
+            tab: 'plan',
+            access: 'camps',
+          },
+          {
+            id: 'scheduling.campsDesk',
+            label: t.campTabDesk || 'Registration Desk',
+            description: t.campsDeskDescription || 'Fast walk-in capture and queue tokens',
+            icon: UserCircle,
+            module: 'camps',
+            tab: 'desk',
+            access: 'camps',
+          },
+          {
+            id: 'scheduling.campsBoard',
+            label: t.campTabBoard || 'Station Board',
+            description: t.campsBoardDescription || 'Live queues and waiting times per station',
+            icon: ListOrdered,
+            module: 'camps',
+            tab: 'board',
+            access: 'camps',
+          },
+          {
+            id: 'scheduling.campsReport',
+            label: t.campTabReport || 'Camp Outcomes',
+            description: t.campsReportDescription || 'Throughput, referrals and the sponsor report',
+            icon: BarChart3,
+            module: 'camps',
+            tab: 'report',
+            access: 'camps',
           },
         ],
       },
@@ -287,6 +370,13 @@ export const getNavigation = (t = {}) => [
                 tab: 'records',
               },
               {
+                id: 'patients.portalSickNotes',
+                label: t.sickNotes || 'Sick Notes',
+                icon: FileText,
+                module: 'patientPortal',
+                tab: 'sickNotes',
+              },
+              {
                 id: 'patients.portalForms',
                 label: t.formsRequested || 'Forms Requested',
                 icon: ClipboardList,
@@ -334,6 +424,45 @@ export const getNavigation = (t = {}) => [
             icon: Activity,
             module: 'patientDiagnosis',
             access: 'ehr',
+          },
+          {
+            // Psychiatry: every patient with an overdue check or a result out of range.
+            id: 'clinical.medMonitoring',
+            label: 'Medication monitoring',
+            description: 'Overdue blood tests and results out of range',
+            icon: BellRing,
+            module: 'medMonitoring',
+            access: 'ehr',
+            feature: 'medicationMonitoring',
+          },
+          {
+            // Homeopathy specialty: homeopathic materia medica and the practice's own remedies.
+            id: 'clinical.remedyLibrary',
+            label: 'Remedy library',
+            description: 'Homeopathic remedies, keynotes and potencies',
+            icon: Leaf,
+            module: 'remedyLibrary',
+            access: 'ehr',
+            feature: 'homeopathy',
+          },
+          {
+            id: 'clinical.repertory',
+            label: 'Repertory',
+            description: 'Rubric search and repertorisation',
+            icon: BookOpen,
+            module: 'repertory',
+            access: 'ehr',
+            feature: 'homeopathy',
+          },
+          {
+            // Complementary medicine: TCM and Western herbs, the practice's formulas and stock links.
+            id: 'clinical.herbalLibrary',
+            label: 'Herbal library',
+            description: 'Herbs, classical formulas and dispensing stock',
+            icon: Sprout,
+            module: 'herbalLibrary',
+            access: 'ehr',
+            feature: 'herbalFormulas',
           },
         ],
       },
@@ -439,6 +568,22 @@ export const getNavigation = (t = {}) => [
             icon: Receipt,
             module: 'rcm',
             tab: 'billing',
+          },
+          {
+            id: 'billing.memberships',
+            label: t.memberships || 'Memberships',
+            description: t.membershipsDescription || 'Recurring plans for patients',
+            icon: CreditCard,
+            module: 'memberships',
+            access: 'rcm',
+          },
+          {
+            id: 'billing.giftVouchers',
+            label: 'Gift vouchers',
+            description: 'Sell vouchers and take them as payment',
+            icon: Gift,
+            module: 'giftVouchers',
+            access: 'rcm',
           },
         ],
       },
@@ -646,7 +791,7 @@ export const getNavigation = (t = {}) => [
 
   // ── Insights ──────────────────────────────────────────────────────────────
   // The report catalogue is the sub-module tree: one branch per category, one
-  // leaf per report. Built from the same REPORT_CATEGORIES the view uses, so
+  // leaf per report. Built from the same getReportCategories() the view uses, so
   // the two can never drift apart.
   {
     id: 'insights',
@@ -657,18 +802,19 @@ export const getNavigation = (t = {}) => [
       {
         id: 'insights.reports',
         label: t.reports || 'Reports',
-        items: REPORT_CATEGORIES.map((category) => ({
+        items: getReportCategories(t).map((category) => ({
           id: `insights.${category.id}`,
           label: category.name,
           icon: category.icon,
-          access: 'reports',
+          // Compliance reports read the audit trail — administrators only (server-enforced too).
+          access: category.id === 'compliance' ? 'adminPanel' : 'reports',
           children: category.reports.map((report) => ({
             id: `insights.${category.id}.${report.id}`,
             label: report.name,
             icon: report.icon,
             module: 'reports',
             tab: `${category.id}:${report.id}`,
-            access: 'reports',
+            access: category.id === 'compliance' ? 'adminPanel' : 'reports',
           })),
         })),
       },
@@ -699,15 +845,66 @@ export const getNavigation = (t = {}) => [
     placement: 'bottom',
     sections: [
       {
+        id: 'settings.personal',
+        label: t.mySettings || 'My settings',
+        items: [
+          {
+            // Every staff member: which notifications they receive, per channel. The page
+            // lists only what their role is eligible for (the server decides).
+            id: 'settings.notifications',
+            label: t.myNotifications || 'My notifications',
+            description: t.myNotificationsDescription || 'Choose what you are told about, and how',
+            icon: Bell,
+            module: 'notificationSettings',
+          },
+          {
+            // Email / SMS / WhatsApp alerts on the person's own account. Was a card on the
+            // User Management page, which now holds only user management.
+            id: 'settings.myPreferences',
+            label: t.myPreferences || 'My preferences',
+            description: t.myPreferencesNavDescription || 'Email, SMS and WhatsApp alerts on your account',
+            icon: SlidersHorizontal,
+            module: 'admin',
+            tab: ADMIN_TABS.MY_PREFERENCES,
+            access: 'adminPanel',
+          },
+        ],
+      },
+      {
         id: 'settings.practice',
         label: t.practice || 'Practice',
         items: [
           {
             id: 'settings.clinic',
-            label: t.clinicSettings || 'Clinic Settings',
+            label: t.clinicSettings || 'Practice Settings',
             icon: Building2,
             module: 'admin',
             tab: ADMIN_TABS.CLINIC,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.practiceSetup',
+            label: t.setupTitle || 'Practice Setup',
+            description: t.setupNavDescription || 'Specialty, starter services, forms and terminology',
+            icon: Sparkles,
+            module: 'practiceSetup',
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.practiceProfile',
+            label: t.practiceProfile || 'Practice Profile',
+            description: t.practiceProfileNavDescription || 'Public page: Off, link only or searchable',
+            icon: Globe,
+            module: 'admin',
+            tab: ADMIN_TABS.PROFILE,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.locations',
+            label: t.locations || 'Locations',
+            icon: MapPin,
+            module: 'admin',
+            tab: ADMIN_TABS.LOCATIONS,
             access: 'adminPanel',
           },
           {
@@ -729,12 +926,15 @@ export const getNavigation = (t = {}) => [
         ],
       },
       {
+        // Who is in the practice and what they may do. User Management holds only the people
+        // (accounts, invitations, status); how people may join and sign in sits beside it.
         id: 'settings.access',
         label: t.accessControl || 'Access Control',
         items: [
           {
             id: 'settings.users',
             label: t.userManagement || 'User Management',
+            description: t.userManagementNavDescription || 'Users, invitations and account status',
             icon: UserCog,
             module: 'admin',
             tab: ADMIN_TABS.USERS,
@@ -749,11 +949,70 @@ export const getNavigation = (t = {}) => [
             access: 'adminPanel',
           },
           {
+            id: 'settings.teamAccess',
+            label: t.teamAccessSecurity || 'Team access & security',
+            description: t.teamAccessNavDescription || 'Email domains, join requests, idle timeout and two-factor policy',
+            icon: ShieldCheck,
+            module: 'admin',
+            tab: ADMIN_TABS.TEAM_ACCESS,
+            access: 'adminPanel',
+          },
+        ],
+      },
+      {
+        // Upload scanning. Its own module (not an admin-panel tab) so that staff granted the
+        // Security / File quarantine permission can review files without the rest of Settings.
+        id: 'settings.security',
+        label: t.securitySection || 'Security',
+        items: [
+          {
+            id: 'settings.fileSecurity',
+            label: t.fileSecurity || 'File security',
+            description: t.fileSecurityNavDescription || 'Quarantine, blocked files, activity log and allowed file types',
+            icon: ShieldAlert,
+            module: 'fileSecurity',
+            access: 'fileSecurity',
+          },
+        ],
+      },
+      {
+        // Billing, payments and agreements used to be listed under Access Control.
+        id: 'settings.billing',
+        label: t.billingAgreements || 'Billing & Agreements',
+        items: [
+          {
             id: 'settings.plans',
             label: t.subscriptionPlans || 'Subscription Plans',
             icon: CreditCard,
             module: 'admin',
             tab: ADMIN_TABS.PLANS,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.cardPayments',
+            label: t.cardPayments || 'Card payments',
+            description: t.cardPaymentsNavDescription || 'Patients pay invoices by card, into your own Stripe account',
+            icon: Wallet,
+            module: 'admin',
+            tab: ADMIN_TABS.CARD_PAYMENTS,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.dpa',
+            label: 'Data processing agreement',
+            description: 'GDPR agreement and subprocessors',
+            icon: FileSignature,
+            module: 'admin',
+            tab: ADMIN_TABS.DPA,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.baa',
+            label: 'Business Associate Agreement',
+            description: 'HIPAA agreement for US practices',
+            icon: FileSignature,
+            module: 'admin',
+            tab: ADMIN_TABS.BAA,
             access: 'adminPanel',
           },
         ],
@@ -765,8 +1024,51 @@ export const getNavigation = (t = {}) => [
           {
             id: 'settings.integrations',
             label: t.integrations || 'Integrations',
+            description: t.integrationsNavDescription || 'Vendor connections and AI',
             icon: Plug,
             module: 'integrations',
+            // Vendors and AI used to be configured inside the admin panel's telehealth tab, which
+            // every plan has. Gated like the other System items so moving them here
+            // takes nothing away from any plan.
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.whatsapp',
+            label: 'WhatsApp',
+            description: 'Your own WhatsApp number for new-message alerts',
+            icon: MessageCircle,
+            module: 'admin',
+            tab: ADMIN_TABS.WHATSAPP,
+            access: 'adminPanel',
+            whatsapp: true, // hidden for US practices
+          },
+          {
+            id: 'settings.sms',
+            label: 'SMS reminders',
+            description: 'Text appointment reminders through Twilio or Vonage',
+            icon: MessageSquare,
+            module: 'admin',
+            tab: ADMIN_TABS.SMS,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.speechToText',
+            label: 'Speech-to-text',
+            description: 'Visit recording for the AI scribe (Deepgram or Whisper)',
+            icon: Mic,
+            module: 'admin',
+            tab: ADMIN_TABS.SPEECH_TO_TEXT,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.euErx',
+            label: 'E-prescribing (Europe)',
+            description: 'E-Rezept, NHS EPS, ordonnance numérique and other national services',
+            icon: Pill,
+            module: 'admin',
+            tab: ADMIN_TABS.EU_ERX,
+            access: 'adminPanel',
+            europe: true, // only for practices in the EU, EEA or Switzerland
           },
           {
             id: 'settings.telehealthSetup',
@@ -774,6 +1076,15 @@ export const getNavigation = (t = {}) => [
             icon: Video,
             module: 'admin',
             tab: ADMIN_TABS.TELEHEALTH,
+            access: 'adminPanel',
+          },
+          {
+            id: 'settings.dataImport',
+            label: t.dataImport || 'Import Data',
+            description: t.dataImportNavDescription || 'Patients, stock, services and more — CSV, Excel or API',
+            icon: FileUp,
+            module: 'admin',
+            tab: ADMIN_TABS.IMPORT,
             access: 'adminPanel',
           },
           {
@@ -848,14 +1159,14 @@ const flattenItems = (items = []) =>
 
 const filterItems = (items, canAccess) =>
   items
-    .filter((item) => canAccess(accessIdFor(item)))
+    .filter((item) => canAccess(accessIdFor(item), item))
     .map((item) =>
       item.children ? { ...item, children: filterItems(item.children, canAccess) } : item
     );
 
 /**
- * Drop every item the current user cannot reach, then drop the sections and
- * groups that end up empty. Returns a new tree — the source is never mutated.
+ * Drop every item the current user cannot reach (canAccess(accessId, item); an item with a `feature`
+ * also needs that specialty feature switched on), then drop the sections and groups that end up empty. Returns a new tree — the source is never mutated.
  */
 export const filterNavigation = (navigation, canAccess) =>
   navigation
@@ -866,6 +1177,16 @@ export const filterNavigation = (navigation, canAccess) =>
       return { ...group, sections };
     })
     .filter((group) => group.sections.length > 0);
+
+/** Keep only the items whose id is in `keep` (e.g. the free Listing plan), then drop empty sections and groups. */
+export const pruneNavigation = (navigation, keep) => {
+  const prune = (items) => items
+    .filter((item) => keep.has(item.id) || (item.children && prune(item.children).length))
+    .map((item) => (item.children ? { ...item, children: prune(item.children) } : item));
+  return navigation
+    .map((group) => ({ ...group, sections: group.sections.map((sec) => ({ ...sec, items: prune(sec.items) })).filter((sec) => sec.items.length) }))
+    .filter((group) => group.sections.length);
+};
 
 /** Flat list of every item in a group — nested children included, in display order. */
 export const groupItems = (group) =>

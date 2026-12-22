@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { showToast } from '../utils/toast';
 import { useApp } from '../context/AppContext';
 import api from '../api/apiService';
 import { formatCurrency } from '../utils/formatters';
@@ -8,33 +9,9 @@ import { useAudit } from '../hooks/useAudit';
 import { useShellTab } from '../hooks/useShellTab';
 import { FORM_TEMPLATES } from '../data/formTemplates';
 import ThemedSelect from '../components/forms/ThemedSelect';
-import {
-  Package,
-  FolderTree,
-  DollarSign,
-  Users,
-  Star,
-  Tag,
-  TrendingUp,
-  Plus,
-  Edit2,
-  Trash2,
-  Eye,
-  EyeOff,
-  Search,
-  Filter,
-  X,
-  Check,
-  Clock,
-  AlertCircle,
-  Calendar,
-  FileText,
-  Award,
-  BarChart3,
-  ShoppingCart,
-  Percent,
-  ClipboardList
-} from 'lucide-react';
+import { catalogueStatus, statusSuffix } from '../utils/catalogueStatus';
+import MembershipPlanForm, { EMPTY_PLAN } from '../components/billing/MembershipPlanForm';
+import { Package, FolderTree, DollarSign, Users, Star, Tag, TrendingUp, Plus, Edit2, Trash2, Eye, EyeOff, Search, Filter, X, Check, Clock, Calendar, Award, BarChart3, ShoppingCart, ClipboardList, ToggleLeft, ToggleRight } from 'lucide-react';
 
 const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
   const { user, theme, currency } = useApp();
@@ -67,6 +44,13 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       module: 'Offerings',
     });
   }, [logViewAccess]);
+
+  // Membership plans are offerings (offering_kind 'membership') with billing terms in membership_plans.
+  const [membershipForm, setMembershipForm] = useState(null);
+  const editMembership = (offering) => {
+    const mp = offering.membership_plan;
+    setMembershipForm(mp ? { ...EMPTY_PLAN, ...mp, name: offering.name, description: offering.description || '', available_online: !!offering.available_online, included_sessions: mp.included_sessions ?? '' } : { ...EMPTY_PLAN });
+  };
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -213,7 +197,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
       fetchData();
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Failed to save: ' + error.message);
+      showToast('alert', 'Failed to save: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -490,7 +474,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
               onClick={() => setShowActiveOnly(!showActiveOnly)}
               className={`px-4 py-2 border rounded-lg flex items-center gap-2 ${
                 showActiveOnly
-                  ? 'bg-blue-500 text-white border-blue-500'
+                  ? 'bg-blue-600 text-white border-blue-500'
                   : theme === 'dark'
                   ? 'bg-gray-800 border-gray-700 text-white'
                   : 'bg-white border-gray-300 text-gray-900'
@@ -501,20 +485,30 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             </button>
           </div>
 
-          <div className="ml-auto">
+          <div className="ml-auto flex">
             {activeTab === 'offerings' && (
               <button
                 onClick={() => openModal('offering')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Service
               </button>
             )}
+            {activeTab === 'offerings' && (
+              <button
+                onClick={() => setMembershipForm({ ...EMPTY_PLAN })}
+                data-testid="new-membership"
+                className="ml-2 inline-flex items-center gap-2 px-4 py-2 bg-cyan-700 hover:bg-cyan-800 text-white rounded-lg transition-colors"
+              >
+                <Award className="w-4 h-4" />
+                New Membership Plan
+              </button>
+            )}
             {activeTab === 'packages' && (
               <button
                 onClick={() => openModal('package')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Package
@@ -523,7 +517,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'categories' && (
               <button
                 onClick={() => openModal('category')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Category
@@ -532,7 +526,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
             {activeTab === 'promotions' && (
               <button
                 onClick={() => openModal('promotion')}
-                className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors"
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 Add New Promotion
@@ -552,6 +546,18 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
           {/* Offerings Tab */}
           {activeTab === 'offerings' && (
             <>
+            {membershipForm && (
+              <div className="mb-6">
+                <MembershipPlanForm
+                  key={membershipForm.id || 'new'}
+                  plan={membershipForm}
+                  theme={theme}
+                  addNotification={(_t, m) => showToast('error', m)}
+                  onCancel={() => setMembershipForm(null)}
+                  onSaved={() => { setMembershipForm(null); showToast('success', 'Membership plan saved'); fetchData(); }}
+                />
+              </div>
+            )}
             {showFormsPanel && selectedOfferingForForms && (
               <OfferingFormsPanel
                 offering={selectedOfferingForForms}
@@ -569,7 +575,8 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                   key={offering.id}
                   offering={offering}
                   theme={theme}
-                  onEdit={() => openModal('offering', offering)}
+                  onEdit={() => (offering.membership_plan ? editMembership(offering) : openModal('offering', offering))}
+                  currency={currency}
                   onDelete={() => handleDeleteClick(offering.id, 'offering')}
                   onToggleStatus={() => toggleStatus(offering.id, 'offering', offering.is_active)}
                   onManageForms={() => openFormsPanel(offering)}
@@ -577,7 +584,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredOfferings.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No offerings found. Click "Add New" to create one.
                 </div>
               )}
@@ -599,7 +606,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredPackages.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No packages found. Click "Add New" to create one.
                 </div>
               )}
@@ -620,7 +627,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredCategories.length === 0 && (
-                <div className="col-span-full text-center py-12 text-gray-500">
+                <div className={`col-span-full text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No categories found.
                 </div>
               )}
@@ -640,7 +647,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
                 />
               ))}
               {filteredPromotions.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
+                <div className={`text-center py-12 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
                   No promotions found. Click "Add New" to create one.
                 </div>
               )}
@@ -659,7 +666,7 @@ const OfferingManagementView = ({ activeTab: shellTab, onTabChange }) => {
 };
 
 // Offering Card Component
-const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive }) => (
+const OfferingCard = ({ offering, theme, currency, onEdit, onDelete, onToggleStatus, onManageForms, isFormsActive }) => (
   <div className={`rounded-lg border p-6 ${
     theme === 'dark' ? 'bg-gray-800 border-gray-700' : 'bg-white border-gray-200'
   } ${isFormsActive ? 'ring-2 ring-teal-500' : ''}`}>
@@ -675,11 +682,18 @@ const OfferingCard = ({ offering, theme, onEdit, onDelete, onToggleStatus, onMan
                 color: offering.category_color
               }}
             >
-              {offering.category_name}
+              {offering.category_name}{statusSuffix(catalogueStatus({ deletedAt: offering.category_deleted_at, isActive: offering.category_is_active }))}
             </span>
           )}
           {offering.is_featured && (
             <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
+          )}
+          {offering.membership_plan && (
+            <span data-testid="membership-badge" className={`text-xs px-2 py-1 rounded-full ${theme === 'dark' ? 'bg-cyan-900/50 text-cyan-200' : 'bg-cyan-100 text-cyan-800'}`}>
+              Membership · {formatCurrency(offering.membership_plan.price, currency)}/{offering.membership_plan.billing_interval}
+              {offering.membership_plan.included_sessions != null ? ` · ${offering.membership_plan.included_sessions} sessions` : ''}
+              {Number(offering.membership_plan.discount_percent) > 0 ? ` · ${Number(offering.membership_plan.discount_percent)}% off` : ''}
+            </span>
           )}
         </div>
       </div>
@@ -753,7 +767,7 @@ const PackageCard = ({ package: pkg, theme, onEdit, onDelete, onToggleStatus }) 
                 color: pkg.category_color
               }}
             >
-              {pkg.category_name}
+              {pkg.category_name}{statusSuffix(catalogueStatus({ deletedAt: pkg.category_deleted_at, isActive: pkg.category_is_active }))}
             </span>
           )}
           {pkg.is_featured && (
@@ -1037,7 +1051,7 @@ const StatCard = ({ title, value, icon: Icon, color, theme }) => {
     }`}>
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-sm text-gray-500 mb-1">{title}</p>
+          <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>{title}</p>
           <p className="text-2xl font-bold">{value}</p>
         </div>
         <div className={`w-12 h-12 rounded-lg ${colors[color]} flex items-center justify-center`}>
@@ -1089,7 +1103,7 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
         </button>
         <button
           onClick={onSave}
-          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           Save
         </button>
@@ -1098,17 +1112,13 @@ const InlineFormModal = ({ type, formData, setFormData, onSave, onClose, theme, 
   );
 };
 
-// Form Modal Component (kept for backwards compatibility, but converted to inline)
-const FormModal = ({ type, formData, setFormData, onSave, onClose, theme, categories, offerings }) => {
-  return <InlineFormModal type={type} formData={formData} setFormData={setFormData} onSave={onSave} onClose={onClose} theme={theme} categories={categories} offerings={offerings} />;
-};
 
 // Offering Form
 const OfferingForm = ({ formData, setFormData, categories, theme }) => (
   <>
     <InputField label="Service Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
     <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
+    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.filter(c => c.is_active !== false || c.id === formData.category_id).map(c => ({value: c.id, label: c.name + statusSuffix(c.is_active === false ? 'inactive' : null)}))} theme={theme} />
     <InputField label="Duration (minutes)" type="number" value={formData.duration_minutes} onChange={(v) => setFormData({...formData, duration_minutes: parseInt(v)})} theme={theme} />
     <CheckboxField label="Active" checked={formData.is_active} onChange={(v) => setFormData({...formData, is_active: v})} theme={theme} />
     <CheckboxField label="Featured" checked={formData.is_featured} onChange={(v) => setFormData({...formData, is_featured: v})} theme={theme} />
@@ -1121,7 +1131,7 @@ const PackageForm = ({ formData, setFormData, categories, offerings, theme }) =>
   <>
     <InputField label="Package Name" value={formData.name} onChange={(v) => setFormData({...formData, name: v})} theme={theme} required />
     <TextAreaField label="Description" value={formData.description} onChange={(v) => setFormData({...formData, description: v})} theme={theme} />
-    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.map(c => ({value: c.id, label: c.name}))} theme={theme} />
+    <SelectField label="Category" value={formData.category_id} onChange={(v) => setFormData({...formData, category_id: v})} options={categories.filter(c => c.is_active !== false || c.id === formData.category_id).map(c => ({value: c.id, label: c.name + statusSuffix(c.is_active === false ? 'inactive' : null)}))} theme={theme} />
     <InputField label="Base Price" type="number" step="0.01" value={formData.base_price} onChange={(v) => setFormData({...formData, base_price: parseFloat(v)})} theme={theme} required />
     <InputField label="Discount %" type="number" value={formData.discount_percentage} onChange={(v) => setFormData({...formData, discount_percentage: parseFloat(v)})} theme={theme} />
     <InputField label="Validity (days)" type="number" value={formData.validity_days} onChange={(v) => setFormData({...formData, validity_days: parseInt(v)})} theme={theme} />
@@ -1166,7 +1176,7 @@ const PromotionForm = ({ formData, setFormData, theme }) => (
 const InputField = ({ label, value, onChange, type = 'text', theme, required, ...props }) => (
   <div>
     <label className="block text-sm font-medium mb-1">
-      {label} {required && <span className="text-red-500">*</span>}
+      {label} {required && <span className="text-red-600 dark:text-red-400">*</span>}
     </label>
     <input
       type={type}
@@ -1221,19 +1231,12 @@ const CheckboxField = ({ label, checked, onChange, theme }) => (
       {label}
     </label>
     <button
+      role="switch" aria-checked={!!(checked)}
       type="button"
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-        checked
-          ? 'bg-blue-500'
-          : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-      }`}
+      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
     >
-      <span
-        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-          checked ? 'translate-x-6' : 'translate-x-1'
-        }`}
-      />
+      {(checked) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
     </button>
   </div>
 );

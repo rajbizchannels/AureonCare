@@ -1,0 +1,552 @@
+{
+  "code": "psychiatry",
+  "language": "ar",
+  "label": "الطب النفسي",
+  "description": "إعداد أولي لعيادة طب نفسي: أنواع مواعيد للتقييم والمراجعة ومتابعة الأدوية، مع قائمة خدمات للتشخيص والعلاج النفسي.",
+  "terminology": {
+    "provider": "طبيب نفسي",
+    "providers": "الأطباء النفسيون",
+    "appointment": "جلسة",
+    "appointments": "جلسات"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    },
+    "Medication Management": {
+      "name": "إدارة الأدوية"
+    },
+    "Psychotherapy": {
+      "name": "العلاج النفسي"
+    },
+    "Crisis Care": {
+      "name": "رعاية الأزمات"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Psychiatric Assessment": {
+      "name": "التقييم النفسي الأولي"
+    },
+    "Follow-up Review": {
+      "name": "مراجعة متابعة"
+    },
+    "Medication Review": {
+      "name": "مراجعة الأدوية"
+    },
+    "Psychotherapy Session": {
+      "name": "جلسة علاج نفسي"
+    },
+    "Crisis Appointment": {
+      "name": "موعد أزمة"
+    },
+    "Family Meeting": {
+      "name": "اجتماع عائلي"
+    }
+  },
+  "offerings": {
+    "Psychiatric Diagnostic Evaluation": {
+      "name": "التقييم التشخيصي النفسي"
+    },
+    "Psychiatric Diagnostic Evaluation with Medical Services": {
+      "name": "التقييم التشخيصي النفسي مع خدمات طبية"
+    },
+    "Medication Management Review": {
+      "name": "مراجعة إدارة الأدوية"
+    },
+    "Complex Medication Review": {
+      "name": "مراجعة أدوية معقدة"
+    },
+    "Clozapine Monitoring": {
+      "name": "مراقبة الكلوزابين"
+    },
+    "Lithium Monitoring": {
+      "name": "مراقبة الليثيوم"
+    },
+    "Psychotherapy, 30 minutes": {
+      "name": "علاج نفسي، 30 دقيقة"
+    },
+    "Psychotherapy, 45 minutes": {
+      "name": "علاج نفسي، 45 دقيقة"
+    },
+    "Psychotherapy, 60 minutes": {
+      "name": "علاج نفسي، 60 دقيقة"
+    },
+    "Psychotherapy for Crisis": {
+      "name": "العلاج النفسي في الأزمات"
+    },
+    "Family Psychotherapy with Patient": {
+      "name": "العلاج النفسي الأسري بحضور المريض"
+    },
+    "Risk Assessment and Safety Planning": {
+      "name": "تقييم الخطورة ووضع خطة السلامة"
+    }
+  },
+  "formTemplates": {
+    "psychiatric-intake": {
+      "name": "استمارة الاستقبال النفسي",
+      "fields": {
+        "presenting_concern": {
+          "label": "ما الذي أتى بك إلى هنا؟"
+        },
+        "duration": {
+          "label": "منذ متى تشعر بهذا الشكل؟"
+        },
+        "symptoms": {
+          "label": "هل عانيت مؤخرًا من أي مما يلي؟",
+          "options": {
+            "Low mood": "تدنّي المزاج",
+            "Loss of interest": "فقدان الاهتمام",
+            "Anxiety": "القلق",
+            "Panic attacks": "نوبات الهلع",
+            "Sleep problems": "مشكلات النوم",
+            "Appetite change": "تغيّر الشهية",
+            "Poor concentration": "ضعف التركيز",
+            "Irritability": "سرعة الانفعال",
+            "Unusual experiences": "تجارب غير معتادة"
+          }
+        },
+        "previous_treatment": {
+          "label": "العلاج السابق للصحة النفسية، وما الذي ساعدك"
+        },
+        "current_medication": {
+          "label": "الأدوية التي تتناولها حاليًا، بما في ذلك أي أدوية للصحة النفسية"
+        },
+        "hospital_admissions": {
+          "label": "أي دخول سابق إلى وحدة للصحة النفسية"
+        },
+        "substances": {
+          "label": "الكحول أو القنب أو مواد أخرى، والكمية التقريبية"
+        },
+        "self_harm": {
+          "label": "هل راودتك مؤخرًا أفكار لإيذاء نفسك؟",
+          "options": {
+            "No": "لا",
+            "Yes, fleeting thoughts": "نعم، أفكار عابرة",
+            "Yes, with a plan": "نعم، مع وجود خطة"
+          }
+        },
+        "support_network": {
+          "label": "إلى من تلجأ طلبًا للدعم؟"
+        },
+        "goals": {
+          "label": "ما الذي تود أن يتغير؟"
+        }
+      }
+    },
+    "phq9-depression-screening": {
+      "name": "فحص الاكتئاب PHQ-9",
+      "description": "استبيان صحة المريض القياسي المكوّن من 9 بنود (PHQ-9) للكشف عن الاكتئاب وتقييم شدته.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "visit_date": {
+          "label": "التاريخ"
+        },
+        "paragraph_intro": {
+          "label": "خلال الأسبوعين الماضيين، كم مرة انزعجت من أي من المشكلات التالية؟ (0 = على الإطلاق، 1 = عدة أيام، 2 = أكثر من نصف الأيام، 3 = تقريبًا كل يوم)"
+        },
+        "phq1": {
+          "label": "1. قلة الاهتمام أو المتعة في القيام بالأشياء",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq2": {
+          "label": "2. الشعور بالإحباط أو الاكتئاب أو اليأس",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq3": {
+          "label": "3. صعوبة في النوم أو البقاء نائمًا، أو النوم أكثر من اللازم",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq4": {
+          "label": "4. الشعور بالتعب أو قلة الطاقة",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq5": {
+          "label": "5. ضعف الشهية أو الإفراط في الأكل",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq6": {
+          "label": "6. الشعور بالاستياء من نفسك – أو بأنك فاشل",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq7": {
+          "label": "7. صعوبة في التركيز على الأشياء",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq8": {
+          "label": "8. التحرك أو التحدث ببطء شديد لدرجة أن الآخرين ربما لاحظوا ذلك",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq9": {
+          "label": "9. أفكار بأنه من الأفضل لو كنت ميتًا أو بإيذاء نفسك",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "phq_difficulty": {
+          "label": "إلى أي درجة جعلت هذه المشكلات القيام بعملك أو بشؤون المنزل أو التعامل مع الآخرين صعبًا عليك؟",
+          "options": {
+            "Not difficult at all": "ليس صعبًا على الإطلاق",
+            "Somewhat difficult": "صعب إلى حد ما",
+            "Very difficult": "صعب جدًا",
+            "Extremely difficult": "صعب للغاية"
+          }
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "name": "فحص القلق GAD-7",
+      "description": "مقياس اضطراب القلق المعمم المكوّن من 7 بنود (GAD-7) للكشف عن القلق وقياس شدته.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "visit_date": {
+          "label": "التاريخ"
+        },
+        "paragraph_intro": {
+          "label": "خلال الأسبوعين الماضيين، كم مرة انزعجت من المشكلات التالية؟"
+        },
+        "gad1": {
+          "label": "1. الشعور بالعصبية أو القلق أو التوتر",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad2": {
+          "label": "2. عدم القدرة على إيقاف القلق أو التحكم فيه",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad3": {
+          "label": "3. القلق المفرط بشأن أمور مختلفة",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad4": {
+          "label": "4. صعوبة في الاسترخاء",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad5": {
+          "label": "5. التململ الشديد لدرجة يصعب معها الجلوس بهدوء",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad6": {
+          "label": "6. سرعة الانزعاج أو الاستثارة",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad7": {
+          "label": "7. الشعور بالخوف كما لو أن شيئًا فظيعًا قد يحدث",
+          "options": {
+            "0 – Not at all": "0 – على الإطلاق",
+            "1 – Several days": "1 – عدة أيام",
+            "2 – More than half the days": "2 – أكثر من نصف الأيام",
+            "3 – Nearly every day": "3 – تقريبًا كل يوم"
+          }
+        },
+        "gad_difficulty": {
+          "label": "إلى أي درجة جعلت هذه المشكلات القيام بعملك أو بشؤون المنزل أو التعامل مع الآخرين صعبًا عليك؟",
+          "options": {
+            "Not difficult at all": "ليس صعبًا على الإطلاق",
+            "Somewhat difficult": "صعب إلى حد ما",
+            "Very difficult": "صعب جدًا",
+            "Extremely difficult": "صعب للغاية"
+          }
+        }
+      }
+    },
+    "dap-progress-note": {
+      "name": "ملاحظة متابعة DAP",
+      "description": "ملاحظة متابعة بصيغة البيانات والتقييم والخطة (DAP) لجلسة علاجية.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "session_date": {
+          "label": "تاريخ الجلسة"
+        },
+        "session_type": {
+          "label": "نوع الجلسة",
+          "options": {
+            "Individual": "فردية",
+            "Couples": "زوجين",
+            "Family": "عائلية",
+            "Group": "جماعية",
+            "Video": "فيديو",
+            "Telephone": "هاتف"
+          }
+        },
+        "duration_minutes": {
+          "label": "المدة (بالدقائق)"
+        },
+        "note_scope": {
+          "label": "تنضم ملاحظة المتابعة هذه إلى السجل السريري وتكون مرئية لفريق الرعاية. احتفظ بملاحظات العملية الخاصة في ملاحظات العلاج النفسي بدلًا من ذلك."
+        },
+        "heading_data": {
+          "label": "البيانات"
+        },
+        "data": {
+          "label": "ما أفاد به المراجع وما لاحظته (المواضيع، المزاج، السلوك، القياسات)."
+        },
+        "heading_assessment": {
+          "label": "التقييم"
+        },
+        "assessment": {
+          "label": "تفسيرك السريري: التقدم نحو الأهداف، الصياغة الحالية، الاستجابة للتدخلات."
+        },
+        "heading_plan": {
+          "label": "الخطة"
+        },
+        "plan": {
+          "label": "الخطوات التالية: التدخلات، الواجبات المنزلية، الإحالات، تواتر الجلسات."
+        },
+        "risk_level": {
+          "label": "الخطورة على النفس أو على الآخرين اليوم",
+          "options": {
+            "None identified": "لم يتم تحديد أي خطورة",
+            "Low": "منخفضة",
+            "Moderate — safety plan reviewed": "متوسطة – تمت مراجعة خطة السلامة",
+            "High — escalated per protocol": "مرتفعة – تم التصعيد وفق البروتوكول"
+          }
+        },
+        "risk_notes": {
+          "label": "ملاحظات الخطورة والإجراءات المتخذة"
+        },
+        "next_session": {
+          "label": "الجلسة التالية"
+        },
+        "clinician_signature": {
+          "label": "توقيع المعالج"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "name": "ملاحظة متابعة BIRP",
+      "description": "ملاحظة متابعة بصيغة السلوك والتدخل والاستجابة والخطة (BIRP) لجلسة علاجية.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "session_date": {
+          "label": "تاريخ الجلسة"
+        },
+        "session_type": {
+          "label": "نوع الجلسة",
+          "options": {
+            "Individual": "فردية",
+            "Couples": "زوجين",
+            "Family": "عائلية",
+            "Group": "جماعية",
+            "Video": "فيديو",
+            "Telephone": "هاتف"
+          }
+        },
+        "duration_minutes": {
+          "label": "المدة (بالدقائق)"
+        },
+        "note_scope": {
+          "label": "تنضم ملاحظة المتابعة هذه إلى السجل السريري وتكون مرئية لفريق الرعاية. احتفظ بملاحظات العملية الخاصة في ملاحظات العلاج النفسي بدلًا من ذلك."
+        },
+        "heading_behaviour": {
+          "label": "السلوك"
+        },
+        "behaviour": {
+          "label": "المظهر والسلوك الملاحظان، وما أفاد به المراجع."
+        },
+        "heading_intervention": {
+          "label": "التدخل"
+        },
+        "intervention": {
+          "label": "التدخلات المستخدمة في هذه الجلسة (مثل إعادة البناء المعرفي، التعرض، المقابلة التحفيزية)."
+        },
+        "heading_response": {
+          "label": "الاستجابة"
+        },
+        "response": {
+          "label": "كيف استجاب المراجع للتدخلات."
+        },
+        "heading_plan": {
+          "label": "الخطة"
+        },
+        "plan": {
+          "label": "الخطة للجلسة التالية وما بين الجلسات."
+        },
+        "risk_level": {
+          "label": "الخطورة على النفس أو على الآخرين اليوم",
+          "options": {
+            "None identified": "لم يتم تحديد أي خطورة",
+            "Low": "منخفضة",
+            "Moderate — safety plan reviewed": "متوسطة – تمت مراجعة خطة السلامة",
+            "High — escalated per protocol": "مرتفعة – تم التصعيد وفق البروتوكول"
+          }
+        },
+        "risk_notes": {
+          "label": "ملاحظات الخطورة والإجراءات المتخذة"
+        },
+        "next_session": {
+          "label": "الجلسة التالية"
+        },
+        "clinician_signature": {
+          "label": "توقيع المعالج"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "name": "ملاحظة SOAP العلاجية",
+      "description": "ملاحظة بصيغة الذاتي والموضوعي والتقييم والخطة (SOAP) لجلسة علاجية، مع ملاحظة موجزة للحالة العقلية.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "session_date": {
+          "label": "تاريخ الجلسة"
+        },
+        "session_type": {
+          "label": "نوع الجلسة",
+          "options": {
+            "Individual": "فردية",
+            "Couples": "زوجين",
+            "Family": "عائلية",
+            "Group": "جماعية",
+            "Video": "فيديو",
+            "Telephone": "هاتف"
+          }
+        },
+        "duration_minutes": {
+          "label": "المدة (بالدقائق)"
+        },
+        "note_scope": {
+          "label": "تنضم ملاحظة المتابعة هذه إلى السجل السريري وتكون مرئية لفريق الرعاية. احتفظ بملاحظات العملية الخاصة في ملاحظات العلاج النفسي بدلًا من ذلك."
+        },
+        "heading_subjective": {
+          "label": "الذاتي"
+        },
+        "subjective": {
+          "label": "رواية المراجع نفسه: المخاوف، المزاج، الأحداث منذ الجلسة الأخيرة."
+        },
+        "heading_objective": {
+          "label": "الموضوعي"
+        },
+        "objective": {
+          "label": "الملاحظات، والمقاييس المستكملة (مثل PHQ-9 وGAD-7)، والنتائج الموضوعية الأخرى."
+        },
+        "mse_observed": {
+          "label": "الحالة العقلية – ملاحظات بارزة",
+          "options": {
+            "Appearance": "المظهر",
+            "Behaviour": "السلوك",
+            "Speech": "الكلام",
+            "Mood": "المزاج",
+            "Affect": "الوجدان",
+            "Thought form": "شكل التفكير",
+            "Thought content": "محتوى التفكير",
+            "Perception": "الإدراك الحسي",
+            "Cognition": "الوظائف المعرفية",
+            "Insight": "البصيرة",
+            "Judgement": "الحكم"
+          }
+        },
+        "heading_assessment": {
+          "label": "التقييم"
+        },
+        "assessment": {
+          "label": "التقييم السريري والتقدم نحو أهداف العلاج."
+        },
+        "heading_plan": {
+          "label": "الخطة"
+        },
+        "plan": {
+          "label": "التدخلات والواجبات المنزلية والإحالات والخطوات التالية."
+        },
+        "risk_level": {
+          "label": "الخطورة على النفس أو على الآخرين اليوم",
+          "options": {
+            "None identified": "لم يتم تحديد أي خطورة",
+            "Low": "منخفضة",
+            "Moderate — safety plan reviewed": "متوسطة – تمت مراجعة خطة السلامة",
+            "High — escalated per protocol": "مرتفعة – تم التصعيد وفق البروتوكول"
+          }
+        },
+        "risk_notes": {
+          "label": "ملاحظات الخطورة والإجراءات المتخذة"
+        },
+        "next_session": {
+          "label": "الجلسة التالية"
+        },
+        "clinician_signature": {
+          "label": "توقيع المعالج"
+        }
+      }
+    }
+  }
+}

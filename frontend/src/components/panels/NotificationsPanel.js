@@ -59,7 +59,7 @@ const NotificationsPanel = ({
               </div>
               <div className="flex-1 min-w-0">
                 <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{notif.message}</p>
-                <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>{formatNotificationTime(notif)}</p>
+                <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{formatNotificationTime(notif)}</p>
               </div>
               <button
                 onClick={() => clearNotification(notif.id)}

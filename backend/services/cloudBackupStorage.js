@@ -1,3 +1,5 @@
+// Stored OAuth tokens and client secrets are sealed at rest (utils/secretBox).
+const { open, openSettings, sealSettings } = require('../utils/secretBox');
 const { google } = require('googleapis');
 const { Client } = require('@microsoft/microsoft-graph-client');
 const axios = require('axios');
@@ -27,15 +29,16 @@ const PROVIDERS = {
   google_drive: {
     label: 'Google Drive',
     tokenUrl: 'https://oauth2.googleapis.com/token',
-    // Prefer the backend-scoped name; the REACT_APP_* name is kept as a fallback so
-    // existing deployments that only set the frontend variable keep working.
-    envClientId: ['AC_GG_CID', 'REACT_APP_GG_CID'],
+    // Client id order matches utils/oauthClientIds.js: the REACT_APP_* name wins, because
+    // that is necessarily the id the browser authorised with and the server has to match
+    // it. The unprefixed name remains a fallback for deployments that set only it.
+    envClientId: ['REACT_APP_GG_CID', 'AC_GG_CID'],
     envClientSecret: ['AC_GD_CSK', 'AC_GG_CSK'],
   },
   onedrive: {
     label: 'OneDrive',
     tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    envClientId: ['AC_MS_CID', 'REACT_APP_MS_CID'],
+    envClientId: ['REACT_APP_MS_CID', 'AC_MS_CID'],
     envClientSecret: ['AC_OD_CSK', 'AC_MS_CSK'],
   },
 };
@@ -49,7 +52,7 @@ function parseSettings(row) {
   if (!row) return {};
   const s = row.settings;
   if (!s) return {};
-  return typeof s === 'string' ? JSON.parse(s) : s;
+  return openSettings(typeof s === 'string' ? JSON.parse(s) : s);
 }
 
 /**
@@ -122,7 +125,7 @@ async function getAccessToken(pool, provider) {
     (Array.isArray(names) ? names : [names]).map((n) => process.env[n]).find(Boolean) || undefined;
 
   const clientId = row?.client_id || fromEnv(cfg.envClientId);
-  const clientSecret = row?.client_secret || fromEnv(cfg.envClientSecret);
+  const clientSecret = open(row?.client_secret) || fromEnv(cfg.envClientSecret);
   if (!clientId || !clientSecret) {
     throw new Error(
       `${label} session expired and client credentials are missing. Please reconnect it in Admin Settings.`
@@ -153,12 +156,12 @@ async function getAccessToken(pool, provider) {
         SET settings = $1, updated_at = CURRENT_TIMESTAMP
       WHERE provider_type = $2`,
     [
-      JSON.stringify({
+      JSON.stringify(sealSettings({
         ...settings,
         access_token: tokens.access_token,
         refresh_token: tokens.refresh_token || refreshToken,
         expires_at: newExpiresAt,
-      }),
+      })),
       provider,
     ]
   );
@@ -386,6 +389,27 @@ async function downloadFileStream(pool, provider, fileId) {
   return client.api(`/me/drive/items/${fileId}/content`).getStream();
 }
 
+/**
+ * Delete a stored file from the provider. Used when file security blocks a document
+ * permanently. Returns 'deleted', or 'not_found' when the provider no longer has it.
+ */
+async function deleteFile(pool, provider, fileId) {
+  if (!fileId) return 'not_found';
+  const accessToken = await getAccessToken(pool, provider);
+  try {
+    if (provider === 'google_drive') {
+      await driveClient(accessToken).files.delete({ fileId });
+    } else {
+      await graphClient(accessToken).api(`/me/drive/items/${fileId}`).delete();
+    }
+    return 'deleted';
+  } catch (err) {
+    const status = err?.code || err?.statusCode || err?.response?.status;
+    if (Number(status) === 404 || Number(status) === 410) return 'not_found';
+    throw err;
+  }
+}
+
 /** List backups stored in the folder, newest first. */
 async function listBackups(pool, provider) {
   const accessToken = await getAccessToken(pool, provider);
@@ -420,9 +444,11 @@ module.exports = {
   isSupported,
   providerLabel,
   getConfiguredProviders,
+  getAccessToken,
   uploadBackup,
   listBackups,
   downloadBackup,
   uploadFile,
   downloadFileStream,
+  deleteFile,
 };

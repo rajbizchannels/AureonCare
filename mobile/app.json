@@ -3,38 +3,167 @@
     "name": "AureonCare",
     "slug": "aureoncare",
     "version": "0.1.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
     "scheme": "aureoncare",
-    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#020617",
     "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#f9fafb"
+    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "tech.aureoncare.app",
+      "buildNumber": "1",
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#f9fafb",
+        "dark": {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#020617"
+        }
+      },
       "infoPlist": {
         "NSCameraUsageDescription": "Take a photo to send to your care team or add to your records.",
         "NSPhotoLibraryUsageDescription": "Attach an existing photo to a message or record.",
         "NSFaceIDUsageDescription": "Unlock AureonCare without re-entering your password.",
-        "NSMicrophoneUsageDescription": "Speak during a video visit.",
+        "NSCalendarsUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+        "NSCalendarsFullAccessUsageDescription": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
         "ITSAppUsesNonExemptEncryption": false
+      },
+      "privacyManifests": {
+        "NSPrivacyTracking": false,
+        "NSPrivacyTrackingDomains": [],
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "C617.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategorySystemBootTime",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "35F9.1"
+            ]
+          },
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "E174.1"
+            ]
+          }
+        ]
       }
     },
     "android": {
       "package": "tech.aureoncare.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#020617"
+      },
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#f9fafb",
+        "dark": {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#020617"
+        }
+      },
       "permissions": [
         "CAMERA",
-        "RECORD_AUDIO",
         "USE_BIOMETRIC",
-        "USE_FINGERPRINT"
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "RECORD_AUDIO"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     },
     "plugins": [
       "expo-secure-store",
-      "expo-local-authentication",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Unlock AureonCare without re-entering your password."
+        }
+      ],
       [
         "expo-image-picker",
         {
           "photosPermission": "Attach an existing photo to a message or record.",
-          "cameraPermission": "Take a photo to send to your care team or add to your records."
+          "cameraPermission": "Take a photo to send to your care team or add to your records.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "@stripe/stripe-terminal-react-native",
+        {
+          "tapToPayCheck": true,
+          "bluetoothBackgroundMode": false,
+          "locationWhenInUsePermission": "Stripe uses your location to confirm card payments taken in person are made at the practice.",
+          "bluetoothPeripheralPermission": "Bluetooth is used only to connect to a card reader.",
+          "bluetoothAlwaysUsagePermission": "Bluetooth is used only to connect to a card reader.",
+          "localNetworkUsagePermission": "The local network is used only to connect to a card reader."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Scan the barcode on packaged food to add it to your food diary.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Add your appointments to your calendar when you tap Add to calendar, and keep them up to date.",
+          "remindersPermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#00B0A0"
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record a visit, with the patient's agreement, so AureonCare can transcribe it for your clinical note. Audio is not kept."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26
+          }
         }
       ]
     ],

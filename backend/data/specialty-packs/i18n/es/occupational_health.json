@@ -1,0 +1,137 @@
+{
+  "code": "occupational_health",
+  "language": "es",
+  "label": "Salud laboral",
+  "description": "Configuración inicial para un servicio de salud laboral: tipos de cita de aptitud para el trabajo y vigilancia de la salud, y los cribados de un programa de empresa.",
+  "terminology": {
+    "patient": "Trabajador/a",
+    "patients": "Trabajadores"
+  },
+  "serviceCategories": {
+    "Assessments": {
+      "name": "Evaluaciones"
+    },
+    "Health Surveillance": {
+      "name": "Vigilancia de la salud"
+    },
+    "Immunisation": {
+      "name": "Vacunación"
+    },
+    "Screening": {
+      "name": "Cribado"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-employment Assessment": {
+      "name": "Reconocimiento previo al empleo"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Evaluación de la aptitud para el trabajo"
+    },
+    "Health Surveillance": {
+      "name": "Vigilancia de la salud"
+    },
+    "Return to Work Review": {
+      "name": "Revisión de reincorporación al trabajo"
+    },
+    "Vaccination": {
+      "name": "Vacunación"
+    },
+    "Management Referral": {
+      "name": "Derivación por la empresa"
+    }
+  },
+  "offerings": {
+    "Pre-employment Health Assessment": {
+      "name": "Reconocimiento médico previo al empleo"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Evaluación de la aptitud para el trabajo"
+    },
+    "Return to Work Assessment": {
+      "name": "Evaluación de reincorporación al trabajo"
+    },
+    "Management Referral Assessment": {
+      "name": "Evaluación por derivación de la empresa"
+    },
+    "Audiometry": {
+      "name": "Audiometría"
+    },
+    "Spirometry": {
+      "name": "Espirometría"
+    },
+    "Vision Screening": {
+      "name": "Cribado visual"
+    },
+    "Skin Surveillance": {
+      "name": "Vigilancia cutánea"
+    },
+    "Hand-arm Vibration Assessment": {
+      "name": "Evaluación de vibraciones mano-brazo"
+    },
+    "Occupational Vaccination": {
+      "name": "Vacunación laboral"
+    },
+    "Drug and Alcohol Screening": {
+      "name": "Cribado de drogas y alcohol"
+    },
+    "Night Worker Health Assessment": {
+      "name": "Reconocimiento de salud de trabajadores nocturnos"
+    }
+  },
+  "inventoryCategories": {
+    "oh_screening": {
+      "name": "Material fungible de cribado"
+    },
+    "oh_vaccines": {
+      "name": "Vacunas laborales"
+    },
+    "oh_ppe": {
+      "name": "EPI y pruebas de ajuste"
+    }
+  },
+  "formTemplates": {
+    "occupational-health-questionnaire": {
+      "name": "Cuestionario de salud laboral",
+      "fields": {
+        "employer": {
+          "label": "Empresa"
+        },
+        "job_title": {
+          "label": "Puesto de trabajo"
+        },
+        "job_tasks": {
+          "label": "Tareas principales del puesto"
+        },
+        "exposures": {
+          "label": "¿El puesto implica alguno de estos?",
+          "options": {
+            "Noise": "Ruido",
+            "Vibration": "Vibraciones",
+            "Dust or fumes": "Polvo o humos",
+            "Chemicals": "Productos químicos",
+            "Night work": "Trabajo nocturno",
+            "Driving": "Conducir",
+            "Working at height": "Trabajo en altura",
+            "Manual handling": "Manipulación manual de cargas"
+          }
+        },
+        "conditions": {
+          "label": "Problemas de salud que podrían afectar a este trabajo"
+        },
+        "medications": {
+          "label": "Medicamentos actuales"
+        },
+        "sickness_absence": {
+          "label": "Días de baja por enfermedad en los últimos 12 meses"
+        },
+        "adjustments": {
+          "label": "Adaptaciones del puesto que cree que le ayudarían"
+        },
+        "consent_to_report": {
+          "label": "Entiendo que se compartirá con mi empresa un informe de aptitud para el trabajo y que no contendrá datos clínicos"
+        }
+      }
+    }
+  }
+}

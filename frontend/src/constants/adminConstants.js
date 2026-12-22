@@ -192,9 +192,21 @@ export const SUBSCRIPTION_PLANS = [
 // Admin Panel Tabs Configuration
 export const ADMIN_TABS = {
   CLINIC: 'clinic',
+  LOCATIONS: 'locations',
+  PROFILE: 'practiceProfile',
+  IMPORT: 'dataImport',
   USERS: 'users',
   ROLES: 'roles',
+  TEAM_ACCESS: 'teamAccess',
+  MY_PREFERENCES: 'myPreferences',
   PLANS: 'plans',
+  CARD_PAYMENTS: 'cardPayments',
+  WHATSAPP: 'whatsapp',
+  DPA: 'dpa',
+  BAA: 'baa',
+  EU_ERX: 'euErx',
+  SMS: 'sms',
+  SPEECH_TO_TEXT: 'speechToText',
   TELEHEALTH: 'telehealth',
   HOURS: 'hours',
   APPOINTMENTS: 'appointments',
@@ -221,6 +233,84 @@ export const VENDOR_TYPES = {
   SURESCRIPTS: 'surescripts',
   LABCORP: 'labcorp',
   OPTUM: 'optum',
+  AVAILITY: 'availity',
+  SSI_GROUP: 'ssi_group',
+};
+
+/**
+ * Vendor connections on Settings › Integrations, one panel per group, a dropdown per panel.
+ * Each field: { name, label, kind: 'text' | 'secret' | 'number', where: 'column' | 'settings',
+ * optional, placeholder }. Secrets are never sent back by the server: a saved one shows as
+ * "•••• saved" with a Replace action, and a blank secret on save keeps it.
+ *  - `single`: only one vendor of the group can be on (the clearinghouse); enabling one
+ *    switches the others off on the server.
+ *  - `envLabels`: names of the sandbox_mode=true / false environments.
+ */
+const OAUTH_FIELDS = [
+  { name: 'client_id', label: 'Client ID', kind: 'text', where: 'column' },
+  { name: 'client_secret', label: 'Client secret', kind: 'secret', where: 'column' },
+];
+export const VENDOR_GROUPS = {
+  clearinghouse: {
+    title: 'Clearinghouse',
+    description: 'Eligibility checks and claims go through one clearinghouse. Choose it, add its credentials, then switch it on.',
+    single: true,
+    vendors: {
+      optum: {
+        label: 'Optum',
+        summary: 'Real-time eligibility and claim submission through the API.',
+        fields: [...OAUTH_FIELDS, { name: 'base_url', label: 'API base URL', kind: 'text', where: 'column', optional: true, placeholder: 'Leave blank for the default' }],
+        envLabels: ['Sandbox', 'Production'],
+      },
+      availity: {
+        label: 'Availity',
+        summary: 'Real-time eligibility and pre-authorisation through the API. To submit a claim, download its 837 file and upload it in Availity. Add your EDI (SFTP) sign-in to fetch ERAs automatically.',
+        fields: [
+          ...OAUTH_FIELDS,
+          { name: 'username', label: 'EDI (SFTP) username — for ERAs', kind: 'text', where: 'column', optional: true },
+          { name: 'password', label: 'EDI (SFTP) password — for ERAs', kind: 'secret', where: 'column', optional: true },
+          { name: 'era_dir', label: 'ERA folder', kind: 'text', where: 'settings', optional: true, placeholder: 'ReceiveFiles' },
+        ],
+        envLabels: ['Sandbox', 'Production'],
+      },
+      ssi_group: {
+        label: 'SSI Group',
+        summary: 'Claims go to SSI by SFTP when an SFTP host is set, and ERAs are fetched from it nightly; otherwise download each 837 file and upload it to SSI. Eligibility checks are not available.',
+        fields: [
+          { name: 'submitter_id', label: 'Submitter ID', kind: 'text', where: 'settings', placeholder: 'Issued by SSI' },
+          { name: 'receiver_id', label: 'Receiver ID', kind: 'text', where: 'settings', optional: true, placeholder: "From SSI's companion guide" },
+          { name: 'username', label: 'Username', kind: 'text', where: 'column' },
+          { name: 'password', label: 'Password', kind: 'secret', where: 'column' },
+          { name: 'sftp_host', label: 'SFTP host', kind: 'text', where: 'settings', optional: true, placeholder: 'sftp.example.com' },
+          { name: 'sftp_port', label: 'SFTP port', kind: 'number', where: 'settings', optional: true, placeholder: '22' },
+          { name: 'sftp_dir', label: 'Upload folder', kind: 'text', where: 'settings', optional: true, placeholder: '/inbound' },
+          { name: 'era_dir', label: 'ERA (835) folder', kind: 'text', where: 'settings', optional: true, placeholder: '/outbound' },
+        ],
+        envLabels: ['Test', 'Production'],
+      },
+    },
+  },
+  clinical: {
+    title: 'Lab & e-prescribing',
+    description: 'Choose a connection to configure. Each one is switched on separately.',
+    single: false,
+    vendors: {
+      surescripts: {
+        label: 'Surescripts (ePrescribing)',
+        fields: [
+          { name: 'client_id', label: 'Username / client ID', kind: 'text', where: 'column' },
+          { name: 'client_secret', label: 'Password / client secret', kind: 'secret', where: 'column' },
+          { name: 'base_url', label: 'Endpoint URL (assigned by Surescripts)', kind: 'text', where: 'column', optional: true },
+        ],
+        envLabels: ['Certification', 'Production'],
+      },
+      labcorp: {
+        label: 'Labcorp (Lab Orders)',
+        fields: [...OAUTH_FIELDS, { name: 'base_url', label: 'API base URL', kind: 'text', where: 'column', optional: true, placeholder: 'Leave blank for the default' }],
+        envLabels: ['Sandbox', 'Production'],
+      },
+    },
+  },
 };
 
 // Validation Patterns

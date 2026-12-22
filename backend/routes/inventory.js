@@ -2,10 +2,24 @@ const express = require('express');
 const router = express.Router();
 const cloudStorage = require('../services/cloudBackupStorage');
 const { authenticate, authorize } = require('../middleware/auth');
+const { requireModuleAccessByPath } = require('../middleware/modulePermissions');
+const { sendDbError } = require('../utils/dbErrors');
+const lowStock = require('../services/lowStockAlerts'); // tells the people who reorder when stock runs low
 
 // All inventory routes require authentication
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
+// Fine-grained permissions, now ENFORCED. This module has had a permissions grid in the
+// admin panel for a long time, and nothing read it: the rows were written, dumped by the
+// backup, and consulted by no route, so unticking Delete for a role changed a checkbox
+// and nothing else. Mapped per path because one router serves several resources.
+router.use(requireModuleAccessByPath('inventory', {
+  items: 'items',
+  categories: 'categories',
+  suppliers: 'suppliers',
+  movements: 'stock_movements',
+  orders: 'purchase_orders',
+}));
 
 const toCamelCase = (obj) => {
   if (!obj || typeof obj !== 'object') return obj;
@@ -64,6 +78,8 @@ router.post('/categories', authorize('admin', 'billing_manager'), async (req, re
     console.error('Error creating category:', err);
     if (err.code === '23505') return res.status(409).json({ error: 'Category code already exists' });
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create category')) return;
     res.status(500).json({ error: 'Failed to create category' });
   }
 });
@@ -77,6 +93,9 @@ router.put('/categories/:id', authorize('admin', 'billing_manager'), async (req,
     const { name, code, description, parentId, isActive } = req.body;
     const result = await pool.query(`
       UPDATE inventory_categories SET
+        -- A user edit makes this row the practice's own; a specialty-pack upgrade must
+        -- never overwrite it afterwards (tenant/007, services/specialtyPack.js).
+        is_customised = true,
         name        = COALESCE($1, name),
         code        = COALESCE($2, code),
         description = COALESCE($3, description),
@@ -96,6 +115,8 @@ router.put('/categories/:id', authorize('admin', 'billing_manager'), async (req,
     console.error('Error updating category:', err);
     if (err.code === '23505') return res.status(409).json({ error: 'Category code already exists' });
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update category')) return;
     res.status(500).json({ error: 'Failed to update category' });
   }
 });
@@ -120,6 +141,8 @@ router.delete('/categories/:id', authorize('admin'), async (req, res) => {
     res.json({ message: 'Category deleted successfully' });
   } catch (err) {
     console.error('Error deleting category:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to delete category')) return;
     res.status(500).json({ error: 'Failed to delete category' });
   }
 });
@@ -180,6 +203,8 @@ router.post('/suppliers', authorize('admin', 'billing_manager'), async (req, res
   } catch (err) {
     console.error('Error creating supplier:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create supplier')) return;
     res.status(500).json({ error: 'Failed to create supplier' });
   }
 });
@@ -222,6 +247,8 @@ router.put('/suppliers/:id', authorize('admin', 'billing_manager'), async (req, 
   } catch (err) {
     console.error('Error updating supplier:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update supplier')) return;
     res.status(500).json({ error: 'Failed to update supplier' });
   }
 });
@@ -250,6 +277,8 @@ router.delete('/suppliers/:id', authorize('admin'), async (req, res) => {
     res.json({ message: 'Supplier deactivated successfully' });
   } catch (err) {
     console.error('Error deleting supplier:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to delete supplier')) return;
     res.status(500).json({ error: 'Failed to delete supplier' });
   }
 });
@@ -378,10 +407,13 @@ router.post('/items', authorize('admin', 'billing_manager'), async (req, res) =>
       req.user.id
     ]);
     res.status(201).json(toCamelCase(result.rows[0]));
+    lowStock.checkItems(pool, [result.rows[0].id], { practiceId: req.tenant && req.tenant.practiceId }).catch(() => {});
   } catch (err) {
     console.error('Error creating item:', err);
     if (err.code === '23505') return res.status(409).json({ error: 'Item number or SKU already exists' });
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create item')) return;
     res.status(500).json({ error: 'Failed to create item' });
   }
 });
@@ -451,9 +483,13 @@ router.put('/items/:id', authorize('admin', 'billing_manager'), async (req, res)
       req.params.id
     ]);
     res.json(toCamelCase(result.rows[0]));
+    // A raised reorder level can put an item below the line without any stock moving.
+    lowStock.checkItems(pool, [req.params.id], { practiceId: req.tenant && req.tenant.practiceId }).catch(() => {});
   } catch (err) {
     console.error('Error updating item:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update item')) return;
     res.status(500).json({ error: 'Failed to update item' });
   }
 });
@@ -471,6 +507,8 @@ router.delete('/items/:id', authorize('admin'), async (req, res) => {
     res.json({ message: 'Item deactivated successfully' });
   } catch (err) {
     console.error('Error deleting item:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to delete item')) return;
     res.status(500).json({ error: 'Failed to delete item' });
   }
 });
@@ -578,10 +616,13 @@ router.post('/movements', authorize('admin', 'billing_manager', 'nurse'), async 
 
     await client.query('COMMIT');
     res.status(201).json(toCamelCase(result.rows[0]));
+    lowStock.checkItems(req.db || req.app.locals.pool, [itemId], { practiceId: req.tenant && req.tenant.practiceId }).catch(() => {});
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Error creating stock movement:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create stock movement')) return;
     res.status(500).json({ error: 'Failed to create stock movement' });
   } finally {
     client.release();
@@ -723,6 +764,8 @@ router.post('/orders', authorize('admin', 'billing_manager'), async (req, res) =
     await client.query('ROLLBACK');
     console.error('Error creating purchase order:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create purchase order')) return;
     res.status(500).json({ error: 'Failed to create purchase order' });
   } finally {
     client.release();
@@ -775,6 +818,8 @@ router.put('/orders/:id', authorize('admin', 'billing_manager'), async (req, res
     res.json(toCamelCase(result.rows[0]));
   } catch (err) {
     console.error('Error updating purchase order:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update purchase order')) return;
     res.status(500).json({ error: 'Failed to update purchase order' });
   }
 });
@@ -879,9 +924,13 @@ router.post('/orders/:id/receive', authorize('admin', 'billing_manager'), async 
       movements: createdMovements,
       fullyReceived: allReceived
     });
+    // Restocked items re-arm their alert (and a partial receipt can still leave one low).
+    lowStock.checkItems(req.db || req.app.locals.pool, lines.rows.map((l) => l.item_id), { practiceId: req.tenant && req.tenant.practiceId }).catch(() => {});
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Error receiving purchase order:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to receive purchase order')) return;
     res.status(500).json({ error: 'Failed to receive purchase order' });
   } finally {
     client.release();
@@ -901,6 +950,8 @@ router.delete('/orders/:id', authorize('admin'), async (req, res) => {
     res.json({ message: 'Purchase order deleted successfully' });
   } catch (err) {
     console.error('Error deleting purchase order:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to delete purchase order')) return;
     res.status(500).json({ error: 'Failed to delete purchase order' });
   }
 });
@@ -1152,6 +1203,8 @@ router.put('/rbac/permissions', authorize('admin'), async (req, res) => {
   } catch (err) {
     console.error('Error updating RBAC permission:', err);
     if (err.code === '23514') return res.status(400).json({ error: 'Validation failed: ' + err.detail });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update permission')) return;
     res.status(500).json({ error: 'Failed to update permission' });
   }
 });
@@ -1243,7 +1296,9 @@ router.post('/backup', authorize('admin'), async (req, res) => {
     const destination = req.body?.destination;
     if (destination && cloudStorage.isSupported(destination)) {
       try {
-        cloud = await cloudStorage.uploadBackup(pool, destination, fileName, backupData);
+        // backup_provider_settings is per-tenant, so the connected provider must be looked
+        // up through this request's schema — the raw pool reads a different one.
+        cloud = await cloudStorage.uploadBackup(req.db || pool, destination, fileName, backupData);
       } catch (uploadErr) {
         console.error(`Inventory backup upload to ${destination} failed:`, uploadErr);
         cloudError = uploadErr.message;
@@ -1262,6 +1317,8 @@ router.post('/backup', authorize('admin'), async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK');
     console.error('Error creating backup:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to create backup')) return;
     res.status(500).json({ error: 'Failed to create backup' });
   } finally {
     client.release();

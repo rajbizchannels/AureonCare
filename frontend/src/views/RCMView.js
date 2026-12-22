@@ -1,8 +1,11 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Percent } from 'lucide-react';
+import { Plus, Eye, Edit, Trash2, CreditCard, Shield, FileCheck, DollarSign, Search, AlertCircle, TrendingUp, X, Receipt, FileText, Tag, Bell, ArrowRightLeft, Link2, Download, Printer } from 'lucide-react';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import NewPaymentForm from '../components/forms/NewPaymentForm';
 import NewClaimForm from '../components/forms/NewClaimForm';
+import ClaimPayerStatus, { needsFollowUp } from '../components/rcm/ClaimPayerStatus';
+import EraInbox from '../components/rcm/EraInbox';
+import AdaPrintSetup from '../components/rcm/AdaPrintSetup';
 import NewInsurancePayerForm from '../components/forms/NewInsurancePayerForm';
 import NewPreapprovalForm from '../components/forms/NewPreapprovalForm';
 import NewPaymentPostingForm from '../components/forms/NewPaymentPostingForm';
@@ -11,9 +14,15 @@ import NewQuoteForm from '../components/forms/NewQuoteForm';
 import NewInvoiceForm from '../components/forms/NewInvoiceForm';
 import NewCouponForm from '../components/forms/NewCouponForm';
 import NewBillingPaymentForm from '../components/forms/NewBillingPaymentForm';
+import InvoicePaymentsPanel from '../components/billing/InvoicePaymentsPanel';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import { useAudit } from '../hooks/useAudit';
+import ClaimCheckDialog from '../components/rcm/ClaimCheckDialog';
 import { useShellTab } from '../hooks/useShellTab';
+import { checkUpload, guidelineText, noteFor } from '../utils/uploadGuidelines';
+import { useOptionalApp } from '../context/AppContext';
+import { openPdf } from '../utils/openPdf';
+import { pdfBlob } from '../components/clinical/clinicalApi';
 
 const RCMView = ({
   theme,
@@ -32,12 +41,87 @@ const RCMView = ({
   setTasks,
   t = {},
   currency = 'USD',
+  user = null,
 }) => {
+  const uploadLang = useOptionalApp()?.language || 'en';
   const [activeTab, setActiveTab, tabsInShell] = useShellTab(shellTab, onTabChange, 'claims');
   const [showPaymentForm, setShowPaymentForm] = useState(false);
   const [showClaimForm, setShowClaimForm] = useState(false);
   const [showInsurancePayerForm, setShowInsurancePayerForm] = useState(false);
   const [showPreapprovalForm, setShowPreapprovalForm] = useState(false);
+  // Claim check before submission (services/claimScrubber.js on the server, which also enforces it).
+  const [claimCheck, setClaimCheck] = useState(null); // { claim, scrub, loading }
+  const canOverrideScrub = ['admin', 'billing_manager'].includes(user && user.role);
+  // Recording / voiding payments: Accounts → Payments (admin and billing manager by default; the
+  // server decides — this only hides the buttons from roles that would be refused).
+  const canRecordPayments = ['admin', 'billing_manager'].includes(user && user.role);
+  const [paymentsInvoice, setPaymentsInvoice] = useState(null);
+  const startSubmit = async (claim) => {
+    setClaimCheck({ claim, scrub: null, loading: true });
+    try {
+      const scrub = await api.scrubClaim(claim.id, { payerId: claim.payer_id });
+      setClaimCheck({ claim, scrub, loading: false });
+    } catch (err) {
+      setClaimCheck(null);
+      addNotification('error', err.message || 'The claim could not be checked');
+    }
+  };
+  const overrideAndSubmit = async (reason) => {
+    const claim = claimCheck && claimCheck.claim;
+    try {
+      await api.overrideClaimScrub(claim.id, reason);
+    } catch (err) {
+      addNotification('error', err.message);
+      return;
+    }
+    setClaimCheck(null);
+    await submitNow(claim);
+  };
+  const submitNow = async (claim) => {
+    try {
+      // Try to submit to clearinghouse first
+      try {
+        const result = await api.submit837ToClearinghouse(claim.id);
+        addNotification('success', result.message);
+        // Refresh claims to update status
+        const updatedClaims = await api.getClaims();
+        setClaims(updatedClaims);
+      } catch (submitError) {
+        // If clearinghouse submission fails, offer to download
+        setConfirmModal({
+          isOpen: true,
+          title: 'Clearinghouse Submission Failed',
+          message: `${submitError.message}\n\nWould you like to download the EDI 837 file instead?`,
+          type: 'confirm',
+          onConfirm: async () => {
+            try {
+              const result = await api.generate837File(claim.id);
+
+              // Create a download link
+              const blob = new Blob([result.ediContent], { type: 'text/plain' });
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = result.fileName;
+              document.body.appendChild(a);
+              a.click();
+              window.URL.revokeObjectURL(url);
+              document.body.removeChild(a);
+
+              addNotification('success', 'EDI 837 file downloaded successfully');
+            } catch (err) {
+              addNotification('error', err.message || 'Failed to generate EDI 837 file');
+            }
+            setConfirmModal({ ...confirmModal, isOpen: false });
+          }
+        });
+      }
+    } catch (error) {
+      console.error('Error with EDI 837:', error);
+      addNotification('error', error.message || 'Failed to process EDI 837');
+    }
+  };
+
   const [showPaymentPostingForm, setShowPaymentPostingForm] = useState(false);
   const [showDenialForm, setShowDenialForm] = useState(false);
   const [editingPayer, setEditingPayer] = useState(null);
@@ -80,7 +164,7 @@ const RCMView = ({
   const [paymentPostings, setPaymentPostings] = useState([]);
   const [denials, setDenials] = useState([]);
   const [insurancePayers, setInsurancePayers] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
   // Search states
   const [claimSearch, setClaimSearch] = useState('');
@@ -174,7 +258,10 @@ const RCMView = ({
   }, [fetchRCMData]);
 
   // Filter functions
+  const [followUpOnly, setFollowUpOnly] = useState(false);
+  const followUpCount = claims.filter((c) => needsFollowUp(c)).length;
   const filteredClaims = claims.filter(claim => {
+    if (followUpOnly && !needsFollowUp(claim)) return false;
     if (!claimSearch) return true;
     const searchLower = claimSearch.toLowerCase();
     const patient = patients.find(p => p.id === claim.patient_id);
@@ -264,6 +351,15 @@ const RCMView = ({
             } focus:ring-2 focus:ring-blue-500 focus:border-transparent`}
           />
         </div>
+        <button type="button" onClick={() => setFollowUpOnly((v) => !v)} aria-pressed={followUpOnly}
+          className={`mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-sm ${followUpOnly
+            ? 'bg-red-600 border-red-600 text-white'
+            : theme === 'dark' ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-gray-300 text-gray-700 hover:bg-gray-100'}`}>
+          Needs follow-up ({followUpCount})
+        </button>
+        {claims.some((c) => (Array.isArray(c.procedure_codes) ? c.procedure_codes : []).some((x) => /^D\d{4}$/.test(String(x && x.code ? x.code : x)))) ? (
+          <AdaPrintSetup theme={theme} addNotification={addNotification} canEdit={canOverrideScrub} />
+        ) : null}
       </div>
 
       {/* Inline New Claim Form - Between Search and List */}
@@ -322,12 +418,16 @@ const RCMView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(claim.service_date || claim.serviceDate || claim.date)}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          claim.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                          claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                          'bg-yellow-500/20 text-yellow-400'
+                          claim.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                          claim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                          'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                         }`}>
                           {claim.status}
                         </span>
+                        <div className="mt-1">
+                          <ClaimPayerStatus claim={claim} theme={theme} addNotification={addNotification}
+                            onUpdated={(c) => setClaims((prev) => prev.map((x) => (x.id === c.id ? { ...x, ...c } : x)))} />
+                        </div>
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex gap-2">
@@ -352,53 +452,38 @@ const RCMView = ({
                           >
                             <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                           </button>
-                          <button
-                            onClick={async () => {
-                              try {
-                                // Try to submit to clearinghouse first
+                          {(Array.isArray(claim.procedure_codes) ? claim.procedure_codes : []).some((c) => /^D\d{4}$/.test(String(c && c.code ? c.code : c))) && (
+                            <button
+                              onClick={async () => {
                                 try {
-                                  const result = await api.submit837ToClearinghouse(claim.id);
-                                  addNotification('success', result.message);
-                                  // Refresh claims to update status
-                                  const updatedClaims = await api.getClaims();
-                                  setClaims(updatedClaims);
-                                } catch (submitError) {
-                                  // If clearinghouse submission fails, offer to download
-                                  setConfirmModal({
-                                    isOpen: true,
-                                    title: 'Clearinghouse Submission Failed',
-                                    message: `${submitError.message}\n\nWould you like to download the EDI 837 file instead?`,
-                                    type: 'confirm',
-                                    onConfirm: async () => {
-                                      try {
-                                        const result = await api.generate837File(claim.id);
-
-                                        // Create a download link
-                                        const blob = new Blob([result.ediContent], { type: 'text/plain' });
-                                        const url = window.URL.createObjectURL(blob);
-                                        const a = document.createElement('a');
-                                        a.href = url;
-                                        a.download = result.fileName;
-                                        document.body.appendChild(a);
-                                        a.click();
-                                        window.URL.revokeObjectURL(url);
-                                        document.body.removeChild(a);
-
-                                        addNotification('success', 'EDI 837 file downloaded successfully');
-                                      } catch (err) {
-                                        addNotification('error', 'Failed to generate EDI 837 file');
-                                      }
-                                      setConfirmModal({ ...confirmModal, isOpen: false });
-                                    }
-                                  });
-                                }
-                              } catch (error) {
-                                console.error('Error with EDI 837:', error);
-                                addNotification('error', error.message || 'Failed to process EDI 837');
-                              }
-                            }}
+                                  await openPdf(() => api.downloadAdaClaimForm(claim.id), `ADA_${claim.claim_number}.pdf`);
+                                } catch (err) { addNotification('error', err.message || 'Failed to build the ADA claim form'); }
+                              }}
+                              className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
+                              title="ADA claim form (PDF)"
+                              aria-label="ADA claim form (PDF)"
+                            >
+                              <Download className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
+                            </button>
+                          )}
+                          {(Array.isArray(claim.procedure_codes) ? claim.procedure_codes : []).some((c) => /^D\d{4}$/.test(String(c && c.code ? c.code : c))) && (
+                            <button
+                              onClick={async () => {
+                                try {
+                                  await openPdf(() => pdfBlob(`/claims/${claim.id}/ada-form.pdf?print=form`), `ADA_print_${claim.claim_number}.pdf`);
+                                } catch (err) { addNotification('error', err.message || 'Failed to build the ADA form print'); }
+                              }}
+                              className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
+                              title="Print on a pre-printed ADA form (load the red forms, print at 100%)"
+                              aria-label="Print on ADA form"
+                            >
+                              <Printer className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
+                            </button>
+                          )}
+                          <button
+                            onClick={() => startSubmit(claim)}
                             className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`}
-                            title="Submit EDI 837 / Download"
+                            title="Check and submit (EDI 837)"
                           >
                             <svg className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
@@ -515,10 +600,10 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(pa.created_at)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        pa.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                        pa.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                        pa.status === 'Denied' ? 'bg-red-500/20 text-red-400' :
-                        'bg-yellow-500/20 text-yellow-400'
+                        pa.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        pa.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        pa.status === 'Denied' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                       }`}>
                         {pa.status}
                       </span>
@@ -636,9 +721,9 @@ const RCMView = ({
                       <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(payment.payment_date)}</td>
                       <td className="px-6 py-4">
                         <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          payment.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                          payment.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-red-500/20 text-red-400'
+                          payment.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                          payment.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                          'bg-red-500/20 text-red-700 dark:text-red-400'
                         }`}>
                           {payment.status}
                         </span>
@@ -773,7 +858,7 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payer.phone || 'N/A'}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        payer.prior_authorization_required ? 'bg-blue-500/20 text-blue-400' : 'bg-gray-500/20 text-gray-400'
+                        payer.prior_authorization_required ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {payer.prior_authorization_required ? 'Required' : 'Not Required'}
                       </span>
@@ -829,6 +914,7 @@ const RCMView = ({
 
   const renderPaymentPostings = () => (
     <div>
+      <EraInbox theme={theme} addNotification={addNotification} onPosted={fetchRCMData} />
       {/* Upload EDI 835 Button */}
       <div className="mb-4 flex gap-2">
         <label className={`flex items-center gap-2 px-4 py-2 rounded-lg border-2 border-dashed cursor-pointer transition-colors ${
@@ -842,7 +928,10 @@ const RCMView = ({
             className="hidden"
             onChange={async (e) => {
               const file = e.target.files[0];
+              e.target.value = '';
               if (!file) return;
+              const verdict = await checkUpload('edi835', file, uploadLang);
+              if (verdict.error) { addNotification('alert', verdict.error); return; }
 
               try {
                 addNotification('info', 'Uploading and processing EDI 835 file...');
@@ -862,7 +951,7 @@ const RCMView = ({
           <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
           </svg>
-          <span className={`font-medium ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`}>
+          <span className={`font-medium ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-700'}`}>
             Upload EDI 835 (ERA)
           </span>
         </label>
@@ -882,6 +971,7 @@ const RCMView = ({
           />
         </div>
       </div>
+      <p className={`-mt-2 mb-4 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{guidelineText('edi835', uploadLang)} — {noteFor('edi835', uploadLang)}</p>
 
       {/* Payment Postings Table */}
       <div className={`bg-gradient-to-br rounded-xl border overflow-hidden ${theme === 'dark' ? 'from-slate-800/50 to-slate-900/50 border-slate-700/50' : 'from-gray-100/50 to-gray-200/50 border-gray-300/50'}`}>
@@ -917,10 +1007,10 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(posting.posting_date)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        posting.status === 'posted' ? 'bg-green-500/20 text-green-400' :
-                        posting.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                        posting.status === 'reversed' ? 'bg-red-500/20 text-red-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        posting.status === 'posted' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        posting.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        posting.status === 'reversed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {posting.status}
                       </span>
@@ -1052,21 +1142,21 @@ const RCMView = ({
                     <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(denial.appeal_deadline)}</td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        denial.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
-                        denial.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                        denial.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        denial.priority === 'urgent' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        denial.priority === 'high' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                        denial.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {denial.priority}
                       </span>
                     </td>
                     <td className="px-6 py-4">
                       <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        denial.status === 'open' ? 'bg-red-500/20 text-red-400' :
-                        denial.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-400' :
-                        denial.status === 'appealing' ? 'bg-blue-500/20 text-blue-400' :
-                        denial.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
-                        'bg-gray-500/20 text-gray-400'
+                        denial.status === 'open' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                        denial.status === 'under_review' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                        denial.status === 'appealing' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                        denial.status === 'resolved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                        'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                       }`}>
                         {denial.status?.replace('_', ' ')}
                       </span>
@@ -1167,22 +1257,22 @@ const RCMView = ({
 
   const statusBadge = (status) => {
     const colors = {
-      draft: 'bg-gray-500/20 text-gray-400',
-      sent: 'bg-blue-500/20 text-blue-400',
-      accepted: 'bg-green-500/20 text-green-400',
-      declined: 'bg-red-500/20 text-red-400',
-      expired: 'bg-orange-500/20 text-orange-400',
-      converted: 'bg-purple-500/20 text-purple-400',
-      paid: 'bg-green-500/20 text-green-400',
-      partially_paid: 'bg-yellow-500/20 text-yellow-400',
-      overdue: 'bg-red-500/20 text-red-400',
-      cancelled: 'bg-gray-500/20 text-gray-400',
-      refunded: 'bg-orange-500/20 text-orange-400',
-      completed: 'bg-green-500/20 text-green-400',
-      pending: 'bg-yellow-500/20 text-yellow-400',
-      failed: 'bg-red-500/20 text-red-400',
+      draft: 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      sent: 'bg-blue-500/20 text-blue-700 dark:text-blue-400',
+      accepted: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      declined: 'bg-red-500/20 text-red-700 dark:text-red-400',
+      expired: 'bg-orange-500/20 text-orange-700 dark:text-orange-400',
+      converted: 'bg-purple-500/20 text-purple-700 dark:text-purple-400',
+      paid: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      partially_paid: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      overdue: 'bg-red-500/20 text-red-700 dark:text-red-400',
+      cancelled: 'bg-gray-500/20 text-gray-700 dark:text-gray-400',
+      refunded: 'bg-orange-500/20 text-orange-700 dark:text-orange-400',
+      completed: 'bg-green-500/20 text-green-700 dark:text-green-400',
+      pending: 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400',
+      failed: 'bg-red-500/20 text-red-700 dark:text-red-400',
     };
-    return colors[status] || 'bg-gray-500/20 text-gray-400';
+    return colors[status] || 'bg-gray-500/20 text-gray-700 dark:text-gray-400';
   };
 
   const renderBillingQuotes = () => (
@@ -1239,7 +1329,7 @@ const RCMView = ({
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatCurrency(quote.totalAmount, currency)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(quote.issueDate)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(quote.expiryDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(quote.status)}`}>{quote.status?.replace('_', ' ')}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${statusBadge(quote.status)}`}>{quote.status?.replace('_', ' ')}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
                       <button onClick={() => { setEditingQuote(quote); setShowQuoteForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
@@ -1334,9 +1424,42 @@ const RCMView = ({
                   <td className={`px-6 py-4 text-green-400`}>{formatCurrency(invoice.amountPaid, currency)}</td>
                   <td className={`px-6 py-4 ${parseFloat(invoice.balanceDue) > 0 ? 'text-red-400' : 'text-green-400'}`}>{formatCurrency(invoice.balanceDue, currency)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(invoice.dueDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(invoice.status)}`}>{invoice.status?.replace('_', ' ')}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${statusBadge(invoice.status)}`}>{invoice.status?.replace('_', ' ')}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
+                      <button onClick={() => setPaymentsInvoice(invoice)}
+                        className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Payments (record cash, cheque, bank transfer)" data-testid="invoice-payments">
+                        <DollarSign className={`w-4 h-4 ${theme === 'dark' ? 'text-emerald-400' : 'text-emerald-600'}`} />
+                      </button>
+                      {parseFloat(invoice.balanceDue) > 0 && !['draft', 'paid', 'cancelled', 'void'].includes(invoice.status) ? (
+                        <button onClick={async () => {
+                          try {
+                            const { url } = await api.createInvoicePayLink(invoice.id);
+                            let copied = false;
+                            try { await navigator.clipboard.writeText(url); copied = true; } catch { /* clipboard blocked */ }
+                            if (!copied) window.prompt('Card payment link — copy it and send it to the patient:', url);
+                            addNotification('success', copied ? 'Card payment link copied — send it to the patient. It works for 23 hours.' : 'Card payment link created.');
+                          } catch (err) { addNotification('alert', err.message); }
+                        }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Pay link (card)" data-testid="invoice-pay-link">
+                          <Link2 className={`w-4 h-4 ${theme === 'dark' ? 'text-blue-400' : 'text-blue-600'}`} />
+                        </button>
+                      ) : null}
+                      {!['draft', 'cancelled', 'void'].includes(invoice.status) && (<>
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/invoices/${invoice.id}/pdf`), `invoice-${invoice.invoiceNumber}.pdf`).catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Invoice (PDF)" data-testid="invoice-pdf">
+                          <Download className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/invoices/${invoice.id}/superbill`), `superbill-${invoice.invoiceNumber}.pdf`).catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Superbill (for the patient's insurer)" data-testid="invoice-superbill">
+                          <FileText className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
+                      </>)}
+                      {invoice.patientId && (
+                        <button onClick={() => openPdf(() => pdfBlob(`/billing/patients/${invoice.patientId}/statement`), 'statement.pdf').catch((err) => addNotification('alert', err.message))}
+                          className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Patient statement (this year)" data-testid="invoice-statement">
+                          <Receipt className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`} />
+                        </button>
+                      )}
                       <button onClick={() => { setEditingInvoice(invoice); setShowInvoiceForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
                         <Edit className={`w-4 h-4 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`} />
                       </button>
@@ -1358,6 +1481,15 @@ const RCMView = ({
           </table>
         </div>
       </div>
+      {paymentsInvoice && (
+        <InvoicePaymentsPanel
+          theme={theme} api={api} invoice={paymentsInvoice} currency={currency} canRecord={canRecordPayments}
+          addNotification={addNotification}
+          onClose={() => setPaymentsInvoice(null)}
+          onChanged={(inv) => setBillingInvoices(prev => prev.map(i => (i.id === inv.id
+            ? { ...i, status: inv.status, amountPaid: inv.amountPaid, balanceDue: inv.balanceDue } : i)))}
+        />
+      )}
     </div>
   );
 
@@ -1422,7 +1554,7 @@ const RCMView = ({
                     {coupon.startDate ? formatDate(coupon.startDate) : 'Any'} - {coupon.endDate ? formatDate(coupon.endDate) : 'No end'}
                   </td>
                   <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${coupon.isActive ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'}`}>
+                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${coupon.isActive ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'}`}>
                       {coupon.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
@@ -1509,7 +1641,7 @@ const RCMView = ({
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{formatCurrency(payment.amount, currency)}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{payment.paymentMethod?.replace('_', ' ') || 'N/A'}</td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(payment.paymentDate)}</td>
-                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium ${statusBadge(payment.status)}`}>{payment.status}</span></td>
+                  <td className="px-6 py-4"><span className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap ${statusBadge(payment.status)}`}>{payment.status}</span></td>
                   <td className="px-6 py-4">
                     <div className="flex gap-2">
                       <button onClick={() => { setEditingBillingPayment(payment); setShowBillingPaymentForm(true); }} className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-slate-700' : 'hover:bg-gray-200'}`} title="Edit">
@@ -1573,17 +1705,17 @@ const RCMView = ({
                   <td className={`px-6 py-4 font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{task.title}</td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      task.priority === 'High' ? 'bg-red-500/20 text-red-400' :
-                      task.priority === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                      'bg-gray-500/20 text-gray-400'
+                      task.priority === 'High' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      task.priority === 'Medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                      'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                     }`}>{task.priority}</span>
                   </td>
                   <td className={`px-6 py-4 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{formatDate(task.dueDate)}</td>
                   <td className="px-6 py-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      task.status === 'Completed' ? 'bg-green-500/20 text-green-400' :
-                      task.status === 'In Progress' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      task.status === 'Completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      task.status === 'In Progress' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>{task.status}</span>
                   </td>
                   <td className="px-6 py-4">
@@ -1655,25 +1787,25 @@ const RCMView = ({
       <div className="flex justify-end mb-4">
         {billingSubTab === 'quotes' && (
           <button onClick={() => { setEditingQuote(null); setShowQuoteForm(!showQuoteForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
             <Plus className="w-4 h-4" /> New Quote
           </button>
         )}
         {billingSubTab === 'invoices' && (
           <button onClick={() => { setEditingInvoice(null); setShowInvoiceForm(!showInvoiceForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors">
             <Receipt className="w-4 h-4" /> New Invoice
           </button>
         )}
         {billingSubTab === 'coupons' && (
           <button onClick={() => { setEditingCoupon(null); setShowCouponForm(!showCouponForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-amber-700 hover:bg-amber-800 text-white rounded-lg transition-colors">
             <Tag className="w-4 h-4" /> New Coupon
           </button>
         )}
         {billingSubTab === 'billing-payments' && (
           <button onClick={() => { setEditingBillingPayment(null); setShowBillingPaymentForm(!showBillingPaymentForm); }}
-            className="flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors">
+            className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors">
             <CreditCard className="w-4 h-4" /> Record Payment
           </button>
         )}
@@ -1737,7 +1869,7 @@ const RCMView = ({
         {activeTab === 'claims' && (
           <button
             onClick={() => setShowClaimForm(!showClaimForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-yellow-700 hover:bg-yellow-800 text-white rounded-lg transition-colors`}
           >
             <Plus className="w-4 h-4" />
             New Claim
@@ -1746,7 +1878,7 @@ const RCMView = ({
         {activeTab === 'preapprovals' && (
           <button
             onClick={() => setShowPreapprovalForm(!showPreapprovalForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors`}
           >
             <FileCheck className="w-4 h-4" />
             Request Pre-Authorization
@@ -1755,7 +1887,7 @@ const RCMView = ({
         {activeTab === 'payments' && (
           <button
             onClick={() => setShowPaymentForm(!showPaymentForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <CreditCard className="w-4 h-4" />
             Process Payment
@@ -1764,7 +1896,7 @@ const RCMView = ({
         {activeTab === 'payment-postings' && (
           <button
             onClick={() => setShowPaymentPostingForm(!showPaymentPostingForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg transition-colors`}
           >
             <TrendingUp className="w-4 h-4" />
             Post Payment
@@ -1773,7 +1905,7 @@ const RCMView = ({
         {activeTab === 'denials' && (
           <button
             onClick={() => setShowDenialForm(!showDenialForm)}
-            className={`flex items-center gap-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors`}
           >
             <AlertCircle className="w-4 h-4" />
             Record Denial
@@ -1785,7 +1917,7 @@ const RCMView = ({
               setEditingPayer(null);
               setShowInsurancePayerForm(!showInsurancePayerForm);
             }}
-            className={`flex items-center gap-2 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg transition-colors`}
+            className={`flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors`}
           >
             <Shield className="w-4 h-4" />
             Add Insurance Payer
@@ -1848,9 +1980,9 @@ const RCMView = ({
               </label>
               <div className={`p-3 rounded-lg ${theme === 'dark' ? 'bg-slate-700/50 text-slate-200' : 'bg-gray-100 text-gray-900'}`}>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  viewingClaim.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                  viewingClaim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                  'bg-yellow-500/20 text-yellow-400'
+                  viewingClaim.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                  viewingClaim.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                  'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                 }`}>
                   {viewingClaim.status}
                 </span>
@@ -2040,6 +2172,23 @@ const RCMView = ({
         type={confirmModal.type}
         confirmText={confirmModal.type === 'danger' ? 'Delete' : 'Confirm'}
         cancelText="Cancel"
+      />
+
+      {/* Claim check before submission */}
+      <ClaimCheckDialog
+        theme={theme}
+        isOpen={!!claimCheck}
+        loading={!!(claimCheck && claimCheck.loading)}
+        scrub={claimCheck && claimCheck.scrub}
+        title={`Check claim ${(claimCheck && claimCheck.claim && claimCheck.claim.claim_number) || ''}`.trim()}
+        confirmLabel="Submit to clearinghouse"
+        blockOnErrors
+        canOverride={canOverrideScrub}
+        note={claimCheck && claimCheck.scrub && claimCheck.scrub.status === 'failed' && !canOverrideScrub
+          ? 'Fix the errors (Edit the claim), then submit again. An admin or billing manager can override if the payer has confirmed it will accept the claim.' : null}
+        onClose={() => setClaimCheck(null)}
+        onOverride={overrideAndSubmit}
+        onConfirm={async () => { const c = claimCheck.claim; setClaimCheck(null); await submitNow(c); }}
       />
     </div>
   );

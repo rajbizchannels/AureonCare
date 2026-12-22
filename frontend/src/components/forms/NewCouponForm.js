@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Tag, Percent, X } from 'lucide-react';
+import { Tag, Percent, X, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
@@ -41,7 +41,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
   useEffect(() => {
     const loadOfferings = async () => {
       try {
-        const data = await api.getOfferings();
+        const data = await api.getOfferings({ is_active: true });
         setOfferings(data || []);
       } catch (error) {
         console.error('Error loading offerings:', error);
@@ -116,7 +116,9 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
   const handleActualSubmit = async () => {
     setLoading(true);
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     const couponData = {
       code: formData.code.trim().toUpperCase(),
@@ -226,7 +228,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClassName}>
-                {t.couponCode || 'Coupon Code'} <span className="text-red-400">*</span>
+                {t.couponCode || 'Coupon Code'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -243,7 +245,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.couponName || 'Name'} <span className="text-red-400">*</span>
+                {t.couponName || 'Name'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="text"
@@ -275,7 +277,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
             <div>
               <label className={labelClassName}>
                 <Percent className="w-4 h-4 inline mr-1" />
-                {t.discountType || 'Discount Type'} <span className="text-red-400">*</span>
+                {t.discountType || 'Discount Type'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <ThemedSelect
                 theme={theme}
@@ -289,7 +291,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.discountValue || 'Discount Value'} <span className="text-red-400">*</span>
+                {t.discountValue || 'Discount Value'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -371,7 +373,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className={labelClassName}>
-                {t.startDate || 'Start Date'} <span className="text-red-400">*</span>
+                {t.startDate || 'Start Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -384,7 +386,7 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
 
             <div>
               <label className={labelClassName}>
-                {t.endDate || 'End Date'} <span className="text-red-400">*</span>
+                {t.endDate || 'End Date'} <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="date"
@@ -401,17 +403,12 @@ const NewCouponForm = ({ theme, api, onClose, onSuccess, addNotification, t, edi
               {t.active || 'Active'}
             </span>
             <button
+              role="switch" aria-checked={!!(formData.isActive)}
               type="button"
               onClick={() => setFormData({ ...formData, isActive: !formData.isActive })}
-              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
-                formData.isActive ? 'bg-blue-600' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-              }`}
+              className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
             >
-              <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                }`}
-              />
+              {(formData.isActive) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
             </button>
           </div>
 

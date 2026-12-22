@@ -36,12 +36,15 @@ const router = new Proxy(baseRouter, {
 const { signPlatformToken, requirePlatformAdmin, requireSecret, requireOperatorRole } = require('../middleware/platformAuth');
 const { logPlatformAction } = require('../services/platformAudit');
 const { withTenant } = require('../db/tenantClient');
-const { BCRYPT_COST, validatePassword } = require('../utils/passwordPolicy');
+const { BCRYPT_COST, checkNewPassword } = require('../utils/passwordPolicy');
 const { invalidateEntitlements } = require('../services/entitlements');
 const { provisionTenant } = require('../services/tenantProvisioning');
 const billing = require('../services/platformBilling');
+const planPricing = require('../services/planPricing'); // platform catalogue -> Stripe and practices
 const ledger = require('../services/billingLedger');
+const subscriptionChanges = require('../services/subscriptionChanges');
 const { issuePlatformCookies, clearPlatformCookies } = require('../utils/authCookies');
+const { sendDbError } = require('../utils/dbErrors');
 
 const clientIp = (req) => req.ip || req.headers['x-forwarded-for'] || req.connection?.remoteAddress || null;
 
@@ -76,7 +79,12 @@ router.post('/login', loginLimiter, async (req, res) => {
       if (!valid) return res.status(401).json({ error: 'Valid MFA code required' });
     }
 
-    await pool.query('UPDATE control.operators SET last_login = now() WHERE id = $1', [op.id]);
+    // Bookkeeping only: a failure here (e.g. grant missing, see migration 097) must not block sign-in.
+    try {
+      await pool.query('UPDATE control.operators SET last_login = now() WHERE id = $1', [op.id]);
+    } catch (e) {
+      console.error('Operator last_login update failed (login continues):', e.message);
+    }
     const token = signPlatformToken(op);
     await logPlatformAction(pool, { operatorId: op.id, action: 'operator.login', targetType: 'operator', targetId: op.id, ip: clientIp(req) });
     // Deliver the session as an HttpOnly cookie scoped to /api/platform so the console
@@ -96,6 +104,8 @@ router.post('/login', loginLimiter, async (req, res) => {
   } catch (e) {
     if (e.statusCode === 503) return res.status(503).json({ error: e.message });
     console.error('Operator login error:', e);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, e, 'Login failed')) return;
     res.status(500).json({ error: 'Login failed' });
   }
 });
@@ -190,7 +200,7 @@ router.post('/mfa/verify', async (req, res) => {
 router.get('/tenants', async (req, res) => {
   const pool = req.app.locals.pool;
   const { rows } = await pool.query(
-    `SELECT t.*, (SELECT count(*) FROM public.users u WHERE u.practice_id = t.practice_id) AS user_count
+    `SELECT t.*, (SELECT count(*) FROM public.memberships m WHERE m.practice_id = t.practice_id AND m.status = 'active') AS user_count
        FROM control.tenants t ORDER BY t.created_at ASC`);
   res.json(rows);
 });
@@ -220,6 +230,8 @@ router.post('/tenants', requireOperatorRole('support'), async (req, res) => {
     res.status(201).json(tenant);
   } catch (e) {
     console.error('Tenant create error:', e);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, e, 'Failed to create tenant')) return;
     res.status(500).json({ error: 'Failed to create tenant' });
   }
 });
@@ -241,10 +253,22 @@ router.get('/audit', async (req, res) => {
   const pool = req.app.locals.pool;
   const limit = Math.min(parseInt(req.query.limit || '100', 10), 500);
   const offset = parseInt(req.query.offset || '0', 10);
+  // `action` filters the trail to one kind of event — subscription.plan_changed being the
+  // reason it exists: scrolling 500 mixed rows to find who moved a tenant between tiers is
+  // not an audit trail anyone will actually use.
+  const action = req.query.action ? String(req.query.action) : null;
+  const tenantId = req.query.tenantId ? String(req.query.tenantId) : null;
   const { rows } = await pool.query(
-    `SELECT a.*, o.email AS operator_email
+    `SELECT a.*, o.email AS operator_email,
+            -- Rows written before migration 086 have no actor_type; for those the only
+            -- honest answer is derived from whether an operator is attached.
+            COALESCE(a.actor_type,
+                     CASE WHEN a.operator_id IS NOT NULL THEN 'operator' ELSE 'system' END) AS actor,
+            COALESCE(a.actor_label, o.email) AS actor_email
        FROM control.audit_log a LEFT JOIN control.operators o ON o.id = a.operator_id
-      ORDER BY a.created_at DESC LIMIT $1 OFFSET $2`, [limit, offset]);
+      WHERE ($3::text IS NULL OR a.action = $3)
+        AND ($4::uuid IS NULL OR a.tenant_id = $4)
+      ORDER BY a.created_at DESC LIMIT $1 OFFSET $2`, [limit, offset, action, tenantId]);
   res.json(rows);
 });
 
@@ -310,8 +334,18 @@ router.get('/plans', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT id, name, display_name, description, price, currency, billing_cycle,
             max_users, max_patients, max_providers, features, is_active, self_serve,
-            stripe_price_id, stripe_product_id, trial_days
-       FROM public.subscription_plans ORDER BY is_active DESC, price NULLS FIRST, id`);
+            stripe_price_id, stripe_product_id, trial_days, free_months,
+            COALESCE(to_jsonb(sp)->>'tier', name) AS tier,
+            COALESCE((to_jsonb(sp)->>'is_tier_default')::boolean, true) AS is_tier_default,
+            (to_jsonb(sp)->>'included_providers')::int AS included_providers,
+            (to_jsonb(sp)->>'extra_provider_price')::numeric AS extra_provider_price,
+            (to_jsonb(sp)->>'included_locations')::int AS included_locations,
+            (to_jsonb(sp)->>'max_locations')::int AS max_locations,
+            (to_jsonb(sp)->>'extra_location_price')::numeric AS extra_location_price,
+            (to_jsonb(sp)->>'storage_gb')::int AS storage_gb,
+            to_jsonb(sp)->>'stripe_provider_price_id' AS stripe_provider_price_id,
+            to_jsonb(sp)->>'stripe_location_price_id' AS stripe_location_price_id
+       FROM public.subscription_plans sp ORDER BY COALESCE(to_jsonb(sp)->>'tier', name), is_active DESC, price NULLS FIRST, id`);
   res.json(rows);
 });
 
@@ -321,7 +355,7 @@ router.post('/plans', requireOperatorRole('billing'), async (req, res) => {
   const pool = req.app.locals.pool;
   const {
     name, displayName, description, price, currency, billingCycle,
-    maxUsers, maxProviders, maxPatients, trialDays, isActive,
+    maxUsers, maxProviders, maxPatients, trialDays, isActive, tier,
   } = req.body || {};
 
   const slug = String(name || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_');
@@ -341,7 +375,7 @@ router.post('/plans', requireOperatorRole('billing'), async (req, res) => {
       `INSERT INTO public.subscription_plans
          (name, display_name, description, price, currency, billing_cycle,
           max_users, max_providers, max_patients, trial_days, is_active, self_serve)
-       VALUES ($1,$2,$3,$4,COALESCE(LOWER($5),'usd'),COALESCE($6,'monthly'),
+       VALUES ($1,$2,$3,$4,COALESCE(LOWER($5),'eur'),COALESCE($6,'monthly'),
                COALESCE($7,-1),COALESCE($8,-1),COALESCE($9,-1),COALESCE($10,0),
                COALESCE($11,true), false)
        RETURNING *`,
@@ -353,6 +387,22 @@ router.post('/plans', requireOperatorRole('billing'), async (req, res) => {
        trialDays == null ? null : Number(trialDays),
        typeof isActive === 'boolean' ? isActive : null]
     );
+    // A tier groups currency variants of one plan (migration 107). Without one the plan is its
+    // own tier; the first variant of a tier becomes its default.
+    const cleanTier = String(tier || '').trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+    if (cleanTier && cleanTier !== rows[0].tier) {
+      try {
+        const { rows: [t] } = await pool.query(
+          `UPDATE public.subscription_plans p SET tier = $2::text,
+                  is_tier_default = NOT EXISTS (SELECT 1 FROM public.subscription_plans d WHERE d.tier = $2::text AND d.is_tier_default AND d.id <> p.id)
+            WHERE id = $1 RETURNING *`, [rows[0].id, cleanTier]);
+        rows[0] = t;
+      } catch (te) {
+        await pool.query('DELETE FROM public.subscription_plans WHERE id = $1', [rows[0].id]).catch(() => {});
+        if (te.code === '23505') return res.status(409).json({ error: `Tier "${cleanTier}" already has an active plan in ${String(rows[0].currency).toUpperCase()}.` });
+        throw te;
+      }
+    }
     // self_serve starts false on purpose: a plan is not sellable until it has a Stripe
     // price, which is a separate, deliberate step.
     await logPlatformAction(pool, { operatorId: req.operator.id, action: 'plan.create',
@@ -360,6 +410,8 @@ router.post('/plans', requireOperatorRole('billing'), async (req, res) => {
     res.status(201).json(rows[0]);
   } catch (e) {
     console.error('Plan create error:', e);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, e, 'Failed to create plan')) return;
     res.status(500).json({ error: 'Failed to create plan' });
   }
 });
@@ -378,30 +430,11 @@ router.post('/plans/:id/stripe', requireOperatorRole('billing'), async (req, res
     return res.status(503).json({ error: 'Platform billing is not configured (set AC_STRIPE_SK).' });
   }
   try {
-    const { rows } = await pool.query('SELECT * FROM public.subscription_plans WHERE id = $1', [req.params.id]);
-    const plan = rows[0];
-    if (!plan) return res.status(404).json({ error: 'Plan not found' });
-
-    const result = await billing.pushPlanToStripe({
-      name: plan.display_name || plan.name,
-      description: plan.description,
-      amount: plan.price,
-      currency: plan.currency || 'usd',
-      billingCycle: plan.billing_cycle,
-      productId: plan.stripe_product_id,
-      previousPriceId: plan.stripe_price_id,
-    });
-
-    const { rows: updated } = await pool.query(
-      `UPDATE public.subscription_plans
-          SET stripe_product_id = $2, stripe_price_id = $3, updated_at = CURRENT_TIMESTAMP
-        WHERE id = $1 RETURNING *`,
-      [plan.id, result.productId, result.priceId]
-    );
+    const { plan: updated, archivedPriceId } = await planPricing.pushPlanPrice(pool, req.params.id);
     await logPlatformAction(pool, { operatorId: req.operator.id, action: 'plan.push_to_stripe',
-      targetType: 'plan', targetId: String(plan.id),
-      detail: { priceId: result.priceId, archived: result.archivedPriceId }, ip: clientIp(req) });
-    res.json({ ...updated[0], archivedPriceId: result.archivedPriceId });
+      targetType: 'plan', targetId: String(updated.id),
+      detail: { priceId: updated.stripe_price_id, archived: archivedPriceId }, ip: clientIp(req) });
+    res.json({ ...updated, archivedPriceId });
   } catch (e) {
     if (e.statusCode && !e.type) return res.status(e.statusCode).json({ error: e.message });
     // Surface Stripe's own message AND its classification. "Invalid API Key", "you do not
@@ -416,6 +449,25 @@ router.post('/plans/:id/stripe', requireOperatorRole('billing'), async (req, res
   }
 });
 
+/**
+ * Move the practices Stripe bills on this plan to its current price, from their next renewal
+ * (no mid-period charge). Practices not billed by Stripe already follow the catalogue.
+ */
+router.post('/plans/:id/apply-to-subscribers', requireOperatorRole('billing'), async (req, res) => {
+  const pool = req.app.locals.pool;
+  if (!billing.isConfigured()) return res.status(503).json({ error: 'Platform billing is not configured (set AC_STRIPE_SK).' });
+  try {
+    const out = await planPricing.applyPriceToSubscribers(pool, req.params.id);
+    await logPlatformAction(pool, { operatorId: req.operator.id, action: 'plan.apply_price_to_subscribers',
+      targetType: 'plan', targetId: String(req.params.id), detail: { ...out, errors: out.errors.length }, ip: clientIp(req) });
+    res.json(out);
+  } catch (e) {
+    if (e.statusCode && !e.type) return res.status(e.statusCode).json({ error: e.message });
+    console.error('[platform] apply price failed:', e.message);
+    res.status(502).json({ error: stripeErrorMessage(e) });
+  }
+});
+
 // Make a plan buyable from the public signup page. This is the only platform-side step in
 // self-serve onboarding: a plan needs a Stripe Price before a customer can check out. It
 // is configured once per plan, not per customer — no operator is involved in a signup.
@@ -424,6 +476,12 @@ router.put('/plans/:id', requireOperatorRole('billing'), async (req, res) => {
   const {
     selfServe, stripePriceId, trialDays, isActive, displayName, description, price,
     currency, billingCycle, freeMonths,
+    // Currency variants (migration 107): which tier this plan belongs to, and whether it is the
+    // variant shown when a clinic's currency has none of its own.
+    tier, isTierDefault,
+    // Tier allowances (migration 108): included and maximum providers and locations, the price of
+    // each extra one, and hosted storage. -1 = no limit; '' or null = unchanged.
+    includedProviders, maxProviders, extraProviderPrice, includedLocations, maxLocations, extraLocationPrice, storageGb,
     // Renaming the KEY is separate from the display name: plan_name is snapshotted onto
     // control.subscriptions, so a rename has to carry through or the console shows one
     // name and the subscription another.
@@ -450,6 +508,11 @@ router.put('/plans/:id', requireOperatorRole('billing'), async (req, res) => {
     }
   }
   try {
+    const { rows: [before] } = await pool.query(
+      `SELECT price, currency, billing_cycle, stripe_price_id, to_jsonb(sp)->>'tier' AS tier,
+              (to_jsonb(sp)->>'extra_provider_price')::numeric AS extra_provider_price,
+              (to_jsonb(sp)->>'extra_location_price')::numeric AS extra_location_price
+         FROM public.subscription_plans sp WHERE id = $1`, [req.params.id]);
     const { rows } = await pool.query(
       `UPDATE public.subscription_plans
           SET self_serve = COALESCE($2, self_serve),
@@ -477,6 +540,57 @@ router.put('/plans/:id', requireOperatorRole('billing'), async (req, res) => {
        cleanKey]
     );
     if (!rows.length) return res.status(404).json({ error: 'Plan not found' });
+
+    // Tier allowances. A number must be a whole number >= -1 (counts) or >= 0 (prices).
+    const allowance = { included_providers: includedProviders, max_providers: maxProviders, included_locations: includedLocations,
+      max_locations: maxLocations, storage_gb: storageGb };
+    const prices = { extra_provider_price: extraProviderPrice, extra_location_price: extraLocationPrice };
+    const sets = []; const vals = [rows[0].id];
+    for (const [col, v] of Object.entries(allowance)) {
+      if (v === undefined || v === '' ) continue;
+      if (v !== null && (!Number.isInteger(Number(v)) || Number(v) < -1)) return res.status(400).json({ error: `${col.replace(/_/g, ' ')} must be a whole number (-1 = no limit).` });
+      vals.push(v === null ? null : Number(v)); sets.push(`${col} = $${vals.length}`);
+    }
+    for (const [col, v] of Object.entries(prices)) {
+      if (v === undefined || v === '') continue;
+      if (v !== null && !(Number(v) >= 0)) return res.status(400).json({ error: `${col.replace(/_/g, ' ')} must be 0 or more.` });
+      vals.push(v === null ? null : Number(v)); sets.push(`${col} = $${vals.length}`);
+    }
+    if (sets.length) {
+      const { rows: [t] } = await pool.query(`UPDATE public.subscription_plans SET ${sets.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE id = $1 RETURNING *`, vals);
+      // Older screens read the per-seat price from base_price_per_provider; keep it in step.
+      if (prices.extra_provider_price !== undefined && prices.extra_provider_price !== '') {
+        await pool.query('UPDATE public.subscription_plans SET base_price_per_provider = extra_provider_price WHERE id = $1', [rows[0].id]);
+      }
+      rows[0] = t;
+    }
+    const cleanTier = tier == null || String(tier).trim() === '' ? null : String(tier).trim().toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+    if (cleanTier || typeof isTierDefault === 'boolean') {
+      const c = await pool.connect();
+      try {
+        await c.query('BEGIN');
+        const targetTier = cleanTier || rows[0].tier;
+        if (isTierDefault === true) {
+          await c.query('UPDATE public.subscription_plans SET is_tier_default = false WHERE tier = $1 AND id <> $2', [targetTier, rows[0].id]);
+        }
+        const { rows: [t] } = await c.query(
+          `UPDATE public.subscription_plans SET tier = $2::text,
+                  is_tier_default = CASE WHEN $3::boolean IS NULL THEN is_tier_default ELSE $3::boolean END
+            WHERE id = $1 RETURNING *`, [rows[0].id, targetTier, typeof isTierDefault === 'boolean' ? isTierDefault : null]);
+        // A tier always keeps exactly one default: if this left the old or new tier without one, its oldest variant takes it.
+        await c.query(
+          `UPDATE public.subscription_plans p SET is_tier_default = true
+            WHERE p.id IN (SELECT min(q.id) FROM public.subscription_plans q WHERE q.tier = ANY($1::text[])
+                            AND NOT EXISTS (SELECT 1 FROM public.subscription_plans d WHERE d.tier = q.tier AND d.is_tier_default) GROUP BY q.tier)`,
+          [[targetTier, before && before.tier].filter(Boolean)]);
+        await c.query('COMMIT');
+        rows[0] = (await pool.query('SELECT * FROM public.subscription_plans WHERE id = $1', [rows[0].id])).rows[0] || t;
+      } catch (te) {
+        await c.query('ROLLBACK').catch(() => {});
+        if (te.code === '23505') return res.status(409).json({ error: 'That tier already has an active plan in this currency, or already has a default.' });
+        throw te;
+      } finally { c.release(); }
+    }
     if (cleanKey) {
       // Carry the rename onto every subscription holding the old snapshot, so the console
       // and the tenant's own settings page agree on what the plan is called.
@@ -486,10 +600,42 @@ router.put('/plans/:id', requireOperatorRole('billing'), async (req, res) => {
     }
     await logPlatformAction(pool, { operatorId: req.operator.id, action: 'plan.update',
       targetType: 'plan', targetId: String(req.params.id),
-      detail: { selfServe, stripePriceId, trialDays, isActive }, ip: clientIp(req) });
-    res.json(rows[0]);
+      detail: { selfServe, stripePriceId, trialDays, isActive, price, currency, billingCycle, tier, isTierDefault }, ip: clientIp(req) });
+
+    // The platform is the source of truth for prices: a price change on a plan already sold
+    // through Stripe is pushed to Stripe now (new Price, old one archived), and practices see
+    // the new catalogue price at once. Existing subscribers move only when an operator applies
+    // it ("Apply to existing subscribers"), and then from their next renewal.
+    planPricing.refreshPractices();
+    let stripeSync = null;
+    const after = rows[0];
+    const priceChanged = before && (Number(before.price) !== Number(after.price) || before.currency !== after.currency
+      || before.billing_cycle !== after.billing_cycle);
+    const addonChanged = before && (String(before.extra_provider_price ?? '') !== String(after.extra_provider_price ?? '')
+      || String(before.extra_location_price ?? '') !== String(after.extra_location_price ?? ''));
+    // Push unless the operator pasted a different Stripe price id in the same save.
+    const priceIdKept = stripePriceId === undefined || String(stripePriceId || '') === String((before && before.stripe_price_id) || '');
+    if ((priceChanged || addonChanged) && after.stripe_price_id && priceIdKept) {
+      if (!billing.isConfigured()) {
+        stripeSync = { pushed: false, error: 'Stripe is not configured; the new price is not in Stripe yet.' };
+      } else {
+        try {
+          const pushed = await planPricing.pushPlanPrice(pool, after.id, { base: priceChanged, addons: priceChanged || addonChanged });
+          stripeSync = { pushed: true, priceId: pushed.plan.stripe_price_id, archivedPriceId: pushed.archivedPriceId };
+          await logPlatformAction(pool, { operatorId: req.operator.id, action: 'plan.push_to_stripe',
+            targetType: 'plan', targetId: String(after.id), detail: { priceId: stripeSync.priceId, archived: stripeSync.archivedPriceId, auto: true }, ip: clientIp(req) });
+          return res.json({ ...pushed.plan, stripeSync });
+        } catch (e) {
+          // The catalogue keeps the new price either way; say plainly that Stripe did not follow.
+          stripeSync = { pushed: false, error: stripeErrorMessage(e) };
+        }
+      }
+    }
+    res.json(stripeSync ? { ...after, stripeSync } : after);
   } catch (e) {
     console.error('Plan update error:', e);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, e, 'Failed to update plan')) return;
     res.status(500).json({ error: 'Failed to update plan' });
   }
 });
@@ -513,19 +659,40 @@ router.get('/tenants/:id/subscription', async (req, res) => {
 router.get('/tenants/:id/subscription/preview/:planId', async (req, res) => {
   const pool = req.app.locals.pool;
   const { rows } = await pool.query(
-    `SELECT s.stripe_subscription_id, p.stripe_price_id
+    `SELECT s.stripe_subscription_id, s.current_period_start, s.current_period_end,
+            old.price AS old_price,
+            p.id, p.name, p.display_name, p.price, p.currency, p.billing_cycle, p.stripe_price_id
        FROM control.subscriptions s
        CROSS JOIN public.subscription_plans p
+       LEFT JOIN public.subscription_plans old ON old.id = s.plan_id
       WHERE s.tenant_id = $1 AND p.id = $2`,
     [req.params.id, req.params.planId]
   );
   if (!rows.length) return res.status(404).json({ error: 'Tenant or plan not found' });
-  const { stripe_subscription_id: subId, stripe_price_id: priceId } = rows[0];
-  if (!subId || !priceId || !billing.isConfigured()) {
-    return res.json({ prorated: false, amountDue: 0, lines: [] });
-  }
-  const preview = await billing.previewPlanChange({ subscriptionId: subId, newPriceId: priceId });
-  res.json({ prorated: true, ...preview });
+  const r = rows[0];
+  // Same quote function the change uses, so the operator is shown the number that will be
+  // booked rather than one computed by a second code path.
+  // An operator may date a correction to when it should have happened; a practice admin
+  // may not. See resolveProrationDate.
+  const quote = await subscriptionChanges.quotePlanChange({
+    subscription: r, plan: r, prorationDate: req.query.at, allowBackdating: true,
+  });
+  res.json({
+    prorated: quote.source !== 'none',
+    source: quote.source,
+    amountDue: quote.amountDue,
+    prorationNet: quote.netMinor / 100,
+    credit: quote.creditMinor / 100,
+    charge: quote.chargeMinor / 100,
+    currency: quote.currency,
+    prorationDate: quote.prorationDate,
+    effectiveAt: new Date(quote.prorationDate * 1000).toISOString(),
+    ...(quote.reason ? { reason: quote.reason } : {}),
+    lines: quote.lines.length ? quote.lines : [
+      ...(quote.creditMinor ? [{ description: 'Unused time on the current plan', amount: quote.creditMinor / 100 }] : []),
+      ...(quote.chargeMinor ? [{ description: `Remaining time on ${r.display_name || r.name}`, amount: quote.chargeMinor / 100 }] : []),
+    ],
+  });
 });
 
 router.put('/tenants/:id/subscription', requireOperatorRole('billing'), async (req, res) => {
@@ -545,37 +712,53 @@ router.put('/tenants/:id/subscription', requireOperatorRole('billing'), async (r
   if (tenant.rows.length === 0) return res.status(404).json({ error: 'Tenant not found' });
   const { practice_id } = tenant.rows[0];
 
+  // The subscription as it stands, with the plan it is on, so the change can be described
+  // and priced. Read once, before anything is written.
+  const { rows: cur } = await pool.query(
+    `SELECT s.*, p.price AS old_price, p.name AS old_plan_name,
+            p.display_name AS old_plan_display_name
+       FROM control.subscriptions s
+       LEFT JOIN public.subscription_plans p ON p.id = s.plan_id
+      WHERE s.tenant_id = $1`, [req.params.id]);
+  const existing = cur[0] || null;
+
   let planName = null;
+  let newPlan = null;
   let prorated = false;
+  let quote = null;
   if (planId != null) {
     const p = await pool.query(
-      'SELECT name, stripe_price_id FROM public.subscription_plans WHERE id = $1', [planId]);
+      `SELECT id, name, display_name, price, currency, billing_cycle, stripe_price_id
+         FROM public.subscription_plans WHERE id = $1`, [planId]);
     if (p.rows.length === 0) return res.status(400).json({ error: 'Unknown planId' });
-    planName = p.rows[0].name;
+    newPlan = p.rows[0];
+    planName = newPlan.name;
 
-    // Move the money first. Recording a plan the customer is not actually being billed for
-    // is how a tenant ends up on a higher tier for free — the same ordering the
-    // tenant-facing change uses.
-    const { rows: cur } = await pool.query(
-      'SELECT plan_id, stripe_subscription_id FROM control.subscriptions WHERE tenant_id = $1',
-      [req.params.id]);
-    const existing = cur[0];
     const changingPlan = existing && existing.plan_id !== planId;
     const subId = stripeSubscriptionId || (existing && existing.stripe_subscription_id);
 
-    if (pushToStripe && changingPlan && subId && p.rows[0].stripe_price_id && billing.isConfigured()) {
-      await billing.changeSubscriptionPlan({
-        subscriptionId: subId,
-        newPriceId: p.rows[0].stripe_price_id,
-        prorationDate: prorationDate ? Number(prorationDate) : undefined,
+    if (changingPlan) {
+      // Price it before applying it — see the same note on the tenant-facing route. The
+      // quote is taken even when nothing is pushed to Stripe, so a tenant we invoice by
+      // hand still gets a dated, prorated accounting entry instead of a bare plan_id edit.
+      quote = await subscriptionChanges.quotePlanChange({
+        subscription: { ...existing, stripe_subscription_id: pushToStripe ? subId : null },
+        plan: newPlan,
+        prorationDate,
+        allowBackdating: true,
       });
-      prorated = true;
-      await ledger.recordEvent({
-        tenantId: req.params.id, practiceId: practice_id,
-        eventType: 'subscription.changed',
-        stripeObjectId: `${subId}:plan:${planId}:${Date.now()}`,
-        description: `Operator moved tenant to ${planName} (prorated)`,
-      });
+
+      // Move the money first. Recording a plan the customer is not actually being billed for
+      // is how a tenant ends up on a higher tier for free — the same ordering the
+      // tenant-facing change uses.
+      if (pushToStripe && subId && newPlan.stripe_price_id && billing.isConfigured()) {
+        await billing.changeSubscriptionPlan({
+          subscriptionId: subId,
+          newPriceId: newPlan.stripe_price_id,
+          prorationDate: quote.prorationDate,
+        });
+        prorated = true;
+      }
     }
   }
 
@@ -601,10 +784,43 @@ router.put('/tenants/:id/subscription', requireOperatorRole('billing'), async (r
      currentPeriodEnd ?? null, enforcementEnabled ?? null]);
 
   invalidateEntitlements(practice_id);
-  await logPlatformAction(pool, { operatorId: req.operator.id, action: 'subscription.update',
-    targetType: 'tenant', targetId: req.params.id, tenantId: req.params.id,
-    detail: { planId, status, seats, prorated }, ip: clientIp(req) });
-  res.json({ ...rows[0], prorated });
+
+  // One record of the change, through the same path the tenant-facing route uses, so the
+  // two cannot drift again. It names the operator, says what the plan moved FROM as well
+  // as to, and books the proration dated at the change.
+  const { accountingError } = await subscriptionChanges.recordChange(pool, {
+    tenantId: req.params.id,
+    practiceId: practice_id,
+    actor: { type: 'operator', id: req.operator.id, label: req.operator.email || null },
+    ip: clientIp(req),
+    fromPlan: existing && existing.plan_id
+      ? { id: existing.plan_id, name: existing.old_plan_name, display_name: existing.old_plan_display_name }
+      : null,
+    toPlan: newPlan,
+    quote,
+    statusFrom: existing ? existing.status : null,
+    statusTo: status ?? null,
+    seatsFrom: existing ? existing.seats : null,
+    seatsTo: seats ?? null,
+    pushedToStripe: prorated,
+  });
+
+  res.json({
+    ...rows[0],
+    prorated,
+    ...(quote ? {
+      proration: {
+        source: quote.source,
+        effectiveAt: new Date(quote.prorationDate * 1000).toISOString(),
+        credit: quote.creditMinor / 100,
+        charge: quote.chargeMinor / 100,
+        net: quote.netMinor / 100,
+        currency: quote.currency,
+        ...(quote.reason ? { reason: quote.reason } : {}),
+      },
+    } : {}),
+    ...(accountingError ? { accountingWarning: accountingError } : {}),
+  });
 });
 
 /**
@@ -845,7 +1061,7 @@ router.post('/operators', requireOperatorRole('owner'), async (req, res) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(clean)) {
     return res.status(400).json({ error: 'A valid email address is required.' });
   }
-  const pw = validatePassword(password);
+  const pw = await checkNewPassword(password);
   if (!pw.valid) return res.status(400).json({ error: pw.message });
 
   const hash = await bcrypt.hash(password, BCRYPT_COST);
@@ -903,6 +1119,32 @@ router.put('/operators/:id', requireOperatorRole('owner'), async (req, res) => {
 // Anything a handler throws lands here as JSON, not as Express's HTML error page — and,
 // critically, not as a process exit. A missing column almost always means a migration has
 // not been applied, so say that rather than emitting a bare 500.
+// ── Code catalogue: ICD-10, CPT and CDT codes shared by every practice ───────────────
+// The console parses the CSV / XLSX file in the browser and sends rows in batches (a full
+// ICD-10-CM release is ~74,000 codes; the hosting platform caps a request body at ~4.5 MB).
+router.get('/codes', async (req, res) => {
+  res.json(await require('../services/codeImport').summary(req.app.locals.pool));
+});
+router.post('/codes/import', requireOperatorRole('support'), async (req, res) => {
+  const CI = require('../services/codeImport');
+  const b = req.body || {};
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  if (!rows.length) return res.status(400).json({ error: 'No rows to import.' });
+  if (rows.length > 5000) return res.status(413).json({ error: 'Send at most 5,000 rows per request.' });
+  const source = b.source ? String(b.source).trim().slice(0, 160) : null;
+  const version = b.version ? String(b.version).trim().slice(0, 40) : null;
+  const { records, skipped, duplicates, columns } = CI.normaliseRows(b.code_type, rows, { source });
+  const out = await CI.importRecords(req.app.locals.pool, b.code_type, records, {
+    source, version, mode: b.mode || 'upsert', dryRun: b.dry_run === true, operatorId: req.operator.id,
+    filename: b.filename ? String(b.filename).slice(0, 255) : null, skipped, duplicates,
+  });
+  if (!out.dryRun) {
+    await logPlatformAction(req.app.locals.pool, { operatorId: req.operator.id, action: 'codes.import', targetType: 'medical_codes', ip: clientIp(req),
+      detail: { codeType: out.codeType, source, version, filename: b.filename || null, inserted: out.inserted, updated: out.updated, skipped: skipped.length } });
+  }
+  res.json({ ...out, columns, skipped: out.skipped.slice(0, 200) });
+});
+
 baseRouter.use((err, req, res, _next) => {
   const missingSchema = err && (err.code === '42703' || err.code === '42P01');
   if (missingSchema) {

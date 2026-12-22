@@ -1,0 +1,155 @@
+{
+  "code": "cardiac_surgery",
+  "language": "es",
+  "label": "Cirugía cardiotorácica",
+  "description": "Configuración inicial para un servicio de cirugía cardiotorácica: tipos de cita de consulta, estudio preoperatorio y quirófano, con un catálogo coronario, valvular y torácico.",
+  "terminology": {
+    "provider": "Cirujano/a cardiotorácico/a",
+    "providers": "Cirujanos cardiotorácicos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Coronary Surgery": {
+      "name": "Cirugía coronaria"
+    },
+    "Valve Surgery": {
+      "name": "Cirugía valvular"
+    },
+    "Thoracic Surgery": {
+      "name": "Cirugía torácica"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Pre-operative Work-up": {
+      "name": "Estudio preoperatorio"
+    },
+    "Post-operative Review": {
+      "name": "Revisión postoperatoria"
+    },
+    "Wound Review": {
+      "name": "Revisión de la herida"
+    },
+    "Multidisciplinary Review": {
+      "name": "Revisión multidisciplinar"
+    }
+  },
+  "offerings": {
+    "New Patient Cardiothoracic Consultation": {
+      "name": "Consulta de cirugía cardiotorácica, paciente nuevo"
+    },
+    "Follow-up Cardiothoracic Consultation": {
+      "name": "Consulta de cirugía cardiotorácica, seguimiento"
+    },
+    "Pre-operative Work-up": {
+      "name": "Estudio preoperatorio"
+    },
+    "Coronary Artery Bypass Grafting": {
+      "name": "Cirugía de revascularización coronaria (bypass)",
+      "preparationInstructions": "Ingresará el día anterior. Deje de fumar con la mayor antelación posible y traiga todos los medicamentos que toma en su envase original."
+    },
+    "Aortic Valve Replacement": {
+      "name": "Sustitución de la válvula aórtica"
+    },
+    "Mitral Valve Repair or Replacement": {
+      "name": "Reparación o sustitución de la válvula mitral"
+    },
+    "Valve Clinic Review": {
+      "name": "Revisión en consulta de valvulopatías"
+    },
+    "Lung Resection": {
+      "name": "Resección pulmonar"
+    },
+    "Pleural Procedure": {
+      "name": "Procedimiento pleural"
+    },
+    "Thoracic Outpatient Review": {
+      "name": "Revisión ambulatoria de cirugía torácica"
+    },
+    "Sternal Wound Review": {
+      "name": "Revisión de la herida esternal"
+    },
+    "Post-operative Rehabilitation Review": {
+      "name": "Revisión de la rehabilitación postoperatoria"
+    }
+  },
+  "inventoryCategories": {
+    "cts_theatre": {
+      "name": "Material fungible de quirófano cardiotorácico"
+    },
+    "cts_prostheses": {
+      "name": "Válvulas e injertos"
+    },
+    "cts_drains": {
+      "name": "Drenajes torácicos"
+    }
+  },
+  "formTemplates": {
+    "cardiothoracic-preoperative": {
+      "name": "Valoración preoperatoria cardiotorácica",
+      "fields": {
+        "planned_procedure": {
+          "label": "Procedimiento previsto"
+        },
+        "symptoms": {
+          "label": "Síntomas actuales",
+          "options": {
+            "Chest pain": "Dolor torácico",
+            "Breathlessness": "Falta de aire",
+            "Palpitations": "Palpitaciones",
+            "Blackouts": "Pérdidas de conocimiento",
+            "Swollen ankles": "Tobillos hinchados",
+            "None": "Ninguno"
+          }
+        },
+        "exercise_tolerance": {
+          "label": "¿Cuánto puede caminar en llano?",
+          "options": {
+            "Unlimited": "Sin límite",
+            "Several hundred metres": "Varios cientos de metros",
+            "About 100 metres": "Unos 100 metros",
+            "Only around the house": "Solo por casa",
+            "Breathless at rest": "Falta de aire en reposo"
+          }
+        },
+        "previous_cardiac": {
+          "label": "Procedimientos cardíacos previos, con fechas"
+        },
+        "dental_status": {
+          "label": "¿Se ha hecho una revisión dental recientemente?",
+          "options": {
+            "Yes": "Sí",
+            "No": "No"
+          }
+        },
+        "smoking": {
+          "label": "Tabaquismo",
+          "options": {
+            "Never": "Nunca",
+            "Ex-smoker": "Exfumador",
+            "Current smoker": "Fumador actual"
+          }
+        },
+        "anticoagulants": {
+          "label": "Anticoagulantes y antiagregantes, con la última dosis tomada"
+        },
+        "medications": {
+          "label": "Todos los demás medicamentos, con dosis"
+        },
+        "allergies": {
+          "label": "Alergias y reacciones"
+        },
+        "support_at_home": {
+          "label": "¿Quién estará en casa con usted tras el alta?"
+        }
+      }
+    }
+  }
+}

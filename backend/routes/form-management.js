@@ -1,14 +1,28 @@
 const express = require('express');
 const { authenticate } = require('../middleware/auth');
+const { requireModuleAccessByPath } = require('../middleware/modulePermissions');
 const { loadAttachment, sendAttachment } = require('../utils/filedDocuments');
+const { sendDbError } = require('../utils/dbErrors');
 const router = express.Router();
 router.use(authenticate);
+// Fine-grained permissions, enforced. The method decides the action (GET=view,
+// POST=create, PUT/PATCH=edit, DELETE=delete); an administrator edits this under
+// Admin Panel -> Roles & Permissions. Absent grants fall back to the role defaults in
+// utils/permissionRegistry.js, so this changes nothing until somebody edits something.
+// Per path, because templates and submissions are different things to be allowed: a role
+// that may fill in a form is not necessarily one that may redesign it. Paths not listed —
+// stats, audit-logs, categories — keep their existing checks.
+router.use(requireModuleAccessByPath('forms', {
+  templates: 'form_templates',
+  'intake-flows': 'form_templates',
+  submissions: 'form_submissions',
+}));
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 
 // ============================================================================
 // HELPER: Run SQL to init tables if they don't exist
 // ============================================================================
-// SEC-05: schema creation moved to migrations/tenant/001_adopt_runtime_created_tables.sql.
+// SEC-05: schema creation moved to migrations/history/tenant/001_adopt_runtime_created_tables.sql.
 // Creating tables at request time made an empty copy inside the caller's tenant schema
 // (hiding the real data) and required DDL privileges the app should not hold. Kept as a
 // no-op so existing call sites are unchanged; run the migrations to provision the tables.
@@ -67,6 +81,8 @@ router.post('/categories', async (req, res) => {
     res.status(201).json(result.rows[0]);
   } catch (error) {
     console.error('Error creating form category:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create form category')) return;
     res.status(500).json({ error: 'Failed to create form category' });
   }
 });
@@ -90,7 +106,7 @@ router.get('/templates', async (req, res) => {
         fc.icon as category_icon
       FROM form_templates ft
       LEFT JOIN form_categories fc ON ft.category_id = fc.id
-      WHERE 1=1
+      WHERE ft.deleted_at IS NULL
     `;
     const params = [];
     let p = 1;
@@ -143,13 +159,15 @@ router.get('/templates/:id', async (req, res) => {
       `SELECT ft.*, fc.name as category_name
        FROM form_templates ft
        LEFT JOIN form_categories fc ON ft.category_id = fc.id
-       WHERE ft.id = $1 OR ft.slug = $1`,
+       -- id::text: comparing the uuid column and the varchar slug with one untyped
+       -- parameter failed for every request ("character varying = uuid") — 500.
+       WHERE ft.id::text = $1 OR ft.slug = $1`,
       [req.params.id]
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Template not found' });
 
-    const actorId = req.headers['x-user-id'];
-    const actorRole = req.headers['x-user-role'];
+    const actorId = (req.user && req.user.id);
+    const actorRole = (req.user && req.user.role);
     await logAudit(pool, { resourceType: 'template', resourceId: result.rows[0].id, action: 'viewed', actorId, actorRole });
     res.json(result.rows[0]);
   } catch (error) {
@@ -166,8 +184,8 @@ router.post('/templates', async (req, res) => {
     allow_pdf_export, languages, translations, tags, intake_flow_eligible, specialty,
     compliance_tags, is_system_template
   } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -209,6 +227,8 @@ router.post('/templates', async (req, res) => {
     res.status(201).json(template);
   } catch (error) {
     console.error('Error creating form template:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create form template')) return;
     res.status(500).json({ error: 'Failed to create form template' });
   }
 });
@@ -221,8 +241,8 @@ router.put('/templates/:id', async (req, res) => {
     allow_pdf_export, languages, translations, tags, intake_flow_eligible, specialty,
     compliance_tags, is_active, change_summary
   } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -290,8 +310,11 @@ router.put('/templates/:id', async (req, res) => {
     updateFields.push(`updated_at = NOW()`);
     params.push(req.params.id);
 
+    // A user edit makes this template the practice's own; a specialty-pack upgrade must
+    // never overwrite it afterwards (tenant/007, services/specialtyPack.js). Appended to
+    // the SQL rather than taken from the body, so it cannot be spoofed by a caller.
     const result = await pool.query(
-      `UPDATE form_templates SET ${updateFields.join(', ')} WHERE id = $${pi} RETURNING *`,
+      `UPDATE form_templates SET ${updateFields.join(', ')}, is_customised = true WHERE id = $${pi} RETURNING *`,
       params
     );
     const updated = result.rows[0];
@@ -300,26 +323,41 @@ router.put('/templates/:id', async (req, res) => {
     res.json(updated);
   } catch (error) {
     console.error('Error updating form template:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update form template')) return;
     res.status(500).json({ error: 'Failed to update form template' });
   }
 });
 
 // Delete template
 router.delete('/templates/:id', async (req, res) => {
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     await ensureTables(pool);
     const prev = await pool.query('SELECT * FROM form_templates WHERE id = $1', [req.params.id]);
     if (prev.rows.length === 0) return res.status(404).json({ error: 'Template not found' });
+    if (prev.rows[0].deleted_at) return res.status(404).json({ error: 'Template not found' });
     if (prev.rows[0].is_system_template) return res.status(403).json({ error: 'System templates cannot be deleted' });
 
-    await pool.query('DELETE FROM form_templates WHERE id = $1', [req.params.id]);
+    // A soft delete: the template stays, turned off and stamped deleted_at, so the forms
+    // already filled in with it (and its version history, which a real delete cascaded away)
+    // keep opening with their original questions. It leaves the template list and every
+    // picker. The slug is freed so a new template may take it. Marked customised so a
+    // specialty-pack upgrade never brings it back.
+    await pool.query(
+      `UPDATE form_templates
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = now(),
+              slug = CASE WHEN slug IS NULL THEN NULL ELSE left(slug, 200) || '--deleted-' || substr(md5(random()::text), 1, 8) END
+        WHERE id = $1`,
+      [req.params.id]);
     await logAudit(pool, { resourceType: 'template', resourceId: req.params.id, action: 'deleted', actorId, actorRole, previousState: prev.rows[0] });
     res.json({ message: 'Template deleted successfully' });
   } catch (error) {
     console.error('Error deleting form template:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete form template')) return;
     res.status(500).json({ error: 'Failed to delete form template' });
   }
 });
@@ -349,8 +387,8 @@ router.get('/templates/:id/versions', async (req, res) => {
 
 // Restore a specific version
 router.post('/templates/:id/versions/:versionId/restore', async (req, res) => {
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     await ensureTables(pool);
@@ -364,7 +402,7 @@ router.post('/templates/:id/versions/:versionId/restore', async (req, res) => {
     const newVersionNum = previous.version_number + 1;
 
     const result = await pool.query(
-      `UPDATE form_templates SET fields=$1, settings=$2, fhir_questionnaire=$3, version_number=$4, version=$5, updated_at=NOW()
+      `UPDATE form_templates SET fields=$1, settings=$2, fhir_questionnaire=$3, version_number=$4, version=$5, is_customised=true, updated_at=NOW()
        WHERE id=$6 RETURNING *`,
       [version.fields, version.settings, version.fhir_questionnaire, newVersionNum,
        `${Math.floor(newVersionNum/10)}.${newVersionNum%10}`, req.params.id]
@@ -381,6 +419,8 @@ router.post('/templates/:id/versions/:versionId/restore', async (req, res) => {
     res.json(result.rows[0]);
   } catch (error) {
     console.error('Error restoring template version:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to restore template version')) return;
     res.status(500).json({ error: 'Failed to restore template version' });
   }
 });
@@ -399,6 +439,8 @@ router.get('/submissions', async (req, res) => {
       SELECT
         fs.*,
         ft.name as template_name_ref,
+        ft.is_active as template_is_active,
+        ft.deleted_at as template_deleted_at,
         ft.template_type,
         ft.category_slug,
         p.first_name || ' ' || p.last_name as patient_name,
@@ -516,6 +558,8 @@ router.post('/submissions/:id/acknowledge', async (req, res) => {
     res.json({ success: true, submission: updated.rows[0] });
   } catch (error) {
     console.error('Error acknowledging document request:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to complete request')) return;
     res.status(500).json({ error: 'Failed to complete request' });
   }
 });
@@ -528,6 +572,7 @@ router.get('/submissions/:id', async (req, res) => {
       `SELECT
         fs.*,
         ft.name as template_name_ref, ft.fields as template_fields, ft.settings as template_settings,
+        ft.is_active as template_is_active, ft.deleted_at as template_deleted_at,
         ft.require_signature, ft.require_witness, ft.fhir_questionnaire,
         p.first_name || ' ' || p.last_name as patient_name, p.mrn,
         u.first_name || ' ' || u.last_name as submitted_by_name
@@ -543,8 +588,8 @@ router.get('/submissions/:id', async (req, res) => {
     // Fetch signatures
     const sigs = await pool.query('SELECT * FROM form_signatures WHERE submission_id = $1 ORDER BY signed_at', [req.params.id]);
 
-    const actorId = req.headers['x-user-id'];
-    const actorRole = req.headers['x-user-role'];
+    const actorId = (req.user && req.user.id);
+    const actorRole = (req.user && req.user.role);
     await logAudit(pool, { resourceType: 'submission', resourceId: req.params.id, action: 'viewed', actorId, actorRole, patientId: result.rows[0].patient_id });
 
     res.json({ ...result.rows[0], signatures: sigs.rows });
@@ -554,25 +599,92 @@ router.get('/submissions/:id', async (req, res) => {
   }
 });
 
+
+// Check a SUBMITTED form against its template (utils/formValidation.js) — required fields,
+// answer types, choices, conditions. Drafts are saved as they are. Returns null when fine,
+// or the 400 to send.
+async function checkSubmission(pool, templateId, formData, role) {
+  if (!templateId) return { ok: true, cleaned: formData };
+  const { rows: [t] } = await pool.query('SELECT fields FROM form_templates WHERE id = $1', [templateId]);
+  if (!t || !Array.isArray(t.fields) || !t.fields.length) return { ok: true, cleaned: formData };
+  const { validateFormData } = require('../utils/formValidation');
+  return validateFormData(t.fields, formData, role || 'staff');
+}
+
 router.post('/submissions', async (req, res) => {
   const {
     template_id, template_name, template_version, patient_id, appointment_id, intake_flow_id,
     form_data, status, language, expires_at, metadata
   } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     await ensureTables(pool);
 
-    // Build FHIR QuestionnaireResponse if template has FHIR mapping
-    let fhirResponse = null;
-    if (template_id) {
-      const tmpl = await pool.query('SELECT fhir_questionnaire, name FROM form_templates WHERE id = $1', [template_id]);
-      if (tmpl.rows.length > 0 && tmpl.rows[0].fhir_questionnaire && form_data) {
-        fhirResponse = buildFhirResponse(tmpl.rows[0].fhir_questionnaire, form_data, patient_id);
+    // Resolve the template the submission is against, by id or by slug.
+    //
+    // WHY SLUG RESOLUTION LIVES HERE. form_templates was empty in every tenant until
+    // tenant/008, so the UI rendered a hard-coded frontend array and sent forms with
+    // template_id = null — a signed consent with no durable link to the template version
+    // the patient saw, and a template_version copied from whatever was in that day's
+    // JavaScript bundle. Every caller already sent the slug (in metadata); doing the
+    // lookup server-side fixes all of them at once, keeps the server authoritative about
+    // its own templates, and means a caller that is missed later still records the link.
+    let resolvedTemplateId = template_id || null;
+    let resolvedTemplate = null;
+    const slug = (req.body && (req.body.template_slug
+      || (metadata && metadata.template_slug))) || null;
+
+    if (resolvedTemplateId) {
+      const byId = await pool.query(
+        'SELECT id, name, version, fhir_questionnaire FROM form_templates WHERE id = $1',
+        [resolvedTemplateId]
+      );
+      if (!byId.rows.length) {
+        return res.status(400).json({
+          error: 'TemplateNotFound',
+          message: `No form template with id ${resolvedTemplateId} exists in this practice.`,
+        });
       }
+      resolvedTemplate = byId.rows[0];
+    } else if (slug) {
+      const bySlug = await pool.query(
+        'SELECT id, name, version, fhir_questionnaire FROM form_templates WHERE slug = $1',
+        [slug]
+      );
+      // An explicit reference that cannot be honoured is an error, not a silent null —
+      // that silence is what let the orphaned submissions accumulate unnoticed.
+      if (!bySlug.rows.length) {
+        return res.status(400).json({
+          error: 'TemplateNotFound',
+          message: `No form template with slug "${slug}" exists in this practice. Run the form library migration (tenant/008) if this is a system template.`,
+          slug,
+        });
+      }
+      resolvedTemplate = bySlug.rows[0];
+      resolvedTemplateId = resolvedTemplate.id;
+    }
+
+    // Pin the name and version from the template row, not from the caller. The point of
+    // the link is to record what the patient was actually shown.
+    const pinnedName = (resolvedTemplate && resolvedTemplate.name) || template_name;
+    const pinnedVersion = (resolvedTemplate && resolvedTemplate.version)
+      || template_version || '1.0';
+
+    // Filled in and submitted (e.g. staff filling a form for a patient on a tablet): check it.
+    let formDataToSave = form_data;
+    if (status === 'submitted') {
+      const v = await checkSubmission(pool, resolvedTemplateId, form_data || {}, actorRole);
+      if (!v.ok) return res.status(400).json({ error: 'Some answers need attention.', fieldErrors: v.errors });
+      formDataToSave = v.cleaned;
+    }
+
+    // Build FHIR QuestionnaireResponse if the template has a FHIR mapping
+    let fhirResponse = null;
+    if (resolvedTemplate && resolvedTemplate.fhir_questionnaire && formDataToSave) {
+      fhirResponse = buildFhirResponse(resolvedTemplate.fhir_questionnaire, formDataToSave, patient_id);
     }
 
     const result = await pool.query(
@@ -581,28 +693,36 @@ router.post('/submissions', async (req, res) => {
         submitted_by, submitted_by_role, form_data, status, language, expires_at, metadata, fhir_response,
         submitted_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,
-               CASE WHEN $10 = 'submitted' THEN NOW() ELSE NULL END)
+               -- $10 is the status column (varchar) AND is compared here, where Postgres
+               -- infers text — "inconsistent types deduced for parameter $10". Without the
+               -- cast every INSERT failed with 42P08, and because all three callers wrap
+               -- this in .catch(console.error) labelled "non-critical", form submissions
+               -- silently never worked at all.
+               CASE WHEN $10::varchar = 'submitted' THEN NOW() ELSE NULL END)
        RETURNING *`,
-      [template_id || null, template_name, template_version || '1.0',
+      [resolvedTemplateId, pinnedName, pinnedVersion,
        patient_id || null, appointment_id || null, intake_flow_id || null,
-       actorId || null, actorRole || null, JSON.stringify(form_data || {}),
+       actorId || null, actorRole || null, JSON.stringify(formDataToSave || {}),
        status || 'draft', language || 'en', expires_at || null,
        JSON.stringify(metadata || {}), fhirResponse ? JSON.stringify(fhirResponse) : null]
     );
     const submission = result.rows[0];
+    await require('../services/outcomeMeasures').scoreIfMeasure(pool, submission); // PHQ-9 / GAD-7
 
     await logAudit(pool, { resourceType: 'submission', resourceId: submission.id, action: 'created', actorId, actorRole, patientId: patient_id, newState: { status: submission.status, template_name } });
     res.status(201).json(submission);
   } catch (error) {
     console.error('Error creating form submission:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create form submission')) return;
     res.status(500).json({ error: 'Failed to create form submission' });
   }
 });
 
 router.put('/submissions/:id', async (req, res) => {
   const { form_data, status, reviewed_by, reviewer_notes, language, metadata } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -612,11 +732,19 @@ router.put('/submissions/:id', async (req, res) => {
     if (prev.rows.length === 0) return res.status(404).json({ error: 'Submission not found' });
     const previous = prev.rows[0];
 
+    // Completing a requested form (status -> submitted): check the answers it will hold.
+    let formDataToSave = form_data;
+    if (status === 'submitted') {
+      const v = await checkSubmission(pool, previous.template_id, form_data !== undefined ? form_data : previous.form_data, actorRole);
+      if (!v.ok) return res.status(400).json({ error: 'Some answers need attention.', fieldErrors: v.errors });
+      if (form_data !== undefined) formDataToSave = v.cleaned;
+    }
+
     const updateFields = [];
     const params = [];
     let pi = 1;
 
-    if (form_data !== undefined) { updateFields.push(`form_data = $${pi++}`); params.push(JSON.stringify(form_data)); }
+    if (form_data !== undefined) { updateFields.push(`form_data = $${pi++}`); params.push(JSON.stringify(formDataToSave)); }
     if (status !== undefined) {
       updateFields.push(`status = $${pi++}`); params.push(status);
       if (status === 'submitted') updateFields.push('submitted_at = NOW()');
@@ -635,18 +763,21 @@ router.put('/submissions/:id', async (req, res) => {
       params
     );
     const updated = result.rows[0];
+    await require('../services/outcomeMeasures').scoreIfMeasure(pool, updated); // PHQ-9 / GAD-7
 
     await logAudit(pool, { resourceType: 'submission', resourceId: updated.id, action: status ? `status_changed_to_${status}` : 'updated', actorId, actorRole, patientId: updated.patient_id, previousState: { status: previous.status }, newState: { status: updated.status } });
     res.json(updated);
   } catch (error) {
     console.error('Error updating form submission:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update form submission')) return;
     res.status(500).json({ error: 'Failed to update form submission' });
   }
 });
 
 router.delete('/submissions/:id', async (req, res) => {
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     await ensureTables(pool);
@@ -658,6 +789,8 @@ router.delete('/submissions/:id', async (req, res) => {
     res.json({ message: 'Submission deleted successfully' });
   } catch (error) {
     console.error('Error deleting form submission:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete form submission')) return;
     res.status(500).json({ error: 'Failed to delete form submission' });
   }
 });
@@ -668,8 +801,8 @@ router.delete('/submissions/:id', async (req, res) => {
 
 router.post('/submissions/:id/sign', async (req, res) => {
   const { signer_name, signer_role, relation, signature_data, signature_type, is_witness, ip_address, user_agent } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -694,6 +827,8 @@ router.post('/submissions/:id/sign', async (req, res) => {
     res.status(201).json(sig.rows[0]);
   } catch (error) {
     console.error('Error adding signature:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to add signature')) return;
     res.status(500).json({ error: 'Failed to add signature' });
   }
 });
@@ -769,8 +904,8 @@ router.get('/intake-flows/:flowId/templates', async (req, res) => {
 // Assign templates to a flow
 router.post('/intake-flows/:flowId/templates', async (req, res) => {
   const { template_ids, template_assignments } = req.body;
-  const actorId = req.headers['x-user-id'];
-  const actorRole = req.headers['x-user-role'];
+  const actorId = (req.user && req.user.id);
+  const actorRole = (req.user && req.user.role);
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -795,6 +930,8 @@ router.post('/intake-flows/:flowId/templates', async (req, res) => {
     res.json({ message: 'Templates assigned to flow', count: assignments.length });
   } catch (error) {
     console.error('Error assigning templates to flow:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to assign templates to flow')) return;
     res.status(500).json({ error: 'Failed to assign templates to flow' });
   }
 });

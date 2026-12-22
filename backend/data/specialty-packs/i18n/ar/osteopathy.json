@@ -1,0 +1,257 @@
+{
+  "code": "osteopathy",
+  "language": "ar",
+  "label": "العلاج العظمي (الأوستيوباثي)",
+  "description": "إعداد أولي لعيادة علاج عظمي: أخذ التاريخ المرضي والفحص، والعلاج العظمي (البنيوي، القحفي، الحشوي)، ورعاية الحوامل والأطفال، ونموذج التاريخ المرضي، والموافقة على العلاج، وملاحظة العلاج. يتكامل مع التوثيق حسب مناطق الجسم ومقاييس النتائج لتقييم الألم وPSFS.",
+  "terminology": {
+    "provider": "معالج عظمي (أوستيوباث)",
+    "providers": "المعالجون العظميون",
+    "appointment": "موعد",
+    "appointments": "مواعيد"
+  },
+  "serviceCategories": {
+    "Consultation": {
+      "name": "الاستشارة"
+    },
+    "Osteopathic Treatment": {
+      "name": "العلاج العظمي"
+    },
+    "Specialist Care": {
+      "name": "رعاية تخصصية"
+    },
+    "Rehabilitation and Courses": {
+      "name": "إعادة التأهيل والباقات العلاجية"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Consultation and Treatment": {
+      "name": "استشارة أولية مع علاج"
+    },
+    "Follow-up Treatment": {
+      "name": "علاج متابعة"
+    },
+    "Extended Treatment": {
+      "name": "علاج ممتد"
+    },
+    "Pregnancy Osteopathy": {
+      "name": "العلاج العظمي أثناء الحمل"
+    },
+    "Children and Babies": {
+      "name": "الأطفال والرضّع"
+    },
+    "Sports Injury Assessment": {
+      "name": "تقييم الإصابات الرياضية"
+    }
+  },
+  "offerings": {
+    "Initial Consultation and Treatment": {
+      "name": "استشارة أولية مع علاج"
+    },
+    "Follow-up Treatment": {
+      "name": "علاج متابعة"
+    },
+    "Extended Treatment": {
+      "name": "علاج ممتد"
+    },
+    "Osteopathic Manipulative Treatment, 1-2 regions": {
+      "name": "العلاج العظمي اليدوي، 1-2 منطقة"
+    },
+    "Osteopathic Manipulative Treatment, 3-4 regions": {
+      "name": "العلاج العظمي اليدوي، 3-4 مناطق"
+    },
+    "Osteopathic Manipulative Treatment, 5-6 regions": {
+      "name": "العلاج العظمي اليدوي، 5-6 مناطق"
+    },
+    "Cranial Osteopathy": {
+      "name": "العلاج العظمي القحفي"
+    },
+    "Visceral Osteopathy": {
+      "name": "العلاج العظمي الحشوي"
+    },
+    "Pregnancy Osteopathy": {
+      "name": "العلاج العظمي أثناء الحمل"
+    },
+    "Paediatric Osteopathy": {
+      "name": "العلاج العظمي للأطفال"
+    },
+    "Sports Injury Assessment and Treatment": {
+      "name": "تقييم الإصابات الرياضية وعلاجها"
+    },
+    "Rehabilitation Exercise Session": {
+      "name": "جلسة تمارين إعادة التأهيل"
+    },
+    "Course of 6 Treatments": {
+      "name": "باقة من 6 جلسات علاجية"
+    }
+  },
+  "formTemplates": {
+    "osteopathic-case-history": {
+      "name": "التاريخ المرضي العظمي",
+      "description": "التاريخ المرضي قبل الموعد الأول: الشكوى وتاريخها والصحة العامة والأدوية والكشف عن العلامات التحذيرية.",
+      "fields": {
+        "main_complaint": {
+          "label": "ما المشكلة الرئيسية التي تريد المساعدة فيها؟"
+        },
+        "areas": {
+          "label": "أين تشعر به؟",
+          "options": {
+            "Head or jaw": "الرأس أو الفك",
+            "Neck": "الرقبة",
+            "Shoulder": "الكتف",
+            "Upper back": "أعلى الظهر",
+            "Lower back": "أسفل الظهر",
+            "Pelvis or hip": "الحوض أو الورك",
+            "Arm or hand": "الذراع أو اليد",
+            "Knee": "الركبة",
+            "Leg or foot": "الساق أو القدم",
+            "Abdomen": "البطن",
+            "Other": "أخرى"
+          }
+        },
+        "onset": {
+          "label": "كيف بدأ؟",
+          "options": {
+            "Gradually": "تدريجيًا",
+            "Suddenly": "فجأة",
+            "After an injury or fall": "بعد إصابة أو سقوط",
+            "After sport or exercise": "بعد ممارسة الرياضة أو التمارين",
+            "During or after pregnancy": "أثناء الحمل أو بعده",
+            "Not sure": "لست متأكدًا"
+          }
+        },
+        "duration": {
+          "label": "منذ متى تعاني منه؟"
+        },
+        "pain_now": {
+          "label": "الألم الآن، من 10"
+        },
+        "better_worse": {
+          "label": "ما الذي يحسّن الحالة، وما الذي يزيدها سوءًا؟"
+        },
+        "heading_health": {
+          "label": "صحتك العامة"
+        },
+        "conditions": {
+          "label": "هل لديك أو كان لديك أي مما يلي؟",
+          "options": {
+            "Osteoporosis": "هشاشة العظام",
+            "Cancer": "السرطان",
+            "Heart or blood pressure problems": "مشكلات في القلب أو ضغط الدم",
+            "Stroke": "السكتة الدماغية",
+            "Diabetes": "السكري",
+            "Inflammatory arthritis": "التهاب المفاصل الالتهابي",
+            "Blood-thinning medicine": "دواء مميع للدم",
+            "Recent surgery": "عملية جراحية حديثة",
+            "Pregnancy (now)": "الحمل (حاليًا)",
+            "None of these": "لا شيء مما سبق"
+          }
+        },
+        "medicines": {
+          "label": "الأدوية والمكملات التي تتناولها"
+        },
+        "red_flags": {
+          "label": "منذ بداية المشكلة، هل عانيت من أي مما يلي؟",
+          "options": {
+            "Numbness around the groin or buttocks": "خدر حول منطقة العانة أو الأرداف",
+            "New problems passing urine or controlling your bladder or bowels": "مشكلات جديدة في التبول أو في التحكم بالمثانة أو الأمعاء",
+            "Weakness in your legs": "ضعف في الساقين",
+            "Unexplained weight loss": "فقدان وزن غير مبرر",
+            "Fever or night sweats": "حمى أو تعرّق ليلي",
+            "Pain that is worse at night and not eased by rest": "ألم يزداد ليلًا ولا يخف بالراحة",
+            "None of these": "لا شيء مما سبق"
+          }
+        },
+        "red_flag_note": {
+          "label": "إذا ظهر لديك خدر جديد حول منطقة العانة أو مشكلات جديدة في المثانة أو الأمعاء، فاطلب مساعدة طبية عاجلة اليوم بدلًا من انتظار هذا الموعد."
+        },
+        "gp": {
+          "label": "طبيبك العام أو طبيب الأسرة (الاسم والعيادة)"
+        },
+        "goals": {
+          "label": "ما الذي تود أن تتمكن من القيام به مجددًا؟"
+        }
+      }
+    },
+    "osteopathy-treatment-consent": {
+      "name": "الموافقة على العلاج العظمي",
+      "fields": {
+        "intro": {
+          "label": "قد يشمل العلاج العظمي تقنيات الأنسجة الرخوة، وتحريك المفاصل ومعالجتها يدويًا، وتقنيات طاقة العضلات، والتقنيات القحفية والحشوية، ونصائح التمارين. سيشرح لك المعالج النتائج والعلاج المقترح والبدائل والمخاطر قبل علاجك."
+        },
+        "risks": {
+          "label": "من الآثار الشائعة ألم أو تيبّس أو تعب قصير الأمد لمدة يوم أو يومين. المضاعفات الخطيرة نادرة. يمكنك طرح الأسئلة، وطلب حضور مرافق، ورفض أي جزء من العلاج أو إيقافه في أي وقت."
+        },
+        "chaperone": {
+          "label": "هل تود حضور مرافق؟",
+          "options": {
+            "No": "لا",
+            "Yes": "نعم"
+          }
+        },
+        "understood": {
+          "label": "لقد قرأت هذا وفهمته، وتمت الإجابة عن أسئلتي."
+        },
+        "signature": {
+          "label": "التوقيع"
+        },
+        "signed_on": {
+          "label": "التاريخ"
+        }
+      }
+    },
+    "osteopathic-treatment-note": {
+      "name": "ملاحظة العلاج العظمي",
+      "description": "نتائج الفحص والتشخيص المبدئي والعلاج المقدّم والنصائح، لكل موعد.",
+      "fields": {
+        "patient_name": {
+          "label": "اسم المريض"
+        },
+        "visit_date": {
+          "label": "التاريخ"
+        },
+        "subjective": {
+          "label": "الحالة الحالية والتغير منذ الزيارة الأخيرة"
+        },
+        "observation": {
+          "label": "نتائج الملاحظة والجس وفحص الحركة"
+        },
+        "tests": {
+          "label": "الاختبارات العظمية والعصبية"
+        },
+        "working_diagnosis": {
+          "label": "التشخيص المبدئي"
+        },
+        "techniques": {
+          "label": "التقنيات المستخدمة",
+          "options": {
+            "Soft tissue": "الأنسجة الرخوة",
+            "Articulation": "تحريك المفاصل",
+            "High-velocity low-amplitude": "الدفع عالي السرعة منخفض المدى",
+            "Muscle energy": "طاقة العضلات",
+            "Myofascial release": "التحرير اللفافي العضلي",
+            "Counterstrain": "الشد والشد المعاكس (Counterstrain)",
+            "Cranial": "قحفي",
+            "Visceral": "حشوي",
+            "Dry needling": "الوخز بالإبر الجافة",
+            "Exercise prescription": "وصف التمارين"
+          }
+        },
+        "regions": {
+          "label": "المناطق المعالجة"
+        },
+        "consent_confirmed": {
+          "label": "تم تأكيد الموافقة على علاج اليوم"
+        },
+        "advice": {
+          "label": "النصائح والتمارين المقدّمة"
+        },
+        "plan": {
+          "label": "الخطة والموعد التالي"
+        },
+        "osteopath_signature": {
+          "label": "توقيع المعالج العظمي"
+        }
+      }
+    }
+  }
+}

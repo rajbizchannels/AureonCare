@@ -164,10 +164,12 @@ export const modulePermissions = {
   practiceManagement: 'appointments', // Requires appointments.view
   providerManagement: 'patients', // Requires patients.view
   ehr: 'ehr', // Requires ehr.view
+  uploadReview: 'ehr', // Patient uploads awaiting review: the chart's own permission
   telehealth: 'appointments', // Requires appointments.view
   rcm: 'rcm', // Requires rcm.view
   accounts: 'accounts', // Requires accounts.view
   inventory: null, // No dedicated permission yet — open to all authenticated staff
+  camps: 'appointments', // Camps are scheduled work — anyone who can see appointments can see camps
   crm: 'crm', // Requires crm.view
   reports: 'reports', // Requires reports.view
   integrations: 'admin', // Requires admin permissions

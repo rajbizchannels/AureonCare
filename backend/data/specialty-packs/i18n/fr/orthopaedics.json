@@ -1,0 +1,165 @@
+{
+  "code": "orthopaedics",
+  "language": "fr",
+  "label": "Orthopédie",
+  "description": "Configuration de départ pour un cabinet d’orthopédie : types de rendez-vous de consultation, d’infiltration et de bloc, avec un catalogue articulations, rachis et traumatologie du sport.",
+  "terminology": {
+    "provider": "Chirurgien orthopédiste",
+    "providers": "Chirurgiens orthopédistes"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Joint Replacement": {
+      "name": "Prothèses articulaires"
+    },
+    "Sports Injury": {
+      "name": "Traumatologie du sport"
+    },
+    "Spine": {
+      "name": "Rachis"
+    },
+    "Trauma": {
+      "name": "Traumatologie"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Joint Injection": {
+      "name": "Infiltration articulaire"
+    },
+    "Fracture Clinic": {
+      "name": "Consultation de traumatologie (fractures)"
+    },
+    "Pre-operative Assessment": {
+      "name": "Évaluation préopératoire"
+    },
+    "Post-operative Review": {
+      "name": "Contrôle post-opératoire"
+    },
+    "Cast or Splint Application": {
+      "name": "Pose de plâtre ou d’attelle"
+    }
+  },
+  "offerings": {
+    "New Patient Orthopaedic Consultation": {
+      "name": "Consultation d’orthopédie, nouveau patient"
+    },
+    "Follow-up Orthopaedic Consultation": {
+      "name": "Consultation d’orthopédie, suivi"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "Infiltration ou ponction d’une grosse articulation"
+    },
+    "Total Knee Replacement": {
+      "name": "Prothèse totale de genou",
+      "preparationInstructions": "Ne rien manger pendant six heures avant. Apportez vos béquilles ou votre déambulateur si vous en avez, et prévoyez de l’aide à domicile pour les deux premières semaines."
+    },
+    "Total Hip Replacement": {
+      "name": "Prothèse totale de hanche"
+    },
+    "Knee Arthroscopy": {
+      "name": "Arthroscopie du genou"
+    },
+    "Shoulder Assessment": {
+      "name": "Bilan de l’épaule"
+    },
+    "ACL Reconstruction": {
+      "name": "Reconstruction du ligament croisé antérieur"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Libération du canal carpien"
+    },
+    "Back and Spine Assessment": {
+      "name": "Bilan du dos et du rachis"
+    },
+    "Fracture Review": {
+      "name": "Contrôle de fracture"
+    },
+    "Cast Application or Removal": {
+      "name": "Pose ou retrait de plâtre"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_implants": {
+      "name": "Implants et prothèses"
+    },
+    "ortho_casting": {
+      "name": "Matériel de plâtre et d’attelle"
+    },
+    "ortho_injectables": {
+      "name": "Médicaments injectables"
+    },
+    "ortho_theatre": {
+      "name": "Consommables de bloc opératoire"
+    }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "name": "Questionnaire d’accueil en orthopédie",
+      "fields": {
+        "affected_area": {
+          "label": "Quelle zone ?",
+          "options": {
+            "Neck": "Cou",
+            "Shoulder": "Épaule",
+            "Elbow": "Coude",
+            "Wrist or hand": "Poignet ou main",
+            "Back": "Dos",
+            "Hip": "Hanche",
+            "Knee": "Genou",
+            "Ankle or foot": "Cheville ou pied"
+          }
+        },
+        "side": {
+          "label": "Côté",
+          "options": {
+            "Left": "Gauche",
+            "Right": "Droit",
+            "Both": "Les deux",
+            "Not applicable": "Non applicable"
+          }
+        },
+        "how_started": {
+          "label": "Comment cela a-t-il commencé ? Précisez toute blessure"
+        },
+        "pain_score": {
+          "label": "Douleur au maximum, sur 10"
+        },
+        "worse_with": {
+          "label": "Qu’est-ce qui aggrave la douleur ?",
+          "options": {
+            "Walking": "Marche",
+            "Stairs": "Escaliers",
+            "Standing": "Station debout",
+            "Sitting": "Position assise",
+            "Lifting": "Port de charges",
+            "At night": "La nuit",
+            "Nothing in particular": "Rien de particulier"
+          }
+        },
+        "walking_distance": {
+          "label": "Quelle distance pouvez-vous parcourir avant de devoir vous arrêter ?"
+        },
+        "previous_surgery": {
+          "label": "Chirurgie ou infiltrations antérieures dans cette zone"
+        },
+        "imaging": {
+          "label": "Radiographies ou examens d’imagerie déjà réalisés, et où"
+        },
+        "physio": {
+          "label": "Avez-vous fait de la kinésithérapie pour ce problème ?"
+        },
+        "medications": {
+          "label": "Antalgiques et autres médicaments que vous prenez"
+        }
+      }
+    }
+  }
+}

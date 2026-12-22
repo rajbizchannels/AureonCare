@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { X, Search, Check, Loader2, UserCircle, Stethoscope, AlertTriangle } from 'lucide-react';
+import AIAssistButton from '../integrations/AIAssistButton';
 
 /**
  * Compose a new conversation.
@@ -116,7 +117,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
           <span className={`block text-sm truncate ${dark ? 'text-slate-200' : 'text-gray-800'}`}>
             {candidate.displayName}
           </span>
-          <span className={`block text-xs truncate ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+          <span className={`block text-xs truncate ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
             {candidate.specialty || candidate.role || candidate.mrn || candidate.email}
           </span>
         </span>
@@ -197,14 +198,14 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
               )}
 
               {!searching && directory.staff?.length === 0 && directory.patients?.length === 0 && (
-                <p className={`text-sm text-center py-4 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                <p className={`text-sm text-center py-4 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   No one to show.
                 </p>
               )}
 
               {directory.staff?.length > 0 && (
                 <>
-                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     {isStaff ? 'Staff' : 'Your care team'}
                   </p>
                   {directory.staff.map((c) => renderCandidate(c, Stethoscope))}
@@ -213,7 +214,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
 
               {directory.patients?.length > 0 && (
                 <>
-                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <p className={`px-3 pt-2 pb-1 text-xs font-medium uppercase tracking-wide ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     Patients
                   </p>
                   {directory.patients.map((c) => renderCandidate(c, UserCircle))}
@@ -261,7 +262,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
                     onClick={() => setPriority(level)}
                     className={`px-3 py-1.5 rounded-lg text-sm capitalize transition-colors ${
                       priority === level
-                        ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                        ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                         : dark ? 'bg-slate-800 text-slate-300 hover:bg-slate-700' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
@@ -274,9 +275,19 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
 
           {/* ── Message ────────────────────────────────────────────────── */}
           <div>
-            <label htmlFor="thread-body" className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
-              Message
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <label htmlFor="thread-body" className={`block text-sm font-medium ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
+                Message
+              </label>
+              {/* Staff only: AI drafts the message from the subject and notes; only on click */}
+              {isStaff && (
+                <AIAssistButton featureKey="message_drafts" theme={theme}
+                  patientId={selected.find((s) => s.kind === 'patient')?.id || null} entityType="message_thread"
+                  labelKey="aiDraftMessage" label="AI draft"
+                  getInput={() => [subject && `Subject: ${subject}`, body && `Notes for the message:\n${body}`].filter(Boolean).join('\n\n')}
+                  onApply={(text) => setBody(text)} />
+              )}
+            </div>
             <textarea
               id="thread-body"
               value={body}
@@ -305,7 +316,7 @@ const NewThreadModal = ({ theme, api, mode, me, onClose, onCreated, addNotificat
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white disabled:opacity-50"
+            className="px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white disabled:opacity-50"
           >
             {submitting ? 'Sending…' : 'Send'}
           </button>

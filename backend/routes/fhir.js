@@ -3,7 +3,9 @@ const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
-const vendorIntegrationManager = require('../services/vendorIntegrations');
+// SEC-37: vendor clients are per practice — resolved from this request's tenant.
+const { vendorsFor } = require('../services/vendorIntegrations');
+const { sendDbError } = require('../utils/dbErrors');
 
 // Get all FHIR resources
 router.get('/resources', async (req, res) => {
@@ -88,7 +90,7 @@ router.post('/resources', async (req, res) => {
     const fhirResource = result.rows[0];
 
     // If this is a ServiceRequest (lab order) and Labcorp is enabled, create lab order and send to vendor
-    if (resourceType === 'ServiceRequest' && vendorIntegrationManager.isVendorEnabled('labcorp')) {
+    if (resourceType === 'ServiceRequest' && (await vendorsFor(req)).isVendorEnabled('labcorp')) {
       try {
         // Extract lab order details from FHIR ServiceRequest
         const labOrderData = {
@@ -147,10 +149,10 @@ router.post('/resources', async (req, res) => {
         const labOrder = labOrderResult.rows[0];
 
         // Send to Labcorp
-        const patientResult = await pool.query('SELECT * FROM users WHERE id = $1', [patientId]);
+        const patientResult = await pool.query('SELECT id, first_name, last_name, date_of_birth, gender, mrn, phone, address FROM patients WHERE id::text = $1::text', [patientId]);
         const providerResult = await pool.query('SELECT * FROM users WHERE id = $1', [labOrderData.provider_id]);
 
-        const labcorp = vendorIntegrationManager.getLabcorp();
+        const labcorp = (await vendorsFor(req)).getLabcorp();
 
         const vendorOrder = {
           ...labOrder,
@@ -180,7 +182,7 @@ router.post('/resources', async (req, res) => {
           ]);
 
           // Log transaction
-          await vendorIntegrationManager.logTransaction('labcorp', 'lab_order_submit_fhir', {
+          await (await vendorsFor(req)).logTransaction('labcorp', 'lab_order_submit_fhir', {
             request: vendorOrder,
             response: vendorResponse.response,
             status: 'success',
@@ -194,7 +196,7 @@ router.post('/resources', async (req, res) => {
           fhirResource.vendor_order_id = vendorResponse.vendorOrderId;
         } else {
           // Log failed transaction
-          await vendorIntegrationManager.logTransaction('labcorp', 'lab_order_submit_fhir', {
+          await (await vendorsFor(req)).logTransaction('labcorp', 'lab_order_submit_fhir', {
             request: vendorOrder,
             response: vendorResponse.response,
             status: 'failed',
@@ -212,6 +214,8 @@ router.post('/resources', async (req, res) => {
     res.status(201).json(fhirResource);
   } catch (error) {
     console.error('Error creating FHIR resource:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create FHIR resource')) return;
     res.status(500).json({ error: 'Failed to create FHIR resource' });
   }
 });
@@ -237,6 +241,12 @@ router.get('/patient/:patientId', async (req, res) => {
     const fhirPatient = {
       resourceType: 'Patient',
       id: p.id,
+      // 42 CFR Part 2: HL7 security labels so the receiving system keeps the record restricted.
+      ...(p.part2_protected ? { meta: { security: [
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-Confidentiality', code: 'R', display: 'restricted' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: '42CFRPart2', display: '42 CFR Part2' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'NORDSCLCD', display: 'no redisclosure without consent directive' },
+      ] } } : {}),
       identifier: [
         {
           use: 'official',
@@ -288,6 +298,9 @@ router.post('/sync/patient/:patientId', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId } = req.params;
+    // 42 CFR Part 2: a protected patient's record leaves the practice only with consent (services/part2.js).
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: 'treatment', recipient: 'External FHIR server', description: 'Patient record synchronised over FHIR' }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     // Get patient data
     const patient = await pool.query(
@@ -305,6 +318,12 @@ router.post('/sync/patient/:patientId', async (req, res) => {
     const fhirPatient = {
       resourceType: 'Patient',
       id: p.id,
+      // 42 CFR Part 2: HL7 security labels so the receiving system keeps the record restricted.
+      ...(p.part2_protected ? { meta: { security: [
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-Confidentiality', code: 'R', display: 'restricted' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: '42CFRPart2', display: '42 CFR Part2' },
+        { system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode', code: 'NORDSCLCD', display: 'no redisclosure without consent directive' },
+      ] } } : {}),
       identifier: [{ use: 'official', value: p.mrn }],
       active: p.status === 'active',
       name: [{ use: 'official', family: p.last_name, given: [p.first_name] }],
@@ -340,6 +359,8 @@ router.post('/sync/patient/:patientId', async (req, res) => {
     });
   } catch (error) {
     console.error('Error syncing patient to FHIR:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to sync patient to FHIR')) return;
     res.status(500).json({ error: 'Failed to sync patient to FHIR' });
   }
 });
@@ -349,6 +370,8 @@ router.get('/bundle/:patientId', async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId } = req.params;
+    try { await require('../services/part2').authorizeDisclosure(req, { patientId, purpose: req.query.purpose || 'treatment', recipient: req.query.recipient || 'FHIR bundle export', description: 'FHIR bundle of the patient record exported' }); }
+    catch (e) { if (require('../services/part2').respondPart2(res, e)) return; throw e; }
 
     const resources = await pool.query(
       'SELECT * FROM fhir_resources WHERE patient_id = $1 ORDER BY last_updated DESC',

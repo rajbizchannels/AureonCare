@@ -1,0 +1,147 @@
+{
+  "code": "oncology",
+  "language": "es",
+  "label": "Oncología",
+  "description": "Configuración inicial para un servicio de oncología: tipos de cita de consulta e infusión, con un catálogo de tratamiento sistémico y supervivencia.",
+  "terminology": {
+    "provider": "Oncólogo/a",
+    "providers": "Oncólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Systemic Therapy": {
+      "name": "Tratamiento sistémico"
+    },
+    "Supportive Care": {
+      "name": "Cuidados de soporte"
+    },
+    "Survivorship": {
+      "name": "Supervivencia"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Chemotherapy Infusion": {
+      "name": "Infusión de quimioterapia"
+    },
+    "Treatment Review": {
+      "name": "Revisión del tratamiento"
+    },
+    "Survivorship Review": {
+      "name": "Revisión de supervivencia"
+    },
+    "Family Meeting": {
+      "name": "Reunión familiar"
+    }
+  },
+  "offerings": {
+    "New Patient Oncology Consultation": {
+      "name": "Consulta de oncología, paciente nuevo"
+    },
+    "Follow-up Oncology Consultation": {
+      "name": "Consulta de oncología, seguimiento"
+    },
+    "Chemotherapy Infusion, First Hour": {
+      "name": "Infusión de quimioterapia, primera hora"
+    },
+    "Chemotherapy Infusion, Each Additional Hour": {
+      "name": "Infusión de quimioterapia, cada hora adicional"
+    },
+    "Hydration Therapy": {
+      "name": "Fluidoterapia de hidratación"
+    },
+    "Treatment Planning Consultation": {
+      "name": "Consulta de planificación del tratamiento"
+    },
+    "Pre-chemotherapy Assessment": {
+      "name": "Valoración previa a la quimioterapia"
+    },
+    "Antiemetic and Symptom Review": {
+      "name": "Revisión de antieméticos y síntomas"
+    },
+    "Line Care and Flush": {
+      "name": "Cuidado y lavado de vía"
+    },
+    "Survivorship Care Plan": {
+      "name": "Plan de cuidados de supervivencia"
+    },
+    "Surveillance Review": {
+      "name": "Revisión de vigilancia"
+    },
+    "Palliative and Supportive Care Review": {
+      "name": "Revisión de cuidados paliativos y de soporte"
+    }
+  },
+  "inventoryCategories": {
+    "onc_cytotoxics": {
+      "name": "Agentes citotóxicos"
+    },
+    "onc_supportive": {
+      "name": "Fármacos de soporte"
+    },
+    "onc_infusion": {
+      "name": "Material fungible de infusión"
+    },
+    "onc_ppe": {
+      "name": "EPI para la manipulación de citotóxicos"
+    }
+  },
+  "formTemplates": {
+    "oncology-intake": {
+      "name": "Admisión de oncología",
+      "fields": {
+        "diagnosis": {
+          "label": "Diagnóstico, si se lo han comunicado"
+        },
+        "date_diagnosed": {
+          "label": "¿Cuándo le diagnosticaron?"
+        },
+        "treatment_so_far": {
+          "label": "Tratamiento recibido hasta ahora, incluidas cirugía, quimioterapia y radioterapia"
+        },
+        "current_symptoms": {
+          "label": "¿Cómo se encuentra en este momento?",
+          "options": {
+            "Pain": "Dolor",
+            "Tiredness": "Cansancio",
+            "Nausea": "Náuseas",
+            "Poor appetite": "Falta de apetito",
+            "Weight loss": "Pérdida de peso",
+            "Breathlessness": "Falta de aire",
+            "Low mood": "Estado de ánimo bajo",
+            "Numbness or tingling": "Entumecimiento u hormigueo"
+          }
+        },
+        "performance_status": {
+          "label": "¿Cómo se desenvuelve en el día a día?",
+          "options": {
+            "Fully active": "Totalmente activo/a",
+            "Light activity only": "Solo actividad ligera",
+            "Up and about more than half the day": "Levantado/a más de la mitad del día",
+            "In bed or a chair more than half the day": "En cama o sillón más de la mitad del día",
+            "Completely dependent": "Totalmente dependiente"
+          }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        },
+        "allergies": {
+          "label": "Alergias y reacciones"
+        },
+        "support": {
+          "label": "¿Quién le apoya en casa?"
+        },
+        "questions": {
+          "label": "Cualquier cosa que quiera asegurarse de que tratemos hoy"
+        }
+      }
+    }
+  }
+}

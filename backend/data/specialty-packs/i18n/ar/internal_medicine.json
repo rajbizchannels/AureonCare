@@ -1,0 +1,130 @@
+{
+  "code": "internal_medicine",
+  "language": "ar",
+  "label": "الطب الباطني",
+  "description": "إعداد أولي لعيادة طب باطني: أنواع مواعيد للاستشارات ورعاية الأمراض المزمنة، وقائمة خدمات تركز على طب البالغين المعقّد.",
+  "terminology": {
+    "provider": "طبيب باطني",
+    "providers": "أطباء الباطنية"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "الاستشارات"
+    },
+    "Chronic Disease Management": {
+      "name": "إدارة الأمراض المزمنة"
+    },
+    "Preventive Care": {
+      "name": "الرعاية الوقائية"
+    },
+    "Diagnostics": {
+      "name": "التشخيص"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "استشارة مريض جديد"
+    },
+    "Follow-up Consultation": {
+      "name": "استشارة متابعة"
+    },
+    "Annual Review": {
+      "name": "المراجعة السنوية"
+    },
+    "Chronic Disease Review": {
+      "name": "مراجعة مرض مزمن"
+    },
+    "Pre-operative Assessment": {
+      "name": "تقييم ما قبل الجراحة"
+    },
+    "Results Review": {
+      "name": "مراجعة النتائج"
+    }
+  },
+  "offerings": {
+    "New Patient Consultation, Comprehensive": {
+      "name": "استشارة مريض جديد، شاملة"
+    },
+    "Established Patient Visit, Standard": {
+      "name": "زيارة مريض مسجّل، عادية"
+    },
+    "Established Patient Visit, Complex": {
+      "name": "زيارة مريض مسجّل، معقّدة"
+    },
+    "Annual Wellness Visit": {
+      "name": "زيارة العافية السنوية"
+    },
+    "Advance Care Planning": {
+      "name": "التخطيط المسبق للرعاية"
+    },
+    "Diabetes Management": {
+      "name": "إدارة السكري"
+    },
+    "Hypertension Management": {
+      "name": "إدارة ارتفاع ضغط الدم"
+    },
+    "Heart Failure Review": {
+      "name": "مراجعة قصور القلب"
+    },
+    "Anticoagulation Review": {
+      "name": "مراجعة العلاج المضاد للتخثر"
+    },
+    "Polypharmacy Review": {
+      "name": "مراجعة تعدد الأدوية"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "تخطيط كهربية القلب مع التفسير"
+    },
+    "Pre-operative Medical Clearance": {
+      "name": "التقييم الطبي قبل الجراحة"
+    }
+  },
+  "inventoryCategories": {
+    "im_consumables": {
+      "name": "مستهلكات العيادة"
+    },
+    "im_diagnostics": {
+      "name": "مستلزمات التشخيص"
+    },
+    "im_injectables": {
+      "name": "الأدوية القابلة للحقن"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "name": "استمارة استقبال الطب الباطني",
+      "fields": {
+        "referral_reason": {
+          "label": "سبب الإحالة أو الزيارة"
+        },
+        "referring_doctor": {
+          "label": "الطبيب المُحيل"
+        },
+        "conditions": {
+          "label": "جميع الحالات المرضية الحالية"
+        },
+        "medications": {
+          "label": "جميع الأدوية التي تتناولها مع الجرعات"
+        },
+        "allergies": {
+          "label": "الحساسية من الأدوية ونوع التفاعل"
+        },
+        "hospital_admissions": {
+          "label": "حالات دخول المستشفى خلال العامين الماضيين"
+        },
+        "specialists": {
+          "label": "الأخصائيون الآخرون المشاركون في رعايتك"
+        },
+        "functional_status": {
+          "label": "إلى أي مدى تحدّ أعراضك من نشاطك اليومي؟",
+          "options": {
+            "Not at all": "لا، على الإطلاق",
+            "A little": "قليلًا",
+            "Moderately": "بشكل متوسط",
+            "Severely": "بشدة"
+          }
+        }
+      }
+    }
+  }
+}

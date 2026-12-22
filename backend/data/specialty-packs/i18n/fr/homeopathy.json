@@ -1,0 +1,200 @@
+{
+  "code": "homeopathy",
+  "language": "fr",
+  "label": "Homéopathie",
+  "description": "Configuration de départ pour les cabinets d’homéopathie uniciste : première consultation (prise de cas), suivis et consultations aiguës, avec les formulaires de prise de cas et de suivi. Active la bibliothèque de remèdes et l’onglet Remèdes du dossier patient.",
+  "terminology": {
+    "provider": "Homéopathe",
+    "providers": "Homéopathes",
+    "appointment": "Consultation",
+    "appointments": "Consultations"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Remedies": {
+      "name": "Remèdes"
+    }
+  },
+  "appointmentTypes": {
+    "Homeopathic Case-taking": {
+      "name": "Prise de cas homéopathique"
+    },
+    "Homeopathic Follow-up": {
+      "name": "Suivi homéopathique"
+    },
+    "Acute Consultation": {
+      "name": "Consultation aiguë"
+    },
+    "Child Case-taking": {
+      "name": "Prise de cas enfant"
+    }
+  },
+  "offerings": {
+    "Homeopathic Case-taking (first consultation)": {
+      "name": "Prise de cas homéopathique (première consultation)"
+    },
+    "Homeopathic Follow-up": {
+      "name": "Suivi homéopathique"
+    },
+    "Acute Consultation": {
+      "name": "Consultation aiguë"
+    },
+    "Child Case-taking": {
+      "name": "Prise de cas enfant"
+    },
+    "Remedy Dispensed": {
+      "name": "Remède délivré"
+    }
+  },
+  "formTemplates": {
+    "homeopathic-case-taking": {
+      "name": "Anamnèse homéopathique",
+      "description": "Première consultation homéopathique : motif de consultation, modalités, signes généraux, psychisme et émotions, et remède prescrit.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "session_date": {
+          "label": "Date de la séance"
+        },
+        "presenting_complaint": {
+          "label": "Motif de consultation, avec les mots du client"
+        },
+        "onset": {
+          "label": "Début et ce qui l’a précédé"
+        },
+        "modalities_better": {
+          "label": "Amélioré par (moment, température, position, mouvement, alimentation…)"
+        },
+        "modalities_worse": {
+          "label": "Aggravé par"
+        },
+        "heading_generals": {
+          "label": "Signes généraux"
+        },
+        "thermal": {
+          "label": "Réaction thermique",
+          "options": {
+            "Chilly": "Frileux",
+            "Warm-blooded": "Ayant chaud",
+            "Variable": "Variable"
+          }
+        },
+        "food_desires": {
+          "label": "Désirs et aversions alimentaires"
+        },
+        "thirst": {
+          "label": "Soif",
+          "options": {
+            "Thirsty, large amounts": "Assoiffé, grandes quantités",
+            "Thirsty, small sips": "Assoiffé, petites gorgées",
+            "Thirstless": "Sans soif"
+          }
+        },
+        "sleep_dreams": {
+          "label": "Sommeil, position et rêves"
+        },
+        "mind_emotions": {
+          "label": "Psychisme et émotions"
+        },
+        "heading_prescription": {
+          "label": "Remède"
+        },
+        "remedy": {
+          "label": "Remède"
+        },
+        "potency": {
+          "label": "Dilution",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "Autre"
+          }
+        },
+        "dosing": {
+          "label": "Posologie et répétition"
+        },
+        "rationale": {
+          "label": "Justification de la prescription"
+        },
+        "conventional_care": {
+          "label": "Rappelez au client de ne pas arrêter les médicaments prescrits et de consulter son médecin pour tout symptôme nouveau, sévère ou qui s’aggrave."
+        },
+        "practitioner_signature": {
+          "label": "Signature du praticien"
+        }
+      }
+    },
+    "homeopathic-follow-up": {
+      "name": "Suivi homéopathique",
+      "description": "Suivi homéopathique : réponse au remède et prescription suivante.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "session_date": {
+          "label": "Date de la séance"
+        },
+        "previous_remedy": {
+          "label": "Dernier remède et dilution donnés"
+        },
+        "response": {
+          "label": "Réponse",
+          "options": {
+            "Improved": "Amélioré",
+            "Initial aggravation, then improved": "Aggravation initiale, puis amélioration",
+            "No change": "Aucun changement",
+            "Worse": "Moins bien",
+            "New symptoms appeared": "Apparition de nouveaux symptômes"
+          }
+        },
+        "response_notes": {
+          "label": "Ce qui a changé"
+        },
+        "decision": {
+          "label": "Décision",
+          "options": {
+            "Wait and watch": "Attendre et observer",
+            "Repeat the remedy": "Répéter le remède",
+            "Change potency": "Changer de dilution",
+            "Change remedy": "Changer de remède",
+            "Refer to doctor": "Orienter vers un médecin"
+          }
+        },
+        "remedy": {
+          "label": "Remède donné ce jour"
+        },
+        "potency": {
+          "label": "Dilution",
+          "options": {
+            "6C": "6C",
+            "12C": "12C",
+            "30C": "30C",
+            "200C": "200C",
+            "1M": "1M",
+            "10M": "10M",
+            "LM1": "LM1",
+            "LM2": "LM2",
+            "LM3": "LM3",
+            "Other": "Autre"
+          }
+        },
+        "dosing": {
+          "label": "Posologie et répétition"
+        },
+        "practitioner_signature": {
+          "label": "Signature du praticien"
+        }
+      }
+    }
+  }
+}

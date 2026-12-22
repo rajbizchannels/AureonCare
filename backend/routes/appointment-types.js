@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { authenticate, authorize } = require('../middleware/auth');
+const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
+const { publicBookingTenant } = require('../middleware/publicBookingTenant');
+const { sendDbError } = require('../utils/dbErrors');
 
 // Helper function to convert snake_case to camelCase
 const toCamelCase = (obj) => {
@@ -12,13 +14,33 @@ const toCamelCase = (obj) => {
   return newObj;
 };
 
-// Get all active appointment types (public - no auth required for booking)
-router.get('/', async (req, res) => {
+// Get all active appointment types.
+//
+// `optionalAuth` is what makes this work at all. The route carried no middleware, on the
+// reasoning that the public booking page needs it without a session — but no middleware
+// also means no req.db, so it fell back to the application pool, whose search_path is
+// pinned to `public`. Since migration 066 moved the tenant tables out of `public`, every
+// call returned 42P01 and the route answered 500 for EVERYONE, signed in or not. That took
+// out the appointment type dropdown in the booking form and the whole Appointment Types
+// admin screen.
+//
+// optionalAuth attaches the tenant context when there is a session and lets the request
+// through when there is not, so staff screens work now.
+//
+// STILL BROKEN FOR AN ANONYMOUS CALLER, and deliberately left so rather than papered over:
+// without a session there is no tenant to read, and guessing one would serve another
+// practice's data. The public booking page has to name its tenant — the way
+// /api/scheduling/booking-config/slug/:slug is meant to — and every public endpoint in
+// that flow shares this gap. Fixing it is a change to how public booking identifies a
+// practice, not a middleware tweak.
+router.get('/', optionalAuth, publicBookingTenant, async (req, res) => {
   try {
+  // SEC-30: publicBookingTenant has already given an anonymous caller its practice from
+  // the booking slug, or answered 409 when the request names none.
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(`
       SELECT * FROM appointment_types
-      WHERE is_active = true
+      WHERE is_active = true AND deleted_at IS NULL
       ORDER BY display_order ASC, name ASC
     `);
 
@@ -30,12 +52,13 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Get all appointment types (admin only - includes inactive)
+// Get all appointment types (admin only - includes inactive, leaves out deleted ones)
 router.get('/all', authenticate, authorize('admin'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(`
       SELECT * FROM appointment_types
+      WHERE deleted_at IS NULL
       ORDER BY display_order ASC, name ASC
     `);
 
@@ -48,8 +71,11 @@ router.get('/all', authenticate, authorize('admin'), async (req, res) => {
 });
 
 // Get single appointment type
-router.get('/:id', async (req, res) => {
+// Same as GET / above: no middleware meant no req.db, and a guaranteed 500.
+router.get('/:id', optionalAuth, publicBookingTenant, async (req, res) => {
   try {
+  // SEC-30: publicBookingTenant has already given an anonymous caller its practice from
+  // the booking slug, or answered 409 when the request names none.
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { id } = req.params;
 
@@ -99,6 +125,8 @@ router.post('/', authenticate, authorize('admin'), async (req, res) => {
     if (error.code === '23505') { // Unique violation
       return res.status(400).json({ error: 'Appointment type with this name already exists' });
     }
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to create appointment type')) return;
     res.status(500).json({ error: 'Failed to create appointment type' });
   }
 });
@@ -113,6 +141,15 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
     const result = await pool.query(`
       UPDATE appointment_types
       SET
+        -- A user edit makes this row the practice's own; a specialty-pack upgrade must
+        -- never overwrite it afterwards (tenant/007, services/specialtyPack.js).
+        is_customised = true,
+        -- A rename keeps the old name: appointments store their type by name, so older ones
+        -- still match this type through previous_names (routes/appointments.js).
+        previous_names = CASE WHEN $1::text IS NOT NULL AND lower($1::text) <> lower(name)
+                                AND NOT (name = ANY(previous_names))
+                              THEN array_append(array_remove(previous_names, $1::text), name)
+                              ELSE array_remove(previous_names, COALESCE($1::text, '')) END,
         name = COALESCE($1, name),
         description = COALESCE($2, description),
         duration_minutes = COALESCE($3, duration_minutes),
@@ -120,7 +157,7 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
         is_active = COALESCE($5, is_active),
         display_order = COALESCE($6, display_order),
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = $7
+      WHERE id = $7 AND deleted_at IS NULL
       RETURNING *
     `, [name, description, durationMinutes, color, isActive, displayOrder, id]);
 
@@ -134,31 +171,28 @@ router.put('/:id', authenticate, authorize('admin'), async (req, res) => {
     if (error.code === '23505') { // Unique violation
       return res.status(400).json({ error: 'Appointment type with this name already exists' });
     }
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to update appointment type')) return;
     res.status(500).json({ error: 'Failed to update appointment type' });
   }
 });
 
 // Delete appointment type (admin only)
+//
+// A soft delete: the row stays, turned off and stamped deleted_at, so it drops out of every
+// booking dropdown and the admin list, while appointments booked with it keep their type
+// (they store it by name) and can still be opened, edited, billed and reported on. Marked
+// customised so a specialty-pack upgrade never brings it back (services/specialtyPack.js).
 router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { id } = req.params;
 
-    // Check if type is in use
-    const usageCheck = await pool.query(
-      'SELECT COUNT(*) FROM appointments WHERE appointment_type = (SELECT name FROM appointment_types WHERE id = $1)',
-      [id]
-    );
-
-    if (parseInt(usageCheck.rows[0].count) > 0) {
-      return res.status(400).json({
-        error: 'Cannot delete appointment type that is in use',
-        message: 'This appointment type is being used by existing appointments. Consider deactivating it instead.'
-      });
-    }
-
     const result = await pool.query(
-      'DELETE FROM appointment_types WHERE id = $1 RETURNING *',
+      `UPDATE appointment_types
+          SET is_active = false, deleted_at = now(), is_customised = true, updated_at = CURRENT_TIMESTAMP
+        WHERE id = $1 AND deleted_at IS NULL
+        RETURNING *`,
       [id]
     );
 
@@ -173,6 +207,8 @@ router.delete('/:id', authenticate, authorize('admin'), async (req, res) => {
     });
   } catch (error) {
     console.error('Error deleting appointment type:', error);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to delete appointment type')) return;
     res.status(500).json({ error: 'Failed to delete appointment type' });
   }
 });

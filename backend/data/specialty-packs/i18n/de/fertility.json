@@ -1,0 +1,158 @@
+{
+  "code": "fertility",
+  "language": "de",
+  "label": "Reproduktionsmedizin",
+  "description": "Startkonfiguration für ein Kinderwunschzentrum: Terminarten für Konsultation, Monitoring und Behandlung rund um einen Stimulationszyklus.",
+  "terminology": {
+    "provider": "Reproduktionsmediziner/in",
+    "providers": "Reproduktionsmediziner",
+    "appointment": "Behandlung",
+    "appointments": "Behandlungen"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Monitoring": {
+      "name": "Monitoring"
+    },
+    "Treatment": {
+      "name": "Behandlung"
+    },
+    "Counselling": {
+      "name": "Beratung"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Fertility Consultation": {
+      "name": "Kinderwunsch-Erstgespräch"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Monitoring Scan": {
+      "name": "Monitoring-Ultraschall"
+    },
+    "Egg Collection": {
+      "name": "Eizellentnahme"
+    },
+    "Embryo Transfer": {
+      "name": "Embryotransfer"
+    },
+    "Counselling Session": {
+      "name": "Beratungstermin"
+    },
+    "Treatment Planning": {
+      "name": "Behandlungsplanung"
+    }
+  },
+  "offerings": {
+    "Initial Fertility Assessment": {
+      "name": "Kinderwunsch-Erstuntersuchung"
+    },
+    "Follow-up Fertility Consultation": {
+      "name": "Kinderwunsch-Folgekonsultation"
+    },
+    "Ovarian Reserve Assessment": {
+      "name": "Bestimmung der ovariellen Reserve"
+    },
+    "Semen Analysis Review": {
+      "name": "Besprechung des Spermiogramms"
+    },
+    "Follicle Tracking Scan": {
+      "name": "Follikelmonitoring-Ultraschall"
+    },
+    "Baseline Scan": {
+      "name": "Basis-Ultraschall"
+    },
+    "Ovulation Induction Review": {
+      "name": "Kontrolle der Ovulationsinduktion"
+    },
+    "Intrauterine Insemination": {
+      "name": "Intrauterine Insemination"
+    },
+    "Egg Collection": {
+      "name": "Eizellentnahme",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen und zwei Stunden vorher nichts trinken. Organisieren Sie, dass Sie jemand nach Hause bringt; Sie dürfen 24 Stunden lang nicht Auto fahren."
+    },
+    "Embryo Transfer": {
+      "name": "Embryotransfer",
+      "preparationInstructions": "Kommen Sie mit angenehm gefüllter Blase; das erleichtert die Steuerung des Transfers."
+    },
+    "Fertility Counselling": {
+      "name": "Kinderwunschberatung"
+    },
+    "Pregnancy Test Review": {
+      "name": "Besprechung des Schwangerschaftstests"
+    }
+  },
+  "inventoryCategories": {
+    "fert_media": {
+      "name": "Kulturmedien und Laborverbrauchsmaterial"
+    },
+    "fert_drugs": {
+      "name": "Stimulationsmedikamente"
+    },
+    "fert_procedure": {
+      "name": "Eingriffssets"
+    },
+    "fert_cryo": {
+      "name": "Material für die Kryokonservierung"
+    }
+  },
+  "formTemplates": {
+    "fertility-intake": {
+      "name": "Kinderwunsch-Aufnahme",
+      "fields": {
+        "trying_duration": {
+          "label": "Seit wann versuchen Sie, schwanger zu werden?"
+        },
+        "previous_pregnancies": {
+          "label": "Frühere Schwangerschaften und ihr Ausgang"
+        },
+        "cycle_regular": {
+          "label": "Ist Ihre Periode regelmäßig?",
+          "options": {
+            "Yes": "Ja",
+            "No": "Nein",
+            "Not applicable": "Nicht zutreffend"
+          }
+        },
+        "cycle_length": {
+          "label": "Übliche Zykluslänge"
+        },
+        "previous_treatment": {
+          "label": "Bereits versuchte Kinderwunschbehandlungen und deren Ergebnis"
+        },
+        "conditions": {
+          "label": "Wurde bei Ihnen eines der folgenden festgestellt?",
+          "options": {
+            "Polycystic ovaries": "Polyzystische Ovarien",
+            "Endometriosis": "Endometriose",
+            "Fibroids": "Myome",
+            "Blocked tubes": "Verschlossene Eileiter",
+            "Thyroid problem": "Schilddrüsenerkrankung",
+            "None of these": "Nichts davon"
+          }
+        },
+        "partner_assessment": {
+          "label": "Wurde bei Ihrem Partner ein Spermiogramm durchgeführt?",
+          "options": {
+            "Yes": "Ja",
+            "No": "Nein",
+            "Not applicable": "Nicht zutreffend"
+          }
+        },
+        "smoking_alcohol": {
+          "label": "Rauchen und Alkohol, gegebenenfalls bei beiden Partnern"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente und Nahrungsergänzungsmittel"
+        },
+        "support_needs": {
+          "label": "Alles, was uns helfen würde, Sie während der Behandlung zu unterstützen"
+        }
+      }
+    }
+  }
+}

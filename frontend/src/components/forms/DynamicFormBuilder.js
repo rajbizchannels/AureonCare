@@ -1,8 +1,7 @@
 import React, { useState, useCallback } from 'react';
 import ThemedSelect from './ThemedSelect';
 import {
-  Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Copy, Eye, EyeOff,
-  Type, AlignLeft, List, CheckSquare, Calendar, Hash, Mail, Phone, PenLine, Heading, FileText
+  Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Copy, Eye, Type, AlignLeft, List, CheckSquare, Calendar, Hash, Mail, Phone, PenLine, Heading, FileText, Pill, Shield
 } from 'lucide-react';
 
 const FIELD_TYPES = [
@@ -20,6 +19,8 @@ const FIELD_TYPES = [
   { type: 'signature', label: 'Signature', icon: PenLine },
   { type: 'heading', label: 'Section Heading', icon: Heading },
   { type: 'paragraph', label: 'Paragraph Text', icon: FileText },
+  { type: 'medication_list', label: 'Medication List', icon: Pill },
+  { type: 'payer', label: 'Insurance Payer', icon: Shield },
 ];
 
 const ROLES = ['admin', 'provider', 'staff', 'patient'];
@@ -106,7 +107,6 @@ const DynamicFormBuilder = ({
     setDragOver(null);
   };
 
-  const editingField = fields.find(f => f.id === editingFieldId);
 
   const inputCls = `w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${
     dark ? 'bg-slate-700 border-slate-600 text-slate-100 placeholder-slate-400' : 'bg-white border-gray-300 text-gray-900'
@@ -144,7 +144,7 @@ const DynamicFormBuilder = ({
       {/* Field list */}
       <div className="flex-1 min-h-0 overflow-y-auto space-y-2">
         {fields.length === 0 && (
-          <div className={`flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed ${dark ? 'border-slate-700 text-slate-500' : 'border-gray-200 text-gray-400'}`}>
+          <div className={`flex flex-col items-center justify-center h-40 rounded-xl border-2 border-dashed ${dark ? 'border-slate-700 text-slate-400' : 'border-gray-200 text-gray-500'}`}>
             <Plus className="w-8 h-8 mb-2" />
             <p className="text-sm">Click a field type to add it</p>
           </div>
@@ -173,9 +173,9 @@ const DynamicFormBuilder = ({
                 <FieldIcon className={`w-4 h-4 flex-shrink-0 ${dark ? 'text-blue-400' : 'text-blue-600'}`} />
                 <span className={`flex-1 text-sm font-medium truncate ${dark ? 'text-slate-200' : 'text-gray-800'}`}>
                   {field.label}
-                  {field.required && <span className="text-red-400 ml-1 text-xs">*</span>}
+                  {field.required && <span className="text-red-600 dark:text-red-400 ml-1 text-xs">*</span>}
                 </span>
-                <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>
+                <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>
                   {field.type}
                 </span>
                 <div className="flex items-center gap-1 ml-1" onClick={e => e.stopPropagation()}>
@@ -227,7 +227,7 @@ const DynamicFormBuilder = ({
                   <div className="col-span-2">
                     <label className={labelCls}>Translations</label>
                     <div className="grid grid-cols-2 gap-2">
-                      {['es', 'fr', 'de', 'pt'].map(lang => (
+                      {['es', 'fr', 'de', 'ar'].map(lang => (
                         <input key={lang} type="text" placeholder={`${lang.toUpperCase()} label`}
                           value={(field.translations || {})[lang] || ''}
                           onChange={e => updateField(field.id, { translations: { ...(field.translations || {}), [lang]: e.target.value } })}

@@ -102,8 +102,11 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
       seen.add(form.slug);
       try {
         await api.createFormSubmission({
+          // The server resolves this to a template row and pins the name and version from
+          // it. Without the slug the submission was orphaned: no link from a signed form
+          // back to the template the patient actually filled in.
+          template_slug: form.slug,
           template_name: form.name,
-          template_version: form.version,
           patient_id: patientId,
           form_data: {},
           status: 'draft',
@@ -217,7 +220,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.firstName || 'First Name'} <span className="text-red-400">*</span>
+                    {t.firstName || 'First Name'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -230,7 +233,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.lastName || 'Last Name'} <span className="text-red-400">*</span>
+                    {t.lastName || 'Last Name'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -243,7 +246,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.dateOfBirth || 'Date of Birth'} <span className="text-red-400">*</span>
+                    {t.dateOfBirth || 'Date of Birth'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="date"
@@ -256,7 +259,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.gender || 'Gender'} <span className="text-red-400">*</span>
+                    {t.gender || 'Gender'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <ThemedSelect
                     theme={theme}
@@ -280,7 +283,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.phone || 'Phone'} <span className="text-red-400">*</span>
+                    {t.phone || 'Phone'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="tel"
@@ -307,7 +310,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div className="md:col-span-2">
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.address || 'Address'} <span className="text-red-400">*</span>
+                    {t.address || 'Address'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -321,7 +324,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.city || 'City'} <span className="text-red-400">*</span>
+                    {t.city || 'City'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -334,7 +337,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.state || 'State'} <span className="text-red-400">*</span>
+                    {t.state || 'State'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -349,7 +352,7 @@ const NewPatientForm = ({ theme, api, patients = [], onClose, onSuccess, addNoti
 
                 <div className="md:col-span-2">
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.zipCode || 'ZIP Code'} <span className="text-red-400">*</span>
+                    {t.zipCode || 'ZIP Code'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"

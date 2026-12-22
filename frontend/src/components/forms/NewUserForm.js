@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { showToast } from '../../utils/toast';
 import { X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
@@ -93,12 +94,12 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
 
     // Validate passwords
     if (formData.password !== formData.confirmPassword) {
-      alert('Passwords do not match');
+      showToast('alert', 'Passwords do not match');
       return;
     }
 
     if (formData.password && formData.password.length < 6) {
-      alert('Password must be at least 6 characters long');
+      showToast('alert', 'Password must be at least 6 characters long');
       return;
     }
 
@@ -107,7 +108,9 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
   };
 
   const handleActualSubmit = async () => {
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     const initials = `${formData.firstName.charAt(0)}${formData.lastName.charAt(0)}`.toUpperCase();
 
@@ -253,7 +256,7 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Password <span className="text-red-400">*</span>
+                  Password <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="password"
@@ -268,7 +271,7 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
 
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Confirm Password <span className="text-red-400">*</span>
+                  Confirm Password <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <input
                   type="password"

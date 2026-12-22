@@ -116,6 +116,9 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
     setSending(true);
     try {
       const message = await api.sendMessage(selectedThread.id, { body, attachments });
+      // Upload scanning: say which files were held for a security review or refused.
+      for (const h of message?.held || []) addNotification('info', h.message);
+      for (const r of message?.refused || []) addNotification('alert', r.message);
       // Append optimistically, then reconcile — the returned row carries no
       // attachment ids, so a refresh fills those in.
       setMessages((current) => [...current, message]);
@@ -189,7 +192,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
               onClick={() => setStatusFilter(option.id)}
               className={`flex items-center gap-1.5 px-3 py-2 text-sm transition-colors ${
                 statusFilter === option.id
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                  ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                   : dark ? 'text-slate-300 hover:bg-slate-800' : 'text-gray-600 hover:bg-gray-100'
               }`}
             >
@@ -211,7 +214,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
         <button
           type="button"
           onClick={() => setShowCompose(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
+          className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white"
         >
           <MessageSquarePlus className="w-4 h-4" />
           <span className="hidden sm:inline">New message</span>
@@ -244,7 +247,7 @@ const SecureMessaging = ({ theme, api, addNotification, user, mode = 'staff', cl
             />
           </div>
 
-          <div className={`flex items-center gap-1.5 px-3 py-2 text-xs border-t ${dark ? 'border-slate-700 text-slate-500' : 'border-gray-300 text-gray-400'}`}>
+          <div className={`flex items-center gap-1.5 px-3 py-2 text-xs border-t ${dark ? 'border-slate-700 text-slate-400' : 'border-gray-300 text-gray-500'}`}>
             <Lock className="w-3 h-3" />
             Messages are encrypted at rest and access is audited.
           </div>

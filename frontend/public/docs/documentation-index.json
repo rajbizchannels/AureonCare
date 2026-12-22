@@ -1,6 +1,6 @@
 {
-  "version": "1.3",
-  "lastUpdated": "2026-08-01",
+  "version": "1.6",
+  "lastUpdated": "2026-12-16",
   "sections": [
     {
       "id": "getting-started",
@@ -39,7 +39,7 @@
             "breadcrumb"
           ],
           "summary": "Find your way around the three-pane workspace layout\n\nSelect a workspace group, pick a module, and work in the content pane.",
-          "content": "**The Three-Pane Shell**\n\nAureonCare is organised as a three-pane workspace:\n\n**Pane 1 - Workspace groups**\nHome, Scheduling, Patients, Clinical, Billing, Operations, Growth, Insights, Settings\n\n**Pane 2 - Modules**\nThe modules and sub-modules inside the workspace you selected\n\n**Pane 3 - Content**\nThe module view you are working in\n\nA breadcrumb trail above the content shows your position and lets you step back.\n\nHome holds a single destination, so the shell hides pane 2 and the dashboard fills the content area.\n\n**Where things live:**\n\n**Home** - Dashboard\n\n**Scheduling** - Calendar, Appointment list, Waitlist, Provider management, Appointment types\n\n**Patients** - EHR, Diagnosis, Patient history, Patient intake, Form templates, Form submissions, Form audit, Patient portal\n\n**Clinical** - Telehealth, Pharmacies, Laboratories, FHIR tracking\n\n**Billing** - Claims, Pre-approvals, Payments, Payment postings, Denials, Invoices, Insurance payers\n\n**Operations** - Accounting (chart of accounts, journal, receivables, payables, reconciliation, statements) and Inventory (items, stock, purchase orders, suppliers, categories)\n\n**Growth** - CRM, Campaigns, Offerings, Packages, Service categories, Promotions\n\n**Insights** - Reports, Custom report builder\n\n**Settings** - Clinic settings, Working hours, Appointment settings, Users, Roles, Plans, Integrations, Telehealth setup, Backup, Archive, Audit logs\n\n**What you can see:**\nA module appears only when it is included in your subscription tier AND permitted by your role. If a module is missing, check both.",
+          "content": "**The Three-Pane Shell**\n\nAureonCare is organised as a three-pane workspace:\n\n**Pane 1 - Workspace groups**\nHome, Scheduling, Patients, Clinical, Billing, Operations, Growth, Insights, Settings\n\n**Pane 2 - Modules**\nThe modules and sub-modules inside the workspace you selected\n\n**Pane 3 - Content**\nThe module view you are working in\n\nA breadcrumb trail above the content shows your position and lets you step back.\n\nHome holds a single destination, so the shell hides pane 2 and the dashboard fills the content area.\n\n**Where things live:**\n\n**Home** - Dashboard\n\n**Scheduling** - Calendar, Appointment list, Waitlist, Provider management, Appointment types\n\n**Patients** - EHR, Diagnosis, Patient history, Patient intake, Form templates, Form submissions, Form audit, Patient portal\n\n**Clinical** - Telehealth, Pharmacies, Laboratories, FHIR tracking\n\n**Billing** - Claims, Pre-approvals, Payments, Payment postings, Denials, Invoices, Insurance payers\n\n**Operations** - Accounting (chart of accounts, journal, receivables, payables, reconciliation, statements) and Inventory (items, stock, purchase orders, suppliers, categories)\n\n**Growth** - CRM, Campaigns, Offerings, Packages, Service categories, Promotions\n\n**Insights** - Reports, Custom report builder\n\n**Settings** - Practice settings, Working hours, Appointment settings, Users, Roles, Plans, Integrations, Telehealth setup, Backup, Archive, Audit logs\n\n**What you can see:**\nA module appears only when it is included in your subscription tier AND permitted by your role. If a module is missing, check both.",
           "roles": [
             "all"
           ]
@@ -74,6 +74,48 @@
           ],
           "summary": "Navigate through AureonCare modules and features\n\nUse the top menu bar and sidebar to access different modules. Breadcrumbs show your current location.",
           "content": "**Main Navigation:**\n\nTop Menu Bar - Access to main modules\nLeft Sidebar - Quick navigation to key features\nNotifications Icon - View system notifications\nUser Profile Icon - Access settings and logout\nTheme Toggle - Switch between light and dark mode\nLanguage Selector - Change interface language\n\n**Accessing Modules:**\n1. Click on module name in top menu (Patients, Appointments, etc.)\n2. Or use left sidebar for quick access\n3. Use search bar to find specific records\n\n**Breadcrumb Navigation:**\n• Shows your current location in the system\n• Click any breadcrumb to navigate back\n\n**Common Actions:**\n• View - Click on a record to see details\n• Edit - Click Edit button or pencil icon\n• Delete - Click Delete button or trash icon\n• Search - Use search box at top of lists\n• Filter - Use filter dropdowns to narrow results\n\n**Keyboard Shortcuts:**\n• ESC - Close modals and dialogs\n• Ctrl+K - Open search\n• ? - Open help documentation\n\n**Quick Tips:**\n• Use breadcrumbs to navigate back quickly\n• Search supports partial matches\n• Filters persist until cleared\n• Recent items appear at top of lists",
+          "roles": [
+            "all"
+          ]
+        },
+        {
+          "id": "signup-and-joining",
+          "title": "Getting an Account",
+          "path": "/docs/index.html#signup-and-joining",
+          "url": "/docs/index.html#signup-and-joining",
+          "keywords": [
+            "signup",
+            "sign up",
+            "join",
+            "new practice",
+            "domain",
+            "invitation",
+            "pending approval",
+            "register"
+          ],
+          "summary": "Three ways to get an AureonCare account\n\nInvitation, signing up with your work email, or starting a new practice.",
+          "content": "**Getting an Account**\n\n**1. Invitation from your practice**\nAn administrator adds you under Settings > Users. You receive an email with a link to set your password. You can also accept with Google or Microsoft sign-in.\n\n**2. Signing up with your work email**\nIf your practice has claimed and verified its email domain, sign yourself up with your work address. Your account is created PENDING and appears in the practice's approval queue. An administrator approves it before you can sign in. Self-serve joiners are never given administrator rights.\n\n**3. Starting a new practice**\nGo to /signup, choose a plan, enter your details, apply a coupon if you have one, and pay through Stripe Checkout. Your workspace and administrator account are created once payment succeeds. Card details never reach AureonCare.\n\n**Claiming your email domain (administrators)**\n1. Settings > Access > Team Access\n2. Click Claim Domain and enter the domain\n3. Add the DNS TXT record the system gives you\n4. Return and click Verify\n\nPublic mailbox providers such as gmail.com cannot be claimed. A domain can only be claimed by one practice.\n\n**Join policy**\n- Request approval (default): account created pending, administrator must approve\n- Auto-join: account activated immediately\n\nLeave it on Request approval. A claimed domain is not a staff list, and for a clinical system a person should decide who gets in.\n\n**Approving joiners**\nSettings > Access > Team Access > Pending Requests. Review and Approve or Reject. Rejecting blocks the account rather than leaving it pending, so it cannot be approved later by mistake.",
+          "roles": [
+            "all"
+          ]
+        },
+        {
+          "id": "invitations",
+          "title": "Joining by Invitation",
+          "path": "/docs/index.html#invitations",
+          "url": "/docs/index.html#invitations",
+          "keywords": [
+            "invitation",
+            "invite",
+            "register",
+            "sign up",
+            "portal invite",
+            "onboarding",
+            "qr",
+            "short link"
+          ],
+          "summary": "Self-registration has been removed\n\nStaff and patients now join by invitation; only you ever choose your password.",
+          "content": "**Joining by Invitation**\n\nChanged in V1.6: the public self-registration page has been removed. Nobody creates their own AureonCare account from a sign-up form. Staff and patients join by invitation. The only thing you can still start yourself is a brand-new practice with its own subscription.\n\n**Staff**\nAn administrator adds you under Settings > Users and sends an invitation. You get a branded email with a one-time link. Set a password, or accept with Google or Microsoft.\n\nIf you already have an AureonCare account at another practice, accepting with your EXISTING password adds the new practice rather than creating a second account.\n\n**Patients**\nA staff member invites you from your existing patient record. Open the one-time link, choose a password or continue with Google or Microsoft, and you land in the portal already signed in, attached to your existing chart.\n\nOnly the patient ever chooses their own portal password. Staff cannot set it for them, and the invitation ties the login to the chart already on file, so no duplicate record is created.\n\n**Starting a new practice**\nGo to /signup, choose a plan, enter your details, apply a coupon if you have one, and pay through Stripe Checkout. Your workspace and administrator account are created once payment succeeds.\n\n**An old account that never worked?**\nAccounts left by the old self-registration page had no practice, never appeared in User Management, and could not be cleaned up. An invitation sent to that address now adopts the orphaned account. An invitation is refused only when the address already belongs to someone in a practice.\n\n**If the email does not arrive**\nThe invitation dialog shows the link directly, with a QR code button - download as PNG, print, or copy the link.",
           "roles": [
             "all"
           ]
@@ -179,10 +221,29 @@
             "website"
           ],
           "summary": "Let patients book without an account\n\nShare a public link at /book/your-practice and bookings arrive in the normal queue.",
-          "content": "**Public Booking Links**\n\nEvery practice has a public booking page at:\nhttps://your-domain/book/practice-slug\n\n**Setting it up:**\n1. Go to Settings > Clinic Settings\n2. Find Public Booking Link\n3. Set the practice slug (the readable name in the URL)\n4. Toggle Enable public booking\n5. Choose which appointment types are bookable publicly\n6. Save\n\n**What patients see:**\n- Available appointment types with prices in the practice's configured currency\n- Open slots drawn from live provider availability\n- A short form for name, contact details, and reason for visit\n- Immediate booking confirmation by email\n\n**What happens next:**\nPublic bookings arrive in the normal appointment queue. If the contact details match an existing patient, the booking attaches to that record. Otherwise a provisional patient record is created for staff to complete at check-in.\n\n**Tips:**\n- Share the link on your website, in email signatures, and on reminder messages\n- The page is public by design - it exposes appointment types, availability, and prices, and nothing else\n- No patient data is readable from the booking page",
+          "content": "**Public Booking Links**\n\nEvery practice has a public booking page at:\nhttps://your-domain/book/practice-slug\n\n**Setting it up:**\n1. Go to Settings > Practice Settings\n2. Find Public Booking Link\n3. Set the practice slug (the readable name in the URL)\n4. Toggle Enable public booking\n5. Choose which appointment types are bookable publicly\n6. Save\n\n**What patients see:**\n- Available appointment types with prices in the practice's configured currency\n- Open slots drawn from live provider availability\n- A short form for name, contact details, and reason for visit\n- Immediate booking confirmation by email\n\n**What happens next:**\nPublic bookings arrive in the normal appointment queue. If the contact details match an existing patient, the booking attaches to that record. Otherwise a provisional patient record is created for staff to complete at check-in.\n\n**Tips:**\n- Share the link on your website, in email signatures, and on reminder messages\n- The page is public by design - it exposes appointment types, availability, and prices, and nothing else\n- No patient data is readable from the booking page",
           "roles": [
             "admin",
             "receptionist"
+          ]
+        },
+        {
+          "id": "booking-by-specialty",
+          "title": "Finding the Right Provider When Booking",
+          "path": "/docs/index.html#booking-by-specialty",
+          "url": "/docs/index.html#booking-by-specialty",
+          "keywords": [
+            "booking",
+            "specialty",
+            "provider",
+            "filter",
+            "search",
+            "appointment"
+          ],
+          "summary": "Filter and search providers when booking\n\nNarrow by specialty or type a name; the list reflects who really works there.",
+          "content": "**Finding the Right Provider When Booking**\n\nNew in V1.5. The booking form previously listed every provider in one flat dropdown, so a patient had to recognise the right clinician by name.\n\n**At the provider step you can now:**\n- Filter by specialty\n- Search free-text across provider name and specialty\n- Or leave it open and take any available provider\n\nBoth work on the list already loaded, so there is no delay as you type.\n\n**The specialty options come from the providers actually returned**, not a fixed list, so they cannot drift from the practice's real staffing.\n\nIf you change the filter and the provider you had chosen is no longer shown, the selection clears - so you cannot submit a booking against someone the filter has hidden.\n\nProvider search is reachable before you pick a date, so you can find the right clinician first and then see when they are free.",
+          "roles": [
+            "all"
           ]
         }
       ]
@@ -321,6 +382,32 @@
             "doctor",
             "nurse"
           ]
+        },
+        {
+          "id": "herbal-formulas",
+          "title": "Herbal Formulas",
+          "path": "/docs/guides/herbal-formulas.html",
+          "url": "/docs/guides/herbal-formulas.html",
+          "keywords": [
+            "herbal",
+            "herb",
+            "formula",
+            "tcm",
+            "chinese medicine",
+            "naturopathy",
+            "decoction",
+            "granules",
+            "tincture",
+            "dispense",
+            "label",
+            "materia medica"
+          ],
+          "summary": "Build, check, dispense and label herbal formulas\n\nFor complementary medicine practices: dose ranges, incompatibilities, interactions and stock.",
+          "roles": [
+            "doctor",
+            "admin"
+          ],
+          "content": "Herbal Formulas\nFor practices with the Complementary and Integrative Medicine specialty (TCM, naturopathy and Western herbal medicine). The builder, the Herbal library and the chart's Herbal formulas tab appear only for that specialty. Homeopathy practices use the Remedy library instead.\nThe herbal library\nClinical → Herbal library lists over 100 herbs: TCM herbs by pinyin, pharmaceutical Latin and English name, and Western herbs as liquid extracts. Each shows a typical adult daily dose range, safety notes, pregnancy cautions and known interaction groups.\nAdd a herb your practice uses that isn't listed, with its own dose range and notes.\nLink stock: open a herb and choose the inventory item it is dispensed from, separately for raw herb, granules and liquid extract. Stock must be counted in g or kg (herbs, granules) or ml or l (liquids).\nYour practice's saved formulas are listed at the bottom. Eight classical formulas (for example Si Jun Zi Tang, Si Wu Tang, Xiao Yao San) are available in every chart as a starting point.\nDose ranges and safety notes are guidance from standard references, not a substitute for your own references and clinical judgement.\nBuilding a formula\nOpen the patient's chart and the Herbal formulas tab.\nOptionally start from a formula (yours or a classical one), then add herbs by name.\nChoose the form: raw herbs (decoction), concentrated granules (with the concentration ratio, 5:1 by default), powder or capsules, or liquid extract.\nEnter each herb's daily amount, the number of days and the directions. The total to make up is shown for each herb.\nSafety checks\nThe formula is checked as you build it:\nDose range: above the usual range is a caution; more than twice the usual maximum is serious. Granules are compared as the raw-herb equivalent (granule grams × ratio).\nClassical incompatibilities such as Gan Cao with Hai Zao, or aconite (Fu Zi) with Ban Xia: serious.\nRestricted herbs such as ephedra (Ma Huang), kava or comfrey: serious.\nToxic herbs, possible liver injury, and pregnancy cautions.\nInteractions with the patient's current medicines from their prescriptions, for example blood thinners, St John's wort interactions, and licorice with blood-pressure medicines or diuretics.\nChecks advise; they don't block. A formula with a serious warning can only be finalised after you tick that you have reviewed it, and the warnings stay on the record.\nFinalise, dispense and label\nSave draft to come back to it; drafts can be edited. Finalise when it is ready; a finalised formula can't be changed (void it and make a new one).\nDispense deducts the daily amount × days of each linked herb from stock and records a stock movement against the patient. If any linked stock is short, nothing is deducted and you are told which herb. Herbs not linked to stock are listed so you can make them up by hand.\nLabel prints a 100 × 70 mm dispensing label: practice, patient, formula, form and days, directions, each herb with its daily amount and total, date and prescriber.\nVoid keeps the formula in the record marked as voided. Voiding a dispensed formula does not put the stock back; adjust stock in Inventory if needed.\nSave for the practice keeps the current formula as one of your practice's formulas.\nWho can use it\nClinicians with the Clinical → Herbal formulas permission (Access Control). Receptionists don't have it by default."
         }
       ]
     },
@@ -417,10 +504,14 @@
             "cpt",
             "icd-10",
             "denial",
-            "appeal"
+            "appeal",
+            "era",
+            "835",
+            "remittance",
+            "fetch"
           ],
           "summary": "Create and submit insurance claims electronically\n\nSubmit claims to insurance payers with real-time eligibility verification and status tracking.",
-          "content": "**Creating Insurance Claims:**\n\n**Accessing Claims:**\n1. Go to Revenue Cycle Management module\n2. Click 'Claims' tab\n3. Click '+ New Claim' button\n\n**Automatic Claim Generation:**\nClaims auto-generate from:\n• Completed appointments\n• Signed clinical encounter notes\n• Procedures performed\n• Services rendered\n\nSystem automatically:\n• Links diagnosis codes (ICD-10)\n• Links procedure codes (CPT)\n• Pulls patient insurance information\n• Calculates charges\n• Validates claim data\n\n**Manual Claim Creation:**\n\nStep 1: Patient Selection\n• Search by name or MRN\n• System displays active insurance\n• Verify coverage is active\n\nStep 2: Service Information\n• Date of Service (DOS)\n• Place of Service (POS code)\n• Type of Service\n• Rendering Provider\n• Referring Provider (if applicable)\n\nStep 3: Diagnosis Codes (ICD-10)\n• Primary diagnosis (required)\n• Secondary diagnoses (up to 11)\n• Diagnosis pointer for each procedure\n• Search by code or description\n\nStep 4: Procedure Codes (CPT/HCPCS)\nFor each service:\n• CPT/HCPCS code\n• Modifiers (if applicable)\n• Units/quantity\n• Charge amount\n• Diagnosis pointer (links to ICD-10)\n\n**Common CPT Codes:**\n• 99213 - Established patient office visit (15 min)\n• 99214 - Established patient office visit (25 min)\n• 99203 - New patient office visit (30 min)\n• 99204 - New patient office visit (45 min)\n• 99396 - Preventive visit, established\n\nStep 5: Review and Validate\nSystem checks:\n• Coverage verification\n• Medical necessity (diagnosis supports procedure)\n• Duplicate claim detection\n• Missing required fields\n• Coding errors\n\n**Real-Time Eligibility Verification:**\n1. Click 'Verify Coverage' button\n2. System contacts payer in real-time\n3. Returns:\n   • Active/Inactive status\n   • Deductible met/remaining\n   • Co-pay amount\n   • Co-insurance percentage\n   • Out-of-pocket max\n   • Prior authorization requirements\n\n**Submitting Claims:**\n\n**Electronic Submission (837):**\n1. Review claim details\n2. Click 'Submit Electronically'\n3. Claim sent via clearinghouse\n4. Receive acknowledgement (999/997)\n5. Status updates automatically\n\n**Paper Submission (CMS-1500):**\n1. Click 'Print CMS-1500'\n2. Review form for accuracy\n3. Print and sign\n4. Mail to payer address\n5. Manually track status\n\n**Claim Status Tracking:**\n\n• Draft - Claim created, not submitted\n• Ready to Submit - Validated, awaiting submission\n• Submitted - Sent to payer\n• Acknowledged - Payer received claim\n• In Process - Payer processing claim\n• Accepted - Claim approved for payment\n• Paid - Payment received (EOB posted)\n• Denied - Claim rejected by payer\n• Appealed - Denial appealed\n• Closed - Claim finalized\n\n**Claim Denials:**\n\nCommon Denial Reasons:\n• Coverage terminated\n• Services not covered\n• Missing/invalid diagnosis code\n• Medical necessity not met\n• Timely filing limit exceeded\n• Duplicate claim\n• Incorrect patient information\n\n**Handling Denials:**\n1. Click denied claim\n2. Review denial reason code\n3. Check EOB/remittance advice\n4. Determine action:\n   • Correct and resubmit\n   • Appeal with documentation\n   • Write off as adjustment\n   • Bill patient (if applicable)\n\n**Corrected Claims:**\n1. Open denied claim\n2. Click 'Create Corrected Claim'\n3. Update incorrect information\n4. Mark as 'Corrected Claim' (Claim Frequency 7)\n5. Reference original claim number (ICN)\n6. Resubmit\n\n**Appeals Process:**\n1. Click 'Appeal Denial'\n2. Select appeal level (1st, 2nd, 3rd)\n3. Upload supporting documents:\n   • Clinical notes\n   • Lab results\n   • Medical necessity letter\n   • Peer-reviewed articles\n4. Write appeal letter\n5. Submit appeal\n6. Track appeal status\n\n**Payment Posting (EOB/ERA):**\n\nWhen payment received:\n1. System receives ERA (Electronic Remittance)\n2. Or manually enter EOB (Explanation of Benefits)\n3. Post payment:\n   • Amount paid by insurance\n   • Patient responsibility\n   • Adjustments/contractual write-offs\n   • Denial amounts\n4. System updates:\n   • Patient account balance\n   • Claim status to 'Paid'\n   • Generates patient statement if balance due\n\n**Batch Claims Processing:**\n\n1. Go to Claims > Batch Processing\n2. Filter claims:\n   • Date range\n   • Payer\n   • Provider\n   • Status (Ready to Submit)\n3. Select multiple claims\n4. Bulk actions:\n   • Submit all\n   • Validate all\n   • Export to file\n   • Print batch\n\n**Claims Reporting:**\n\n**Available Reports:**\n• Claims Aging (by payer, provider)\n• Denial Rate Analysis\n• Days in A/R\n• Clean Claim Rate\n• Payment by Payer\n• Top Denial Reasons\n• Revenue by CPT Code\n\n**Best Practices:**\n• Verify insurance before each visit\n• Submit claims within 24-48 hours\n• Review claims for accuracy before submission\n• Monitor aging reports weekly\n• Follow up on claims >30 days\n• Appeal valid denials promptly\n• Document all payer communications\n• Keep CPT and ICD-10 codes current\n• Train staff on coding updates\n• Use correct modifiers\n• Link appropriate diagnoses to procedures\n• Check timely filing limits by payer",
+          "content": "**Creating Insurance Claims:**\n\n**Accessing Claims:**\n1. Go to Revenue Cycle Management module\n2. Click 'Claims' tab\n3. Click '+ New Claim' button\n\n**Automatic Claim Generation:**\nClaims auto-generate from:\n• Completed appointments\n• Signed clinical encounter notes\n• Procedures performed\n• Services rendered\n\nSystem automatically:\n• Links diagnosis codes (ICD-10)\n• Links procedure codes (CPT)\n• Pulls patient insurance information\n• Calculates charges\n• Validates claim data\n\n**Manual Claim Creation:**\n\nStep 1: Patient Selection\n• Search by name or MRN\n• System displays active insurance\n• Verify coverage is active\n\nStep 2: Service Information\n• Date of Service (DOS)\n• Place of Service (POS code)\n• Type of Service\n• Rendering Provider\n• Referring Provider (if applicable)\n\nStep 3: Diagnosis Codes (ICD-10)\n• Primary diagnosis (required)\n• Secondary diagnoses (up to 11)\n• Diagnosis pointer for each procedure\n• Search by code or description\n\nStep 4: Procedure Codes (CPT/HCPCS)\nFor each service:\n• CPT/HCPCS code\n• Modifiers (if applicable)\n• Units/quantity\n• Charge amount\n• Diagnosis pointer (links to ICD-10)\n\n**Common CPT Codes:**\n• 99213 - Established patient office visit (15 min)\n• 99214 - Established patient office visit (25 min)\n• 99203 - New patient office visit (30 min)\n• 99204 - New patient office visit (45 min)\n• 99396 - Preventive visit, established\n\nStep 5: Review and Validate\nSystem checks:\n• Coverage verification\n• Medical necessity (diagnosis supports procedure)\n• Duplicate claim detection\n• Missing required fields\n• Coding errors\n\n**Real-Time Eligibility Verification:**\n1. Click 'Verify Coverage' button\n2. System contacts payer in real-time\n3. Returns:\n   • Active/Inactive status\n   • Deductible met/remaining\n   • Co-pay amount\n   • Co-insurance percentage\n   • Out-of-pocket max\n   • Prior authorization requirements\n\n**Submitting Claims:**\n\n**Electronic Submission (837):**\n1. Review claim details\n2. Click 'Submit Electronically'\n3. Claim sent via clearinghouse\n4. Receive acknowledgement (999/997)\n5. Status updates automatically\n\n**Paper Submission (CMS-1500):**\n1. Click 'Print CMS-1500'\n2. Review form for accuracy\n3. Print and sign\n4. Mail to payer address\n5. Manually track status\n\n**Claim Status Tracking:**\n\n• Draft - Claim created, not submitted\n• Ready to Submit - Validated, awaiting submission\n• Submitted - Sent to payer\n• Acknowledged - Payer received claim\n• In Process - Payer processing claim\n• Accepted - Claim approved for payment\n• Paid - Payment received (EOB posted)\n• Denied - Claim rejected by payer\n• Appealed - Denial appealed\n• Closed - Claim finalized\n\n**Claim Denials:**\n\nCommon Denial Reasons:\n• Coverage terminated\n• Services not covered\n• Missing/invalid diagnosis code\n• Medical necessity not met\n• Timely filing limit exceeded\n• Duplicate claim\n• Incorrect patient information\n\n**Handling Denials:**\n1. Click denied claim\n2. Review denial reason code\n3. Check EOB/remittance advice\n4. Determine action:\n   • Correct and resubmit\n   • Appeal with documentation\n   • Write off as adjustment\n   • Bill patient (if applicable)\n\n**Corrected Claims:**\n1. Open denied claim\n2. Click 'Create Corrected Claim'\n3. Update incorrect information\n4. Mark as 'Corrected Claim' (Claim Frequency 7)\n5. Reference original claim number (ICN)\n6. Resubmit\n\n**Appeals Process:**\n1. Click 'Appeal Denial'\n2. Select appeal level (1st, 2nd, 3rd)\n3. Upload supporting documents:\n   • Clinical notes\n   • Lab results\n   • Medical necessity letter\n   • Peer-reviewed articles\n4. Write appeal letter\n5. Submit appeal\n6. Track appeal status\n\n**Payment Posting (EOB/ERA):**\n\nERAs fetched from your clearinghouse:\n• Every night AureonCare reads new ERA (835) files from the clearinghouse mailbox and posts the payments\n• To check now: RCM → Payment Postings → 'Fetch ERAs now'\n• 'Recent files' shows each file: Posted, Already posted (never posted twice), Not an ERA (999/277CA ignored), or Failed — will retry\n• Set-up: Optum needs the Reports API on your app; Availity needs your EDI (SFTP) username and password; SSI Group needs its SFTP host and ERA folder\n• Enrol for ERAs with each payer through your clearinghouse first\n• Only administrators and billing managers can fetch ERAs\n\nWhen payment received:\n1. System receives ERA (Electronic Remittance), fetched nightly or uploaded\n2. Or manually enter EOB (Explanation of Benefits)\n3. Post payment:\n   • Amount paid by insurance\n   • Patient responsibility\n   • Adjustments/contractual write-offs\n   • Denial amounts\n4. System updates:\n   • Patient account balance\n   • Claim status to 'Paid'\n   • Generates patient statement if balance due\n\n**Batch Claims Processing:**\n\n1. Go to Claims > Batch Processing\n2. Filter claims:\n   • Date range\n   • Payer\n   • Provider\n   • Status (Ready to Submit)\n3. Select multiple claims\n4. Bulk actions:\n   • Submit all\n   • Validate all\n   • Export to file\n   • Print batch\n\n**Claims Reporting:**\n\n**Available Reports:**\n• Claims Aging (by payer, provider)\n• Denial Rate Analysis\n• Days in A/R\n• Clean Claim Rate\n• Payment by Payer\n• Top Denial Reasons\n• Revenue by CPT Code\n\n**Best Practices:**\n• Verify insurance before each visit\n• Submit claims within 24-48 hours\n• Review claims for accuracy before submission\n• Monitor aging reports weekly\n• Follow up on claims >30 days\n• Appeal valid denials promptly\n• Document all payer communications\n• Keep CPT and ICD-10 codes current\n• Train staff on coding updates\n• Use correct modifiers\n• Link appropriate diagnoses to procedures\n• Check timely filing limits by payer",
           "roles": [
             "admin",
             "billing_manager"
@@ -516,6 +607,24 @@
             "admin",
             "billing_manager"
           ]
+        },
+        {
+          "id": "autopay",
+          "title": "Autopay and Failed-Charge Retries",
+          "path": "/docs/guides/payments.html#autopay",
+          "url": "/docs/guides/payments.html#autopay",
+          "keywords": [
+            "autopay",
+            "automatic payment",
+            "saved card",
+            "retry",
+            "declined",
+            "failed charge",
+            "insufficient funds",
+            "card"
+          ],
+          "summary": "Patients' saved cards are charged on the due date; soft declines are retried after 1, 3 and 7 days",
+          "content": "**Autopay:** a patient saves a card in the portal or app and opts in. Each sent invoice with a balance is charged on its due date.\n\n**Retry schedule (the same for every practice):**\n1. First try on the due date\n2. Retry 1 day later\n3. Retry 3 days after that\n4. Last retry 7 days after that\n\nThe patient is told after each failed attempt, with the next try date. After the last retry the invoice stays open to pay by hand.\n\n**Not retried:** lost, stolen, expired or blocked cards, suspected fraud, or when the bank asks the patient to confirm (3-D Secure); the patient pays from the portal or app.\n\n**Retries stop** when the invoice is paid another way or the patient turns autopay off or removes the card."
         }
       ]
     },
@@ -530,13 +639,26 @@
           "path": "/docs/index.html#accounts-overview",
           "url": "/docs/index.html#accounts-overview",
           "keywords": [
-            "accounts", "accounting", "finance", "ledger", "chart of accounts",
-            "journal entry", "receivables", "payables", "reconciliation",
-            "financial statements", "balance sheet", "income statement"
+            "accounts",
+            "accounting",
+            "finance",
+            "ledger",
+            "chart of accounts",
+            "journal entry",
+            "receivables",
+            "payables",
+            "reconciliation",
+            "financial statements",
+            "balance sheet",
+            "income statement"
           ],
           "summary": "NEW: Full double-entry accounting module with AR, AP, reconciliation, and financial statements\n\nAccess via the Accounts module. Manage your chart of accounts, record journal entries, track receivables and payables, reconcile bank statements, and generate financial reports.",
-          "content": "**Accounts Management Module Overview:**\n\nThe Accounts module provides a complete double-entry bookkeeping system for your practice.\n\n**Accessing Accounts:**\n1. Click 'Accounts' in the main navigation\n2. The module opens to the Overview tab\n3. Six tabs are available: Overview, Accounts, Journal Entries, Receivables, Payables, Reconciliation, Statements\n\n**Dashboard (Overview Tab):**\nKey financial metrics displayed at a glance:\n• Total Accounts Receivable (AR)\n• Total Accounts Payable (AP)\n• Cash Balance\n• Account balances by type (Assets, Liabilities, Equity, Revenue, Expenses)\n• Recent journal entry activity\n\n**Currency:**\nAll amounts display in the currency configured in Admin Panel > Clinic Settings. Change currency there to update all financial displays across the system.\n\n**Six Core Tabs:**\n\n1. **Overview** – KPI cards and account balance summary\n2. **Accounts** – Chart of accounts (create, edit, manage account hierarchy)\n3. **Journal Entries** – Manual and system-generated double-entry entries\n4. **Receivables (AR)** – Patient and payer amounts owed to your practice\n5. **Payables (AP)** – Vendor and supplier invoices your practice owes\n6. **Reconciliation** – Match bank/credit card statements to your books\n7. **Statements** – Generate financial statements (income statement, balance sheet, trial balance)\n\n**Role-Based Access:**\nAccess to specific actions is controlled by role:\n• Admin – Full access\n• Billing Manager – AR/AP and journal entries\n• Accountant – Full read access, can create entries\n• Staff – Read-only access\n• Doctor / Nurse – No access by default\n\n**Best Practices:**\n• Record transactions promptly\n• Reconcile accounts monthly\n• Review AR aging weekly\n• Generate financial statements at month-end\n• Never delete journal entries (void instead)\n• Keep chart of accounts clean and organized",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "content": "**Accounts Management Module Overview:**\n\nThe Accounts module provides a complete double-entry bookkeeping system for your practice.\n\n**Accessing Accounts:**\n1. Click 'Accounts' in the main navigation\n2. The module opens to the Overview tab\n3. Six tabs are available: Overview, Accounts, Journal Entries, Receivables, Payables, Reconciliation, Statements\n\n**Dashboard (Overview Tab):**\nKey financial metrics displayed at a glance:\n• Total Accounts Receivable (AR)\n• Total Accounts Payable (AP)\n• Cash Balance\n• Account balances by type (Assets, Liabilities, Equity, Revenue, Expenses)\n• Recent journal entry activity\n\n**Currency:**\nAll amounts display in the currency configured in Admin Panel > Practice Settings. Change currency there to update all financial displays across the system.\n\n**Six Core Tabs:**\n\n1. **Overview** – KPI cards and account balance summary\n2. **Accounts** – Chart of accounts (create, edit, manage account hierarchy)\n3. **Journal Entries** – Manual and system-generated double-entry entries\n4. **Receivables (AR)** – Patient and payer amounts owed to your practice\n5. **Payables (AP)** – Vendor and supplier invoices your practice owes\n6. **Reconciliation** – Match bank/credit card statements to your books\n7. **Statements** – Generate financial statements (income statement, balance sheet, trial balance)\n\n**Role-Based Access:**\nAccess to specific actions is controlled by role:\n• Admin – Full access\n• Billing Manager – AR/AP and journal entries\n• Accountant – Full read access, can create entries\n• Staff – Read-only access\n• Doctor / Nurse – No access by default\n\n**Best Practices:**\n• Record transactions promptly\n• Reconcile accounts monthly\n• Review AR aging weekly\n• Generate financial statements at month-end\n• Never delete journal entries (void instead)\n• Keep chart of accounts clean and organized",
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         },
         {
           "id": "chart-of-accounts",
@@ -544,12 +666,24 @@
           "path": "/docs/index.html#chart-of-accounts",
           "url": "/docs/index.html#chart-of-accounts",
           "keywords": [
-            "chart of accounts", "account", "ledger account", "asset", "liability",
-            "equity", "revenue", "expense", "account code", "account type"
+            "chart of accounts",
+            "account",
+            "ledger account",
+            "asset",
+            "liability",
+            "equity",
+            "revenue",
+            "expense",
+            "account code",
+            "account type"
           ],
           "summary": "Set up and manage your practice's chart of accounts\n\nCreate accounts organized by type: Assets, Liabilities, Equity, Revenue, and Expenses. Each account tracks its running balance.",
           "content": "**Chart of Accounts:**\n\nThe chart of accounts is the foundation of your accounting system — a complete list of all financial accounts used by your practice.\n\n**Accessing Chart of Accounts:**\n1. Go to Accounts module\n2. Click 'Accounts' tab\n3. All accounts are listed with type, code, and current balance\n\n**Account Types:**\n\n**Assets** – What your practice owns\n• Cash and Bank Accounts\n• Accounts Receivable\n• Equipment\n• Prepaid Expenses\n• Inventory\n\n**Liabilities** – What your practice owes\n• Accounts Payable\n• Loans Payable\n• Accrued Expenses\n• Deferred Revenue\n\n**Equity** – Owner's stake\n• Owner's Capital\n• Retained Earnings\n• Distributions\n\n**Revenue** – Income from services\n• Patient Services Revenue\n• Insurance Reimbursements\n• Telehealth Revenue\n\n**Expenses** – Operating costs\n• Payroll Expense\n• Rent Expense\n• Medical Supplies\n• Utilities\n• Insurance Expense\n\n**Creating a New Account:**\n1. Go to Accounts tab\n2. Click '+ New Account'\n3. Fill in:\n   • Account Name (required)\n   • Account Code (optional, e.g., 1001)\n   • Account Type (Asset, Liability, Equity, Revenue, Expense)\n   • Description (optional)\n   • Opening Balance (if migrating)\n4. Click Save\n\n**Editing Accounts:**\n1. Click account name in the list\n2. Click 'Edit' icon\n3. Update fields\n4. Save changes\n\nNote: Accounts with transactions cannot have their type changed.\n\n**Account Balance:**\n• Each account shows its current running balance\n• Balance updates automatically when journal entries are posted\n• Drill down into an account to see all transactions\n\n**Best Practices:**\n• Use consistent naming conventions\n• Assign account codes for easy sorting (e.g., 1000s = Assets)\n• Don't create duplicate accounts\n• Deactivate unused accounts instead of deleting\n• Review chart of accounts quarterly",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         },
         {
           "id": "journal-entries",
@@ -557,12 +691,23 @@
           "path": "/docs/index.html#journal-entries",
           "url": "/docs/index.html#journal-entries",
           "keywords": [
-            "journal entry", "debit", "credit", "double entry", "general ledger",
-            "transaction", "adjusting entry", "manual entry", "balanced"
+            "journal entry",
+            "debit",
+            "credit",
+            "double entry",
+            "general ledger",
+            "transaction",
+            "adjusting entry",
+            "manual entry",
+            "balanced"
           ],
           "summary": "Record and review double-entry journal entries\n\nEvery transaction requires balanced debits and credits. System auto-generates entries for AR, AP, and reconciliation; manual entries can also be created.",
           "content": "**Journal Entries:**\n\nJournal entries are the core of double-entry bookkeeping. Every financial transaction must have equal debits and credits.\n\n**Accessing Journal Entries:**\n1. Go to Accounts module\n2. Click 'Journal Entries' tab\n3. All entries are listed chronologically\n\n**Creating a Manual Journal Entry:**\n1. Click '+ New Journal Entry'\n2. Fill in header:\n   • Entry Date\n   • Description (what this entry records)\n   • Entry Type (manual, adjustment, closing)\n   • Reference Number (optional)\n3. Add journal lines:\n   • Select Account\n   • Choose Debit or Credit\n   • Enter Amount\n   • Add line description (optional)\n4. Add more lines as needed (minimum 2)\n5. Verify the entry is Balanced (Debits = Credits)\n6. Click 'Create Entry'\n\n**Balanced Entries:**\nThe form shows running totals:\n• Total Debits\n• Total Credits\n• Balance indicator (green = balanced, red = not balanced)\n\nYou cannot save an unbalanced entry.\n\n**Common Journal Entry Types:**\n\n**Revenue Recording:**\nDebit: Accounts Receivable\nCredit: Patient Services Revenue\n\n**Cash Receipt:**\nDebit: Cash/Bank Account\nCredit: Accounts Receivable\n\n**Expense Payment:**\nDebit: Expense Account\nCredit: Cash/Bank Account\n\n**Payroll:**\nDebit: Payroll Expense\nCredit: Cash/Bank Account\n\n**Depreciation:**\nDebit: Depreciation Expense\nCredit: Accumulated Depreciation\n\n**Viewing Journal Entries:**\n• Date, description, entry type, and totals shown in list\n• Click any entry to view all lines\n• Filter by date range, entry type, or account\n• Export to CSV/Excel\n\n**Voiding Entries:**\nNever delete a journal entry — void it instead:\n1. Open the journal entry\n2. Click 'Void Entry'\n3. Add reason for void\n4. System creates a reversing entry automatically\n5. Both original and void entries remain in audit trail\n\n**Auto-Generated Entries:**\nThe system automatically creates journal entries when:\n• An AR record is created (debit AR, credit Revenue)\n• An AP invoice is entered (debit Expense, credit AP)\n• A payment is received (debit Cash, credit AR)\n• A payment is made (debit AP, credit Cash)\n• A reconciliation is completed\n\n**Best Practices:**\n• Include clear, descriptive entry descriptions\n• Reference source documents (invoice #, receipt #)\n• Review entries for accuracy before month-end\n• Never delete entries — always void\n• Post entries in the correct accounting period\n• Reconcile accounts after posting entries",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         },
         {
           "id": "accounts-receivable",
@@ -570,12 +715,24 @@
           "path": "/docs/index.html#accounts-receivable",
           "url": "/docs/index.html#accounts-receivable",
           "keywords": [
-            "accounts receivable", "ar", "receivable", "patient balance",
-            "outstanding", "invoice", "amount owed", "payer", "insurance payment"
+            "accounts receivable",
+            "ar",
+            "receivable",
+            "patient balance",
+            "outstanding",
+            "invoice",
+            "amount owed",
+            "payer",
+            "insurance payment"
           ],
           "summary": "Track amounts owed to your practice by patients and payers\n\nManage patient and insurance receivables, record payments, and monitor aging balances to maintain healthy cash flow.",
           "content": "**Accounts Receivable (AR):**\n\nAR tracks money owed to your practice — amounts patients and payers have been billed but haven't yet paid.\n\n**Accessing Receivables:**\n1. Go to Accounts module\n2. Click 'Receivables' tab\n3. All open AR records are listed\n\n**AR Overview Cards:**\n• Total AR – All outstanding receivables\n• Patient AR – Patient-owed amounts\n• Insurance AR – Payer-owed amounts\n• Overdue AR – Past due amounts\n\n**Creating an AR Record:**\n1. Click '+ New AR'\n2. Fill in:\n   • AR Type (Patient or Payer/Insurance)\n   • Patient Name\n   • Original Amount\n   • Service Date\n   • Due Date\n   • Account (links to chart of accounts)\n   • Notes\n3. Save\n\n**AR Status:**\n• Open – Balance is outstanding\n• Partial – Some payment received\n• Paid – Fully paid\n• Written Off – Deemed uncollectable\n• Overdue – Past due date\n\n**Recording a Payment:**\n1. Click on an AR record\n2. Click 'Record Payment'\n3. Enter:\n   • Payment Date\n   • Payment Amount\n   • Payment Method (check, EFT, credit card)\n   • Reference Number\n4. System updates the balance and marks as Paid if fully settled\n\n**AR Aging:**\nAging shows how long receivables have been outstanding:\n• Current (0-30 days)\n• 31-60 days\n• 61-90 days\n• 91-120 days\n• 120+ days\n\nReview aging weekly. Follow up on balances over 60 days.\n\n**Best Practices:**\n• Create AR records promptly after service\n• Follow up on overdue balances regularly\n• Document all payment attempts\n• Write off small balances per policy\n• Run aging report weekly",
-          "roles": ["admin", "billing_manager", "accountant", "receptionist"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant",
+            "receptionist"
+          ]
         },
         {
           "id": "accounts-payable",
@@ -583,12 +740,24 @@
           "path": "/docs/index.html#accounts-payable",
           "url": "/docs/index.html#accounts-payable",
           "keywords": [
-            "accounts payable", "ap", "payable", "vendor", "invoice",
-            "bill", "expense", "supplier", "due", "payment"
+            "accounts payable",
+            "ap",
+            "payable",
+            "vendor",
+            "invoice",
+            "bill",
+            "expense",
+            "supplier",
+            "due",
+            "payment"
           ],
           "summary": "Manage invoices and amounts your practice owes to vendors\n\nTrack vendor invoices, schedule payments, and maintain a clear picture of outstanding obligations.",
           "content": "**Accounts Payable (AP):**\n\nAP tracks money your practice owes to vendors, suppliers, and service providers.\n\n**Accessing Payables:**\n1. Go to Accounts module\n2. Click 'Payables' tab\n3. All open AP records are listed\n\n**Creating an AP Record:**\n1. Click '+ New AP'\n2. Fill in:\n   • AP Type (Vendor or other)\n   • Vendor Name\n   • Vendor Reference/Invoice Number\n   • Invoice Amount\n   • Invoice Date\n   • Due Date\n   • Expense Category\n   • Department (optional)\n   • Account (from chart of accounts)\n   • Notes\n3. Save\n\n**AP Status:**\n• Open – Invoice unpaid\n• Partial – Partially paid\n• Paid – Fully paid\n• Overdue – Past due date\n• Cancelled – Invoice cancelled\n\n**Recording a Payment:**\n1. Click on an AP record\n2. Click 'Pay'\n3. Enter payment details\n4. System records the payment and updates the balance\n\n**Best Practices:**\n• Enter invoices promptly when received\n• Pay by due date to maintain vendor relationships\n• Match invoices to purchase orders\n• Review AP aging weekly\n• Verify invoices before payment",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         },
         {
           "id": "reconciliation",
@@ -596,12 +765,22 @@
           "path": "/docs/index.html#reconciliation",
           "url": "/docs/index.html#reconciliation",
           "keywords": [
-            "reconciliation", "bank reconciliation", "reconcile", "bank statement",
-            "statement balance", "system balance", "discrepancy", "match"
+            "reconciliation",
+            "bank reconciliation",
+            "reconcile",
+            "bank statement",
+            "statement balance",
+            "system balance",
+            "discrepancy",
+            "match"
           ],
           "summary": "Reconcile your bank and credit card statements with your books\n\nMatch bank statement transactions against your accounting records to identify discrepancies and ensure accuracy.",
           "content": "**Bank Reconciliation:**\n\nReconciliation verifies that your accounting records match your actual bank or credit card statements.\n\n**Accessing Reconciliation:**\n1. Go to Accounts module\n2. Click 'Reconciliation' tab\n3. All reconciliation records are listed\n\n**Creating a Reconciliation:**\n1. Click '+ New Reconciliation'\n2. Fill in:\n   • Account (bank or credit card account)\n   • Reconciliation Type (Bank, Credit Card, Other)\n   • Period Start Date\n   • Period End Date\n   • Statement Balance (from your bank statement)\n   • Notes\n3. Save\n\n**Reconciliation Status:**\n• In Progress – Still being worked on\n• Balanced – Statement balance matches system balance\n• Discrepancy – Difference found between statement and books\n• Completed – Reconciliation finalized\n\n**Resolving Discrepancies:**\nIf Statement Balance ≠ System Balance:\n1. Check for transactions in the bank not in your books (add journal entry)\n2. Check for transactions in your books not on the statement (timing difference)\n3. Look for transposition errors or duplicate entries\n4. Check for bank fees or interest not yet recorded\n\n**Best Practices:**\n• Reconcile every account monthly\n• Use bank statement end date as the reconciliation period end\n• Investigate all discrepancies — never force-balance\n• Complete reconciliation within 10 days of statement receipt\n• Keep copies of bank statements on file",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         },
         {
           "id": "financial-statements",
@@ -609,12 +788,23 @@
           "path": "/docs/index.html#financial-statements",
           "url": "/docs/index.html#financial-statements",
           "keywords": [
-            "financial statement", "income statement", "balance sheet", "trial balance",
-            "profit and loss", "p&l", "statement", "report", "cash flow"
+            "financial statement",
+            "income statement",
+            "balance sheet",
+            "trial balance",
+            "profit and loss",
+            "p&l",
+            "statement",
+            "report",
+            "cash flow"
           ],
           "summary": "Generate income statements, balance sheets, and trial balances\n\nCreate standard financial reports for your practice to review profitability, financial position, and account accuracy.",
           "content": "**Financial Statements:**\n\nGenerate standard financial reports from your accounting data.\n\n**Accessing Statements:**\n1. Go to Accounts module\n2. Click 'Statements' tab\n3. Select statement type and period\n\n**Available Statement Types:**\n\n**Income Statement (Profit & Loss):**\nShows revenue, expenses, and net income for a period\n• Revenue by category\n• Expenses by category\n• Gross Profit\n• Net Income/Loss\n\n**Balance Sheet:**\nSnapshot of financial position at a specific date\n• Assets (current and non-current)\n• Liabilities (current and long-term)\n• Equity\n• Must balance: Assets = Liabilities + Equity\n\n**Trial Balance:**\nList of all accounts with debit and credit balances\n• Verifies books are in balance\n• Used to prepare other statements\n• Adjusted trial balance includes adjusting entries\n\n**Statement of Cash Flows:**\nShows cash inflows and outflows\n• Operating activities\n• Investing activities\n• Financing activities\n\n**Generating a Statement:**\n1. Select statement type\n2. Set the period (date range)\n3. Click 'Generate'\n4. Review on screen\n5. Export as PDF or CSV\n\n**Best Practices:**\n• Generate statements at month-end and year-end\n• Compare current period to prior period\n• Share income statement with practice leadership monthly\n• Use trial balance to verify books before period close\n• Keep statements for at least 7 years",
-          "roles": ["admin", "billing_manager", "accountant"]
+          "roles": [
+            "admin",
+            "billing_manager",
+            "accountant"
+          ]
         }
       ]
     },
@@ -629,12 +819,24 @@
           "path": "/docs/index.html#inventory-overview",
           "url": "/docs/index.html#inventory-overview",
           "keywords": [
-            "inventory", "stock", "supplies", "medical supplies", "items",
-            "purchase order", "supplier", "low stock", "reorder", "categories"
+            "inventory",
+            "stock",
+            "supplies",
+            "medical supplies",
+            "items",
+            "purchase order",
+            "supplier",
+            "low stock",
+            "reorder",
+            "categories"
           ],
           "summary": "NEW: Full inventory management module for medical supplies and equipment\n\nAccess via the Inventory module. Track items, manage stock levels, create purchase orders, and monitor supplier relationships.",
-          "content": "**Inventory Management Module Overview:**\n\nThe Inventory module gives your practice full visibility and control over medical supplies, equipment, and consumables.\n\n**Accessing Inventory:**\n1. Click 'Inventory' in the main navigation\n2. The module opens to the Overview tab\n3. Six tabs are available: Overview, Items, Stock, Purchase Orders, Suppliers, Categories\n\n**Dashboard (Overview Tab):**\n• Total Inventory Value\n• Total Items\n• Low Stock Alerts (items at or below reorder level)\n• Items expiring soon\n• Recent stock movements\n\n**Currency:**\nAll item costs and order values display in the currency configured in Admin Panel > Clinic Settings.\n\n**Six Core Tabs:**\n\n1. **Overview** – KPI cards and inventory health summary\n2. **Items** – Full item catalog with current stock levels and costs\n3. **Stock** – Record stock movements (receive, dispense, adjust, transfer)\n4. **Purchase Orders** – Create and manage supplier purchase orders\n5. **Suppliers** – Supplier directory and contact information\n6. **Categories** – Item categorization and taxonomy\n\n**Role-Based Access:**\nInventory permissions are managed in Admin Panel > Inventory Module Permissions:\n• Admin – Full access (create, read, update, delete, approve, report)\n• Nurse – Receive stock and record dispensing\n• Receptionist – Read-only access\n• Doctor – Read-only access\n• Billing Manager – Read access for cost reporting\n• Practice Manager – Full operational access\n\n**Best Practices:**\n• Set reorder levels for all items to get low-stock alerts\n• Record all stock movements immediately\n• Conduct monthly stock counts\n• Review expiry dates monthly\n• Use purchase orders for all supplier orders",
-          "roles": ["admin", "nurse", "practice_manager"]
+          "content": "**Inventory Management Module Overview:**\n\nThe Inventory module gives your practice full visibility and control over medical supplies, equipment, and consumables.\n\n**Accessing Inventory:**\n1. Click 'Inventory' in the main navigation\n2. The module opens to the Overview tab\n3. Six tabs are available: Overview, Items, Stock, Purchase Orders, Suppliers, Categories\n\n**Dashboard (Overview Tab):**\n• Total Inventory Value\n• Total Items\n• Low Stock Alerts (items at or below reorder level)\n• Items expiring soon\n• Recent stock movements\n\n**Currency:**\nAll item costs and order values display in the currency configured in Admin Panel > Practice Settings.\n\n**Six Core Tabs:**\n\n1. **Overview** – KPI cards and inventory health summary\n2. **Items** – Full item catalog with current stock levels and costs\n3. **Stock** – Record stock movements (receive, dispense, adjust, transfer)\n4. **Purchase Orders** – Create and manage supplier purchase orders\n5. **Suppliers** – Supplier directory and contact information\n6. **Categories** – Item categorization and taxonomy\n\n**Role-Based Access:**\nInventory permissions are managed in Admin Panel > Inventory Module Permissions:\n• Admin – Full access (create, read, update, delete, approve, report)\n• Nurse – Receive stock and record dispensing\n• Receptionist – Read-only access\n• Doctor – Read-only access\n• Billing Manager – Read access for cost reporting\n• Practice Manager – Full operational access\n\n**Best Practices:**\n• Set reorder levels for all items to get low-stock alerts\n• Record all stock movements immediately\n• Conduct monthly stock counts\n• Review expiry dates monthly\n• Use purchase orders for all supplier orders",
+          "roles": [
+            "admin",
+            "nurse",
+            "practice_manager"
+          ]
         },
         {
           "id": "inventory-items",
@@ -642,13 +844,26 @@
           "path": "/docs/index.html#inventory-items",
           "url": "/docs/index.html#inventory-items",
           "keywords": [
-            "inventory item", "item", "sku", "product", "medical supply",
-            "unit cost", "reorder level", "reorder quantity", "expiry",
-            "barcode", "category", "supplier"
+            "inventory item",
+            "item",
+            "sku",
+            "product",
+            "medical supply",
+            "unit cost",
+            "reorder level",
+            "reorder quantity",
+            "expiry",
+            "barcode",
+            "category",
+            "supplier"
           ],
           "summary": "Add, edit, and manage items in your inventory catalog\n\nEach item tracks name, SKU, category, supplier, unit cost, current stock, reorder level, and expiry date.",
           "content": "**Managing Inventory Items:**\n\n**Accessing Items:**\n1. Go to Inventory module\n2. Click 'Items' tab\n3. All items listed with current stock, cost, and status\n\n**Adding a New Item:**\n1. Click '+ New Item'\n2. Fill in required fields:\n   • Item Name\n   • SKU / Item Code (unique identifier)\n   • Category\n   • Unit of Measure (each, box, ml, mg, etc.)\n   • Unit Cost\n   • Reorder Level (minimum stock before alert triggers)\n   • Reorder Quantity (how much to order when restocking)\n3. Optional fields:\n   • Description\n   • Supplier (preferred supplier)\n   • Barcode\n   • Expiry Date\n   • Storage Location\n   • Notes\n4. Save\n\n**Item Status:**\n• Active – In use, appears in stock movements\n• Inactive – Discontinued, hidden from stock forms\n• Low Stock – Current stock ≤ Reorder Level (highlighted)\n• Out of Stock – Current stock = 0 (flagged)\n\n**Editing Items:**\n1. Click item name or edit icon\n2. Update fields\n3. Save\n\nNote: Changing Unit Cost affects future valuation but not historical records.\n\n**Low Stock Alerts:**\nWhen current stock ≤ reorder level:\n• Item highlighted in the list\n• Low Stock count shown on Overview card\n• Use this to trigger purchase orders\n\n**Item Search and Filter:**\n• Search by name, SKU, or barcode\n• Filter by category, supplier, status\n• Sort by name, stock level, cost, or expiry date\n• Export item list to CSV/Excel\n\n**Best Practices:**\n• Use consistent, descriptive item names\n• Assign unique SKUs to all items\n• Set realistic reorder levels (consider lead time)\n• Keep supplier information current\n• Review and update costs when supplier prices change\n• Mark items as Inactive rather than deleting them",
-          "roles": ["admin", "nurse", "practice_manager"]
+          "roles": [
+            "admin",
+            "nurse",
+            "practice_manager"
+          ]
         },
         {
           "id": "stock-movements",
@@ -656,12 +871,23 @@
           "path": "/docs/index.html#stock-movements",
           "url": "/docs/index.html#stock-movements",
           "keywords": [
-            "stock movement", "stock", "receive", "dispense", "adjust",
-            "transfer", "stock count", "quantity", "movement history"
+            "stock movement",
+            "stock",
+            "receive",
+            "dispense",
+            "adjust",
+            "transfer",
+            "stock count",
+            "quantity",
+            "movement history"
           ],
           "summary": "Record all stock in and out movements to maintain accurate inventory\n\nUse the Stock tab to receive new shipments, record usage, make adjustments, and transfer between locations.",
           "content": "**Stock Movements:**\n\nEvery change in stock quantity must be recorded as a movement to maintain accurate inventory levels.\n\n**Accessing Stock Movements:**\n1. Go to Inventory module\n2. Click 'Stock' tab\n3. All movement history is listed\n\n**Movement Types:**\n\n**Receive:**\nAdd stock when shipment arrives\n• Select item\n• Enter quantity received\n• Enter unit cost (if different from item default)\n• Add reference (PO number, delivery note)\n• Add notes\n\n**Dispense:**\nRemove stock when used in patient care\n• Select item\n• Enter quantity dispensed\n• Link to patient or department\n• Add notes\n\n**Adjust:**\nCorrect stock after a count discrepancy\n• Select item\n• Enter adjustment quantity (positive or negative)\n• Add reason (damaged, expired, count correction)\n\n**Transfer:**\nMove stock between locations or departments\n• Select item\n• Enter quantity\n• Specify from/to location\n\n**Creating a Stock Movement:**\n1. Click '+ New Movement'\n2. Select Movement Type\n3. Select Item (search by name or SKU)\n4. Enter Quantity\n5. Add Reference and Notes\n6. Save\n\nStock levels update immediately. The system prevents stock from going below zero on dispense movements.\n\n**Movement History:**\n• Full audit trail of all movements\n• Filter by item, movement type, date range, or user\n• Export movement history for audits\n• Each movement shows who created it and when\n\n**Best Practices:**\n• Record movements as they happen — don't batch\n• Always reference the PO or delivery note when receiving\n• Conduct monthly stock counts and adjust for discrepancies\n• Investigate all negative adjustments\n• Use consistent movement types for reporting accuracy",
-          "roles": ["admin", "nurse", "practice_manager"]
+          "roles": [
+            "admin",
+            "nurse",
+            "practice_manager"
+          ]
         },
         {
           "id": "purchase-orders",
@@ -669,12 +895,23 @@
           "path": "/docs/index.html#purchase-orders",
           "url": "/docs/index.html#purchase-orders",
           "keywords": [
-            "purchase order", "po", "order", "supplier order", "reorder",
-            "receive order", "order status", "pending order", "approved"
+            "purchase order",
+            "po",
+            "order",
+            "supplier order",
+            "reorder",
+            "receive order",
+            "order status",
+            "pending order",
+            "approved"
           ],
           "summary": "Create and manage purchase orders for inventory replenishment\n\nRaise POs against suppliers, track approval status, and receive items directly from the PO to update stock levels.",
-          "content": "**Purchase Orders (PO):**\n\nPurchase orders formalize your requests to suppliers and enable accurate receiving.\n\n**Accessing Purchase Orders:**\n1. Go to Inventory module\n2. Click 'Purchase Orders' tab\n3. All POs listed with status and total value\n\n**Creating a Purchase Order:**\n1. Click '+ New PO'\n2. Select Supplier\n3. Set Order Date and Expected Delivery Date\n4. Add line items:\n   • Select Item\n   • Enter Quantity Ordered\n   • Confirm Unit Cost\n   • Line total auto-calculated\n5. Add more lines as needed\n6. Review Order Total\n7. Add Notes (special instructions, delivery notes)\n8. Save\n\n**PO Status Workflow:**\n• Draft – PO created, not yet sent\n• Submitted – PO sent to supplier\n• Approved – Supplier confirmed the order\n• Partially Received – Some items received\n• Received – All items received\n• Cancelled – PO cancelled\n\n**Receiving a Purchase Order:**\nWhen items arrive:\n1. Find the PO in the list\n2. Click 'Receive'\n3. For each line, enter quantity actually received\n4. Confirm unit costs match invoice\n5. Click 'Confirm Receipt'\n6. System automatically creates stock movement (Receive) for all items\n7. Stock levels update immediately\n\n**Partial Receipts:**\nIf only some items arrive:\n1. Enter actual quantities received for each line\n2. Leave undelivered lines at 0 or partial quantity\n3. PO status changes to 'Partially Received'\n4. Receive remaining items when they arrive\n\n**PO Total:**\nOrder total displayed in the currency from your Clinic Settings. All line totals auto-calculate.\n\n**Best Practices:**\n• Create a PO before ordering from any supplier\n• Reference PO number in all supplier communications\n• Match received goods to PO before accepting delivery\n• Record partial receipts immediately\n• Review open POs weekly for overdue deliveries\n• Cancel POs for items no longer needed",
-          "roles": ["admin", "nurse", "practice_manager"]
+          "content": "**Purchase Orders (PO):**\n\nPurchase orders formalize your requests to suppliers and enable accurate receiving.\n\n**Accessing Purchase Orders:**\n1. Go to Inventory module\n2. Click 'Purchase Orders' tab\n3. All POs listed with status and total value\n\n**Creating a Purchase Order:**\n1. Click '+ New PO'\n2. Select Supplier\n3. Set Order Date and Expected Delivery Date\n4. Add line items:\n   • Select Item\n   • Enter Quantity Ordered\n   • Confirm Unit Cost\n   • Line total auto-calculated\n5. Add more lines as needed\n6. Review Order Total\n7. Add Notes (special instructions, delivery notes)\n8. Save\n\n**PO Status Workflow:**\n• Draft – PO created, not yet sent\n• Submitted – PO sent to supplier\n• Approved – Supplier confirmed the order\n• Partially Received – Some items received\n• Received – All items received\n• Cancelled – PO cancelled\n\n**Receiving a Purchase Order:**\nWhen items arrive:\n1. Find the PO in the list\n2. Click 'Receive'\n3. For each line, enter quantity actually received\n4. Confirm unit costs match invoice\n5. Click 'Confirm Receipt'\n6. System automatically creates stock movement (Receive) for all items\n7. Stock levels update immediately\n\n**Partial Receipts:**\nIf only some items arrive:\n1. Enter actual quantities received for each line\n2. Leave undelivered lines at 0 or partial quantity\n3. PO status changes to 'Partially Received'\n4. Receive remaining items when they arrive\n\n**PO Total:**\nOrder total displayed in the currency from your Practice Settings. All line totals auto-calculate.\n\n**Best Practices:**\n• Create a PO before ordering from any supplier\n• Reference PO number in all supplier communications\n• Match received goods to PO before accepting delivery\n• Record partial receipts immediately\n• Review open POs weekly for overdue deliveries\n• Cancel POs for items no longer needed",
+          "roles": [
+            "admin",
+            "nurse",
+            "practice_manager"
+          ]
         },
         {
           "id": "inventory-suppliers",
@@ -682,12 +919,21 @@
           "path": "/docs/index.html#inventory-suppliers",
           "url": "/docs/index.html#inventory-suppliers",
           "keywords": [
-            "supplier", "vendor", "contact", "distributor", "medical supplier",
-            "supplier directory", "account number", "lead time"
+            "supplier",
+            "vendor",
+            "contact",
+            "distributor",
+            "medical supplier",
+            "supplier directory",
+            "account number",
+            "lead time"
           ],
           "summary": "Manage your supplier directory for inventory procurement\n\nStore supplier contact details, account numbers, and lead times to streamline purchasing.",
           "content": "**Managing Suppliers:**\n\n**Accessing Suppliers:**\n1. Go to Inventory module\n2. Click 'Suppliers' tab\n\n**Adding a Supplier:**\n1. Click '+ New Supplier'\n2. Fill in:\n   • Supplier Name (required)\n   • Contact Person\n   • Email\n   • Phone\n   • Address\n   • Account Number (your account with this supplier)\n   • Payment Terms (Net 30, Net 60, etc.)\n   • Lead Time (days from order to delivery)\n   • Notes\n3. Save\n\n**Using Suppliers:**\n• Link items to their preferred supplier in the Items tab\n• Select supplier when creating purchase orders\n• Supplier contact info visible on PO detail\n\n**Best Practices:**\n• Keep contact information current\n• Record account numbers for reference\n• Note payment terms to manage AP timing\n• Add lead time to plan reorders in advance\n• Have at least one backup supplier for critical items",
-          "roles": ["admin", "practice_manager"]
+          "roles": [
+            "admin",
+            "practice_manager"
+          ]
         },
         {
           "id": "inventory-categories",
@@ -695,12 +941,20 @@
           "path": "/docs/index.html#inventory-categories",
           "url": "/docs/index.html#inventory-categories",
           "keywords": [
-            "category", "inventory category", "classify", "group",
-            "subcategory", "item type", "organize"
+            "category",
+            "inventory category",
+            "classify",
+            "group",
+            "subcategory",
+            "item type",
+            "organize"
           ],
           "summary": "Organize inventory items into categories and subcategories\n\nCategories help you filter, report, and manage items by type (e.g., Medications, PPE, Diagnostic Supplies).",
           "content": "**Inventory Categories:**\n\n**Accessing Categories:**\n1. Go to Inventory module\n2. Click 'Categories' tab\n\n**Creating a Category:**\n1. Click '+ New Category'\n2. Enter Category Name\n3. Select Parent Category (for subcategories) or leave blank for top-level\n4. Add Description\n5. Save\n\n**Example Category Structure:**\n• Medications\n  - Prescription Drugs\n  - OTC Medications\n  - Vaccines\n• PPE (Personal Protective Equipment)\n  - Gloves\n  - Masks\n  - Gowns\n• Diagnostic Supplies\n  - Lab Reagents\n  - Test Strips\n  - Collection Tubes\n• Office Supplies\n• Equipment\n\n**Using Categories:**\n• Assign category when creating/editing items\n• Filter item list by category\n• View inventory value by category\n• Organize purchase orders by category\n\n**Best Practices:**\n• Keep the category hierarchy shallow (2-3 levels max)\n• Use broad top-level categories\n• Be consistent when assigning categories to items\n• Review and consolidate rarely-used categories periodically",
-          "roles": ["admin", "practice_manager"]
+          "roles": [
+            "admin",
+            "practice_manager"
+          ]
         }
       ]
     },
@@ -937,6 +1191,457 @@
       ]
     },
     {
+      "id": "messaging",
+      "title": "Secure Messaging",
+      "icon": "💬",
+      "articles": [
+        {
+          "id": "secure-messaging",
+          "title": "Using Secure Messaging",
+          "path": "/docs/guides/messaging.html",
+          "url": "/docs/guides/messaging.html",
+          "keywords": [
+            "message",
+            "messaging",
+            "inbox",
+            "thread",
+            "chat",
+            "conversation",
+            "secure message",
+            "unread"
+          ],
+          "summary": "Threaded conversations with colleagues and patients\n\nOne shared inbox under Patients > Engagement > Messages, with encrypted bodies and attachments.",
+          "content": "**Secure Messaging**\n\nFound under Patients > Engagement > Messages. Threaded conversations between colleagues, and between the practice and its patients.\n\n**The inbox**\nTwo panes: your threads on the left, the selected conversation on the right. Staff-to-staff and staff-to-patient threads share one inbox.\n\nThe message icon in the header carries a count of unread conversations. Click it from anywhere to jump to the inbox.\n\n**Starting a conversation**\n1. Click New Message\n2. Choose a colleague (search by name) or a patient (search by name or MRN)\n3. Add more participants if needed\n4. Enter a subject\n5. Type your message and attach documents if needed\n6. Send\n\n**Replying**\nSelect the thread, type in the reply box, attach files if needed, and Send. Patients are notified by email, and by WhatsApp if they have opted in.\n\n**Filing an attachment into the chart**\n1. Open the message containing the document\n2. Click File to Chart on the attachment\n3. Choose the record type and add a description\n4. Confirm\n\nThe document is added to the patient's records and stays visible in the thread.\n\n**Privacy**\nMessage bodies and attachments are encrypted before being written to the database. This is encryption at rest under a key the practice controls, not end-to-end encryption - retention, legal hold, audit and clinical coverage all require the practice to retain access.\n\n**Best practices**\n- Answer patient messages within one business day\n- Set expectations with patients about response times\n- File clinically significant messages into the chart\n- Do not use messaging for urgent clinical problems - tell patients to call\n- Do not discuss one patient in another patient's thread",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "receptionist",
+            "billing_manager"
+          ]
+        },
+        {
+          "id": "patient-messaging",
+          "title": "Messaging in the Patient Portal",
+          "path": "/docs/guides/messaging.html",
+          "url": "/docs/guides/messaging.html",
+          "keywords": [
+            "patient message",
+            "portal message",
+            "patient portal",
+            "reply",
+            "attachment"
+          ],
+          "summary": "How patients exchange messages with the practice\n\nPatients reach messaging as a Messages tab in the portal or mobile app.",
+          "content": "**Messaging in the Patient Portal**\n\nPatients reach messaging as a Messages tab in the Patient Portal, or in the mobile app.\n\n**Patients can:**\n- Read threads they are part of\n- Reply\n- Attach documents - an insurance card photo, a referral letter, a home reading\n- See when a message has been read\n\n**Patients cannot:**\n- Start a thread with a staff member who is not part of their care\n- See staff-only conversations\n- See other patients' threads\n\n**Attachments from patients**\nDocuments a patient sends arrive in the thread and can be filed into their chart by staff. Depending on your settings they may first appear in the document upload review queue.\n\n**Emergencies**\nSecure Messaging is not for emergencies. Patients should call the practice or emergency services for anything urgent. Make this clear in your portal welcome text.",
+          "roles": [
+            "all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mobile",
+      "title": "Mobile App",
+      "icon": "📱",
+      "articles": [
+        {
+          "id": "mobile-app",
+          "title": "Using the Mobile App",
+          "path": "/docs/guides/mobile-app.html",
+          "url": "/docs/guides/mobile-app.html",
+          "keywords": [
+            "mobile",
+            "app",
+            "ios",
+            "android",
+            "iphone",
+            "ipad",
+            "tablet",
+            "biometric",
+            "face id",
+            "push notification"
+          ],
+          "summary": "Native apps for iOS and Android\n\nSeparate staff and patient experiences, biometric unlock, push notifications and camera capture.",
+          "content": "**Mobile App**\n\nNative apps for iOS and Android - real platform apps, not a wrapped website.\n\n**Installing**\n1. Search for AureonCare in the App Store or Google Play\n2. Install and open\n3. Enter the practice URL if prompted\n4. Sign in with the same email and password you use on the web\n\nThe app picks the right experience from your account - you do not choose staff or patient.\n\n**Biometric unlock**\nSign in with your password once, then enable Face ID, Touch ID or fingerprint unlock when prompted. Credentials are held in the device's secure hardware store.\n\nEnable a device passcode too. An unlocked phone with the app installed is an unlocked chart.\n\n**Staff tabs (phone)**\nSchedule, Patients, Orders, Billing, More (messages, settings, sign out).\n\n**Staff tabs (tablet)**\nTablets add encounter capture, orders with multi-select pickers, and revenue cycle with side-by-side context.\n\n**Patient tabs**\nHome, Visits, Records, Messages, More.\n\n**Responsive layout**\nWidth is measured live: under 600dp stacks like a phone, 900dp and above splits into list-and-detail. This matters for iPad Split View and Android foldables, which change size while running.\n\n**Push notifications**\nNew secure messages, appointment reminders and changes, lab results (patients), task assignments (staff). Preferences follow your existing email and WhatsApp settings.\n\n**Camera capture**\nOpen a message thread, tap the camera icon, take the photo, review and send. The photo is encrypted and attached; staff can file it into the chart.\n\n**Troubleshooting**\n- Cannot sign in: confirm the practice URL, and that your account works on the web\n- Biometric unlock stopped: sign in with your password; the stored credential is cleared when rejected\n- No notifications: check device permission, then in-app preferences\n- Stale data: pull down to refresh\n- Signed out unexpectedly: idle timeout, or an administrator changed your account",
+          "roles": [
+            "all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Account Security",
+      "icon": "🔐",
+      "articles": [
+        {
+          "id": "two-factor-auth",
+          "title": "Two-Factor Authentication",
+          "path": "/docs/guides/account-security.html",
+          "url": "/docs/guides/account-security.html",
+          "keywords": [
+            "2fa",
+            "authenticator",
+            "google",
+            "mandatory",
+            "mfa",
+            "microsoft",
+            "new practice",
+            "qr code",
+            "recovery code",
+            "recovery codes",
+            "required",
+            "security",
+            "set up at sign-in",
+            "social sign-in",
+            "totp",
+            "two factor",
+            "two-factor"
+          ],
+          "summary": "Required for every new practice; set up an authenticator app the first time you sign in",
+          "content": "**Two-Factor Authentication (2FA)**\n\n2FA asks for a 6-digit code from your phone in addition to your password.\n\n**Enrolling**\n1. Open User Profile > Security\n2. Click Enable Two-Factor Authentication\n3. Scan the QR code with an authenticator app, or type the setup key shown beneath it\n4. Enter the 6-digit code your app displays\n5. Click Verify\n6. Save your ten recovery codes - they are shown only once\n\n2FA switches on only after a code verifies, so an abandoned setup cannot lock you out.\n\nSupported apps: Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, or any TOTP app.\n\n**Recovery codes**\nTen codes are issued at enrolment. Each works once. Use one in place of an authenticator code if you lose your phone. They are stored hashed and cannot be shown again.\n\nTo regenerate: User Profile > Security > Regenerate Recovery Codes, then enter a current authenticator code. The old set stops working immediately.\n\n**Turning 2FA off**\nRequires BOTH your password and a current authenticator code. Being signed in is deliberately not enough - that is exactly what someone holding a stolen session would try.\n\n**Requiring 2FA for the whole practice**\nSettings > Access > Team Access > Require two-factor authentication.\n\nThe setting is refused while any administrator still lacks a second factor, and the error names them. Have every administrator enrol first, then switch the requirement on, then give staff a deadline.\n\n**Lost your phone and your recovery codes?**\nAn administrator must reset your access.\n\n**2FA is required for every new practice.** Staff without it set it up the first time they sign in: enter your password, scan the QR code with an authenticator app, enter the 6-digit code, then save your recovery codes. The requirement cannot be switched off. Older practices switch it on in Settings → Access → Team Access; once on, it stays on. It applies to Sign in with Google and Sign in with Microsoft too: the code (or the set-up) comes straight after choosing your account.",
+          "roles": [
+            "all"
+          ]
+        },
+        {
+          "id": "session-timeout",
+          "title": "Sessions, Passwords & Audit",
+          "path": "/docs/guides/account-security.html",
+          "url": "/docs/guides/account-security.html",
+          "keywords": [
+            "session",
+            "timeout",
+            "password",
+            "signed out",
+            "expired",
+            "audit",
+            "phi access",
+            "logout"
+          ],
+          "summary": "How sessions expire and what gets audited\n\nIdle timeout runs from your last action; audit now records who opened which chart.",
+          "content": "**Session timeout**\n\nIdle sessions expire automatically, enforced on the server.\n\n- The clock runs from your LAST ACTION, not from when you signed in\n- Working continuously will not sign you out mid-note\n- The length is set by your administrator in Settings > Practice\n- When a session expires you return to sign-in; unsaved work in an open form is lost\n\nSave long clinical notes as you go rather than leaving a form open while you step away.\n\n**Password requirements**\nMinimum 12 characters, mixing upper case, lower case, digits and symbols.\n\nTo change: User Profile > Security > Change Password.\n\n**Sign-in messages**\n- 'Invalid email or password' - the combination was not accepted. This message is identical whether or not the address is registered, which stops an outsider discovering who has an account\n- 'Enter your authentication code' - your account has 2FA enabled\n- 'Your account is awaiting approval' - you signed up through your practice's email domain; an administrator must accept you\n- 'Your account has been blocked' - contact your administrator\n\n**What gets audited**\nRecorded: sign-ins, every create/edit/delete, every READ of patient data (who opened which chart, record, prescription, lab order or diagnosis), permission changes, exports and backups.\n\nNot recorded: the patient data itself. Entries record what was accessed, never the content returned.\n\nAudit entries cannot be edited or deleted by anyone, including administrators. This is enforced by the database.\n\nReview at Settings > System > Audit Logs.",
+          "roles": [
+            "all"
+          ]
+        },
+        {
+          "id": "file-security",
+          "title": "File Security & Quarantine",
+          "path": "/docs/guides/file-security.html",
+          "url": "/docs/guides/file-security.html",
+          "keywords": [
+            "file",
+            "upload",
+            "scan",
+            "malware",
+            "virus",
+            "quarantine",
+            "release",
+            "block",
+            "blocklist",
+            "attachment",
+            "allowed types",
+            "fingerprint",
+            "cloud",
+            "google drive",
+            "onedrive",
+            "yara",
+            "community rules"
+          ],
+          "summary": "How uploads are scanned, held and reviewed\n\nQuarantine, release, block and the activity log under Settings → Security.",
+          "roles": [
+            "admin"
+          ],
+          "content": "File Security\nEvery file uploaded to AureonCare is checked inside the app before anyone can open it. Nothing is sent to an outside scanning service: files only ever go to your practice's configured storage.\nWhat gets checked\nMessage attachments (staff and patient portal) and patient documents: full scan, with quarantine for anything suspicious.\nPhotos (imaging, body chart, practice logo, food diary): JPEG and PNG only, re-saved clean.\nData imports (CSV imports, 835 remittance files, ERAs fetched from the clearinghouse): text files only.\nHow a file is checked\nFingerprint: the file's SHA-256 fingerprint is compared against your practice's blocklist and, if switched on, the known-malware list.\nReal file type: the content is identified from the bytes, not the name, so a renamed program or web page is caught.\nStructure checks: Office files with macros are refused; embedded objects, links to outside templates and encrypted files are held for review. Oversized or \"zip bomb\" files are refused.\nCleaning: PDFs have scripts, auto-run actions, embedded files and form submission removed. Photos are re-saved.\nPattern scan: rules look for hidden programs, scripts and known attack tools. The industry EICAR test file is always blocked, so you can prove scanning works.\nCommunity malware rules (on by default): about 2,700 licence-checked YARA Forge rules for known malware families; a match holds the file for review. They run inside AureonCare and can be switched off in Policy.\nOutcomes\nPassed / Cleaned: delivered normally.\nQuarantined: held encrypted; the sender is told it is waiting for a security review.\nRefused: not stored; the sender sees why (for example \"Program files are not accepted\").\nAllowed types\nAdministrators choose the types allowed for messages and patient documents in Settings → Security → File security → Policy: PDF, JPEG, PNG, HEIC, TIFF, Word (DOCX, and DOC without macros), Excel (XLSX, and XLS without macros), plain text, CSV and DICOM (documents only). Programs, scripts, web pages, archives and macro-enabled files are always refused.\nReviewing quarantined files\nOpen Settings → Security → File security.\nThe Quarantine tab lists held files with who sent them, when, and why they were held.\nRelease delivers the file (to the message thread or the patient's documents). If \"Re-check on release\" is on, the file is scanned again with the latest rules first; if it now matches a block rule it is blocked automatically.\nBlock deletes the contents permanently and keeps only the details and fingerprint. Every stored copy of the same file is deleted too, including Google Drive and OneDrive copies; a copy that can't be deleted is listed in the activity log and never opened by the app. The same file is refused automatically if anyone uploads it again.\nAdd a note with either action; it appears in the activity log.\nThe Blocked tab lists every permanently blocked file and why. The Activity log records who uploaded, released or blocked each file, with timestamps. The log cannot be edited or deleted.\nWho can review\nAdministrators always can. To let other staff review, grant the Security → File quarantine permission in Access Control: View to see the screens, Approve to release or block. Security → File security policy (Edit) lets someone change the policy.\nKnown-malware list\nOn/off and frequency: choose daily, every 3 days, weekly or monthly. Only the public list of malware fingerprints is downloaded; no file or fingerprint of yours leaves the app.\nCheck stored files against new fingerprints: optional. After each update, fingerprints of files already stored are compared with newly added entries. A match moves the file to quarantine for review. Nothing is rescanned or sent anywhere.\nUpdate now fetches the list immediately.\nLimits\nScanning catches known malware families, disguised file types and active content. It cannot guarantee to detect brand-new malware hidden inside an otherwise normal file, so keep device antivirus up to date on computers that open patient files."
+        }
+      ]
+    },
+    {
+      "id": "camps",
+      "title": "Medical Camps",
+      "icon": "⛺",
+      "articles": [
+        {
+          "id": "camp-planning",
+          "title": "Planning a Medical Camp",
+          "path": "/docs/guides/medical-camps.html",
+          "url": "/docs/guides/medical-camps.html",
+          "keywords": [
+            "camp",
+            "medical camp",
+            "outreach",
+            "venue",
+            "station",
+            "planning",
+            "event"
+          ],
+          "summary": "Set up an outreach event at a venue you do not own\n\nDefine the venue, services, stations, staff and supplies before the day.",
+          "content": "**Planning a Medical Camp**\n\nFound under Scheduling > Medical Camps > Camp Planning. Available on Clinical Pro and above.\n\nA camp is a time-boxed event at a venue your practice does not own. It runs as a station pipeline, not a slot calendar - nobody books a 09:20 appointment.\n\n**Creating a camp:**\n1. Click + New Camp\n2. Enter name, venue, start and end date, sponsor and expected attendance\n3. Add the services the camp will offer\n4. Define the stations attendees pass through, in order\n5. Assign staff to stations\n6. List supplies, drawn from Inventory where you track it\n7. Save\n\nCreate the venue as a Location of type Camp first - see the Locations guide.\n\n**Camp statuses:**\n- Draft - being planned, not visible to the desk\n- Published - plan agreed, staff and stations fixed\n- In Progress - running; desk and board are live\n- Completed - finished; reporting available\n- Cancelled - called off\n\n**A camp is not a parallel clinical system.** Notes, diagnoses, prescriptions and lab orders written at a camp live in the usual places, stamped with the camp so it is reportable afterwards.\n\n**Best practices:**\n- Create the venue as a Location before planning\n- Publish before the day so desk and board are ready\n- Order stations in the sequence attendees physically walk",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "receptionist"
+          ]
+        },
+        {
+          "id": "camp-registration",
+          "title": "Registration Desk & Promoting Attendees",
+          "path": "/docs/guides/medical-camps.html",
+          "url": "/docs/guides/medical-camps.html",
+          "keywords": [
+            "registration",
+            "desk",
+            "walk-in",
+            "queue",
+            "token",
+            "promote",
+            "consent",
+            "duplicate"
+          ],
+          "summary": "Fast walk-in capture, and the bridge to the patient index\n\nA registration is not a patient; promotion is the deliberate step that makes one.",
+          "content": "**Registration Desk**\n\nScheduling > Medical Camps > Registration Desk. Built for speed under queue pressure.\n\n**Registering an attendee:**\n1. Enter name, phone number and age\n2. Capture consent\n3. Click Register\n4. A queue token is issued\n\n**A camp registration is deliberately NOT a patient record.** The patient index requires an MRN and an exact date of birth; a desk has a name, a number and an approximate age. Keeping them separate lets the desk move quickly without filling your patient list with half-complete records.\n\n**Consent is enforced at the station too.** An attendee without recorded consent cannot be started at a station, not just at the desk - so 'we'll take the consent later' is not available under pressure.\n\n**Promoting a registration to a patient:**\n1. Open the registration\n2. Click Promote to Patient\n3. The system shows existing patients who may be the same person, with phone-number matches ranked highest\n4. Either link to an existing patient, or create a new record\n5. Supply a date of birth\n\nPromotion will not invent a date of birth. Enter the real one, or explicitly ask for an estimate - in which case the record is marked as holding an estimated date.\n\nPromotion always shows possible duplicates first, which makes merging a decision someone made rather than an accident of throughput.",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "receptionist"
+          ]
+        },
+        {
+          "id": "camp-board-reports",
+          "title": "Station Board & Camp Outcomes",
+          "path": "/docs/guides/medical-camps.html",
+          "url": "/docs/guides/medical-camps.html",
+          "keywords": [
+            "station board",
+            "queue",
+            "waiting time",
+            "camp report",
+            "sponsor",
+            "throughput",
+            "referral"
+          ],
+          "summary": "Run the camp live, then report on it\n\nQueue lengths per station while it runs; clinical and sponsor reports afterwards.",
+          "content": "**Station Board**\n\nScheduling > Medical Camps > Station Board. A live view while the camp runs:\n- Every station with its current queue length\n- Average and current waiting time per station\n- Who is in progress at each station\n- Completed counts per station\n\nUse it to spot a bottleneck and move staff while the camp is still running.\n\n**Working a station:**\n1. Select your station\n2. Call the next token\n3. Click Start Visit - refused if consent was never recorded\n4. Deliver care and document as normal\n5. Click Complete - the attendee moves to the next station\n\n**Camp Outcomes**\n\nTwo distinct reports:\n\n**Clinical report** - for the practice. Full detail: attendees seen, conditions found, referrals made, prescriptions issued, throughput per station and per hour.\n\n**Sponsor report** - for the funding organisation. Aggregate only, built from an explicit list of permitted fields rather than by filtering the clinical report.\n\n**Privacy:** in the sponsor report, any category with fewer than five people is merged into a larger bucket. In a camp of eighty, a count of one plus local knowledge identifies somebody. Do not work around this by sending a sponsor the clinical report.\n\nExports: PDF, Excel and CSV.",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "billing_manager"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "practice-setup",
+      "title": "Practice Setup & Locations",
+      "icon": "🏢",
+      "articles": [
+        {
+          "id": "locations",
+          "title": "Managing Locations",
+          "path": "/docs/guides/locations.html",
+          "url": "/docs/guides/locations.html",
+          "keywords": [
+            "location",
+            "site",
+            "branch",
+            "clinic",
+            "venue",
+            "multi-site",
+            "department",
+            "timezone"
+          ],
+          "summary": "Sites as a first-class entity\n\nClinic, camp, mobile and partner sites, with exactly one primary.",
+          "content": "**Locations**\n\nSettings > Practice > Locations. Until V1.5 the product assumed one implicit place; Locations makes sites explicit, which is what multi-branch practices, departments and off-site work need.\n\n**Types:**\n- Clinic - a permanent site your practice operates\n- Camp - a venue used for an outreach event\n- Mobile - a vehicle or travelling service\n- Partner - a site operated by someone else where you deliver care\n\n**Adding a location:**\n1. Settings > Practice > Locations\n2. Click + New Location\n3. Enter name, type, address, city, phone and time zone\n4. Mark it primary if it is your main site\n5. Save\n\nExactly one location is primary. Marking a different site primary moves the flag. Your existing clinic details became the primary site automatically on upgrade.\n\n**What can carry a location:**\nAppointments, provider availability, working hours, and inventory stock movements. The field is optional everywhere.\n\n**Deleting a site never deletes history.** Records that referenced it lose the location reference; the records themselves stay intact.\n\n**Best practices:**\n- Create a location before scheduling anything at it\n- Set the time zone correctly - appointment times depend on it\n- Use Camp type for outreach venues rather than a permanent clinic",
+          "roles": [
+            "admin"
+          ]
+        },
+        {
+          "id": "specialty-wizard",
+          "title": "Practice Setup Wizard",
+          "path": "/docs/guides/practice-setup.html",
+          "url": "/docs/guides/practice-setup.html",
+          "keywords": [
+            "setup",
+            "wizard",
+            "specialty",
+            "onboarding",
+            "pack",
+            "dentistry",
+            "paediatrics",
+            "ophthalmology",
+            "behavioural health",
+            "terminology"
+          ],
+          "summary": "Configure AureonCare for what your practice actually does\n\nSix steps and a specialty pack; it never overwrites your edits.",
+          "content": "**Practice Setup Wizard**\n\nSettings > Practice > Practice Setup. Administrators only.\n\nA new practice starts generic - every module visible, no services defined. The wizard configures AureonCare for what you actually do.\n\n**Six steps:**\n1. Profile - practice name, address, contact details\n2. Specialty - choose one or more\n3. Services - review the starter services your specialty suggests\n4. Providers - add clinicians and their specialties\n5. Forms - review suggested intake and clinical forms\n6. Review - see everything that will change, then apply\n\nYou can leave at any step and return; progress is saved.\n\n**Available specialty packs:**\n- Behavioural Health - counselling and behavioural health practice\n- Dentistry - general dental practice, chair-side appointments\n- Ophthalmology - refraction and investigation workflows\n- Paediatrics - well-child visits and immunisation schedules\n\n**What a pack will do:** create services, forms and terminology you do not already have, and hide modules your specialty typically does not use.\n\n**What a pack will never do:** overwrite anything you have edited (it reports a conflict and leaves your version alone), take ownership of something it did not create, or reveal a module your plan or role forbids.\n\n**Module visibility is now three filters:**\nvisible = (plan AND role) minus (specialty-hidden, unless pinned)\n\nSpecialty can only ever narrow the menu. To bring something back: Settings > Practice > Practice Setup > Hidden modules > Pin.\n\n**Best practices:**\n- Run the wizard before adding real patient data\n- Read the Step 6 preview - it is the last point before changes apply\n- Treat seeded services and forms as starting points\n- Pin back any module your specialty hid but you do use",
+          "roles": [
+            "admin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "AI Suite",
+      "icon": "🤖",
+      "articles": [
+        {
+          "id": "ai-setup",
+          "title": "Setting Up AI",
+          "path": "/docs/guides/ai-suite.html",
+          "url": "/docs/guides/ai-suite.html",
+          "keywords": [
+            "ai",
+            "api key",
+            "anthropic",
+            "openai",
+            "gemini",
+            "mistral",
+            "azure",
+            "baa",
+            "dpa",
+            "provider",
+            "byok"
+          ],
+          "summary": "Bring your own key and switch features on\n\nAI is off by default; you supply the provider key and enable features one at a time.",
+          "content": "**Setting Up AI**\n\nSettings > Integrations > AI. Administrators configure; everyone uses.\n\nThe AI Suite is OFF by default. Every feature is switched on individually, and nothing an AI produces reaches a patient record without a person approving it.\n\n**Bring your own key**\nAureonCare does not resell AI. Supported providers:\n- Anthropic Claude\n- OpenAI\n- Azure OpenAI (your own tenancy)\n- Google Gemini\n- Mistral AI (EU-hosted)\n- Offline / self-hosted (any OpenAI-compatible endpoint you run)\n\n**Adding a provider:**\n1. Settings > Integrations > AI > Providers\n2. Choose the provider and paste your API key\n3. For a cloud provider, confirm you hold a BAA or DPA with them\n4. Click Test to verify the key\n5. Save\n\nPatient data cannot be sent to a cloud provider until the BAA/DPA confirmation is ticked. Keys are encrypted and never shown again - to change one, replace it.\n\nIf patient data must not leave your infrastructure at all, use the offline / self-hosted option.\n\n**How patient data is protected**\nIdentifying details are replaced with placeholders before anything is sent, and restored on the way back. The mapping is kept for one request, with originals encrypted, and an auditor can see exactly which values were substituted. Requests are logged under the AI module.\n\n**Switching a feature on:**\n1. Settings > Integrations > AI > Features & cost\n2. Choose the provider and model for that feature\n3. Set the reviewer roles who may approve its output\n4. Toggle on\n\nThe screen shows cost per use, cost per month, usage so far and any limit you set.\n\nTurn on one feature, watch the cost and the review queue for a week, then decide about the next.",
+          "roles": [
+            "admin"
+          ]
+        },
+        {
+          "id": "ai-features",
+          "title": "The Twelve AI Features",
+          "path": "/docs/guides/ai-suite.html",
+          "url": "/docs/guides/ai-suite.html",
+          "keywords": [
+            "scribe",
+            "soap",
+            "coding",
+            "claim scrubbing",
+            "prior auth",
+            "copilot",
+            "lab explanation",
+            "no-show",
+            "forecast"
+          ],
+          "summary": "What each AI feature does\n\nFive clinical, two revenue-cycle and five operational features, each switchable.",
+          "content": "**The Twelve AI Features**\n\nEach can be switched on or off independently, with its own provider and model.\n\n**Clinical - reviewer must be a clinician**\n- Ambient Scribe: drafts a SOAP note from a visit transcript. Marks anything uncertain with [verify], and will not invent vitals, doses or diagnoses\n- Chart Copilot: answers questions about a patient's chart\n- Coding Suggestions: proposes ICD-10 and CPT codes, each with the supporting sentence it came from\n- Lab Explanations: puts a result into plain language\n- Document Extraction: pulls structured data out of an uploaded document\n\n**Revenue cycle**\n- Claim Scrubbing: flags problems on a claim before submission\n- Prior Authorisation: drafts a prior-authorisation request\n\n**Operational**\n- Message Drafts: drafts a reply to a patient message\n- No-Show Prediction: flags appointments at risk\n- Inventory Forecast: projects stock needs\n- Camp Summaries: summarises a medical camp's outcomes\n- Help Assistant: answers questions about using AureonCare\n\n**Working with drafts**\nAccepted drafts push straight into the right place: SOAP text onto the clinical note, suggested codes onto the diagnosis, medications to Prescriptions (with similar drugs suggested when one is not in the formulary), tests to Lab Orders.\n\nAI assist buttons appear on the screens where each feature applies, not in a separate AI area.",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "billing_manager"
+          ]
+        },
+        {
+          "id": "ai-review-queue",
+          "title": "Reviewing AI Output",
+          "path": "/docs/guides/ai-suite.html",
+          "url": "/docs/guides/ai-suite.html",
+          "keywords": [
+            "review",
+            "draft",
+            "accept",
+            "reject",
+            "queue",
+            "sign-off",
+            "pending",
+            "human review"
+          ],
+          "summary": "Every AI output is a draft until someone accepts it\n\nAccept, edit or reject; clinical features need clinician sign-off.",
+          "content": "**Reviewing AI Output**\n\nThe governing rule: every AI output is a draft until a named reviewer accepts it. AI never writes to a chart, sends a message or submits a claim on its own.\n\nFind the queue at Settings > Integrations > AI > Review queue, and in your notifications.\n\n**Statuses:**\n- Pending - waiting for a reviewer\n- Accepted - approved as written\n- Edited - approved after the reviewer changed it\n- Rejected - discarded\n- Expired - nobody reviewed it in time\n\n**Reviewing a draft:**\n1. Open the draft\n2. Read it against the source - the transcript, the chart, the document\n3. Accept (apply as written), Edit (change, then apply), or Reject (discard)\n\n**Read AI output against its source before accepting.** The Ambient Scribe marks uncertainty with [verify], but it cannot flag everything it got wrong. Accepting is a clinical act and is recorded as yours.\n\n**Best practices:**\n- Clear the queue daily; expired drafts are wasted spend\n- Set reviewer roles deliberately - the default is restrictive for a reason\n- Do not give clinical reviewer roles to non-clinical staff to clear the queue faster\n- Review AI audit entries alongside your other audit logs",
+          "roles": [
+            "admin",
+            "doctor",
+            "nurse",
+            "billing_manager"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "directory",
+      "title": "Practice Directory",
+      "icon": "🔎",
+      "articles": [
+        {
+          "id": "practice-profile",
+          "title": "Publishing a Practice Profile",
+          "path": "/docs/guides/practice-directory.html",
+          "url": "/docs/guides/practice-directory.html",
+          "keywords": [
+            "directory",
+            "profile",
+            "public page",
+            "visibility",
+            "searchable",
+            "link only",
+            "photos",
+            "slug"
+          ],
+          "summary": "Publish a public page for your practice\n\nOff, Link only or Searchable; no reviews, no patient data.",
+          "content": "**Publishing a Practice Profile**\n\nSettings > Practice > Practice Profile.\n\nThere are no reviews, no ratings, no patient data and no third-party scripts on these pages.\n\n**Visibility - off by default:**\n- Off (default): the page does not exist; even someone with the link gets a 404\n- Link only: reachable by link or QR, told not to index, optionally at an unguessable address you can re-issue\n- Searchable: indexable, and included in /find results\n\nAn unguessable address keeps working after you switch to Searchable, so a QR code already printed on a leaflet does not break.\n\n**What the page contains:**\nPractice name and about text, contact details, specialties from the catalogue, selected locations, photos, and providers who consented - with a Book button for providers who offer online booking.\n\n**Photos:** JPEG or PNG only (checked by content), maximum 2 MB, embedded metadata including GPS stripped. Providers may upload their own, which an administrator approves.\n\n**Best practices:**\n- Leave visibility Off until the page is ready\n- Use Link only while reviewing internally\n- Keep locations current - patients navigate by them\n- Do not put patient stories or testimonials in the about text\n- Do not upload a photo that includes a patient",
+          "roles": [
+            "admin"
+          ]
+        },
+        {
+          "id": "listing-consent",
+          "title": "Provider Listing Consent & Public Search",
+          "path": "/docs/guides/practice-directory.html",
+          "url": "/docs/guides/practice-directory.html",
+          "keywords": [
+            "consent",
+            "listing",
+            "provider",
+            "find",
+            "search",
+            "near me",
+            "privacy",
+            "opt in"
+          ],
+          "summary": "Only a provider can list themselves\n\nConsent is per provider and withdrawable; /find never logs a search.",
+          "content": "**Provider Listing Consent**\n\nAn administrator can NEVER list a provider. Only the provider can.\n\n**To consent (as a provider):**\n1. Go to your own profile\n2. Open Directory listing\n3. Choose what to show: specialties, a short bio, languages, a photo\n4. Read and accept the consent text\n5. Save\n\n**To withdraw:** return to the same screen and withdraw. You come off the public page and out of search.\n\n**What an administrator can do:** hide a provider who has consented, for example during leave. They cannot add one who has not consented, and cannot change what a consented provider chose to show.\n\n**Public search at /find**\n\nPatients search in one box - a specialty, a place, a name, or a mixture.\n\nIt understands catalogue specialties plus everyday wording ('skin doctor', 'eye doctor', 'pediatrician', 'GP', 'ob gyn'), a place (city, region, postcode, or 'in X' / 'near X'), and names with tolerance for typos.\n\nRanking is specialty, then place, then name, then distance, then alphabetical. There is no paid placement.\n\nOnly practices set to Searchable with an active subscription appear, and only providers who consented and are not hidden. Link-only and Off practices can never appear.\n\n**Search privacy:**\n- Searches are never logged, not even when one fails\n- The query goes in the request body, never the address bar, so it is not in browser history\n- 'Near me' is rounded to roughly one kilometre in the browser, rounded again on the server, used once, and never stored",
+          "roles": [
+            "all"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "multi-practice",
+      "title": "Multiple Practices",
+      "icon": "🔀",
+      "articles": [
+        {
+          "id": "practice-switching",
+          "title": "Working in Several Practices",
+          "path": "/docs/guides/multi-practice.html",
+          "url": "/docs/guides/multi-practice.html",
+          "keywords": [
+            "multiple practices",
+            "switch",
+            "membership",
+            "locum",
+            "two practices",
+            "practice switcher"
+          ],
+          "summary": "One account across several practices\n\nSwitch from the top bar; role, data and timeout follow the active practice.",
+          "content": "**Working in Several Practices**\n\nOne person can belong to more than one practice with a single account - a locum, a consultant covering two sites, a clinician who also runs their own clinic.\n\nYour account has a membership in each practice, each with its own role. You work in exactly one at a time: the active practice.\n\n**What follows the active practice:** your role (and therefore what you can see and do), the data you see, your session timeout, and whether 2FA is required.\n\n**Switching:**\n1. Click the practice switcher in the top bar\n2. Choose the practice\n\nYou get a fresh session for that practice. Other open tabs reload into it, so you are never looking at two practices at once. The practice you switch to becomes the one you start in next time.\n\nIf the practice requires 2FA and you have not set it up, you will be asked to enrol first.\n\n**Being added to a second practice:**\nAn administrator at the other practice invites the email address you already use. Accept with your EXISTING password - it is checked, not replaced - or with Google or Microsoft. You keep one login, one password, one set of recovery codes.\n\n**What administrators can and cannot do**\nFor a colleague who also works elsewhere, an administrator of your practice can set their role in this practice and remove them from this practice. They cannot change the person's name, email, password, or anything at another practice. A shared account must not be capturable by whichever practice edits it first.\n\nRemoving a membership takes effect immediately - sessions in that practice end at once. The account and other practices are untouched.\n\n**What counts where:** user lists, seat counts, provider lists, camp rosters, permission roles and report user statistics are all scoped to the practice you are in. Report user statistics previously counted every account on the platform; they now count this practice only.",
+          "roles": [
+            "all"
+          ]
+        }
+      ]
+    },
+    {
       "id": "admin",
       "title": "Administration",
       "icon": "⚙️",
@@ -961,10 +1666,18 @@
           "title": "System Settings",
           "path": "/docs/admin/settings.html",
           "keywords": [
-            "settings", "configuration", "organization", "clinic settings",
-            "currency", "currency symbol", "tax id", "npi", "website", "admin panel"
+            "settings",
+            "configuration",
+            "organization",
+            "clinic settings",
+            "currency",
+            "currency symbol",
+            "tax id",
+            "npi",
+            "website",
+            "admin panel"
           ],
-          "content": "**System Settings (Admin Panel):**\n\nAccess Admin Panel from the main navigation to configure your practice.\n\n**Clinic Settings Tab:**\nConfigure your practice identity:\n• Clinic Name\n• Address\n• Phone and Email\n• Website\n• Tax ID\n• NPI Number\n• Currency – Select the display currency for all financial amounts (USD, EUR, GBP, CAD, AUD, and more)\n\n**Changing Currency:**\n1. Go to Admin Panel > Clinic Settings tab\n2. Find the Currency field\n3. Select your currency from the dropdown\n4. Click Save Clinic Settings\n5. All financial displays update immediately across Dashboard, Accounts, Inventory, RCM, and Reports\n\n**Other Admin Tabs:**\n• Users – Manage staff accounts and roles\n• Roles & Permissions – Configure module access per role\n• Inventory Permissions – Set inventory access per role\n• Working Hours – Set practice operating hours\n• Appointment Settings – Configure appointment types and reminders\n• Backup – Export data backups for Accounts and Inventory modules",
+          "content": "**System Settings (Admin Panel):**\n\nAccess Admin Panel from the main navigation to configure your practice.\n\n**Practice Settings Tab:**\nConfigure your practice identity:\n• Clinic Name\n• Address\n• Phone and Email\n• Website\n• Tax ID\n• NPI Number\n• Currency – Select the display currency for all financial amounts (USD, EUR, GBP, CAD, AUD, and more)\n\n**Changing Currency:**\n1. Go to Admin Panel > Practice Settings tab\n2. Find the Currency field\n3. Select your currency from the dropdown\n4. Click Save Practice Settings\n5. All financial displays update immediately across Dashboard, Accounts, Inventory, RCM, and Reports\n\n**Other Admin Tabs:**\n• Users – Manage staff accounts and roles\n• Roles & Permissions – Configure module access per role\n• Inventory Permissions – Set inventory access per role\n• Working Hours – Set practice operating hours\n• Appointment Settings – Configure appointment types and reminders\n• Backup – Export data backups for Accounts and Inventory modules",
           "roles": [
             "admin"
           ]
@@ -1008,6 +1721,62 @@
           "content": "**Notification Channels**\n\n- **In-app** - all users, no opt-in needed\n- **Email** - patients, providers, admins; no opt-in needed\n- **WhatsApp (patients)** - requires patient opt-in\n- **WhatsApp (providers/admins)** - sent to the number on record\n\nNotification delivery never blocks the underlying action. If an email or WhatsApp message fails, the failure is logged and the appointment, claim, or order still completes.\n\n**What triggers a notification:**\n- New appointment bookings, including public booking-link bookings\n- Appointment reminders, cancellations, and reschedules\n- Waitlist slot availability and booking confirmations\n- Telehealth session links and start reminders\n- Lab results available\n- Prescription refill requests\n- Form assignments and submission receipts\n- Claim status updates\n- Payment receipts and failures\n- Inventory low-stock and reorder alerts\n- Task assignments and system alerts\n\n**Patient WhatsApp opt-in:**\n1. Open the patient record\n2. Go to Preferences > Notification Preferences\n3. Toggle WhatsApp notifications\n4. Confirm the mobile number\n5. Save\n\nPatients can also manage this themselves in the Patient Portal.\n\n**Configuration:**\nAdministrators set the sending email account and WhatsApp credentials in Settings > Integrations. Admin contact details for system alerts come from the organisation settings.",
           "roles": [
             "admin"
+          ]
+        },
+        {
+          "id": "ai-integrations",
+          "title": "AI Integrations (Bring Your Own Key)",
+          "path": "/docs/index.html#ai-integrations",
+          "url": "/docs/index.html#ai-integrations",
+          "keywords": [
+            "ai",
+            "artificial intelligence",
+            "llm",
+            "byok",
+            "bring your own key",
+            "api key",
+            "anthropic",
+            "claude",
+            "openai",
+            "azure",
+            "gemini",
+            "mistral",
+            "offline",
+            "ollama",
+            "anonymization",
+            "phi",
+            "baa",
+            "dpa",
+            "review queue",
+            "human in the loop",
+            "ambient scribe",
+            "cost",
+            "ai assist",
+            "ai button",
+            "draft appeal",
+            "ask the chart",
+            "suggest codes",
+            "markdown",
+            "formatted",
+            "transfer codes",
+            "add codes",
+            "transfer medications",
+            "prescribe",
+            "lab orders",
+            "tests",
+            "similar medications",
+            "alternative",
+            "generic"
+          ],
+          "summary": "Connect your own AI provider key, switch AI features on or off with cost guidance, and review every AI draft before it is used. Patient identifiers are anonymized before sending.",
+          "content": "**AI Integrations (Settings → Integrations → AI Integrations)**\n\nAureonCare can use an AI provider to prepare drafts for your team. Every AI result is a **draft**: nothing is saved to a chart, claim or message until a person with the right role accepts it.\n\n**1. Connect a provider (bring your own key)**\n1. Open the **Providers (your own key)** tab (admins only).\n2. Expand a provider: Anthropic Claude, OpenAI, Azure OpenAI, Google Gemini, Mistral AI (EU) or Offline / self-hosted.\n3. Paste your **API key**. For Azure, also enter the endpoint and deployment name. For Offline, enter your model server URL (for example http://ollama:11434/v1).\n4. Tick **A BAA (US) / DPA (EU) is signed with this provider**. Features that use patient data cannot be switched on without it. Offline servers do not need it.\n5. Click **Save**, then **Test connection**. The test only lists models — no patient data is sent and it costs nothing.\n6. Switch the provider **on**.\n\nThe key is stored encrypted and is never shown again. Usage is billed by the provider to **your own account**. Leave the key field blank when saving to keep the existing key; use **Remove key** to delete it.\n\n**2. Turn features on or off**\nOpen **Features & cost**. For each feature you can:\n• Choose the provider and model\n• See **cost guidance**: estimated cost per use and per month for a typical 10-provider clinic, based on list prices (your invoice is the source of truth)\n• See this month's drafts, cost and review outcomes\n• Set a **monthly limit** (the feature pauses when it is reached; admins are notified at 80% and 100%)\n• Switch the feature **on/off**\n\nFeatures: Ambient scribe, ICD-10/CPT code suggestions, Claim scrubbing & denial appeals, Prior-authorization drafts, Fax/PDF data extraction, Patient message reply drafts, Chart summary & Q&A copilot, Lab results in plain language, No-show risk & waitlist fill, Inventory demand forecast, In-app help assistant, Medical camp triage summaries.\n\n**3. Patient privacy (anonymization)**\nBefore any text is sent, AureonCare replaces patient identifiers — name, MRN, date of birth, phone, email, address, insurance ID, SSN, dates, URLs and long ID numbers — with placeholders such as [[PATIENT_NAME_1]]. The provider only sees placeholders. When the answer returns, the real values are put back so the reviewer reads a normal draft. The mapping is stored encrypted for each request so auditors can see which values were withheld.\n\nPattern matching cannot catch every identifier in free text (for example a relative's first name), which is why a BAA/DPA is still required and every result is reviewed.\n\n**4. Review queue (human in the loop)**\nOpen **Review queue**. Each draft shows the feature, patient, provider/model and how many identifiers were anonymized.\n• **Accept** — use the draft as written\n• Edit the text, then **Save edits & accept**\n• **Reject** — a reason is required\nClinical drafts (scribe, coding, prior authorization, lab explanations, camp summaries) also need the sign-off box: \"I reviewed this draft and take responsibility for its content.\" Drafts expire (72 hours by default) and can no longer be accepted.\n\nOnly the roles listed under **Human review** can act on a draft. Reviewers get a notification when a draft is ready; the requester is told when it is reviewed.\n\n**5. Audit and search**\nEvery change (key saved or removed, provider tested, feature on/off, limits) and every draft (created, accepted, edited, rejected) is recorded in **Audit Logs** under module AI. Drafts are searchable from global search by feature, status or patient name.\n\n**6. AI assist buttons on each screen**\nWhen an admin switches a feature on, an **AI assist** button appears next to the matching field. It is hidden while the feature is off.\n• SOAP Notes (diagnosis form) — Ambient scribe\n• ICD-10 codes (diagnosis form) — **Suggest codes**\n• Secure messaging reply box, next to Send (staff) — **AI reply**\n• New message window (staff) — **AI draft**\n• Denial form notes — **Draft appeal**\n• Prior authorization clinical notes — **Draft letter**\n• Patient chart header — **Ask the chart**\n• Patient chart Lab Orders — **Explain results**\n• Patient chart Appointments — **No-show risk**\n• Inventory purchase orders — **Forecast reorder**\n• Intake form viewer — **Extract fields**\n• Camp outcomes — **Summarise**\n• Help drawer — **Ask AI**\n\n**AI never starts on its own.** Clicking the button only opens a window showing the text that would be sent; you can edit it. Nothing is sent until you press **Generate draft**. You then accept, edit or reject the draft (clinical drafts also need the sign-off box). Only accepted text is inserted into the field, and you still save the form as usual. If your role cannot approve that type of draft, it waits in the Review queue for someone who can.\n\n**7. Reading drafts and moving them into the form**\nDrafts are shown **Formatted** (headings, bold, lists, tables). Switch to **Edit** to change the text first.\nThe actions are right on the draft:\n• **SOAP Notes dialog** — **Update SOAP text** puts only the SOAP part into SOAP Notes, as plain text. The codes the draft suggests are listed below it with **Add selected codes to ICD-10 / CPT fields**.\n• **Suggest codes dialog** — the suggested codes are listed with **Add selected codes to ICD-10 / CPT fields**.\nEach code is checked against your practice's code list: found codes are ticked, codes not found are left unticked with a warning. Codes already on the form are skipped.\nThe first action you take records your acceptance (tick the sign-off box first for clinical drafts). The text is then locked, and you can still use the other action. Nothing is saved until you save the diagnosis.\n\n**8. Medications and lab tests from the SOAP Notes dialog**\nThe scribe draft also lists medications and lab tests from the plan.\n• **Send selected to Prescriptions** — medications found in your drug list are ticked. If the exact medication is not stocked, the same medicine under its generic name is used (also ticked). If neither is found, **similar medications you stock** (same drug class, or a similar name) are offered — pick one only if it is clinically appropriate; it is marked *alternative to …* so the prescriber can confirm it. They appear in the Medications section as *AI-suggested medications*; click **Prescribe** on each to open ePrescribe pre-filled, then complete dose, quantity and interaction checks as usual (or **Dismiss**). Nothing is prescribed automatically.\n• **Add selected tests to Lab Orders** — tests matched by CPT code are ticked; tests matched only by name are left unticked for you to check. Each becomes a lab order row with the CPT code filled in. Choose the laboratory on each order (it is filled in when you have only one). The diagnosis cannot be saved until every lab order has a laboratory.",
+          "roles": [
+            "admin",
+            "doctor",
+            "provider",
+            "nurse",
+            "receptionist",
+            "billing_manager"
           ]
         }
       ]
@@ -1155,9 +1924,14 @@
       "articleId": "purchase-orders"
     },
     "clinic-settings": {
-      "title": "Clinic Settings",
+      "title": "Practice Settings",
       "content": "Update practice information including currency. Currency changes apply across all financial modules immediately.",
       "articleId": "settings"
+    },
+    "integrations": {
+      "title": "Integrations & AI",
+      "content": "Connect vendors, telehealth and payment providers. In AI Integrations, add your own AI key, switch features on or off with cost guidance, and review AI drafts before they are used.",
+      "articleId": "ai-integrations"
     }
   },
   "onboarding": {

@@ -1,0 +1,150 @@
+{
+  "code": "rheumatology",
+  "language": "es",
+  "label": "Reumatología",
+  "description": "Configuración inicial para una consulta de reumatología: tipos de cita de revisión e infiltración, con un catálogo de infiltraciones articulares y de seguimiento de terapias biológicas.",
+  "terminology": {
+    "provider": "Reumatólogo/a",
+    "providers": "Reumatólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Injections": {
+      "name": "Infiltraciones e inyecciones"
+    },
+    "Inflammatory Arthritis": {
+      "name": "Artritis inflamatoria"
+    },
+    "Infusions": {
+      "name": "Infusiones"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Joint Injection": {
+      "name": "Infiltración articular"
+    },
+    "Infusion": {
+      "name": "Infusión"
+    },
+    "Disease Activity Review": {
+      "name": "Revisión de la actividad de la enfermedad"
+    },
+    "Monitoring Blood Review": {
+      "name": "Revisión de analíticas de control"
+    }
+  },
+  "offerings": {
+    "New Patient Rheumatology Consultation": {
+      "name": "Consulta de reumatología, paciente nuevo"
+    },
+    "Follow-up Rheumatology Consultation": {
+      "name": "Consulta de reumatología, seguimiento"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "Infiltración o artrocentesis de articulación mayor"
+    },
+    "Intermediate Joint Injection": {
+      "name": "Infiltración de articulación intermedia"
+    },
+    "Small Joint Injection": {
+      "name": "Infiltración de articulación pequeña"
+    },
+    "Soft Tissue Injection": {
+      "name": "Infiltración de partes blandas"
+    },
+    "Therapeutic Injection, Intramuscular": {
+      "name": "Inyección terapéutica intramuscular"
+    },
+    "Rheumatoid Arthritis Review": {
+      "name": "Revisión de artritis reumatoide"
+    },
+    "Psoriatic Arthritis Review": {
+      "name": "Revisión de artritis psoriásica"
+    },
+    "Axial Spondyloarthritis Review": {
+      "name": "Revisión de espondiloartritis axial"
+    },
+    "Biologic Infusion": {
+      "name": "Infusión de fármaco biológico"
+    },
+    "DMARD Monitoring Review": {
+      "name": "Revisión de control de FAME (DMARD)"
+    }
+  },
+  "inventoryCategories": {
+    "rheum_injectables": {
+      "name": "Corticoides inyectables y anestésicos locales"
+    },
+    "rheum_biologics": {
+      "name": "Fármacos biológicos"
+    },
+    "rheum_procedure": {
+      "name": "Kits de infiltración articular"
+    }
+  },
+  "formTemplates": {
+    "rheumatology-intake": {
+      "name": "Admisión de reumatología",
+      "fields": {
+        "affected_joints": {
+          "label": "¿Qué articulaciones están afectadas?",
+          "options": {
+            "Hands": "Manos",
+            "Wrists": "Muñecas",
+            "Elbows": "Codos",
+            "Shoulders": "Hombros",
+            "Neck": "Cuello",
+            "Back": "Espalda",
+            "Hips": "Caderas",
+            "Knees": "Rodillas",
+            "Ankles": "Tobillos",
+            "Feet": "Pies"
+          }
+        },
+        "morning_stiffness": {
+          "label": "Rigidez matutina",
+          "options": {
+            "None": "Ninguno",
+            "Under 30 minutes": "Menos de 30 minutos",
+            "30 to 60 minutes": "De 30 a 60 minutos",
+            "Over an hour": "Más de una hora"
+          }
+        },
+        "pattern": {
+          "label": "¿El dolor empeora con el reposo o con el uso?",
+          "options": {
+            "Worse with rest, better with movement": "Peor en reposo, mejor con el movimiento",
+            "Worse with use": "Peor con el uso",
+            "No clear pattern": "Sin un patrón claro"
+          }
+        },
+        "swelling": {
+          "label": "¿Se le hinchan las articulaciones?"
+        },
+        "skin_psoriasis": {
+          "label": "¿Tiene usted o alguien de su familia psoriasis?"
+        },
+        "eye_symptoms": {
+          "label": "¿Ha tenido los ojos rojos o doloridos?"
+        },
+        "previous_dmards": {
+          "label": "Fármacos modificadores de la enfermedad que haya tomado antes y por qué se suspendieron"
+        },
+        "infections": {
+          "label": "Infecciones recientes o recurrentes, o exposición a tuberculosis"
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "source": "YARA Forge",
+  "package": "core",
+  "created": "2026-12-13",
+  "forgeVersion": "0.9.1",
+  "rules": 2698,
+  "droppedForProgramsOrCompatibility": 197,
+  "sets": [
+    {
+      "name": "ESET",
+      "rules": 33,
+      "licence": "BSD 2-Clause"
+    },
+    {
+      "name": "FireEye-RT",
+      "rules": 143,
+      "licence": "BSD 2-Clause"
+    },
+    {
+      "name": "GCTI",
+      "rules": 89,
+      "licence": "Apache 2.0"
+    },
+    {
+      "name": "Trellix ARC",
+      "rules": 40,
+      "licence": "Apache 2.0"
+    },
+    {
+      "name": "Telekom Security",
+      "rules": 6,
+      "licence": "MIT"
+    },
+    {
+      "name": "Volexity",
+      "rules": 139,
+      "licence": "BSD 2-Clause"
+    },
+    {
+      "name": "Dr4k0nia",
+      "rules": 2,
+      "licence": "Detection Rule License 1.1"
+    },
+    {
+      "name": "Elceef",
+      "rules": 16,
+      "licence": "MIT"
+    },
+    {
+      "name": "Cod3nym",
+      "rules": 6,
+      "licence": "Detection Rule License 1.1"
+    },
+    {
+      "name": "DitekSHen",
+      "rules": 575,
+      "licence": "BSD 2-Clause"
+    },
+    {
+      "name": "WithSecureLabs",
+      "rules": 17,
+      "licence": "BSD 2-Clause"
+    },
+    {
+      "name": "SEKOIA",
+      "rules": 619,
+      "licence": "Detection Rule License 1.1"
+    },
+    {
+      "name": "Synacktiv",
+      "rules": 3,
+      "licence": "Detection Rule License 1.1"
+    },
+    {
+      "name": "Signature Base",
+      "rules": 1010,
+      "licence": "Detection Rule License 1.1"
+    }
+  ]
+}

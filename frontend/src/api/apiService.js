@@ -5,10 +5,23 @@
 // (Safari/ITP), and can use SameSite=Lax. Setting REACT_APP_SVC_URL to an absolute URL
 // still works but puts the API on another origin, which forces the cross-site cookie mode
 // and keeps the Bearer fallback alive.
+import { trackRequest } from './activity';
+import { showToast } from '../utils/toast';
+
+// The practice's specialties changed (Practice Setup): charts and menus re-read which specialty
+// features are on (components/clinical/clinicalApi.js listens for this).
+const announceClinicalFeaturesChanged = () => {
+  try { window.dispatchEvent(new Event('aureoncare:clinical-features-changed')); } catch (_) { /* no window */ }
+};
+
 const API_BASE_URL = process.env.REACT_APP_SVC_URL || '/api';
 
 // True when the API shares the SPA's origin — the condition under which the session
 // cookie alone is sufficient and no token needs to be kept in JS-readable storage.
+// SEC-15: records that a portal session exists. Not a credential — the session itself is
+// in the HttpOnly ac_portal cookie.
+export const PORTAL_MARKER = 'portalSessionActive';
+
 const API_IS_SAME_ORIGIN = (() => {
   try {
     if (API_BASE_URL.startsWith('/')) return true;
@@ -33,6 +46,23 @@ const readCookie = (name) => {
   } catch (_) {
     return null;
   }
+};
+
+/**
+ * Headers for the PUBLIC endpoints — signup, invite acceptance, domain join.
+ *
+ * These are reached with no account, so they deliberately skip authenticatedFetch. But the
+ * API is same-origin, which means the browser attaches any session cookie the visitor
+ * already has WITHOUT being asked. verifyCsrf then sees a cookie-authenticated request and
+ * rejects it for want of a token — so registering a new subscription, or accepting an
+ * invite, failed with 403 for anyone who happened to be signed in or merely had a stale
+ * cookie. Sending the token when we have one keeps the protection and fixes the flow.
+ */
+const publicPostHeaders = () => {
+  const headers = { 'Content-Type': 'application/json' };
+  const csrf = readCookie('ac_csrf');
+  if (csrf) headers['X-CSRF-Token'] = csrf;
+  return headers;
 };
 
 const getAuthHeaders = () => {
@@ -77,7 +107,15 @@ const authenticatedFetch = async (url, options = {}) => {
       ...(options.headers || {})
     }
   };
-  return fetch(url, mergedOptions);
+  // Counted so the app can show that something is happening. Every request in the app
+  // funnels through here, which is why the indicator lives at this one line rather than in
+  // each of the ~846 buttons that can start one.
+  const settled = trackRequest(url);
+  try {
+    return await fetch(url, mergedOptions);
+  } finally {
+    settled();
+  }
 };
 
 /**
@@ -97,6 +135,21 @@ const authenticatedFetch = async (url, options = {}) => {
  */
 export const apiFetch = (path, options = {}) =>
   authenticatedFetch(`${API_BASE_URL}${path}`, options);
+
+/** Says what an appointment change did to money: a deposit asked for, or a no-show / late-cancellation fee. */
+const announceAppointmentMoney = (a) => {
+  if (!a || typeof a !== 'object') return a;
+  try {
+    if (a.deposit && a.deposit.amount) showToast('info', `Deposit of ${a.deposit.amount} requested${a.deposit.invoiceNumber ? ` on invoice ${a.deposit.invoiceNumber}` : ''}.`);
+    if (a.fee && a.fee.kind) {
+      const what = a.fee.kind === 'no_show' ? 'Missed-appointment fee' : 'Late-cancellation fee';
+      showToast('info', `${what} of ${a.fee.fee}${a.fee.depositKept ? ` (${a.fee.depositKept} kept from the deposit)` : ''}${a.fee.invoiceNumber ? ` invoiced on ${a.fee.invoiceNumber}` : ''}.`);
+    } else if (a.fee && a.fee.depositRefundDue) {
+      showToast('info', `Cancelled in good time: refund the deposit of ${a.fee.depositRefundDue}.`);
+    }
+  } catch (_) { /* informational only */ }
+  return a;
+};
 
 // API Service
 const api = {
@@ -127,7 +180,7 @@ const api = {
       error.response = { data: errorData };
       throw error;
     }
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   updateAppointment: async (id, data) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}`, {
@@ -136,7 +189,7 @@ const api = {
       body: JSON.stringify(data)
     });
     if (!response.ok) throw new Error('Failed to update appointment');
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   updateAppointmentStatus: async (id, status) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}/status`, {
@@ -145,7 +198,7 @@ const api = {
       body: JSON.stringify({ status })
     });
     if (!response.ok) throw new Error('Failed to update appointment status');
-    return response.json();
+    return announceAppointmentMoney(await response.json());
   },
   deleteAppointment: async (id) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/appointments/${id}`, {
@@ -248,7 +301,8 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to create preapproval');
+    // Show the server's reason (a missing patient, a bad date…) rather than a generic failure.
+    if (!response.ok) { const d = await response.json().catch(() => ({})); throw new Error(d.error || d.message || 'Failed to create preapproval'); }
     return response.json();
   },
   updatePreapproval: async (id, data) => {
@@ -257,7 +311,7 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to update preapproval');
+    if (!response.ok) { const d = await response.json().catch(() => ({})); throw new Error(d.error || d.message || 'Failed to update preapproval'); }
     return response.json();
   },
   deletePreapproval: async (id) => {
@@ -425,6 +479,19 @@ const api = {
     }
     return response.json();
   },
+  // ERA auto-fetch from the clearinghouse mailbox (services/era on the server).
+  fetchEras: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/fetch`, { method: 'POST' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not fetch ERAs');
+    return body;
+  },
+  getEraFetches: async (limit = 20) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/fetches?limit=${limit}`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load ERA fetches');
+    return body;
+  },
   generate835File: async (paymentPostingId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/edi/835/generate/${paymentPostingId}`, {
       method: 'POST',
@@ -439,8 +506,22 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(options)
     });
-    if (!response.ok) throw new Error('Failed to generate 837 file');
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      // 422: details the claim file needs (practice NPI/EIN, member ID, per-line charges...).
+      const err = new Error(body.missing && body.missing.length ? `The claim is missing: ${body.missing.join('; ')}` : (body.error || 'Failed to generate 837 file'));
+      err.missing = body.missing || [];
+      throw err;
+    }
     return response.json();
+  },
+  downloadAdaClaimForm: async (claimId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/claims/${claimId}/ada-form.pdf`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || 'Failed to build the ADA claim form');
+    }
+    return response.blob();
   },
   submit837ToClearinghouse: async (claimId, options = {}) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/edi/837/submit/${claimId}`, {
@@ -482,14 +563,26 @@ const api = {
     const response = await authenticatedFetch(`${API_BASE_URL}/notifications/${id}`, {
       method: 'DELETE'
     });
-    if (!response.ok) throw new Error('Failed to delete notification');
+    // A 404 means the notification is already gone — another tab cleared it, or the list
+    // in this tab is stale. That is the outcome the user asked for, so report success and
+    // let the caller drop it from the list. Treating it as an error left the row on screen
+    // with "Failed to delete notification" in the console and no way to get rid of it.
+    if (response.status === 404) return { success: true, alreadyGone: true };
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to delete notification');
+    }
     return response.json();
   },
   clearAllNotifications: async () => {
     const response = await authenticatedFetch(`${API_BASE_URL}/notifications`, {
       method: 'DELETE'
     });
-    if (!response.ok) throw new Error('Failed to clear notifications');
+    if (response.status === 404) return { success: true, alreadyGone: true };
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to clear notifications');
+    }
     return response.json();
   },
 
@@ -511,6 +604,16 @@ const api = {
       console.error('Error reading session token:', error);
     }
     return headers;
+  },
+  // A person's own WhatsApp alerts (staff or portal patient; same dual sign-in as messaging).
+  whatsappMe: async (method = 'GET', path = '', body) => {
+    const response = await fetch(`${API_BASE_URL}/whatsapp/me${path}`, {
+      method, credentials: 'include', headers: api._messagingHeaders(),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { const e = new Error(data.error || 'WhatsApp alerts are unavailable just now'); e.status = response.status; e.code = data.code; throw e; }
+    return data;
   },
   _messagingFetch: async (path, options = {}, errorMessage = 'Messaging request failed') => {
     const response = await fetch(`${API_BASE_URL}/messages${path}`, {
@@ -589,7 +692,10 @@ const api = {
   // routers — so each call picks its path from the credential actually held.
   _hasPortalSession: () => {
     try {
-      return Boolean(sessionStorage.getItem('portalSessionToken') && !sessionStorage.getItem('token'));
+      // SEC-15: the portal session itself is in an HttpOnly cookie; this marker only
+      // records that one exists. The token is present only in the cross-origin fallback.
+      const portal = sessionStorage.getItem(PORTAL_MARKER) || sessionStorage.getItem('portalSessionToken');
+      return Boolean(portal && !sessionStorage.getItem('token'));
     } catch {
       return false;
     }
@@ -602,7 +708,7 @@ const api = {
    */
   getPatientFormRequests: async (patientId) => {
     if (api._hasPortalSession()) {
-      const response = await fetch(`${API_BASE_URL}/patient-portal/${patientId}/form-requests`, {
+      const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/form-requests`, {
         headers: api._getPortalAuthHeader(),
       });
       if (!response.ok) throw new Error('Failed to load requested forms');
@@ -617,8 +723,8 @@ const api = {
     const url = usePortal
       ? `${API_BASE_URL}/patient-portal/${patientId}/medical-records/${recordId}/attachments/${attachmentId}`
       : `${API_BASE_URL}/medical-records/${recordId}/attachments/${attachmentId}`;
-    const response = await fetch(url, {
-      headers: usePortal ? api._getPortalAuthHeader() : getAuthHeaders(),
+    const response = await authenticatedFetch(url, {
+      headers: usePortal ? api._getPortalAuthHeader() : {},
     });
     if (!response.ok) throw new Error('Failed to download document');
     return response.blob();
@@ -630,8 +736,8 @@ const api = {
     const url = usePortal
       ? `${API_BASE_URL}/patient-portal/${patientId}/form-requests/${submissionId}/document`
       : `${API_BASE_URL}/form-management/submissions/${submissionId}/document`;
-    const response = await fetch(url, {
-      headers: usePortal ? api._getPortalAuthHeader() : getAuthHeaders(),
+    const response = await authenticatedFetch(url, {
+      headers: usePortal ? api._getPortalAuthHeader() : {},
     });
     if (!response.ok) throw new Error('Failed to download document');
     return response.blob();
@@ -643,11 +749,9 @@ const api = {
     const url = usePortal
       ? `${API_BASE_URL}/patient-portal/${patientId}/form-requests/${submissionId}/acknowledge`
       : `${API_BASE_URL}/form-management/submissions/${submissionId}/acknowledge`;
-    const response = await fetch(url, {
+    const response = await authenticatedFetch(url, {
       method: 'POST',
-      headers: usePortal
-        ? { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() }
-        : getAuthHeaders(),
+      headers: usePortal ? api._getPortalAuthHeader() : {},
     });
     if (!response.ok) {
       const detail = await response.json().catch(() => ({}));
@@ -765,7 +869,23 @@ const api = {
   // Providers
   getProviders: async () => {
     const response = await authenticatedFetch(`${API_BASE_URL}/providers`);
-    if (!response.ok) throw new Error('Failed to fetch providers');
+    if (!response.ok) {
+      // The server distinguishes "not linked to a practice" from a generic failure;
+      // discarding the body turned that into an unactionable "Failed to fetch providers".
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.message || body.error || 'Failed to fetch providers');
+    }
+    return response.json();
+  },
+  // Every active provider in the practice, for a booking screen's dropdown. getProviders
+  // is the MANAGEMENT list and returns only the caller's own record when they are a
+  // doctor, which left a doctor unable to book a colleague.
+  getBookableProviders: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/providers/bookable`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.message || body.error || 'Failed to fetch bookable providers');
+    }
     return response.json();
   },
   getProvider: async (id) => {
@@ -810,11 +930,35 @@ const api = {
       // are not failures the user can act on if they never see them.
       const data = await response.json().catch(() => ({}));
       const err = new Error(data.error || 'Failed to login');
+      err.status = response.status;
+      err.patientAccount = Boolean(data.patientAccount);
+      err.locked = Boolean(data.locked);
       err.mfaRequired = Boolean(data.mfaRequired);
       err.mfaEnrolmentRequired = Boolean(data.mfaEnrolmentRequired);
+      err.enrolmentToken = data.enrolmentToken || null;
       throw err;
     }
-    return response.json();
+    return api._storePortalSessionToken(await response.json());
+  },
+  // 2FA set-up during sign-in (a practice that requires it, an account without it). Both calls
+  // carry the ticket from the refused sign-in, not a session; the second returns the session.
+  mfaSetupAtSignIn: async (enrolmentToken) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/setup-at-sign-in`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrolmentToken }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'Could not start two-factor set-up'); e.status = r.status; throw e; }
+    return data;
+  },
+  mfaFinishSetupAtSignIn: async (enrolmentToken, code) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/setup-at-sign-in/verify`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enrolmentToken, code }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'That code is not valid'); e.status = r.status; throw e; }
+    return api._storePortalSessionToken(data);
   },
   changePassword: async (currentPassword, newPassword) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/auth/change-password`, {
@@ -860,6 +1004,27 @@ const api = {
   // never enters JavaScript.
   // `inviteToken` binds the new account to the inviting practice. Without it an OAuth
   // signup has no practice and lands in an empty workspace.
+  // A refused Google/Microsoft sign-in, keeping the 2FA step the server asked for: a code
+  // (mfaTicket) or set-up (enrolmentToken). The provider's one-time code cannot be sent again.
+  _socialSignInError: (status, e, fallback) => {
+    const err = new Error((e.error || fallback) + (e.providerError ? ` [${e.providerError}]` : ''));
+    err.status = status;
+    err.mfaRequired = Boolean(e.mfaRequired);
+    err.mfaTicket = e.mfaTicket || null;
+    err.mfaEnrolmentRequired = Boolean(e.mfaEnrolmentRequired);
+    err.enrolmentToken = e.enrolmentToken || null;
+    return err;
+  },
+  /** The code step after a Google/Microsoft sign-in, for an account with 2FA on. */
+  mfaCodeAtSignIn: async (mfaTicket, code) => {
+    const r = await fetch(`${API_BASE_URL}/auth/mfa/code-at-sign-in`, {
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mfaTicket, code }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'That code is not valid'); e.status = r.status; e.locked = Boolean(data.locked); throw e; }
+    return api._storePortalSessionToken(data);
+  },
   exchangeGoogleCode: async (code, redirectUri, inviteToken) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/auth/oauth/google/exchange`, {
       method: 'POST',
@@ -867,9 +1032,11 @@ const api = {
     });
     if (!response.ok) {
       const e = await response.json().catch(() => ({}));
-      throw new Error(e.error || 'Google sign-in failed');
+      // providerError is the short OAuth/AADSTS code. Showing it turns an unactionable
+      // "try again" into something whoever configured the app can look up.
+      throw api._socialSignInError(response.status, e, 'Google sign-in failed');
     }
-    return response.json();
+    return api._storePortalSessionToken(await response.json());
   },
   exchangeMicrosoftCode: async (code, redirectUri, codeVerifier, inviteToken) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/auth/oauth/microsoft/exchange`, {
@@ -878,30 +1045,13 @@ const api = {
     });
     if (!response.ok) {
       const e = await response.json().catch(() => ({}));
-      throw new Error(e.error || 'Microsoft sign-in failed');
+      // providerError is the short OAuth/AADSTS code. Showing it turns an unactionable
+      // "try again" into something whoever configured the app can look up.
+      throw api._socialSignInError(response.status, e, 'Microsoft sign-in failed');
     }
-    return response.json();
+    return api._storePortalSessionToken(await response.json());
   },
 
-  socialLogin: async (provider, providerId, accessToken, email, firstName, lastName, profileData) => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/auth/social-login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider, providerId, accessToken, email, firstName, lastName, profileData })
-    });
-    if (!response.ok) throw new Error('Failed to login with social account');
-    return response.json();
-  },
-  socialRegister: async (provider, providerId, accessToken, email, firstName, lastName, profileData) => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/auth/social-register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider, providerId, accessToken, email, firstName, lastName, profileData })
-    });
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Registration failed');
-    return data;
-  },
 
   // Telehealth
   getTelehealthSessions: async () => {
@@ -1032,9 +1182,13 @@ const api = {
   },
 
   // Patient Portal
-  // Returns the current portal session token from sessionStorage (set after login).
+  // SEC-15: a browser normally authenticates to the portal with the HttpOnly ac_portal
+  // cookie, which authenticatedFetch sends along with the CSRF header. A Bearer token is
+  // added only in the cross-origin deployment, where the token is the fallback for
+  // browsers that block third-party cookies (the same exception as the staff JWT).
   _getPortalAuthHeader: () => {
-    const token = sessionStorage.getItem('portalSessionToken');
+    let token = null;
+    try { token = sessionStorage.getItem('portalSessionToken'); } catch { /* unavailable */ }
     return token ? { Authorization: `Bearer ${token}` } : {};
   },
   // SEC-20: portal authorization-code exchange. The browser holds only a single-use code;
@@ -1065,15 +1219,6 @@ const api = {
     }
     return response.json();
   },
-  registerPatientPortal: async (patientId, email, password) => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ patientId, email, password })
-    });
-    if (!response.ok) throw new Error('Failed to register patient portal');
-    return response.json();
-  },
   getPatientAppointments: async (patientId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/appointments`, {
       headers: { ...api._getPortalAuthHeader() }
@@ -1087,7 +1232,14 @@ const api = {
       headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to update appointment');
+    if (!response.ok) {
+      const d = await response.json().catch(() => ({}));
+      const err = new Error(d.error || 'Failed to update appointment');
+      err.status = response.status;
+      if (d.code) err.code = d.code;
+      if (d.conflictType) err.conflictType = d.conflictType;
+      throw err;
+    }
     return response.json();
   },
   deletePatientAppointment: async (patientId, appointmentId) => {
@@ -1097,6 +1249,62 @@ const api = {
     });
     if (!response.ok) throw new Error('Failed to delete appointment');
     return response.json();
+  },
+  portalGetInvoices: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) throw new Error('Failed to load bills');
+    return response.json();
+  },
+  portalSuperbill: async (patientId, invoiceId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/superbill`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the superbill'); }
+    return response.blob();
+  },
+  portalGetPart2: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/part2`, { headers: { ...api._getPortalAuthHeader() } });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load your consents');
+    return body;
+  },
+  portalRevokePart2Consent: (patientId, consentId) => api._portalCardCall(`${patientId}/part2/consents/${consentId}/revoke`, 'POST', {}, 'Could not revoke the consent'),
+  portalSignPart2Consent: (patientId, body) => api._portalCardCall(`${patientId}/part2/consents`, 'POST', body, 'Could not save the consent'),
+  portalInvoicePdf: async (patientId, invoiceId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pdf`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the invoice'); }
+    return response.blob();
+  },
+  portalStatement: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/statement`, { headers: { ...api._getPortalAuthHeader() } });
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Could not build the statement'); }
+    return response.blob();
+  },
+  // Saved cards and autopay (cards stay at Stripe, on the practice's own account).
+  portalListCards: async (patientId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/cards`, { headers: { ...api._getPortalAuthHeader() } });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not load your saved cards');
+    return body;
+  },
+  _portalCardCall: async (path, method, payload, fallback) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${path}`, {
+      method, headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() }, body: JSON.stringify(payload || {}),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || fallback);
+    return body;
+  },
+  portalStartCardSetup: (patientId) => api._portalCardCall(`${patientId}/cards/setup`, 'POST', {}, 'Could not start adding a card'),
+  portalRemoveCard: (patientId, cardId) => api._portalCardCall(`${patientId}/cards/${encodeURIComponent(cardId)}`, 'DELETE', {}, 'Could not remove the card'),
+  portalPayWithSavedCard: (patientId, invoiceId, cardId) => api._portalCardCall(`${patientId}/invoices/${invoiceId}/pay-saved`, 'POST', { paymentMethodId: cardId }, 'Could not take the payment'),
+  portalEnableAutopay: (patientId, cardId) => api._portalCardCall(`${patientId}/autopay`, 'PUT', { paymentMethodId: cardId, consent: true }, 'Could not turn on automatic payment'),
+  portalDisableAutopay: (patientId) => api._portalCardCall(`${patientId}/autopay`, 'DELETE', {}, 'Could not turn off automatic payment'),
+  portalPayInvoice: async (patientId, invoiceId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/invoices/${invoiceId}/pay`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', ...api._getPortalAuthHeader() },
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Could not start the payment');
+    return body;
   },
   getPatientProfile: async (patientId) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/profile`, {
@@ -1121,6 +1329,88 @@ const api = {
     if (!response.ok) throw new Error('Failed to fetch patient medical records');
     return response.json();
   },
+  // ── Portal data (patient session only; see routes/patient-portal.js) ──────────────
+  // The portal used to read staff routes, which refuse a patient session (401/403).
+  _portalCall: async (patientId, path, { method = 'GET', body, fail = 'Request failed' } = {}) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}${path}`, {
+      method,
+      headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...api._getPortalAuthHeader() },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const err = new Error(data.message || data.error || fail);
+      err.status = response.status;
+      if (data.code) err.code = data.code;                         // e.g. notice_period, not_allowed
+      if (data.conflictType) err.conflictType = data.conflictType; // provider | patient | hours
+      if (data.field) err.field = data.field;                      // which input to fix
+      if (data.blockers) err.blockers = data.blockers;             // account deletion: why not yet
+      if (data.fieldErrors) err.fieldErrors = data.fieldErrors;   // a form's per-question problems
+      throw err;
+    }
+    return response.json();
+  },
+  portalGetSickNotePdf: async (patientId, noteId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/sick-notes/${encodeURIComponent(noteId)}/pdf`, {
+      headers: { ...api._getPortalAuthHeader() },
+    });
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'Failed to load the sick note'); }
+    return r.blob();
+  },
+  portalGetSickNoteRequests: (patientId) => api._portalCall(patientId, '/sick-note-requests', { fail: 'Failed to load your requests' }),
+  portalRequestSickNote: (patientId, body) => api._portalCall(patientId, '/sick-note-requests', { method: 'POST', body, fail: 'Could not send your request' }),
+  portalCancelSickNoteRequest: (patientId, requestId) => api._portalCall(patientId, `/sick-note-requests/${encodeURIComponent(requestId)}/cancel`, { method: 'POST', body: {}, fail: 'Could not cancel the request' }),
+  portalGetSickNotes: (patientId) => api._portalCall(patientId, '/sick-notes', { fail: 'Failed to load sick notes' }),
+  portalGetSickNoteDocument: (patientId, noteId) => api._portalCall(patientId, `/sick-notes/${encodeURIComponent(noteId)}/document`, { fail: 'Failed to load the sick note' }),
+  portalGetDiagnoses: (patientId) => api._portalCall(patientId, '/diagnoses', { fail: 'Failed to load diagnoses' }),
+  portalGetActivePrescriptions: (patientId) => api._portalCall(patientId, '/prescriptions/active', { fail: 'Failed to load prescriptions' }),
+  portalGetPharmacies: (patientId) => api._portalCall(patientId, '/pharmacies', { fail: 'Failed to load pharmacies' }),
+  portalGetPreferredPharmacies: (patientId) => api._portalCall(patientId, '/pharmacies/preferred', { fail: 'Failed to load preferred pharmacies' }),
+  portalAddPreferredPharmacy: (patientId, pharmacyId, isPreferred = true) =>
+    api._portalCall(patientId, '/pharmacies/preferred', { method: 'POST', body: { pharmacyId, isPreferred }, fail: 'Failed to save pharmacy' }),
+  portalGetProviders: (patientId) => api._portalCall(patientId, '/providers', { fail: 'Failed to load providers' }),
+  portalGetAppointmentTypes: (patientId) => api._portalCall(patientId, '/appointment-types', { fail: 'Failed to load appointment types' }),
+  portalGetInsurancePayers: (patientId) => api._portalCall(patientId, '/insurance-payers', { fail: 'Failed to load insurance payers' }),
+  // Medicine names from the shared catalogue, for "current medications" on a form.
+  portalSearchMedications: (patientId, query) => api._portalCall(patientId, `/medications/search?q=${encodeURIComponent(query)}`, { fail: 'Failed to search medications' }),
+  portalGetOfferings: (patientId, { featured } = {}) =>
+    api._portalCall(patientId, `/offerings${featured ? '?featured=true' : ''}`, { fail: 'Failed to load services' }),
+  portalBookAppointment: (patientId, data) =>
+    api._portalCall(patientId, '/appointments', { method: 'POST', body: data, fail: 'Failed to book appointment' }),
+  // Free times on one day, by the same rules as booking and rescheduling (practice clock time).
+  // appointmentId when rescheduling: that appointment's length, and it never blocks its own time.
+  portalGetAppointmentSlots: (patientId, { providerId, date, appointmentId, appointmentType } = {}) => {
+    const q = new URLSearchParams({ provider_id: providerId, date });
+    if (appointmentId) q.set('appointment_id', appointmentId);
+    if (appointmentType) q.set('appointment_type', appointmentType);
+    return api._portalCall(patientId, `/appointment-slots?${q.toString()}`, { fail: 'Failed to load available times' });
+  },
+  portalGetAccountDeletion: (patientId) => api._portalCall(patientId, '/account/deletion', { fail: 'Failed to load the deletion summary' }),
+  portalDeleteAccount: (patientId, data) =>
+    api._portalCall(patientId, '/account/delete', { method: 'POST', body: data, fail: 'Failed to delete the account' }),
+  // Move an appointment: { start_time: 'YYYY-MM-DD HH:MM:SS', provider_id?, reason? }.
+  portalRescheduleAppointment: (patientId, appointmentId, data) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/reschedule`, { method: 'POST', body: data, fail: 'Failed to reschedule appointment' }),
+  // { reason? } → { appointment, fee?: { amount, invoiceId } }. 403 code 'notice_period' / 'not_allowed'.
+  portalCancelAppointment: (patientId, appointmentId, data = {}) =>
+    api._portalCall(patientId, `/appointments/${appointmentId}/cancel`, { method: 'POST', body: data, fail: 'Failed to cancel appointment' }),
+  portalGetWaitlist: (patientId) => api._portalCall(patientId, '/waitlist', { fail: 'Failed to load waitlist' }),
+  portalAddToWaitlist: (patientId, data) =>
+    api._portalCall(patientId, '/waitlist', { method: 'POST', body: data, fail: 'Failed to add to waitlist' }),
+  portalRemoveFromWaitlist: (patientId, entryId) =>
+    api._portalCall(patientId, `/waitlist/${entryId}`, { method: 'DELETE', fail: 'Failed to remove from waitlist' }),
+  portalGetNotificationPreferences: (patientId) =>
+    api._portalCall(patientId, '/notification-preferences', { fail: 'Failed to load notification preferences' }),
+  portalSetNotificationPreference: (patientId, channelType, isEnabled, contactInfo) =>
+    api._portalCall(patientId, '/notification-preferences', {
+      method: 'PUT', body: { channel_type: channelType, is_enabled: isEnabled, contact_info: contactInfo || null },
+      fail: 'Failed to save notification preference' }),
+  portalGetFormRequest: (patientId, submissionId) =>
+    api._portalCall(patientId, `/form-requests/${encodeURIComponent(submissionId)}`, { fail: 'Failed to load the form' }),
+  portalSubmitForm: (patientId, submissionId, formData) =>
+    api._portalCall(patientId, `/form-requests/${submissionId}`, { method: 'PUT', body: { form_data: formData }, fail: 'Failed to submit form' }),
+  portalChangePassword: (patientId, currentPassword, newPassword) =>
+    api._portalCall(patientId, '/change-password', { method: 'POST', body: { currentPassword, newPassword }, fail: 'Failed to change password' }),
   linkSocialToPatient: async (patientId, provider, providerId, accessToken, refreshToken, profileData) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/patient-portal/${patientId}/link-social`, {
       method: 'POST',
@@ -1148,6 +1438,34 @@ const api = {
     const response = await authenticatedFetch(url);
     if (!response.ok) throw new Error('Failed to fetch roles');
     return response.json();
+  },
+
+  // Creating a role was attempted through PUT /api/permissions/:role, which looks the role
+  // up in `roles` BEFORE writing its permissions — so for a role that does not exist yet it
+  // answered 404 and "Create Custom Role" never once worked. POST /api/roles is the
+  // endpoint that actually creates one.
+  createRole: async ({ name, displayName, description }) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/roles`, {
+      method: 'POST',
+      body: JSON.stringify({ name, display_name: displayName || name, description: description || null }),
+    });
+    if (!response.ok) {
+      const e = await response.json().catch(() => ({}));
+      throw new Error(e.error || 'Failed to create role');
+    }
+    return response.json();
+  },
+  // By id, which is what DELETE /api/roles/:id takes. There was no deleteRole in this file
+  // at all, so the delete button called `undefined` and reported a generic failure.
+  deleteRole: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/roles/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) {
+      const e = await response.json().catch(() => ({}));
+      throw new Error(e.error || 'Failed to delete role');
+    }
+    return response.json().catch(() => ({ deleted: true }));
   },
 
   // Permissions
@@ -1796,6 +2114,239 @@ const api = {
     return response.json();
   },
 
+  // Locations (sites)
+  //
+  // The server answers a refused write with { error: <code>, message: <what to do> } —
+  // a site cannot be deleted while history references it, and the primary site cannot be
+  // deleted or deactivated. Surface `message` first so the UI shows the remedy rather
+  // than a generic failure.
+  getLocations: async ({ includeInactive = false, type } = {}) => {
+    const params = new URLSearchParams();
+    if (includeInactive) params.set('includeInactive', 'true');
+    if (type) params.set('type', type);
+    const qs = params.toString();
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations${qs ? `?${qs}` : ''}`);
+    if (!response.ok) throw new Error('Failed to fetch locations');
+    return response.json();
+  },
+  getPrimaryLocation: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations/primary`);
+    if (response.status === 404) return null; // tenant has no primary site yet
+    if (!response.ok) throw new Error('Failed to fetch primary location');
+    return response.json();
+  },
+  getLocation: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations/${id}`);
+    if (!response.ok) throw new Error('Failed to fetch location');
+    return response.json();
+  },
+  createLocation: async (data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations`, {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to create location');
+    }
+    return response.json();
+  },
+  updateLocation: async (id, data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to update location');
+    }
+    return response.json();
+  },
+  makeLocationPrimary: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations/${id}/make-primary`, {
+      method: 'POST'
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to set primary location');
+    }
+    return response.json();
+  },
+  deleteLocation: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/locations/${id}`, {
+      method: 'DELETE'
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to delete location');
+    }
+    return response.json();
+  },
+
+  // Practice setup — the specialty configuration wizard.
+  //
+  // getPracticeSetupState is read by the shell on load, not only by the wizard: the
+  // hidden-module list and the terminology overrides come from there. It is readable by
+  // any authenticated user; everything else is admin-only.
+  getPracticeSetupState: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/practice-setup/state`);
+    if (!response.ok) return null; // no tenant, or not configured — the shell carries on
+    return response.json();
+  },
+  savePracticeSetupState: async (data) => {
+    const out = await api._setupWrite('PUT', '/practice-setup/state', data, 'save setup state');
+    if (data && data.specialtyCodes) announceClinicalFeaturesChanged();
+    return out;
+  },
+  getSpecialties: async (lang) => api._setupRead(`/practice-setup/specialties${lang ? `?lang=${encodeURIComponent(lang)}` : ''}`),
+  getSpecialtyPacks: async () => api._setupRead('/practice-setup/packs'),
+  getPackFootprint: async (code) => api._setupRead(`/practice-setup/footprint?code=${encodeURIComponent(code)}`),
+  // strategy: 'add' | 'replace' when the practice already applied a pack; language: the
+  // language the pack's services, forms and categories are written in (de, fr, es, ar, en).
+  previewSpecialtyPack: async (specialtyCodes, { strategy, language } = {}) =>
+    api._setupWrite('POST', '/practice-setup/preview', { specialtyCodes, strategy, language }, 'preview the pack'),
+  // Applying a pack sets the practice's specialties, which switch specialty features on (charts, menus).
+  applySpecialtyPack: async (specialtyCodes, { mode = 'seed', acknowledgeUnreviewed = false, strategy, language } = {}) => {
+    const out = await api._setupWrite('POST', '/practice-setup/apply',
+      { specialtyCodes, mode, acknowledgeUnreviewed, strategy, language }, 'apply the pack');
+    announceClinicalFeaturesChanged();
+    return out;
+  },
+  setPinnedModules: async (pinnedModules) =>
+    api._setupWrite('PUT', '/practice-setup/modules', { pinnedModules }, 'update module visibility'),
+  setTerminology: async (terminology) =>
+    api._setupWrite('PUT', '/practice-setup/terminology', { terminology }, 'update terminology'),
+
+  _setupRead: async (path) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}${path}`);
+    if (!response.ok) {
+      const e = await response.json().catch(() => ({}));
+      const err = new Error(e.message || e.error || 'Request failed');
+      err.code = e.error;
+      throw err;
+    }
+    return response.json();
+  },
+  _setupWrite: async (method, path, data, what) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}${path}`, {
+      method, body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const e = await response.json().catch(() => ({}));
+      const err = new Error(e.message || e.error || `Failed to ${what}`);
+      err.code = e.error;
+      err.errors = e.errors;
+      err.reviewStatus = e.reviewStatus;
+      throw err;
+    }
+    return response.json();
+  },
+
+  // Medical camps
+  //
+  // The camp API answers a refused action with { error: <code>, message: <what to do> } and,
+  // for a lifecycle change, a `blockers` array naming every outstanding requirement at
+  // once. Surface `message` first; show `blockers` where there is room for a list.
+  getCamps: async ({ status, from, to, locationId } = {}) => {
+    const p = new URLSearchParams();
+    if (status) p.set('status', status);
+    if (from) p.set('from', from);
+    if (to) p.set('to', to);
+    if (locationId) p.set('locationId', locationId);
+    const qs = p.toString();
+    const response = await authenticatedFetch(`${API_BASE_URL}/camps${qs ? `?${qs}` : ''}`);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.message || error.error || 'Failed to fetch camps');
+    }
+    return response.json();
+  },
+  getCamp: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/camps/${id}`);
+    if (!response.ok) throw new Error('Failed to fetch camp');
+    return response.json();
+  },
+  getCampReadiness: async (id, to) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/camps/${id}/readiness${to ? `?to=${to}` : ''}`);
+    if (!response.ok) throw new Error('Failed to check camp readiness');
+    return response.json();
+  },
+  createCamp: async (data) => api._campWrite('POST', '/camps', data, 'create camp'),
+  updateCamp: async (id, data) => api._campWrite('PUT', `/camps/${id}`, data, 'update camp'),
+  setCampStatus: async (id, status) => api._campWrite('POST', `/camps/${id}/status`, { status }, 'change camp status'),
+  deleteCamp: async (id) => api._campWrite('DELETE', `/camps/${id}`, undefined, 'delete camp'),
+
+  getCampServices: async (id) => api._campRead(`/camps/${id}/services`),
+  addCampService: async (id, data) => api._campWrite('POST', `/camps/${id}/services`, data, 'add service'),
+  removeCampService: async (serviceId) => api._campWrite('DELETE', `/camps/services/${serviceId}`, undefined, 'remove service'),
+
+  getCampStaff: async (id) => api._campRead(`/camps/${id}/staff`),
+  getCampStaffConflicts: async (id, userId) => api._campRead(`/camps/${id}/staff/conflicts?userId=${userId}`),
+  addCampStaff: async (id, data) => api._campWrite('POST', `/camps/${id}/staff`, data, 'roster staff'),
+  removeCampStaff: async (staffId) => api._campWrite('DELETE', `/camps/staff/${staffId}`, undefined, 'remove staff'),
+
+  getCampStations: async (id) => api._campRead(`/camps/${id}/stations`),
+  addCampStation: async (id, data) => api._campWrite('POST', `/camps/${id}/stations`, data, 'add station'),
+  updateCampStation: async (stationId, data) => api._campWrite('PUT', `/camps/stations/${stationId}`, data, 'update station'),
+  removeCampStation: async (stationId) => api._campWrite('DELETE', `/camps/stations/${stationId}`, undefined, 'delete station'),
+
+  getCampAllocations: async (id) => api._campRead(`/camps/${id}/allocations`),
+  getCampCost: async (id) => api._campRead(`/camps/${id}/cost`),
+  issueCampStock: async (id, data) => api._campWrite('POST', `/camps/${id}/allocations`, data, 'issue stock'),
+  reconcileCampStock: async (allocId, data) => api._campWrite('POST', `/camps/allocations/${allocId}/reconcile`, data, 'reconcile stock'),
+
+  getCampBoard: async (id) => api._campRead(`/camps/${id}/board`),
+  getCampStationQueue: async (stationId) => api._campRead(`/camps/stations/${stationId}/queue`),
+  startCampVisit: async (visitId) => api._campWrite('POST', `/camps/visits/${visitId}/start`, {}, 'start visit'),
+  completeCampVisit: async (visitId, data) => api._campWrite('POST', `/camps/visits/${visitId}/complete`, data, 'complete visit'),
+
+  registerCampAttendee: async (data) => api._campWrite('POST', '/camp-registrations', data, 'register attendee'),
+  getCampRegistrations: async (campId, { status, q, promoted } = {}) => {
+    const p = new URLSearchParams({ campId });
+    if (status) p.set('status', status);
+    if (q) p.set('q', q);
+    if (promoted !== undefined) p.set('promoted', String(promoted));
+    return api._campRead(`/camp-registrations?${p.toString()}`);
+  },
+  getCampRegistration: async (id) => api._campRead(`/camp-registrations/${id}`),
+  updateCampRegistration: async (id, data) => api._campWrite('PUT', `/camp-registrations/${id}`, data, 'update registration'),
+  recordCampConsent: async (id, data = {}) => api._campWrite('POST', `/camp-registrations/${id}/consent`, data, 'record consent'),
+  setCampRegistrationStatus: async (id, status) => api._campWrite('POST', `/camp-registrations/${id}/status`, { status }, 'update status'),
+  matchCampRegistration: async (id) => api._campRead(`/camp-registrations/${id}/match`),
+  promoteCampRegistration: async (id, data = {}) => api._campWrite('POST', `/camp-registrations/${id}/promote`, data, 'promote registration'),
+  queueCampAttendee: async (id, stationId) => api._campWrite('POST', `/camp-registrations/${id}/queue`, { stationId }, 'queue attendee'),
+
+  getCampReport: async (campId) => api._campRead(`/camp-reports/${campId}`),
+  // Aggregates only — the server refuses to put attendee data in this response.
+  getCampSponsorReport: async (campId) => api._campRead(`/camp-reports/${campId}/sponsor`),
+
+  _campRead: async (path) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}${path}`);
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      const err = new Error(error.message || error.error || 'Request failed');
+      err.code = error.error;
+      throw err;
+    }
+    return response.json();
+  },
+  _campWrite: async (method, path, data, what) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}${path}`, {
+      method,
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      const err = new Error(error.message || error.error || `Failed to ${what}`);
+      err.code = error.error;
+      err.blockers = error.blockers;
+      err.conflicts = error.conflicts;
+      err.references = error.references;
+      throw err;
+    }
+    return response.json();
+  },
+
   // Waitlist
   addToWaitlist: async (data) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/waitlist`, {
@@ -1961,7 +2512,11 @@ const api = {
       method: 'POST',
       body: JSON.stringify(settings)
     });
-    if (!response.ok) throw new Error(`Failed to save ${vendorType} settings`);
+    if (!response.ok) {
+      // Show the server's reason (e.g. "Submitter ID must be 2–15 letters or digits").
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to save ${vendorType} settings`);
+    }
     return response.json();
   },
   toggleVendorIntegration: async (vendorType, isEnabled) => {
@@ -1969,7 +2524,10 @@ const api = {
       method: 'PATCH',
       body: JSON.stringify({ is_enabled: isEnabled })
     });
-    if (!response.ok) throw new Error(`Failed to toggle ${vendorType}`);
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || `Failed to toggle ${vendorType}`);
+    }
     return response.json();
   },
   deleteVendorIntegrationSettings: async (vendorType) => {
@@ -1995,38 +2553,41 @@ const api = {
     return response.json();
   },
 
-  // Stripe Integration Settings
-  getStripeSettings: async () => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/stripe-settings`);
-    if (!response.ok) throw new Error('Failed to fetch Stripe settings');
-    return response.json();
-  },
-  saveStripeSettings: async (settings) => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/stripe-settings`, {
-      method: 'POST',
-      body: JSON.stringify(settings)
-    });
-    if (!response.ok) throw new Error('Failed to save Stripe settings');
-    return response.json();
-  },
-  toggleStripeIntegration: async (isEnabled) => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/stripe-settings/toggle`, {
-      method: 'PATCH',
-      body: JSON.stringify({ is_enabled: isEnabled })
-    });
-    if (!response.ok) throw new Error('Failed to toggle Stripe integration');
-    return response.json();
-  },
-  testStripeConnection: async () => {
-    const response = await authenticatedFetch(`${API_BASE_URL}/stripe-settings/test`, {
-      method: 'POST'
-    });
+
+  // AI integrations (bring-your-own-key, feature switches, human review)
+  aiRequest: async (path, options = {}) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/ai${path}`, options);
+    let body = null;
+    try { body = await response.json(); } catch (e) { body = null; }
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || 'Stripe connection test failed');
+      const err = new Error((body && (body.message || body.error)) || 'AI request failed');
+      err.code = body && body.error;
+      err.status = response.status;
+      throw err;
     }
-    return response.json();
+    return body;
   },
+  getAICatalog: () => api.aiRequest('/catalog'),
+  getAIProviders: () => api.aiRequest('/providers'),
+  saveAIProvider: (provider, settings) => api.aiRequest(`/providers/${provider}`, {
+    method: 'PUT', body: JSON.stringify(settings)
+  }),
+  toggleAIProvider: (provider, isEnabled) => api.aiRequest(`/providers/${provider}/toggle`, {
+    method: 'PATCH', body: JSON.stringify({ is_enabled: isEnabled })
+  }),
+  testAIProvider: (provider) => api.aiRequest(`/providers/${provider}/test`, { method: 'POST' }),
+  removeAIProviderKey: (provider) => api.aiRequest(`/providers/${provider}/key`, { method: 'DELETE' }),
+  getAIFeatures: () => api.aiRequest('/features'),
+  updateAIFeature: (key, settings) => api.aiRequest(`/features/${key}`, {
+    method: 'PATCH', body: JSON.stringify(settings)
+  }),
+  runAIFeature: (key, payload) => api.aiRequest(`/features/${key}/run`, {
+    method: 'POST', body: JSON.stringify(payload)
+  }),
+  getAISuggestions: (status = 'pending') => api.aiRequest(`/suggestions?status=${encodeURIComponent(status)}`),
+  reviewAISuggestion: (id, review) => api.aiRequest(`/suggestions/${id}/review`, {
+    method: 'POST', body: JSON.stringify(review)
+  }),
 
   // Lab Orders
   getLabOrders: async (filters = {}) => {
@@ -2499,7 +3060,7 @@ const api = {
   },
   getClinicSettings: async () => {
     const response = await authenticatedFetch(`${API_BASE_URL}/clinic-settings`);
-    if (!response.ok) throw new Error('Failed to fetch clinic settings');
+    if (!response.ok) throw new Error('Failed to fetch practice settings');
     return response.json();
   },
   saveClinicSettings: async (settings) => {
@@ -2507,7 +3068,10 @@ const api = {
       method: 'POST',
       body: JSON.stringify(settings)
     });
-    if (!response.ok) throw new Error('Failed to save clinic settings');
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.error || 'Failed to save practice settings');
+    }
     return response.json();
   },
   getWorkingHours: async () => {
@@ -2689,6 +3253,54 @@ const api = {
     });
     if (!response.ok) throw new Error('Failed to update invoice');
     return response.json();
+  },
+  // Self-service account deletion (staff). The portal twin is portalGetAccountDeletion / portalDeleteAccount.
+  // (deleteAccount, further down, is the chart-of-accounts call.)
+  getAccountDeletion: async () => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account/deletion`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Failed to load the deletion summary');
+    return body;
+  },
+  deleteMyAccount: async (data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/account`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw Object.assign(new Error(body.error || 'Failed to delete the account'), { status: response.status, field: body.field, blockers: body.blockers });
+    }
+    return body;
+  },
+  // Card payment link for what is owed (Stripe Checkout on the practice's own connected account).
+  // Cash / cheque / bank-transfer payments on an invoice (card payments come from Stripe).
+  getInvoicePayments: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`);
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to load the payments'), { status: response.status });
+    return body;
+  },
+  recordInvoicePayment: async (id, data) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to record the payment'), { status: response.status, field: body.field, code: body.code });
+    return body;
+  },
+  voidInvoicePayment: async (id, paymentId, reason) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/payments/${paymentId}/void`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to void the payment'), { status: response.status, code: body.code });
+    return body;
+  },
+  createInvoicePayLink: async (id) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}/pay-link`, { method: 'POST' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || 'Failed to create the pay link');
+    return body;
   },
   deleteBillingInvoice: async (id) => {
     const response = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${id}`, {
@@ -3524,6 +4136,36 @@ const api = {
     return r.json();
   },
 
+  // Fine-grained permissions for every module. One pair of endpoints, where the pattern
+  // these generalise had a pair per module and would have needed nine more.
+  getModulePermissions: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/permissions/modules`);
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.message || e.error || 'Failed to fetch module permissions');
+    }
+    return r.json();
+  },
+  updateModulePermission: async (data) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/permissions/modules`, {
+      method: 'PUT', body: JSON.stringify(data),
+    });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.message || e.error || 'Failed to update permission');
+    }
+    return r.json();
+  },
+  resetModulePermission: async ({ module, roleName, resource }) => {
+    const r = await authenticatedFetch(
+      `${API_BASE_URL}/permissions/modules/${encodeURIComponent(module)}/${encodeURIComponent(roleName)}/${encodeURIComponent(resource)}`,
+      { method: 'DELETE' });
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({}));
+      throw new Error(e.message || e.error || 'Failed to reset permission');
+    }
+    return r.json();
+  },
   getInventoryPermissions: async () => {
     const r = await authenticatedFetch(`${API_BASE_URL}/inventory/rbac/permissions`);
     if (!r.ok) throw new Error('Failed to fetch inventory permissions');
@@ -3627,31 +4269,39 @@ const api = {
   // ── Public provider booking (/book/<slug>) ─────────────────────────────────
   // These endpoints are open, but they still go through API_BASE_URL so the
   // page works when the frontend and backend are on different origins.
+  // SEC-30: the booking page has no session, so every public call names the practice by
+  // its booking slug (X-Booking-Slug). The server resolves the slug to the practice and
+  // only serves that link's own provider. Remembered from the config lookup, which every
+  // visit to /book/<slug> starts with.
+  _publicBookingSlug: null,
+  _publicBookingHeaders: () => (api._publicBookingSlug ? { 'X-Booking-Slug': api._publicBookingSlug } : {}),
   getPublicBookingConfig: async (slug) => {
+    api._publicBookingSlug = slug;
     const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/booking-config/slug/${encodeURIComponent(slug)}`);
     if (!r.ok) throw new Error('Provider not found or booking not available');
     return r.json();
   },
   getPublicAppointmentTypes: async (providerId) => {
-    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/appointment-types/${encodeURIComponent(providerId)}`);
+    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/appointment-types/${encodeURIComponent(providerId)}`, { headers: api._publicBookingHeaders() });
     if (!r.ok) throw new Error('Failed to fetch appointment types');
     return r.json();
   },
   getPublicAvailableDates: async (providerId, { startDate, endDate, appointmentTypeId }) => {
     const query = new URLSearchParams({ startDate, endDate, appointmentTypeId }).toString();
-    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/available-dates/${encodeURIComponent(providerId)}?${query}`);
+    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/available-dates/${encodeURIComponent(providerId)}?${query}`, { headers: api._publicBookingHeaders() });
     if (!r.ok) throw new Error('Failed to fetch available dates');
     return r.json();
   },
   getPublicAvailableSlots: async (providerId, { date, appointmentTypeId }) => {
     const query = new URLSearchParams({ date, appointmentTypeId }).toString();
-    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/slots/${encodeURIComponent(providerId)}?${query}`);
+    const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/slots/${encodeURIComponent(providerId)}?${query}`, { headers: api._publicBookingHeaders() });
     if (!r.ok) throw new Error('Failed to fetch available slots');
     return r.json();
   },
   bookPublicAppointment: async (payload) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/scheduling/book`, {
       method: 'POST',
+      headers: api._publicBookingHeaders(),
       body: JSON.stringify(payload)
     });
     if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error || 'Failed to book appointment'); }
@@ -3659,6 +4309,18 @@ const api = {
   },
 
   // SEC-15: re-fetch identity instead of persisting the user object in the browser.
+  // SEC-40: who a reloaded portal tab is signed in as, from the server (HttpOnly cookie).
+  getPortalSession: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/patient-portal/session`);
+    if (!r.ok) throw new Error('No portal session');
+    return r.json();
+  },
+  // SEC-40: a new browser session starts signed out — the server removes this browser's
+  // session cookies (HttpOnly, so JavaScript cannot). Other devices are unaffected.
+  endBrowserSession: async () => {
+    const r = await fetch(`${API_BASE_URL}/auth/session/end`, { method: 'POST', credentials: 'include' });
+    return r.ok;
+  },
   getCurrentUser: async () => {
     const r = await authenticatedFetch(`${API_BASE_URL}/auth/me`);
     if (!r.ok) throw new Error('Failed to fetch current user');
@@ -3682,16 +4344,38 @@ const api = {
     try {
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('portalSessionToken');
+      sessionStorage.removeItem(PORTAL_MARKER);
     } catch (e) {
       console.error('Failed to clear token:', e);
     }
+  },
+  // SEC-15: the server delivers the portal session as an HttpOnly cookie, so the token is
+  // NOT kept in JS-readable storage — only a marker saying a portal session exists. As
+  // with storeToken, the token itself is kept only in the cross-origin deployment, where
+  // a browser blocking third-party cookies could otherwise not authenticate at all.
+  storePortalSession: (sessionToken) => {
+    if (!sessionToken) return;
+    try {
+      sessionStorage.setItem(PORTAL_MARKER, '1');
+      if (!API_IS_SAME_ORIGIN) sessionStorage.setItem('portalSessionToken', sessionToken);
+    } catch (e) {
+      console.error('Failed to record portal session:', e);
+    }
+  },
+  // A login response carries portalSessionToken only when the account is a patient with
+  // portal access.
+  _storePortalSessionToken: (data) => {
+    if (data && data.portalSessionToken) api.storePortalSession(data.portalSessionToken);
+    return data;
   },
   // SEC-16: revoke the session server-side before dropping local state. Bumps the
   // account's token_version (invalidating this and any other clinician JWT) and clears
 
   // ── Self-serve signup (public — no auth header) ─────────────────────────────
-  signupPlans: async () => {
-    const r = await fetch(`${API_BASE_URL}/signup/plans`);
+  // country (two letters) picks each plan in that country's currency when the platform has it.
+  signupPlans: async (country) => {
+    const q = country && /^[A-Za-z]{2}$/.test(country) ? `?country=${encodeURIComponent(country.toUpperCase())}` : '';
+    const r = await fetch(`${API_BASE_URL}/signup/plans${q}`);
     if (!r.ok) throw new Error('Failed to load plans');
     return r.json();
   },
@@ -3705,11 +4389,23 @@ const api = {
   startSignup: async (payload) => {
     const r = await fetch(`${API_BASE_URL}/signup`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: publicPostHeaders(),
       body: JSON.stringify(payload),
     });
     const data = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(data.error || 'Signup failed');
+    if (!r.ok) throw Object.assign(new Error(data.error || 'Signup failed'), { status: r.status, code: data.code, details: data });
+    return data;
+  },
+
+  // Free trial, no card: emails a confirmation link; the workspace is made when it is clicked.
+  startTrial: async (payload) => {
+    const r = await fetch(`${API_BASE_URL}/signup/trial`, {
+      method: 'POST',
+      headers: publicPostHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(data.error || 'Could not start the trial'), { status: r.status, code: data.code, details: data });
     return data;
   },
 
@@ -3740,6 +4436,40 @@ const api = {
     return d;
   },
 
+  // From the free Listing plan: start the (one) free trial of a paid plan.
+  startPlanTrial: async (planId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/start-trial`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: planId }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not start the trial');
+    return d;
+  },
+  // Providers / locations included, extra bought, in use; hosted storage.
+  getPlanUsage: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/usage`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not load plan usage');
+    return d;
+  },
+  // Buy or remove extra providers / locations: { extraProviders, extraLocations }.
+  setPlanAddons: async (change) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/addons`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not change your plan extras');
+    return d;
+  },
+  // Start paying (e.g. at the end of a free trial): returns Stripe Checkout's URL.
+  subscribeCheckout: async (planId) => {
+    const response = await authenticatedFetch(`${API_BASE_URL}/plans/checkout`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ plan_id: planId }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Could not start checkout');
+    return data;
+  },
   changePlan: async (planId, prorationDate) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/plans/current`, {
       method: 'PUT',
@@ -3761,13 +4491,267 @@ const api = {
   acceptInvite: async (payload) => {
     const r = await fetch(`${API_BASE_URL}/invites/accept`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: publicPostHeaders(),
       body: JSON.stringify(payload),
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || 'Failed to accept invite');
     return data;
   },
+
+  // ── Patient portal invitations (Phase 1 onboarding) ─────────────────────────────
+  // Staff send a one-time link; the patient accepts it with a password or Google/Microsoft
+  // and is signed straight into the portal (the server sets the HttpOnly portal cookie).
+  sendPortalInvite: async (patientId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites`, {
+      method: 'POST', body: JSON.stringify({ patientId }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not send the invitation');
+    return data;
+  },
+  // From the Invite dialog (role "Patient"): the server finds the chart with this email, or
+  // creates one from the name and date of birth, then sends the portal invitation.
+  // ── Guest booking requests (routes/bookingRequests.js) ──────────────────────────
+  getBookingRequests: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/booking-requests`);
+    const data = await r.json().catch(() => ([]));
+    if (!r.ok) throw new Error(data.error || 'Could not load booking requests');
+    return data;
+  },
+  confirmBookingRequest: async (id, body) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/booking-requests/${id}/confirm`, { method: 'POST', body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not confirm the request');
+    return data;
+  },
+  declineBookingRequest: async (id) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/booking-requests/${id}/decline`, { method: 'POST' });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not decline the request');
+    return data;
+  },
+
+  // ── Phase 1: the practices this person works at ──────────────────────────────────
+  getMyPractices: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/auth/memberships`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not load your practices');
+    return data;
+  },
+  switchPractice: async (practiceId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/auth/switch-practice`, { method: 'POST', body: JSON.stringify({ practiceId }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not switch practice');
+    if (data.token) api.storeToken(data.token);
+    return data;
+  },
+
+  // ── Practice profile (directory Phase 2; routes/practiceProfile.js) ──────────────
+  _profileCall: async (path, { method = 'GET', body, fail = 'Request failed' } = {}) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/practice-profile${path}`, {
+      method, body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || data.message || fail);
+    return data;
+  },
+  getPracticeProfile: () => api._profileCall('', { fail: 'Could not load the practice profile' }),
+  savePracticeProfile: (data) => api._profileCall('', { method: 'PUT', body: data, fail: 'Could not save the profile' }),
+  uploadProfilePhoto: async (kind, file) => {
+    const data = await new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result));
+      fr.onerror = () => reject(new Error('Could not read the file'));
+      fr.readAsDataURL(file);
+    });
+    return api._profileCall('/photos', { method: 'POST', body: { kind, data }, fail: 'Could not upload the photo' });
+  },
+  reviewProfilePhoto: (id, status) => api._profileCall(`/photos/${id}`, { method: 'PUT', body: { status }, fail: 'Could not update the photo' }),
+  deleteProfilePhoto: (id) => api._profileCall(`/photos/${id}`, { method: 'DELETE', fail: 'Could not delete the photo' }),
+  // Staff preview of any photo of the practice (incl. pending) as an object URL.
+  profilePhotoObjectUrl: async (id) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/practice-profile/photos/${id}`);
+    if (!r.ok) throw new Error('Photo not available');
+    return URL.createObjectURL(await r.blob());
+  },
+  setProviderListingHidden: (providerId, hidden) =>
+    api._profileCall(`/providers/${providerId}/hidden`, { method: 'PUT', body: { hidden }, fail: 'Could not update the listing' }),
+  getMyListing: () => api._profileCall('/me', { fail: 'Could not load your listing' }),
+  saveMyListing: (data) => api._profileCall('/me', { method: 'PUT', body: data, fail: 'Could not save your listing' }),
+
+  // Short link (/s/<code>) for something staff share: { kind: 'booking', slug } or
+  // { kind: 'meeting', appointmentId }. Callers fall back to the full link on failure.
+  createShortLink: async (payload) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/short-links`, { method: 'POST', body: JSON.stringify(payload) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.url) throw new Error(data.error || 'Could not create the short link');
+    return data.url;
+  },
+  sendPortalInviteByEmail: async ({ email, firstName, lastName, dateOfBirth }) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites`, {
+      method: 'POST', body: JSON.stringify({ email, firstName, lastName, dateOfBirth }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || data.message || 'Could not send the invitation');
+    return data;
+  },
+  getPortalInviteStatus: async (patientId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites/patient/${encodeURIComponent(patientId)}`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not load portal status');
+    return data;
+  },
+  // ── Sick notes (/api/sick-notes) ──
+  getSickNotes: async (patientId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes?patientId=${encodeURIComponent(patientId)}`);
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 403) throw new Error('You do not have access to sick notes.');
+    if (!r.ok) throw new Error(data.error || 'Could not load sick notes');
+    return data;
+  },
+  issueSickNote: async (body) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes`, { method: 'POST', body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not issue the sick note');
+    return data;
+  },
+  // Claim checks before submission (rules + AI review).
+  scrubClaimDraft: async (claim) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/claims/scrub`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(claim),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'The claim could not be checked');
+    return data.scrub;
+  },
+  scrubClaim: async (claimId, { payerId, ai = true } = {}) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/claims/${encodeURIComponent(claimId)}/scrub`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payer_id: payerId || undefined, ai }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'The claim could not be checked');
+    return data.scrub;
+  },
+  overrideClaimScrub: async (claimId, reason) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/claims/${encodeURIComponent(claimId)}/scrub/override`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ reason }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not record the override');
+    return data;
+  },
+  // Insurance eligibility (X12 270/271 through the practice's clearinghouse).
+  checkEligibility: async (body) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/eligibility/check`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) { const e = new Error(data.error || 'The eligibility check could not be completed'); e.missing = data.missing; e.status = r.status; throw e; }
+    return data.check;
+  },
+  getLatestEligibility: async (patientId, { payerId, serviceDate } = {}) => {
+    const q = new URLSearchParams({ patientId });
+    if (payerId) q.set('payerId', payerId);
+    if (serviceDate) q.set('serviceDate', serviceDate);
+    const r = await authenticatedFetch(`${API_BASE_URL}/eligibility/latest?${q}`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not read eligibility');
+    // { check, applicable } — applicable:false for practices outside the US.
+    return { check: data.check || null, applicable: data.applicable !== false };
+  },
+  // Staff notification settings — per notification, per channel (in-app / email / WhatsApp).
+  getNotificationSettings: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/notification-settings`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not load your notification settings');
+    return data;
+  },
+  saveNotificationSettings: async (changes) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/notification-settings`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ changes }),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not save your notification settings');
+    return data;
+  },
+  getSickNotePdf: async (id) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/${encodeURIComponent(id)}/pdf`);
+    if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.error || 'Could not prepare the sick note'); }
+    return r.blob();
+  },
+  getSickNoteDocument: async (id) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/${encodeURIComponent(id)}/document`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not prepare the sick note');
+    return data;
+  },
+  emailSickNote: async (id) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/${encodeURIComponent(id)}/email`, { method: 'POST', body: JSON.stringify({}) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not email the sick note');
+    return data;
+  },
+  getSickNoteRequests: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/requests`);
+    const data = await r.json().catch(() => ({}));
+    if (r.status === 403) return { requests: [], canIssue: false, forbidden: true };
+    if (!r.ok) throw new Error(data.error || 'Could not load sick note requests');
+    return data;
+  },
+  declineSickNoteRequest: async (id, reason) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/requests/${encodeURIComponent(id)}/decline`, { method: 'POST', body: JSON.stringify({ reason }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not decline the request');
+    return data;
+  },
+  voidSickNote: async (id, reason) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/sick-notes/${encodeURIComponent(id)}/void`, { method: 'POST', body: JSON.stringify({ reason }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not void the sick note');
+    return data;
+  },
+  unlockPortalSignIn: async (patientId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites/patient/${encodeURIComponent(patientId)}/unlock`, { method: 'POST', body: JSON.stringify({}) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not unlock the portal sign-in');
+    return data;
+  },
+  unlockUser: async (userId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}/unlock`, { method: 'POST', body: JSON.stringify({}) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not unlock the account');
+    return data;
+  },
+  revokePortalInvite: async (patientId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites/patient/${encodeURIComponent(patientId)}`, { method: 'DELETE' });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not withdraw the invitation');
+    return data;
+  },
+  lookupPortalInvite: async (token) => {
+    const r = await fetch(`${API_BASE_URL}/portal-invites/lookup/${encodeURIComponent(token)}`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'This invitation is no longer valid.');
+    return data;
+  },
+  // Both accept calls store the portal session the same way a portal login does.
+  _acceptPortalInvite: async (url, payload) => {
+    const r = await fetch(url, {
+      method: 'POST',
+      credentials: 'include',            // the response sets the HttpOnly portal cookie
+      headers: publicPostHeaders(),
+      body: JSON.stringify(payload),
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not set up your portal');
+    if (data.sessionToken) api.storePortalSession(data.sessionToken);
+    return data;
+  },
+  acceptPortalInvite: (token, password) =>
+    api._acceptPortalInvite(`${API_BASE_URL}/portal-invites/accept`, { token, password }),
+  acceptPortalInviteWithOAuth: (provider, token, code, redirectUri, codeVerifier) =>
+    api._acceptPortalInvite(`${API_BASE_URL}/portal-invites/accept/oauth/${provider}`, { token, code, redirectUri, codeVerifier }),
 
   listInvites: async () => {
     const r = await authenticatedFetch(`${API_BASE_URL}/invites`);
@@ -3919,7 +4903,7 @@ const api = {
   joinPractice: async (payload) => {
     const r = await fetch(`${API_BASE_URL}/team-access/join`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: publicPostHeaders(),
       body: JSON.stringify(payload),
     });
     const data = await r.json().catch(() => ({}));
@@ -3936,9 +4920,11 @@ const api = {
     }
     // If a portal session token is present, revoke it server-side too.
     try {
+      // The session is normally in the HttpOnly cookie, which the server reads; the token
+      // is only passed when the cross-origin fallback holds one.
       const portalToken = sessionStorage.getItem('portalSessionToken');
-      if (portalToken) {
-        await api.patientPortalLogout(portalToken);
+      if (portalToken || sessionStorage.getItem(PORTAL_MARKER)) {
+        await api.patientPortalLogout(portalToken || undefined);
       }
     } catch (e) {
       console.error('Portal logout failed (clearing local session anyway):', e);

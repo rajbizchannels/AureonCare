@@ -11,11 +11,19 @@ const bcrypt = require('bcryptjs');
 const rateLimit = require('express-rate-limit');
 const { authenticate, authorize } = require('../middleware/auth');
 const { storeFor } = require('../middleware/rateLimitStore');
-const { validatePassword, BCRYPT_COST } = require('../utils/passwordPolicy');
-const { sendEmail, buildEmailHtml } = require('../services/notificationService');
+const { checkNewPassword, BCRYPT_COST } = require('../utils/passwordPolicy');
+const { sendEmail } = require('../services/notificationService');
+const { renderJoinRequestEmail, renderJoinDecisionEmail } = require('../services/emailTemplates');
+const { sendDbError } = require('../utils/dbErrors');
 const {
-  domainOf, isClaimable, newToken, checkDnsToken, resolveDomainClaim, TXT_PREFIX,
+  domainOf, isClaimable, newToken, checkDnsToken, resolveDomainClaim, verifiedDomainOwner, TXT_PREFIX,
 } = require('../services/domainJoin');
+
+// One practice per verified domain (migration 127's partial unique index). Deliberately
+// vague about which practice: whether a competitor uses this platform is not something an
+// unrelated practice should be able to probe.
+const VERIFIED_ELSEWHERE = 'That domain is already verified by another practice. '
+  + 'Only one practice can hold a verified domain; contact support if you believe it is yours.';
 
 const router = express.Router();
 
@@ -62,6 +70,11 @@ router.post('/domains', authenticate, authorize('admin'), requirePractice, async
     ? req.body.joinPolicy : 'auto_request';
 
   try {
+    // Registering a domain nobody has verified is allowed for several practices at once —
+    // whoever proves control first holds it. One already verified elsewhere is refused.
+    if (await verifiedDomainOwner(req.app.locals.pool, check.domain, { excludePracticeId: req.user.practiceId })) {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
     const { rows } = await req.app.locals.pool.query(
       `INSERT INTO public.practice_domains
          (practice_id, domain, verification_token, join_policy, default_role, created_by)
@@ -76,11 +89,12 @@ router.post('/domains', authenticate, authorize('admin'), requirePractice, async
     });
   } catch (err) {
     if (err.code === '23505') {
-      // Deliberately vague about who holds it: whether a competitor uses this platform is
-      // not something an unrelated practice should be able to probe.
-      return res.status(409).json({ error: 'That domain has already been claimed.' });
+      // (practice_id, domain) is unique: this practice already registered it.
+      return res.status(409).json({ error: 'Your practice has already registered that domain.' });
     }
     console.error('[teamAccess] claim domain error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to claim domain')) return;
     res.status(500).json({ error: 'Failed to claim domain' });
   }
 });
@@ -94,6 +108,9 @@ router.post('/domains/:id/verify', authenticate, authorize('admin'), requirePrac
       [req.params.id, req.user.practiceId]
     );
     if (!rows.length) return res.status(404).json({ error: 'Domain claim not found' });
+    if (await verifiedDomainOwner(pool, rows[0].domain, { excludePracticeId: req.user.practiceId })) {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
 
     const result = await checkDnsToken(rows[0].domain, rows[0].verification_token);
     if (!result.verified) {
@@ -112,7 +129,13 @@ router.post('/domains/:id/verify', authenticate, authorize('admin'), requirePrac
     );
     res.json({ ...updated[0], foundAt: result.foundAt });
   } catch (err) {
+    // Two practices verifying at the same moment: the partial unique index decides.
+    if (err.code === '23505') {
+      return res.status(409).json({ error: VERIFIED_ELSEWHERE, code: 'domain_verified_elsewhere' });
+    }
     console.error('[teamAccess] verify domain error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to verify domain')) return;
     res.status(500).json({ error: 'Failed to verify domain' });
   }
 });
@@ -138,6 +161,8 @@ router.patch('/domains/:id', authenticate, authorize('admin'), requirePractice, 
     res.json(rows[0]);
   } catch (err) {
     console.error('[teamAccess] update domain error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update domain')) return;
     res.status(500).json({ error: 'Failed to update domain' });
   }
 });
@@ -152,6 +177,8 @@ router.delete('/domains/:id', authenticate, authorize('admin'), requirePractice,
     res.json({ success: true });
   } catch (err) {
     console.error('[teamAccess] delete domain error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to remove domain')) return;
     res.status(500).json({ error: 'Failed to remove domain' });
   }
 });
@@ -162,16 +189,17 @@ router.get('/security-policy', authenticate, authorize('admin'), requirePractice
   try {
     const { rows } = await req.app.locals.pool.query(
       `SELECT session_idle_minutes, require_mfa,
-              (SELECT COUNT(*) FROM public.users
-                WHERE practice_id = $1 AND status = 'active' AND mfa_enabled = false) AS without_mfa,
-              (SELECT COUNT(*) FROM public.users
-                WHERE practice_id = $1 AND status = 'active') AS total_staff
+              (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id
+                WHERE m.practice_id = $1 AND m.status = 'active' AND u.status = 'active' AND u.mfa_enabled = false) AS without_mfa,
+              (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id
+                WHERE m.practice_id = $1 AND m.status = 'active' AND u.status = 'active') AS total_staff
          FROM public.practices WHERE id = $1`,
       [req.user.practiceId]
     );
     const r = rows[0] || {};
     res.json({
       sessionIdleMinutes: r.session_idle_minutes || null,
+      defaultIdleMinutes: require('../utils/sessionPolicy').defaultIdleMinutes(),
       requireMfa: Boolean(r.require_mfa),
       staffWithoutMfa: Number(r.without_mfa || 0),
       totalStaff: Number(r.total_staff || 0),
@@ -201,21 +229,13 @@ router.patch('/security-policy', authenticate, authorize('admin'), requirePracti
   }
 
   try {
-    // Turning the requirement on while an admin has no second factor would lock the person
-    // enabling it out of their own practice at the next sign-in. Refuse, and say who is
-    // missing one — this is the mistake most likely to need an operator to undo.
-    if (requireMfa === true) {
-      const { rows } = await req.app.locals.pool.query(
-        `SELECT email FROM public.users
-          WHERE practice_id = $1 AND role = 'admin' AND status = 'active' AND mfa_enabled = false`,
-        [req.user.practiceId]
-      );
-      if (rows.length) {
-        return res.status(409).json({
-          error: 'Set up two-factor authentication on every administrator account first, '
-            + 'otherwise this would lock them out.',
-          administratorsWithout: rows.map((r) => r.email),
-        });
+    // Two-factor authentication is mandatory once on: practices start with it on, and switching it
+    // off would quietly drop every account's second factor at the next sign-in. Switching it on is
+    // always safe now, because anyone without 2FA sets it up while signing in.
+    if (requireMfa === false) {
+      const { rows: [cur] } = await req.app.locals.pool.query('SELECT require_mfa FROM public.practices WHERE id = $1', [req.user.practiceId]);
+      if (cur && cur.require_mfa) {
+        return res.status(409).json({ error: 'Two-factor authentication is required for every AureonCare practice and cannot be switched off.' });
       }
     }
 
@@ -230,10 +250,13 @@ router.patch('/security-policy', authenticate, authorize('admin'), requirePracti
     );
     res.json({
       sessionIdleMinutes: rows[0].session_idle_minutes || null,
+      defaultIdleMinutes: require('../utils/sessionPolicy').defaultIdleMinutes(),
       requireMfa: Boolean(rows[0].require_mfa),
     });
   } catch (err) {
     console.error('[teamAccess] update security policy error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to update the security policy')) return;
     res.status(500).json({ error: 'Failed to update the security policy' });
   }
 });
@@ -276,7 +299,7 @@ router.post('/join', joinLimiter, async (req, res) => {
   if (!domainOf(cleanEmail)) {
     return res.status(400).json({ error: 'A valid email address is required' });
   }
-  const pw = validatePassword(password);
+  const pw = await checkNewPassword(password);
   if (!pw.valid) return res.status(400).json({ error: pw.message });
 
   const client = await pool.connect();
@@ -338,6 +361,8 @@ router.post('/join', joinLimiter, async (req, res) => {
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('[teamAccess] join error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Could not complete signup')) return;
     res.status(500).json({ error: 'Could not complete signup' });
   } finally {
     client.release();
@@ -347,25 +372,12 @@ router.post('/join', joinLimiter, async (req, res) => {
 /** Let the admins know somebody is waiting. Never allowed to fail the signup. */
 async function notifyAdminsOfRequest(pool, claim, user) {
   const { rows: admins } = await pool.query(
-    `SELECT email FROM public.users
-      WHERE practice_id = $1 AND role = 'admin' AND status = 'active'`,
+    `SELECT u.email FROM public.users u JOIN public.memberships m ON m.user_id = u.id
+      WHERE m.practice_id = $1 AND m.role = 'admin' AND m.status = 'active' AND u.status = 'active'`,
     [claim.practice_id]
   );
   if (!admins.length) return;
-  const html = buildEmailHtml(
-    'Someone has asked to join your practice',
-    '#2563eb',
-    'Hello,',
-    `<strong>${user.email}</strong> signed up using your verified domain `
-      + `<strong>${claim.domain}</strong> and is waiting for approval. They cannot sign in until `
-      + 'an administrator approves the request.',
-    [['Name', `${user.first_name} ${user.last_name}`.trim() || '—'],
-     ['Email', user.email],
-     ['Requested role', user.role]]
-      .map(([k, v]) => `<tr><td style="padding:8px 12px;font-weight:bold;color:#555">${k}</td>`
-        + `<td style="padding:8px 12px;color:#333">${v}</td></tr>`).join(''),
-    'Review it under Settings → Team access.'
-  );
+  const html = renderJoinRequestEmail({ claim, user });
   for (const a of admins) {
     await sendEmail(a.email, `Join request for ${claim.practice_name}`, html);
   }
@@ -376,11 +388,14 @@ async function notifyAdminsOfRequest(pool, claim, user) {
 router.get('/requests', authenticate, authorize('admin'), requirePractice, async (req, res) => {
   try {
     const { rows } = await req.app.locals.pool.query(
+      // Domain sign-ups (an account exists) and profile-page requests (email only, no
+      // account until approval sends an invitation). Unconfirmed emails are not shown.
       `SELECT r.id, r.email, r.requested_role, r.status, r.created_at, r.decided_at,
-              r.email_verified_via, u.first_name, u.last_name
+              r.email_verified_via, r.source,
+              COALESCE(u.first_name, r.first_name) AS first_name, COALESCE(u.last_name, r.last_name) AS last_name
          FROM public.join_requests r
-         JOIN public.users u ON u.id = r.user_id
-        WHERE r.practice_id = $1
+         LEFT JOIN public.users u ON u.id = r.user_id
+        WHERE r.practice_id = $1 AND r.status <> 'unverified'
         ORDER BY (r.status = 'pending') DESC, r.created_at DESC
         LIMIT 200`,
       [req.user.practiceId]
@@ -407,7 +422,7 @@ router.post('/requests/:id/:decision', authenticate, authorize('admin'), require
       `UPDATE public.join_requests
           SET status = $3, decided_by = $4, decided_at = now(), decision_note = $5
         WHERE id = $1 AND practice_id = $2 AND status = 'pending'
-        RETURNING user_id, email, requested_role`,
+        RETURNING user_id, email, requested_role, source`,
       [req.params.id, req.user.practiceId, decision === 'approve' ? 'approved' : 'rejected',
        req.user.id, (req.body || {}).note || null]
     );
@@ -416,7 +431,12 @@ router.post('/requests/:id/:decision', authenticate, authorize('admin'), require
       return res.status(404).json({ error: 'No pending request with that id' });
     }
 
-    if (decision === 'approve') {
+    // A profile-page request has no account: approving sends a normal staff invitation
+    // (accepting it is what grants access); rejecting just tells them.
+    const fromProfile = !rows[0].user_id;
+    if (fromProfile) {
+      // nothing to change on an account — handled after COMMIT
+    } else if (decision === 'approve') {
       // Re-assert practice_id from the REQUEST, not from whatever the user row holds now.
       await client.query(
         `UPDATE public.users SET status = 'active', practice_id = $2 WHERE id = $1`,
@@ -429,25 +449,29 @@ router.post('/requests/:id/:decision', authenticate, authorize('admin'), require
     }
     await client.query('COMMIT');
 
+    if (fromProfile && decision === 'approve') {
+      const { createStaffInvite } = require('./invites');
+      const out = await createStaffInvite(pool, {
+        email: rows[0].email, practiceId: req.user.practiceId, role: rows[0].requested_role, invitedBy: req.user.id,
+        inviterName: [req.user.firstName, req.user.lastName].filter(Boolean).join(' ') || req.user.email,
+      });
+      return res.json({ success: true, decision, invite: out.status === 201
+        ? { emailed: out.body.emailed, inviteUrl: out.body.emailed ? undefined : out.body.inviteUrl }
+        : { error: out.body.error } });
+    }
+
     sendEmail(
       rows[0].email,
       decision === 'approve' ? 'Your access has been approved' : 'About your access request',
-      buildEmailHtml(
-        decision === 'approve' ? 'You can now sign in' : 'Your request was not approved',
-        decision === 'approve' ? '#16a34a' : '#6b7280',
-        'Hello,',
-        decision === 'approve'
-          ? 'An administrator approved your request. You can sign in with the password you chose.'
-          : 'An administrator reviewed your request and did not approve it. If you think this is '
-            + 'a mistake, contact them directly.',
-        null, null
-      )
+      renderJoinDecisionEmail({ approved: decision === 'approve' })
     ).catch(() => { /* the decision stands whether or not the mail lands */ });
 
     res.json({ success: true, decision });
   } catch (err) {
     await client.query('ROLLBACK').catch(() => {});
     console.error('[teamAccess] decide request error:', err);
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, err, 'Failed to record the decision')) return;
     res.status(500).json({ error: 'Failed to record the decision' });
   } finally {
     client.release();

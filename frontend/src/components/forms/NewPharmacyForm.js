@@ -183,7 +183,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Pharmacy Name <span className="text-red-400">*</span>
+                      Pharmacy Name <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -492,7 +492,7 @@ const NewPharmacyForm = ({ theme, api, editingPharmacy, onClose, onSuccess, addN
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-green-700 to-emerald-700 text-white rounded-lg font-medium hover:from-green-800 hover:to-emerald-800 transition-all flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4" />
                   Add Pharmacy

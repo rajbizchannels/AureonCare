@@ -4,8 +4,9 @@ const router = express.Router();
 router.use(authenticate);
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const multer = require('multer');
-const { parse835File, convertToPaymentPostings, validate835File, generate835File } = require('../utils/edi835Parser');
-const { generate837File, validateClaimData } = require('../utils/edi837Generator');
+const { generate835File } = require('../utils/edi835Parser');
+const { sendDbError } = require('../utils/dbErrors');
+const { vendorsFor } = require('../services/vendorIntegrations');
 
 // Configure multer for file uploads
 const storage = multer.memoryStorage();
@@ -14,6 +15,7 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
   fileFilter: (req, file, cb) => {
     // Accept text files and files without extension
+    // The scanner checks the contents (services/fileSecurity); this only screens the name.
     if (file.mimetype === 'text/plain' || file.originalname.match(/\.(txt|edi|x12|837|835)$/i)) {
       cb(null, true);
     } else {
@@ -29,151 +31,75 @@ router.post('/835/upload', upload.single('file'), async (req, res) => {
       return res.status(400).json({ error: 'No file uploaded' });
     }
 
+    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const scan = await require('../services/fileSecurity').screenData({ db: pool, bytes: req.file.buffer, fileName: req.file.originalname, actor: req.user });
+    if (scan.verdict !== 'clean') return res.status(422).json({ error: scan.message, reasons: scan.reasons });
     const fileContent = req.file.buffer.toString('utf8');
 
-    // Validate the file
-    const validation = validate835File(fileContent);
-    if (!validation.valid) {
-      return res.status(400).json({
-        error: 'Invalid EDI 835 file',
-        details: validation.errors
-      });
+    // Validate, parse, match claims and post (services/era — shared with the clearinghouse fetch).
+    const out = await require('../services/era').import835(pool, fileContent);
+    if (out.status === 'invalid') {
+      return res.status(400).json({ error: 'Invalid EDI 835 file', details: out.errors });
     }
-
-    // Parse the file
-    const parsed835 = parse835File(fileContent);
-
-    // Get claim numbers from parsed data
-    const claimNumbers = parsed835.claims.map(c => c.claimNumber);
-
-    // Look up claim IDs from the database
-    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const claimQuery = await pool.query(
-      'SELECT id, claim_number FROM claims WHERE claim_number = ANY($1)',
-      [claimNumbers]
-    );
-
-    const claimMapping = {};
-    claimQuery.rows.forEach(row => {
-      claimMapping[row.claim_number] = row.id;
-    });
-
-    // Convert to payment postings
-    const postings = convertToPaymentPostings(parsed835, claimMapping);
-
-    // Check for duplicates
-    const duplicateCheck = await pool.query(
-      `SELECT posting_number, claim_id, payment_amount, posting_date, era_number
-       FROM payment_postings
-       WHERE era_number = $1`,
-      [parsed835.interchangeControlNumber]
-    );
-
-    if (duplicateCheck.rows.length > 0) {
+    if (out.status === 'duplicate') {
       return res.status(409).json({
         error: 'Duplicate ERA detected',
         message: 'Payment postings from this ERA have already been imported',
-        existingPostings: duplicateCheck.rows,
-        parsedData: parsed835
+        existingPostings: out.existingPostings,
+        parsedData: out.parsed
       });
     }
-
-    // Look up insurance payer IDs
-    for (const posting of postings) {
-      if (parsed835.payerIdentification) {
-        const payerQuery = await pool.query(
-          'SELECT id FROM insurance_payers WHERE payer_id = $1 OR name ILIKE $2',
-          [parsed835.payerIdentification, `%${parsed835.payerName}%`]
-        );
-
-        if (payerQuery.rows.length > 0) {
-          posting.insurance_payer_id = payerQuery.rows[0].id;
-        }
-      }
-
-      // Get patient_id from claim
-      if (posting.claim_id) {
-        const claimInfo = await pool.query(
-          'SELECT patient_id FROM claims WHERE id = $1',
-          [posting.claim_id]
-        );
-
-        if (claimInfo.rows.length > 0) {
-          posting.patient_id = claimInfo.rows[0].patient_id;
-        }
-      }
-    }
-
-    // Insert payment postings
-    const insertedPostings = [];
-    for (const posting of postings) {
-      try {
-        const result = await pool.query(
-          `INSERT INTO payment_postings
-           (claim_id, patient_id, insurance_payer_id, check_number, check_date,
-            payment_amount, allowed_amount, deductible_amount, coinsurance_amount,
-            copay_amount, adjustment_amount, adjustment_reason, adjustment_code,
-            posting_date, status, payment_method, era_number, eob_number, notes,
-            created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, NOW(), NOW())
-           RETURNING *`,
-          [
-            posting.claim_id,
-            posting.patient_id,
-            posting.insurance_payer_id,
-            posting.check_number,
-            posting.check_date,
-            posting.payment_amount,
-            posting.allowed_amount,
-            posting.deductible_amount,
-            posting.coinsurance_amount,
-            posting.copay_amount,
-            posting.adjustment_amount,
-            posting.adjustment_reason,
-            posting.adjustment_code,
-            posting.posting_date,
-            posting.status,
-            posting.payment_method,
-            posting.era_number,
-            posting.eob_number,
-            posting.notes
-          ]
-        );
-
-        insertedPostings.push(result.rows[0]);
-      } catch (err) {
-        console.error('Error inserting payment posting:', err);
-        // Continue with other postings even if one fails
-      }
-    }
-
     res.json({
       success: true,
-      message: `Successfully imported ${insertedPostings.length} payment posting(s)`,
-      summary: {
-        totalClaims: parsed835.claims.length,
-        importedPostings: insertedPostings.length,
-        skippedClaims: parsed835.claims.length - insertedPostings.length,
-        totalPaymentAmount: parsed835.totalPaymentAmount,
-        payerName: parsed835.payerName,
-        checkNumber: parsed835.checkNumber,
-        checkDate: parsed835.checkDate
-      },
-      postings: insertedPostings
+      message: `Successfully imported ${out.postings.length} payment posting(s)`,
+      summary: out.summary,
+      postings: out.postings
     });
   } catch (error) {
     console.error('Error processing 835 file:', error);
-    res.status(500).json({
-      error: 'Failed to process EDI 835 file',
-      message: error.message
-    });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to process EDI 835 file')) return;
+    res.status(500).json({ error: 'Failed to process EDI 835 file' });
+  }
+});
+
+// ERA auto-fetch (services/era): pull new 835 files from the practice's clearinghouse mailbox now.
+// The same fetch runs nightly. Billing roles only.
+const billingStaff = require('../middleware/auth').authorize('admin', 'billing_manager');
+
+router.post('/835/fetch', billingStaff, async (req, res) => {
+  try {
+    const db = req.db;
+    if (!(await db.query("SELECT to_regclass('era_fetches') AS t")).rows[0].t) {
+      return res.status(409).json({ error: 'ERA fetching needs migration 148. Ask your administrator to run it.' });
+    }
+    const out = await require('../services/era').fetchFor(req, { trigger: 'manual', deadline: Date.now() + 50000 });
+    if (out.status === 'unavailable') return res.status(409).json({ error: out.error });
+    if (out.status === 'failed') return res.status(502).json({ error: out.error });
+    res.json(out);
+  } catch (error) {
+    console.error('Error fetching ERAs:', error);
+    res.status(500).json({ error: 'Could not fetch remittances from the clearinghouse.' });
+  }
+});
+
+router.get('/835/fetches', billingStaff, async (req, res) => {
+  try {
+    const db = req.db;
+    if (!(await db.query("SELECT to_regclass('era_fetches') AS t")).rows[0].t) return res.json({ fetches: [], available: false });
+    res.json({ fetches: await require('../services/era').history(db, { limit: req.query.limit }), available: true });
+  } catch (error) {
+    console.error('Error listing ERA fetches:', error);
+    res.status(500).json({ error: 'Could not list remittance fetches.' });
   }
 });
 
 // Generate EDI 837 file for a claim
-router.post('/837/generate/:claimId', async (req, res) => {
-  try {
-    const { claimId } = req.params;
+/**
+ * The claim's 837P as text, from its claim, patient, provider and the practice's clearinghouse
+ * settings. null when the claim does not exist. Used by the export and by direct submission.
+ */
+async function build837(req, claimId) {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
 
     // Get claim with patient and provider information
@@ -189,102 +115,41 @@ router.post('/837/generate/:claimId', async (req, res) => {
     );
 
     if (claimQuery.rows.length === 0) {
-      return res.status(404).json({ error: 'Claim not found' });
+      return null;
     }
 
     const claim = claimQuery.rows[0];
+    // 42 CFR Part 2: the claim file is a disclosure to the payer (services/part2.js); throws Part2Error.
+    await require('../services/part2').authorizeDisclosure(req, { patientId: claim.patient_id, purpose: 'payment', recipient: claim.payer || 'Payer', description: `837 claim file for claim ${claim.claim_number}`,
+      scope: { entries: [{ table: 'claims', id: claim.id }], diagnosisCodes: require('../services/claimFiles').arr(claim.diagnosis_codes) } });
 
-    // Get provider information (using a default for now)
-    const providerInfo = {
-      npi: '1234567890',
-      tax_id: '123456789',
-      organization_name: 'AureonCare Medical Center',
-      address: '123 Medical Drive',
-      city: 'Healthcare City',
-      state: 'CA',
-      zip_code: '90210'
-    };
-
-    // Parse diagnosis and procedure codes (might be JSONB or string)
-    let diagnosisCodes = [];
-    let procedureCodes = [];
-
+    // A dental claim keeps the 837D it was built with (services/dentalClaims.js): resend that, not an 837P.
     try {
-      if (claim.diagnosis_codes) {
-        diagnosisCodes = typeof claim.diagnosis_codes === 'string'
-          ? JSON.parse(claim.diagnosis_codes)
-          : claim.diagnosis_codes;
-      }
-    } catch (e) {
-      console.log('Could not parse diagnosis codes, using default');
-      diagnosisCodes = ['Z00.00']; // Default diagnosis code
-    }
+      const { rows: [d] } = await pool.query(
+        `SELECT edi_content FROM claim_submissions WHERE claim_id::text = $1::text AND notes = '837D dental' ORDER BY created_at DESC LIMIT 1`, [claimId]);
+      if (d && d.edi_content) return { claim, edi837Content: d.edi_content, dental: true };
+    } catch (e) { if (e.code !== '42P01') throw e; }
 
-    try {
-      if (claim.procedure_codes) {
-        procedureCodes = typeof claim.procedure_codes === 'string'
-          ? JSON.parse(claim.procedure_codes)
-          : claim.procedure_codes;
-      }
-    } catch (e) {
-      console.log('Could not parse procedure codes, using default');
-      procedureCodes = ['99213']; // Default procedure code
-    }
+    // The practice's NPI, tax ID and address, the policyholder (or the patient as a dependant), the payer,
+    // other coverage, prior auth and attachments (services/claimFiles.js). Missing details throw CLAIM_INCOMPLETE.
+    const out = await require('../services/claimFiles').build837P(req, claim);
+    return { claim, edi837Content: out.content };
+}
 
-    // Ensure arrays
-    if (!Array.isArray(diagnosisCodes)) diagnosisCodes = ['Z00.00'];
-    if (!Array.isArray(procedureCodes)) procedureCodes = ['99213'];
-    if (diagnosisCodes.length === 0) diagnosisCodes = ['Z00.00'];
-    if (procedureCodes.length === 0) procedureCodes = ['99213'];
+/** A claim file that can't be built without inventing details: 422 with the list of what to fill in. */
+function respondIncomplete(res, e) {
+  if (!e || e.code !== 'CLAIM_INCOMPLETE') return false;
+  res.status(422).json({ error: e.message, missing: e.missing || [] });
+  return true;
+}
 
-    // Prepare claim data for 837 generation
-    const claimData = {
-      claim_number: claim.claim_number,
-      patient: {
-        first_name: claim.first_name || 'Patient',
-        last_name: claim.last_name || 'Unknown',
-        middle_name: '', // Not stored separately in patients table
-        date_of_birth: claim.date_of_birth || '1980-01-01',
-        gender: claim.gender || 'U',
-        address: claim.address || '123 Main St',
-        city: 'City', // Not stored separately, using default
-        state: 'CA', // Not stored separately, using default
-        zip_code: '12345', // Not stored separately, using default
-        phone: claim.phone || '5555555555',
-        insurance_member_id: claim.mrn || '123456789', // Use MRN as member ID
-        insurance_plan: 'PPO' // Not stored in patients table, using default
-      },
-      provider: providerInfo,
-      payer: claim.payer || 'Insurance Company',
-      payer_id: claim.payer_id || '12345',
-      amount: claim.amount || '100.00',
-      service_date: claim.service_date || new Date().toISOString().split('T')[0],
-      diagnosis_codes: diagnosisCodes,
-      procedure_codes: procedureCodes,
-      place_of_service: '11', // Office
-      claim_filing_indicator: '12' // PPO
-    };
-
-    // Validate claim data (with defaults, validation should pass)
-    const validation = validateClaimData(claimData);
-    if (!validation.valid) {
-      console.warn('Validation warnings:', validation.errors);
-      // Continue anyway since we have defaults
-    }
-
-    // Get submitter information from settings or use defaults
-    const submitterInfo = {
-      submitterId: 'AUREONCARE',
-      receiverId: req.body.clearinghouseId || 'OPTUM',
-      receiverName: req.body.clearinghouseName || 'Optum',
-      organizationName: 'AureonCare Medical Center',
-      contactName: 'Billing Department',
-      contactPhone: '5555555555',
-      testIndicator: req.body.testMode ? 'T' : 'P'
-    };
-
-    // Generate 837 file
-    const edi837Content = generate837File(claimData, submitterInfo);
+router.post('/837/generate/:claimId', async (req, res) => {
+  try {
+    const { claimId } = req.params;
+    const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+    const built = await build837(req, claimId);
+    if (!built) return res.status(404).json({ error: 'Claim not found' });
+    const { claim, edi837Content } = built;
 
     // Save the submission record (optional - table may not exist yet)
     try {
@@ -306,13 +171,13 @@ router.post('/837/generate/:claimId', async (req, res) => {
       fileName: `837_${claim.claim_number}_${Date.now()}.txt`
     });
   } catch (error) {
+    if (require('../services/part2').respondPart2(res, error)) return;
+    if (respondIncomplete(res, error)) return;
     console.error('Error generating 837 file:', error);
     console.error('Error stack:', error.stack);
-    res.status(500).json({
-      error: 'Failed to generate EDI 837 file',
-      message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
-    });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to generate EDI 837 file')) return;
+    res.status(500).json({ error: 'Failed to generate EDI 837 file' });
   }
 });
 
@@ -322,33 +187,60 @@ router.post('/837/submit/:claimId', async (req, res) => {
     const { claimId } = req.params;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
 
-    // Check if clearinghouse integration is configured
-    const settingsQuery = await pool.query(
-      `SELECT is_enabled, settings FROM vendor_integration_settings WHERE vendor_type = 'optum'`
-    );
+    // Nothing reaches the clearinghouse without a clean pre-submission check (services/claimScrubber.js).
+    const blocked = await require('../services/claimScrubber').requireCleanScrub(pool, claimId);
+    if (blocked) return res.status(blocked.status).json({ ...blocked.body, message: blocked.body.error });
 
-    if (settingsQuery.rows.length === 0 || !settingsQuery.rows[0].is_enabled) {
+    // The practice's selected clearinghouse (Settings → Integrations → Clearinghouse).
+    const ch = (await vendorsFor(req)).clearinghouse();
+    if (!ch) {
       return res.status(400).json({
         error: 'Clearinghouse integration not configured',
-        message: 'Please configure Optum clearinghouse integration or download the 837 file manually',
+        message: 'Please configure a clearinghouse (Settings → Integrations → Clearinghouse) or download the 837 file manually',
+        downloadAvailable: true
+      });
+    }
+    // SSI Group with an SFTP host: the 837 goes straight to SSI's upload folder.
+    if (ch.type === 'ssi_group' && ch.client && typeof ch.client.canUpload === 'function' && ch.client.canUpload()) {
+      if (!ch.client.receiverId) {
+        return res.status(400).json({ error: 'Add SSI Group\'s receiver ID (Settings → Integrations → Clearinghouse) before submitting: it goes in the 837 envelope.' });
+      }
+      const built = await build837(req, claimId);
+      if (!built) return res.status(404).json({ error: 'Claim not found' });
+      const fileName = `837_${built.claim.claim_number || claimId}_${Date.now()}.txt`;
+      const up = await ch.client.uploadClaimFile(fileName, built.edi837Content);
+      if (!up.success) {
+        return res.status(502).json({ error: `SSI Group did not accept the upload: ${up.error}`, downloadAvailable: true });
+      }
+      await pool.query(`UPDATE claims SET status = 'Submitted', updated_at = NOW() WHERE id::text = $1::text`, [claimId]);
+      try {
+        await pool.query(
+          `INSERT INTO claim_submissions (claim_id, submission_type, submission_date, status, submission_id, edi_content, created_at)
+           VALUES ($1, 'EDI_837', NOW(), 'submitted', $2, $3, NOW())`,
+          [claimId, up.remotePath, built.edi837Content]);
+      } catch { /* claim_submissions is optional */ }
+      return res.json({
+        success: true, status: 'submitted', clearinghouse: 'ssi_group', claimNumber: built.claim.claim_number,
+        submissionId: up.remotePath, message: `Claim uploaded to SSI Group (${up.remotePath}).`,
+      });
+    }
+
+    // Availity, and SSI Group without SFTP, take claims as uploaded 837 files: nothing is sent from here.
+    if (ch.capabilities.claimSubmission !== 'api') {
+      return res.status(409).json({
+        error: 'Export the 837 file for upload',
+        message: `${ch.name} receives claims as 837 file uploads. Download the 837 file and upload it to ${ch.name}.`,
+        clearinghouse: ch.type,
+        exportRequired: true,
         downloadAvailable: true
       });
     }
 
-    // Generate 837 file first
-    const generateResponse = await fetch(`http://localhost:${process.env.PORT || 3000}/api/edi/837/generate/${claimId}`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(req.body)
-    });
-
-    if (!generateResponse.ok) {
-      throw new Error('Failed to generate 837 file');
-    }
-
-    const { ediContent, claimNumber } = await generateResponse.json();
+    // Build the 837 here (an internal HTTP call to /generate would carry no session).
+    const built = await build837(req, claimId);
+    if (!built) return res.status(404).json({ error: 'Claim not found' });
+    const ediContent = built.edi837Content;
+    const claimNumber = built.claim.claim_number;
 
     // TODO: Submit to actual clearinghouse
     // For now, simulate submission
@@ -380,12 +272,12 @@ router.post('/837/submit/:claimId', async (req, res) => {
       status: 'submitted'
     });
   } catch (error) {
+    if (require('../services/part2').respondPart2(res, error)) return;
+    if (respondIncomplete(res, error)) return;
     console.error('Error submitting 837 to clearinghouse:', error);
-    res.status(500).json({
-      error: 'Failed to submit claim to clearinghouse',
-      message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
-    });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to submit claim to clearinghouse')) return;
+    res.status(500).json({ error: 'Failed to submit claim to clearinghouse' });
   }
 });
 
@@ -418,12 +310,8 @@ router.post('/835/generate/:paymentPostingId', async (req, res) => {
     const { paymentPostingId } = req.params;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
 
-    // Check if clearinghouse integration is configured
-    const settingsQuery = await pool.query(
-      `SELECT is_enabled, settings FROM vendor_integration_settings WHERE vendor_type = 'optum'`
-    );
-
-    const clearinghouseEnabled = settingsQuery.rows.length > 0 && settingsQuery.rows[0].is_enabled;
+    // Is a clearinghouse selected (Settings → Integrations → Clearinghouse)?
+    const clearinghouseEnabled = Boolean((await vendorsFor(req)).clearinghouse());
 
     // Get payment posting with related data
     const postingQuery = await pool.query(
@@ -511,11 +399,9 @@ router.post('/835/generate/:paymentPostingId', async (req, res) => {
   } catch (error) {
     console.error('Error generating 835 file:', error);
     console.error('Error stack:', error.stack);
-    res.status(500).json({
-      error: 'Failed to generate EDI 835 file',
-      message: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.stack : undefined
-    });
+    // A constraint the request broke is the caller's to fix, not a server fault.
+    if (sendDbError(res, error, 'Failed to generate EDI 835 file')) return;
+    res.status(500).json({ error: 'Failed to generate EDI 835 file' });
   }
 });
 

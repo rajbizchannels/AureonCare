@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Activity, Plus, Search, Calendar, User, Edit2, Trash2, Filter, AlertCircle } from 'lucide-react';
+import { Activity, Plus, Search, Calendar, User, Edit2, Trash2 } from 'lucide-react';
 import DiagnosisForm from '../components/forms/DiagnosisForm';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
@@ -228,7 +228,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
         <div className="flex items-center justify-end mb-4">
           <button
             onClick={() => handleAddDiagnosis()}
-            className="px-6 py-3 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all flex items-center gap-2 font-medium shadow-lg"
+            className="px-6 py-3 bg-gradient-to-r from-green-700 to-teal-700 text-white rounded-lg hover:from-green-800 hover:to-teal-800 transition-all flex items-center gap-2 font-medium shadow-lg"
           >
             <Plus className="w-5 h-5" />
             New Diagnosis
@@ -326,7 +326,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
               ? 'No diagnoses found'
               : 'No diagnoses yet'}
           </h3>
-          <p className={`mb-4 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-600'}`}>
+          <p className={`mb-4 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {searchTerm || filterStatus !== 'all' || filterPatient !== 'all'
               ? 'Try adjusting your search or filters'
               : 'Get started by adding your first diagnosis'}
@@ -334,7 +334,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
           {!searchTerm && filterStatus === 'all' && filterPatient === 'all' && (
             <button
               onClick={() => handleAddDiagnosis()}
-              className="px-6 py-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-lg hover:from-green-600 hover:to-teal-600 transition-all inline-flex items-center gap-2"
+              className="px-6 py-2 bg-gradient-to-r from-green-700 to-teal-700 text-white rounded-lg hover:from-green-800 hover:to-teal-800 transition-all inline-flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
               Add First Diagnosis
@@ -360,7 +360,7 @@ const PatientDiagnosisView = ({ theme, api, addNotification, user }) => {
                       <User className="w-4 h-4" />
                       <span className="font-medium">{diagnosis.patientName || 'Unknown Patient'}</span>
                     </div>
-                    <span className={theme === 'dark' ? 'text-gray-500' : 'text-gray-400'}>•</span>
+                    <span className={theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}>•</span>
                     <span className={`font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                       {diagnosis.diagnosisName || 'Unnamed Diagnosis'}
                     </span>

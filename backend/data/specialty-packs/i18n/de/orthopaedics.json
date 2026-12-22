@@ -1,0 +1,165 @@
+{
+  "code": "orthopaedics",
+  "language": "de",
+  "label": "Orthopädie",
+  "description": "Startkonfiguration für eine orthopädische Praxis: Terminarten für Sprechstunde, Injektionen und OP, mit einem Katalog für Gelenke, Wirbelsäule und Sportverletzungen.",
+  "terminology": {
+    "provider": "Orthopäde/Orthopädin",
+    "providers": "Orthopäden"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Joint Replacement": {
+      "name": "Gelenkersatz"
+    },
+    "Sports Injury": {
+      "name": "Sportverletzungen"
+    },
+    "Spine": {
+      "name": "Wirbelsäule"
+    },
+    "Trauma": {
+      "name": "Unfallchirurgie"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Joint Injection": {
+      "name": "Gelenkinjektion"
+    },
+    "Fracture Clinic": {
+      "name": "Frakturensprechstunde"
+    },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
+    },
+    "Cast or Splint Application": {
+      "name": "Anlage von Gips oder Schiene"
+    }
+  },
+  "offerings": {
+    "New Patient Orthopaedic Consultation": {
+      "name": "Orthopädische Erstkonsultation"
+    },
+    "Follow-up Orthopaedic Consultation": {
+      "name": "Orthopädische Folgekonsultation"
+    },
+    "Major Joint Injection or Aspiration": {
+      "name": "Injektion oder Punktion eines großen Gelenks"
+    },
+    "Total Knee Replacement": {
+      "name": "Knietotalendoprothese",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen. Bringen Sie Unterarmgehstützen oder einen Rollator mit, falls vorhanden, und organisieren Sie Hilfe zu Hause für die ersten zwei Wochen."
+    },
+    "Total Hip Replacement": {
+      "name": "Hüfttotalendoprothese"
+    },
+    "Knee Arthroscopy": {
+      "name": "Kniearthroskopie"
+    },
+    "Shoulder Assessment": {
+      "name": "Schulteruntersuchung"
+    },
+    "ACL Reconstruction": {
+      "name": "Rekonstruktion des vorderen Kreuzbands"
+    },
+    "Carpal Tunnel Release": {
+      "name": "Karpaltunnelspaltung"
+    },
+    "Back and Spine Assessment": {
+      "name": "Untersuchung von Rücken und Wirbelsäule"
+    },
+    "Fracture Review": {
+      "name": "Frakturkontrolle"
+    },
+    "Cast Application or Removal": {
+      "name": "Anlage oder Abnahme eines Gipses"
+    }
+  },
+  "inventoryCategories": {
+    "ortho_implants": {
+      "name": "Implantate und Prothesen"
+    },
+    "ortho_casting": {
+      "name": "Gips- und Schienenmaterial"
+    },
+    "ortho_injectables": {
+      "name": "Injektionspräparate"
+    },
+    "ortho_theatre": {
+      "name": "OP-Verbrauchsmaterial"
+    }
+  },
+  "formTemplates": {
+    "orthopaedic-intake": {
+      "name": "Orthopädische Aufnahme",
+      "fields": {
+        "affected_area": {
+          "label": "Welche Region?",
+          "options": {
+            "Neck": "Nacken",
+            "Shoulder": "Schulter",
+            "Elbow": "Ellenbogen",
+            "Wrist or hand": "Handgelenk oder Hand",
+            "Back": "Rücken",
+            "Hip": "Hüfte",
+            "Knee": "Knie",
+            "Ankle or foot": "Sprunggelenk oder Fuß"
+          }
+        },
+        "side": {
+          "label": "Seite",
+          "options": {
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits",
+            "Not applicable": "Nicht zutreffend"
+          }
+        },
+        "how_started": {
+          "label": "Wie hat es begonnen? Geben Sie auch Verletzungen an"
+        },
+        "pain_score": {
+          "label": "Stärkste Schmerzen, von 10"
+        },
+        "worse_with": {
+          "label": "Was verschlimmert die Beschwerden?",
+          "options": {
+            "Walking": "Gehen",
+            "Stairs": "Treppen",
+            "Standing": "Stehen",
+            "Sitting": "Sitzen",
+            "Lifting": "Heben",
+            "At night": "Nachts",
+            "Nothing in particular": "Nichts Bestimmtes"
+          }
+        },
+        "walking_distance": {
+          "label": "Wie weit können Sie gehen, bevor Sie anhalten müssen?"
+        },
+        "previous_surgery": {
+          "label": "Frühere Operationen oder Injektionen in diesem Bereich"
+        },
+        "imaging": {
+          "label": "Bereits durchgeführte Röntgenaufnahmen oder Scans und wo"
+        },
+        "physio": {
+          "label": "Hatten Sie dafür Physiotherapie?"
+        },
+        "medications": {
+          "label": "Schmerzmittel und andere Medikamente, die Sie einnehmen"
+        }
+      }
+    }
+  }
+}

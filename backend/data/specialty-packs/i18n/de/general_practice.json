@@ -1,0 +1,150 @@
+{
+  "code": "general_practice",
+  "language": "de",
+  "label": "Allgemeinmedizin",
+  "description": "Startkonfiguration für eine hausärztliche bzw. allgemeinmedizinische Praxis: Terminarten für Routine- und Akuttermine, ein Leistungskatalog für Vorsorge und Chronikerbetreuung sowie ein allgemeiner Aufnahmebogen.",
+  "terminology": {
+    "provider": "Hausarzt/Hausärztin",
+    "providers": "Hausärzte"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Preventive Care": {
+      "name": "Vorsorge"
+    },
+    "Chronic Disease Management": {
+      "name": "Betreuung chronischer Erkrankungen"
+    },
+    "Minor Procedures": {
+      "name": "Kleine Eingriffe"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Routine Appointment": {
+      "name": "Routinetermin"
+    },
+    "Same-day / Urgent": {
+      "name": "Akuttermin (am selben Tag)"
+    },
+    "Chronic Disease Review": {
+      "name": "Kontrolle chronischer Erkrankung"
+    },
+    "Health Check": {
+      "name": "Gesundheitscheck"
+    },
+    "Immunisation": {
+      "name": "Impfung"
+    },
+    "Telephone Consultation": {
+      "name": "Telefonische Konsultation"
+    }
+  },
+  "offerings": {
+    "New Patient Office Visit": {
+      "name": "Praxisbesuch Neupatient"
+    },
+    "Established Patient Office Visit, Brief": {
+      "name": "Praxisbesuch Bestandspatient, kurz"
+    },
+    "Established Patient Office Visit, Standard": {
+      "name": "Praxisbesuch Bestandspatient, Standard"
+    },
+    "Established Patient Office Visit, Extended": {
+      "name": "Praxisbesuch Bestandspatient, ausführlich"
+    },
+    "Adult Preventive Visit, 18-39": {
+      "name": "Vorsorgeuntersuchung Erwachsene, 18–39"
+    },
+    "Adult Preventive Visit, 40-64": {
+      "name": "Vorsorgeuntersuchung Erwachsene, 40–64"
+    },
+    "Adult Preventive Visit, 65+": {
+      "name": "Vorsorgeuntersuchung Erwachsene, 65+"
+    },
+    "Immunisation Administration": {
+      "name": "Verabreichung einer Impfung"
+    },
+    "Venepuncture": {
+      "name": "Blutentnahme"
+    },
+    "Diabetes Review": {
+      "name": "Diabetes-Kontrolle"
+    },
+    "Hypertension Review": {
+      "name": "Bluthochdruck-Kontrolle"
+    },
+    "Asthma / COPD Review": {
+      "name": "Asthma-/COPD-Kontrolle"
+    },
+    "Medication Review": {
+      "name": "Medikationsüberprüfung"
+    },
+    "Wound Care and Dressing": {
+      "name": "Wundversorgung und Verbandwechsel"
+    },
+    "Ear Syringing": {
+      "name": "Ohrspülung"
+    }
+  },
+  "inventoryCategories": {
+    "gp_consumables": {
+      "name": "Verbrauchsmaterial für Konsultationen"
+    },
+    "gp_vaccines": {
+      "name": "Impfstoffe"
+    },
+    "gp_dressings": {
+      "name": "Verbandmittel und Wundversorgung"
+    },
+    "gp_diagnostics": {
+      "name": "Patientennahe Sofortdiagnostik (POCT)"
+    }
+  },
+  "formTemplates": {
+    "gp-new-patient-intake": {
+      "name": "Aufnahme Neupatient",
+      "fields": {
+        "reason": {
+          "label": "Was führt Sie heute zu uns?"
+        },
+        "duration": {
+          "label": "Seit wann bestehen die Beschwerden?"
+        },
+        "past_conditions": {
+          "label": "Bestehende Erkrankungen"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente, einschließlich rezeptfrei gekaufter"
+        },
+        "allergies": {
+          "label": "Allergien und wie sie sich äußern"
+        },
+        "surgeries": {
+          "label": "Frühere Operationen"
+        },
+        "family_history": {
+          "label": "Erkrankungen in der Familie"
+        },
+        "smoking": {
+          "label": "Rauchen Sie?",
+          "options": {
+            "Never": "Nie",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
+          }
+        },
+        "alcohol": {
+          "label": "Alkohol in einer typischen Woche"
+        },
+        "exercise": {
+          "label": "Bewegung in einer typischen Woche"
+        }
+      }
+    }
+  }
+}

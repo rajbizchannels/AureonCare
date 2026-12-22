@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Search, Book, HelpCircle, MessageCircle, Lightbulb } from 'lucide-react';
+import AIAssistButton from '../integrations/AIAssistButton';
 
 const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI }) => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -190,13 +191,28 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             />
           </div>
 
+          {/* Ask the help assistant; answers come only from the help articles, no patient data */}
+          {userRole !== 'patient' && (
+            <div className="flex justify-end mt-2">
+              <AIAssistButton featureKey="help_assistant" theme={theme}
+                entityType="help" labelKey="aiAskHelp" label="Ask AI"
+                getInput={() => {
+                  const articles = (filteredArticles.length ? filteredArticles : [])
+                    .slice(0, 5)
+                    .map((a) => `## ${a.title}\n${a.content || ''}`)
+                    .join('\n\n');
+                  return `Question: ${searchQuery || ''}\n\nHelp articles:\n${articles}`;
+                }} />
+            </div>
+          )}
+
           {/* Tabs */}
           <div className="flex gap-2 mt-4">
             <button
               onClick={() => setActiveTab('search')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'search'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -209,7 +225,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               onClick={() => setActiveTab('context')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'context'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -222,7 +238,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
               onClick={() => setActiveTab('browse')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                 activeTab === 'browse'
-                  ? 'bg-blue-500 text-white'
+                  ? 'bg-blue-600 text-white'
                   : theme === 'dark'
                   ? 'bg-slate-700 text-slate-300 hover:bg-slate-600'
                   : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
@@ -291,7 +307,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     No results found
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Try different keywords or browse topics
                   </p>
                 </div>
@@ -301,7 +317,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     Search for help
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Type keywords to find relevant documentation
                   </p>
                 </div>
@@ -347,7 +363,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   <p className={`font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
                     No contextual help available
                   </p>
-                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                  <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                     Navigate to a specific feature to see relevant help
                   </p>
                 </div>
@@ -383,7 +399,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                         >
                           <p className="font-medium text-sm">{article.title}</p>
                           <div
-                            className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}
+                            className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}
                             dangerouslySetInnerHTML={{ __html: parseMarkdown(getSummary(article)) }}
                           />
                         </button>
@@ -406,13 +422,13 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             className={`w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg transition-colors ${
               theme === 'dark'
                 ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                : 'bg-blue-500 hover:bg-blue-600 text-white'
+                : 'bg-blue-600 hover:bg-blue-700 text-white'
             }`}
           >
             <MessageCircle className="w-5 h-5" />
             <span className="font-medium">Ask AI Assistant</span>
           </button>
-          <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+          <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             Press ESC to close • AureonCare v1.1
           </p>
         </div>
@@ -467,7 +483,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                       className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg transition-colors ${
                         theme === 'dark'
                           ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                          : 'bg-blue-500 hover:bg-blue-600 text-white'
+                          : 'bg-blue-600 hover:bg-blue-700 text-white'
                       }`}
                     >
                       <Book className="w-4 h-4" />

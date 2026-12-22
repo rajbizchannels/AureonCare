@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+
+// Formatting helpers moved to format.ts (no React Native import, so node can
+// test them); re-exported so existing screen imports keep working.
+export {
+  formatDate, formatTime, fullName, humanStatus, isDueToday, isPastDue, isToday, isUpcoming,
+} from './format.ts';
 
 /**
  * Load something from the API with the states every screen needs.
@@ -16,9 +23,19 @@ export interface Resource<T> {
   error: string | null;
   refresh: () => void;
   reload: () => Promise<void>;
+  /** Load again with the full-screen loading state, for an error's Retry button. */
+  retry: () => Promise<void>;
   /** Apply a local change without a round trip. */
   set: (next: T) => void;
 }
+
+/**
+ * Data older than this is re-read quietly when the app comes back to the
+ * foreground. A clinician who pockets the phone at 9:00 and opens it at 11:00
+ * should not be looking at the 9:00 list; one who switches apps for ten
+ * seconds should not trigger a request storm across every mounted screen.
+ */
+export const STALE_AFTER_MS = 60_000;
 
 export const useResource = <T,>(
   load: () => Promise<T>,
@@ -29,72 +46,73 @@ export const useResource = <T,>(
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Guards against the three ways a list used to go wrong: a state update
+  // after the screen unmounted, an older response landing after a newer one
+  // (deps changed mid-flight), and a pull-to-refresh fired while a load is
+  // already running.
+  const mounted = useRef(true);
+  const generation = useRef(0);
+  const inFlight = useRef<Promise<void> | null>(null);
+  const loadedAt = useRef(0);
+
   // The loader closes over screen state, so it is re-created per deps change;
   // the eslint rule cannot see through the indirection.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const run = useCallback(load, deps);
 
   const fetchNow = useCallback(
-    async (quiet: boolean) => {
+    (quiet: boolean): Promise<void> => {
+      if (inFlight.current && quiet) return inFlight.current;
+      const mine = ++generation.current;
       if (!quiet) setLoading(true);
-      try {
-        setData(await run());
-        setError(null);
-      } catch (e) {
-        // Only surface a failure that left the screen with nothing to show.
-        if (!quiet) setError(e instanceof Error ? e.message : 'Could not load this.');
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-      }
+      const task = (async () => {
+        try {
+          const next = await run();
+          if (!mounted.current || mine !== generation.current) return;
+          setData(next);
+          setError(null);
+          loadedAt.current = Date.now();
+        } catch (e) {
+          if (!mounted.current || mine !== generation.current) return;
+          // Only surface a failure that left the screen with nothing to show.
+          if (!quiet) setError(e instanceof Error ? e.message : 'Could not load this.');
+        } finally {
+          if (mounted.current && mine === generation.current) {
+            setLoading(false);
+            setRefreshing(false);
+          }
+          if (mine === generation.current) inFlight.current = null;
+        }
+      })();
+      inFlight.current = task;
+      return task;
     },
     [run]
   );
 
   useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      if (!cancelled) await fetchNow(false);
-    })();
+    mounted.current = true;
+    void fetchNow(false);
     return () => {
-      cancelled = true;
+      mounted.current = false;
     };
   }, [fetchNow]);
 
-  return {
-    data,
-    loading,
-    refreshing,
-    error,
-    refresh: () => {
-      setRefreshing(true);
-      void fetchNow(true);
-    },
-    reload: () => fetchNow(true),
-    set: setData,
-  };
+  // Back from the background with stale data: re-read without a spinner.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' && Date.now() - loadedAt.current > STALE_AFTER_MS) void fetchNow(true);
+    });
+    return () => sub.remove();
+  }, [fetchNow]);
+
+  const refresh = useCallback(() => {
+    setRefreshing(true);
+    void fetchNow(true);
+  }, [fetchNow]);
+
+  const retry = useCallback(() => fetchNow(false), [fetchNow]);
+  const reload = useCallback(() => fetchNow(true), [fetchNow]);
+
+  return { data, loading, refreshing, error, refresh, reload, retry, set: setData };
 };
-
-// ── Formatting shared by the clinical screens ──────────────────────────────
-
-export const formatDate = (iso: string | null | undefined): string => {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-export const formatTime = (iso: string | null | undefined): string => {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-};
-
-export const fullName = (
-  first: string | null | undefined,
-  last: string | null | undefined,
-  fallback = 'Unknown'
-): string => [first, last].filter(Boolean).join(' ') || fallback;
-
-export const isUpcoming = (iso: string): boolean => new Date(iso).getTime() >= Date.now();

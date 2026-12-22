@@ -1,0 +1,209 @@
+{
+  "code": "ophthalmology",
+  "language": "de",
+  "label": "Augenklinik",
+  "description": "Startkonfiguration für eine augenärztliche Praxis: Terminarten für Refraktion und Untersuchungen, ein Leistungskatalog für Katarakt und Netzhaut sowie die Einwilligung zur Operation.",
+  "terminology": {
+    "provider": "Augenarzt/Augenärztin",
+    "providers": "Augenärzte"
+  },
+  "serviceCategories": {
+    "Diagnostics": {
+      "name": "Diagnostik"
+    },
+    "Medical Retina": {
+      "name": "Konservative Netzhautheilkunde"
+    },
+    "Cataract and Lens": {
+      "name": "Katarakt und Linse"
+    },
+    "Glaucoma": {
+      "name": "Glaukom"
+    },
+    "Optical": {
+      "name": "Optik"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Refraction": {
+      "name": "Refraktion"
+    },
+    "Dilated Fundus Examination": {
+      "name": "Fundusuntersuchung in Mydriasis"
+    },
+    "Intravitreal Injection": {
+      "name": "Intravitreale Injektion"
+    },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
+    }
+  },
+  "offerings": {
+    "Comprehensive Eye Examination": {
+      "name": "Umfassende augenärztliche Untersuchung"
+    },
+    "Established Patient Eye Examination": {
+      "name": "Augenuntersuchung Bestandspatient"
+    },
+    "Optical Coherence Tomography": {
+      "name": "Optische Kohärenztomographie"
+    },
+    "Visual Field Testing": {
+      "name": "Gesichtsfeldprüfung"
+    },
+    "Fundus Photography": {
+      "name": "Fundusfotografie"
+    },
+    "Fluorescein Angiography": {
+      "name": "Fluoreszenzangiographie",
+      "preparationInstructions": "Bringen Sie eine Begleitperson mit, die Sie nach Hause fahren kann. Nach dem Farbstoff und den Tropfen ist Ihre Sicht mehrere Stunden lang verschwommen."
+    },
+    "Intravitreal Anti-VEGF Injection": {
+      "name": "Intravitreale Anti-VEGF-Injektion"
+    },
+    "Laser Photocoagulation, Retina": {
+      "name": "Laserkoagulation der Netzhaut"
+    },
+    "Cataract Surgery with Intraocular Lens": {
+      "name": "Kataraktoperation mit Intraokularlinse",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen. Verwenden Sie Ihre üblichen Augentropfen weiter, sofern nicht anders angewiesen. Organisieren Sie, dass Sie jemand nach Hause bringt."
+    },
+    "YAG Capsulotomy": {
+      "name": "YAG-Kapsulotomie"
+    },
+    "Tonometry and Glaucoma Review": {
+      "name": "Tonometrie und Glaukomkontrolle"
+    },
+    "Selective Laser Trabeculoplasty": {
+      "name": "Selektive Lasertrabekuloplastik"
+    },
+    "Spectacle Prescription": {
+      "name": "Brillenverordnung"
+    },
+    "Contact Lens Fitting": {
+      "name": "Kontaktlinsenanpassung"
+    }
+  },
+  "inventoryCategories": {
+    "intraocular_lenses": {
+      "name": "Intraokularlinsen"
+    },
+    "ophthalmic_drops": {
+      "name": "Augentropfen und Farbstoffe"
+    },
+    "intravitreal": {
+      "name": "Intravitreale Wirkstoffe"
+    },
+    "viscoelastics": {
+      "name": "Viskoelastika"
+    },
+    "surgical_disposables": {
+      "name": "OP-Einwegmaterial"
+    }
+  },
+  "formTemplates": {
+    "ophthalmology-intake": {
+      "name": "Augenärztliche Aufnahme",
+      "fields": {
+        "presenting_complaint": {
+          "label": "Welches Problem haben Sie mit Ihren Augen?"
+        },
+        "affected_eye": {
+          "label": "Welches Auge?",
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links",
+            "Both": "Beidseits"
+          }
+        },
+        "duration": {
+          "label": "Seit wann besteht das?"
+        },
+        "wears_glasses": {
+          "label": "Tragen Sie eine Brille oder Kontaktlinsen?",
+          "options": {
+            "Neither": "Weder noch",
+            "Glasses": "Brille",
+            "Contact lenses": "Kontaktlinsen",
+            "Both": "Beidseits"
+          }
+        },
+        "eye_surgery_history": {
+          "label": "Frühere Augenoperationen oder -verletzungen?"
+        },
+        "family_glaucoma": {
+          "label": "Hat jemand in Ihrer Familie ein Glaukom?"
+        },
+        "diabetes": {
+          "label": "Haben Sie Diabetes?"
+        },
+        "current_eye_drops": {
+          "label": "Augentropfen, die Sie derzeit verwenden"
+        }
+      }
+    },
+    "ophthalmology-surgical-consent": {
+      "name": "Einwilligung zur Augenoperation",
+      "fields": {
+        "procedure": {
+          "label": "Eingriff"
+        },
+        "operative_eye": {
+          "label": "Zu operierendes Auge",
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links"
+          }
+        },
+        "eye_confirmed_with_patient": {
+          "label": "Das Auge wurde mit dem Patienten bestätigt und markiert"
+        },
+        "risks_explained": {
+          "label": "Die Risiken wurden erklärt, darunter Infektion, Blutung, Augendruckanstieg, Netzhautablösung und Sehverlust"
+        },
+        "lens_choice_discussed": {
+          "label": "Linsenoptionen und das erwartete refraktive Ergebnis wurden besprochen"
+        },
+        "questions_answered": {
+          "label": "Ich hatte Gelegenheit, Fragen zu stellen, und sie wurden beantwortet"
+        }
+      }
+    },
+    "ophthalmology-injection-record": {
+      "name": "Protokoll intravitreale Injektion",
+      "fields": {
+        "drug": {
+          "label": "Injizierter Wirkstoff"
+        },
+        "eye": {
+          "label": "Auge",
+          "options": {
+            "Right": "Rechts",
+            "Left": "Links"
+          }
+        },
+        "batch_number": {
+          "label": "Chargennummer"
+        },
+        "injection_number": {
+          "label": "Nummer der Injektion in dieser Serie"
+        },
+        "complications": {
+          "label": "Komplikationen"
+        },
+        "next_due": {
+          "label": "Nächste Injektion fällig"
+        }
+      }
+    }
+  }
+}

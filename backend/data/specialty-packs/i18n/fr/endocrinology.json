@@ -1,0 +1,168 @@
+{
+  "code": "endocrinology",
+  "language": "fr",
+  "label": "Endocrinologie et diabétologie",
+  "description": "Configuration de départ pour un service d’endocrinologie et de diabétologie : types de rendez-vous de suivi et d’éducation, avec un catalogue de surveillance glycémique et de thyroïde.",
+  "terminology": {
+    "provider": "Endocrinologue",
+    "providers": "Endocrinologues"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultations"
+    },
+    "Diabetes": {
+      "name": "Diabète"
+    },
+    "Thyroid": {
+      "name": "Thyroïde"
+    },
+    "Education": {
+      "name": "Éducation thérapeutique"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consultation nouveau patient"
+    },
+    "Follow-up Consultation": {
+      "name": "Consultation de suivi"
+    },
+    "Diabetes Review": {
+      "name": "Suivi du diabète"
+    },
+    "Insulin Start": {
+      "name": "Mise sous insuline"
+    },
+    "CGM Fitting and Review": {
+      "name": "Pose et analyse de CGM"
+    },
+    "Diabetic Foot Check": {
+      "name": "Examen du pied diabétique"
+    },
+    "Education Session": {
+      "name": "Séance d’éducation thérapeutique"
+    }
+  },
+  "offerings": {
+    "New Patient Endocrine Consultation": {
+      "name": "Consultation d’endocrinologie, nouveau patient"
+    },
+    "Follow-up Endocrine Consultation": {
+      "name": "Consultation d’endocrinologie, suivi"
+    },
+    "Diabetes Annual Review": {
+      "name": "Bilan annuel du diabète"
+    },
+    "Insulin Initiation and Titration": {
+      "name": "Instauration et adaptation de l’insuline"
+    },
+    "Continuous Glucose Monitor Fitting": {
+      "name": "Pose d’un capteur de mesure continue du glucose"
+    },
+    "Continuous Glucose Monitor Interpretation": {
+      "name": "Interprétation de la mesure continue du glucose"
+    },
+    "Insulin Pump Review": {
+      "name": "Contrôle de pompe à insuline"
+    },
+    "Diabetic Foot Screening": {
+      "name": "Dépistage du pied diabétique"
+    },
+    "Thyroid Function Review": {
+      "name": "Suivi de la fonction thyroïdienne"
+    },
+    "Thyroid Nodule Assessment": {
+      "name": "Évaluation d’un nodule thyroïdien"
+    },
+    "Osteoporosis Review": {
+      "name": "Suivi de l’ostéoporose"
+    },
+    "Structured Diabetes Education": {
+      "name": "Éducation thérapeutique structurée du diabète"
+    }
+  },
+  "inventoryCategories": {
+    "endo_glucose": {
+      "name": "Matériel d’autosurveillance glycémique"
+    },
+    "endo_insulin": {
+      "name": "Insuline et aiguilles pour stylo"
+    },
+    "endo_cgm": {
+      "name": "Capteurs CGM"
+    },
+    "endo_foot": {
+      "name": "Matériel de dépistage du pied"
+    }
+  },
+  "formTemplates": {
+    "diabetes-endocrine-intake": {
+      "name": "Questionnaire d’accueil diabète et endocrinologie",
+      "fields": {
+        "referral_reason": {
+          "label": "Motif de l’orientation"
+        },
+        "diabetes_type": {
+          "label": "Diabète",
+          "options": {
+            "None": "Aucun",
+            "Type 1": "Type 1",
+            "Type 2": "Type 2",
+            "Gestational": "Gestationnel",
+            "Other": "Autre"
+          }
+        },
+        "year_diagnosed": {
+          "label": "Année du diagnostic"
+        },
+        "current_treatment": {
+          "label": "Traitement actuel",
+          "options": {
+            "Diet only": "Régime seul",
+            "Tablets": "Comprimés",
+            "Injectables other than insulin": "Injectables autres que l’insuline",
+            "Insulin": "Insuline",
+            "Insulin pump": "Pompe à insuline"
+          }
+        },
+        "monitoring": {
+          "label": "Comment contrôlez-vous votre glycémie ?",
+          "options": {
+            "Not at all": "Pas du tout",
+            "Finger prick": "Glycémie capillaire",
+            "Flash sensor": "Capteur flash",
+            "Continuous monitor": "Capteur en continu"
+          }
+        },
+        "hypos": {
+          "label": "Hypoglycémies au cours du dernier mois, et si vous les avez senties venir"
+        },
+        "complications": {
+          "label": "Vous a-t-on dit que vous aviez l’un des problèmes suivants ?",
+          "options": {
+            "Eye changes": "Atteinte oculaire",
+            "Kidney changes": "Atteinte rénale",
+            "Nerve damage": "Atteinte nerveuse",
+            "Foot ulcer": "Ulcère du pied",
+            "Heart disease": "Maladie cardiaque"
+          }
+        },
+        "thyroid_symptoms": {
+          "label": "L’un de ces symptômes ?",
+          "options": {
+            "Weight change": "Variation de poids",
+            "Feeling hot or cold": "Sensation de chaud ou de froid",
+            "Palpitations": "Palpitations",
+            "Tiredness": "Fatigue",
+            "Hair or skin change": "Modification des cheveux ou de la peau",
+            "Neck swelling": "Gonflement du cou"
+          }
+        },
+        "medications": {
+          "label": "Médicaments actuels, avec les doses"
+        }
+      }
+    }
+  }
+}

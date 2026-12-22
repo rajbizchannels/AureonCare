@@ -1,6 +1,11 @@
+import { showToast } from '../utils/toast';
 import React, { createContext, useState, useEffect, useContext, useCallback } from 'react';
-import api from '../api/apiService';
+import api, { PORTAL_MARKER } from '../api/apiService';
+import {
+  wasThisTabReloaded, installTabMarker, anotherSignedInTab, broadcast, onTabMessage,
+} from '../utils/sessionTab';
 import { getTranslations } from '../config/translations';
+import { getInitialLanguage, getCurrentLanguage, normalizeLanguage, saveLanguage, setCurrentLanguage, isRtl } from '../utils/language';
 
 // Create the context
 const AppContext = createContext();
@@ -35,12 +40,8 @@ const isOAuthReturn = () => {
 };
 
 /**
- * A page load always starts a fresh session.
- *
- * This module is evaluated once per page load, so clearing the stored session
- * here means a browser refresh (or a restored tab) lands on the login page
- * instead of resuming the previous session. The one exception is the return
- * leg of an OAuth round trip, which is a page load the app itself initiated.
+ * Forget what this tab remembered about a session. Used when a page load starts a NEW
+ * browser session, and whenever the signed-in identity ends.
  */
 const clearStoredSession = () => {
   try {
@@ -48,34 +49,67 @@ const clearStoredSession = () => {
     sessionStorage.removeItem('user');
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('portalSessionToken');
+    sessionStorage.removeItem('portalSessionActive');
   } catch (error) {
     /* storage unavailable — nothing to clear */
   }
 };
 
-if (!isOAuthReturn()) {
-  clearStoredSession();
-}
+/**
+ * How this page load began (SEC-40, option b). Evaluated once per page load, BEFORE the tab
+ * marker is refreshed:
+ *   - a reload of this tab, or the return leg of an OAuth round trip the app started,
+ *     resumes — once the server confirms the session (see bootstrapSession);
+ *   - anything else is a new browser session and starts signed out.
+ *
+ * This replaced "every page load starts signed out", which only cleared the screen: the
+ * HttpOnly session cookie stayed valid on the server, so the user looked logged out while
+ * their session could still read patient data, and the tab's remembered identity could
+ * disagree with the cookie it shared with other tabs.
+ */
+const BOOT = {
+  resume: isOAuthReturn() || wasThisTabReloaded(),
+};
+installTabMarker();
 
 // AppProvider component
 const AppProvider = ({ children }) => {
   // Authentication and UI state - use sessionStorage for authentication (clears on tab/window close)
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    // Initialize from sessionStorage (NOT localStorage) - clears on tab close
-    try {
-      const stored = sessionStorage.getItem('isAuthenticated');
-      return stored === 'true';
-    } catch (error) {
-      return false;
-    }
-  });
+  // Never initialised from storage: who is signed in is decided by the server during
+  // bootstrapSession below. `sessionChecking` covers that moment so no sign-in page flashes.
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [sessionChecking, setSessionChecking] = useState(true);
+  // Shown on the sign-in page when another tab ended or replaced this tab's session.
+  const [sessionNotice, setSessionNotice] = useState(null);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
-  const [showRegister, setShowRegister] = useState(false);
   const [currentModule, setCurrentModule] = useState('dashboard');
   const [currentView, setCurrentView] = useState('list');
-  const [language, setLanguage] = useState('en');
+  // Browser language (or a choice saved from a public-page footer) until a signed-in
+  // user's profile language replaces it.
+  const [language, setLanguage] = useState(getInitialLanguage);
+
+  useEffect(() => {
+    setCurrentLanguage(language);
+    document.documentElement.lang = language;
+  }, [language]);
+
+  // A visitor picking a language on a public page: show it and remember it.
+  const chooseLanguage = useCallback((code) => {
+    const lang = normalizeLanguage(code);
+    if (!lang) return;
+    saveLanguage(lang);
+    setLanguage(lang);
+  }, []);
   const [theme, setTheme] = useState('dark');
+  // Tailwind's `dark:` variants follow this class (darkMode: 'class'), so they track the
+  // app's own theme toggle rather than the operating system's colour scheme.
+  useEffect(() => {
+    try { document.documentElement.classList.toggle('dark', theme === 'dark'); } catch (_) { /* no DOM */ }
+  }, [theme]);
   const [planTier, setPlanTier] = useState('professional');
+  // True once the practice's real plan is known (read at the start of fetchAllData). Screens that
+  // differ by plan — the Listing home, the messages badge — wait for it.
+  const [planResolved, setPlanResolved] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
@@ -100,15 +134,9 @@ const AppProvider = ({ children }) => {
 
   // User state - stored in sessionStorage (clears on tab close, not readable cross-tab)
   const [user, setUser] = useState(() => {
-    try {
-      // One-time migration: remove stale 'user' entry left in localStorage by the old code
-      localStorage.removeItem('user');
-      const storedUser = sessionStorage.getItem('user');
-      return storedUser ? JSON.parse(storedUser) : null;
-    } catch (error) {
-      console.error('Error loading user from sessionStorage:', error);
-      return null;
-    }
+    // One-time migration: remove stale 'user' entry left in localStorage by the old code.
+    try { localStorage.removeItem('user'); } catch (error) { /* storage unavailable */ }
+    return null;   // set from the server's answer, never from storage
   });
 
   // Persist authentication status to sessionStorage (clears on tab/window close)
@@ -120,6 +148,7 @@ const AppProvider = ({ children }) => {
         sessionStorage.removeItem('isAuthenticated');
         sessionStorage.removeItem('user');
         sessionStorage.removeItem('portalSessionToken');
+        sessionStorage.removeItem('portalSessionActive');
       }
     } catch (error) {
       console.error('Error saving authentication status:', error);
@@ -163,14 +192,14 @@ const AppProvider = ({ children }) => {
       };
 
       // Load language from user profile setting (with fallback to preferences)
-      let userLanguage = 'en'; // default
+      // No profile language keeps the one already on screen (browser or footer choice).
+      let userLanguage = null;
       if (user.language) {
-        // Convert full language name to code
-        userLanguage = languageMap[user.language] || user.language || 'en';
+        userLanguage = normalizeLanguage(languageMap[user.language] || user.language);
       } else if (user.preferences?.language) {
-        userLanguage = user.preferences.language;
+        userLanguage = normalizeLanguage(user.preferences.language);
       }
-      setLanguage(userLanguage);
+      if (userLanguage) setLanguage(userLanguage);
 
       // Sync theme from user preferences
       if (user.preferences?.darkMode !== undefined) {
@@ -184,23 +213,179 @@ const AppProvider = ({ children }) => {
     }
   }, [user]);
 
+  // ── Session: resume on reload, start signed out in a new browser session ────────────
+  /** Who the server says this browser's session belongs to, or null. */
+  const sessionFromServer = useCallback(async () => {
+    let portalHint = false;
+    try { portalHint = Boolean(sessionStorage.getItem(PORTAL_MARKER)); } catch { portalHint = false; }
+    const staff = async () => { try { return await api.getCurrentUser(); } catch { return null; } };
+    const portal = async () => { try { return (await api.getPortalSession()).patient || null; } catch { return null; } };
+    // Ask the likelier one first; fall back to the other.
+    return portalHint ? ((await portal()) || (await staff())) : ((await staff()) || (await portal()));
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        if (BOOT.resume) {
+          const who = await sessionFromServer();
+          if (!alive) return;
+          if (who) {
+            setUser(who);
+            setIsAuthenticated(true);
+          } else {
+            clearStoredSession();
+          }
+        } else {
+          // A new browser session starts signed out — on the server too, unless another
+          // AureonCare tab in this browser is still signed in (its session is left alone).
+          clearStoredSession();
+          if (!(await anotherSignedInTab())) {
+            await api.endBrowserSession().catch(() => {});
+          }
+        }
+      } finally {
+        if (alive) setSessionChecking(false);
+      }
+    })();
+    return () => { alive = false; };
+  }, [sessionFromServer]);
+
+  // Tell the other tabs when the signed-in identity changes (sign-in, sign-out, restore),
+  // and react to theirs. A change made because ANOTHER tab said so is not re-broadcast.
+  const lastIdentity = React.useRef(null);
+  const quietChange = React.useRef(false);
+  const currentId = isAuthenticated && user ? String(user.id) : null;
+  useEffect(() => {
+    if (sessionChecking) return;
+    if (currentId === lastIdentity.current) return;
+    const previous = lastIdentity.current;
+    lastIdentity.current = currentId;
+    if (quietChange.current) { quietChange.current = false; return; }
+    if (previous !== null || currentId !== null) broadcast({ type: 'session', userId: currentId });
+  }, [currentId, sessionChecking]);
+
+  const dropSession = useCallback((notice) => {
+    quietChange.current = true;
+    api.clearToken();
+    clearStoredSession();
+    setIsAuthenticated(false);
+    setUser(null);
+    if (notice) setSessionNotice(notice);
+  }, []);
+
+  useEffect(() => onTabMessage((msg) => {
+    if (msg.type === 'ping') {
+      if (isAuthenticated) broadcast({ type: 'pong', nonce: msg.nonce });
+      return;
+    }
+    // Phase 1: the session cookie is shared by every tab, so when one tab switches practice
+    // the others must reload into it rather than keep showing the previous practice's data.
+    if (msg.type === 'practice-switched') {
+      if (isAuthenticated) window.location.reload();
+      return;
+    }
+    if (msg.type !== 'session' || !isAuthenticated || !user) return;
+    if (msg.userId === null) {
+      dropSession(getTranslations(getCurrentLanguage()).appSignedOutOtherTab || 'You signed out in another tab.');
+    } else if (String(msg.userId) !== String(user.id)) {
+      // The session cookie is shared by every tab: another tab signed in as someone else,
+      // so this tab must not keep showing — or acting as — the previous person.
+      dropSession(getTranslations(getCurrentLanguage()).appSignedOutDifferentUser || 'Someone signed in as a different user in another tab, so this tab was signed out.');
+    }
+  }), [isAuthenticated, user, dropSession]);
+
+  // When the tab comes back into focus, confirm the session still belongs to the person on
+  // screen (it may have expired, timed out for inactivity, or been replaced).
+  useEffect(() => {
+    if (!isAuthenticated) return undefined;
+    let last = 0;
+    const check = async () => {
+      // Closing a file picker hands focus back to the page: that is someone mid-upload,
+      // not someone returning to a stale tab, so it is no time to re-check the session.
+      const active = typeof document !== 'undefined' ? document.activeElement : null;
+      if (active && active.tagName === 'INPUT' && active.type === 'file') return;
+      if (Date.now() - last < 30 * 1000) return;
+      last = Date.now();
+      let who = await sessionFromServer();
+      // One failed look-up (a dropped request as the tab wakes) must not sign anyone out:
+      // ask again before believing the session has gone.
+      if (!who) {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
+        who = await sessionFromServer();
+      }
+      if (!who) dropSession(getTranslations(getCurrentLanguage()).appSessionEnded || 'Your session has ended. Please sign in again.');
+      else if (user && String(who.id) !== String(user.id)) {
+        dropSession(getTranslations(getCurrentLanguage()).appSignedOutDifferentUser || 'Someone signed in as a different user in another tab, so this tab was signed out.');
+      }
+    };
+    window.addEventListener('focus', check);
+    return () => window.removeEventListener('focus', check);
+  }, [isAuthenticated, user, sessionFromServer, dropSession]);
+
+  // Once the signed-in identity ends, nothing of theirs stays in memory for whoever signs
+  // in next on this tab.
+  useEffect(() => {
+    if (isAuthenticated) return;
+    setAppointments([]); setPatients([]); setClaims([]); setPayments([]);
+    setNotifications([]); setTasks([]); setUsers([]);
+    setSelectedItem(null); setEditingItem(null);
+  }, [isAuthenticated]);
+  // Arriving from the trial confirmation link, or back from subscribing on Stripe.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const trial = params.get('trial');
+      const notices = {
+        ready: 'Your free trial workspace is ready — sign in with the email and password you chose, then set up two-factor authentication with an authenticator app on your phone (required). It includes sample data to explore; remove it any time under Settings → Import Data.',
+        expired: 'That confirmation link has expired or was already used. If your workspace is ready, sign in; otherwise start the trial again.',
+        failed: 'We could not create your workspace. Please try again, or contact support@aureoncare.tech.',
+        domain: 'Your email domain is now verified by an existing practice on AureonCare, so a new practice cannot be created with it. Ask that practice\'s administrator to invite you, or use "Ask to join".',
+      };
+      const listingDone = params.get('listing') === 'ready' ? 'Your free listing is ready — sign in (you will set up two-factor authentication first) to set up your public page and online booking.' : null;
+      const msg = listingDone || (trial ? notices[trial] : null) || (params.get('subscribed') === '1' ? 'Thank you — your subscription is being set up. It shows under Settings → Subscription Plans within a minute.' : null);
+      if (msg) {
+        setSessionNotice(msg);
+        params.delete('trial'); params.delete('subscribed'); params.delete('listing');
+        const q = params.toString();
+        window.history.replaceState(null, '', window.location.pathname + (q ? `?${q}` : '') + window.location.hash);
+      }
+    } catch { /* no URL params */ }
+  }, []);
+  useEffect(() => { if (isAuthenticated) setSessionNotice(null); }, [isAuthenticated]);
+  useEffect(() => { if (!isAuthenticated) setPlanResolved(false); }, [isAuthenticated]);
+
   /**
    * Fetches all data from the backend API
    * @param {boolean} includeUser - Whether to fetch user data (only after authentication)
    */
   const fetchAllData = useCallback(async (includeUser = false) => {
     console.log('AppContext: fetchAllData called, includeUser:', includeUser);
+    // A portal patient has no staff session: every loader below is a staff route and
+    // answered 401/403 (users, claims, appointments of the whole practice…). The patient
+    // portal loads its own data through /api/patient-portal/:id.
+    if (user?.role === 'patient') { setPlanResolved(true); setLoading(false); return; }
     setLoading(true);
     setError(null);
     try {
       console.log('AppContext: Starting data fetch...');
+      // The practice's real plan decides what the app shows. On the free Listing plan only the
+      // public page, booking requests and confirmed bookings exist, so nothing else is loaded.
+      const sub = api.getCurrentSubscription ? await api.getCurrentSubscription().catch(() => null) : null;
+      const listing = Boolean(sub && sub.features && (sub.features.listing === true || sub.features.listing === 'true'));
+      const tier = sub && (sub.tier || sub.plan_name);
+      if (listing) setPlanTier('listing');
+      else if (tier && ['essentials', 'clinical_pro', 'enterprise', 'onprem'].includes(tier)) setPlanTier(tier);
+      setPlanResolved(true);
+      const none = () => Promise.resolve([]);
       const dataPromises = [
         api.getAppointments().catch(err => { console.error('Failed to fetch appointments:', err); return []; }),
-        api.getPatients().catch(err => { console.error('Failed to fetch patients:', err); return []; }),
-        api.getClaims().catch(err => { console.error('Failed to fetch claims:', err); return []; }),
-        api.getPayments().catch(err => { console.error('Failed to fetch payments:', err); return []; }),
+        listing ? none() : api.getPatients().catch(err => { console.error('Failed to fetch patients:', err); return []; }),
+        listing ? none() : api.getClaims().catch(err => { console.error('Failed to fetch claims:', err); return []; }),
+        listing ? none() : api.getPayments().catch(err => { console.error('Failed to fetch payments:', err); return []; }),
         api.getNotifications(user?.id).catch(err => { console.error('Failed to fetch notifications:', err); return []; }),
-        api.getTasks().catch(err => { console.error('Failed to fetch tasks:', err); return []; }),
+        listing ? none() : api.getTasks().catch(err => { console.error('Failed to fetch tasks:', err); return []; }),
         api.getUsers().catch(err => { console.error('Failed to fetch users:', err); return []; })
       ];
 
@@ -277,18 +462,18 @@ const AppProvider = ({ children }) => {
         }
 
         // Load language from user profile setting (with fallback to preferences)
-        let userLanguage = 'en'; // default
+        // No profile language keeps the one already on screen (browser or footer choice).
+        let userLanguage = null;
         if (userWithDefaults.language) {
-          // Convert full language name to code
-          userLanguage = languageMap[userWithDefaults.language] || userWithDefaults.language || 'en';
+          userLanguage = normalizeLanguage(languageMap[userWithDefaults.language] || userWithDefaults.language);
         } else if (userWithDefaults.preferences?.language) {
-          userLanguage = userWithDefaults.preferences.language;
+          userLanguage = normalizeLanguage(userWithDefaults.preferences.language);
         }
-        setLanguage(userLanguage);
+        if (userLanguage) setLanguage(userLanguage);
       }
     } catch (err) {
       console.error('Error fetching data:', err);
-      setError('Failed to load data. Please check if the backend server is running.');
+      setError(getTranslations(getCurrentLanguage()).appLoadFailed || 'Failed to load data. Please check if the backend server is running.');
     } finally {
       setLoading(false);
     }
@@ -305,11 +490,11 @@ const AppProvider = ({ children }) => {
 
   // Load currency from clinic settings after authentication
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!isAuthenticated || user?.role === 'patient') return;
     api.getClinicSettings()
       .then(s => { if (s?.currency) setCurrency(s.currency); })
       .catch(() => {});
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.role]);
 
   /**
    * Updates user preferences in the backend and local state
@@ -346,6 +531,10 @@ const AppProvider = ({ children }) => {
    * @param {string} type - The type of notification (e.g., 'alert', 'info', 'success')
    * @param {string} message - The notification message
    */
+  // Read by addNotification, which must keep a stable identity (see below).
+  const roleRef = React.useRef(user?.role);
+  useEffect(() => { roleRef.current = user?.role; }, [user]);
+
   /**
    * Stable across renders on purpose.
    *
@@ -361,6 +550,14 @@ const AppProvider = ({ children }) => {
    * nothing to depend on.
    */
   const addNotification = useCallback(async (type, message) => {
+    // Also on screen, not only behind the bell (see utils/toast.js).
+    showToast(type, message);
+    // Patients have no staff notification store (staff-only endpoint): keep theirs on screen.
+    if (roleRef.current === 'patient') {
+      setNotifications(prev => [{ id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        type, message, read: false, created_at: new Date().toISOString() }, ...prev]);
+      return;
+    }
     try {
       const newNotif = await api.createNotification({ type, message, read: false });
       setNotifications(prev => [newNotif, ...prev]);
@@ -393,10 +590,14 @@ const AppProvider = ({ children }) => {
    */
   const clearNotification = async (notifId) => {
     try {
+      // Resolves for a 404 too: already gone is the result the user wanted.
       await api.deleteNotification(notifId);
       setNotifications(prevNotifications => prevNotifications.filter(n => n.id !== notifId));
     } catch (err) {
-      console.error('Error clearing notification:', err);
+      // Anything else is a real failure and the row stays, which is truthful — it was not
+      // deleted. Not surfaced through addNotification: reporting a failure to clear a
+      // notification by adding another notification is circular.
+      console.error('Error clearing notification:', err.message || err);
     }
   };
 
@@ -414,22 +615,26 @@ const AppProvider = ({ children }) => {
 
   // Context value object containing all state and functions
   const value = {
+    sessionChecking,
+    sessionNotice,
+    dropSession,
     // Authentication and UI state
     isAuthenticated,
     setIsAuthenticated,
     showForgotPassword,
     setShowForgotPassword,
-    showRegister,
-    setShowRegister,
     currentModule,
     setCurrentModule,
     currentView,
     setCurrentView,
     language,
     setLanguage,
+    chooseLanguage,
+    isRtl: isRtl(language),
     theme,
     setTheme,
     planTier,
+    planResolved,
     setPlanTier,
     selectedItem,
     setSelectedItem,
@@ -503,6 +708,9 @@ export const useApp = () => {
   }
   return context;
 };
+
+/** Like useApp, but returns null outside the provider instead of throwing. */
+export const useOptionalApp = () => useContext(AppContext) || null;
 
 // Export AppProvider as both named and default export
 export { AppProvider };

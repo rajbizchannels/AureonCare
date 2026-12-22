@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Microscope, X, Save } from 'lucide-react';
+import { Microscope, X, Save, ToggleLeft, ToggleRight } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 
@@ -172,7 +172,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                     <label className={`block text-sm font-medium mb-2 ${
                       theme === 'dark' ? 'text-slate-300' : 'text-gray-700'
                     }`}>
-                      Laboratory Name <span className="text-red-400">*</span>
+                      Laboratory Name <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -424,37 +424,23 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                   <div className="flex items-center justify-between">
                     <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Active</span>
                     <button
+                      role="switch" aria-checked={!!(formData.isActive)}
                       type="button"
                       onClick={() => setFormData({...formData, isActive: !formData.isActive})}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                        formData.isActive
-                          ? 'bg-blue-500'
-                          : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                      }`}
+                      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                     >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
+                      {(formData.isActive) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                     </button>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>Accepts Electronic Orders</span>
                     <button
+                      role="switch" aria-checked={!!(formData.acceptsElectronicOrders)}
                       type="button"
                       onClick={() => setFormData({...formData, acceptsElectronicOrders: !formData.acceptsElectronicOrders})}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                        formData.acceptsElectronicOrders
-                          ? 'bg-blue-500'
-                          : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                      }`}
+                      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                     >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          formData.acceptsElectronicOrders ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
+                      {(formData.acceptsElectronicOrders) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                     </button>
                   </div>
                 </div>
@@ -475,7 +461,7 @@ const NewLaboratoryForm = ({ theme, api, editingLaboratory, onClose, onSuccess, 
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-lg font-medium hover:from-blue-600 hover:to-cyan-600 transition-all flex items-center justify-center gap-2"
+                  className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-700 text-white rounded-lg font-medium hover:from-blue-700 hover:to-cyan-800 transition-all flex items-center justify-center gap-2"
                 >
                   <Save className="w-4 h-4" />
                   Add Laboratory

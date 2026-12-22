@@ -178,7 +178,7 @@ const GoogleCalendarIntegration = ({ patientId, theme = 'light', addNotification
           <button
             onClick={connectGoogleCalendar}
             disabled={connecting}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-white text-sm font-medium transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 rounded-lg text-white text-sm font-medium transition-colors disabled:opacity-50"
           >
             {connecting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <LinkIcon className="w-4 h-4" />}
             {connecting ? 'Redirecting…' : 'Connect Google Calendar'}

@@ -1,0 +1,168 @@
+{
+  "code": "endocrinology",
+  "language": "es",
+  "label": "Endocrinología y diabetes",
+  "description": "Configuración inicial para un servicio de endocrinología y diabetes: tipos de cita de revisión y educación, con un catálogo de monitorización de glucosa y tiroides.",
+  "terminology": {
+    "provider": "Endocrinólogo/a",
+    "providers": "Endocrinólogos"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Diabetes": {
+      "name": "Diabetes"
+    },
+    "Thyroid": {
+      "name": "Tiroides"
+    },
+    "Education": {
+      "name": "Educación"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Diabetes Review": {
+      "name": "Revisión de diabetes"
+    },
+    "Insulin Start": {
+      "name": "Inicio de insulina"
+    },
+    "CGM Fitting and Review": {
+      "name": "Colocación y revisión de MCG"
+    },
+    "Diabetic Foot Check": {
+      "name": "Revisión del pie diabético"
+    },
+    "Education Session": {
+      "name": "Sesión educativa"
+    }
+  },
+  "offerings": {
+    "New Patient Endocrine Consultation": {
+      "name": "Consulta de endocrinología, paciente nuevo"
+    },
+    "Follow-up Endocrine Consultation": {
+      "name": "Consulta de endocrinología, seguimiento"
+    },
+    "Diabetes Annual Review": {
+      "name": "Revisión anual de diabetes"
+    },
+    "Insulin Initiation and Titration": {
+      "name": "Inicio y ajuste de insulina"
+    },
+    "Continuous Glucose Monitor Fitting": {
+      "name": "Colocación de monitor continuo de glucosa"
+    },
+    "Continuous Glucose Monitor Interpretation": {
+      "name": "Interpretación de la monitorización continua de glucosa"
+    },
+    "Insulin Pump Review": {
+      "name": "Revisión de bomba de insulina"
+    },
+    "Diabetic Foot Screening": {
+      "name": "Cribado del pie diabético"
+    },
+    "Thyroid Function Review": {
+      "name": "Revisión de la función tiroidea"
+    },
+    "Thyroid Nodule Assessment": {
+      "name": "Valoración de nódulo tiroideo"
+    },
+    "Osteoporosis Review": {
+      "name": "Revisión de osteoporosis"
+    },
+    "Structured Diabetes Education": {
+      "name": "Educación diabetológica estructurada"
+    }
+  },
+  "inventoryCategories": {
+    "endo_glucose": {
+      "name": "Material de control de glucosa"
+    },
+    "endo_insulin": {
+      "name": "Insulina y agujas para pluma"
+    },
+    "endo_cgm": {
+      "name": "Sensores de MCG"
+    },
+    "endo_foot": {
+      "name": "Material de cribado del pie"
+    }
+  },
+  "formTemplates": {
+    "diabetes-endocrine-intake": {
+      "name": "Admisión de diabetes y endocrinología",
+      "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación"
+        },
+        "diabetes_type": {
+          "label": "Diabetes",
+          "options": {
+            "None": "Ninguno",
+            "Type 1": "Tipo 1",
+            "Type 2": "Tipo 2",
+            "Gestational": "Gestacional",
+            "Other": "Otro"
+          }
+        },
+        "year_diagnosed": {
+          "label": "Año del diagnóstico"
+        },
+        "current_treatment": {
+          "label": "Tratamiento actual",
+          "options": {
+            "Diet only": "Solo dieta",
+            "Tablets": "Comprimidos",
+            "Injectables other than insulin": "Inyectables distintos de la insulina",
+            "Insulin": "Insulina",
+            "Insulin pump": "Bomba de insulina"
+          }
+        },
+        "monitoring": {
+          "label": "¿Cómo se controla la glucosa?",
+          "options": {
+            "Not at all": "En absoluto",
+            "Finger prick": "Punción capilar",
+            "Flash sensor": "Sensor flash",
+            "Continuous monitor": "Monitor continuo"
+          }
+        },
+        "hypos": {
+          "label": "Hipoglucemias en el último mes y si las notó venir"
+        },
+        "complications": {
+          "label": "¿Le han dicho que tiene alguno de estos problemas?",
+          "options": {
+            "Eye changes": "Alteraciones en los ojos",
+            "Kidney changes": "Alteraciones renales",
+            "Nerve damage": "Daño nervioso",
+            "Foot ulcer": "Úlcera en el pie",
+            "Heart disease": "Enfermedad cardíaca"
+          }
+        },
+        "thyroid_symptoms": {
+          "label": "¿Alguno de estos?",
+          "options": {
+            "Weight change": "Cambio de peso",
+            "Feeling hot or cold": "Sensación de calor o frío",
+            "Palpitations": "Palpitaciones",
+            "Tiredness": "Cansancio",
+            "Hair or skin change": "Cambios en el pelo o la piel",
+            "Neck swelling": "Bulto en el cuello"
+          }
+        },
+        "medications": {
+          "label": "Medicación actual, con dosis"
+        }
+      }
+    }
+  }
+}

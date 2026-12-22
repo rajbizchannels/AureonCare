@@ -12,28 +12,31 @@ const TOLERANCE_SECONDS = 300; // 5 minutes — Stripe's own default
 
 /**
  * Resolve the active webhook secret.
- * Priority: per-subscriber DB value → platform env var.
+ * Source: AC_STRIPE_WHS / STRIPE_WEBHOOK_SECRET. A secret left in the old settings row is
+ * read only when neither is set (deprecated, logged).
  */
+let legacyWarned = false;
 async function resolveWebhookSecret(pool) {
+  // The platform's own secret is the only supported source (SEC-38: the shared DB row used
+  // to override it, which let whoever could edit that row sign forged events).
+  const platformSecret = process.env.AC_STRIPE_WHS || process.env.STRIPE_WEBHOOK_SECRET || null;
+  if (platformSecret) return platformSecret;
+  // Deprecated fallback, for an install upgraded from when the secret was entered on the
+  // Integrations screen. Nothing in the product can write this row any more, so it can
+  // only hold what was saved before; move it to AC_STRIPE_WHS.
   try {
-    const result = await pool.query(
-      'SELECT webhook_secret, use_platform_integration FROM stripe_integration_settings LIMIT 1'
-    );
-    const row = result.rows[0];
-    // No settings row at all is the normal state for a deployment that only does platform
-    // billing (clinics paying us) and has never configured per-clinic Stripe. Returning
-    // null here meant the webhook could never be verified and every event was rejected —
-    // including the signup events that provision tenants.
-    if (!row) return process.env.AC_STRIPE_WHS || process.env.STRIPE_WEBHOOK_SECRET || null;
-
-    if (row.use_platform_integration) {
-      return process.env.AC_STRIPE_WHS || process.env.STRIPE_WEBHOOK_SECRET || null;
+    const { rows } = await pool.query('SELECT webhook_secret FROM stripe_integration_settings LIMIT 1');
+    const legacy = rows[0] && rows[0].webhook_secret;
+    if (legacy) {
+      if (!legacyWarned) {
+        legacyWarned = true;
+        console.warn('[stripe-webhook] using the legacy webhook secret stored in the database. '
+          + 'Set AC_STRIPE_WHS instead; this fallback will be removed.');
+      }
+      return legacy;
     }
-    return row.webhook_secret || null;
-  } catch {
-    // Table may not exist yet — fall back to env var
-    return process.env.AC_STRIPE_WHS || process.env.STRIPE_WEBHOOK_SECRET || null;
-  }
+  } catch { /* table absent: no legacy value */ }
+  return null;
 }
 
 /**
@@ -186,6 +189,31 @@ async function handleSignupCheckout(pool, session) {
   }
   const intent = rows[0];
 
+  // A practice that already exists (usually at the end of a free trial) subscribing from
+  // Settings → Subscription Plans: attach the Stripe subscription to it.
+  if (intent.kind === 'upgrade') {
+    try {
+      const { rows: [plan] } = await pool.query('SELECT id, name FROM public.subscription_plans WHERE id = $1', [intent.plan_id]);
+      await pool.query(
+        `UPDATE control.subscriptions
+            SET plan_id = $2, plan_name = $3, status = 'active', stripe_customer_id = $4, stripe_subscription_id = $5,
+                trial_end = NULL, updated_at = now()
+          WHERE tenant_id = $1`,
+        [intent.tenant_id, plan ? plan.id : intent.plan_id, plan ? plan.name : null, intent.stripe_customer_id, intent.stripe_subscription_id]);
+      await pool.query(`UPDATE control.signup_intents SET status='completed', completed_at=now() WHERE id=$1`, [intentId]);
+      try { require('../services/entitlements').invalidateEntitlements(); } catch { /* cache only */ }
+      await pool.query(
+        `INSERT INTO control.audit_log (operator_id, action, target_type, target_id, tenant_id, detail)
+         VALUES (NULL, 'tenant.self_serve_subscribe', 'tenant', $1, $1, $2)`,
+        [intent.tenant_id, JSON.stringify({ email: intent.email, planId: intent.plan_id })]).catch(() => {});
+      console.log(`[stripe-webhook] tenant ${intent.tenant_id} subscribed (plan ${intent.plan_id})`);
+    } catch (err) {
+      await pool.query(`UPDATE control.signup_intents SET status='failed', failure_reason=$2 WHERE id=$1`, [intentId, String(err.message).slice(0, 500)]).catch(() => {});
+      console.error(`[stripe-webhook] SUBSCRIBE FAILED for paid upgrade ${intentId}:`, err);
+    }
+    return true;
+  }
+
   try {
     const { provisionTenant } = require('../services/tenantProvisioning');
     const { tenant, adminUserId } = await provisionTenant(pool, {
@@ -211,6 +239,7 @@ async function handleSignupCheckout(pool, session) {
           SET status='completed', tenant_id=$2, completed_at=now() WHERE id=$1`,
       [intentId, tenant.id]
     );
+    await require('../services/baa').recordFromSignup(pool, intent, tenant.practice_id, adminUserId);
 
     // The platform trail records tenants appearing without an operator having acted.
     await pool.query(
@@ -220,6 +249,13 @@ async function handleSignupCheckout(pool, session) {
     ).catch((e) => console.error('[stripe-webhook] signup audit failed:', e.message));
 
     console.log(`[stripe-webhook] provisioned tenant ${tenant.slug} for ${intent.email}`);
+
+    // A plan bought with a free trial starts with sample data, like the no-card trial.
+    const { rows: [bought] } = await pool.query('SELECT trial_days FROM public.subscription_plans WHERE id = $1', [intent.plan_id]).catch(() => ({ rows: [] }));
+    if (intent.sample_data !== false && bought && Number(bought.trial_days) > 0) {
+      await require('../services/sampleData').seedSampleData(pool, { practiceId: tenant.practice_id, schemaName: tenant.schema_name, userId: adminUserId })
+        .catch((e) => console.error('[stripe-webhook] sample data failed (the workspace is fine):', e.message));
+    }
   } catch (err) {
     // Leave a durable trace: the customer has paid, so this needs operator attention
     // rather than a silent failure.
@@ -395,22 +431,33 @@ async function handleSubscriptionChange(pool, subscription) {
   const periodEnd = subscription.current_period_end
     ? new Date(subscription.current_period_end * 1000)
     : null;
+  // Stripe sends both ends of the period. Storing the start too is what lets a mid-period
+  // change be prorated against the real period rather than one inferred from the billing
+  // cycle, which is only approximate across months of unequal length.
+  const periodStart = subscription.current_period_start
+    ? new Date(subscription.current_period_start * 1000)
+    : null;
 
   const { rows } = await pool.query(
     `UPDATE control.subscriptions
         SET status = $1,
             stripe_subscription_id = COALESCE($2, stripe_subscription_id),
             current_period_end = COALESCE($3, current_period_end),
+            current_period_start = COALESCE($5, current_period_start),
             updated_at = now()
       WHERE stripe_customer_id = $4
       RETURNING tenant_id, practice_id`,
-    [status, subscription.id || null, periodEnd, customerId]
+    [status, subscription.id || null, periodEnd, customerId, periodStart]
   );
 
   if (rows.length === 0) {
     console.warn(`[stripe-webhook] no tenant linked to Stripe customer ${customerId} — ignoring`);
     return;
   }
+
+  // Extra providers / locations changed in Stripe (or confirmed after a change in the app).
+  await require('../services/planAddons').syncFromStripe(pool, subscription)
+    .catch((e) => console.error('[stripe-webhook] add-on sync failed:', e.message));
 
   // A cancellation is revenue walking out of the door — somebody should hear about it.
   // Keyed on the subscription and status so Stripe's retries of the same transition do not
@@ -435,6 +482,8 @@ async function handleSubscriptionChange(pool, subscription) {
     const { logPlatformAction } = require('../services/platformAudit');
     await logPlatformAction(pool, {
       action: 'subscription.stripe_sync',
+      actorType: 'stripe',
+      actorLabel: 'stripe webhook',
       targetType: 'tenant',
       targetId: rows[0].tenant_id,
       tenantId: rows[0].tenant_id,
@@ -517,3 +566,4 @@ router.post('/', async (req, res) => {
 });
 
 module.exports = router;
+module.exports.verifyAndParseEvent = verifyAndParseEvent;

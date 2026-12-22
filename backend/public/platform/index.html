@@ -47,6 +47,7 @@
       <button data-tab="plans">Plans</button>
       <button data-tab="billing">Billing</button>
       <button data-tab="coupons">Coupons</button>
+      <button data-tab="codes">Codes</button>
       <button data-tab="operators">Operators</button>
       <button data-tab="audit">Platform audit</button>
       <button data-tab="security">Security</button>
@@ -92,7 +93,7 @@
         <label>Display name<input id="pDisplay" placeholder="Clinical Pro" required /></label>
         <label>Description<input id="pDesc" placeholder="For growing practices" /></label>
         <label>Price<input id="pPrice" type="number" min="0" step="0.01" required /></label>
-        <label>Currency<select id="pCurrency"><option value="usd" selected>USD</option><option value="eur">EUR</option><option value="gbp">GBP</option><option value="cad">CAD</option><option value="aud">AUD</option><option value="nzd">NZD</option><option value="inr">INR</option><option value="aed">AED</option><option value="sgd">SGD</option><option value="chf">CHF</option><option value="jpy">JPY</option><option value="zar">ZAR</option><option value="sek">SEK</option><option value="nok">NOK</option><option value="dkk">DKK</option></select></label>
+        <label>Currency<select id="pCurrency"><option value="usd">USD</option><option value="eur" selected>EUR</option><option value="gbp">GBP</option><option value="cad">CAD</option><option value="aud">AUD</option><option value="nzd">NZD</option><option value="inr">INR</option><option value="aed">AED</option><option value="sgd">SGD</option><option value="chf">CHF</option><option value="jpy">JPY</option><option value="zar">ZAR</option><option value="sek">SEK</option><option value="nok">NOK</option><option value="dkk">DKK</option></select></label>
         <label>Billing cycle
           <select id="pCycle">
             <option value="monthly">monthly</option>
@@ -104,6 +105,7 @@
         <label>Trial days<input id="pTrial" type="number" min="0" value="0" /></label>
         <label>Max users<input id="pMaxUsers" type="number" value="-1" /></label>
         <label>Max providers<input id="pMaxProviders" type="number" value="-1" /></label>
+        <label>Tier<input id="pTier" placeholder="e.g. clinical_pro — same tier, another currency" /></label>
         <button type="submit" class="primary">Create plan</button>
         <button type="button" id="cancelPlan">Cancel</button>
         <p id="newPlanMsg" class="small"></p>
@@ -186,6 +188,38 @@
     </div>
 
     <!-- Operators -->
+
+    <!-- Code catalogue: ICD-10, CPT, CDT (shared by every practice) -->
+    <div class="tab" data-panel="codes" hidden>
+      <h2>Code catalogue</h2>
+      <p class="muted small">
+        ICD-10 diagnoses, CPT procedures and CDT dental procedures used by every practice (diagnoses, invoices, the dental chart).
+        Import a CSV or Excel file with a code column ("Code", "CDT Code", "CPT Code", "ICD-10 Code") and a description column.
+        Existing codes are updated; codes of another type are never overwritten. Payer guidance columns (frequency limitations,
+        exclusions, submission requirements) are kept as that source's guidance. Only import code sets you are licensed to use
+        (CPT: AMA; CDT: ADA).
+      </p>
+      <div id="codeCounts" class="list"></div>
+      <form id="codeImportForm" class="card inline">
+        <label>Code type
+          <select id="ciType"><option value="CDT">CDT (dental)</option><option value="CPT">CPT (procedures)</option><option value="ICD-10">ICD-10 (diagnoses)</option></select>
+        </label>
+        <label>Source<input id="ciSource" placeholder="e.g. ADA CDT 2026, AMA CPT 2026, CMS ICD-10-CM FY2026" /></label>
+        <label>Version<input id="ciVersion" placeholder="e.g. 2026" /></label>
+        <label>Mode
+          <select id="ciMode"><option value="upsert">Add new and update existing</option><option value="insert_only">Add new codes only</option></select>
+        </label>
+        <label>File<input id="ciFile" type="file" accept=".csv,.xlsx,.xls,.txt" /></label>
+        <label>Sheet<select id="ciSheet"></select></label>
+        <button type="button" id="ciCheck">Check file</button>
+        <button type="submit" class="primary" id="ciImport">Import</button>
+        <p id="ciMsg" class="small"></p>
+      </form>
+      <div id="ciResult" class="list"></div>
+      <h3>Recent imports</h3>
+      <div id="codeImports" class="list"></div>
+    </div>
+
     <div class="tab" data-panel="operators" hidden>
       <h2>Operators</h2>
       <p class="muted small">
@@ -255,6 +289,7 @@
 </main>
 
 <div id="toast" class="toast" hidden role="status"></div>
+<script src="./vendor/xlsx.full.min.js"></script>
 <script src="./console.js"></script>
 </body>
 </html>

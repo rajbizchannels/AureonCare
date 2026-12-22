@@ -1,0 +1,130 @@
+{
+  "code": "internal_medicine",
+  "language": "es",
+  "label": "Medicina interna",
+  "description": "Configuración inicial para una consulta de medicina interna: tipos de cita de consulta y de atención a crónicos, y un catálogo orientado a la medicina del adulto compleja.",
+  "terminology": {
+    "provider": "Internista",
+    "providers": "Internistas"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Consultas"
+    },
+    "Chronic Disease Management": {
+      "name": "Atención a enfermedades crónicas"
+    },
+    "Preventive Care": {
+      "name": "Atención preventiva"
+    },
+    "Diagnostics": {
+      "name": "Diagnóstico"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Consulta de paciente nuevo"
+    },
+    "Follow-up Consultation": {
+      "name": "Consulta de seguimiento"
+    },
+    "Annual Review": {
+      "name": "Revisión anual"
+    },
+    "Chronic Disease Review": {
+      "name": "Revisión de enfermedad crónica"
+    },
+    "Pre-operative Assessment": {
+      "name": "Valoración preoperatoria"
+    },
+    "Results Review": {
+      "name": "Revisión de resultados"
+    }
+  },
+  "offerings": {
+    "New Patient Consultation, Comprehensive": {
+      "name": "Consulta de paciente nuevo, completa"
+    },
+    "Established Patient Visit, Standard": {
+      "name": "Visita de paciente habitual, estándar"
+    },
+    "Established Patient Visit, Complex": {
+      "name": "Visita de paciente habitual, compleja"
+    },
+    "Annual Wellness Visit": {
+      "name": "Revisión anual de bienestar"
+    },
+    "Advance Care Planning": {
+      "name": "Planificación anticipada de la atención"
+    },
+    "Diabetes Management": {
+      "name": "Manejo de la diabetes"
+    },
+    "Hypertension Management": {
+      "name": "Manejo de la hipertensión"
+    },
+    "Heart Failure Review": {
+      "name": "Revisión de insuficiencia cardíaca"
+    },
+    "Anticoagulation Review": {
+      "name": "Control de la anticoagulación"
+    },
+    "Polypharmacy Review": {
+      "name": "Revisión de polifarmacia"
+    },
+    "Electrocardiogram with Interpretation": {
+      "name": "Electrocardiograma con interpretación"
+    },
+    "Pre-operative Medical Clearance": {
+      "name": "Valoración médica preoperatoria"
+    }
+  },
+  "inventoryCategories": {
+    "im_consumables": {
+      "name": "Material fungible de consulta"
+    },
+    "im_diagnostics": {
+      "name": "Material de diagnóstico"
+    },
+    "im_injectables": {
+      "name": "Inyectables"
+    }
+  },
+  "formTemplates": {
+    "internal-medicine-intake": {
+      "name": "Admisión de medicina interna",
+      "fields": {
+        "referral_reason": {
+          "label": "Motivo de la derivación o de la visita"
+        },
+        "referring_doctor": {
+          "label": "Médico remitente"
+        },
+        "conditions": {
+          "label": "Todas sus enfermedades actuales"
+        },
+        "medications": {
+          "label": "Todos los medicamentos que toma, con dosis"
+        },
+        "allergies": {
+          "label": "Alergias a medicamentos y la reacción"
+        },
+        "hospital_admissions": {
+          "label": "Ingresos hospitalarios en los últimos dos años"
+        },
+        "specialists": {
+          "label": "Otros especialistas que participan en su atención"
+        },
+        "functional_status": {
+          "label": "¿Cuánto limitan sus síntomas su actividad diaria?",
+          "options": {
+            "Not at all": "En absoluto",
+            "A little": "Un poco",
+            "Moderately": "Moderadamente",
+            "Severely": "Gravemente"
+          }
+        }
+      }
+    }
+  }
+}

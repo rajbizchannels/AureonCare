@@ -1,6 +1,89 @@
 const express = require('express');
+const { getPortalCookie } = require('../utils/authCookies');
+const { resolvePatientActor } = require('../middleware/messagingAuth');
 const router = express.Router();
 const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
+const { rosteredCampWindows } = require('../services/camps');
+const { sendDbError } = require('../utils/dbErrors');
+// SEC-30: anonymous public-booking requests carry the booking link's slug, which picks
+// the practice. See middleware/publicBookingTenant.js.
+const { publicBookingTenant } = require('../middleware/publicBookingTenant');
+const { registerBookingSlug, forgetBookingSlug, tenantIdFor, isValidSlug } = require('../services/bookingRouting');
+
+/**
+ * SEC-30: claim a booking slug for the caller's practice in the control-plane routing
+ * table, so the public page can find the practice. Slugs are unique across practices.
+ * Sends the response and returns false when the slug cannot be used.
+ */
+async function claimBookingSlug(req, res, slug, providerId) {
+    if (!isValidSlug(slug)) {
+        res.status(400).json({ error: 'Booking URL may contain only letters, numbers, - and _ (max 100), starting with a letter or number' });
+        return false;
+    }
+    const base = req.app.locals.pool;
+    const tenantId = await tenantIdFor(base, req);
+    if (!tenantId) {
+        res.status(409).json({ error: 'No practice context', message: 'Your account is not linked to a practice.' });
+        return false;
+    }
+    if (!(await registerBookingSlug(base, slug, tenantId, providerId))) {
+        res.status(409).json({ error: 'Booking URL slug already exists' });
+        return false;
+    }
+    return true;
+}
+
+/**
+ * Who may change an appointment through /cancel and /reschedule. These routes used to take no
+ * credentials at all, so anyone who had (or guessed) an appointment id could cancel or move it.
+ *
+ *   - a staff session (optionalAuth has run) whose role may edit appointments, or
+ *   - a portal session (Bearer token or the ac_portal cookie) — the appointment must be that
+ *     patient's own, which the route checks against `actor.patientId`.
+ *
+ * Sends 401 / 403 and returns null when neither applies. Otherwise sets req.db / req.tenant for a
+ * portal caller and returns { kind: 'staff', id, role } or { kind: 'patient', patientId }.
+ */
+async function appointmentActor(req, res) {
+    const base = req.app.locals.pool;
+    if (req.user) {
+        const role = req.user.role || req.user.activeRole;
+        if (role === 'patient') {
+            // A patient signed in with an account token: only their own appointments.
+            return { kind: 'patient', patientId: String(req.user.id) };
+        }
+        const allowed = await require('../middleware/modulePermissions')
+            .can(req.db || base, { role, module: 'appointments', resource: 'appointments', action: 'edit' });
+        if (!allowed) {
+            res.status(403).json({
+                error: 'Access denied',
+                message: `Your role (${role}) is not allowed to edit appointments.`,
+                required: { module: 'appointments', resource: 'appointments', action: 'edit' },
+            });
+            return null;
+        }
+        return { kind: 'staff', id: req.user.id, role };
+    }
+    const header = req.headers['authorization'];
+    const token = (header && header.startsWith('Bearer ')) ? header.slice(7) : getPortalCookie(req);
+    if (token) {
+        let actor = null;
+        try { actor = await resolvePatientActor(base, token); } catch (_) { actor = null; }
+        if (actor && actor.schemaName) {
+            const { makeTenantDb } = require('../db/requestTenantDb');
+            let practiceId = null;
+            try {
+                const { rows } = await base.query('SELECT practice_id FROM control.tenants WHERE id = $1', [actor.tenantId]);
+                practiceId = (rows[0] && rows[0].practice_id) || null;
+            } catch (_) { /* fee pay-links simply go without */ }
+            req.tenant = { practiceId, tenantId: actor.tenantId, schemaName: actor.schemaName };
+            req.db = makeTenantDb(base, actor.schemaName, res);
+            return { kind: 'patient', patientId: String(actor.id) };
+        }
+    }
+    res.status(401).json({ error: 'Sign in to change this appointment.' });
+    return null;
+}
 
 // ============================================================================
 // DOCTOR AVAILABILITY ROUTES
@@ -11,7 +94,7 @@ const { authenticate, authorize, optionalAuth } = require('../middleware/auth');
  * Get all availability schedules for a provider
  * Optional authentication - public can view, authenticated users get enhanced access
  */
-router.get('/availability/:providerId', optionalAuth, async (req, res) => {
+router.get('/availability/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -61,6 +144,8 @@ router.post('/availability', authenticate, authorize('admin', 'receptionist', 'd
         res.status(201).json(result.rows[0]);
     } catch (error) {
         console.error('Error creating availability:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to create availability')) return;
         res.status(500).json({ error: 'Failed to create availability' });
     }
 });
@@ -96,6 +181,8 @@ router.put('/availability/:id', authenticate, authorize('admin', 'receptionist',
         res.json(result.rows[0]);
     } catch (error) {
         console.error('Error updating availability:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to update availability')) return;
         res.status(500).json({ error: 'Failed to update availability' });
     }
 });
@@ -122,6 +209,8 @@ router.delete('/availability/:id', authenticate, authorize('admin', 'receptionis
         res.json({ message: 'Availability deleted successfully' });
     } catch (error) {
         console.error('Error deleting availability:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to delete availability')) return;
         res.status(500).json({ error: 'Failed to delete availability' });
     }
 });
@@ -169,6 +258,8 @@ router.post('/availability/bulk', authenticate, authorize('admin', 'receptionist
     } catch (error) {
         await client.query('ROLLBACK');
         console.error('Error bulk creating availability:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to create availability schedules')) return;
         res.status(500).json({ error: 'Failed to create availability schedules' });
     } finally {
         client.release();
@@ -184,7 +275,7 @@ router.post('/availability/bulk', authenticate, authorize('admin', 'receptionist
  * Get all time-off periods for a provider
  * Optional authentication - public can view
  */
-router.get('/time-off/:providerId', optionalAuth, async (req, res) => {
+router.get('/time-off/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -229,6 +320,8 @@ router.post('/time-off', authenticate, authorize('admin', 'receptionist', 'docto
         res.status(201).json(result.rows[0]);
     } catch (error) {
         console.error('Error creating time-off:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to create time-off period')) return;
         res.status(500).json({ error: 'Failed to create time-off period' });
     }
 });
@@ -264,6 +357,8 @@ router.put('/time-off/:id', authenticate, authorize('admin', 'receptionist', 'do
         res.json(result.rows[0]);
     } catch (error) {
         console.error('Error updating time-off:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to update time-off period')) return;
         res.status(500).json({ error: 'Failed to update time-off period' });
     }
 });
@@ -290,6 +385,8 @@ router.delete('/time-off/:id', authenticate, authorize('admin', 'receptionist', 
         res.json({ message: 'Time-off period deleted successfully' });
     } catch (error) {
         console.error('Error deleting time-off:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to delete time-off period')) return;
         res.status(500).json({ error: 'Failed to delete time-off period' });
     }
 });
@@ -303,7 +400,7 @@ router.delete('/time-off/:id', authenticate, authorize('admin', 'receptionist', 
  * Get all appointment types for a provider
  * Optional authentication - public can view for booking purposes
  */
-router.get('/appointment-types/:providerId', optionalAuth, async (req, res) => {
+router.get('/appointment-types/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -311,7 +408,7 @@ router.get('/appointment-types/:providerId', optionalAuth, async (req, res) => {
         const result = await pool.query(
             `SELECT * FROM appointment_type_config
              WHERE provider_id = $1
-             AND is_active = true
+             AND is_active = true AND deleted_at IS NULL
              ORDER BY name`,
             [providerId]
         );
@@ -328,12 +425,12 @@ router.get('/appointment-types/:providerId', optionalAuth, async (req, res) => {
  * Get all appointment types (clinic-wide)
  * Optional authentication - public can view for booking purposes
  */
-router.get('/appointment-types', optionalAuth, async (req, res) => {
+router.get('/appointment-types', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const result = await pool.query(
             `SELECT * FROM appointment_type_config
-             WHERE is_active = true
+             WHERE is_active = true AND deleted_at IS NULL
              ORDER BY name`
         );
 
@@ -392,6 +489,8 @@ router.post('/appointment-types', authenticate, authorize('admin', 'receptionist
         res.status(201).json(result.rows[0]);
     } catch (error) {
         console.error('Error creating appointment type:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to create appointment type')) return;
         res.status(500).json({ error: 'Failed to create appointment type' });
     }
 });
@@ -455,6 +554,8 @@ router.put('/appointment-types/:id', authenticate, authorize('admin', 'reception
         res.json(result.rows[0]);
     } catch (error) {
         console.error('Error updating appointment type:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to update appointment type')) return;
         res.status(500).json({ error: 'Failed to update appointment type' });
     }
 });
@@ -469,8 +570,13 @@ router.delete('/appointment-types/:id', authenticate, authorize('admin'), async 
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { id } = req.params;
 
+        // Soft delete: bookings made with this type keep pointing at it (appointment_type_id)
+        // and keep their type name. Turned off, it drops out of the booking lists above.
         const result = await pool.query(
-            'DELETE FROM appointment_type_config WHERE id = $1 RETURNING *',
+            `UPDATE appointment_type_config
+                SET is_active = false, deleted_at = now(), updated_at = CURRENT_TIMESTAMP
+              WHERE id = $1 AND deleted_at IS NULL
+              RETURNING *`,
             [id]
         );
 
@@ -481,6 +587,8 @@ router.delete('/appointment-types/:id', authenticate, authorize('admin'), async 
         res.json({ message: 'Appointment type deleted successfully' });
     } catch (error) {
         console.error('Error deleting appointment type:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to delete appointment type')) return;
         res.status(500).json({ error: 'Failed to delete appointment type' });
     }
 });
@@ -494,7 +602,7 @@ router.delete('/appointment-types/:id', authenticate, authorize('admin'), async 
  * Get booking configuration for a provider
  * Optional authentication - authenticated users get full config, public gets limited info
  */
-router.get('/booking-config/:providerId', optionalAuth, async (req, res) => {
+router.get('/booking-config/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -520,7 +628,7 @@ router.get('/booking-config/:providerId', optionalAuth, async (req, res) => {
  * Get provider by booking URL slug (for public booking page)
  * No authentication required - public endpoint
  */
-router.get('/booking-config/slug/:slug', async (req, res) => {
+router.get('/booking-config/slug/:slug', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { slug } = req.params;
@@ -542,9 +650,12 @@ router.get('/booking-config/slug/:slug', async (req, res) => {
         // presentation only, and the rest of that settings record stays private.
         let currency = 'USD';
         try {
+            // SEC-53: this practice's currency, not the one row every practice shared.
+            // The public booking page has no signed-in practice, only the practice's schema.
             const org = await pool.query(
-                `SELECT settings ->> 'currency' AS currency FROM organization_settings LIMIT 1`
-            );
+                `SELECT p.currency FROM public.practices p
+                   JOIN control.tenants t ON t.practice_id = p.id
+                  WHERE t.schema_name = current_schema() LIMIT 1`);
             if (org.rows[0]?.currency) currency = org.rows[0].currency;
         } catch (error) {
             console.error('Could not read practice currency, defaulting to USD:', error.message);
@@ -587,6 +698,7 @@ router.post('/booking-config', authenticate, authorize('admin', 'receptionist', 
         if (!providerId) {
             return res.status(400).json({ error: 'Provider ID is required' });
         }
+        if (bookingUrlSlug && !(await claimBookingSlug(req, res, bookingUrlSlug, providerId))) return;
 
         const result = await pool.query(
             `INSERT INTO provider_booking_config
@@ -622,6 +734,8 @@ router.post('/booking-config', authenticate, authorize('admin', 'receptionist', 
         if (error.code === '23505') { // Unique constraint violation
             return res.status(409).json({ error: 'Booking URL slug already exists' });
         }
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to create booking configuration')) return;
         res.status(500).json({ error: 'Failed to create booking configuration' });
     }
 });
@@ -652,6 +766,13 @@ router.put('/booking-config/:providerId', authenticate, authorize('admin', 'rece
             bookingInstructions,
             customFields
         } = req.body;
+
+        // SEC-30: claim the new slug before taking it, and release the old one after.
+        const before = await pool.query(
+            'SELECT booking_url_slug FROM provider_booking_config WHERE provider_id = $1', [providerId]);
+        const oldSlug = before.rows[0] ? before.rows[0].booking_url_slug : null;
+        if (bookingUrlSlug && bookingUrlSlug !== oldSlug
+            && !(await claimBookingSlug(req, res, bookingUrlSlug, providerId))) return;
 
         const result = await pool.query(
             `UPDATE provider_booking_config
@@ -696,6 +817,13 @@ router.put('/booking-config/:providerId', authenticate, authorize('admin', 'rece
         if (result.rows.length === 0) {
             return res.status(404).json({ error: 'Booking configuration not found' });
         }
+        if (oldSlug && bookingUrlSlug && bookingUrlSlug !== oldSlug) {
+            try {
+                await forgetBookingSlug(req.app.locals.pool, oldSlug, await tenantIdFor(req.app.locals.pool, req));
+            } catch (e) {
+                console.warn('[scheduling] could not release old booking slug:', e.message);
+            }
+        }
 
         res.json(result.rows[0]);
     } catch (error) {
@@ -703,6 +831,8 @@ router.put('/booking-config/:providerId', authenticate, authorize('admin', 'rece
         if (error.code === '23505') {
             return res.status(409).json({ error: 'Booking URL slug already exists' });
         }
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to update booking configuration')) return;
         res.status(500).json({ error: 'Failed to update booking configuration' });
     }
 });
@@ -717,7 +847,14 @@ router.put('/booking-config/:providerId', authenticate, authorize('admin', 'rece
  * Query params: date (YYYY-MM-DD), appointmentTypeId, timezone
  * No authentication required - public endpoint for booking
  */
-router.get('/slots/:providerId', async (req, res) => {
+// NOTE: optionalAuth added with the camps work. Without any auth middleware this handler
+// never got req.db, so since the SEC-05 cutover moved the tenant tables out of `public` it
+// was querying doctor_availability / provider_booking_config through a public-pinned pool
+// and failing with 42P01 for every tenant. optionalAuth resolves the tenant (and attaches
+// req.db) for a signed-in caller while still letting the endpoint answer anonymously.
+// The genuinely anonymous path remains unresolved — a public booking page needs tenant
+// routing of its own (see services/portalRouting.js); that is a separate fix.
+router.get('/slots/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -791,6 +928,21 @@ router.get('/slots/:providerId', async (req, res) => {
              AND end_date >= $2::timestamp`,
             [providerId, date]
         );
+
+        // A provider rostered to a medical camp is away from the practice for the camp's
+        // whole window, so those hours must not be offered here. Shaped like a time-off row
+        // and appended to the same list, so the blocking logic below stays single-path.
+        const campWindows = await rosteredCampWindows(
+            pool, providerId, date, `${date} 23:59:59`
+        ).catch((e) => {
+            // A tenant that has not yet run tenant/006 has no camp tables; absent camps
+            // must not take the whole slot endpoint down.
+            if (e.code !== '42P01') throw e;
+            return [];
+        });
+        timeOffResult.rows.push(...campWindows.map((c) => ({
+            start_date: c.start_date, end_date: c.end_date,
+        })));
 
         // Generate time slots
         const slots = [];
@@ -880,7 +1032,7 @@ router.get('/slots/:providerId', async (req, res) => {
  * Query params: startDate, endDate, appointmentTypeId
  * No authentication required - public endpoint for booking
  */
-router.get('/available-dates/:providerId', async (req, res) => {
+router.get('/available-dates/:providerId', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId } = req.params;
@@ -913,8 +1065,18 @@ router.get('/available-dates/:providerId', async (req, res) => {
             [providerId, endDate, startDate]
         );
 
+        // Camp days are not bookable at the practice either — see /slots. Without this the
+        // date picker would offer a camp day and then show no slots on it.
+        // End of the last day, not its midnight: a camp running 09:00-17:00 on the final
+        // day of the range would otherwise fall outside `starts_at <= endDate`.
+        const campWindows = await rosteredCampWindows(pool, providerId, startDate, `${endDate} 23:59:59`)
+            .catch((e) => {
+                if (e.code !== '42P01') throw e; // tenant/006 not applied yet
+                return [];
+            });
+
         const timeOffDates = new Set();
-        timeOffResult.rows.forEach(timeOff => {
+        [...timeOffResult.rows, ...campWindows].forEach(timeOff => {
             const start = new Date(timeOff.start_date);
             const end = new Date(timeOff.end_date);
             for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
@@ -954,7 +1116,7 @@ router.get('/available-dates/:providerId', async (req, res) => {
  * Check if a specific time slot is available
  * Body: { providerId, startTime, endTime }
  */
-router.post('/check-availability', async (req, res) => {
+router.post('/check-availability', optionalAuth, publicBookingTenant, async (req, res) => {
     try {
         const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
         const { providerId, startTime, endTime } = req.body;
@@ -972,6 +1134,8 @@ router.post('/check-availability', async (req, res) => {
         res.json({ available: result.rows[0].available });
     } catch (error) {
         console.error('Error checking availability:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to check availability')) return;
         res.status(500).json({ error: 'Failed to check availability' });
     }
 });
@@ -985,7 +1149,7 @@ router.post('/check-availability', async (req, res) => {
  * Public booking endpoint - create appointment without authentication
  * Body: { providerId, patientInfo, startTime, appointmentTypeId, customFormData }
  */
-router.post('/book', async (req, res) => {
+router.post('/book', optionalAuth, publicBookingTenant, async (req, res) => {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const client = await req.app.locals.pool.connect();
     try {
@@ -1030,31 +1194,28 @@ router.post('/book', async (req, res) => {
             return res.status(409).json({ error: 'Time slot is no longer available' });
         }
 
-        // Find or create patient
-        let patientId;
-        const existingPatient = await client.query(
-            'SELECT id FROM patients WHERE email = $1',
-            [patientInfo.email]
-        );
-
-        if (existingPatient.rows.length > 0) {
-            patientId = existingPatient.rows[0].id;
-        } else {
-            // Create new patient
-            const newPatient = await client.query(
-                `INSERT INTO patients
-                 (first_name, last_name, email, phone, date_of_birth, status)
-                 VALUES ($1, $2, $3, $4, $5, 'Active')
-                 RETURNING id`,
-                [
-                    patientInfo.firstName,
-                    patientInfo.lastName,
-                    patientInfo.email,
-                    patientInfo.phone,
-                    patientInfo.dob || null
-                ]
-            );
-            patientId = newPatient.rows[0].id;
+        // Who is booking? A patient signed in to THIS practice's portal books into their own
+        // chart — proven by their portal session, never by an email or id in the request.
+        // Anyone else is a guest: the booking becomes a REQUEST attached to no chart, and the
+        // practice confirms it (against an existing patient or as a new one). Matching a guest
+        // to a chart by email let anyone who knew a patient's address add appointments to
+        // that patient's record, and send them confirmation emails.
+        let patientId = null;
+        const portalToken = getPortalCookie(req);
+        if (portalToken) {
+            try {
+                const actor = await resolvePatientActor(req.app.locals.pool, portalToken);
+                if (actor && req.tenant && actor.schemaName === req.tenant.schemaName) patientId = actor.id;
+            } catch (e) { /* not a valid portal session: treat as a guest */ }
+        }
+        const guest = !patientId;
+        if (guest) {
+            const g = patientInfo || {};
+            const email = String(g.email || '').trim();
+            if (!String(g.firstName || '').trim() || !String(g.lastName || '').trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+                await client.query('ROLLBACK');
+                return res.status(400).json({ error: 'Please give your first name, last name and a valid email address.' });
+            }
         }
 
         // Create appointment
@@ -1073,10 +1234,19 @@ router.post('/book', async (req, res) => {
                 appointmentType.duration_minutes,
                 appointmentType.name,
                 appointmentTypeId,
-                appointmentType.requires_approval ? 'pending' : 'scheduled',
-                'public',
+                (guest || appointmentType.requires_approval) ? 'pending' : 'scheduled',
+                guest ? 'public_request' : 'public',
                 customFormData.reason || '',
-                JSON.stringify(customFormData)
+                JSON.stringify(guest ? {
+                    ...customFormData,
+                    guest: {
+                        firstName: String(patientInfo.firstName || '').trim().slice(0, 100),
+                        lastName: String(patientInfo.lastName || '').trim().slice(0, 100),
+                        email: String(patientInfo.email || '').trim().toLowerCase().slice(0, 255),
+                        phone: String(patientInfo.phone || '').trim().slice(0, 40),
+                        dob: patientInfo.dob || null,
+                    },
+                } : customFormData)
             ]
         );
 
@@ -1088,8 +1258,8 @@ router.post('/book', async (req, res) => {
 
         const config = configResult.rows[0];
 
-        // Schedule confirmation email
-        if (config && config.send_confirmation_email) {
+        // Schedule confirmation email (a guest's request gets these once staff confirm it)
+        if (!guest && config && config.send_confirmation_email) {
             await client.query(
                 `INSERT INTO appointment_reminders
                  (appointment_id, reminder_type, scheduled_for, delivery_status)
@@ -1099,7 +1269,7 @@ router.post('/book', async (req, res) => {
         }
 
         // Schedule reminder
-        if (config && config.send_reminder_email) {
+        if (!guest && config && config.send_reminder_email) {
             const reminderTime = new Date(new Date(startTime).getTime() - config.reminder_hours_before * 3600000);
             await client.query(
                 `INSERT INTO appointment_reminders
@@ -1111,16 +1281,29 @@ router.post('/book', async (req, res) => {
 
         await client.query('COMMIT');
 
+        // A signed-in portal patient's online booking: ask for the deposit if the type has one.
+        const deposit = !guest && req.db
+            ? await require('../services/appointmentFees').requestDeposit(req.app.locals.pool, req.db, req.tenant && req.tenant.practiceId, appointment.rows[0], { source: 'online' })
+            : null;
+        if (!guest && req.db) await require('../services/recalls').onAppointment(req.db, appointment.rows[0], 'created');
         res.status(201).json({
             success: true,
-            appointment: appointment.rows[0],
-            message: appointmentType.requires_approval
-                ? 'Appointment request submitted. Waiting for approval.'
-                : 'Appointment booked successfully!'
+            requested: guest,
+            ...(deposit ? { deposit: { amount: deposit.amount, invoiceNumber: deposit.invoiceNumber, payUrl: deposit.payUrl } } : {}),
+            appointment: { id: appointment.rows[0].id, start_time: appointment.rows[0].start_time,
+                end_time: appointment.rows[0].end_time, appointment_type: appointment.rows[0].appointment_type,
+                duration_minutes: appointment.rows[0].duration_minutes, status: appointment.rows[0].status },
+            message: guest
+                ? 'Request sent. The practice will confirm your appointment by email.'
+                : appointmentType.requires_approval
+                    ? 'Appointment request submitted. Waiting for approval.'
+                    : 'Appointment booked successfully!'
         });
     } catch (error) {
         await client.query('ROLLBACK');
         console.error('Error booking appointment:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to book appointment')) return;
         res.status(500).json({ error: 'Failed to book appointment' });
     } finally {
         client.release();
@@ -1129,84 +1312,51 @@ router.post('/book', async (req, res) => {
 
 /**
  * POST /api/scheduling/cancel/:appointmentId
- * Cancel an appointment
- * Body: { cancellationReason, cancelledBy (optional) }
+ * Cancel an appointment. Body: { cancellationReason }.
+ *
+ * Needs a staff session whose role may edit appointments, or the portal session of the
+ * appointment's own patient (401 / 403 otherwise). A patient is held to the practice's rules
+ * (403 code 'not_allowed' / 'notice_period'); a late cancellation raises the fee. The canceller
+ * recorded is the signed-in person, never an id from the body.
  */
-router.post('/cancel/:appointmentId', async (req, res) => {
+router.post('/cancel/:appointmentId', optionalAuth, async (req, res) => {
     try {
-        const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
+        const actor = await appointmentActor(req, res);
+        if (!actor) return;
+        const C = require('../services/appointmentCancellation');
         const { appointmentId } = req.params;
-        const { cancellationReason, cancelledBy } = req.body;
+        const { cancellationReason, reason } = req.body || {};
 
-        // Get appointment
-        const appointmentResult = await pool.query(
-            'SELECT * FROM appointments WHERE id = $1',
-            [appointmentId]
-        );
-
-        if (appointmentResult.rows.length === 0) {
-            return res.status(404).json({ error: 'Appointment not found' });
-        }
-
-        const appointment = appointmentResult.rows[0];
-
-        if (appointment.status === 'cancelled') {
-            return res.status(400).json({ error: 'Appointment is already cancelled' });
-        }
-
-        // Get booking config to check cancellation policy
-        const configResult = await pool.query(
-            'SELECT * FROM provider_booking_config WHERE provider_id = $1',
-            [appointment.provider_id]
-        );
-
-        const config = configResult.rows[0];
-
-        if (config && !config.allow_cancellation) {
-            return res.status(403).json({ error: 'Cancellation is not allowed for this provider' });
-        }
-
-        // Check cancellation deadline
-        if (config && config.cancellation_hours_before) {
-            const appointmentTime = new Date(appointment.start_time);
-            const now = new Date();
-            const hoursUntilAppointment = (appointmentTime - now) / (1000 * 60 * 60);
-
-            if (hoursUntilAppointment < config.cancellation_hours_before) {
-                return res.status(403).json({
-                    error: `Cancellation must be done at least ${config.cancellation_hours_before} hours before the appointment`
-                });
+        if (actor.kind === 'patient') {
+            const appt = await C.load(req.db, appointmentId);
+            if (!appt) return res.status(404).json({ error: 'Appointment not found' });
+            if (String(appt.patient_id) !== actor.patientId) {
+                return res.status(403).json({ error: 'You can only cancel your own appointments.' });
             }
         }
-
-        // Cancel appointment
-        const result = await pool.query(
-            `UPDATE appointments
-             SET status = 'cancelled',
-                 cancelled_at = CURRENT_TIMESTAMP,
-                 cancelled_by = $1,
-                 cancellation_reason = $2,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE id = $3
-             RETURNING *`,
-            [cancelledBy || null, cancellationReason || '', appointmentId]
-        );
-
-        // Cancel pending reminders
-        await pool.query(
-            `UPDATE appointment_reminders
-             SET delivery_status = 'cancelled'
-             WHERE appointment_id = $1 AND delivery_status = 'pending'`,
-            [appointmentId]
-        );
-
-        res.json({
-            success: true,
-            appointment: result.rows[0],
-            message: 'Appointment cancelled successfully'
+        const out = await C.cancelAppointment(req.app.locals.pool, req.db, {
+            appointmentId,
+            patientId: actor.kind === 'patient' ? actor.patientId : null,
+            practiceId: req.tenant && req.tenant.practiceId,
+            schemaName: req.tenant && req.tenant.schemaName,
+            actorId: actor.kind === 'patient' ? actor.patientId : actor.id,
+            actorRole: actor.kind === 'patient' ? 'patient' : actor.role,
+            reason: cancellationReason != null ? cancellationReason : reason,
+            source: actor.kind === 'patient' ? 'scheduling_cancel_patient' : 'scheduling_cancel_staff',
+            ip: req.ip, userAgent: req.get('user-agent') || null,
         });
+        const body = { success: true, appointment: out.appointment, message: 'Appointment cancelled successfully' };
+        if (out.fee) body.fee = out.fee;
+        res.json(body);
     } catch (error) {
+        if (error.statusCode) {
+            // This route has always answered 400 for an appointment that is already cancelled.
+            const code = error.body && error.body.code === 'already_cancelled' ? 400 : error.statusCode;
+            return res.status(code).json(error.body || { error: error.message });
+        }
         console.error('Error cancelling appointment:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to cancel appointment')) return;
         res.status(500).json({ error: 'Failed to cancel appointment' });
     }
 });
@@ -1215,8 +1365,20 @@ router.post('/cancel/:appointmentId', async (req, res) => {
  * POST /api/scheduling/reschedule/:appointmentId
  * Reschedule an appointment
  * Body: { newStartTime, reason }
+ *
+ * Same credentials as /cancel: a staff session that may edit appointments, or the portal session
+ * of the appointment's own patient. (Portal clients use /api/patient-portal/:pid/appointments/:aid/
+ * reschedule, which applies the full slot rules.)
  */
-router.post('/reschedule/:appointmentId', async (req, res) => {
+router.post('/reschedule/:appointmentId', optionalAuth, async (req, res) => {
+    let actor;
+    try {
+        actor = await appointmentActor(req, res);
+    } catch (e) {
+        console.error('Error resolving the caller:', e.message);
+        return res.status(500).json({ error: 'Failed to reschedule appointment' });
+    }
+    if (!actor) return;
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const client = await req.app.locals.pool.connect();
     try {
@@ -1242,6 +1404,11 @@ router.post('/reschedule/:appointmentId', async (req, res) => {
         }
 
         const appointment = appointmentResult.rows[0];
+
+        if (actor.kind === 'patient' && String(appointment.patient_id) !== actor.patientId) {
+            await client.query('ROLLBACK');
+            return res.status(403).json({ error: 'You can only reschedule your own appointments.' });
+        }
 
         // Get booking config to check rescheduling policy
         const configResult = await client.query(
@@ -1318,6 +1485,8 @@ router.post('/reschedule/:appointmentId', async (req, res) => {
     } catch (error) {
         await client.query('ROLLBACK');
         console.error('Error rescheduling appointment:', error);
+        // A constraint the request broke is the caller's to fix, not a server fault.
+        if (sendDbError(res, error, 'Failed to reschedule appointment')) return;
         res.status(500).json({ error: 'Failed to reschedule appointment' });
     } finally {
         client.release();

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>File Security - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button">
+                    <svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    Back to AureonCare
+                </a>
+                <div class="doc-header-title">
+                    <h1>🛡️ File Security</h1>
+                    <p>Upload scanning, quarantine and the blocklist</p>
+                </div>
+            </div>
+            <span class="version-badge">v1.6</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card">
+            <h1>File Security</h1>
+            <p>Every file uploaded to AureonCare is checked inside the app before anyone can open it. Nothing is sent to an outside scanning service: files only ever go to your practice's configured storage.</p>
+
+            <h2>What gets checked</h2>
+            <ul>
+                <li><strong>Message attachments</strong> (staff and patient portal) and <strong>patient documents</strong>: full scan, with quarantine for anything suspicious.</li>
+                <li><strong>Photos</strong> (imaging, body chart, practice logo, food diary): JPEG and PNG only, re-saved clean.</li>
+                <li><strong>Data imports</strong> (CSV imports, 835 remittance files, ERAs fetched from the clearinghouse): text files only.</li>
+            </ul>
+
+            <h2>How a file is checked</h2>
+            <ol>
+                <li><strong>Fingerprint:</strong> the file's SHA-256 fingerprint is compared against your practice's blocklist and, if switched on, the known-malware list.</li>
+                <li><strong>Real file type:</strong> the content is identified from the bytes, not the name, so a renamed program or web page is caught.</li>
+                <li><strong>Structure checks:</strong> Office files with macros are refused; embedded objects, links to outside templates and encrypted files are held for review. Oversized or "zip bomb" files are refused.</li>
+                <li><strong>Cleaning:</strong> PDFs have scripts, auto-run actions, embedded files and form submission removed. Photos are re-saved.</li>
+                <li><strong>Pattern scan:</strong> built-in rules look for hidden programs, scripts and known attack tools. The industry EICAR test file is always blocked, so you can prove scanning works.</li>
+                <li><strong>Community malware rules</strong> (on by default): about 2,700 detection rules for known malware families and attack tools, written by security researchers and packaged by YARA Forge. Only rule sets under permissive licences are included. They run inside AureonCare; nothing is sent anywhere. A match holds the file for review, naming the rule and its author. Switch them off in Policy if you prefer. The first upload after a server restart takes about a second longer while the rules load; each file then takes around 50 ms more.</li>
+            </ol>
+
+            <h2>Outcomes</h2>
+            <ul>
+                <li><strong>Passed / Cleaned:</strong> delivered normally.</li>
+                <li><strong>Quarantined:</strong> held encrypted; the sender is told it is waiting for a security review.</li>
+                <li><strong>Refused:</strong> not stored; the sender sees why (for example "Program files are not accepted").</li>
+            </ul>
+
+            <h2>Allowed types</h2>
+            <p>Administrators choose the types allowed for messages and patient documents in <strong>Settings → Security → File security → Policy</strong>: PDF, JPEG, PNG, HEIC, TIFF, Word (DOCX, and DOC without macros), Excel (XLSX, and XLS without macros), plain text, CSV and DICOM (documents only). Programs, scripts, web pages, archives and macro-enabled files are always refused.</p>
+            <p><strong>Anything else is refused, not quarantined.</strong> A file is accepted only when both its content and its name are an allowed type:</p>
+            <ul>
+                <li>A name ending in any other extension (for example <code>.mp4</code>, <code>.rtf</code>, <code>.pages</code>) is refused, whatever is inside.</li>
+                <li>A name that doesn't match the content (a PDF named <code>scan.docx</code>) is refused.</li>
+                <li>File pickers in the app and the patient portal only offer the allowed types, and a file of another type is turned away before it is sent.</li>
+                <li>Refusals are recorded in the activity log with who sent the file and when. The file itself is never stored.</li>
+                <li>Photos taken with a phone or converted in the browser (HEIC, DICOM shown as an image) are judged by their content, because they arrive as JPEG or PNG under their original name.</li>
+                <li>Visit-recording audio is checked to be a real audio recording before it is transcribed.</li>
+            </ul>
+
+            <h2>Reviewing quarantined files</h2>
+            <ol>
+                <li>Open <strong>Settings → Security → File security</strong>.</li>
+                <li>The <strong>Quarantine</strong> tab lists held files with who sent them, when, and why they were held.</li>
+                <li><strong>Release</strong> delivers the file (to the message thread or the patient's documents). If "Re-check on release" is on, the file is scanned again with the latest rules first; if it now matches a block rule it is blocked automatically.</li>
+                <li><strong>Block</strong> deletes the contents permanently and keeps only the details and fingerprint. Every stored copy of the same file is deleted too: the file on the server, its <strong>Google Drive or OneDrive copies</strong>, and any message attachment. The patient's record keeps a note that the attachment was removed. The same file is refused automatically if anyone uploads it again.</li>
+                <li>If a cloud copy can't be deleted (for example the connection to Google Drive has expired), the activity log says so; the app still refuses to open it, and you can delete it in the cloud folder by hand.</li>
+                <li>Add a note with either action; it appears in the activity log.</li>
+            </ol>
+            <p>The <strong>Blocked</strong> tab lists every permanently blocked file and why. The <strong>Activity log</strong> records who uploaded, released or blocked each file, with timestamps. The log cannot be edited or deleted.</p>
+
+            <h2>Who can review</h2>
+            <p>Administrators always can. To let other staff review, grant the <strong>Security → File quarantine</strong> permission in Access Control: <em>View</em> to see the screens, <em>Approve</em> to release or block. <strong>Security → File security policy</strong> (<em>Edit</em>) lets someone change the policy.</p>
+
+            <h2>Known-malware list</h2>
+            <ul>
+                <li><strong>On/off and frequency:</strong> choose daily, every 3 days, weekly or monthly. Only the public list of malware fingerprints is downloaded; no file or fingerprint of yours leaves the app.</li>
+                <li><strong>Check stored files against new fingerprints:</strong> optional. After each update, fingerprints of files already stored are compared with newly added entries. A match moves the file to quarantine for review. Nothing is rescanned or sent anywhere.</li>
+                <li><strong>Update now</strong> fetches the list immediately.</li>
+            </ul>
+
+            <h2>Limits</h2>
+            <p>Scanning catches known malware families, disguised file types and active content. It cannot guarantee to detect brand-new malware hidden inside an otherwise normal file, so keep device antivirus up to date on computers that open patient files.</p>
+
+            <h2>Related Guides</h2>
+            <ul>
+                <li><a href="account-security.html">Account Security</a></li>
+                <li><a href="messaging.html">Messaging</a></li>
+                <li><a href="user-management.html">User Management</a></li>
+            </ul>
+        </div>
+    </div>
+    <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
+        <p>AureonCare v1.6 - File Security</p>
+    </footer>
+</body>
+</html>

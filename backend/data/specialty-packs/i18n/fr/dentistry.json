@@ -1,0 +1,247 @@
+{
+  "code": "dentistry",
+  "language": "fr",
+  "label": "Cabinet dentaire",
+  "description": "Configuration de départ pour un cabinet de chirurgie dentaire omnipratique : types de rendez-vous au fauteuil, catalogue de soins conservateurs et préventifs, et formulaires de consentement nécessaires aux soins dentaires.",
+  "terminology": {
+    "appointment": "Séance au fauteuil",
+    "appointments": "Séances au fauteuil",
+    "provider": "Chirurgien-dentiste",
+    "providers": "Chirurgiens-dentistes"
+  },
+  "serviceCategories": {
+    "Preventive": {
+      "name": "Prévention"
+    },
+    "Restorative": {
+      "name": "Soins conservateurs"
+    },
+    "Endodontics": {
+      "name": "Endodontie"
+    },
+    "Oral Surgery": {
+      "name": "Chirurgie orale"
+    },
+    "Orthodontics": {
+      "name": "Orthodontie"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Examination": {
+      "name": "Examen nouveau patient"
+    },
+    "Routine Check-up": {
+      "name": "Contrôle de routine"
+    },
+    "Scale and Polish": {
+      "name": "Détartrage et polissage"
+    },
+    "Restorative Treatment": {
+      "name": "Soins conservateurs"
+    },
+    "Extraction": {
+      "name": "Extraction"
+    },
+    "Root Canal Treatment": {
+      "name": "Traitement endodontique"
+    },
+    "Emergency Attendance": {
+      "name": "Consultation d’urgence"
+    }
+  },
+  "offerings": {
+    "Periodic Oral Evaluation": {
+      "name": "Bilan bucco-dentaire périodique"
+    },
+    "Comprehensive Oral Evaluation": {
+      "name": "Bilan bucco-dentaire complet"
+    },
+    "Adult Prophylaxis": {
+      "name": "Prophylaxie adulte"
+    },
+    "Child Prophylaxis": {
+      "name": "Prophylaxie enfant"
+    },
+    "Topical Fluoride Application": {
+      "name": "Application topique de fluor"
+    },
+    "Composite Filling, One Surface": {
+      "name": "Obturation composite, une face"
+    },
+    "Composite Filling, Two Surfaces": {
+      "name": "Obturation composite, deux faces"
+    },
+    "Porcelain Crown": {
+      "name": "Couronne céramique"
+    },
+    "Root Canal, Anterior": {
+      "name": "Traitement de canal, dent antérieure"
+    },
+    "Root Canal, Molar": {
+      "name": "Traitement de canal, molaire"
+    },
+    "Simple Extraction": {
+      "name": "Extraction simple"
+    },
+    "Surgical Extraction": {
+      "name": "Extraction chirurgicale",
+      "preparationInstructions": "Ne rien manger pendant les six heures précédant le rendez-vous si une sédation est prévue. Apportez la liste de vos médicaments actuels."
+    },
+    "Orthodontic Assessment": {
+      "name": "Bilan orthodontique"
+    }
+  },
+  "inventoryCategories": {
+    "restorative": {
+      "name": "Matériaux de restauration"
+    },
+    "endodontic": {
+      "name": "Fournitures d’endodontie"
+    },
+    "anaesthetic": {
+      "name": "Anesthésiques locaux"
+    },
+    "burs": {
+      "name": "Fraises et instruments rotatifs"
+    },
+    "impression": {
+      "name": "Matériaux d’empreinte"
+    }
+  },
+  "formTemplates": {
+    "dental-intake": {
+      "name": "Questionnaire dentaire d’accueil",
+      "fields": {
+        "reason_for_visit": {
+          "label": "Quel est le motif de votre visite aujourd’hui ?"
+        },
+        "last_dental_visit": {
+          "label": "Date de la dernière visite chez le dentiste"
+        },
+        "pain_now": {
+          "label": "Avez-vous mal en ce moment ?",
+          "options": {
+            "No": "Non",
+            "Mild": "Légère",
+            "Moderate": "Modérée",
+            "Severe": "Sévère"
+          }
+        },
+        "bleeding_gums": {
+          "label": "Vos gencives saignent-elles au brossage ?"
+        },
+        "grinding": {
+          "label": "Grincez-vous ou serrez-vous les dents ?"
+        },
+        "anaesthetic_reaction": {
+          "label": "Avez-vous déjà réagi à un anesthésique local ?"
+        },
+        "bisphosphonates": {
+          "label": "Avez-vous déjà pris des bisphosphonates ?"
+        }
+      }
+    },
+    "dental-extraction-consent": {
+      "name": "Consentement à l’extraction",
+      "fields": {
+        "tooth_reference": {
+          "label": "Dent ou dents à extraire"
+        },
+        "risks_explained": {
+          "label": "Les risques m’ont été expliqués, notamment saignement, infection, gonflement, ecchymose et possible lésion nerveuse"
+        },
+        "alternatives_explained": {
+          "label": "Les alternatives à l’extraction m’ont été expliquées"
+        },
+        "questions_answered": {
+          "label": "J’ai pu poser mes questions et j’ai obtenu des réponses"
+        }
+      }
+    },
+    "dental-post-op-instructions": {
+      "name": "Consignes post-opératoires",
+      "fields": {
+        "procedure": {
+          "label": "Acte réalisé"
+        },
+        "given_to_patient": {
+          "label": "Consignes écrites remises au patient"
+        },
+        "review_date": {
+          "label": "Rendez-vous de contrôle"
+        }
+      }
+    },
+    "dental-health-history": {
+      "name": "Antécédents dentaires",
+      "description": "Questionnaire d’accueil du patient en dentisterie : antécédents bucco-dentaires, motifs de consultation, médicaments et pathologies ayant une incidence sur les soins dentaires.",
+      "fields": {
+        "patient_name": {
+          "label": "Nom du patient"
+        },
+        "dob": {
+          "label": "Date de naissance"
+        },
+        "heading_dental": {
+          "label": "Antécédents dentaires"
+        },
+        "last_visit": {
+          "label": "Date de la dernière visite chez le dentiste"
+        },
+        "dental_concerns": {
+          "label": "Problèmes dentaires actuels / motif de la visite"
+        },
+        "dental_anxiety": {
+          "label": "Niveau d’anxiété dentaire",
+          "options": {
+            "None": "Aucun",
+            "Mild": "Légère",
+            "Moderate": "Modérée",
+            "Severe": "Sévère"
+          }
+        },
+        "heading_oral_history": {
+          "label": "Antécédents bucco-dentaires"
+        },
+        "oral_conditions": {
+          "label": "Cochez tout ce qui s’applique",
+          "options": {
+            "Bleeding gums": "Saignement des gencives",
+            "Sensitive teeth": "Sensibilité dentaire",
+            "Dry mouth": "Bouche sèche",
+            "Jaw pain (TMJ)": "Douleur de la mâchoire (ATM)",
+            "Teeth grinding/clenching": "Grincement/serrement des dents",
+            "Previous orthodontic treatment": "Traitement orthodontique antérieur",
+            "Dentures/partials": "Prothèse complète/partielle",
+            "Dental implants": "Implants dentaires"
+          }
+        },
+        "heading_medical": {
+          "label": "Pathologies ayant une incidence sur les soins dentaires"
+        },
+        "medical_conditions": {
+          "label": "Êtes-vous concerné(e) par l’un des points suivants ?",
+          "options": {
+            "Heart conditions (requires antibiotic premedication?)": "Pathologie cardiaque (antibioprophylaxie nécessaire ?)",
+            "Diabetes": "Diabète",
+            "Blood thinners": "Anticoagulants",
+            "Osteoporosis (bisphosphonates)": "Ostéoporose (bisphosphonates)",
+            "HIV/AIDS": "VIH/SIDA",
+            "Hepatitis": "Hépatite",
+            "Pregnancy": "Grossesse",
+            "None": "Aucun"
+          }
+        },
+        "current_medications": {
+          "label": "Médicaments actuels"
+        },
+        "allergies": {
+          "label": "Allergies (médicaments, latex, matériaux)"
+        },
+        "signature": {
+          "label": "Signature du patient"
+        }
+      }
+    }
+  }
+}

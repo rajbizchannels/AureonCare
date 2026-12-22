@@ -1,15 +1,30 @@
 import { useState } from 'react';
-import { Sun, Moon } from 'lucide-react';
+import SocialSignInButton from '../common/SocialSignInButton';
+import { requestPracticeChoice } from '../layout/PracticeChooser';
+import { Sun, Moon, Loader2 } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
 import { microsoftOAuthConfig } from '../../config/oauthConfig';
+import { getTranslations } from '../../config/translations';
+import { useOptionalApp } from '../../context/AppContext';
+import MfaSetupAtSignIn from './MfaSetupAtSignIn';
+import MfaCodeAtSignIn from './MfaCodeAtSignIn';
 
-const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule, setShowRegister, onCreatePractice }) => {
+const useT = () => getTranslations(useOptionalApp()?.language || 'en');
+
+const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule, onCreatePractice }) => {
+  const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [needsMfa, setNeedsMfa] = useState(false);
   const [mfaCode, setMfaCode] = useState('');
+  const [enrolmentToken, setEnrolmentToken] = useState(null);
+  const [codeStep, setCodeStep] = useState(null); // { ticket, provider } after Google/Microsoft
+  // Signing in had NO busy state at all: you clicked Sign In and the page sat there until
+  // the response arrived. On a slow connection that is indistinguishable from a click that
+  // missed, so people click again — and this is the first button anyone ever presses.
+  const [signingIn, setSigningIn] = useState(false);
 
   // SEC-20: MSAL is no longer used for sign-in (see handleMicrosoftLogin).
 
@@ -23,25 +38,71 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     }
   };
 
+  // A patient signed in here (password fall-through or Google/Microsoft): open their portal.
+  const enterPortal = async (portal) => {
+    api.storePortalSession(portal.sessionToken);
+    setUser({ ...portal.patient, role: 'patient' });
+    setIsAuthenticated(true);
+    setCurrentModule('patientPortal');
+    await addNotification('success', t.loginWelcomePortal || 'Welcome to your patient portal');
+  };
+
+  const completeSignIn = async (response, message) => {
+    api.storeToken(response.token);
+    requestPracticeChoice();   // people at several practices pick one next
+    setUser(response.user);
+    setIsAuthenticated(true);
+    routeUserByRole(response.user);
+    await addNotification('success', message || t.loginSuccessful || 'Login successful');
+  };
+
+  // Google/Microsoft refused with a 2FA step: the code, or setting 2FA up. True when handled.
+  const socialSecondStep = (error, provider) => {
+    if (error && error.mfaTicket) { setCodeStep({ ticket: error.mfaTicket, provider }); return true; }
+    if (error && error.mfaEnrolmentRequired && error.enrolmentToken) { setEnrolmentToken(error.enrolmentToken); return true; }
+    return false;
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (signingIn) return;   // a second submit while the first is in flight
     setLoginError('');
+    setSigningIn(true);
 
     try {
-      const response = await api.login(email, password, mfaCode || undefined);
-      api.storeToken(response.token);
-      setUser(response.user);
-      setIsAuthenticated(true);
-
-      // Route user based on their role
-      routeUserByRole(response.user);
-
-      await addNotification('success', 'Login successful');
+      await completeSignIn(await api.login(email, password, mfaCode || undefined));
     } catch (error) {
+      // The practice requires 2FA and this account has none: set it up now, then sign in.
+      if (error.mfaEnrolmentRequired && error.enrolmentToken) {
+        setEnrolmentToken(error.enrolmentToken);
+        return;
+      }
       // The password was right and a second factor is wanted. Reveal the code field and
       // keep the password the user already typed, rather than making them start over.
-      if (error.mfaRequired) setNeedsMfa(true);
-      setLoginError(error.message || 'Login failed');
+      if (error.mfaRequired) {
+        setNeedsMfa(true);
+        setLoginError(error.message || t.loginFailed || 'Login failed');
+        return;
+      }
+      // One sign-in box for everyone: not a staff account (or a patient account) -> try the
+      // patient portal with the same details, exactly as the mobile app does. A patient no
+      // longer has to know there is a separate "Patient Login".
+      if (error.status === 401 && !mfaCode) {
+        try {
+          await enterPortal(await api.patientPortalLogin(email, password));
+          return;
+        } catch (portalError) {
+          // Say what the staff sign-in said (e.g. "1 attempt left") unless the portal has
+          // something more specific: a lock, or this being a patient account.
+          setLoginError((error.patientAccount || /locked/i.test(portalError.message || '')) ? portalError.message : error.message);
+          return;
+        }
+      }
+      setLoginError(error.message || t.loginFailed || 'Login failed');
+    } finally {
+      // Both paths: a rejected sign-in has to leave the button usable, or a mistyped
+      // password would need a page reload to try again.
+      setSigningIn(false);
     }
   };
 
@@ -55,21 +116,16 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
     onSuccess: async (codeResponse) => {
       try {
         const response = await api.exchangeGoogleCode(codeResponse.code, 'postmessage');
+        if (response.portal) { await enterPortal(response); return; }   // a patient account
 
-        api.storeToken(response.token);
-        setUser(response.user);
-        setIsAuthenticated(true);
-
-        // Route user based on their role
-        routeUserByRole(response.user);
-
-        await addNotification('success', 'Logged in with Google');
+        await completeSignIn(response, t.loginLoggedInGoogle || 'Logged in with Google');
       } catch (error) {
-        setLoginError(error.message || 'Google login failed');
+        if (socialSecondStep(error, 'Google')) return;
+        setLoginError(error.message || t.loginGoogleFailed || 'Google login failed');
       }
     },
     onError: (error) => {
-      setLoginError('Google login failed');
+      setLoginError(t.loginGoogleFailed || 'Google login failed');
       console.error('Google login error:', error);
     }
   });
@@ -85,29 +141,35 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         microsoftOAuthConfig.auth.clientId
       );
       const response = await api.exchangeMicrosoftCode(code, redirectUri, codeVerifier);
+      if (response.portal) { await enterPortal(response); return; }   // a patient account
 
-      api.storeToken(response.token);
-      setUser(response.user);
-      setIsAuthenticated(true);
-
-      // Route user based on their role
-      routeUserByRole(response.user);
-
-      await addNotification('success', 'Logged in with Microsoft');
+      await completeSignIn(response, t.loginLoggedInMicrosoft || 'Logged in with Microsoft');
     } catch (error) {
-      setLoginError(error.message || 'Microsoft login failed');
+      if (socialSecondStep(error, 'Microsoft')) return;
+      setLoginError(error.message || t.loginMicrosoftFailed || 'Microsoft login failed');
       console.error('Microsoft login error:', error);
     }
   };
 
   return (
+    <>
+    {enrolmentToken ? (
+      <MfaSetupAtSignIn theme={theme} api={api} enrolmentToken={enrolmentToken}
+        onSignedIn={async (r) => { setEnrolmentToken(null); await completeSignIn(r); }}
+        onCancel={() => { setEnrolmentToken(null); setPassword(''); }} />
+    ) : null}
+    {codeStep ? (
+      <MfaCodeAtSignIn theme={theme} api={api} mfaTicket={codeStep.ticket} providerLabel={codeStep.provider}
+        onSignedIn={async (r) => { setCodeStep(null); await completeSignIn(r); }}
+        onCancel={() => setCodeStep(null)} />
+    ) : null}
     <div className={`min-h-screen flex items-center justify-center ${theme === 'dark' ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950' : 'bg-gradient-to-br from-gray-100 via-white to-gray-100'}`}>
       <div className={`max-w-md w-full mx-4 rounded-xl border p-8 ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-300'}`}>
         <div className="text-center mb-8">
           <div className="flex justify-center mb-4">
             <img
               src="/assets/aureoncare-logo.png"
-              alt="AureonCare Logo"
+              alt={t.loginLogoAlt || 'AureonCare Logo'}
               className="h-16 w-auto object-contain"
               style={{ aspectRatio: '1/1' }}
             />
@@ -120,17 +182,16 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             AureonCare
           </h1>
           <p className={`mt-2 text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Practice management &amp; telehealth for medical clinics
+            {t.loginTagline || 'Practice management & telehealth for medical clinics'}
           </p>
-          <p className={`mt-1.5 text-xs leading-relaxed ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-            Appointment scheduling, patient records, e-prescribing, billing,
-            and secure video visits — in one platform.
+          <p className={`mt-1.5 text-xs leading-relaxed ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
+            {t.loginDescription || 'Appointment scheduling, patient records, e-prescribing, billing, and secure video visits — in one platform.'}
           </p>
 
           <div className={`my-6 h-px ${theme === 'dark' ? 'bg-slate-700' : 'bg-gray-200'}`} />
 
           <p className={`text-sm font-medium ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-            Sign in to your account
+            {t.loginSignInToAccount || 'Sign in to your account'}
           </p>
         </div>
 
@@ -143,7 +204,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Email Address
+              {t.loginEmailAddress || 'Email Address'}
             </label>
             <input
               type="email"
@@ -155,13 +216,13 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="your.email@example.com"
+              placeholder={t.loginEmailPlaceholder || 'your.email@example.com'}
             />
           </div>
 
           <div>
             <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Password
+              {t.password || 'Password'}
             </label>
             <input
               type="password"
@@ -173,7 +234,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                   : 'bg-white border-gray-300 text-gray-900'
               }`}
               required
-              placeholder="Enter your password"
+              placeholder={t.loginPasswordPlaceholder || 'Enter your password'}
             />
           </div>
 
@@ -182,7 +243,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           {needsMfa && (
             <div>
               <label className={`block text-sm mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                Authentication code
+                {t.loginAuthCode || 'Authentication code'}
               </label>
               <input
                 type="text"
@@ -197,11 +258,10 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
                 required
-                placeholder="6-digit code, or a recovery code"
+                placeholder={t.loginAuthCodePlaceholder || '6-digit code, or a recovery code'}
               />
-              <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
-                From your authenticator app. If you have lost your device, use one of the
-                recovery codes you saved.
+              <p className={`mt-1 text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
+                {t.loginAuthCodeHelp || 'From your authenticator app. If you have lost your device, use one of the recovery codes you saved.'}
               </p>
             </div>
           )}
@@ -209,22 +269,27 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           <div className="flex items-center justify-between">
             <label className="flex items-center">
               <input type="checkbox" className="form-checkbox h-4 w-4 text-cyan-500 rounded" />
-              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Remember me</span>
+              <span className={`ml-2 text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.loginRememberMe || 'Remember me'}</span>
             </label>
             <button
               type="button"
               onClick={() => setShowForgotPassword(true)}
-              className="text-sm text-cyan-500 hover:text-cyan-400 transition-colors"
+              className={`text-sm ${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} transition-colors`}
             >
-              Forgot password?
+              {t.loginForgotPassword || 'Forgot password?'}
             </button>
           </div>
 
           <button
             type="submit"
-            className="w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white"
+            disabled={signingIn}
+            aria-busy={signingIn || undefined}
+            className={`w-full px-4 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg font-medium transition-colors text-white flex items-center justify-center gap-2 ${
+              signingIn ? 'opacity-70 cursor-wait' : ''
+            }`}
           >
-            Sign In
+            {signingIn && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            {signingIn ? (t.loginSigningIn || 'Signing in…') : (t.loginSignIn || 'Sign In')}
           </button>
         </form>
 
@@ -235,57 +300,37 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             </div>
             <div className="relative flex justify-center text-sm">
               <span className={`px-2 ${theme === 'dark' ? 'bg-slate-900 text-slate-400' : 'bg-white text-gray-600'}`}>
-                Or continue with
+                {t.loginOrContinueWith || 'Or continue with'}
               </span>
             </div>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3">
-            <button
-              onClick={handleGoogleLogin}
-              className={`flex items-center justify-center px-4 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-gray-300 hover:bg-gray-50 text-gray-700'}`}
-              title="Sign in with Google"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 24 24">
-                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
-                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-              </svg>
-            </button>
-            <button
-              onClick={handleMicrosoftLogin}
-              className={`flex items-center justify-center px-4 py-3 border rounded-lg transition-colors ${theme === 'dark' ? 'border-slate-700 hover:bg-slate-800 text-slate-300' : 'border-gray-300 hover:bg-gray-50 text-gray-700'}`}
-              title="Sign in with Microsoft"
-            >
-              <svg className="w-5 h-5" viewBox="0 0 23 23">
-                <path fill="#f25022" d="M0 0h11v11H0z"/>
-                <path fill="#00a4ef" d="M12 0h11v11H12z"/>
-                <path fill="#7fba00" d="M0 12h11v11H0z"/>
-                <path fill="#ffb900" d="M12 12h11v11H12z"/>
-              </svg>
-            </button>
+          {/* Each provider's own button style (components/common/SocialSignInButton.js). */}
+          <div className="mt-6 space-y-3">
+            <SocialSignInButton provider="google" theme={theme} onClick={() => handleGoogleLogin()} />
+            <SocialSignInButton provider="microsoft" theme={theme} onClick={handleMicrosoftLogin} />
           </div>
         </div>
 
         <div className="mt-6 text-center space-y-3">
+          {/* Accounts come from invitations: staff are invited by their practice's
+              administrator, patients by their practice (SEC-39 — the old self-registration
+              page could not create a working account). */}
           <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-            Don't have an account?{' '}
-            <button
-              onClick={() => setShowRegister(true)}
-              className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors"
-            >
-              Register here
-            </button>
+            {t.loginJoiningPractice || 'Joining a practice? Ask your administrator to send you an invitation.'}
+          </p>
+          <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+            {t.loginLookingForDoctor || 'Looking for a doctor?'}{' '}
+            <a href="/find" className={`${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} font-medium transition-colors`}>{t.directoryTitle || 'Find a practice'}</a>
           </p>
           {onCreatePractice && (
             <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-              Running a practice?{' '}
+              {t.loginRunningPractice || 'Running a practice?'}{' '}
               <button
                 onClick={onCreatePractice}
-                className="text-cyan-500 hover:text-cyan-400 font-medium transition-colors"
+                className={`${theme === 'dark' ? 'text-cyan-500 hover:text-cyan-400' : 'text-cyan-700 hover:text-cyan-800'} font-medium transition-colors`}
               >
-                Start a subscription
+                {t.loginStartSubscription || 'Start a subscription'}
               </button>
             </p>
           )}
@@ -294,26 +339,27 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             className={`text-sm ${theme === 'dark' ? 'text-slate-400 hover:text-slate-300' : 'text-gray-600 hover:text-gray-700'}`}
           >
             {theme === 'dark' ? <Sun className="w-4 h-4 inline mr-1" /> : <Moon className="w-4 h-4 inline mr-1" />}
-            {theme === 'dark' ? 'Light' : 'Dark'} Mode
+            {theme === 'dark' ? (t.lightMode || 'Light Mode') : (t.darkMode || 'Dark Mode')}
           </button>
           {/* Real anchor links, not JS-only modals, so reviewers and crawlers can
               reach these pages without signing in. */}
-          <p className={`text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
             <a href="/about.html" className="hover:text-cyan-500 transition-colors underline">
-              About
+              {t.pubProfileAbout || 'About'}
             </a>
             <span className="mx-1.5">&bull;</span>
             <a href="/privacy.html" className="hover:text-purple-500 transition-colors underline">
-              Privacy Policy
+              {t.loginPrivacyPolicy || 'Privacy Policy'}
             </a>
             <span className="mx-1.5">&bull;</span>
             <a href="/terms.html" className="hover:text-cyan-500 transition-colors underline">
-              Terms of Service
+              {t.loginTermsOfService || 'Terms of Service'}
             </a>
           </p>
         </div>
       </div>
     </div>
+    </>
   );
 };
 

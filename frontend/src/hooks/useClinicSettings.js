@@ -16,6 +16,8 @@ const DEFAULT_CLINIC_SETTINGS = {
   taxId: '',
   npi: '',
   currency: 'USD',
+  country: '',
+  timezone: '',
 };
 
 /**
@@ -87,7 +89,7 @@ export const useClinicSettings = (addNotification) => {
       const result = await api.saveClinicSettings(clinicSettings);
 
       if (addNotification) {
-        await addNotification('success', result.message || 'Clinic settings saved successfully');
+        await addNotification('success', result.message || 'Practice settings saved successfully');
       }
 
       setValidationErrors({});
@@ -96,7 +98,7 @@ export const useClinicSettings = (addNotification) => {
     } catch (error) {
       console.error('Error saving clinic settings:', error);
       if (addNotification) {
-        await addNotification('alert', error.message || 'Failed to save clinic settings');
+        await addNotification('alert', error.message || 'Failed to save practice settings');
       }
       setIsSaving(false);
       return { success: false, error: error.message };

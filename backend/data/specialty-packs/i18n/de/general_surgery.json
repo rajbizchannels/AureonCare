@@ -1,0 +1,156 @@
+{
+  "code": "general_surgery",
+  "language": "de",
+  "label": "Allgemeinchirurgie",
+  "description": "Startkonfiguration für eine allgemeinchirurgische Praxis: Terminarten für Sprechstunde, präoperative Vorbereitung und OP, mit einem Katalog für Hernien, Gallenblase und Weichteile.",
+  "terminology": {
+    "provider": "Chirurg/Chirurgin",
+    "providers": "Chirurgen"
+  },
+  "serviceCategories": {
+    "Consultations": {
+      "name": "Konsultationen"
+    },
+    "Hernia": {
+      "name": "Hernien"
+    },
+    "Upper GI and Gallbladder": {
+      "name": "Oberer Gastrointestinaltrakt und Gallenblase"
+    },
+    "Soft Tissue": {
+      "name": "Weichteile"
+    }
+  },
+  "appointmentTypes": {
+    "New Patient Consultation": {
+      "name": "Erstkonsultation Neupatient"
+    },
+    "Follow-up Consultation": {
+      "name": "Folgekonsultation"
+    },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
+    "Day Surgery": {
+      "name": "Ambulante Operation"
+    },
+    "Minor Procedure": {
+      "name": "Kleiner Eingriff"
+    },
+    "Post-operative Review": {
+      "name": "Postoperative Kontrolle"
+    },
+    "Wound Review": {
+      "name": "Wundkontrolle"
+    }
+  },
+  "offerings": {
+    "New Patient Surgical Consultation": {
+      "name": "Chirurgische Erstkonsultation"
+    },
+    "Follow-up Surgical Consultation": {
+      "name": "Chirurgische Folgekonsultation"
+    },
+    "Pre-operative Assessment": {
+      "name": "Präoperative Untersuchung"
+    },
+    "Inguinal Hernia Repair": {
+      "name": "Leistenhernienreparation",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen und zwei Stunden vorher nichts trinken. Organisieren Sie, dass Sie jemand nach Hause bringt und über Nacht bei Ihnen bleibt."
+    },
+    "Umbilical Hernia Repair": {
+      "name": "Nabelhernienreparation"
+    },
+    "Incisional Hernia Repair": {
+      "name": "Narbenhernienreparation"
+    },
+    "Laparoscopic Cholecystectomy": {
+      "name": "Laparoskopische Cholezystektomie",
+      "preparationInstructions": "Sechs Stunden vorher nichts essen und zwei Stunden vorher nichts trinken. Organisieren Sie, dass Sie jemand nach Hause bringt."
+    },
+    "Appendicectomy": {
+      "name": "Appendektomie"
+    },
+    "Excision of Skin or Soft Tissue Lesion": {
+      "name": "Exzision einer Haut- oder Weichteilläsion"
+    },
+    "Incision and Drainage of Abscess": {
+      "name": "Inzision und Drainage eines Abszesses"
+    },
+    "Ingrown Toenail Procedure": {
+      "name": "Behandlung eines eingewachsenen Zehennagels"
+    },
+    "Post-operative Wound Review": {
+      "name": "Postoperative Wundkontrolle"
+    }
+  },
+  "inventoryCategories": {
+    "surg_theatre": {
+      "name": "OP-Verbrauchsmaterial"
+    },
+    "surg_sutures": {
+      "name": "Nahtmaterial und Klammergeräte"
+    },
+    "surg_mesh": {
+      "name": "Hernien-Netze"
+    },
+    "surg_dressings": {
+      "name": "Postoperative Verbände"
+    }
+  },
+  "formTemplates": {
+    "surgical-pre-operative-assessment": {
+      "name": "Präoperative Untersuchung",
+      "fields": {
+        "planned_procedure": {
+          "label": "Geplanter Eingriff"
+        },
+        "side": {
+          "label": "Seite, falls zutreffend",
+          "options": {
+            "Not applicable": "Nicht zutreffend",
+            "Left": "Links",
+            "Right": "Rechts",
+            "Both": "Beidseits"
+          }
+        },
+        "conditions": {
+          "label": "Erkrankungen"
+        },
+        "previous_anaesthetic": {
+          "label": "Frühere Narkosen und eventuelle Probleme dabei"
+        },
+        "anaesthetic_family": {
+          "label": "Hatte jemand in Ihrer Familie eine schwere Reaktion auf eine Narkose?"
+        },
+        "medications": {
+          "label": "Aktuelle Medikamente mit Dosierung"
+        },
+        "anticoagulants": {
+          "label": "Nehmen Sie einen Blutverdünner ein?",
+          "options": {
+            "No": "Nein",
+            "Yes": "Ja"
+          }
+        },
+        "allergies": {
+          "label": "Allergien, einschließlich Latex und Pflaster"
+        },
+        "smoking": {
+          "label": "Rauchen",
+          "options": {
+            "Never": "Nie",
+            "Ex-smoker": "Ehemaliger Raucher",
+            "Current smoker": "Aktueller Raucher"
+          }
+        },
+        "loose_teeth": {
+          "label": "Lockere Zähne, Kronen oder Verblendungen"
+        },
+        "escort": {
+          "label": "Ich habe organisiert, dass mich jemand nach Hause bringt und bei mir bleibt"
+        }
+      }
+    }
+  }
+}

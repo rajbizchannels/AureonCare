@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { X, Heart, Clock, Tag, Shield, AlertCircle } from 'lucide-react';
+import { X, Heart, Clock, Tag, Shield, AlertCircle, ToggleLeft, ToggleRight } from 'lucide-react';
 import MedicalCodeMultiSelect from './MedicalCodeMultiSelect';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
-import { FORM_TEMPLATES } from '../../data/formTemplates';
 import ThemedSelect from './ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
 
-const CONSENT_FORM_OPTIONS = FORM_TEMPLATES.filter(t =>
-  ['consent', 'privacy', 'legal'].includes(t.category_slug)
-);
+// Categories whose templates can serve as an offering's consent form.
+const CONSENT_CATEGORIES = ['consent', 'privacy', 'legal'];
 
 const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotification, t, editingOffering = null }) => {
   const { logFormView, logCreate, logUpdate, logError, startAction } = useAudit();
@@ -72,6 +71,14 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
       .then(data => setFormTemplates(Array.isArray(data) ? data : (data?.templates || [])))
       .catch(() => setFormTemplates([]));
   }, [api]);
+
+  // From the DATABASE, not the frontend seed array. consent_form_id is a uuid with a
+  // foreign key to form_templates, and the seed array's `id` is a slug string — so the
+  // old picker could only ever have produced an invalid reference. (It also loaded these
+  // rows already and never used them, which is why `formTemplates` was flagged unused.)
+  const CONSENT_FORM_OPTIONS = formTemplates.filter(
+    (tpl) => CONSENT_CATEGORIES.includes(tpl.category_slug)
+  );
 
   // Populate form when editing
   useEffect(() => {
@@ -144,7 +151,9 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
 
   const handleActualSubmit = async () => {
     setLoading(true);
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this handler and closes itself
+    // afterwards, showing a spinner meanwhile. Closing it first took that away and
+    // left the user on a screen with no sign that anything was happening.
 
     // Extract code strings from code objects
     const cptCodesArray = formData.cptCodes.map(code => code.code);
@@ -261,7 +270,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    {t.offeringName || 'Offering Name'} <span className="text-red-400">*</span>
+                    {t.offeringName || 'Offering Name'} <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -297,7 +306,14 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     disabled={loadingCategories}
                   >
                     <option value="">{loadingCategories ? t.loading || 'Loading...' : t.selectCategory || 'Select category'}</option>
-                    {categories.map(cat => (
+                    {/* Only active categories can be picked. A service already filed under one
+                        that has since been turned off or deleted keeps it, marked. */}
+                    {formData.categoryId && !categories.some(c => String(c.id) === String(formData.categoryId) && c.is_active !== false) && (
+                      <option value={formData.categoryId}>
+                        {`${editingOffering?.category_name || categories.find(c => String(c.id) === String(formData.categoryId))?.name || (t.serviceCategory || 'Service Category')}${statusSuffix(editingOffering?.category_deleted_at ? 'deleted' : 'inactive', t)}`}
+                      </option>
+                    )}
+                    {categories.filter(cat => cat.is_active !== false).map(cat => (
                       <option key={cat.id} value={cat.id}>
                         {cat.name}
                       </option>
@@ -437,17 +453,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                   {t.requiresPreparation || 'Requires Preparation'}
                 </span>
                 <button
+                  role="switch" aria-checked={!!(formData.requiresPreparation)}
                   type="button"
                   onClick={() => setFormData({...formData, requiresPreparation: !formData.requiresPreparation})}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                    formData.requiresPreparation ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      formData.requiresPreparation ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(formData.requiresPreparation) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
 
@@ -474,17 +485,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                   {t.consentFormRequired || 'Consent Form Required'}
                 </span>
                 <button
+                  role="switch" aria-checked={!!(formData.consentFormRequired)}
                   type="button"
                   onClick={() => setFormData({...formData, consentFormRequired: !formData.consentFormRequired})}
-                  className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                    formData.consentFormRequired ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                  }`}
+                  className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                 >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      formData.consentFormRequired ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
+                  {(formData.consentFormRequired) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                 </button>
               </div>
 
@@ -540,17 +546,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     {t.active || 'Active'}
                   </span>
                   <button
+                    role="switch" aria-checked={!!(formData.isActive)}
                     type="button"
                     onClick={() => setFormData({...formData, isActive: !formData.isActive})}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                      formData.isActive ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        formData.isActive ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(formData.isActive) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
 
@@ -559,17 +560,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     {t.featured || 'Featured'}
                   </span>
                   <button
+                    role="switch" aria-checked={!!(formData.isFeatured)}
                     type="button"
                     onClick={() => setFormData({...formData, isFeatured: !formData.isFeatured})}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                      formData.isFeatured ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        formData.isFeatured ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(formData.isFeatured) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
 
@@ -578,17 +574,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     {t.availableOnline || 'Available Online'}
                   </span>
                   <button
+                    role="switch" aria-checked={!!(formData.availableOnline)}
                     type="button"
                     onClick={() => setFormData({...formData, availableOnline: !formData.availableOnline})}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                      formData.availableOnline ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        formData.availableOnline ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(formData.availableOnline) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
 
@@ -597,17 +588,12 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
                     {t.requiresReferral || 'Requires Referral'}
                   </span>
                   <button
+                    role="switch" aria-checked={!!(formData.requiresReferral)}
                     type="button"
                     onClick={() => setFormData({...formData, requiresReferral: !formData.requiresReferral})}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 ${
-                      formData.requiresReferral ? 'bg-teal-500' : theme === 'dark' ? 'bg-slate-700' : 'bg-gray-300'
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span
-                      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                        formData.requiresReferral ? 'translate-x-6' : 'translate-x-1'
-                      }`}
-                    />
+                    {(formData.requiresReferral) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
               </div>
@@ -626,7 +612,7 @@ const NewHealthcareOfferingForm = ({ theme, api, onClose, onSuccess, addNotifica
             </button>
             <button
               type="submit"
-              className="px-6 py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-lg transition-colors disabled:opacity-50"
+              className="px-6 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg transition-colors disabled:opacity-50"
               disabled={loading}
             >
               {loading

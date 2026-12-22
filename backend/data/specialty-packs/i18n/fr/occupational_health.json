@@ -1,0 +1,137 @@
+{
+  "code": "occupational_health",
+  "language": "fr",
+  "label": "Santé au travail",
+  "description": "Configuration de départ pour un service de santé au travail : types de rendez-vous d’aptitude et de suivi de l’état de santé, et les dépistages d’un programme en entreprise.",
+  "terminology": {
+    "patient": "Salarié(e)",
+    "patients": "Salariés"
+  },
+  "serviceCategories": {
+    "Assessments": {
+      "name": "Examens"
+    },
+    "Health Surveillance": {
+      "name": "Suivi individuel de l’état de santé"
+    },
+    "Immunisation": {
+      "name": "Vaccination"
+    },
+    "Screening": {
+      "name": "Dépistage"
+    }
+  },
+  "appointmentTypes": {
+    "Pre-employment Assessment": {
+      "name": "Visite d’embauche"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Évaluation de l’aptitude au travail"
+    },
+    "Health Surveillance": {
+      "name": "Suivi individuel de l’état de santé"
+    },
+    "Return to Work Review": {
+      "name": "Visite de reprise"
+    },
+    "Vaccination": {
+      "name": "Vaccination"
+    },
+    "Management Referral": {
+      "name": "Visite à la demande de l’employeur"
+    }
+  },
+  "offerings": {
+    "Pre-employment Health Assessment": {
+      "name": "Examen de santé d’embauche"
+    },
+    "Fitness for Work Assessment": {
+      "name": "Évaluation de l’aptitude au travail"
+    },
+    "Return to Work Assessment": {
+      "name": "Évaluation de reprise du travail"
+    },
+    "Management Referral Assessment": {
+      "name": "Évaluation à la demande de l’employeur"
+    },
+    "Audiometry": {
+      "name": "Audiométrie"
+    },
+    "Spirometry": {
+      "name": "Spirométrie"
+    },
+    "Vision Screening": {
+      "name": "Dépistage visuel"
+    },
+    "Skin Surveillance": {
+      "name": "Surveillance cutanée"
+    },
+    "Hand-arm Vibration Assessment": {
+      "name": "Évaluation des vibrations main-bras"
+    },
+    "Occupational Vaccination": {
+      "name": "Vaccination professionnelle"
+    },
+    "Drug and Alcohol Screening": {
+      "name": "Dépistage drogues et alcool"
+    },
+    "Night Worker Health Assessment": {
+      "name": "Examen de santé des travailleurs de nuit"
+    }
+  },
+  "inventoryCategories": {
+    "oh_screening": {
+      "name": "Consommables de dépistage"
+    },
+    "oh_vaccines": {
+      "name": "Vaccins professionnels"
+    },
+    "oh_ppe": {
+      "name": "EPI et essais d’ajustement"
+    }
+  },
+  "formTemplates": {
+    "occupational-health-questionnaire": {
+      "name": "Questionnaire de santé au travail",
+      "fields": {
+        "employer": {
+          "label": "Employeur"
+        },
+        "job_title": {
+          "label": "Intitulé du poste"
+        },
+        "job_tasks": {
+          "label": "Principales tâches du poste"
+        },
+        "exposures": {
+          "label": "Le poste comporte-t-il l’un des éléments suivants ?",
+          "options": {
+            "Noise": "Bruit",
+            "Vibration": "Vibrations",
+            "Dust or fumes": "Poussières ou fumées",
+            "Chemicals": "Produits chimiques",
+            "Night work": "Travail de nuit",
+            "Driving": "Conduite",
+            "Working at height": "Travail en hauteur",
+            "Manual handling": "Manutention manuelle"
+          }
+        },
+        "conditions": {
+          "label": "Problèmes de santé pouvant avoir une incidence sur ce travail"
+        },
+        "medications": {
+          "label": "Médicaments actuels"
+        },
+        "sickness_absence": {
+          "label": "Jours d’arrêt maladie au cours des 12 derniers mois"
+        },
+        "adjustments": {
+          "label": "Aménagements de poste qui pourraient vous aider"
+        },
+        "consent_to_report": {
+          "label": "Je comprends qu’un avis d’aptitude sera transmis à mon employeur et qu’il ne contiendra aucune information médicale"
+        }
+      }
+    }
+  }
+}

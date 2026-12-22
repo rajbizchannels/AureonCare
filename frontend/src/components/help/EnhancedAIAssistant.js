@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Bot, X, MessageSquare, Send, Book, Sparkles } from 'lucide-react';
+import { Bot, X, Send, Book, Sparkles } from 'lucide-react';
 
 const EnhancedAIAssistant = ({
   theme,
@@ -190,8 +190,8 @@ const EnhancedAIAssistant = ({
 
     if (lowerQuery.includes('currency') || lowerQuery.includes('currency symbol') || lowerQuery.includes('change currency')) {
       return {
-        content: "Currency is controlled from your Clinic Settings! 💱\n\n**To change currency:**\n1. Go to Admin Panel\n2. Click the 'Clinic Settings' tab\n3. Find the Currency field\n4. Select your currency (USD, EUR, GBP, CAD, AUD, and more)\n5. Click 'Save Clinic Settings'\n\nThe change takes effect immediately — all financial cards on the Dashboard, Accounts, Inventory, RCM, and Reports will update to the new currency symbol.",
-        suggestions: ['Where are Clinic Settings?', 'What currencies are supported?', 'How to access Admin Panel?'],
+        content: "Currency is controlled from your Practice Settings! 💱\n\n**To change currency:**\n1. Go to Admin Panel\n2. Click the 'Practice Settings' tab\n3. Find the Currency field\n4. Select your currency (USD, EUR, GBP, CAD, AUD, and more)\n5. Click 'Save Clinic Settings'\n\nThe change takes effect immediately — all financial cards on the Dashboard, Accounts, Inventory, RCM, and Reports will update to the new currency symbol.",
+        suggestions: ['Where are Practice Settings?', 'What currencies are supported?', 'How to access Admin Panel?'],
         articles: relevantArticles
       };
     }
@@ -320,7 +320,7 @@ const EnhancedAIAssistant = ({
               <p className={`text-xs mt-2 ${
                 message.type === 'user'
                   ? 'text-blue-200'
-                  : theme === 'dark' ? 'text-slate-500' : 'text-gray-500'
+                  : theme === 'dark' ? 'text-slate-400' : 'text-gray-500'
               }`}>
                 {message.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
               </p>
@@ -363,7 +363,7 @@ const EnhancedAIAssistant = ({
             disabled={!inputMessage.trim()}
             className={`px-4 py-2 rounded-lg transition-colors ${
               inputMessage.trim()
-                ? 'bg-blue-500 hover:bg-blue-600 text-white'
+                ? 'bg-blue-600 hover:bg-blue-700 text-white'
                 : theme === 'dark'
                 ? 'bg-slate-800 text-slate-600 cursor-not-allowed'
                 : 'bg-gray-200 text-gray-400 cursor-not-allowed'
@@ -372,7 +372,7 @@ const EnhancedAIAssistant = ({
             <Send className="w-4 h-4" />
           </button>
         </div>
-        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
           💡 Try: "How to use Accounts?", "Inventory low stock", "Change currency"
         </p>
       </div>
@@ -424,7 +424,7 @@ const EnhancedAIAssistant = ({
                     className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg ${
                       theme === 'dark'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                        : 'bg-blue-500 hover:bg-blue-600 text-white'
+                        : 'bg-blue-600 hover:bg-blue-700 text-white'
                     }`}
                   >
                     <Book className="w-4 h-4" />

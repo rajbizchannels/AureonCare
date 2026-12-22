@@ -3,9 +3,10 @@ import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Receipt } from 'lucide-react-native';
 import { useSession } from '@/context/SessionContext';
 import { Card, Chip, EmptyState, ErrorNote, Loading } from '@/components/ui';
-import { formatDate, useResource } from '@/lib/useResource';
+import { formatDate, humanStatus, useResource } from '@/lib/useResource';
 import { useLayout } from '@/lib/device';
-import { palette, space, type } from '@/theme/tokens';
+import { space, type } from '@/theme/tokens';
+import { makeStyles, useTheme } from '@/theme';
 import type { Claim } from '@/lib/api';
 import type { ChipTone } from '@/components/ui';
 
@@ -18,6 +19,8 @@ import type { ChipTone } from '@/components/ui';
  * which this gives without pretending to be the RCM console.
  */
 export const StaffBillingScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { api } = useSession();
   const { gutter } = useLayout();
 
@@ -49,7 +52,7 @@ export const StaffBillingScreen: React.FC = () => {
         keyExtractor={(c) => c.id}
         contentContainerStyle={[styles.list, { paddingHorizontal: gutter }]}
         refreshControl={
-          <RefreshControl refreshing={claims.refreshing} onRefresh={claims.refresh} tintColor={palette.accent} />
+          <RefreshControl refreshing={claims.refreshing} onRefresh={claims.refresh} tintColor={colors.accent} />
         }
         ListHeaderComponent={
           (claims.data ?? []).length > 0 ? (
@@ -70,7 +73,7 @@ export const StaffBillingScreen: React.FC = () => {
           ) : null
         }
         ListEmptyComponent={
-          <EmptyState icon={<Receipt size={34} color={palette.textFaint} />} title="No claims" />
+          <EmptyState icon={<Receipt size={34} color={colors.textFaint} />} title="No claims" />
         }
         renderItem={({ item }) => (
           <Card style={styles.row}>
@@ -82,7 +85,7 @@ export const StaffBillingScreen: React.FC = () => {
             </View>
             <View style={styles.right}>
               <Text style={styles.amount}>{money(Number(item.amount ?? 0))}</Text>
-              {item.status ? <Chip label={item.status} tone={claimTone(item.status)} /> : null}
+              {item.status ? <Chip label={humanStatus(item.status)} tone={claimTone(item.status)} /> : null}
             </View>
           </Card>
         )}
@@ -93,7 +96,7 @@ export const StaffBillingScreen: React.FC = () => {
 
 /**
  * Currency is shown without a hardcoded symbol: the practice's currency is a
- * clinic setting on the server, so guessing "$" here would be wrong for most
+ * practice setting on the server, so guessing "$" here would be wrong for most
  * of the deployments this app is meant to serve.
  */
 const money = (value: number): string =>
@@ -107,18 +110,18 @@ const claimTone = (status: string): ChipTone => {
   return 'neutral';
 };
 
-const styles = StyleSheet.create({
-  fill: { flex: 1, backgroundColor: palette.bg },
+const useStyles = makeStyles((c) => StyleSheet.create({
+  fill: { flex: 1, backgroundColor: c.bg },
   list: { paddingVertical: space.md, gap: space.sm, flexGrow: 1 },
   summary: { flexDirection: 'row', gap: space.sm, marginBottom: space.md },
   tile: { flex: 1, padding: space.md },
-  tileValue: { ...type.xl, color: palette.text, fontWeight: '700' },
-  denied: { color: palette.danger },
-  tileLabel: { ...type.xs, color: palette.textSecondary, marginTop: 3 },
+  tileValue: { ...type.xl, color: c.text, fontWeight: '700' },
+  denied: { color: c.danger },
+  tileLabel: { ...type.xs, color: c.textSecondary, marginTop: 3 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
   grow: { flex: 1, minWidth: 0 },
   right: { alignItems: 'flex-end', gap: 6 },
-  title: { ...type.md, color: palette.text, fontWeight: '600' },
-  meta: { ...type.sm, color: palette.textSecondary, marginTop: 2 },
-  amount: { ...type.md, color: palette.text, fontWeight: '700' },
-});
+  title: { ...type.md, color: c.text, fontWeight: '600' },
+  meta: { ...type.sm, color: c.textSecondary, marginTop: 2 },
+  amount: { ...type.md, color: c.text, fontWeight: '700' },
+}));

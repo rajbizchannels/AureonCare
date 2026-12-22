@@ -273,7 +273,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                  Patient <span className="text-red-400">*</span>
+                  Patient <span className="text-red-600 dark:text-red-400">*</span>
                 </label>
                 <ThemedSelect
                   theme={theme}
@@ -335,7 +335,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Amount */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payment Amount ($) <span className="text-red-400">*</span>
+                Payment Amount ($) <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -353,7 +353,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
             {/* Payment Method */}
             <div>
               <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                Payment Method <span className="text-red-400">*</span>
+                Payment Method <span className="text-red-600 dark:text-red-400">*</span>
               </label>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {paymentMethods.map(method => (
@@ -382,7 +382,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               <>
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Card Number <span className="text-red-400">*</span>
+                    Card Number <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -398,7 +398,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
 
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Cardholder Name <span className="text-red-400">*</span>
+                    Cardholder Name <span className="text-red-600 dark:text-red-400">*</span>
                   </label>
                   <input
                     type="text"
@@ -414,7 +414,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Expiry Date <span className="text-red-400">*</span>
+                      Expiry Date <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"
@@ -430,7 +430,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
 
                   <div>
                     <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      CVV <span className="text-red-400">*</span>
+                      CVV <span className="text-red-600 dark:text-red-400">*</span>
                     </label>
                     <input
                       type="text"

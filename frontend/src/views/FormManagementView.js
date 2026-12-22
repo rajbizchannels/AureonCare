@@ -1,10 +1,8 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Plus, Search, FileText, Edit2, Trash2, Eye, Download, Copy, History,
-  CheckCircle, XCircle, Clock, Shield, GitBranch, Filter, ChevronDown,
-  ChevronLeft, LayoutGrid, List, Activity, Settings, Users, BookOpen,
-  ClipboardList, PenLine, Globe, Tag, AlertCircle, RefreshCw, X, Check,
-  ArrowLeft, ChevronRight, Languages, Send, Star
+  Plus, Search, FileText, Eye, Download, History,
+  CheckCircle, XCircle, Clock, LayoutGrid, List, Activity, ClipboardList, PenLine, AlertCircle, RefreshCw, X, Check,
+  ArrowLeft, Send
 } from 'lucide-react';
 import { useAudit } from '../hooks/useAudit';
 import DynamicFormBuilder from '../components/forms/DynamicFormBuilder';
@@ -12,9 +10,10 @@ import DynamicFormRenderer from '../components/forms/DynamicFormRenderer';
 import FormTemplateLibrary from '../components/forms/FormTemplateLibrary';
 import SignatureCapture from '../components/forms/SignatureCapture';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
-import { FORM_TEMPLATES, FORM_CATEGORIES } from '../data/formTemplates';
+import { FORM_CATEGORIES } from '../data/formTemplates';
 import { useShellTab } from '../hooks/useShellTab';
 import ThemedSelect from '../components/forms/ThemedSelect';
+import { catalogueStatus, statusSuffix } from '../utils/catalogueStatus';
 
 // ─── PDF Export ────────────────────────────────────────────────────────────
 const exportToPDF = async (template, submission, signatures) => {
@@ -148,7 +147,7 @@ const FormManagementView = ({
   t = {}
 }) => {
   const dark = theme === 'dark';
-  const { logViewAccess, logAction } = useAudit();
+  const { logViewAccess } = useAudit();
 
   // Tabs: templates | submissions | builder | audit
   const [activeTab, setActiveTab, tabsInShell] = useShellTab(shellTab, onTabChange, 'templates');
@@ -161,13 +160,12 @@ const FormManagementView = ({
 
   // Submissions
   const [submissions, setSubmissions] = useState([]);
-  const [selectedSubmission, setSelectedSubmission] = useState(null);
 
   // Audit
   const [auditLogs, setAuditLogs] = useState([]);
 
   // Stats
-  const [stats, setStats] = useState({});
+  const [, setStats] = useState({});
 
   // UI
   const [loading, setLoading] = useState(false);
@@ -177,11 +175,10 @@ const FormManagementView = ({
   const [viewMode, setViewMode] = useState('grid');
   const [submissionFormData, setSubmissionFormData] = useState({});
   const [submissionLanguage, setSubmissionLanguage] = useState('en');
-  const [showSignatureCapture, setShowSignatureCapture] = useState(false);
   const [signatures, setSignatures] = useState([]);
   const [confirmModal, setConfirmModal] = useState({ isOpen: false });
   const [showVersionHistory, setShowVersionHistory] = useState(false);
-  const [versions, setVersions] = useState([]);
+  const [versions] = useState([]);
   const [errors, setErrors] = useState({});
 
   // Builder state
@@ -215,11 +212,12 @@ const FormManagementView = ({
         api.getFormManagementStats().catch(() => ({}))
       ]);
 
-      // Merge API templates with local seed templates (show local ones with is_system_template marker)
-      const seedTemplates = FORM_TEMPLATES.map(t => ({ ...t, _seed: true }));
-      const apiIds = new Set(apiTemplates.map(t => t.slug));
-      const uniqueSeeds = seedTemplates.filter(t => !apiIds.has(t.id));
-      setTemplates([...apiTemplates, ...uniqueSeeds]);
+      // The library lives in the database (tenant migration 008 seeds it, and provisioning
+      // copies it into each new tenant). It used to be merged with a hard-coded frontend
+      // array, which is why forms sent to patients had template_id = null: a seed template
+      // had no row to point at. There is no fallback here on purpose — an empty list means
+      // the migration has not run, and that should be visible rather than papered over.
+      setTemplates(apiTemplates);
       setSubmissions(subData);
       setStats(statsData);
     } catch (e) {
@@ -245,9 +243,9 @@ const FormManagementView = ({
     setSendingForm(true);
     try {
       await api.createFormSubmission({
-        template_id: sendModal._seed ? null : sendModal.id,
-        template_name: sendModal.name,
-        template_version: sendModal.version || '1.0',
+        // Always a real template id. The server pins the name and version from that row,
+        // so the submission records the version the patient was actually shown.
+        template_id: sendModal.id,
         patient_id: sendPatientId,
         form_data: {},
         status: 'draft',
@@ -323,52 +321,8 @@ const FormManagementView = ({
     setActiveTab('builder');
   };
 
-  const handleDeleteTemplate = (template) => {
-    if (template._seed || template.is_system_template) {
-      addNotification && addNotification({ type: 'error', message: 'System templates cannot be deleted.' });
-      return;
-    }
-    setConfirmModal({
-      isOpen: true,
-      title: 'Delete Template',
-      message: `Are you sure you want to delete "${template.name}"? This cannot be undone.`,
-      type: 'danger',
-      onConfirm: async () => {
-        await api.deleteFormTemplate(template.id).catch(() => null);
-        await loadData();
-        addNotification && addNotification({ type: 'success', message: 'Template deleted.' });
-        setConfirmModal({ isOpen: false });
-      }
-    });
-  };
 
-  const handleDuplicateTemplate = async (template) => {
-    const dup = {
-      ...template,
-      name: template.name + ' (Copy)',
-      slug: undefined,
-      is_system_template: false,
-      _seed: undefined,
-      id: undefined
-    };
-    delete dup._seed;
-    delete dup.id;
-    delete dup.slug;
-    try {
-      await api.createFormTemplate(dup);
-      await loadData();
-      addNotification && addNotification({ type: 'success', message: 'Template duplicated.' });
-    } catch (e) {
-      addNotification && addNotification({ type: 'error', message: 'Failed to duplicate template.' });
-    }
-  };
 
-  const loadVersionHistory = async (template) => {
-    if (template._seed) return;
-    const v = await api.getFormTemplateVersions(template.id).catch(() => []);
-    setVersions(v);
-    setShowVersionHistory(true);
-  };
 
   // ─── Submission actions ────────────────────────────────────────────────
 
@@ -541,6 +495,8 @@ const FormManagementView = ({
               errors={errors}
               signerName={user?.name || ''}
               onSignatureSave={(sigData) => setSignatures(prev => [...prev, { ...sigData, signer_role: user?.role }])}
+              searchMedications={(q) => api.searchMedications(q, null, null, 20)}
+              loadPayers={() => api.getInsurancePayers(true)}
             />
 
             {selectedTemplate.require_signature && signatures.length === 0 && (
@@ -657,7 +613,7 @@ const FormManagementView = ({
             <div>
               <label className={`block text-xs font-medium mb-1 ${dark ? 'text-slate-400' : 'text-gray-600'}`}>Languages</label>
               <div className="flex flex-wrap gap-2">
-                {[{code:'en',label:'English'},{code:'es',label:'Español'},{code:'fr',label:'Français'},{code:'de',label:'Deutsch'},{code:'pt',label:'Português'}].map(({code,label}) => (
+                {[{code:'en',label:'English'},{code:'es',label:'Español'},{code:'fr',label:'Français'},{code:'de',label:'Deutsch'},{code:'ar',label:'العربية'}].map(({code,label}) => (
                   <label key={code} className="flex items-center gap-1 text-xs cursor-pointer">
                     <input type="checkbox" checked={(builderSettings.languages || []).includes(code)}
                       onChange={e => {
@@ -750,10 +706,10 @@ const FormManagementView = ({
         {/* Stats row */}
         <div className="grid grid-cols-4 gap-3 mb-4">
           {[
-            { label: 'Templates', value: templates.length, icon: FileText, color: 'text-blue-600' },
-            { label: 'Submissions', value: submissions.length, icon: ClipboardList, color: 'text-emerald-600' },
-            { label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: 'text-amber-600' },
-            { label: 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: 'text-purple-600' },
+            { label: 'Templates', value: templates.length, icon: FileText, color: dark ? 'text-blue-400' : 'text-blue-600' },
+            { label: 'Submissions', value: submissions.length, icon: ClipboardList, color: dark ? 'text-emerald-400' : 'text-emerald-700' },
+            { label: 'Pending Review', value: submissions.filter(s => s.status === 'submitted').length, icon: Clock, color: dark ? 'text-amber-400' : 'text-amber-700' },
+            { label: 'Signed Forms', value: submissions.filter(s => s.is_signed).length, icon: PenLine, color: dark ? 'text-purple-400' : 'text-purple-600' },
           ].map(s => (
             <div key={s.label} className={`rounded-xl border p-3 flex items-center gap-3 ${dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200'}`}>
               <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${dark ? 'bg-slate-700' : 'bg-gray-50'}`}>
@@ -847,7 +803,7 @@ const FormManagementView = ({
             {activeTab === 'submissions' && (
               <div className="space-y-3">
                 {filteredSubmissions.length === 0 && (
-                  <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <div className={`text-center py-16 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     <ClipboardList className="w-12 h-12 mx-auto mb-3" />
                     <p className="text-base font-medium">No submissions yet</p>
                     <p className="text-sm">Fill out a template from the Templates tab</p>
@@ -860,7 +816,7 @@ const FormManagementView = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <p className={`font-medium text-sm ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{sub.template_name}</p>
+                        <p className={`font-medium text-sm ${dark ? 'text-slate-100' : 'text-gray-900'}`}>{sub.template_name}{statusSuffix(catalogueStatus({ deletedAt: sub.template_deleted_at, isActive: sub.template_is_active }))}</p>
                         <StatusBadge status={sub.status} />
                         {sub.is_signed && <StatusBadge status="signed" />}
                       </div>
@@ -872,7 +828,11 @@ const FormManagementView = ({
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button
                         onClick={async () => {
-                          const template = templates.find(t => t.id === sub.template_id || t.slug === sub.template_id) || { name: sub.template_name, fields: [] };
+                          // A template turned off or deleted since is not in the list, but the
+                          // server still has it, so the form exports with its own questions.
+                          const template = templates.find(t => t.id === sub.template_id || t.slug === sub.template_id)
+                            || (sub.template_id && await api.getFormTemplate(sub.template_id).catch(() => null))
+                            || { name: sub.template_name, fields: [] };
                           await handleExportPDF(template, sub);
                         }}
                         className={`p-2 rounded-lg border transition-colors ${dark ? 'border-slate-600 hover:bg-slate-700 text-slate-400' : 'border-gray-200 hover:bg-gray-50 text-gray-500'}`}
@@ -884,7 +844,7 @@ const FormManagementView = ({
                         <>
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'approved' }).then(loadData)}
-                            className="px-3 py-1.5 text-xs rounded-lg bg-green-600 hover:bg-green-700 text-white"
+                            className="px-3 py-1.5 text-xs rounded-lg bg-green-700 hover:bg-green-800 text-white"
                           >Approve</button>
                           <button
                             onClick={() => api.updateFormSubmission(sub.id, { status: 'rejected' }).then(loadData)}
@@ -903,7 +863,7 @@ const FormManagementView = ({
               <div className="space-y-2">
                 <p className={`text-sm ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{auditLogs.length} audit entries</p>
                 {auditLogs.length === 0 && (
-                  <div className={`text-center py-16 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <div className={`text-center py-16 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     <History className="w-12 h-12 mx-auto mb-3" />
                     <p className="text-base font-medium">No audit logs yet</p>
                   </div>
@@ -916,12 +876,12 @@ const FormManagementView = ({
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className={`text-sm font-medium ${dark ? 'text-slate-200' : 'text-gray-800'}`}>{log.action}</span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-100 text-gray-500'}`}>{log.resource_type}</span>
+                        <span className={`text-xs px-1.5 py-0.5 rounded ${dark ? 'bg-slate-700 text-slate-300' : 'bg-gray-100 text-gray-600'}`}>{log.resource_type}</span>
                         {log.actor_name && <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>by {log.actor_name}</span>}
                       </div>
-                      {log.notes && <p className={`text-xs mt-0.5 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{log.notes}</p>}
+                      {log.notes && <p className={`text-xs mt-0.5 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{log.notes}</p>}
                     </div>
-                    <span className={`text-xs flex-shrink-0 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                    <span className={`text-xs flex-shrink-0 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                       {new Date(log.created_at).toLocaleString()}
                     </span>
                   </div>
@@ -960,7 +920,7 @@ const FormManagementView = ({
             </div>
             <div className="p-5 space-y-4">
               <div>
-                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Select Patient <span className="text-red-400">*</span></label>
+                <label className={`block text-sm font-medium mb-1.5 ${dark ? 'text-slate-300' : 'text-gray-700'}`}>Select Patient <span className="text-red-600 dark:text-red-400">*</span></label>
                 <ThemedSelect
                   theme={theme}
                   focusClass="focus:ring-2 focus:ring-blue-500"
@@ -1018,8 +978,8 @@ const FormManagementView = ({
                   {v.is_published && <span className="text-xs text-green-600">Published</span>}
                 </div>
                 {v.change_summary && <p className={`text-xs mb-1 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{v.change_summary}</p>}
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>{new Date(v.created_at).toLocaleString()}</p>
-                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>by {v.changed_by_name}</p>}
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>{new Date(v.created_at).toLocaleString()}</p>
+                {v.changed_by_name && <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>by {v.changed_by_name}</p>}
                 <button
                   onClick={async () => {
                     if (!selectedTemplate || selectedTemplate._seed) return;
@@ -1034,7 +994,7 @@ const FormManagementView = ({
                 </button>
               </div>
             ))}
-            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>No version history</p>}
+            {versions.length === 0 && <p className={`text-sm text-center ${dark ? 'text-slate-400' : 'text-gray-500'}`}>No version history</p>}
           </div>
         </div>
       )}

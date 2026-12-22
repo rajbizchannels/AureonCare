@@ -1,0 +1,552 @@
+{
+  "code": "psychiatry",
+  "language": "de",
+  "label": "Psychiatrie",
+  "description": "Startkonfiguration für eine psychiatrische Praxis: Terminarten für Erstuntersuchung, Verlaufskontrolle und Medikation sowie ein Katalog für Diagnostik und Psychotherapie.",
+  "terminology": {
+    "provider": "Psychiater/Psychiaterin",
+    "providers": "Psychiater",
+    "appointment": "Sitzung",
+    "appointments": "Sitzungen"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "Diagnostik"
+    },
+    "Medication Management": {
+      "name": "Medikamentöse Behandlung"
+    },
+    "Psychotherapy": {
+      "name": "Psychotherapie"
+    },
+    "Crisis Care": {
+      "name": "Krisenversorgung"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Psychiatric Assessment": {
+      "name": "Psychiatrische Erstuntersuchung"
+    },
+    "Follow-up Review": {
+      "name": "Verlaufskontrolle"
+    },
+    "Medication Review": {
+      "name": "Medikationsüberprüfung"
+    },
+    "Psychotherapy Session": {
+      "name": "Psychotherapiesitzung"
+    },
+    "Crisis Appointment": {
+      "name": "Kriseninterventionstermin"
+    },
+    "Family Meeting": {
+      "name": "Familiengespräch"
+    }
+  },
+  "offerings": {
+    "Psychiatric Diagnostic Evaluation": {
+      "name": "Psychiatrische diagnostische Untersuchung"
+    },
+    "Psychiatric Diagnostic Evaluation with Medical Services": {
+      "name": "Psychiatrische diagnostische Untersuchung mit ärztlichen Leistungen"
+    },
+    "Medication Management Review": {
+      "name": "Überprüfung der medikamentösen Behandlung"
+    },
+    "Complex Medication Review": {
+      "name": "Komplexe Medikationsüberprüfung"
+    },
+    "Clozapine Monitoring": {
+      "name": "Clozapin-Monitoring"
+    },
+    "Lithium Monitoring": {
+      "name": "Lithium-Monitoring"
+    },
+    "Psychotherapy, 30 minutes": {
+      "name": "Psychotherapie, 30 Minuten"
+    },
+    "Psychotherapy, 45 minutes": {
+      "name": "Psychotherapie, 45 Minuten"
+    },
+    "Psychotherapy, 60 minutes": {
+      "name": "Psychotherapie, 60 Minuten"
+    },
+    "Psychotherapy for Crisis": {
+      "name": "Psychotherapie bei Krisen"
+    },
+    "Family Psychotherapy with Patient": {
+      "name": "Familienpsychotherapie mit Patient"
+    },
+    "Risk Assessment and Safety Planning": {
+      "name": "Risikoeinschätzung und Sicherheitsplanung"
+    }
+  },
+  "formTemplates": {
+    "psychiatric-intake": {
+      "name": "Psychiatrische Aufnahme",
+      "fields": {
+        "presenting_concern": {
+          "label": "Was führt Sie zu uns?"
+        },
+        "duration": {
+          "label": "Seit wann fühlen Sie sich so?"
+        },
+        "symptoms": {
+          "label": "Hatten Sie in letzter Zeit eines der folgenden Symptome?",
+          "options": {
+            "Low mood": "Gedrückte Stimmung",
+            "Loss of interest": "Interessenverlust",
+            "Anxiety": "Angst",
+            "Panic attacks": "Panikattacken",
+            "Sleep problems": "Schlafstörungen",
+            "Appetite change": "Appetitveränderung",
+            "Poor concentration": "Konzentrationsstörungen",
+            "Irritability": "Reizbarkeit",
+            "Unusual experiences": "Ungewöhnliche Erlebnisse"
+          }
+        },
+        "previous_treatment": {
+          "label": "Frühere psychiatrische/psychotherapeutische Behandlung und was geholfen hat"
+        },
+        "current_medication": {
+          "label": "Medikamente, die Sie derzeit einnehmen, einschließlich Medikamente für die psychische Gesundheit"
+        },
+        "hospital_admissions": {
+          "label": "Frühere stationäre Aufenthalte in einer psychiatrischen Einrichtung"
+        },
+        "substances": {
+          "label": "Alkohol, Cannabis oder andere Substanzen und ungefähr in welcher Menge"
+        },
+        "self_harm": {
+          "label": "Hatten Sie in letzter Zeit Gedanken, sich selbst zu verletzen?",
+          "options": {
+            "No": "Nein",
+            "Yes, fleeting thoughts": "Ja, flüchtige Gedanken",
+            "Yes, with a plan": "Ja, mit einem konkreten Plan"
+          }
+        },
+        "support_network": {
+          "label": "An wen wenden Sie sich, wenn Sie Unterstützung brauchen?"
+        },
+        "goals": {
+          "label": "Was soll sich für Sie ändern?"
+        }
+      }
+    },
+    "phq9-depression-screening": {
+      "name": "PHQ-9 Depressions-Screening",
+      "description": "Standardisierter Gesundheitsfragebogen für Patienten (PHQ-9) zum Screening auf Depression und zur Einschätzung des Schweregrads.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "visit_date": {
+          "label": "Datum"
+        },
+        "paragraph_intro": {
+          "label": "Wie oft fühlten Sie sich im Verlauf der letzten 2 Wochen durch die folgenden Beschwerden beeinträchtigt? (0 = Überhaupt nicht, 1 = An einzelnen Tagen, 2 = An mehr als der Hälfte der Tage, 3 = Beinahe jeden Tag)"
+        },
+        "phq1": {
+          "label": "1. Wenig Interesse oder Freude an Ihren Tätigkeiten",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq2": {
+          "label": "2. Niedergeschlagenheit, Schwermut oder Hoffnungslosigkeit",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq3": {
+          "label": "3. Schwierigkeiten, ein- oder durchzuschlafen, oder vermehrter Schlaf",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq4": {
+          "label": "4. Müdigkeit oder Gefühl, keine Energie zu haben",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq5": {
+          "label": "5. Verminderter Appetit oder übermäßiges Bedürfnis zu essen",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq6": {
+          "label": "6. Schlechte Meinung von sich selbst – Gefühl, ein Versager zu sein",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq7": {
+          "label": "7. Schwierigkeiten, sich auf etwas zu konzentrieren",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq8": {
+          "label": "8. Waren Ihre Bewegungen oder Ihre Sprache so verlangsamt, dass es auch anderen auffallen würde?",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq9": {
+          "label": "9. Gedanken, dass Sie lieber tot wären oder sich Leid zufügen möchten",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "phq_difficulty": {
+          "label": "Wie sehr haben diese Probleme es Ihnen erschwert, Ihre Arbeit zu tun, Ihren Haushalt zu regeln oder mit anderen Menschen zurechtzukommen?",
+          "options": {
+            "Not difficult at all": "Überhaupt nicht erschwert",
+            "Somewhat difficult": "Etwas erschwert",
+            "Very difficult": "Relativ stark erschwert",
+            "Extremely difficult": "Sehr stark erschwert"
+          }
+        }
+      }
+    },
+    "gad7-anxiety-screening": {
+      "name": "GAD-7 Angst-Screening",
+      "description": "7-Item-Skala zur Generalisierten Angststörung (GAD-7) zum Screening auf Angst und zur Messung des Schweregrads.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "visit_date": {
+          "label": "Datum"
+        },
+        "paragraph_intro": {
+          "label": "Wie oft fühlten Sie sich im Verlauf der letzten 2 Wochen durch die folgenden Beschwerden beeinträchtigt?"
+        },
+        "gad1": {
+          "label": "1. Nervosität, Ängstlichkeit oder Anspannung",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad2": {
+          "label": "2. Nicht in der Lage sein, Sorgen zu stoppen oder zu kontrollieren",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad3": {
+          "label": "3. Übermäßige Sorgen bezüglich verschiedener Angelegenheiten",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad4": {
+          "label": "4. Schwierigkeiten zu entspannen",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad5": {
+          "label": "5. Rastlosigkeit, sodass Stillsitzen schwerfällt",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad6": {
+          "label": "6. Schnelle Verärgerung oder Gereiztheit",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad7": {
+          "label": "7. Gefühl der Angst, so als würde etwas Schlimmes passieren",
+          "options": {
+            "0 – Not at all": "0 – Überhaupt nicht",
+            "1 – Several days": "1 – An einzelnen Tagen",
+            "2 – More than half the days": "2 – An mehr als der Hälfte der Tage",
+            "3 – Nearly every day": "3 – Beinahe jeden Tag"
+          }
+        },
+        "gad_difficulty": {
+          "label": "Wie sehr haben diese Probleme es Ihnen erschwert, Ihre Arbeit zu tun, Ihren Haushalt zu regeln oder mit anderen Menschen zurechtzukommen?",
+          "options": {
+            "Not difficult at all": "Überhaupt nicht erschwert",
+            "Somewhat difficult": "Etwas erschwert",
+            "Very difficult": "Relativ stark erschwert",
+            "Extremely difficult": "Sehr stark erschwert"
+          }
+        }
+      }
+    },
+    "dap-progress-note": {
+      "name": "DAP-Verlaufsnotiz",
+      "description": "Verlaufsnotiz nach dem DAP-Schema (Daten, Einschätzung, Plan) für eine Therapiesitzung.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "session_type": {
+          "label": "Art der Sitzung",
+          "options": {
+            "Individual": "Einzelsitzung",
+            "Couples": "Paarsitzung",
+            "Family": "Familiensitzung",
+            "Group": "Gruppensitzung",
+            "Video": "Video",
+            "Telephone": "Telefon"
+          }
+        },
+        "duration_minutes": {
+          "label": "Dauer (Minuten)"
+        },
+        "note_scope": {
+          "label": "Diese Verlaufsnotiz wird Teil der Patientenakte und ist für das Behandlungsteam sichtbar. Persönliche Prozessnotizen gehören stattdessen in die Psychotherapie-Notizen."
+        },
+        "heading_data": {
+          "label": "Daten"
+        },
+        "data": {
+          "label": "Was der Klient berichtet hat und was Sie beobachtet haben (Themen, Stimmung, Verhalten, Messwerte)."
+        },
+        "heading_assessment": {
+          "label": "Diagnostik"
+        },
+        "assessment": {
+          "label": "Ihre klinische Einschätzung: Fortschritte in Richtung der Ziele, Fallkonzeption, Ansprechen auf Interventionen."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Nächste Schritte: Interventionen, Hausaufgaben, Überweisungen, Sitzungsfrequenz."
+        },
+        "risk_level": {
+          "label": "Heutiges Risiko für sich selbst oder andere",
+          "options": {
+            "None identified": "Kein Risiko festgestellt",
+            "Low": "Gering",
+            "Moderate — safety plan reviewed": "Mäßig – Sicherheitsplan besprochen",
+            "High — escalated per protocol": "Hoch – gemäß Protokoll eskaliert"
+          }
+        },
+        "risk_notes": {
+          "label": "Risikonotizen und ergriffene Maßnahmen"
+        },
+        "next_session": {
+          "label": "Nächste Sitzung"
+        },
+        "clinician_signature": {
+          "label": "Unterschrift des Behandlers"
+        }
+      }
+    },
+    "birp-progress-note": {
+      "name": "BIRP-Verlaufsnotiz",
+      "description": "Verlaufsnotiz nach dem BIRP-Schema (Verhalten, Intervention, Reaktion, Plan) für eine Therapiesitzung.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "session_type": {
+          "label": "Art der Sitzung",
+          "options": {
+            "Individual": "Einzelsitzung",
+            "Couples": "Paarsitzung",
+            "Family": "Familiensitzung",
+            "Group": "Gruppensitzung",
+            "Video": "Video",
+            "Telephone": "Telefon"
+          }
+        },
+        "duration_minutes": {
+          "label": "Dauer (Minuten)"
+        },
+        "note_scope": {
+          "label": "Diese Verlaufsnotiz wird Teil der Patientenakte und ist für das Behandlungsteam sichtbar. Persönliche Prozessnotizen gehören stattdessen in die Psychotherapie-Notizen."
+        },
+        "heading_behaviour": {
+          "label": "Verhalten"
+        },
+        "behaviour": {
+          "label": "Beobachtetes Erscheinungsbild und Verhalten sowie der Bericht des Klienten."
+        },
+        "heading_intervention": {
+          "label": "Intervention"
+        },
+        "intervention": {
+          "label": "In dieser Sitzung eingesetzte Interventionen (z. B. kognitive Umstrukturierung, Exposition, motivierende Gesprächsführung)."
+        },
+        "heading_response": {
+          "label": "Reaktion"
+        },
+        "response": {
+          "label": "Wie der Klient auf die Interventionen reagiert hat."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Plan für die nächste Sitzung und die Zeit zwischen den Sitzungen."
+        },
+        "risk_level": {
+          "label": "Heutiges Risiko für sich selbst oder andere",
+          "options": {
+            "None identified": "Kein Risiko festgestellt",
+            "Low": "Gering",
+            "Moderate — safety plan reviewed": "Mäßig – Sicherheitsplan besprochen",
+            "High — escalated per protocol": "Hoch – gemäß Protokoll eskaliert"
+          }
+        },
+        "risk_notes": {
+          "label": "Risikonotizen und ergriffene Maßnahmen"
+        },
+        "next_session": {
+          "label": "Nächste Sitzung"
+        },
+        "clinician_signature": {
+          "label": "Unterschrift des Behandlers"
+        }
+      }
+    },
+    "therapy-soap-note": {
+      "name": "Therapie-SOAP-Notiz",
+      "description": "SOAP-Notiz (subjektiv, objektiv, Einschätzung, Plan) für eine Therapiesitzung mit kurzem psychopathologischem Befund.",
+      "fields": {
+        "patient_name": {
+          "label": "Name des Patienten"
+        },
+        "session_date": {
+          "label": "Sitzungsdatum"
+        },
+        "session_type": {
+          "label": "Art der Sitzung",
+          "options": {
+            "Individual": "Einzelsitzung",
+            "Couples": "Paarsitzung",
+            "Family": "Familiensitzung",
+            "Group": "Gruppensitzung",
+            "Video": "Video",
+            "Telephone": "Telefon"
+          }
+        },
+        "duration_minutes": {
+          "label": "Dauer (Minuten)"
+        },
+        "note_scope": {
+          "label": "Diese Verlaufsnotiz wird Teil der Patientenakte und ist für das Behandlungsteam sichtbar. Persönliche Prozessnotizen gehören stattdessen in die Psychotherapie-Notizen."
+        },
+        "heading_subjective": {
+          "label": "Subjektiv"
+        },
+        "subjective": {
+          "label": "Eigene Schilderung des Klienten: Anliegen, Stimmung, Ereignisse seit der letzten Sitzung."
+        },
+        "heading_objective": {
+          "label": "Objektiv"
+        },
+        "objective": {
+          "label": "Beobachtungen, ausgefüllte Messinstrumente (z. B. PHQ-9, GAD-7) und andere objektive Befunde."
+        },
+        "mse_observed": {
+          "label": "Psychopathologischer Befund – auffällige Beobachtungen",
+          "options": {
+            "Appearance": "Erscheinungsbild",
+            "Behaviour": "Verhalten",
+            "Speech": "Sprache",
+            "Mood": "Stimmung",
+            "Affect": "Affekt",
+            "Thought form": "Formales Denken",
+            "Thought content": "Inhaltliches Denken",
+            "Perception": "Wahrnehmung",
+            "Cognition": "Kognition",
+            "Insight": "Krankheitseinsicht",
+            "Judgement": "Urteilsvermögen"
+          }
+        },
+        "heading_assessment": {
+          "label": "Diagnostik"
+        },
+        "assessment": {
+          "label": "Klinische Einschätzung und Fortschritte in Richtung der Behandlungsziele."
+        },
+        "heading_plan": {
+          "label": "Plan"
+        },
+        "plan": {
+          "label": "Interventionen, Hausaufgaben, Überweisungen und nächste Schritte."
+        },
+        "risk_level": {
+          "label": "Heutiges Risiko für sich selbst oder andere",
+          "options": {
+            "None identified": "Kein Risiko festgestellt",
+            "Low": "Gering",
+            "Moderate — safety plan reviewed": "Mäßig – Sicherheitsplan besprochen",
+            "High — escalated per protocol": "Hoch – gemäß Protokoll eskaliert"
+          }
+        },
+        "risk_notes": {
+          "label": "Risikonotizen und ergriffene Maßnahmen"
+        },
+        "next_session": {
+          "label": "Nächste Sitzung"
+        },
+        "clinician_signature": {
+          "label": "Unterschrift des Behandlers"
+        }
+      }
+    }
+  }
+}

@@ -5,6 +5,10 @@ import {
   FolderPlus, ClipboardList, MessageSquare, FileCheck
 } from 'lucide-react';
 import { formatDateTime } from '../../utils/formatters';
+import AIAssistButton from '../integrations/AIAssistButton';
+import { attachTitle } from '../../utils/uploadGuidelines';
+import { useOptionalApp } from '../../context/AppContext';
+import useAcceptedTypes, { refusalFor } from '../../hooks/useAcceptedTypes';
 
 /**
  * Right pane: one conversation, its transcript, and the composer.
@@ -67,8 +71,10 @@ const MessageThreadPanel = ({
   addNotification,
 }) => {
   const dark = theme === 'dark';
+  const lang = useOptionalApp()?.language || 'en';
   const [draft, setDraft] = useState('');
   const [attachments, setAttachments] = useState([]);
+  const acceptLists = useAcceptedTypes('messages');
   const [downloadingId, setDownloadingId] = useState(null);
   const scrollRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -99,6 +105,11 @@ const MessageThreadPanel = ({
 
     const accepted = [];
     for (const file of files) {
+      const typeIssue = refusalFor(file, acceptLists);
+      if (typeIssue) {
+        addNotification('alert', typeIssue);
+        continue;
+      }
       if (file.size > MAX_ATTACHMENT_BYTES) {
         addNotification('alert', `"${file.name}" is larger than 5MB and was not attached`);
         continue;
@@ -118,7 +129,7 @@ const MessageThreadPanel = ({
       }
     }
     setAttachments((current) => [...current, ...accepted]);
-  }, [attachments.length, addNotification]);
+  }, [attachments.length, addNotification, acceptLists]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -160,7 +171,7 @@ const MessageThreadPanel = ({
 
   if (!thread) {
     return (
-      <div className={`hidden md:flex flex-1 items-center justify-center ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+      <div className={`hidden md:flex flex-1 items-center justify-center ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
         <div className="text-center">
           <Lock className="w-10 h-10 mx-auto mb-3 opacity-40" />
           <p className="text-sm">Select a conversation to read it.</p>
@@ -234,7 +245,7 @@ const MessageThreadPanel = ({
         )}
 
         {!loading && messages.length === 0 && (
-          <p className={`text-center text-sm py-6 ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+          <p className={`text-center text-sm py-6 ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
             No messages in this conversation yet.
           </p>
         )}
@@ -242,7 +253,7 @@ const MessageThreadPanel = ({
         {messages.map((message) => {
           if (message.messageType === 'system') {
             return (
-              <p key={message.id} className={`text-center text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+              <p key={message.id} className={`text-center text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                 {message.body}
               </p>
             );
@@ -257,7 +268,7 @@ const MessageThreadPanel = ({
                   <span className={`text-xs font-medium ${dark ? 'text-slate-300' : 'text-gray-700'}`}>
                     {mine ? 'You' : message.senderName}
                   </span>
-                  <span className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-400'}`}>
+                  <span className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                     {formatDateTime(message.sentAt)}
                   </span>
                 </div>
@@ -265,7 +276,7 @@ const MessageThreadPanel = ({
                 <div
                   className={`rounded-xl px-4 py-2.5 border ${
                     mine
-                      ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white border-transparent'
+                      ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white border-transparent'
                       : dark
                         ? 'bg-slate-800 border-slate-700 text-slate-100'
                         : 'bg-white border-gray-300 text-gray-800'
@@ -367,7 +378,7 @@ const MessageThreadPanel = ({
                           )}
                           className={`flex items-center gap-1 px-2 py-1 transition-colors ${
                             (attachment.disposition || 'records') === option.id
-                              ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-white'
+                              ? 'bg-gradient-to-r from-cyan-700 to-blue-600 text-white'
                               : dark ? 'text-slate-400 hover:bg-slate-700' : 'text-gray-600 hover:bg-gray-200'
                           }`}
                         >
@@ -390,12 +401,12 @@ const MessageThreadPanel = ({
               ))}
 
               {canAdminister && !thread.patientId && (
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   This thread has no patient attached, so documents stay in the conversation.
                 </p>
               )}
               {!canAdminister && (
-                <p className={`text-xs ${dark ? 'text-slate-500' : 'text-gray-500'}`}>
+                <p className={`text-xs ${dark ? 'text-slate-400' : 'text-gray-500'}`}>
                   Documents you send are added to your records for your care team to review.
                 </p>
               )}
@@ -403,10 +414,11 @@ const MessageThreadPanel = ({
           )}
 
           <div className="flex items-end gap-2">
-            <input ref={fileInputRef} type="file" multiple onChange={handleFiles} className="hidden" />
+            <input ref={fileInputRef} type="file" multiple accept={acceptLists.accept} onChange={handleFiles} className="hidden" />
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
+              title={attachTitle(lang)}
               aria-label="Attach a file"
               className={`p-2.5 rounded-lg transition-colors ${dark ? 'text-slate-400 hover:bg-slate-800' : 'text-gray-500 hover:bg-gray-100'}`}
             >
@@ -427,10 +439,21 @@ const MessageThreadPanel = ({
               style={{ minHeight: '2.75rem' }}
             />
 
+            {/* AI drafts a reply from the conversation; only on click, never sent automatically */}
+            {canAdminister && (
+              <AIAssistButton featureKey="message_drafts" theme={theme}
+                patientId={thread.patientId || null} entityType="message_thread" entityId={thread.id}
+                labelKey="aiReplyButton" label="AI reply" className="self-center shrink-0"
+                getInput={() => messages.slice(-10)
+                  .map((m) => `${m.senderKind === 'patient' ? 'Patient' : 'Staff'}: ${m.body || ''}`)
+                  .join('\n')}
+                onApply={(text) => setDraft(text)} />
+            )}
+
             <button
               type="submit"
               disabled={!draft.trim() || sending}
-              className="p-2.5 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="p-2.5 rounded-lg bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               aria-label="Send message"
             >
               {sending ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}

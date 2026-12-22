@@ -1,0 +1,143 @@
+{
+  "code": "nutrition",
+  "language": "ar",
+  "label": "التغذية وعلم الحميات",
+  "description": "إعداد أولي لخدمة حميات: أنواع مواعيد للتقييم والمراجعة مبنية على العلاج الغذائي الطبي.",
+  "terminology": {
+    "provider": "أخصائي تغذية",
+    "providers": "أخصائيو التغذية"
+  },
+  "serviceCategories": {
+    "Assessment": {
+      "name": "التقييم"
+    },
+    "Medical Nutrition Therapy": {
+      "name": "العلاج الغذائي الطبي"
+    },
+    "Group Programmes": {
+      "name": "البرامج الجماعية"
+    }
+  },
+  "appointmentTypes": {
+    "Initial Dietetic Assessment": {
+      "name": "التقييم الغذائي الأولي"
+    },
+    "Follow-up Review": {
+      "name": "مراجعة متابعة"
+    },
+    "Group Session": {
+      "name": "جلسة جماعية"
+    },
+    "Body Composition Assessment": {
+      "name": "تقييم تركيب الجسم"
+    },
+    "Telephone Review": {
+      "name": "مراجعة هاتفية"
+    }
+  },
+  "offerings": {
+    "Medical Nutrition Therapy, Initial Assessment": {
+      "name": "العلاج الغذائي الطبي، التقييم الأولي"
+    },
+    "Medical Nutrition Therapy, Follow-up": {
+      "name": "العلاج الغذائي الطبي، المتابعة"
+    },
+    "Group Medical Nutrition Therapy": {
+      "name": "العلاج الغذائي الطبي الجماعي"
+    },
+    "Diabetes Nutrition Counselling": {
+      "name": "استشارة غذائية لمرضى السكري"
+    },
+    "Weight Management Programme": {
+      "name": "برنامج إدارة الوزن"
+    },
+    "Coeliac and Food Intolerance Counselling": {
+      "name": "استشارة الداء البطني (السيلياك) وعدم تحمل الأطعمة"
+    },
+    "Renal Diet Counselling": {
+      "name": "استشارة النظام الغذائي لمرضى الكلى"
+    },
+    "Enteral Feeding Review": {
+      "name": "مراجعة التغذية المعوية"
+    },
+    "Paediatric Nutrition Assessment": {
+      "name": "تقييم تغذية الأطفال"
+    },
+    "Body Composition Analysis": {
+      "name": "تحليل تركيب الجسم"
+    }
+  },
+  "inventoryCategories": {
+    "nut_supplements": {
+      "name": "المكملات الغذائية"
+    },
+    "nut_enteral": {
+      "name": "محاليل التغذية المعوية وأطقم الإعطاء"
+    },
+    "nut_measurement": {
+      "name": "أجهزة القياس"
+    }
+  },
+  "formTemplates": {
+    "dietetic-assessment": {
+      "name": "التقييم الغذائي",
+      "fields": {
+        "referral_reason": {
+          "label": "سبب الإحالة"
+        },
+        "weight_history": {
+          "label": "تاريخ الوزن وأي تغيّر حديث"
+        },
+        "typical_day": {
+          "label": "ما تأكله وتشربه في يوم عادي"
+        },
+        "restrictions": {
+          "label": "القيود الغذائية",
+          "options": {
+            "Vegetarian": "نباتي",
+            "Vegan": "نباتي صرف",
+            "Halal": "حلال",
+            "Kosher": "كوشر",
+            "Gluten free": "خالٍ من الغلوتين",
+            "Dairy free": "خالٍ من منتجات الألبان",
+            "Nut free": "خالٍ من المكسرات",
+            "Other": "أخرى"
+          }
+        },
+        "allergies": {
+          "label": "حساسية الطعام وعدم تحمله"
+        },
+        "appetite": {
+          "label": "الشهية",
+          "options": {
+            "Good": "جيدة",
+            "Reduced": "منخفضة",
+            "Poor": "ضعيفة",
+            "Increased": "مرتفعة"
+          }
+        },
+        "gi_symptoms": {
+          "label": "هل لديك أي مما يلي؟",
+          "options": {
+            "Nausea": "الغثيان",
+            "Vomiting": "القيء",
+            "Constipation": "الإمساك",
+            "Diarrhoea": "الإسهال",
+            "Reflux": "الارتجاع",
+            "Bloating": "الانتفاخ",
+            "Difficulty swallowing": "صعوبة البلع"
+          }
+        },
+        "supplements": {
+          "label": "المكملات التي تتناولها"
+        },
+        "activity": {
+          "label": "النشاط البدني في أسبوع عادي"
+        },
+        "goals": {
+          "label": "ما الذي تود تحقيقه من ذلك"
+        }
+      }
+    }
+  }
+}

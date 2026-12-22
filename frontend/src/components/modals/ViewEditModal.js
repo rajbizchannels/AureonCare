@@ -1,13 +1,21 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { X, Save, Pill, Video, ExternalLink } from 'lucide-react';
+import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvailable';
+import QrCodeButton from '../common/QrCodeButton';
+import { X, Save, Pill, Video, ExternalLink, ToggleLeft, ToggleRight } from 'lucide-react';
 import { formatDate, formatTime, formatCurrency, toLocalDateTimeString, toLocalDateString } from '../../utils/formatters';
-import { isPhoneValid, validateOptionalPhone, validateOptionalEmail } from '../../utils/validators';
+import { isPhoneValid, validateOptionalPhone, validateOptionalEmail, normalisePhone } from '../../utils/validators';
 import EPrescribeModal from './ePrescribeModal';
 import { useApp } from '../../context/AppContext';
 import ConfirmationModal from './ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import { isProvider, isPatient } from '../../utils/rolePermissions';
 import ThemedSelect from '../../components/forms/ThemedSelect';
+import { statusSuffix } from '../../utils/catalogueStatus';
+import {
+  withFallback, bookableProviders, participantName,
+} from '../../utils/appointmentParticipants';
+import PortalInvitePanel from '../patients/PortalInvitePanel';
+import EligibilityCheck from '../rcm/EligibilityCheck';
 
 const ViewEditModal = ({
   theme,
@@ -46,9 +54,12 @@ const ViewEditModal = ({
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [appointmentTypes, setAppointmentTypes] = useState([]);
+  const [bookable, setBookable] = useState([]);
+  const [offerings, setOfferings] = useState([]);
 
   // Get setLanguage from AppContext for updating language preference
   const { setLanguage } = useApp();
+  const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
 
   // Log modal open when editingItem changes
   useEffect(() => {
@@ -148,6 +159,26 @@ const ViewEditModal = ({
     if (editingItem?.type === 'appointment') {
       fetchAppointmentTypes();
     }
+  }, [api, editingItem?.type]);
+
+  // The providers and services an appointment can be moved to.
+  //
+  // Both were missing here. The provider dropdown was built from the `users` prop alone —
+  // /api/users, which is admin-only, so a doctor reassigning an appointment saw an empty
+  // list — and there was no service field at all, so an offering chosen when the
+  // appointment was booked could never afterwards be seen or corrected.
+  useEffect(() => {
+    if (editingItem?.type !== 'appointment') return undefined;
+    let live = true;
+    api.getBookableProviders()
+      .then((rows) => { if (live) setBookable(Array.isArray(rows) ? rows : []); })
+      .catch((error) => console.error('Error fetching bookable providers:', error));
+    // is_active only, for the same reason as the new-appointment form: available_online is
+    // about patient self-booking and filtering on it hides in-clinic-only services.
+    api.getOfferings({ is_active: true })
+      .then((rows) => { if (live) setOfferings(Array.isArray(rows) ? rows : []); })
+      .catch((error) => console.error('Error fetching offerings:', error));
+    return () => { live = false; };
   }, [api, editingItem?.type]);
 
   // Fetch prescriptions for patient when viewing
@@ -385,27 +416,33 @@ const ViewEditModal = ({
   if (!editingItem) return null;
 
   const isView = currentView === 'view';
-  const { type, data } = editingItem;
+  const { type } = editingItem;
 
-  // Handle adding/updating preferred pharmacy
-  const handleAddPreferredPharmacy = async () => {
-    if (!selectedPharmacyId || !editingItem?.data?.id) {
-      addNotification('alert', t.pleaseSelectPharmacy);
-      return;
-    }
+  // ── the two participants an appointment can be moved between ────────────────────────
+  //
+  // Each list carries the appointment's CURRENT choice even when the source lists do not,
+  // so opening an appointment never shows a blank where it has a value. Without that, an
+  // appointment whose provider has since left the practice — or whose provider simply is
+  // not in the prop the host screen passed — opened with an empty Provider box, and the
+  // obvious reading of an empty box is "this appointment has no provider".
+  const appointmentPatientId = editData.patientId || editData.patient_id || null;
+  const appointmentPatient = appointmentPatientId
+    ? { id: appointmentPatientId, name: editData.patient, mrn: editData.mrn }
+    : null;
 
-    try {
-      await api.addPreferredPharmacy(editingItem.data.id, selectedPharmacyId, true);
-      addNotification('success', t.preferredPharmacyUpdated);
+  const appointmentProviderId = editData.providerId || editData.provider_id || null;
+  const appointmentProviders = withFallback(
+    bookableProviders({ fetched: bookable, passed: users, currentUser: user }),
+    appointmentProviderId
+      ? {
+        id: appointmentProviderId,
+        first_name: editData.provider_first_name,
+        last_name: editData.provider_last_name,
+        name: editData.doctor || editData.provider_name,
+      }
+      : null,
+  );
 
-      // Refresh preferred pharmacies list
-      const patientPreferred = await api.getPatientPreferredPharmacies(editingItem.data.id);
-      setPreferredPharmacies(patientPreferred || []);
-    } catch (error) {
-      console.error('Error adding preferred pharmacy:', error);
-      addNotification('alert', t.failedToUpdatePharmacy);
-    }
-  };
 
   const handleSubmit = () => {
     if (type === 'userProfile' || type === 'user') {
@@ -423,7 +460,8 @@ const ViewEditModal = ({
   };
 
   const handleActualSubmit = async () => {
-    setShowConfirmation(false);
+    // NOT closed here: ConfirmationModal awaits this and closes itself, showing a spinner
+    // meanwhile. Closing first put the user back on the form with no sign of the save.
 
     try {
       if (type === 'appointment') {
@@ -442,6 +480,9 @@ const ViewEditModal = ({
           appointmentData.appointment_type = editData.type;
           appointmentData.patient_id = editData.patientId || editData.patient_id;
           appointmentData.provider_id = editData.providerId || editData.provider_id;
+          // Empty string means "no service" to the select but is not a uuid; send null so
+          // the column is cleared rather than the update failing on a cast.
+          appointmentData.offering_id = editData.offering_id || null;
 
           // Auto-update status to completed if appointment is in the past and currently scheduled
           const now = new Date();
@@ -503,14 +544,13 @@ const ViewEditModal = ({
         // Generate avatar from initials
         const avatar = `${firstName.charAt(0) || ''}${lastName.charAt(0) || ''}`.toUpperCase();
 
-        // Package preferences into nested object
-        const whatsappNum = editData.whatsappNumber || '';
+        // Notification switches live on Settings → My Preferences; this form only changes the
+        // WhatsApp number, so every other preference is kept as it is.
+        const whatsappNum = normalisePhone((editData.whatsappNumber || '').trim());
         const preferences = {
-          emailNotifications: editData.emailNotifications !== undefined ? editData.emailNotifications : true,
-          smsAlerts: editData.smsAlerts !== undefined ? editData.smsAlerts : true,
-          darkMode: editData.darkMode !== undefined ? editData.darkMode : true,
+          ...(editData.preferences || {}),
           whatsappNumber: whatsappNum,
-          whatsappNotifications: whatsappNum ? (editData.whatsappNotifications ?? false) : false,
+          ...(whatsappNum ? {} : { whatsappNotifications: false }),
         };
 
         const userData = {
@@ -603,6 +643,7 @@ const ViewEditModal = ({
         message={t.confirmSaveChangesMessage || `Are you sure you want to save changes to this ${type}?`}
         type="confirm"
         confirmText={t.saveChanges || 'Save Changes'}
+        busyText={t.saving || 'Saving…'}
         cancelText={t.cancel || 'Cancel'}
       />
       <div className={`h-full flex flex-col border-2 rounded-lg ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-gray-50 border-gray-300'}`}>
@@ -645,9 +686,12 @@ const ViewEditModal = ({
                       }}
                     >
                       <option value="">{t.selectPatient || 'Select Patient'}</option>
-                      {patients.map(p => (
+                      {/* The appointment's own patient is added when the list does not
+                          hold them, so an appointment never opens showing a blank patient
+                          it in fact has. */}
+                      {withFallback(patients, appointmentPatient).map(p => (
                         <option key={p.id} value={p.id}>
-                          {p.name || `${p.first_name} ${p.last_name}` || `${p.firstName} ${p.lastName}`} {p.mrn ? `- ${p.mrn}` : ''}
+                          {participantName(p)}{p.mrn ? ` - ${p.mrn}` : ''}
                         </option>
                       ))}
                     </ThemedSelect>
@@ -661,16 +705,21 @@ const ViewEditModal = ({
                     <ThemedSelect
                       theme={theme}
                       focusClass="focus:border-cyan-500"
-                      value={editData.providerId || editData.provider_id}
+                      value={editData.providerId || editData.provider_id || ''}
                       onChange={(e) => {
-                        const provider = users?.find(u => u.id.toString() === e.target.value);
-                        setEditData({...editData, providerId: e.target.value, provider_id: e.target.value, doctor: provider ? `${provider.first_name || provider.firstName} ${provider.last_name || provider.lastName}` : ''});
+                        const provider = appointmentProviders.find(u => String(u.id) === e.target.value);
+                        setEditData({...editData, providerId: e.target.value, provider_id: e.target.value, doctor: participantName(provider)});
                       }}
                     >
                       <option value="">{t.selectProvider || 'Select Provider'}</option>
-                      {users?.filter(u => u.role === 'doctor' || u.role === 'physician' || u.role === 'provider' || u.role === 'admin').map(provider => (
+                      {/* Same rule as the new-appointment form, from the shared helper.
+                          This list used to come from the `users` prop filtered on
+                          doctor/physician/provider/admin: it offered admins, dropped every
+                          providers-table row (those carry no role), and on a non-admin
+                          account the prop itself is empty. */}
+                      {appointmentProviders.map(provider => (
                         <option key={provider.id} value={provider.id}>
-                          {`${provider.first_name || provider.firstName} ${provider.last_name || provider.lastName}`.trim() || provider.email}
+                          {participantName(provider)}
                         </option>
                       ))}
                     </ThemedSelect>
@@ -705,7 +754,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.type || 'Type'}</label>
                   {isView ? (
-                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.type}</p>
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {editData.type}
+                      {editData.type === editingItem?.data?.appointment_type && statusSuffix(editData.appointment_type_status, t, editData.appointment_type_current_name)}
+                    </p>
                   ) : (
                     <ThemedSelect
                       theme={theme}
@@ -714,9 +766,63 @@ const ViewEditModal = ({
                       onChange={(e) => setEditData({...editData, type: e.target.value})}
                     >
                       <option value="">{t.selectType || 'Select Type'}</option>
+                      {/* The list holds active types only. An appointment booked with a type
+                          that has since been turned off or deleted keeps it, marked, so saving
+                          the appointment never changes its type behind the user's back. */}
+                      {editingItem?.data?.appointment_type
+                        && (editingItem.data.appointment_type_status || appointmentTypes.length > 0)
+                        && !appointmentTypes.some(type => type.name === editingItem.data.appointment_type) && (
+                        <option value={editingItem.data.appointment_type}>
+                          {editingItem.data.appointment_type}{statusSuffix(editingItem.data.appointment_type_status || 'inactive', t, editingItem.data.appointment_type_current_name)}
+                        </option>
+                      )}
                       {appointmentTypes.map(type => (
                         <option key={type.id} value={type.name}>
                           {type.name}
+                        </option>
+                      ))}
+                    </ThemedSelect>
+                  )}
+                </div>
+                <div>
+                  <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                    {t.service || 'Service/Offering'} <span className="text-gray-400 text-xs">({t.optional || 'Optional'})</span>
+                  </label>
+                  {/* New here. A service could be chosen when booking and never seen or
+                      corrected afterwards, so a booking made against the wrong offering
+                      stayed that way. */}
+                  {isView ? (
+                    <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
+                      {offerings.find(o => String(o.id) === String(editData.offering_id))?.name
+                        || (editData.offering_id && editData.offering_id === editingItem?.data?.offering_id && editData.offering_name
+                          ? `${editData.offering_name}${statusSuffix(editData.offering_status || 'inactive', t)}` : null)
+                        || t.notApplicable || 'N/A'}
+                    </p>
+                  ) : (
+                    <ThemedSelect
+                      theme={theme}
+                      focusClass="focus:border-cyan-500"
+                      value={editData.offering_id || ''}
+                      onChange={(e) => setEditData({
+                        ...editData,
+                        offering_id: e.target.value || null,
+                        // Keep the duration in step with the service, as booking does.
+                        duration: offerings.find(o => String(o.id) === e.target.value)?.duration_minutes
+                          || editData.duration,
+                      })}
+                    >
+                      <option value="">{t.selectService || 'Select a service (optional)'}</option>
+                      {/* Same as the type: a service turned off or deleted since stays, marked. */}
+                      {editingItem?.data?.offering_id
+                        && (editingItem.data.offering_status || offerings.length > 0)
+                        && !offerings.some(o => String(o.id) === String(editingItem.data.offering_id)) && (
+                        <option value={editingItem.data.offering_id}>
+                          {editingItem.data.offering_name || t.service || 'Service'}{statusSuffix(editingItem.data.offering_status || 'inactive', t)}
+                        </option>
+                      )}
+                      {offerings.map(o => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}{o.duration_minutes ? ` (${o.duration_minutes} min)` : ''}
                         </option>
                       ))}
                     </ThemedSelect>
@@ -739,7 +845,7 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-400' : 'bg-blue-500/20 text-blue-400'
+                      editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -783,14 +889,18 @@ const ViewEditModal = ({
                       href={editData.meeting_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white rounded-lg text-sm font-medium transition-all shadow-sm"
+                      className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-700 to-blue-600 hover:from-cyan-800 hover:to-blue-700 text-white rounded-lg text-sm font-medium transition-all shadow-sm"
                     >
                       <Video className="w-4 h-4" />
                       Join Meeting
                     </a>
                     <button
-                      onClick={() => {
-                        navigator.clipboard.writeText(editData.meeting_url);
+                      onClick={async () => {
+                        // Short link (/s/<code>) when available, else the meeting URL itself.
+                        const url = editData.id
+                          ? await api.createShortLink({ kind: 'meeting', appointmentId: editData.id }).catch(() => editData.meeting_url)
+                          : editData.meeting_url;
+                        try { await navigator.clipboard.writeText(url); } catch { /* clipboard blocked */ }
                       }}
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
                         theme === 'dark'
@@ -802,6 +912,17 @@ const ViewEditModal = ({
                       <ExternalLink className="w-4 h-4" />
                       Copy Link
                     </button>
+                    <QrCodeButton
+                      theme={theme}
+                      title="Telehealth session link"
+                      description="Scan to join the session on a phone."
+                      className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
+                        theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-slate-300' : 'bg-gray-200 hover:bg-gray-300 text-gray-700'
+                      }`}
+                      getUrl={async () => (editData.id
+                        ? api.createShortLink({ kind: 'meeting', appointmentId: editData.id }).catch(() => editData.meeting_url)
+                        : editData.meeting_url)}
+                    />
                     <span className={`text-xs break-all ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                       {editData.meeting_url}
                     </span>
@@ -899,6 +1020,14 @@ const ViewEditModal = ({
                     />
                   )}
                 </div>
+                {/* Portal access: invite the patient to set up their own login (staff only).
+                    It uses the SAVED email address — save a new address before inviting. */}
+                {user?.role !== 'patient' && editingItem?.data?.id && (
+                  <div className="col-span-2">
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Patient portal</label>
+                    <PortalInvitePanel patientId={editingItem.data.id} theme={theme} api={api} addNotification={addNotification} />
+                  </div>
+                )}
                 <div className="col-span-2">
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.streetAddress || 'Street Address'}</label>
                   {isView ? (
@@ -1106,6 +1235,12 @@ const ViewEditModal = ({
                 </div>
               </div>
 
+              {editData?.id && editData?.insurance_payer_id ? (
+                <div className="mt-4">
+                  <EligibilityCheck theme={theme} api={api} patientId={editData.id} payerId={editData.insurance_payer_id} />
+                </div>
+              ) : null}
+
               {/* Preferred Pharmacy Section */}
               <div className={`mt-6 pt-6 border-t ${theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}>
                 <h3 className={`text-lg font-semibold mb-4 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -1133,7 +1268,7 @@ const ViewEditModal = ({
                               <p className={`font-medium ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
                                 {pharmacy.pharmacyName || pharmacy.pharmacy_name}
                                 {(pharmacy.isPreferred || pharmacy.is_preferred) && (
-                                  <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs">{t.primary || 'Primary'}</span>
+                                  <span className="ml-2 px-2 py-0.5 bg-green-500/20 text-green-700 dark:text-green-400 rounded text-xs">{t.primary || 'Primary'}</span>
                                 )}
                               </p>
                               <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
@@ -1214,10 +1349,10 @@ const ViewEditModal = ({
                                 </h4>
                                 {rx.erxStatus && (
                                   <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                                    rx.erxStatus === 'sent' ? 'bg-green-500/20 text-green-400' :
-                                    rx.erxStatus === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                                    rx.erxStatus === 'failed' ? 'bg-red-500/20 text-red-400' :
-                                    'bg-gray-500/20 text-gray-400'
+                                    rx.erxStatus === 'sent' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                                    rx.erxStatus === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                                    rx.erxStatus === 'failed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                                   }`}>
                                     {rx.erxStatus === 'sent' ? (t.ePrescribed || 'ePrescribed') :
                                      rx.erxStatus === 'pending' ? (t.pending || 'Pending') :
@@ -1229,16 +1364,16 @@ const ViewEditModal = ({
                               <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                                 {rx.dosage || t.notApplicable || 'N/A'} - {rx.frequency || t.notApplicable || 'N/A'}
                               </p>
-                              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                              <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                 {t.qty || 'Qty'}: {rx.quantity || t.notApplicable || 'N/A'} | {t.refills || 'Refills'}: {rx.refillsRemaining !== undefined ? rx.refillsRemaining : (t.notApplicable || 'N/A')}
                               </p>
                               {rx.pharmacyName && (
-                                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                                <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                                   {t.pharmacy || 'Pharmacy'}: {rx.pharmacyName}
                                 </p>
                               )}
                             </div>
-                            <div className={`text-right text-xs ${theme === 'dark' ? 'text-slate-500' : 'text-gray-500'}`}>
+                            <div className={`text-right text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                               <p>{t.prescribed || 'Prescribed'}: {rx.prescribedDate ? formatDate(rx.prescribedDate) : (t.notApplicable || 'N/A')}</p>
                               {rx.expiresDate && (
                                 <p className="mt-1">{t.expires || 'Expires'}: {formatDate(rx.expiresDate)}</p>
@@ -1323,6 +1458,26 @@ const ViewEditModal = ({
                     </>
                   )}
                 </div>
+                {whatsappAvailable && (
+                  <div>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.whatsappNumber || 'WhatsApp Number'}</label>
+                    {isView ? (
+                      <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || t.notApplicable || 'N/A'}</p>
+                    ) : (
+                      <>
+                        <input
+                          type="tel"
+                          aria-label={t.whatsappNumber || 'WhatsApp Number'}
+                          value={editData.whatsappNumber || ''}
+                          onChange={(e) => { setEditData({...editData, whatsappNumber: e.target.value}); setFieldErrors(p => ({...p, whatsappNumber: validateOptionalPhone(e.target.value) || undefined})); }}
+                          className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'} ${fieldErrors.whatsappNumber ? 'border-red-500' : ''}`}
+                          placeholder="+49 151 2345 6789"
+                        />
+                        {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</label>
                   {isView ? (
@@ -1367,113 +1522,6 @@ const ViewEditModal = ({
                       <option value="Arabic">العربية</option>
                     </ThemedSelect>
                   )}
-                </div>
-              </div>
-              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-                <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferences || 'Preferences'}</h4>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.emailNotifications || 'Email Notifications'}</span>
-                    <button
-                      type="button"
-                      onClick={() => setEditData({...editData, emailNotifications: !(editData.emailNotifications !== false)})}
-                      disabled={isView}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                        isView ? 'opacity-50 cursor-not-allowed' : ''
-                      } ${
-                        (editData.emailNotifications !== false)
-                          ? 'bg-blue-500'
-                          : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          (editData.emailNotifications !== false) ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.smsAlerts || 'SMS Alerts'}</span>
-                    <button
-                      type="button"
-                      onClick={() => setEditData({...editData, smsAlerts: !(editData.smsAlerts !== false)})}
-                      disabled={isView}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors cursor-pointer ${
-                        isView ? 'opacity-50 cursor-not-allowed' : ''
-                      } ${
-                        (editData.smsAlerts !== false)
-                          ? 'bg-blue-500'
-                          : theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          (editData.smsAlerts !== false) ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                  </div>
-                  {/* WhatsApp Number */}
-                  <div>
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.whatsappNumber || 'WhatsApp Number'}
-                    </label>
-                    {isView ? (
-                      <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || (t.notApplicable || 'N/A')}</p>
-                    ) : (
-                      <>
-                        <input
-                          type="tel"
-                          value={editData.whatsappNumber || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setEditData({
-                              ...editData,
-                              whatsappNumber: val,
-                              whatsappNotifications: isPhoneValid(val) ? editData.whatsappNotifications : false,
-                            });
-                            setFieldErrors(p => ({...p, whatsappNumber: validateOptionalPhone(val) || undefined}));
-                          }}
-                          className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'} ${fieldErrors.whatsappNumber ? 'border-red-500' : ''}`}
-                          placeholder="+1 (555) 123-4567"
-                        />
-                        {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
-                      </>
-                    )}
-                  </div>
-                  {/* WhatsApp Notifications toggle */}
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
-                      {!isPhoneValid(editData.whatsappNumber) && !isView && (
-                        <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
-                          {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={isView || !isPhoneValid(editData.whatsappNumber)}
-                      onClick={() => {
-                        if (!isPhoneValid(editData.whatsappNumber)) return;
-                        setEditData({...editData, whatsappNotifications: !editData.whatsappNotifications});
-                      }}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                        isView || !isPhoneValid(editData.whatsappNumber)
-                          ? `opacity-40 cursor-not-allowed ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                          : (editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber))
-                            ? 'bg-green-500 cursor-pointer'
-                            : `cursor-pointer ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                      }`}
-                    >
-                      <span
-                        className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                          (editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? 'translate-x-6' : 'translate-x-1'
-                        }`}
-                      />
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>
@@ -1622,7 +1670,7 @@ const ViewEditModal = ({
                     </ThemedSelect>
                   )}
                 </div>
-                <div>
+                {/* WhatsApp number (user) */}{whatsappAvailable && (<div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.whatsappNumber || 'WhatsApp Number'}</label>
                   {isView ? (
                     <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || (t.notApplicable || 'N/A')}</p>
@@ -1646,40 +1694,33 @@ const ViewEditModal = ({
                       {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
                     </>
                   )}
-                </div>
+                </div>)}
               </div>
               {/* WhatsApp Notifications toggle for type=user */}
-              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
+              {whatsappAvailable && (<div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
                 <div className="flex items-center justify-between">
                   <div>
                     <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
                     {!isPhoneValid(editData.whatsappNumber) && !isView && (
-                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
+                      <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
                         {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
                       </p>
                     )}
                   </div>
                   <button
+                    role="switch" aria-checked={!!((editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)))}
                     type="button"
                     disabled={isView || !isPhoneValid(editData.whatsappNumber)}
                     onClick={() => {
                       if (!isPhoneValid(editData.whatsappNumber)) return;
                       setEditData({...editData, whatsappNotifications: !editData.whatsappNotifications});
                     }}
-                    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                      isView || !isPhoneValid(editData.whatsappNumber)
-                        ? `opacity-40 cursor-not-allowed ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                        : (editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber))
-                          ? 'bg-green-500 cursor-pointer'
-                          : `cursor-pointer ${theme === 'dark' ? 'bg-slate-600' : 'bg-gray-300'}`
-                    }`}
+                    className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
                   >
-                    <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      (editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? 'translate-x-6' : 'translate-x-1'
-                    }`} />
+                    {(editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
                   </button>
                 </div>
-              </div>
+              </div>)}
             </div>
           ) : type === 'claim' ? (
             <div className="space-y-4">
@@ -1692,9 +1733,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Approved' ? 'bg-green-500/20 text-green-400' :
-                      editData.status === 'Submitted' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      editData.status === 'Approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      editData.status === 'Submitted' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -1754,7 +1795,7 @@ const ViewEditModal = ({
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.diagnosisCodes?.map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -1774,7 +1815,7 @@ const ViewEditModal = ({
                 {isView ? (
                   <div className="flex gap-2 flex-wrap">
                     {editData.procedureCodes?.map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -1825,9 +1866,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.priority === 'High' || editData.priority === 'high' ? 'bg-red-500/20 text-red-400' :
-                      editData.priority === 'Medium' || editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                      'bg-blue-500/20 text-blue-400'
+                      editData.priority === 'High' || editData.priority === 'high' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                      editData.priority === 'Medium' || editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                      'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                     }`}>
                       {editData.priority}
                     </span>
@@ -1847,9 +1888,9 @@ const ViewEditModal = ({
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   {isView ? (
                     <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Completed' || editData.status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                      editData.status === 'In Progress' || editData.status === 'in_progress' ? 'bg-blue-500/20 text-blue-400' :
-                      'bg-yellow-500/20 text-yellow-400'
+                      editData.status === 'Completed' || editData.status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                      editData.status === 'In Progress' || editData.status === 'in_progress' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                      'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400'
                     }`}>
                       {editData.status}
                     </span>
@@ -1907,10 +1948,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.payment_status === 'completed' ? 'bg-green-500/20 text-green-400' :
-                    editData.payment_status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                    editData.payment_status === 'failed' ? 'bg-red-500/20 text-red-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.payment_status === 'completed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.payment_status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    editData.payment_status === 'failed' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.payment_status || 'N/A'}
                   </span>
@@ -1975,10 +2016,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.status === 'resolved' ? 'bg-green-500/20 text-green-400' :
-                    editData.status === 'open' ? 'bg-red-500/20 text-red-400' :
-                    editData.status === 'appealed' ? 'bg-blue-500/20 text-blue-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.status === 'resolved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.status === 'open' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    editData.status === 'appealed' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.status || 'N/A'}
                   </span>
@@ -2010,10 +2051,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Priority</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.priority === 'urgent' ? 'bg-red-500/20 text-red-400' :
-                    editData.priority === 'high' ? 'bg-orange-500/20 text-orange-400' :
-                    editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                    'bg-blue-500/20 text-blue-400'
+                    editData.priority === 'urgent' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    editData.priority === 'high' ? 'bg-orange-500/20 text-orange-700 dark:text-orange-400' :
+                    editData.priority === 'medium' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    'bg-blue-500/20 text-blue-700 dark:text-blue-400'
                   }`}>
                     {editData.priority || 'N/A'}
                   </span>
@@ -2027,10 +2068,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Appeal Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.appeal_status === 'appeal_approved' ? 'bg-green-500/20 text-green-400' :
-                    editData.appeal_status === 'appeal_pending' ? 'bg-blue-500/20 text-blue-400' :
-                    editData.appeal_status === 'not_appealed' ? 'bg-gray-500/20 text-gray-400' :
-                    'bg-red-500/20 text-red-400'
+                    editData.appeal_status === 'appeal_approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.appeal_status === 'appeal_pending' ? 'bg-blue-500/20 text-blue-700 dark:text-blue-400' :
+                    editData.appeal_status === 'not_appealed' ? 'bg-gray-500/20 text-gray-700 dark:text-gray-400' :
+                    'bg-red-500/20 text-red-700 dark:text-red-400'
                   }`}>
                     {editData.appeal_status || 'N/A'}
                   </span>
@@ -2069,10 +2110,10 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>Status</label>
                   <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    editData.status === 'approved' ? 'bg-green-500/20 text-green-400' :
-                    editData.status === 'pending' ? 'bg-yellow-500/20 text-yellow-400' :
-                    editData.status === 'denied' ? 'bg-red-500/20 text-red-400' :
-                    'bg-gray-500/20 text-gray-400'
+                    editData.status === 'approved' ? 'bg-green-500/20 text-green-700 dark:text-green-400' :
+                    editData.status === 'pending' ? 'bg-yellow-500/20 text-yellow-700 dark:text-yellow-400' :
+                    editData.status === 'denied' ? 'bg-red-500/20 text-red-700 dark:text-red-400' :
+                    'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                   }`}>
                     {editData.status || 'N/A'}
                   </span>
@@ -2111,7 +2152,7 @@ const ViewEditModal = ({
                     {(Array.isArray(editData.diagnosis_codes) ? editData.diagnosis_codes :
                       typeof editData.diagnosis_codes === 'string' ? JSON.parse(editData.diagnosis_codes) : []
                     ).map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-blue-500/20 text-blue-700 dark:text-blue-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -2125,7 +2166,7 @@ const ViewEditModal = ({
                     {(Array.isArray(editData.procedure_codes) ? editData.procedure_codes :
                       typeof editData.procedure_codes === 'string' ? JSON.parse(editData.procedure_codes) : []
                     ).map((code, idx) => (
-                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-400 rounded-lg text-sm font-mono">
+                      <span key={idx} className="px-3 py-1 bg-purple-500/20 text-purple-700 dark:text-purple-400 rounded-lg text-sm font-mono">
                         {code}
                       </span>
                     ))}
@@ -2151,7 +2192,7 @@ const ViewEditModal = ({
             {isView && type === 'patient' && (
               <button
                 onClick={() => setShowEPrescribe(true)}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-white"
+                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 text-white"
               >
                 <Pill className="w-5 h-5" />
                 ePrescribe
@@ -2207,7 +2248,7 @@ const ViewEditModal = ({
                   {selectedPrescription.medicationName || selectedPrescription.medication || 'Unknown Medication'}
                 </h3>
                 <span className={`inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium ${
-                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-400' : 'bg-gray-500/20 text-gray-400'
+                  selectedPrescription.status === 'Active' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-gray-500/20 text-gray-700 dark:text-gray-400'
                 }`}>
                   {selectedPrescription.status}
                 </span>
@@ -2216,7 +2257,7 @@ const ViewEditModal = ({
                 {!editingPrescription && (
                   <button
                     onClick={() => setEditingPrescription({...selectedPrescription})}
-                    className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors"
+                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
                   >
                     Edit
                   </button>
@@ -2316,7 +2357,7 @@ const ViewEditModal = ({
                   <div className="flex gap-3">
                     <button
                       type="submit"
-                      className="px-4 py-2 bg-green-500 hover:bg-green-600 text-white rounded-lg font-medium transition-colors"
+                      className="px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg font-medium transition-colors"
                     >
                       Save Changes
                     </button>

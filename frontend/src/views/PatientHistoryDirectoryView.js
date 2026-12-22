@@ -95,7 +95,7 @@ const PatientHistoryDirectoryView = ({
                     ? <ChevronDown className={`w-4 h-4 flex-shrink-0 ${dark ? 'text-slate-400' : 'text-gray-500'}`} />
                     : <ChevronRight className={`w-4 h-4 flex-shrink-0 ${dark ? 'text-slate-500' : 'text-gray-400'}`} />}
 
-                  <span className="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center text-white font-semibold text-sm">
+                  <span className="w-10 h-10 flex-shrink-0 bg-gradient-to-br from-cyan-700 to-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">
                     {initialsOf(patient)}
                   </span>
 

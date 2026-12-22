@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { ArrowLeft, Shield, ChevronDown, ChevronRight, Lock, Eye, FileText, Users, Globe, Trash2, Download, AlertCircle, Mail } from 'lucide-react';
 
 const EFFECTIVE_DATE = 'February 28, 2026';
-const LAST_UPDATED = 'February 28, 2026';
+const LAST_UPDATED = 'December 19, 2026';
 const CONTACT_EMAIL = 'privacy@aureoncare.tech';
-const CONTACT_ADDRESS = 'AureonCare, Inc., Privacy Office, 97816 Lohr am Main, BY, Germany';
+const CONTACT_ADDRESS = 'RAJ Technologies, Privacy Office, 97816 Lohr am Main, BY, Germany';
 const DPO_EMAIL = 'dpo@aureoncare.tech';
 const HIPAA_PRIVACY_OFFICER = 'privacy@aureoncare.tech';
 
@@ -83,7 +83,7 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
           {/* ── 1. Who We Are ── */}
           <Section title="1. Who We Are (Data Controller)" icon={Users} theme={theme} defaultOpen>
             <p>
-              <strong>AureonCare, Inc.</strong> ("AureonCare," "we," "us," or "our") is the data controller and a HIPAA-covered business associate for the personal and health information processed through this platform.
+              <strong>RAJ Technologies</strong>, the company that provides AureonCare ("RAJ Technologies," "AureonCare," "we," "us," or "our") is the data controller and a HIPAA-covered business associate for the personal and health information processed through this platform.
             </p>
             <p><strong>Privacy / HIPAA Privacy Officer:</strong> <a href={`mailto:${HIPAA_PRIVACY_OFFICER}`} className="text-purple-500 hover:underline">{HIPAA_PRIVACY_OFFICER}</a></p>
             <p><strong>EU/UK Data Protection Officer (DPO):</strong> <a href={`mailto:${DPO_EMAIL}`} className="text-purple-500 hover:underline">{DPO_EMAIL}</a></p>
@@ -160,6 +160,8 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
             </ul>
             <p className="mt-2 font-semibold">All other uses and disclosures require your written authorization.</p>
             <p>You may revoke a written authorization at any time by contacting us at <a href={`mailto:${HIPAA_PRIVACY_OFFICER}`} className="text-purple-500 hover:underline">{HIPAA_PRIVACY_OFFICER}</a>. Revocation does not affect disclosures already made in reliance on your authorization.</p>
+            <p className="mt-2 font-semibold">Requests from public authorities</p>
+            <p>When a court, police force, regulator or other public authority asks us for personal data, our Privacy Officer first checks that the request has a valid legal basis and comes from an authority with jurisdiction. Where the law allows, we refer the request to the practice that holds your records and tell them promptly. We decline or challenge requests that are invalid, too broad or unlawful, including requests that conflict with HIPAA, 42 CFR Part 2 or the GDPR; Part 2 records are released only under a court order that meets Part 2&apos;s rules. We disclose only the minimum information the request legally requires, and we keep a record of every request, our response, the legal reasoning and the people involved for six years.</p>
           </Section>
 
           {/* ── 5. Data Sharing ── */}
@@ -362,11 +364,11 @@ const PrivacyPolicyPage = ({ theme, onClose }) => {
       <div className={`flex-shrink-0 border-t ${theme === 'dark' ? 'bg-slate-900 border-slate-700' : 'bg-white border-gray-200'}`}>
         <div className="max-w-4xl mx-auto px-6 py-4 flex items-center justify-between">
           <p className={`text-xs ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            AureonCare, Inc. &copy; {new Date().getFullYear()} &mdash; HIPAA &amp; GDPR Compliant
+            RAJ Technologies &copy; {new Date().getFullYear()} &mdash; AureonCare is a product of RAJ Technologies &mdash; HIPAA &amp; GDPR Compliant
           </p>
           <button
             onClick={onClose}
-            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-sm font-medium rounded-lg transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white text-sm font-medium rounded-lg transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back

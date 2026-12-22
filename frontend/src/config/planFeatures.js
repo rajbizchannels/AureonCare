@@ -12,9 +12,20 @@ import { canAccessModule } from '../utils/rolePermissions';
  * installations that have not yet run migration 053.
  */
 export const planFeatures = {
+  // ── Free: Listing (migration 109) ─────────────────────────────────────────
+  // The public practice page, booking requests and the booking setup they need. The server
+  // refuses everything else (middleware/listingGate.js); navigation is pruned to LISTING_NAV.
+  listing: [
+    'dashboard',
+    'notificationSettings',
+    'providerManagement',
+    'adminPanel',
+  ],
+
   // ── Tier 1: Practice Essentials ───────────────────────────────────────────
   essentials: [
     'dashboard',
+    'notificationSettings', // every staff member's own notification choices
     'practiceManagement',
     'providerManagement',
     'ehr',
@@ -31,6 +42,7 @@ export const planFeatures = {
   // ── Tier 2: Clinical Pro ──────────────────────────────────────────────────
   clinical_pro: [
     'dashboard',
+    'notificationSettings', // every staff member's own notification choices
     'practiceManagement',
     'providerManagement',
     'ehr',
@@ -40,6 +52,7 @@ export const planFeatures = {
     'patientPortal',
     'messages',
     'clinicalServices',
+    'camps',
     'offerings',
     'reports',
     'formManagement',
@@ -51,6 +64,7 @@ export const planFeatures = {
   // ── Tier 3: Enterprise ────────────────────────────────────────────────────
   enterprise: [
     'dashboard',
+    'notificationSettings', // every staff member's own notification choices
     'practiceManagement',
     'providerManagement',
     'ehr',
@@ -61,6 +75,7 @@ export const planFeatures = {
     'patientPortal',
     'messages',
     'clinicalServices',
+    'camps',
     'offerings',
     'reports',
     'formManagement',
@@ -72,6 +87,7 @@ export const planFeatures = {
   // ── Tier 4: On-Premises / Customer Cloud ──────────────────────────────────
   onprem: [
     'dashboard',
+    'notificationSettings', // every staff member's own notification choices
     'practiceManagement',
     'providerManagement',
     'ehr',
@@ -82,6 +98,7 @@ export const planFeatures = {
     'patientPortal',
     'messages',
     'clinicalServices',
+    'camps',
     'offerings',
     'reports',
     'formManagement',
@@ -102,13 +119,20 @@ export const planDisplayNames = {
   clinical_pro: 'Clinical Pro',
   enterprise:   'Enterprise',
   onprem:       'On-Premises / Customer Cloud',
+  listing:      'Listing (free)',
   free:         'Practice Essentials',
   starter:      'Practice Essentials',
   professional: 'Clinical Pro',
 };
 
 /** Ordered from cheapest to most capable — used for upgrade-path logic. */
-export const planTierOrder = ['essentials', 'clinical_pro', 'enterprise', 'onprem'];
+export const planTierOrder = ['listing', 'essentials', 'clinical_pro', 'enterprise', 'onprem'];
+
+/** Navigation entries a practice on the free Listing plan sees (everything else is hidden). */
+export const LISTING_NAV = new Set([
+  'home.dashboard', 'scheduling.providerManagement',
+  'settings.notifications', 'settings.clinic', 'settings.practiceProfile', 'settings.locations', 'settings.plans',
+]);
 
 /** Returns true when targetTier is a higher tier than currentTier. */
 export function isUpgrade(currentTier, targetTier) {
@@ -144,3 +168,35 @@ export const hasAccess = (planTier, moduleId, user = null) => {
 
   return hasPlanAccess;
 };
+
+/**
+ * The third axis of module visibility: specialty.
+ *
+ * Plan tier and role decide what a practice MAY see. A specialty pack only ever decides
+ * what it sees BY DEFAULT, and only ever subtracts:
+ *
+ *     visible = (plan ∩ role) \ (specialtyHidden \ adminPinned)
+ *
+ * It cannot reveal a module the plan or the role forbids — that would be an entitlement
+ * bypass dressed as configuration — and an administrator can always pin a module back,
+ * because hiding something a practice pays for with no way back is both a support burden
+ * and lost upsell surface.
+ */
+export const isModuleVisible = (planTier, moduleId, user = null, setup = null) => {
+  if (!hasAccess(planTier, moduleId, user)) return false;
+  if (!setup) return true;
+  const hidden = Array.isArray(setup.hiddenModules) ? setup.hiddenModules : [];
+  if (!hidden.includes(moduleId)) return true;
+  const pinned = Array.isArray(setup.pinnedModules) ? setup.pinnedModules : [];
+  return pinned.includes(moduleId);
+};
+
+/** Modules a specialty pack is hiding that the plan and role would otherwise allow. */
+export const hiddenBySpecialty = (planTier, user, setup) => {
+  if (!setup || !Array.isArray(setup.hiddenModules)) return [];
+  const pinned = Array.isArray(setup.pinnedModules) ? setup.pinnedModules : [];
+  return setup.hiddenModules.filter(
+    (m) => !pinned.includes(m) && hasAccess(planTier, m, user)
+  );
+};
+

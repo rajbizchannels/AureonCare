@@ -82,11 +82,23 @@ app.use(cors((req, callback) => {
       }
     } catch { /* unparseable Origin — fall through to the rejection below */ }
   }
-  callback(new Error(`CORS: origin '${origin}' not allowed`));
+  // Outside /api (the server-rendered public pages: /p, /s, ...) nothing is shared
+  // cross-origin, so send no CORS headers rather than refusing. A browser posting a form on
+  // those pages may send "Origin: null" (it does whenever the page's referrer policy is
+  // no-referrer); refusing it turned the "Ask to join" form into a 500.
+  if (!String(req.path || req.url || '').startsWith('/api')) return callback(null, { origin: false });
+  const err = new Error(`CORS: origin '${origin}' not allowed`);
+  err.status = 403;
+  callback(err);
 }));
 // Stripe webhook MUST be mounted before express.json() so it receives the raw body.
 // Stripe-Signature verification fails if the body has been JSON-parsed first.
 app.use('/api/stripe-webhook', express.raw({ type: 'application/json' }), require('./routes/stripeWebhook'));
+// Stripe Connect: events from practices' own Stripe accounts (patient card payments). Its own
+// endpoint and signing secret (AC_STRIPE_CONNECT_WHS), separate from the platform webhook.
+app.use('/api/stripe-connect-webhook', express.raw({ type: 'application/json' }), require('./routes/stripeConnectWebhook'));
+// Meta WhatsApp Cloud API webhook (every practice's own number; signed with the Meta app secret).
+app.use('/api/whatsapp-webhook', express.raw({ type: 'application/json', limit: '1mb' }), require('./routes/whatsappWebhook'));
 
 // Body parsing — Vercel's @vercel/node runtime consumes the request stream
 // before Express middleware runs but does NOT set req.body, so express.json()
@@ -185,6 +197,14 @@ app.get('/api/test', (req, res) => {
 const { apiLimiter, authLimiter } = require('./middleware/rateLimiters');
 app.use('/api', apiLimiter);
 
+// Short links (/s/<code>) — what recipients click in emails and messages. Outside /api:
+// no session, no CSRF, own rate limit (routes/shortLinks.js).
+app.use('/s', require('./routes/shortLinks'));
+// Public practice profiles (/p/<slug>) — server-rendered, no session (routes/publicProfile.js).
+app.use('/p', require('./routes/publicGiftVouchers')); // /p/<slug>/gift-vouchers — buy a voucher online
+app.use('/p', require('./routes/publicProfile'));
+app.use('/', require('./routes/directory').sitemap);   // /sitemap-practices.xml
+
 // SEC-15: CSRF protection for cookie-authenticated requests. The session cookie must be
 // SameSite=None (the SPA and API are on different origins), so SameSite offers no
 // protection and this double-submit check is what prevents forged state-changing
@@ -211,9 +231,43 @@ app.use('/api/auth', authLimiter, require('./routes/auth'));
 // partly unauthenticated by design and carry their own rate limits.
 app.use('/api/signup', require('./routes/signup'));
 app.use('/api/invites', require('./routes/invites').router);
+// Patient portal invitations: staff send a one-time link; the patient accepts it with a
+// password or Google/Microsoft. The accept routes are public by design.
+app.use('/api/portal-invites', require('./routes/portalInvites'));
+app.use('/api/short-links', require('./routes/shortLinks').api);   // staff: share booking/meeting links
+app.use('/api/practice-profile', require('./routes/practiceProfile'));    // directory Phase 2
+app.use('/api/directory', require('./routes/directory').router);       // directory search (Phase 3)
+app.use('/api/booking-requests', require('./routes/bookingRequests'));   // guest bookings staff confirm
+app.use('/api/sick-notes', require('./routes/sickNotes'));               // medical certificates
 app.use('/api/team-access', require('./routes/teamAccess').router);
 app.use('/api/search', require('./routes/search'));
 app.use('/api/appointments', require('./routes/appointments'));
+app.use('/api/appointment-series', require('./routes/appointmentSeries'));
+// Clinical charting (migration 112).
+app.use('/api/dental-chart', require('./routes/dentalChart'));
+app.use('/api/body-chart', require('./routes/bodyChart'));
+app.use('/api/vitals', require('./routes/vitals'));
+app.use('/api/outcome-measures', require('./routes/outcomeMeasures'));
+app.use('/api/psychotherapy-notes', require('./routes/psychotherapyNotes'));
+app.use('/api/part2', require('./routes/part2'));                    // 42 CFR Part 2: SUD consents and disclosure log
+// Nutrition, group sessions, memberships (migration 113).
+app.use('/api/meal-plans', require('./routes/mealPlans'));
+app.use('/api/group-sessions', require('./routes/groupSessions'));
+app.use('/api/memberships', require('./routes/memberships'));
+app.use('/api/gift-vouchers', require('./routes/giftVouchers'));
+app.use('/api/recalls', require('./routes/recalls'));
+// Imaging, food diary, medication monitoring (migration 119).
+// Self-serve DPA and the subprocessor list (migration 121).
+app.use('/api/legal', require('./routes/legal'));
+app.use('/api/imaging', require('./routes/imaging'));
+app.use('/api/food-diary', require('./routes/foodDiary'));
+app.use('/api/med-monitoring', require('./routes/medMonitoring'));
+app.use('/api/homeopathy', require('./routes/homeopathy'));
+app.use('/api/herbal', require('./routes/herbal'));
+app.use('/api/eu-erx', require('./routes/euErx'));
+app.use('/api/sms', require('./routes/sms'));
+app.use('/api/scribe', require('./routes/scribe'));                      // visit recording → transcript for the AI scribe
+app.use('/api/appointment-fees', require('./routes/appointmentFees'));
 app.use('/api/appointment-types', require('./routes/appointment-types'));
 app.use('/api/waitlist', require('./routes/waitlist'));
 app.use('/api/patients', require('./routes/patients'));
@@ -223,10 +277,17 @@ app.use('/api/payments', require('./routes/payments'));
 app.use('/api/payment-postings', require('./routes/payment-postings'));
 app.use('/api/denials', require('./routes/denials'));
 app.use('/api/edi', require('./routes/edi'));
+app.use('/api/file-security', require('./routes/fileSecurity'));   // upload scanning: quarantine, blocked, activity, policy
 app.use('/api/notifications', require('./routes/notifications'));
+app.use('/api/notification-settings', require('./routes/notificationSettings')); // per-channel staff notification choices
+app.use('/api/eligibility', require('./routes/eligibility'));               // insurance eligibility (270/271)
 app.use('/api/messages', require('./routes/messages'));
+app.use('/api/push', require('./routes/push'));
+app.use('/api/whatsapp/me', require('./routes/whatsapp').me);              // a person's own WhatsApp alerts
+app.use('/api/whatsapp/connection', require('./routes/whatsapp').admin);  // the practice's own WhatsApp number
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/users', require('./routes/users'));
+app.use('/api/account', require('./routes/account'));               // self-service account deletion (staff)
 app.use('/api/providers', require('./routes/providers'));
 app.use('/api/roles', require('./routes/roles'));
 app.use('/api/plans', require('./routes/plans'));
@@ -237,7 +298,14 @@ app.use('/api/vendor-integration-settings', require('./routes/vendorIntegrationS
 app.use('/api/integrations/oauth', require('./routes/integrationOAuth'));
 app.use('/api/backup-providers', require('./routes/backupProviders'));
 app.use('/api/stripe-settings', require('./routes/stripeSettings'));
+app.use('/api/card-payments', require('./routes/cardPayments'));
+app.use('/api/ai', require('./routes/aiIntegrations')); // AI: bring-your-own-key, feature switches, human review
 app.use('/api/clinic-settings', require('./routes/clinicSettings'));
+app.use('/api/locations', require('./routes/locations'));
+app.use('/api/camps', require('./routes/camps'));
+app.use('/api/camp-registrations', require('./routes/camp-registrations'));
+app.use('/api/camp-reports', require('./routes/camp-reports'));
+app.use('/api/practice-setup', require('./routes/practiceSetup'));
 app.use('/api/notification-preferences', require('./routes/notificationPreferences'));
 app.use('/api/fhir', require('./routes/fhir'));
 app.use('/api/fhir-tracking', require('./routes/fhir-tracking'));
@@ -257,6 +325,8 @@ app.use('/api/medical-codes', require('./routes/medical-codes'));
 app.use('/api/insurance-payers', require('./routes/insurance-payers'));
 app.use('/api/intake-forms', require('./routes/intake-forms'));
 app.use('/api/backup', require('./routes/backup'));
+app.use('/api/import', require('./routes/dataImport'));          // CSV / API data import + practice API keys
+app.use('/api/internal/cron', require('./routes/cron'));         // scheduled jobs (CRON_SECRET)
 app.use('/api/archive', require('./routes/archive'));
 app.use('/api/archive-rules', require('./routes/archiveRules'));
 app.use('/api/audit', require('./routes/audit'));
@@ -273,7 +343,7 @@ app.use('/api/licenses', require('./routes/licenses'));
 const { authenticate } = require('./middleware/auth');
 const UPLOADS_ROOT = path.resolve(__dirname, 'uploads');
 
-app.get('/uploads/*', authenticate, (req, res) => {
+app.get('/uploads/*', authenticate, async (req, res) => {
   // Resolve the requested path and confirm it stays inside UPLOADS_ROOT
   // to prevent directory traversal (e.g. ../../etc/passwd).
   const requestedPath = path.resolve(UPLOADS_ROOT, req.params[0]);
@@ -286,6 +356,22 @@ app.get('/uploads/*', authenticate, (req, res) => {
     return res.status(404).json({ error: 'File not found' });
   }
 
+  // Upload scanning: a stored file later matched to known malware is held or removed, and
+  // every stored file is served so the browser cannot run it as a page.
+  const fileSecurity = require('./services/fileSecurity');
+  const ref = path.relative(UPLOADS_ROOT, requestedPath).split(path.sep).join('/');
+  try {
+    const status = await fileSecurity.storedStatus(req.db || app.locals.pool, 'uploads', ref);
+    if (status !== 'ok') {
+      return res.status(status === 'blocked' ? 410 : 423).json({ error: status === 'blocked'
+        ? 'This file was removed after a security review.' : 'This file is being held for a security review.' });
+    }
+  } catch (err) {
+    console.error('[uploads] scan status check failed:', err.message);
+  }
+  const ext = path.extname(requestedPath).toLowerCase();
+  const mime = { '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png' }[ext] || null;
+  fileSecurity.safeDownloadHeaders(res, { fileName: path.basename(requestedPath), mime, inline: true });
   res.sendFile(requestedPath);
 });
 
@@ -295,6 +381,10 @@ app.use((err, req, res, next) => {
   // Return 400 so clients get a useful signal rather than a generic 500.
   if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
     return res.status(400).json({ error: 'Invalid JSON in request body' });
+  }
+  // A refused cross-origin call is the caller's problem, not a server fault.
+  if (err && err.status === 403 && /^CORS:/.test(err.message || '')) {
+    return res.status(403).json({ error: 'Origin not allowed' });
   }
 
   console.error(err.stack);
