@@ -183,6 +183,15 @@ async function runAll(pool, { now = new Date(), practiceId = null, budgetMs = 50
       out.problems += r.totals.inactive + r.totals.incomplete + r.totals.error;
       out.notReached += r.totals.notReached;
       if (r.error) out.failed += 1;
+      // Front desk hears about tomorrow's problems (My Notifications → Front desk).
+      const bad = r.totals.inactive + r.totals.incomplete + r.totals.error;
+      if (bad) {
+        const line = `Insurance checks for tomorrow: ${r.totals.inactive} inactive, ${r.totals.incomplete} incomplete, ${r.totals.error} could not be checked (of ${r.totals.checked}).`;
+        await require('../staffNotifications').notifyEligible(db, t.practice_id, 'eligibility.problems', {
+          type: 'eligibility.problems', inApp: line, subject: "Tomorrow's insurance checks need attention",
+          html: `<p>${line}</p><p>See Insurance → Eligibility for the list.</p>`, whatsappText: line, whatsappSummary: "tomorrow's insurance checks need attention",
+        }).catch(() => {});
+      }
     } catch (e) {
       out.failed += 1;
       console.error(`[eligibility-batch] practice ${t.practice_id} failed:`, e.message);

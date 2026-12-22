@@ -80,8 +80,19 @@ const report = (err) => {
   const sBill = await api('GET', '/notification-settings', A.billing_manager.token);
   check('billing manager: offered claims, payments and low stock', ['claim.status_changed', 'payment.received', 'inventory.low_stock'].every((k) => keys(sBill.body).includes(k)));
   const sRec = await api('GET', '/notification-settings', A.receptionist.token);
-  // Front desk: only the daily summary of tomorrow's appointments (added with appointment reminders).
-  check("receptionist: only tomorrow's appointment summary", sRec.status === 200 && JSON.stringify(keys(sRec.body)) === JSON.stringify(['schedule.daily_digest']));
+  // Front desk: tomorrow's appointment summary and message alerts. Insurance-check alerts are
+  // US-only, so a practice outside the US is not offered them.
+  check("receptionist: tomorrow's summary and message alerts only", sRec.status === 200 && JSON.stringify(keys(sRec.body).sort()) === JSON.stringify(['message.received', 'schedule.daily_digest']));
+  // Each new notification goes to the roles that can act on it.
+  const sAdmin = await api('GET', '/notification-settings', A.admin.token);
+  check('doctor: patient uploads awaiting approval and AI review results', ['upload.pending_review', 'ai.draft_reviewed'].every((k) => keys(sDoc.body).includes(k)));
+  check('doctor: no billing, security or AI-admin alerts', !['billing.autopay_failed', 'file_security.quarantined', 'ai.admin_alerts', 'payment.received'].some((k) => keys(sDoc.body).includes(k)));
+  check('nurse: patient uploads awaiting approval', keys(sNurse.body).includes('upload.pending_review'));
+  check('billing manager: failed autopay; not security or clinical uploads', keys(sBill.body).includes('billing.autopay_failed') && !keys(sBill.body).includes('file_security.quarantined') && !keys(sBill.body).includes('upload.pending_review'));
+  check('admin: quarantined files and AI-admin alerts', ['file_security.quarantined', 'ai.admin_alerts'].every((k) => keys(sAdmin.body).includes(k)));
+  const recPut = await api('PUT', '/notification-settings', A.receptionist.token, { changes: [{ event: 'file_security.quarantined', channel: 'in_app', enabled: true }] });
+  check('receptionist cannot switch on a notification outside their role', recPut.status >= 400 && recPut.status < 500);
+  check('US-only notifications (ERAs, insurance checks) are not offered outside the US', !['era.posted', 'eligibility.problems'].some((k) => keys(sBill.body).includes(k) || keys(sAdmin.body).includes(k)));
   const sAdm = await api('GET', '/notification-settings', A.admin.token);
   const admLow = obj(sAdm.body).events.find((e) => e.key === 'inventory.low_stock');
   check('admin: low stock offered, OFF by default with the fallback explained', admLow && admLow.channels.in_app.enabled === false && /only when nobody else/.test(admLow.note || ''));

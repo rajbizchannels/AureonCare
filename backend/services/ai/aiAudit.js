@@ -87,8 +87,8 @@ async function notifyRoles(req, roles, type, message, { excludeUserId = null } =
     }
     const { rows } = await db.query(`SELECT u.id, u.role FROM public.users u WHERE ${where} LIMIT 200`, params);
     for (const r of rows) {
-      // AI drafts respect the person's notification settings (in-app is the only channel).
-      if (type === 'ai_draft' && !(await wantsAiDraft(db, r.id, r.role))) continue;
+      // AI notifications respect the person's notification settings (in-app is the only channel).
+      if (!(await wants(db, type, r.id, r.role))) continue;
       await db.query(
         `INSERT INTO notifications (user_id, type, message, read, created_at) VALUES ($1, $2, $3, false, NOW())`,
         [r.id, type, message]
@@ -101,8 +101,17 @@ async function notifyRoles(req, roles, type, message, { excludeUserId = null } =
   }
 }
 
-async function wantsAiDraft(db, userId, role) {
-  const ch = await require('../staffNotifications').channelsFor(db, { userId, role: role || 'doctor', eventKey: 'ai.draft_ready', fallback: true });
+// Which setting on Settings → My Notifications governs each AI notification type.
+const SETTING_FOR = { ai_draft: 'ai.draft_ready', ai_review: 'ai.draft_reviewed', ai_provider: 'ai.admin_alerts', ai_feature: 'ai.admin_alerts', ai_quota: 'ai.admin_alerts' };
+
+/** Does this person want this AI notification? People the setting doesn't apply to still get it. */
+async function wants(db, type, userId, role) {
+  const S = require('../staffNotifications');
+  const eventKey = SETTING_FOR[type];
+  const event = eventKey && S.getEvent(eventKey);
+  if (!event) return true;
+  if (!(await S.isEligible(db, event, role || 'doctor'))) return true;
+  const ch = await S.channelsFor(db, { userId, role: role || 'doctor', eventKey, fallback: true });
   return ch.in_app;
 }
 
@@ -110,7 +119,9 @@ async function notifyUser(req, userId, type, message) {
   const db = req.db || (req.app && req.app.locals && req.app.locals.pool);
   if (!db || !userId) return;
   try {
-    if (type === 'ai_draft' && !(await wantsAiDraft(db, userId, req.user && req.user.role))) return;
+    let role = req.user && String(req.user.id) === String(userId) ? req.user.role : null;
+    if (!role) role = (await db.query('SELECT role FROM public.users WHERE id = $1', [userId]).catch(() => ({ rows: [] }))).rows[0]?.role || 'doctor';
+    if (!(await wants(db, type, userId, role))) return;
     await db.query(
       `INSERT INTO notifications (user_id, type, message, read, created_at) VALUES ($1, $2, $3, false, NOW())`,
       [userId, type, message]

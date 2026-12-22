@@ -189,6 +189,56 @@ const alertOnWhatsApp = async (req, threadId) => {
   }
 };
 
+/**
+ * Email alert (if the person chose it on My Notifications) to the thread's staff participants other
+ * than the sender. Content-free: it only says a message came. Never fails the request.
+ */
+const alertStaffByEmail = async (req, threadId) => {
+  try {
+    const practiceId = await callerPracticeId(req);
+    const db = req.db || req.app.locals.pool;
+    const { rows } = await db.query(
+      `SELECT participant_id FROM message_thread_participants
+        WHERE thread_id = $1 AND participant_kind = 'user' AND NOT (participant_kind = $2 AND participant_id = $3)`,
+      [threadId, req.actor.kind, req.actor.id]);
+    const S = require('../services/staffNotifications');
+    const base = process.env.FRONTEND_URL || '';
+    for (const r of rows) {
+      await S.notifyPerson(db, r.participant_id, 'message.received', {
+        subject: 'New secure message in AureonCare',
+        html: `<p>You have a new secure message in AureonCare.</p><p>Sign in to read it${base ? `: <a href="${base}">${base}</a>` : ''}.</p>`,
+        inApp: 'New secure message',
+      }, { practiceId });
+    }
+  } catch (e) {
+    console.warn('[messages] email alert skipped:', e.message);
+  }
+};
+
+/** A patient's upload is waiting in the approvals queue: tell the people who approve them. */
+const alertUploadsToReview = async (req, thread, filings) => {
+  try {
+    if (!req.actor || req.actor.kind !== 'patient') return;
+    const n = filings.filter((f) => f && f.destination === 'patient_records').length;
+    if (!n) return;
+    const db = req.db || req.app.locals.pool;
+    const { rows: [p] } = await db.query('SELECT first_name, last_name FROM patients WHERE id = $1', [thread.patient_id]);
+    const who = p ? `${p.first_name || ''} ${p.last_name || ''}`.trim() : 'A patient';
+    const what = n === 1 ? 'a document' : `${n} documents`;
+    await require('../services/staffNotifications').notifyEligible(db, await callerPracticeId(req), 'upload.pending_review', {
+      type: 'upload.pending_review',
+      inApp: `${who} uploaded ${what} waiting for approval.`,
+      // Email and WhatsApp leave out the patient's name.
+      subject: 'A patient upload needs approval',
+      html: '<p>A patient uploaded a document that is waiting for approval in AureonCare. Open the approvals queue to review it.</p>',
+      whatsappText: 'A patient uploaded a document that is waiting for approval in AureonCare.',
+      whatsappSummary: 'a patient upload is waiting for approval',
+    });
+  } catch (e) {
+    console.warn('[messages] upload alert skipped:', e.message);
+  }
+};
+
 const insertMessage = async (client, { threadId, actor, body, messageType = 'message' }) => {
   const enc = encrypt(body);
   const result = await client.query(
@@ -449,6 +499,7 @@ router.post('/threads', async (req, res) => {
       metadata: { threadType, recipientCount: recipients.length },
     });
     await alertOnWhatsApp(req, thread.id);
+    await alertStaffByEmail(req, thread.id);
 
     res.status(201).json({
       id: thread.id,
@@ -816,6 +867,8 @@ router.post('/threads/:threadId/messages', async (req, res) => {
       metadata: { threadId, attachmentCount: attachments.length, filings },
     });
     await alertOnWhatsApp(req, threadId);
+    await alertStaffByEmail(req, threadId);
+    await alertUploadsToReview(req, thread, filings);
     // Push to the other participants' phones. The lock screen shows only that a message came.
     try {
       const { rows: others } = await pool.query(

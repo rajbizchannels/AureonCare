@@ -122,6 +122,15 @@ async function chargeInvoice(pool, db, schema, p, inv) {
     await db.query(`UPDATE billing_invoices SET autopay_status = 'failed', autopay_error = $2, autopay_next_attempt_at = NULL WHERE id = $1`, [inv.id, why.slice(0, 500)]);
     await tellPatient(db, inv.patient_id, { type: 'billing.autopay_failed', title: 'Payment needed',
       message: `We could not take automatic payment for invoice ${number}: ${why} Please pay it in the app or the patient portal.` });
+    // And the practice's billing staff (My Notifications → Billing).
+    await require('./staffNotifications').notifyEligible(db, p && p.id, 'billing.autopay_failed', {
+      type: 'billing.autopay_failed',
+      inApp: `Automatic payment failed for invoice ${number} after the last retry: ${why}`,
+      subject: `Automatic payment failed: invoice ${number}`,
+      html: `<p>Automatic card payment for invoice <strong>${number}</strong> failed after the last retry.</p><p>The patient has been asked to pay in the app or portal.</p>`,
+      whatsappText: `Automatic payment failed for invoice ${number} after the last retry.`,
+      whatsappSummary: `automatic payment failed for invoice ${number}`,
+    }).catch(() => {});
     return 'failed';
   }
 }

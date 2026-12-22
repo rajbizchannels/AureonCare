@@ -3,7 +3,7 @@ import useWhatsAppAvailable, { whatsappKey } from '../../hooks/useWhatsAppAvaila
 import QrCodeButton from '../common/QrCodeButton';
 import { X, Save, Pill, Video, ExternalLink, ToggleLeft, ToggleRight } from 'lucide-react';
 import { formatDate, formatTime, formatCurrency, toLocalDateTimeString, toLocalDateString } from '../../utils/formatters';
-import { isPhoneValid, validateOptionalPhone, validateOptionalEmail } from '../../utils/validators';
+import { isPhoneValid, validateOptionalPhone, validateOptionalEmail, normalisePhone } from '../../utils/validators';
 import EPrescribeModal from './ePrescribeModal';
 import { useApp } from '../../context/AppContext';
 import ConfirmationModal from './ConfirmationModal';
@@ -544,14 +544,13 @@ const ViewEditModal = ({
         // Generate avatar from initials
         const avatar = `${firstName.charAt(0) || ''}${lastName.charAt(0) || ''}`.toUpperCase();
 
-        // Package preferences into nested object
-        const whatsappNum = editData.whatsappNumber || '';
+        // Notification switches live on Settings → My Preferences; this form only changes the
+        // WhatsApp number, so every other preference is kept as it is.
+        const whatsappNum = normalisePhone((editData.whatsappNumber || '').trim());
         const preferences = {
-          emailNotifications: editData.emailNotifications !== undefined ? editData.emailNotifications : true,
-          smsAlerts: editData.smsAlerts !== undefined ? editData.smsAlerts : true,
-          darkMode: editData.darkMode !== undefined ? editData.darkMode : true,
+          ...(editData.preferences || {}),
           whatsappNumber: whatsappNum,
-          whatsappNotifications: whatsappNum ? (editData.whatsappNotifications ?? false) : false,
+          ...(whatsappNum ? {} : { whatsappNotifications: false }),
         };
 
         const userData = {
@@ -1459,6 +1458,26 @@ const ViewEditModal = ({
                     </>
                   )}
                 </div>
+                {whatsappAvailable && (
+                  <div>
+                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.whatsappNumber || 'WhatsApp Number'}</label>
+                    {isView ? (
+                      <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || t.notApplicable || 'N/A'}</p>
+                    ) : (
+                      <>
+                        <input
+                          type="tel"
+                          aria-label={t.whatsappNumber || 'WhatsApp Number'}
+                          value={editData.whatsappNumber || ''}
+                          onChange={(e) => { setEditData({...editData, whatsappNumber: e.target.value}); setFieldErrors(p => ({...p, whatsappNumber: validateOptionalPhone(e.target.value) || undefined})); }}
+                          className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'} ${fieldErrors.whatsappNumber ? 'border-red-500' : ''}`}
+                          placeholder="+49 151 2345 6789"
+                        />
+                        {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
+                      </>
+                    )}
+                  </div>
+                )}
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.license || 'License'}</label>
                   {isView ? (
@@ -1503,86 +1522,6 @@ const ViewEditModal = ({
                       <option value="Arabic">العربية</option>
                     </ThemedSelect>
                   )}
-                </div>
-              </div>
-              <div className={`rounded-lg p-4 ${theme === 'dark' ? 'bg-slate-800/50' : 'bg-gray-100/50'}`}>
-                <h4 className={`font-semibold mb-3 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{t.preferences || 'Preferences'}</h4>
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.emailNotifications || 'Email Notifications'}</span>
-                    <button
-                      role="switch" aria-checked={!!((editData.emailNotifications !== false))}
-                      type="button"
-                      onClick={() => setEditData({...editData, emailNotifications: !(editData.emailNotifications !== false)})}
-                      disabled={isView}
-                      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-                    >
-                      {(editData.emailNotifications !== false) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.smsAlerts || 'SMS Alerts'}</span>
-                    <button
-                      role="switch" aria-checked={!!((editData.smsAlerts !== false))}
-                      type="button"
-                      onClick={() => setEditData({...editData, smsAlerts: !(editData.smsAlerts !== false)})}
-                      disabled={isView}
-                      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-                    >
-                      {(editData.smsAlerts !== false) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-                    </button>
-                  </div>
-                  {/* WhatsApp Number */}
-                  {whatsappAvailable && (<div>
-                    <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                      {t.whatsappNumber || 'WhatsApp Number'}
-                    </label>
-                    {isView ? (
-                      <p className={`${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>{editData.whatsappNumber || (t.notApplicable || 'N/A')}</p>
-                    ) : (
-                      <>
-                        <input
-                          type="tel"
-                          value={editData.whatsappNumber || ''}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setEditData({
-                              ...editData,
-                              whatsappNumber: val,
-                              whatsappNotifications: isPhoneValid(val) ? editData.whatsappNotifications : false,
-                            });
-                            setFieldErrors(p => ({...p, whatsappNumber: validateOptionalPhone(val) || undefined}));
-                          }}
-                          className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white' : 'bg-gray-100 border-gray-300 text-gray-900'} ${fieldErrors.whatsappNumber ? 'border-red-500' : ''}`}
-                          placeholder="+1 (555) 123-4567"
-                        />
-                        {fieldErrors.whatsappNumber && <p className="mt-1 text-xs text-red-500">{fieldErrors.whatsappNumber}</p>}
-                      </>
-                    )}
-                  </div>)}
-                  {/* WhatsApp Notifications toggle */}
-                  {whatsappAvailable && (<div className="flex items-center justify-between">
-                    <div>
-                      <span className={`${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>{t.whatsappNotifications || 'WhatsApp Notifications'}</span>
-                      {!isPhoneValid(editData.whatsappNumber) && !isView && (
-                        <p className={`text-xs mt-0.5 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-                          {editData.whatsappNumber ? 'Enter a valid WhatsApp number' : 'Enter a WhatsApp number first'}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      role="switch" aria-checked={!!((editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)))}
-                      type="button"
-                      disabled={isView || !isPhoneValid(editData.whatsappNumber)}
-                      onClick={() => {
-                        if (!isPhoneValid(editData.whatsappNumber)) return;
-                        setEditData({...editData, whatsappNotifications: !editData.whatsappNotifications});
-                      }}
-                      className="inline-flex shrink-0 items-center transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:opacity-50"
-                    >
-                      {(editData.whatsappNotifications && isPhoneValid(editData.whatsappNumber)) ? <ToggleRight className="w-6 h-6 text-green-400" /> : <ToggleLeft className="w-6 h-6 text-gray-400" />}
-                    </button>
-                  </div>)}
                 </div>
               </div>
             </div>
