@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Importing Data - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>📥 Importing Data</h1><p>Moving from another system</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#import-steps">Importing a File</a></li><li><a href="#import-order">Import in This Order</a></li><li><a href="#import-sample">Removing Sample Data</a></li><li><a href="#import-api">Importing from Another System</a></li><li><a href="#import-tips">Best Practices</a></li></ul>
+<h2 id="import-steps">Importing a File</h2>
+<p>Only administrators can import.</p>
+<ol>
+<li>Go to <strong>Settings → Import Data</strong>
+</li>
+<li>Download the template for what you want to import, as CSV or Excel. One workbook holds all of them
+</li>
+<li>Fill it in. Keep the column names; columns marked * are required
+</li>
+<li>Choose the file. AureonCare checks every row and saves nothing yet
+</li>
+<li>Fix the problems listed by row and column, then choose the file again
+</li>
+<li>Click <strong>Import</strong>
+</li></ol>
+<p>An import is <strong>all or nothing</strong>: if one row has a problem, no rows are saved.</p>
+<h2 id="import-order">Import in This Order</h2>
+<div style="overflow-x:auto"><table><tr><th>Order</th><th>What</th><th>Matched on</th></tr>
+<tr><td>1</td><td>Suppliers</td><td>Name</td></tr>
+<tr><td>2</td><td>Products &amp; stock</td><td>SKU</td></tr>
+<tr><td>3</td><td>Services with prices</td><td>Name</td></tr>
+<tr><td>4</td><td>Insurers</td><td>Payer ID</td></tr>
+<tr><td>5</td><td>Patients</td><td>MRN</td></tr>
+<tr><td>6</td><td>Appointments</td><td>Patient and start time</td></tr>
+</table></div>
+<ul>
+<li>Importing the same file twice adds nothing twice
+</li>
+<li>Empty cells never erase what you already have
+</li>
+<li><strong>Opening stock</strong> is set only when a product is created
+</li>
+<li>Up to 5,000 rows per file
+</li>
+<li>Imported patients are not invited to the portal. Invite them when you are ready
+</li></ul>
+<h2 id="import-sample">Removing Sample Data</h2>
+<p>If you started with sample data, this page shows it and removes it with one click. Your own records are not touched.</p>
+<h2 id="import-api">Importing from Another System</h2>
+<p>Create an API key on the same page to send data on a schedule. The key can only import; it cannot read records. Copy it straight away, because it is shown once. <strong>Revoke</strong> a key you no longer use.</p>
+<h2 id="import-tips">Best Practices</h2>
+<ul>
+<li>✅ Try ten rows before you send ten thousand
+</li>
+<li>✅ Remove sample data before you add real patients
+</li>
+<li>✅ Write dates as YYYY-MM-DD
+</li>
+<li>❌ Do not email patient spreadsheets. Delete them from your computer afterwards
+</li></ul>
+<h2>Related guides</h2><ul><li><a href="practice-setup.html">Practice Setup Wizard</a></li><li><a href="inventory.html">Inventory</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Importing Data</p></footer>
+    </div>
+</body>
+</html>

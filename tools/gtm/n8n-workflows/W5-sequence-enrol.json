@@ -1,0 +1,112 @@
+{
+  "name": "W5 Sequence enrolment (Twenty to Listmonk)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "e5000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "days", "daysInterval": 1, "triggerAtHour": 9 } ] }
+      },
+      "id": "e5000000-0000-4000-8000-000000000002",
+      "name": "Daily 09:00 (disabled)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 200],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/people",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "filter", "value": "enrolmentStatus[eq]:\"ready\"" },
+            { "name": "limit", "value": "20" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "e5000000-0000-4000-8000-000000000003",
+      "name": "Twenty People Ready",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Map market + specialty to the Listmonk list id. Fill LIST_MAP with the ids from Listmonk (Lists page).\n// Unmapped combinations get listId null and are skipped.\nconst LIST_MAP = {\n  'UK|dental': null,\n  'UK|physio': null,\n  'UK|mental_health': null,\n  'DE|physio': null,\n  'US|chiro': null\n};\nconst people = $input.first().json.data?.people ?? [];\nreturn people.map(p => {\n  const key = (p.market || '') + '|' + (p.specialty || '');\n  const email = p.emails?.primaryEmail;\n  return { json: {\n    twentyPersonId: p.id,\n    email,\n    name: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' '),\n    market: p.market,\n    specialty: p.specialty,\n    practiceType: p.practiceType,\n    lawfulBasis: p.lawfulBasis,\n    consentStatus: p.consentStatus,\n    suppressed: p.suppressed === true,\n    listId: LIST_MAP[key] ?? null\n  }};\n}).filter(i => i.json.email && i.json.listId !== null);"
+      },
+      "id": "e5000000-0000-4000-8000-000000000004",
+      "name": "Map Market to List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 100]
+    },
+    {
+      "parameters": {
+        "workflowId": { "__rl": true, "mode": "id", "value": "REPLACE_W3_WORKFLOW_ID" },
+        "options": {}
+      },
+      "id": "e5000000-0000-4000-8000-000000000005",
+      "name": "Consent Gate (W3)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [720, 100]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose" },
+          "conditions": [
+            { "id": "e5000000-0000-4000-8000-000000000011", "leftValue": "={{ $json.allowed }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true", "singleValue": true } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e5000000-0000-4000-8000-000000000006",
+      "name": "Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [960, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:9000/api/subscribers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ email: $json.email, name: $json.name, status: 'enabled', lists: [Number($json.listId)], preconfirm_subscriptions: false, attribs: { twentyPersonId: $json.twentyPersonId, market: $json.market, specialty: $json.specialty } }) }}",
+        "options": {}
+      },
+      "id": "e5000000-0000-4000-8000-000000000007",
+      "name": "Listmonk Add Subscriber",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 0],
+      "credentials": { "httpBasicAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Listmonk GTM" } }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [ [ { "node": "Twenty People Ready", "type": "main", "index": 0 } ] ] },
+    "Daily 09:00 (disabled)": { "main": [ [ { "node": "Twenty People Ready", "type": "main", "index": 0 } ] ] },
+    "Twenty People Ready": { "main": [ [ { "node": "Map Market to List", "type": "main", "index": 0 } ] ] },
+    "Map Market to List": { "main": [ [ { "node": "Consent Gate (W3)", "type": "main", "index": 0 } ] ] },
+    "Consent Gate (W3)": { "main": [ [ { "node": "Allowed?", "type": "main", "index": 0 } ] ] },
+    "Allowed?": { "main": [ [ { "node": "Listmonk Add Subscriber", "type": "main", "index": 0 } ], [] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}

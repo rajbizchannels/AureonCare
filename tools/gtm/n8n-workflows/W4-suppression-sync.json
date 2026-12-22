@@ -1,0 +1,116 @@
+{
+  "name": "W4 Suppression sync (Listmonk to Twenty)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "d4000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [ { "field": "minutes", "minutesInterval": 15 } ] }
+      },
+      "id": "d4000000-0000-4000-8000-000000000002",
+      "name": "Every 15 Minutes (disabled)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 200],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:9000/api/subscribers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "query", "value": "subscribers.status='blocklisted'" },
+            { "name": "per_page", "value": "100" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d4000000-0000-4000-8000-000000000003",
+      "name": "Listmonk Blocklisted",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 100],
+      "credentials": { "httpBasicAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Listmonk GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per blocklisted email. Listmonk returns data.results.\nconst results = $input.first().json.data?.results ?? [];\nreturn results.map(s => ({ json: { email: s.email, listmonkId: s.id } }));"
+      },
+      "id": "d4000000-0000-4000-8000-000000000004",
+      "name": "List Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 100]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/people",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "filter", "value": "={{ 'emails.primaryEmail[eq]:\"' + $json.email + '\"' }}" },
+            { "name": "limit", "value": "1" }
+          ]
+        },
+        "options": { "response": { "response": { "neverError": true } } }
+      },
+      "id": "d4000000-0000-4000-8000-000000000005",
+      "name": "Twenty Find Person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pair each person found in Twenty with its blocklisted email.\nconst emails = $('List Emails').all();\nconst found = $input.all();\nconst out = [];\nfound.forEach((f, i) => {\n  const person = f.json.data?.people?.[0];\n  if (person && emails[i]) out.push({ json: { twentyPersonId: person.id, email: emails[i].json.email } });\n});\nreturn out;"
+      },
+      "id": "d4000000-0000-4000-8000-000000000006",
+      "name": "Keep Matches",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 100]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:3000/rest/people/{{ $json.twentyPersonId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ suppressed: true, suppressionReason: 'unsubscribed' }) }}",
+        "options": {}
+      },
+      "id": "d4000000-0000-4000-8000-000000000007",
+      "name": "Twenty Mark Suppressed",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1200, 100],
+      "credentials": { "httpHeaderAuth": { "id": "REPLACE_AFTER_IMPORT", "name": "Twenty GTM" } }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [ [ { "node": "Listmonk Blocklisted", "type": "main", "index": 0 } ] ] },
+    "Every 15 Minutes (disabled)": { "main": [ [ { "node": "Listmonk Blocklisted", "type": "main", "index": 0 } ] ] },
+    "Listmonk Blocklisted": { "main": [ [ { "node": "List Emails", "type": "main", "index": 0 } ] ] },
+    "List Emails": { "main": [ [ { "node": "Twenty Find Person", "type": "main", "index": 0 } ] ] },
+    "Twenty Find Person": { "main": [ [ { "node": "Keep Matches", "type": "main", "index": 0 } ] ] },
+    "Keep Matches": { "main": [ [ { "node": "Twenty Mark Suppressed", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "active": false
+}
