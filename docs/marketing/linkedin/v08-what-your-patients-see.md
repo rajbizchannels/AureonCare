@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 08
 
 **Based on:** Video 8, *What your patients see*
-(`docs/demo/video-library/wave1/v08-what-your-patients-see.*`, 1:55)
+(`docs/demo/video-library/wave1/v08-what-your-patients-see.*`, 1:56)
 **Video reference:** https://youtu.be/Amf1rgmKgSg
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
@@ -10,14 +10,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is set.** It appears twice in the body and once in the
-> announcement post. The `?si=` parameter has been stripped, as in issues 02
-> and 03 — that is a share-attribution token tied to whoever copied the link;
-> it does not affect playback and does not belong in published copy.
->
-> The link has **not** been opened from here. `youtu.be` is blocked by this
-> environment's network policy, so its title could not be read back. Confirm
-> it resolves to *What Your Patients See in the Portal* before publishing.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *What Your Patients See in the Portal*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 > **This is the last issue of Wave 1.** Its closing section therefore wraps the
 > series rather than teeing up a next issue in the usual way. Wave 2 covers
@@ -202,7 +198,7 @@ Attach `assets/v08/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the link resolves to *What Your Patients See in the Portal* |
+| 1 | Video link is set and verified — no action |
 | 2 | Replace "preferential terms" with the actual offer, if there is one |
 | 3 | Check the series list in "That is the series" matches what is public |
 | 4 | Paste title, cover `v08/01-cover.png`, and the body blocks in order |
@@ -240,7 +236,7 @@ problem list in plain terms with the date each was made, Prescriptions listing
 what is active with the dose and refills remaining, Records being the visit
 notes saved in the chart with the instruction to write them knowing the patient
 will read them, and Forms Requested being where intake and consent forms land
-and arriving back on the chart once completed. The 1:55 runtime and the position
+and arriving back on the chart once completed. The 1:56 runtime and the position
 as video 8 of 8 come from the metadata file; the Wave 2 subjects come from
 `docs/demo/VIDEO_LIBRARY_PLAN.md` and the Wave 2 script filenames.
 
@@ -248,4 +244,6 @@ The "four minutes instead of one" phone-call framing, the claim that the
 commonest reason to ring a practice is to ask something already told, and the
 "twenty minutes as a desk" suggestion are editorial illustration, not measured
 findings, and are worded so they cannot be read as data. The eighteen-minute
-series total is from the Wave 1 upload copy (17:50). No statistics are quoted.
+series total is the sum of the published durations YouTube reports (18:18),
+not the 17:50 in the Wave 1 upload copy, which predates the current cuts. No
+statistics are quoted.

@@ -1,8 +1,8 @@
 # LinkedIn newsletter — Issue 01
 
 **Based on:** Video 1, *Find your way around AureonCare*
-(`docs/demo/video-library/wave1/v01-find-your-way-around-aureoncare.*`, 2:21)
-**Video reference:** `[ YouTube URL for video 1 — not yet supplied ]`
+(`docs/demo/video-library/wave1/v01-find-your-way-around-aureoncare.*`, 2:42)
+**Video reference:** https://youtu.be/sIyC7a0o5H0
 **Call to action:** https://app.aureoncare.tech
 
 Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, no
@@ -123,7 +123,7 @@ Onboarding cost is not paid once. It is paid per person, forever — every new h
 
 So the first video in our Getting Started series does not tour features. It teaches the model: three panes, one search box, a top bar that does not move. Two minutes, with chapters and proper subtitles, so it can be watched at a desk with the sound off before a shift starts.
 
-It is video 1 of 8. The other seven cover registering a patient, booking an appointment, reading your day on the dashboard, documenting a visit, running a telehealth call, creating and submitting a claim, and what your patients see in their own portal. Under eighteen minutes for the set.
+It is video 1 of 8. The other seven cover registering a patient, booking an appointment, reading your day on the dashboard, documenting a visit, running a telehealth call, creating and submitting a claim, and what your patients see in their own portal. Just over eighteen minutes for the set.
 
 Where to start, by role:
 
@@ -148,7 +148,7 @@ Paste at the very bottom, after the body:
 ```
 Try it on a workspace of your own: https://app.aureoncare.tech
 
-Watch the full two-minute tour: [ VIDEO 1 LINK ]
+Watch the full two-minute tour: https://youtu.be/sIyC7a0o5H0
 
 We are opening AureonCare to our first clinics and hospitals, and early partners get preferential terms along with direct access to the team building it. If that is you, start at https://app.aureoncare.tech or reply to this issue and we will take it from there.
 
@@ -157,10 +157,8 @@ The full Getting Started series is on our channel: https://youtube.com/@aureonca
 Subscribe to Running the Practice for a new walkthrough each month.
 ```
 
-> The video link is still a placeholder. Wave 1 is unlisted on YouTube until the
-> playlist is complete — see `docs/demo/video-library/wave1/YOUTUBE_UPLOAD_COPY.md`.
-> Publish this issue only once video 1 is public, and swap in the real URL first.
-> The `app.aureoncare.tech` link is live and matches every later issue.
+> The video link is set and verified. The `app.aureoncare.tech` link is
+> live and matches every other issue.
 
 ### Hashtags
 
@@ -205,7 +203,7 @@ Attach `assets/v01/01-cover.png` to the post.
 | 3 | Confirm video 1 is public on YouTube; take its URL |
 | 4 | Paste title, cover `v01/01-cover.png`, and the body blocks in order |
 | 5 | Upload `02`–`06` at the five marked insertion points |
-| 6 | Replace `[ VIDEO 1 LINK ]` with the real URL |
+| 6 | Replace `https://youtu.be/sIyC7a0o5H0` with the real URL |
 | 7 | Apply `Heading 2` to the four section headings, bold the first line |
 | 8 | Publish, then post the announcement with `v01/01-cover.png` attached |
 
@@ -232,5 +230,7 @@ NODE_PATH=$(npm root -g) node docs/marketing/linkedin/build-assets.js v01
 Every claim in the body traces to the video or its script — the three panes and
 the `workspace ▸ module` convention, universal search across patients,
 appointments, claims and tasks, the bell, contextual help, the theme switch and
-the assistant, the 2:21 runtime, and the eight-video / 17:50 series shape. No
+the assistant, and the eight-video series shape. Runtimes are the durations
+YouTube reports for the published videos (2:42 here, 18:18 across Wave 1), not
+the figures in the repository, which disagree with each other. No
 statistics are quoted, because none in the source material are ours to quote.

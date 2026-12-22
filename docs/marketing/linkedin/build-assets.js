@@ -255,7 +255,7 @@ const v01 = {
     'Pane 1 is the workspace, pane 2 the module, pane 3 the work',
     'Universal search jumps to a patient, appointment or claim',
     'Notifications, help and the theme switch live in the top bar',
-  ], 'Video 1 of 8 &nbsp;&middot;&nbsp; 2 min 21 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 1 of 8 &nbsp;&middot;&nbsp; 2 min 42 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Walk the three panes in a workspace of your own.') },
@@ -317,7 +317,7 @@ const v02 = {
     'Patients &#9656; Electronic Health Records &#9656; New Patient',
     'Insurance drives claims; email drives the portal; the MRN is automatic',
     'Search by name, MRN, email or phone to find the record again',
-  ], 'Video 2 of 8 &nbsp;&middot;&nbsp; 2 min 25 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 2 of 8 &nbsp;&middot;&nbsp; 2 min 26 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Register your first patient in your own workspace.') },
@@ -374,7 +374,7 @@ const v03 = {
     'Scheduling &#9656; Calendar &#9656; New Appointment',
     'The type sets the duration and marks a visit as telehealth',
     'Day, week and list show the same appointments three ways',
-  ], 'Video 3 of 8 &nbsp;&middot;&nbsp; 2 min 24 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 3 of 8 &nbsp;&middot;&nbsp; 2 min 25 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Book your first appointment in your own workspace.') },
@@ -429,7 +429,7 @@ const v04 = {
     'Home &#9656; Dashboard is the practice at a glance',
     'Each tile counts something live, not a report you run',
     'Click a card and you land in the module, ready to work',
-  ], 'Video 4 of 8 &nbsp;&middot;&nbsp; 1 min 48 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 4 of 8 &nbsp;&middot;&nbsp; 1 min 49 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Read your own day on your own dashboard.') },
@@ -487,7 +487,7 @@ const v05 = {
     'Patients &#9656; Patient History is the chart across every visit',
     'Read allergies, diagnoses and previous records before you write',
     'What you save reaches the care team and the patient&rsquo;s portal',
-  ], 'Video 5 of 8 &nbsp;&middot;&nbsp; 2 min 19 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 5 of 8 &nbsp;&middot;&nbsp; 2 min 20 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Open a chart and document a visit in your own workspace.') },
@@ -534,7 +534,7 @@ const v06 = {
     'Clinical &#9656; Telehealth, with the connected platform named in the banner',
     'A session built from a booking already has the patient, provider and time',
     'Attach consent before the call; Instant covers the unplanned',
-  ], 'Video 6 of 8 &nbsp;&middot;&nbsp; 2 min 18 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 6 of 8 &nbsp;&middot;&nbsp; 2 min 19 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Create a telehealth session in your own workspace.') },
@@ -594,7 +594,7 @@ const v07 = {
     'Billing &#9656; Claims is the money pipeline, read by status',
     'Pick the patient and the claim inherits their insurance',
     'Code it, check it as a draft, then Submit EDI 837',
-  ], 'Video 7 of 8 &nbsp;&middot;&nbsp; 2 min 20 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 7 of 8 &nbsp;&middot;&nbsp; 2 min 21 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Build and submit a claim in your own workspace.') },
@@ -671,7 +671,7 @@ const v08 = {
     'The portal is the patient&rsquo;s own app, not a staff preview',
     'They see appointments, diagnoses, prescriptions and your records',
     'Forms requested there come back onto the chart once completed',
-  ], 'Video 8 of 8 &nbsp;&middot;&nbsp; 1 min 55 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
+  ], 'Video 8 of 8 &nbsp;&middot;&nbsp; 1 min 56 s &nbsp;&middot;&nbsp; AureonCare Getting Started') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'See the portal from your patients&rsquo; side, in your own workspace.') },
@@ -739,7 +739,7 @@ const v09 = {
     'Billing &#9656; Pre-Authorizations, read by status',
     'Describe the service in the payer&rsquo;s language; the diagnosis says why',
     'Approval returns a number &mdash; put it on the claim or the claim is denied',
-  ], 'Wave 2, video 1 of 8 &nbsp;&middot;&nbsp; 2 min 31 s &nbsp;&middot;&nbsp; AureonCare') },
+  ], 'Wave 2, video 1 of 8 &nbsp;&middot;&nbsp; 2 min 32 s &nbsp;&middot;&nbsp; AureonCare') },
 
   '06-cta.png': { w: 1200, h: 675, html: () => ctaCard(
     'Raise a pre-authorization in your own workspace.') },

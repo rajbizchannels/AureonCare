@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 02
 
 **Based on:** Video 2, *Register a new patient*
-(`docs/demo/video-library/wave1/v02-register-a-new-patient.*`, 2:25)
+(`docs/demo/video-library/wave1/v02-register-a-new-patient.*`, 2:26)
 **Video reference:** https://youtu.be/o63zQ53LEow
 **Call to action:** https://app.aureoncare.tech
 
@@ -9,14 +9,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **Two things to confirm before publishing.**
-> 1. The YouTube link above was supplied for this issue and is used as the
->    Video 2 reference throughout. It has not been opened or verified from here —
->    check it resolves to *Register a New Patient* and not another video in the
->    series before this goes out.
-> 2. The `?si=` parameter has been stripped. That is a share-attribution token
->    tied to whoever copied the link; it does not affect playback and does not
->    belong in published copy.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Register a New Patient (Step by Step)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 ---
 
@@ -166,7 +162,7 @@ Attach `assets/v02/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the YouTube link resolves to *Register a New Patient* |
+| 1 | Video link is set and verified — no action |
 | 2 | Paste title, cover `v02/01-cover.png`, and the body blocks in order |
 | 3 | Upload `02`–`06` at the five marked insertion points |
 | 4 | Apply `Heading 2` to the four section headings, bold the first line |
@@ -197,7 +193,7 @@ Every claim in the body traces to the video or its script: the four form
 sections, insurance driving claims and a blank field billing as self-pay, the
 email address being the portal invitation, the MRN being generated on save, the
 confirmation step before the record is written, search accepting name / MRN /
-email / phone, the 2:25 runtime and the position as video 2 of 8. No statistics
+email / phone, the 2:26 runtime and the position as video 2 of 8. No statistics
 are quoted, because none in the source material are ours to quote — the opening
 line about denied claims is framed as an observation about causation, not as a
 measured rate.

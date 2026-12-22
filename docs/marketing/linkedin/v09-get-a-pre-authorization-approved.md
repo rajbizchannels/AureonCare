@@ -1,7 +1,7 @@
 # LinkedIn newsletter — Issue 09
 
 **Based on:** Video 9, *Get a pre-authorization approved*
-(`docs/demo/video-library/wave2/v09-get-a-pre-authorization-approved.*`, 2:31)
+(`docs/demo/video-library/wave2/v09-get-a-pre-authorization-approved.*`, 2:32)
 **Video reference:** https://youtu.be/biesDHsSbeM
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
@@ -10,22 +10,20 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **Two things to confirm before this publishes.**
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Get a Pre-Authorization Approved*. The `?si=`
+> share token is not used — it is a share-attribution token tied to whoever
+> copied a link, and does not belong in published copy.
 >
-> 1. **The video link was supplied without naming its video.** It arrived in the
->    same breath as the request for this issue, so it is used here as Video 9.
->    It has **not** been opened from here — `youtu.be` is blocked by this
->    environment's network policy — so confirm it resolves to *Get a
->    Pre-Authorization Approved* before publishing. The `?si=` share token has
->    been stripped, as on issues 02, 03 and 08.
->
-> 2. **The runtime is contested in the repository.** The per-video metadata file
->    says **2:31**; the Wave 2 playlist description in
->    `docs/demo/video-library/wave2/YOUTUBE_UPLOAD_COPY.md` says **2:14**. The
->    subtitle file's last cue ends at 2:27 and runs on for about nine seconds
->    after it, which corroborates the metadata. **2:31 is used below.** One of
->    those two files is wrong and should be corrected at source — the playlist
->    total of 19:45 is built from the smaller figures.
+> **The runtime is settled: 2:32**, the duration YouTube reports for the
+> published video. Neither repository figure was right. The per-video metadata
+> says 2:31 — one second low, because it truncates the encoded length where
+> YouTube rounds up; that pattern holds for all nine videos checked. The Wave 2
+> playlist description in `docs/demo/video-library/wave2/YOUTUBE_UPLOAD_COPY.md`
+> says 2:14, which is not a rounding difference but a stale figure from an
+> earlier cut. Every issue in this newsletter now quotes the published duration,
+> because that is the number a reader can check. See the README for what still
+> needs correcting in `docs/demo`.
 
 > **This is the first issue of Wave 2.** The series changes character here: Wave
 > 1 taught a new clinic the product, Wave 2 is for people who already use it and
@@ -209,7 +207,7 @@ Attach `assets/v09/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the link resolves to *Get a Pre-Authorization Approved* |
+| 1 | Video link is set and verified — no action |
 | 2 | Settle the 2:31 / 2:14 runtime conflict at source, and match it here |
 | 3 | Replace "preferential terms" with the actual offer, if there is one |
 | 4 | Paste title, cover `v09/01-cover.png`, and the body blocks in order |
