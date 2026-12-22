@@ -2,7 +2,7 @@
 
 **Based on:** Video 7, *Create and submit a claim*
 (`docs/demo/video-library/wave1/v07-create-and-submit-a-claim.*`, 2:20)
-**Video reference:** `[ YouTube URL for video 7 — not yet supplied ]`
+**Video reference:** https://youtu.be/BSADZ4-Lm_8
 **Call to action:** https://app.aureoncare.tech — plus the founding-partner block
 (see *The onboarding CTA* in the README; the wording is shared across issues)
 
@@ -10,9 +10,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is a placeholder.** The body carries `[ VIDEO 7 LINK ]` at
-> three points, plus one in the announcement post — replace all four before
-> publishing, and strip any `?si=` share token as in the earlier issues.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Create and Submit an Insurance Claim*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 > **Coding claims is regulated territory.** This issue describes what the
 > product does — codes are searched rather than typed from memory, payers check
@@ -55,7 +56,7 @@ Which is why billing is less about typing and more about whether the record you 
 
 This issue walks the claim from the visit to the clearinghouse. Watch it first, it is just over two minutes:
 
-[ VIDEO 7 LINK ]
+https://youtu.be/BSADZ4-Lm_8
 ```
 
 **→ Insert `assets/v07/02-four-statuses.png` here.**
@@ -121,7 +122,7 @@ That is the argument for watching this one as a whole practice rather than leavi
 
 The full walkthrough is here:
 
-[ VIDEO 7 LINK ]
+https://youtu.be/BSADZ4-Lm_8
 
 It has chapters and a proper subtitle track.
 
@@ -181,7 +182,7 @@ Issue 07 of Running the Practice walks a claim from the visit to the clearinghou
 
 Just over two minutes:
 
-[ VIDEO 7 LINK ]
+https://youtu.be/BSADZ4-Lm_8
 
 We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
@@ -202,7 +203,7 @@ Attach `assets/v07/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Replace all four `[ VIDEO 7 LINK ]` placeholders with the real URL |
+| 1 | Video link is set and verified — no action |
 | 2 | Replace "preferential terms" with the actual offer, if there is one |
 | 3 | Paste title, cover `v07/01-cover.png`, and the body blocks in order |
 | 4 | Upload `02`–`06` at the five marked insertion points |

@@ -10,14 +10,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is set.** It appears twice in the body and once in the
-> announcement post. The `?si=` parameter has been stripped, as in issues 02
-> and 03 — that is a share-attribution token tied to whoever copied the link;
-> it does not affect playback and does not belong in published copy.
->
-> The link has **not** been opened from here. `youtu.be` is blocked by this
-> environment's network policy, so its title could not be read back. Confirm
-> it resolves to *What Your Patients See in the Portal* before publishing.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *What Your Patients See in the Portal*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 > **This is the last issue of Wave 1.** Its closing section therefore wraps the
 > series rather than teeing up a next issue in the usual way. Wave 2 covers
@@ -202,7 +198,7 @@ Attach `assets/v08/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the link resolves to *What Your Patients See in the Portal* |
+| 1 | Video link is set and verified — no action |
 | 2 | Replace "preferential terms" with the actual offer, if there is one |
 | 3 | Check the series list in "That is the series" matches what is public |
 | 4 | Paste title, cover `v08/01-cover.png`, and the body blocks in order |

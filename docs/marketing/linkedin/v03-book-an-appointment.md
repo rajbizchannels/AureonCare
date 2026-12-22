@@ -9,19 +9,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **Two notes on the video link.**
-> 1. It appears **four times** in reader-facing copy by design — near the top as
->    an invitation to watch first, in the middle of the booking section, at the
->    end of the body, and in the announcement post. The reader is asked each time
->    to watch it for the fuller picture, because a still image cannot show the
->    duration snapping to the appointment type.
-> 2. The `?si=` parameter has been stripped, as in Issue 02. That is a
->    share-attribution token tied to whoever copied the link; it does not affect
->    playback and does not belong in published copy. Say the word if you want it
->    restored.
->
-> The link has not been opened from here — confirm it resolves to *Book an
-> Appointment* before this goes out.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Book an Appointment (Calendar Basics)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 **On LinkedIn embeds:** LinkedIn does not embed a playable YouTube player inside
 an article body. A pasted URL on its own line renders as a preview card with a
@@ -192,7 +183,7 @@ Attach `assets/v03/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the YouTube link resolves to *Book an Appointment* |
+| 1 | Video link is set and verified — no action |
 | 2 | Paste title, cover `v03/01-cover.png`, and the body blocks in order |
 | 3 | Upload `02`–`06` at the five marked insertion points |
 | 4 | Check each YouTube URL sits alone on its line so it renders as a preview card |

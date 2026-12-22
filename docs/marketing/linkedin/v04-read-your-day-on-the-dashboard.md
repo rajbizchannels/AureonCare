@@ -2,17 +2,17 @@
 
 **Based on:** Video 4, *Read your day on the dashboard*
 (`docs/demo/video-library/wave1/v04-read-your-day-on-the-dashboard.*`, 1:48)
-**Video reference:** `[ YouTube URL for video 4 — not yet supplied ]`
+**Video reference:** https://youtu.be/gAECmyjgbDo
 **Call to action:** https://app.aureoncare.tech
 
 Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, no
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is a placeholder.** Issues 02 and 03 were given their YouTube
-> URLs directly; nothing has been supplied for video 4. The body carries
-> `[ VIDEO 4 LINK ]` at three points — replace all three before publishing, and
-> strip any `?si=` share token as in the previous issues.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Read Your Day on the Dashboard (1 Minute)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 **On LinkedIn embeds:** LinkedIn does not embed a playable YouTube player inside
 an article body. A pasted URL on its own line renders as a preview card with a
@@ -50,7 +50,7 @@ AureonCare's dashboard is built the other way round — as the place the day sta
 
 Watch it first, it is under two minutes:
 
-[ VIDEO 4 LINK ]
+https://youtu.be/gAECmyjgbDo
 ```
 
 **→ Insert `assets/v04/02-four-tiles.png` here.**
@@ -108,7 +108,7 @@ This is the shortest video in the series — under two minutes — and it is the
 
 The full walkthrough is here:
 
-[ VIDEO 4 LINK ]
+https://youtu.be/gAECmyjgbDo
 
 It has chapters and a proper subtitle track, so you can skim to the step you need or follow it with the sound off at the desk.
 
@@ -162,7 +162,7 @@ Issue 04 of Running the Practice is about a dashboard built the other way round 
 
 Under two minutes, and worth watching as a team:
 
-[ VIDEO 4 LINK ]
+https://youtu.be/gAECmyjgbDo
 
 We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
@@ -183,7 +183,7 @@ Attach `assets/v04/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Replace all three `[ VIDEO 4 LINK ]` placeholders with the real URL |
+| 1 | Video link is set and verified — no action |
 | 2 | Paste title, cover `v04/01-cover.png`, and the body blocks in order |
 | 3 | Upload `02`–`06` at the five marked insertion points |
 | 4 | Check each YouTube URL sits alone on its line so it renders as a preview card |

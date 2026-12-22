@@ -2,16 +2,17 @@
 
 **Based on:** Video 6, *Run a telehealth visit*
 (`docs/demo/video-library/wave1/v06-run-a-telehealth-visit.*`, 2:18)
-**Video reference:** `[ YouTube URL for video 6 — not yet supplied ]`
+**Video reference:** https://youtu.be/k-x9QZv1rOY
 **Call to action:** https://app.aureoncare.tech
 
 Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, no
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is a placeholder.** The body carries `[ VIDEO 6 LINK ]` at
-> three points, plus one in the announcement post — replace all four before
-> publishing, and strip any `?si=` share token as in the earlier issues.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Run a Telehealth Visit (Start to Finish)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 > **Google Meet is named as an example, not a commitment.** The video shows a
 > Meet-connected demo environment and the narration says "here, Google Meet".
@@ -55,7 +56,7 @@ Five years on, a lot of clinics are still doing exactly that — and paying for 
 
 This issue is about running a virtual visit from inside the record instead of alongside it. Watch it first, it is just over two minutes:
 
-[ VIDEO 6 LINK ]
+https://youtu.be/k-x9QZv1rOY
 ```
 
 **→ Insert `assets/v06/02-from-the-booking.png` here.**
@@ -111,7 +112,7 @@ So this is worth watching as a group — front desk, clinicians and whoever admi
 
 The full walkthrough is here:
 
-[ VIDEO 6 LINK ]
+https://youtu.be/k-x9QZv1rOY
 
 It has chapters and a proper subtitle track.
 
@@ -163,7 +164,7 @@ Issue 06 of Running the Practice is about running the visit from inside the reco
 
 Just over two minutes, and worth watching as a team:
 
-[ VIDEO 6 LINK ]
+https://youtu.be/k-x9QZv1rOY
 
 We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
@@ -184,7 +185,7 @@ Attach `assets/v06/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Replace all four `[ VIDEO 6 LINK ]` placeholders with the real URL |
+| 1 | Video link is set and verified — no action |
 | 2 | Confirm the Google Meet wording matches what the product actually supports |
 | 3 | Paste title, cover `v06/01-cover.png`, and the body blocks in order |
 | 4 | Upload `02`–`06` at the five marked insertion points |

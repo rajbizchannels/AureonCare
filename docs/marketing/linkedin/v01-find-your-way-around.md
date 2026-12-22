@@ -2,7 +2,7 @@
 
 **Based on:** Video 1, *Find your way around AureonCare*
 (`docs/demo/video-library/wave1/v01-find-your-way-around-aureoncare.*`, 2:21)
-**Video reference:** `[ YouTube URL for video 1 — not yet supplied ]`
+**Video reference:** https://youtu.be/sIyC7a0o5H0
 **Call to action:** https://app.aureoncare.tech
 
 Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, no
@@ -148,7 +148,7 @@ Paste at the very bottom, after the body:
 ```
 Try it on a workspace of your own: https://app.aureoncare.tech
 
-Watch the full two-minute tour: [ VIDEO 1 LINK ]
+Watch the full two-minute tour: https://youtu.be/sIyC7a0o5H0
 
 We are opening AureonCare to our first clinics and hospitals, and early partners get preferential terms along with direct access to the team building it. If that is you, start at https://app.aureoncare.tech or reply to this issue and we will take it from there.
 
@@ -157,10 +157,8 @@ The full Getting Started series is on our channel: https://youtube.com/@aureonca
 Subscribe to Running the Practice for a new walkthrough each month.
 ```
 
-> The video link is still a placeholder. Wave 1 is unlisted on YouTube until the
-> playlist is complete — see `docs/demo/video-library/wave1/YOUTUBE_UPLOAD_COPY.md`.
-> Publish this issue only once video 1 is public, and swap in the real URL first.
-> The `app.aureoncare.tech` link is live and matches every later issue.
+> The video link is set and verified. The `app.aureoncare.tech` link is
+> live and matches every other issue.
 
 ### Hashtags
 
@@ -205,7 +203,7 @@ Attach `assets/v01/01-cover.png` to the post.
 | 3 | Confirm video 1 is public on YouTube; take its URL |
 | 4 | Paste title, cover `v01/01-cover.png`, and the body blocks in order |
 | 5 | Upload `02`–`06` at the five marked insertion points |
-| 6 | Replace `[ VIDEO 1 LINK ]` with the real URL |
+| 6 | Replace `https://youtu.be/sIyC7a0o5H0` with the real URL |
 | 7 | Apply `Heading 2` to the four section headings, bold the first line |
 | 8 | Publish, then post the announcement with `v01/01-cover.png` attached |
 

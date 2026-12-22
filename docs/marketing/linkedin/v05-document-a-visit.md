@@ -2,16 +2,17 @@
 
 **Based on:** Video 5, *Document a visit*
 (`docs/demo/video-library/wave1/v05-document-a-visit.*`, 2:19)
-**Video reference:** `[ YouTube URL for video 5 — not yet supplied ]`
+**Video reference:** https://youtu.be/u2vAYWdMjNg
 **Call to action:** https://app.aureoncare.tech
 
 Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, no
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **The video link is a placeholder.** The body carries `[ VIDEO 5 LINK ]` at
-> three points, plus one in the announcement post — replace all four before
-> publishing, and strip any `?si=` share token as in the earlier issues.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Document a Patient Visit (Clinician Guide)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 **Audience note:** this is the first issue written for clinicians rather than the
 front desk. The register of the copy shifts with it — less "here is where the
@@ -52,7 +53,7 @@ That stopped being true the day patient portals arrived, and most documentation 
 
 This issue is the two-minute version of documenting a visit properly. Watch it first:
 
-[ VIDEO 5 LINK ]
+https://youtu.be/u2vAYWdMjNg
 ```
 
 **→ Insert `assets/v05/02-read-first.png` here.**
@@ -116,7 +117,7 @@ None of that takes longer. It mostly takes knowing, while you type, that there a
 
 The full walkthrough — opening the chart, reading before you write, recording measurements and history, and what appears in the portal afterwards — is here:
 
-[ VIDEO 5 LINK ]
+https://youtu.be/u2vAYWdMjNg
 
 It has chapters and a proper subtitle track.
 
@@ -170,7 +171,7 @@ Also one line that is not about efficiency at all. Read the allergies first. Alw
 
 Two-minute walkthrough:
 
-[ VIDEO 5 LINK ]
+https://youtu.be/u2vAYWdMjNg
 
 We are also opening AureonCare to our first clinics and hospitals, with preferential terms for early partners: https://app.aureoncare.tech
 
@@ -191,7 +192,7 @@ Attach `assets/v05/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Replace all four `[ VIDEO 5 LINK ]` placeholders with the real URL |
+| 1 | Video link is set and verified — no action |
 | 2 | Paste title, cover `v05/01-cover.png`, and the body blocks in order |
 | 3 | Upload `02`–`06` at the five marked insertion points |
 | 4 | Check each YouTube URL sits alone on its line so it renders as a preview card |

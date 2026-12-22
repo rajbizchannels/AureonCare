@@ -9,13 +9,13 @@ the new hire.
 
 | Issue | Source video | Video link | File |
 | --- | --- | --- | --- |
-| 01 | V01 — Find your way around AureonCare | *pending* | [`v01-find-your-way-around.md`](v01-find-your-way-around.md) |
+| 01 | V01 — Find your way around AureonCare | [`sIyC7a0o5H0`](https://youtu.be/sIyC7a0o5H0) | [`v01-find-your-way-around.md`](v01-find-your-way-around.md) |
 | 02 | V02 — Register a new patient | [`o63zQ53LEow`](https://youtu.be/o63zQ53LEow) | [`v02-register-a-new-patient.md`](v02-register-a-new-patient.md) |
 | 03 | V03 — Book an appointment | [`faMT4PZbVsY`](https://youtu.be/faMT4PZbVsY) | [`v03-book-an-appointment.md`](v03-book-an-appointment.md) |
-| 04 | V04 — Read your day on the dashboard | *pending* | [`v04-read-your-day-on-the-dashboard.md`](v04-read-your-day-on-the-dashboard.md) |
-| 05 | V05 — Document a visit | *pending* | [`v05-document-a-visit.md`](v05-document-a-visit.md) |
-| 06 | V06 — Run a telehealth visit | *pending* | [`v06-run-a-telehealth-visit.md`](v06-run-a-telehealth-visit.md) |
-| 07 | V07 — Create and submit a claim | *pending* | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
+| 04 | V04 — Read your day on the dashboard | [`gAECmyjgbDo`](https://youtu.be/gAECmyjgbDo) | [`v04-read-your-day-on-the-dashboard.md`](v04-read-your-day-on-the-dashboard.md) |
+| 05 | V05 — Document a visit | [`u2vAYWdMjNg`](https://youtu.be/u2vAYWdMjNg) | [`v05-document-a-visit.md`](v05-document-a-visit.md) |
+| 06 | V06 — Run a telehealth visit | [`k-x9QZv1rOY`](https://youtu.be/k-x9QZv1rOY) | [`v06-run-a-telehealth-visit.md`](v06-run-a-telehealth-visit.md) |
+| 07 | V07 — Create and submit a claim | [`BSADZ4-Lm_8`](https://youtu.be/BSADZ4-Lm_8) | [`v07-create-and-submit-a-claim.md`](v07-create-and-submit-a-claim.md) |
 | 08 | V08 — What your patients see | [`Amf1rgmKgSg`](https://youtu.be/Amf1rgmKgSg) | [`v08-what-your-patients-see.md`](v08-what-your-patients-see.md) |
 
 ### Wave 2 — Revenue and Clinical
@@ -87,8 +87,9 @@ either.
 Each issue also links its source video, on its own line so LinkedIn renders a
 preview card rather than blue text. From Issue 03 the link is repeated through
 the body with an explicit invitation to watch, rather than parked at the end.
-Video URLs are published without their `?si=` share token. Issues 01 and 04–07
-carry `[ VIDEO n LINK ]` placeholders until their URLs are supplied.
+Video URLs are published without their `?si=` share token. **Every issue's link
+is now set and verified** — each was resolved through the AureonCare channel and
+confirmed against the video title in its metadata file.
 
 **Named third parties need checking before publication.** Issue 06 mentions
 Google Meet, because the video's banner shows it. It is worded as the platform

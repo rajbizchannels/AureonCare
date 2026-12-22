@@ -9,14 +9,10 @@ Everything in a fenced block is **copy verbatim** into LinkedIn — no editing, 
 internal notes mixed in. Everything outside a fenced block is production notes
 for whoever publishes and does not get pasted anywhere.
 
-> **Two things to confirm before publishing.**
-> 1. The YouTube link above was supplied for this issue and is used as the
->    Video 2 reference throughout. It has not been opened or verified from here —
->    check it resolves to *Register a New Patient* and not another video in the
->    series before this goes out.
-> 2. The `?si=` parameter has been stripped. That is a share-attribution token
->    tied to whoever copied the link; it does not affect playback and does not
->    belong in published copy.
+> **The video link is set and verified.** Resolved through the AureonCare
+> channel and confirmed as *Register a New Patient (Step by Step)*. The
+> `?si=` share token is not used — it is a share-attribution token tied to
+> whoever copied a link, and does not belong in published copy.
 
 ---
 
@@ -166,7 +162,7 @@ Attach `assets/v02/01-cover.png` to the post.
 
 | Step | Detail |
 | --- | --- |
-| 1 | Confirm the YouTube link resolves to *Register a New Patient* |
+| 1 | Video link is set and verified — no action |
 | 2 | Paste title, cover `v02/01-cover.png`, and the body blocks in order |
 | 3 | Upload `02`–`06` at the five marked insertion points |
 | 4 | Apply `Heading 2` to the four section headings, bold the first line |
