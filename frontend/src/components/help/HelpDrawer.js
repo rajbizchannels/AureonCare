@@ -159,7 +159,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
                   Help & Documentation
                 </h2>
                 <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
-                  Version 1.1
+                  Version 1.7
                 </p>
               </div>
             </div>
@@ -429,7 +429,7 @@ const HelpDrawer = ({ theme, isOpen, onClose, currentContext, userRole, onOpenAI
             <span className="font-medium">Ask AI Assistant</span>
           </button>
           <p className={`text-center text-xs mt-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>
-            Press ESC to close • AureonCare v1.1
+            Press ESC to close • AureonCare v1.7
           </p>
         </div>
       </div>

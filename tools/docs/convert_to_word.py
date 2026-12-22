@@ -10,6 +10,11 @@ from docx.enum.style import WD_STYLE_TYPE
 import re
 from pathlib import Path
 
+def plain_cell(text):
+    """Table cell text without markdown marks."""
+    return re.sub(r'\*\*|`', '', text).replace('\\*', '*').strip()
+
+
 def parse_markdown_to_word(md_file, docx_file):
     """Convert markdown file to Word document with formatting"""
 
@@ -134,9 +139,9 @@ def parse_markdown_to_word(md_file, docx_file):
         # Handle numbered lists
         if re.match(r'^[\s]*\d+\.\s', line):
             indent_level = len(re.match(r'^[\s]*', line).group()) // 2
-            text = re.sub(r'^[\s]*\d+\.\s', '', line)
-            text = format_inline_markdown(text)
-            p = doc.add_paragraph(text, style='List Number')
+            # Keep the number as text: 'List Number' would count on through the whole document.
+            text = format_inline_markdown(line.strip())
+            p = doc.add_paragraph(text)
             p.paragraph_format.left_indent = Inches(0.25 * (indent_level + 1))
             apply_inline_formatting(p)
             i += 1
@@ -165,10 +170,10 @@ def parse_markdown_to_word(md_file, docx_file):
 
             if len(table_lines) >= 2:
                 # Parse table
-                header = [cell.strip() for cell in table_lines[0].split('|') if cell.strip()]
+                header = [plain_cell(cell) for cell in table_lines[0].strip().strip('|').split('|')]
                 rows = []
                 for table_line in table_lines[2:]:  # Skip separator line
-                    row = [cell.strip() for cell in table_line.split('|') if cell.strip()]
+                    row = [plain_cell(cell) for cell in table_line.strip().strip('|').split('|')]
                     if row:
                         rows.append(row)
 
@@ -181,8 +186,8 @@ def parse_markdown_to_word(md_file, docx_file):
                     for idx, cell_text in enumerate(header):
                         cell = table.rows[0].cells[idx]
                         cell.text = cell_text
-                        run = cell.paragraphs[0].runs[0]
-                        run.bold = True
+                        for run in cell.paragraphs[0].runs:
+                            run.bold = True
 
                     # Add rows
                     for row_idx, row_data in enumerate(rows):

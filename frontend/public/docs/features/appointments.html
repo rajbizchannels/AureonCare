@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>📅 Appointments</h1><p>Booking, reminders, fees and online booking</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#book">Booking an Appointment</a></li><li><a href="#recurring">Booking a Course of Sessions</a></li><li><a href="#calendar">Calendar and List</a></li><li><a href="#change-appointment">Changing or Cancelling</a></li><li><a href="#booking-requests">Booking Requests from the Public Page</a></li><li><a href="#reminders">Appointment Reminders</a></li><li><a href="#fees">Deposits, No-Show and Late-Cancellation Fees</a></li><li><a href="#appointment-types">Appointment Types</a></li><li><a href="#providers">Provider Scheduling</a></li><li><a href="#provider-hours">Setting a Provider&#x27;s Hours</a></li><li><a href="#booking-link">Public Booking Link</a></li><li><a href="#calendar-sync">Calendar Sync</a></li></ul>
+<h2 id="book">Booking an Appointment</h2>
+<ol>
+<li>Go to <strong>Scheduling → Calendar</strong> and click <strong>New Appointment</strong>
+</li>
+<li>Choose the <strong>Patient</strong> and the <strong>Provider</strong>
+</li>
+<li>Choose the <strong>Appointment Type</strong>, and a <strong>Service/Offering</strong> if you use them
+</li>
+<li>Set the <strong>Date</strong>, <strong>Time</strong> and <strong>Duration</strong>
+</li>
+<li>Add the <strong>Reason for Visit</strong> and any notes
+</li>
+<li>Click <strong>Schedule Appointment</strong>
+</li></ol>
+<p>If the time clashes with another appointment you see <strong>Scheduling Conflict</strong>. Click <strong>Choose Different Time</strong>.</p>
+<h2 id="recurring">Booking a Course of Sessions</h2>
+<ol>
+<li>Start a new appointment as above
+</li>
+<li>Tick <strong>Repeat (course of sessions)</strong>
+</li>
+<li>Choose how often: every so many days, weeks (on the days you pick) or months
+</li>
+<li>End the series after a <strong>Number of sessions</strong> or on a <strong>Last date</strong>
+</li>
+<li>Save
+</li></ol>
+<p>Sessions that clash with existing appointments are skipped and listed, so you can book those by hand. Each session is its own appointment with its own reminder, so you change or cancel them one at a time.</p>
+<h2 id="calendar">Calendar and List</h2>
+<div style="overflow-x:auto"><table><tr><th>View</th><th>Use it for</th></tr>
+<tr><td><strong>Calendar, Day</strong></td><td>One day, hour by hour</td></tr>
+<tr><td><strong>Calendar, Week</strong></td><td>Seven days at a glance</td></tr>
+<tr><td><strong>List</strong></td><td>Finding appointments by patient, status or type with <strong>Filters</strong></td></tr>
+</table></div>
+<p>From the list you can <strong>View</strong>, <strong>Edit</strong>, <strong>Delete</strong> or start a telehealth session.</p>
+<h2 id="change-appointment">Changing or Cancelling</h2>
+<ol>
+<li>Open the appointment and click <strong>Edit</strong>
+</li>
+<li>Change the date, time, provider or type, or set the <strong>Status</strong> to Scheduled, Confirmed, Completed or Cancelled
+</li>
+<li>Click <strong>Save Changes</strong>
+</li></ol>
+<p>Cancel rather than delete. A cancelled appointment stays in the history; a deleted one does not.</p>
+<p>If the change raises a deposit or a fee, AureonCare tells you straight away.</p>
+<h2 id="booking-requests">Booking Requests from the Public Page</h2>
+<p>When someone books online <strong>without signing in</strong>, the booking is a <strong>request</strong>. The time is held, but no patient record is touched.</p>
+<ol>
+<li>Open <strong>Booking requests</strong> above the calendar
+</li>
+<li>Check the name and contact details. <em>Same email as patient</em> points out a likely match
+</li>
+<li>Confirm it for an existing patient or as a new patient, or click <strong>Decline</strong>
+</li></ol>
+<p>The person is emailed the outcome. Patients who book while signed in to the portal skip this step.</p>
+<h2 id="reminders">Appointment Reminders</h2>
+<p>Reminders go out automatically. Each person decides how they get theirs.</p>
+<div style="overflow-x:auto"><table><tr><th>Channel</th><th>Who gets it</th><th>What the practice sets up</th></tr>
+<tr><td><strong>Email</strong></td><td>Patients, unless they switched it off</td><td>Nothing</td></tr>
+<tr><td><strong>SMS</strong></td><td>Patients who switched it on</td><td>A Twilio or Vonage account in <strong>Settings → SMS reminders</strong></td></tr>
+<tr><td><strong>WhatsApp</strong></td><td>Patients who switched it on</td><td>Optional: your own number in <strong>Settings → WhatsApp</strong></td></tr>
+<tr><td><strong>App notification</strong></td><td>Patients and staff using the mobile app</td><td>Nothing</td></tr>
+</table></div>
+<ul>
+<li>The provider's booking settings decide how many hours before the visit (24 unless changed)
+</li>
+<li>Texts say who and when, never the reason for the visit. A <strong>STOP</strong> reply switches texts off
+</li>
+<li>Staff choose their own reminders in <strong>Settings → My notifications</strong>
+</li></ul>
+<p><strong>Confirm, Reschedule and Cancel buttons:</strong> switch on <strong>Let patients confirm or cancel from WhatsApp</strong> in Settings → WhatsApp. It is off by default, and your cancellation rules still apply.</p>
+<h2 id="fees">Deposits, No-Show and Late-Cancellation Fees</h2>
+<ol>
+<li>Go to <strong>Scheduling → Appointment Types</strong> and find <strong>Deposits and fees</strong>
+</li>
+<li>For each type, enter a deposit, a no-show fee, a late-cancel fee and the notice period in hours
+</li>
+<li>Choose whether to ask for the deposit on <strong>Online bookings</strong> or <strong>Every booking</strong>
+</li></ol>
+<p>Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.</p>
+<h2 id="appointment-types">Appointment Types</h2>
+<ol>
+<li>Go to <strong>Scheduling → Appointment Types</strong> and click <strong>Create Appointment Type</strong>
+</li>
+<li>Enter a name, description, duration, colour and display order
+</li>
+<li>Leave <strong>Active</strong> on to let patients choose it when they book
+</li>
+<li>Click <strong>Add Appointment Type</strong>
+</li></ol>
+<h2 id="providers">Provider Scheduling</h2>
+<p><strong>Scheduling → Provider Scheduling</strong> lists your providers. Each has three tabs.</p>
+<div style="overflow-x:auto"><table><tr><th>Tab</th><th>What you do there</th></tr>
+<tr><td><strong>Schedule</strong></td><td>See and change the weekly hours</td></tr>
+<tr><td><strong>Public Booking</strong></td><td>Get the booking link and see its rules</td></tr>
+<tr><td><strong>Appointment Types</strong></td><td>See what this provider offers</td></tr>
+</table></div>
+<p>A person becomes a provider when you add them in <strong>Settings → User Management</strong> with a clinical role. Your plan sets how many providers you can have.</p>
+<h2 id="provider-hours">Setting a Provider&#x27;s Hours</h2>
+<ol>
+<li>Open the provider and choose <strong>Schedule</strong>
+</li>
+<li>Click <strong>Set Clinic Hours</strong> to copy the practice's opening hours, or <strong>Manage Schedule</strong> to set your own
+</li>
+<li>In <strong>Edit Schedule</strong>, use <strong>Add Time Slot</strong> for each block. For a lunch break, add one slot before and one after
+</li>
+<li>Save
+</li></ol>
+<p>To close a day, remove its time slots.</p>
+<h2 id="booking-link">Public Booking Link</h2>
+<ol>
+<li>Open the provider and choose <strong>Public Booking</strong>
+</li>
+<li>If there is none yet, click <strong>Initialize Booking Setup</strong>
+</li>
+<li>Set the link to <strong>Enabled</strong>
+</li>
+<li>Click <strong>Copy</strong>, or print the QR code for the waiting room
+</li></ol>
+<p>The tab also shows the slot interval, time zone, cancellation, rescheduling and reminder rules used for online booking.</p>
+<h2 id="calendar-sync">Calendar Sync</h2>
+<p>Providers can connect Google Calendar so that AureonCare appointments appear there. When an appointment moves, the calendar entry moves with it.</p>
+<h2>Related guides</h2><ul><li><a href="waitlist.html">Waitlist</a></li><li><a href="../guides/group-sessions-recalls.html">Group Sessions, Recalls and Insurance Checks</a></li><li><a href="../guides/notifications.html">Notifications, SMS and WhatsApp</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Appointments</p></footer>
+    </div>
+</body>
+</html>

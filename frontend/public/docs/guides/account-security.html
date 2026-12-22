@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Account Security - AureonCare</title>
     <link rel="stylesheet" href="../styles.css">
 </head>
@@ -8,160 +10,115 @@
     <header class="doc-header">
         <div class="doc-header-content">
             <div class="doc-header-left">
-                <a href="/" class="home-button">
-                    <svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                    Back to AureonCare
-                </a>
-                <div class="doc-header-title">
-                    <h1>🔐 Account Security</h1>
-                    <p>Two-factor authentication, sessions and audit</p>
-                </div>
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>🛡️ Account Security</h1><p>Two-factor authentication, locks and audit</p></div>
             </div>
-            <span class="version-badge">v1.6</span>
+            <span class="version-badge">v1.7</span>
         </div>
     </header>
     <div class="doc-container">
         <a href="../index.html" class="back-link">← Back to Documentation</a>
-        <div class="article-card">
-            <h1>Account Security</h1>
-
-            <h2>Two-Factor Authentication (2FA)</h2>
-            <p>Two-factor authentication asks for a 6-digit code from your phone in addition to your password. It is the single most effective protection for an account that touches patient data.</p>
-
-            <h3>Enrolling</h3>
-            <ol>
-                <li>Open <strong>User Profile → Security</strong></li>
-                <li>Click <strong>Enable Two-Factor Authentication</strong></li>
-                <li>Scan the QR code with an authenticator app, <strong>or</strong> type the setup key shown beneath it</li>
-                <li>Enter the 6-digit code your app displays</li>
-                <li>Click <strong>Verify</strong></li>
-                <li><strong>Save your ten recovery codes</strong> — they are shown only once</li>
-            </ol>
-            <p>2FA switches on only after a code from your app verifies, so an abandoned setup cannot lock you out.</p>
-            <p><strong>Supported apps:</strong> Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, or any app supporting TOTP.</p>
-
-            <h3>Recovery Codes</h3>
-            <ul>
-                <li>Ten codes are issued when you enrol</li>
-                <li>Each works <strong>once</strong></li>
-                <li>Use one in place of an authenticator code if you lose your phone</li>
-                <li>They are stored hashed — AureonCare cannot show them to you again</li>
-            </ul>
-            <p><strong>Save your recovery codes somewhere safe and offline before leaving the enrolment screen.</strong> Losing both your phone and your recovery codes means an administrator must reset your access.</p>
-
-            <p><strong>To regenerate:</strong> User Profile → Security → Regenerate Recovery Codes, then enter a current authenticator code. The old set stops working immediately.</p>
-
-            <h3>Signing In With 2FA</h3>
-            <p>With Google or Microsoft, choose your account as usual; the code is asked for straight after.</p>
-            <ol>
-                <li>Enter your email and password</li>
-                <li>Enter the 6-digit code from your authenticator app</li>
-                <li>If you cannot reach your phone, click <strong>Use a recovery code</strong></li>
-            </ol>
-
-            <h3>Turning 2FA Off</h3>
-            <p>Requires <strong>both</strong> your password and a current authenticator code. Being signed in is deliberately not enough — that is exactly what someone holding a stolen session would try to do. In a practice that requires 2FA (every new practice) it cannot be turned off.</p>
-
-            <h3 id="mfa-required">2FA Is Required for Every New Practice</h3>
-            <p>Every practice that joins AureonCare requires two-factor authentication for its staff from the start, and the requirement <strong>cannot be switched off</strong>. The sign-up page says so before you create your practice.</p>
-            <ul>
-                <li>It applies to staff sign-in on the web and in the mobile app, <strong>including Sign in with Google and Sign in with Microsoft</strong>: after choosing your account you are asked for the code (or to set 2FA up, the first time). Patients signing in to the patient portal are not affected</li>
-                <li>Practices that joined earlier can switch it on in <strong>Settings → Access → Team Access</strong>; once on, it stays on</li>
-            </ul>
-
-            <h3>Setting Up 2FA When You First Sign In</h3>
-            <p>If your practice requires 2FA and your account does not have it yet (the first administrator of a new practice, or a colleague you invite), sign-in walks you through it:</p>
-            <ol>
-                <li>Enter your email and password as usual</li>
-                <li>A <strong>Set up two-factor authentication</strong> screen opens. Install an authenticator app on your phone if you do not have one</li>
-                <li>Scan the QR code, or type the key shown under it</li>
-                <li>Enter the 6-digit code from the app and click <strong>Turn on and sign in</strong></li>
-                <li>Save the recovery codes shown (they are not shown again), tick <strong>I have saved my recovery codes</strong> and click <strong>Continue</strong></li>
-            </ol>
-            <p>The set-up screen is valid for 10 minutes. If it expires, or you click <strong>Cancel and go back</strong>, just sign in again. Nothing is switched on until a code from your app verifies. In the mobile app the same steps appear after you sign in.</p>
-            <p><strong>Tip for administrators:</strong> tell new colleagues to have their phone with them the first time they sign in.</p>
-
-            <h3>Lost Phone and Recovery Codes</h3>
-            <p>Use a recovery code to sign in, then set up the app on your new phone. If you have lost both, an administrator resets your access; you then set up 2FA again at your next sign-in.</p>
-
-            <h2>Session Timeout</h2>
-            <p>Idle sessions expire automatically, enforced on the server.</p>
-            <ul>
-                <li>The clock runs from your <strong>last action</strong>, not from when you signed in</li>
-                <li>Working continuously will not sign you out mid-note</li>
-                <li>The length is set by your administrator in <strong>Settings → Practice</strong></li>
-                <li>When a session expires you return to the sign-in screen; unsaved work in an open form is lost</li>
-            </ul>
-            <p><strong>Tip:</strong> Save long clinical notes as you go rather than leaving a form open while you step away.</p>
-
-            <h2>Passwords</h2>
-            <p><strong>Requirements:</strong> minimum <strong>12 characters</strong>, mixing upper case, lower case, digits and symbols.</p>
-            <p><strong>To change:</strong> User Profile → Security → Change Password.</p>
-            <ul>
-                <li>✓ Use a password manager and a unique password per system</li>
-                <li>✓ Change it immediately if you suspect exposure</li>
-                <li>✗ Don't reuse a password from another system</li>
-                <li>✗ Don't share credentials — audit entries are attributed to the account that acted</li>
-            </ul>
-
-            <h2>Sign-in Messages</h2>
-            <table>
-                <tr><th>Message</th><th>What it means</th></tr>
-                <tr><td>Invalid email or password</td><td>The combination was not accepted. This message is identical whether or not the address is registered, which stops an outsider discovering who has an account</td></tr>
-                <tr><td>Enter your authentication code</td><td>Your account has 2FA enabled</td></tr>
-                <tr><td>Your account is awaiting approval</td><td>You signed up through your practice's email domain; an administrator must accept you</td></tr>
-                <tr><td>Your account has been blocked</td><td>An administrator has disabled the account</td></tr>
-                <tr><td>Your session has expired</td><td>You were idle longer than your practice's timeout</td></tr>
-            </table>
-
-            <h2>What Gets Audited</h2>
-            <p><strong>Recorded:</strong></p>
-            <ul>
-                <li>Who signed in, when, and from what address</li>
-                <li>Every create, edit and delete</li>
-                <li><strong>Every read of patient data</strong> — who opened which chart, record, prescription, lab order or diagnosis</li>
-                <li>Permission and role changes</li>
-                <li>Export and backup operations</li>
-            </ul>
-            <p><strong>Not recorded:</strong> the patient data itself. Entries record <em>what</em> was accessed, never the content returned — an audit trail that copied the data would become a second place to leak it.</p>
-            <p><strong>Immutability:</strong> audit entries cannot be edited or deleted by anyone, including administrators. This is enforced by the database, not by application permissions.</p>
-            <p>Review at <strong>Settings → System → Audit Logs</strong>.</p>
-
-            <h2>Data Protection</h2>
-            <table>
-                <tr><th>Protection</th><th>What it covers</th></tr>
-                <tr><td>Encryption in transit</td><td>Everything between your browser or phone and the server</td></tr>
-                <tr><td>Encryption at rest</td><td>The database, plus message bodies and attachments encrypted separately</td></tr>
-                <tr><td>Encrypted backups</td><td>Backups containing patient data are encrypted before leaving your infrastructure</td></tr>
-                <tr><td>Rate limiting</td><td>Repeated failed sign-ins are throttled and the account temporarily locked</td></tr>
-                <tr><td>Send quotas</td><td>Per-recipient limits on email and WhatsApp, so a fault cannot flood a patient</td></tr>
-            </table>
-
-            <h2>Administrator Checklist</h2>
-            <ul>
-                <li>✓ Require 2FA for all accounts, administrators first</li>
-                <li>✓ Set an idle session timeout appropriate to your setting — shorter for shared workstations</li>
-                <li>✓ Review the pending-joiner queue regularly; reject anything unexpected</li>
-                <li>✓ Review user accounts quarterly and disable leavers the day they leave</li>
-                <li>✓ Check audit logs for unusual access patterns</li>
-                <li>✓ Confirm backups are running and encrypted</li>
-                <li>✓ Keep the claimed-domain join policy on <em>Request approval</em></li>
-                <li>✗ Don't share administrator accounts</li>
-                <li>✗ Don't leave departed staff accounts active "just in case"</li>
-            </ul>
-
-            <h2>Related Guides</h2>
-            <ul>
-                <li><a href="user-management.html">User Management</a></li>
-                <li><a href="practice-settings.html">Practice Settings</a></li>
-                <li><a href="mobile-app.html">Mobile App</a></li>
-            </ul>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#mfa-setup">Setting Up Two-Factor Authentication</a></li><li><a href="#mfa-recovery">Recovery Codes</a></li><li><a href="#mfa-require">Rules for the Whole Practice</a></li><li><a href="#lockout">Locked Accounts</a></li><li><a href="#domain-join">Letting Colleagues Join by Work Email</a></li><li><a href="#audit">What Is Recorded</a></li><li><a href="#security-checklist">Checklist for Administrators</a></li><li><a href="#passwords">Password Rules</a></li><li><a href="#sessions">How Sessions Behave</a></li><li><a href="#change-password">Changing Your Password</a></li><li><a href="#delete-account">Deleting Your Account</a></li></ul>
+<h2 id="mfa-setup">Setting Up Two-Factor Authentication</h2>
+<p>Two-factor authentication (2FA) asks for a code from your phone as well as your password. It is required in every new practice, and an administrator can require it in older ones.</p>
+<p><strong>When you are asked at sign-in</strong></p>
+<ol>
+<li>Enter your email and password, or choose Google or Microsoft
+</li>
+<li>Install an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy
+</li>
+<li>Scan the QR code, or type the key shown
+</li>
+<li>Enter the 6-digit code
+</li>
+<li>Save your <strong>recovery codes</strong>, tick <strong>I have saved my recovery codes</strong> and click <strong>Continue</strong>
+</li></ol>
+<p>The set-up screen lasts 10 minutes. If it runs out, sign in again.</p>
+<p><strong>When it is optional:</strong> open <strong>My profile → Security</strong> and follow the same steps.</p>
+<h2 id="mfa-recovery">Recovery Codes</h2>
+<p>Each code signs you in <strong>once</strong> if you do not have your phone. They are shown one time only.</p>
+<ul>
+<li>Keep them in a password manager or on paper, away from the phone
+</li>
+<li><strong>New recovery codes</strong> makes a new set and cancels the old one
+</li>
+<li>If you lose the phone <strong>and</strong> the codes, email support@aureoncare.tech. Administrators cannot reset 2FA inside the app, so keep the codes safe
+</li></ul>
+<p>To turn 2FA off you need your password <strong>and</strong> a current code. If your practice requires it, you cannot turn it off.</p>
+<h2 id="mfa-require">Rules for the Whole Practice</h2>
+<p>In <strong>Settings → Team access &amp; security</strong>, an administrator can set:</p>
+<div style="overflow-x:auto"><table><tr><th>Setting</th><th>What it does</th></tr>
+<tr><td><strong>Sign out after inactivity</strong></td><td>Between 5 and 1440 minutes. 30 minutes applies if you never set it</td></tr>
+<tr><td><strong>Require two-factor authentication</strong></td><td>Everyone sets it up at their next sign-in. New practices always have this on</td></tr>
+<tr><td><strong>Email domain</strong></td><td>Lets colleagues join with a work address, after you prove you own the domain</td></tr>
+<tr><td><strong>New signups</strong></td><td>Need approval, Join immediately, or Not allowed</td></tr>
+</table></div>
+<h2 id="lockout">Locked Accounts</h2>
+<p>Four wrong passwords or codes lock an address for 15 minutes. It then unlocks by itself. To unlock someone sooner, open <strong>Settings → User Management</strong> and click <strong>Unlock</strong>, or <strong>Unlock now</strong> in a patient's portal panel. Resetting the password also unlocks it.</p>
+<h2 id="domain-join">Letting Colleagues Join by Work Email</h2>
+<ol>
+<li>In <strong>Team access &amp; security</strong>, enter your domain and click <strong>Claim domain</strong>
+</li>
+<li>Add the TXT record shown to your domain's DNS settings
+</li>
+<li>Verify the domain
+</li>
+<li>Choose the role for new people and whether they need approval
+</li></ol>
+<p>Free mail domains such as gmail.com cannot be claimed. Keep <strong>Need approval</strong> on: a work address does not prove someone should see patient records.</p>
+<h2 id="audit">What Is Recorded</h2>
+<p>Sign-ins, changes, exports and <strong>every time a patient record is opened</strong> are written to the audit log. It records what was opened, not what it said, and nobody can edit or delete it. Only administrators can read it, under <strong>Settings → Audit Logs</strong>.</p>
+<h2 id="security-checklist">Checklist for Administrators</h2>
+<ul>
+<li>✅ Keep two administrators, so one can unlock the other
+</li>
+<li>✅ Check that everyone has saved their recovery codes
+</li>
+<li>✅ Remove people on the day they leave
+</li>
+<li>✅ Look at join requests and held files every week
+</li>
+<li>✅ Shorten the inactivity limit on shared computers
+</li>
+<li>❌ Never share an account. The audit log cannot tell two people apart
+</li></ul>
+<h2 id="passwords">Password Rules</h2>
+<p>A password needs at least <strong>12 characters</strong>, with an upper-case letter, a lower-case letter, a number and a special character. Passwords known from public data breaches are refused.</p>
+<h2 id="sessions">How Sessions Behave</h2>
+<ul>
+<li>Reloading the page keeps you signed in; closing the browser signs you out
+</li>
+<li>The inactivity limit is measured from your <strong>last action</strong>, so continuous work is never interrupted. It is 30 minutes unless your administrator sets another value
+</li>
+<li><strong>Logout</strong> ends the session on the server, not just on the screen
+</li>
+<li>If you sign out or change person in one tab, the other AureonCare tabs return to the sign-in page
+</li></ul>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> Unsaved text in an open form is lost when a session ends. Save long notes as you go.</div>
+<h2 id="change-password">Changing Your Password</h2>
+<ol>
+<li>Open <strong>My profile</strong> and find <strong>Security</strong>
+</li>
+<li>Click <strong>Change Password</strong>
+</li>
+<li>Enter the current password, then the new one twice
+</li>
+<li>Click <strong>Update Password</strong> and confirm
+</li></ol>
+<p>The rules: at least 12 characters with upper and lower case, a number and a special character.</p>
+<h2 id="delete-account">Deleting Your Account</h2>
+<ol>
+<li>Open <strong>My profile</strong> and click <strong>Delete my account</strong>
+</li>
+<li>Read what is deleted and what is kept
+</li>
+<li>Enter your password (or confirm with Google or Microsoft), type <strong>DELETE MY ACCOUNT</strong> and confirm
+</li></ol>
+<p>Your sign-in and settings are removed and you are signed out everywhere. Records you wrote stay with the practice and keep your name. The <strong>last administrator</strong>, and the owner of a practice with a paid subscription, cannot delete their account until someone else takes over.</p>
+<h2>Related guides</h2><ul><li><a href="../getting-started/login.html">Signing In</a></li><li><a href="file-security.html">File Security</a></li><li><a href="privacy-agreements.html">Privacy and Agreements</a></li></ul>
         </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Account Security</p></footer>
     </div>
-    <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
-        <p>AureonCare v1.6 - Account Security</p>
-    </footer>
 </body>
 </html>

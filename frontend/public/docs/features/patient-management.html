@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patients - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>👥 Patients</h1><p>Registration, the chart and the portal invitation</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#register">Registering a Patient</a></li><li><a href="#find-patient">Finding a Patient</a></li><li><a href="#chart">The Patient Chart</a></li><li><a href="#portal-invite">Inviting a Patient to the Portal</a></li><li><a href="#uploads">Reviewing Documents Patients Send</a></li><li><a href="#sick-notes">Sick Notes</a></li></ul>
+<h2 id="register">Registering a Patient</h2>
+<ol>
+<li>Go to <strong>Patients → Patient Records</strong>
+</li>
+<li>Click <strong>New Patient</strong>
+</li>
+<li>Fill in the sections:
+</li></ol>
+<div style="overflow-x:auto"><table><tr><th>Section</th><th>Fields</th></tr>
+<tr><td><strong>Personal Information</strong></td><td>First name, last name, date of birth, gender</td></tr>
+<tr><td><strong>Contact Information</strong></td><td>Phone, email, address, city, state, ZIP code</td></tr>
+<tr><td><strong>Insurance Information</strong></td><td>Insurance payer, provider name, insurance ID</td></tr>
+<tr><td><strong>Emergency Contact</strong></td><td>Name and phone</td></tr>
+<tr><td><strong>Medical History</strong></td><td>Allergies, past medical history, family history</td></tr>
+<tr><td><strong>Additional Forms to Send</strong></td><td>Extra forms for this patient. Default intake forms are always included</td></tr>
+</table></div>
+<ol start="4">
+<li>Click <strong>Add Patient</strong>
+</li></ol>
+<p>The medical record number (MRN) is given automatically.</p>
+<div class="callout callout-tip">💡 <strong>Tip:</strong> Add the email address straight away. Without it you cannot invite the patient to the portal or send reminders.</div>
+<h2 id="find-patient">Finding a Patient</h2>
+<ul>
+<li><strong>Patients → Patient Records:</strong> search by name, MRN, email or phone
+</li>
+<li><strong>Search icon in the top bar:</strong> finds patients along with everything else
+</li></ul>
+<p>Search before you register someone. There is no tool for merging two records, so avoiding duplicates matters.</p>
+<h2 id="chart">The Patient Chart</h2>
+<p>Open a patient from <strong>Patient Records</strong> or <strong>Patient History</strong>. The tabs you see depend on your specialty and your practice options.</p>
+<div style="overflow-x:auto"><table><tr><th>Tab</th><th>Who sees it</th></tr>
+<tr><td><strong>Overview</strong> with vitals, history and medicines</td><td>Everyone with chart access</td></tr>
+<tr><td><strong>Records, Diagnoses, Prescriptions, Lab Orders, Appointments, Sick Notes</strong></td><td>Everyone with chart access</td></tr>
+<tr><td><strong>Insurance</strong></td><td>Practices that accept insurance</td></tr>
+<tr><td><strong>Membership</strong></td><td>Practices that sell memberships</td></tr>
+<tr><td><strong>42 CFR Part 2</strong></td><td>US substance use disorder programs</td></tr>
+<tr><td><strong>Dental Chart, Gum Chart</strong></td><td>Dental specialties</td></tr>
+<tr><td><strong>Body Chart</strong></td><td>Dermatology, physiotherapy, chiropractic, osteopathy and similar</td></tr>
+<tr><td><strong>Imaging</strong></td><td>Dental, musculoskeletal and radiology specialties</td></tr>
+<tr><td><strong>Outcome Measures</strong></td><td>Mental health, general practice, musculoskeletal and others</td></tr>
+<tr><td><strong>Psychotherapy Notes, Monitoring</strong></td><td>Mental health; monitoring is psychiatry only</td></tr>
+<tr><td><strong>Meal Plans</strong> and food diary</td><td>Nutrition</td></tr>
+<tr><td><strong>Remedies</strong></td><td>Homeopathy</td></tr>
+<tr><td><strong>Herbal formulas</strong></td><td>Complementary medicine</td></tr>
+</table></div>
+<p>To change details, click <strong>Edit Patient Chart</strong>.</p>
+<h2 id="portal-invite">Inviting a Patient to the Portal</h2>
+<ol>
+<li>Open the patient's record and find <strong>Patient portal</strong>
+</li>
+<li>Click <strong>Invite to portal</strong>. The patient needs an email address on file
+</li>
+<li>The patient opens the link (it works once, for 14 days) and sets a password or continues with Google or Microsoft
+</li></ol>
+<p>The panel shows <em>Not invited yet</em>, <em>Invited</em> or <em>Portal active</em>. You can <strong>Re-send</strong> or <strong>Withdraw</strong> an invitation, or let the patient scan its QR code. If the patient locks themselves out, click <strong>Unlock now</strong>.</p>
+<div class="callout callout-note">✅ <strong>Note:</strong> Staff never see or set a patient's password.</div>
+<h2 id="uploads">Reviewing Documents Patients Send</h2>
+<ol>
+<li>Open the <strong>Approvals pending</strong> card or the review icon in the top bar
+</li>
+<li>Open the document
+</li>
+<li>Click <strong>Accept</strong> to file it in the chart, or <strong>Reject</strong>
+</li></ol>
+<p>Every file is scanned before anyone can open it. See File Security.</p>
+<h2 id="sick-notes">Sick Notes</h2>
+<p>Only a doctor or nurse can issue a sick note. Other staff can print or email existing ones.</p>
+<ol>
+<li>Open the patient's <strong>Sick Notes</strong> tab and click <strong>Issue sick note</strong>
+</li>
+<li>Choose the advice: <strong>Not fit</strong>, or <strong>May be fit, with adjustments</strong>
+</li>
+<li>Enter the dates. Leave the condition blank to print <em>A medical condition</em>
+</li>
+<li>Click <strong>Issue</strong>, then <strong>Print</strong> or <strong>Email</strong>
+</li></ol>
+<p><strong>When a patient asks for one:</strong> requests from the portal or the app appear above the calendar and on the patient's Sick Notes tab. Click <strong>Issue from request</strong>, or <strong>Decline</strong> with a reason the patient will see.</p>
+<p>To correct a mistake, <strong>Void</strong> the note with a reason and issue a new one.</p>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> The patient hands this note to an employer or school. Only write a diagnosis they have agreed to share.</div>
+<h2>Related guides</h2><ul><li><a href="../guides/patient-portal.html">Patient Portal</a></li><li><a href="../guides/clinical-notes.html">Clinical Notes</a></li><li><a href="appointments.html">Appointments</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Patients</p></footer>
+    </div>
+</body>
+</html>

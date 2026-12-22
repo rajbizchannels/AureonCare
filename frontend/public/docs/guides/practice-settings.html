@@ -1,41 +1,75 @@
 <!DOCTYPE html>
-<html><head><title>Practice Settings - AureonCare</title><link rel="stylesheet" href="../styles.css"></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Settings - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
 <body>
-<header class="doc-header"><div class="doc-header-content"><div class="doc-header-left"><a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a><div class="doc-header-title"><h1>⚙️ Practice Settings</h1><p>Configure your practice</p></div></div><span class="version-badge">v1.6</span></div></header>
-<div class="doc-container"><a href="../index.html" class="back-link">← Back</a>
-<div class="article-card"><h1>Practice Settings</h1>
-<p>Configure clinic information, hours, and operational settings.</p>
-<h2>Organization Information</h2>
-<ol><li>Go to <strong>Admin Panel</strong> > <strong>Organization Settings</strong></li><li>Update clinic details</li></ol>
-<p><strong>Fields:</strong></p>
-<ul><li>Organization Name</li><li>Address (street, city, state, ZIP)</li><li>Phone Number</li><li>Email</li><li>Website</li><li>Tax ID (EIN)</li><li>NPI Number (for billing)</li><li>Logo (upload image)</li></ul>
-<h2>Working Hours</h2>
-<p>Set hours for each day of week:</p>
-<table><tr><th>Day</th><th>Open</th><th>Close</th></tr><tr><td>Monday</td><td>8:00 AM</td><td>5:00 PM</td></tr><tr><td>Tuesday</td><td>8:00 AM</td><td>5:00 PM</td></tr><tr><td>...</td><td>...</td><td>...</td></tr></table>
-<p><strong>Options:</strong></p>
-<ul><li>Mark as closed (weekends)</li><li>Set break times</li><li>Add multiple shifts</li></ul>
-<h2>Appointment Settings</h2>
-<ul><li><strong>Default Duration:</strong> 15, 30, 45, or 60 minutes</li><li><strong>Booking Window:</strong> How far in advance (e.g., 90 days)</li><li><strong>Same-Day Booking:</strong> Allow/disallow</li><li><strong>Cancellation Policy:</strong> Hours notice required</li><li><strong>No-Show Policy:</strong> Fee amount</li></ul>
-<h3>Reminder Settings</h3>
-<ul><li>Email reminders (24 hours before)</li><li>SMS reminders (2 hours before)</li><li>Patient portal notifications</li></ul>
-<h2>Billing Settings</h2>
-<ul><li><strong>Payment Methods:</strong> Cash, check, card, ACH</li><li><strong>Payment Gateway:</strong> Stripe, Square integration</li><li><strong>Invoice Template:</strong> Upload custom template</li><li><strong>Late Fees:</strong> Percentage or fixed amount</li><li><strong>Payment Terms:</strong> Net 30, Net 15, etc.</li></ul>
-<h2>Communication Settings</h2>
-<h3>Email Configuration</h3>
-<ul><li>SMTP server settings</li><li>From email address</li><li>Email templates</li></ul>
-<h3>SMS Provider</h3>
-<ul><li>Select provider (Twilio, etc.)</li><li>Configure API credentials</li><li>From phone number</li></ul>
-<h3>Patient Portal</h3>
-<ul><li>Enable/disable portal</li><li>Self-registration settings</li><li>Portal features toggles</li></ul>
-<h2>Security Settings</h2>
-<ul><li><strong>Session Timeout:</strong> Minutes of inactivity</li><li><strong>Password Policy:</strong> Complexity requirements</li><li><strong>Two-Factor Auth:</strong> Enable/disable</li><li><strong>IP Restrictions:</strong> Whitelist IPs</li><li><strong>Audit Logging:</strong> Track all access</li></ul>
-<h2>Integration Settings</h2>
-<ul><li><strong>Lab Integration:</strong> Labcorp connection (not live yet — needs Labcorp's onboarding; results are filed by hand)</li><li><strong>Pharmacy:</strong> Surescripts (NCPDP SCRIPT) for ePrescribe — needs Surescripts certification, an account and prescriber SPIs before go-live</li><li><strong>Payer Connectivity:</strong> Optum clearinghouse for claims and real-time eligibility checks (enter your Optum API credentials)</li><li><strong>FHIR API:</strong> Enable interoperability</li></ul>
-<h2>Backup Settings</h2>
-<p><strong>🆕 Updated in v1.2:</strong> Cloud backup with OAuth!</p>
-<ul><li><strong>Automatic Backups:</strong> Daily at 2 AM</li><li><strong>Google Drive:</strong> OAuth integration</li><li><strong>OneDrive:</strong> OAuth integration</li><li><strong>Local Backup:</strong> On-premises storage</li><li><strong>Retention:</strong> 30 daily, 12 weekly, 12 monthly</li></ul>
-<h2>Best Practices</h2>
-<ul><li>✓ Review settings quarterly</li><li>✓ Test backup restoration</li><li>✓ Keep contact info current</li><li>✓ Update hours for holidays</li><li>✓ Document settings changes</li></ul>
-</div></div>
-<footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;"><p>AureonCare v1.6</p></footer>
-</body></html>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>⚙️ Practice Settings</h1><p>Details, options, hours and backups</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#practice-settings">Practice Settings</a></li><li><a href="#hours-settings">Working Hours and Appointment Settings</a></li><li><a href="#backup-short">Backup and Restore</a></li><li><a href="#services">Services and Packages</a></li><li><a href="#promotions">Promotions and Statistics</a></li><li><a href="#campaigns">CRM and Email Campaigns</a></li></ul>
+<h2 id="practice-settings">Practice Settings</h2>
+<p><strong>Settings → Practice Settings</strong> (called Clinic Settings before 1.7) holds the name, email, phone, website, address, tax ID, country, time zone, <strong>NPI</strong> and currency. The country decides which services and agreements you see.</p>
+<p><strong>Practice options</strong></p>
+<div style="overflow-x:auto"><table><tr><th>Option</th><th>What it switches</th></tr>
+<tr><td><strong>We accept insurance</strong></td><td>The Insurance tab in the chart. Turn it off for a self-pay practice</td></tr>
+<tr><td><strong>Memberships</strong></td><td>The Membership tab</td></tr>
+<tr><td><strong>42 CFR Part 2</strong> (US)</td><td>The tab for substance use disorder consents</td></tr>
+</table></div>
+<p>Switching one off hides the tab. Nothing recorded is deleted.</p>
+<h2 id="hours-settings">Working Hours and Appointment Settings</h2>
+<ul>
+<li><strong>Working Hours:</strong> set the opening hours for each day and click <strong>Save Working Hours</strong>. Providers can copy them
+</li>
+<li><strong>Appointment Settings:</strong> default duration (5-480 minutes), slot interval (5-120 minutes), how far ahead patients can book (1-365 days) and the cancellation deadline (0-168 hours)
+</li></ul>
+<h2 id="backup-short">Backup and Restore</h2>
+<ol>
+<li>Go to <strong>Settings → Backup &amp; Restore</strong>
+</li>
+<li>Click <strong>Download Backup</strong>, or connect <strong>Google Drive</strong> or <strong>OneDrive</strong> and back up there
+</li>
+<li>To restore, choose a backup. AureonCare shows its date and size and asks before it replaces anything
+</li></ol>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> A restore replaces your current data and cannot be undone. Take a fresh backup first.</div>
+<p>Accounts and Inventory can also be backed up on their own. Only data from your practice is included.</p>
+<h2 id="services">Services and Packages</h2>
+<p><strong>Growth → Services</strong> is your price list. A service can be linked to an appointment, an invoice or a form.</p>
+<ol>
+<li>Go to <strong>Growth → Services</strong> and click <strong>Add New Service</strong>
+</li>
+<li>Enter the name, category, duration and codes
+</li>
+<li>Set <strong>Active</strong>, <strong>Featured</strong> (shown first in the portal) and <strong>Available Online</strong>
+</li>
+<li>If needed, add age or gender limits, preparation instructions and a consent form
+</li>
+<li>Save
+</li></ol>
+<p>A <strong>package</strong> groups services with a base price, a discount and a validity in days. <strong>Triggered forms</strong> are sent to the patient automatically when they order the service.</p>
+<h2 id="promotions">Promotions and Statistics</h2>
+<ul>
+<li><strong>Promotions</strong> give a percentage or a fixed amount off with a promo code between two dates
+</li>
+<li><strong>Statistics</strong> show active services, enrolments, revenue and the most popular services
+</li></ul>
+<h2 id="campaigns">CRM and Email Campaigns</h2>
+<p>Available on Clinical Pro and above. Go to <strong>Growth → Campaigns</strong>, click <strong>Create Campaign</strong>, and enter a name, subject, audience and message. Save it as a draft until it has been checked by a second person.</p>
+<h2>Related guides</h2><ul><li><a href="practice-setup.html">Practice Setup Wizard</a></li><li><a href="locations.html">Locations</a></li><li><a href="connected-services.html">Connected Services</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Practice Settings</p></footer>
+    </div>
+</body>
+</html>

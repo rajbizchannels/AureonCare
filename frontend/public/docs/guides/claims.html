@@ -1,168 +1,116 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Claims Management - AureonCare</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Claims - AureonCare</title>
     <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
     <header class="doc-header">
         <div class="doc-header-content">
             <div class="doc-header-left">
-                <a href="/" class="home-button">
-                    <svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                    Back to AureonCare
-                </a>
-                <div class="doc-header-title">
-                    <h1>💰 Claims Management</h1>
-                    <p>Insurance claims and revenue cycle</p>
-                </div>
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>💰 Insurance Claims</h1><p>Checking, sending and following claims (US)</p></div>
             </div>
-            <span class="version-badge">v1.6</span>
+            <span class="version-badge">v1.7</span>
         </div>
     </header>
     <div class="doc-container">
         <a href="../index.html" class="back-link">← Back to Documentation</a>
-        <div class="article-card">
-            <h1>Insurance Claims Management</h1>
-            <p><strong>Claims management</strong> is the process of submitting and tracking insurance claims for reimbursement of healthcare services.</p>
-
-            <h2>Creating Claims</h2>
-            <ol>
-                <li>Go to <strong>Revenue Cycle Management</strong> module</li>
-                <li>Click <strong>Claims</strong> tab</li>
-                <li>Click <strong>+ New Claim</strong></li>
-                <li>Fill in claim details</li>
-            </ol>
-
-            <h3>Auto-Generated Claims</h3>
-            <p>Claims automatically generate from:</p>
-            <ul>
-                <li>Completed appointments</li>
-                <li>Signed encounter notes</li>
-                <li>Procedures performed</li>
-            </ul>
-
-            <h3>Claim Details</h3>
-            <table>
-                <tr><th>Field</th><th>Description</th></tr>
-                <tr><td>Patient</td><td>Search by name or MRN</td></tr>
-                <tr><td>Service Date</td><td>Date services rendered</td></tr>
-                <tr><td>Provider</td><td>Rendering provider</td></tr>
-                <tr><td>Diagnosis (ICD-10)</td><td>Up to 12 diagnosis codes</td></tr>
-                <tr><td>Procedures (CPT)</td><td>Services performed with charges</td></tr>
-                <tr><td>Insurance</td><td>Primary/Secondary payer</td></tr>
-            </table>
-
-            <h2>Common CPT Codes</h2>
-            <table>
-                <tr><th>Code</th><th>Description</th></tr>
-                <tr><td>99213</td><td>Office visit, established, 15 min</td></tr>
-                <tr><td>99214</td><td>Office visit, established, 25 min</td></tr>
-                <tr><td>99203</td><td>Office visit, new, 30 min</td></tr>
-                <tr><td>99204</td><td>Office visit, new, 45 min</td></tr>
-            </table>
-
-            <h2>Eligibility Verification</h2>
-            <ol>
-                <li>Open the patient's record (Insurance Information) or the claim, and click <strong>Check eligibility</strong></li>
-                <li>AureonCare asks the payer through your clearinghouse (X12 270/271)</li>
-                <li>Shows: coverage active or not on the date of service, copay, deductible left, coinsurance, out-of-pocket left, plan dates</li>
-            </ol>
-            <p>Needs your practice's clearinghouse connection (Settings → Integrations → Optum), the practice NPI in Practice Settings, the payer's electronic payer ID and the patient's member ID — anything missing is named when you click.</p>
-
-            <h2>Claim Check Before Submission</h2>
-            <p>Every claim is checked when you save it and again when you submit it. <strong>Errors</strong> (missing member ID, a non-billable ICD-10 category code, past the filing limit, a duplicate, coverage inactive…) must be fixed before submitting; <strong>warnings</strong> can be submitted. With the AI Claim Scrubbing feature on, an AI review lists likely denial reasons — advisory only. An admin or billing manager can override errors with a recorded reason.</p>
-
-            <h2>Submitting Claims</h2>
-            <h3>Electronic (EDI 837)</h3>
-            <ol>
-                <li>Review claim for accuracy</li>
-                <li>Click <strong>Submit Electronically</strong></li>
-                <li>Sent via clearinghouse</li>
-                <li>Receive acknowledgment (997/999)</li>
-            </ol>
-
-            <h3>Paper (CMS-1500)</h3>
-            <ol>
-                <li>Click <strong>Print CMS-1500</strong></li>
-                <li>Review for accuracy</li>
-                <li>Mail to payer</li>
-            </ol>
-
-            <h2>Claim Status</h2>
-            <ul>
-                <li><strong>Draft:</strong> Created, not submitted</li>
-                <li><strong>Ready:</strong> Validated, awaiting submission</li>
-                <li><strong>Submitted:</strong> Sent to payer</li>
-                <li><strong>Acknowledged:</strong> Payer received</li>
-                <li><strong>In Process:</strong> Payer processing</li>
-                <li><strong>Accepted:</strong> Approved for payment</li>
-                <li><strong>Paid:</strong> Payment received</li>
-                <li><strong>Denied:</strong> Rejected by payer</li>
-            </ul>
-
-            <h2>Handling Denials</h2>
-            <p><strong>Common denial reasons:</strong></p>
-            <ul>
-                <li>Coverage terminated</li>
-                <li>Services not covered</li>
-                <li>Missing/invalid diagnosis</li>
-                <li>Medical necessity not met</li>
-                <li>Timely filing exceeded</li>
-            </ul>
-
-            <p><strong>Steps to appeal:</strong></p>
-            <ol>
-                <li>Click denied claim</li>
-                <li>Review denial code</li>
-                <li>Click <strong>Appeal Denial</strong></li>
-                <li>Upload supporting documents</li>
-                <li>Write appeal letter</li>
-                <li>Submit appeal</li>
-            </ol>
-
-            <h2 id="era-fetch">ERAs Fetched From Your Clearinghouse</h2>
-            <p>When a clearinghouse is switched on, AureonCare checks its mailbox for new ERA (835) files every night and posts the payments against your claims. To check now, open <strong>RCM → Payment Postings</strong> and click <strong>Fetch ERAs now</strong>. <strong>Recent files</strong> shows each file and what happened to it:</p>
-            <ul>
-                <li><strong>Posted:</strong> payments were added for the claims it names. Claims it names that AureonCare does not have are counted as unmatched.</li>
-                <li><strong>Already posted:</strong> the same ERA was posted before, for example by upload. Nothing is posted twice.</li>
-                <li><strong>Not an ERA:</strong> acknowledgements (999, 277CA) and reports in the same mailbox are ignored.</li>
-                <li><strong>Failed — will retry:</strong> the download or the file failed; the next fetch tries again.</li>
-            </ul>
-            <p>Set-up for each clearinghouse (Settings → Clearinghouse, see the <strong>i</strong> next to each one):</p>
-            <ul>
-                <li><strong>Optum:</strong> the Medical Network Reports API on your Optum app.</li>
-                <li><strong>Availity:</strong> your Availity EDI (SFTP) username and password; files are read from <em>ReceiveFiles</em>.</li>
-                <li><strong>SSI Group:</strong> the SFTP host, and the folder SSI puts 835 files in (default <em>/outbound</em>).</li>
-            </ul>
-            <p>Enrol for ERAs with each payer through your clearinghouse first. You can still upload an 835 file by hand with <strong>Upload EDI 835 (ERA)</strong>. Only administrators and billing managers can fetch ERAs.</p>
-
-            <h2>Payment Posting</h2>
-            <p>When payment received:</p>
-            <ol>
-                <li>System receives ERA (Electronic Remittance), fetched nightly or uploaded</li>
-                <li>Post payment amounts</li>
-                <li>Apply adjustments/write-offs</li>
-                <li>Update patient balance</li>
-                <li>Generate patient statement if balance due</li>
-            </ol>
-
-            <h2>Best Practices</h2>
-            <ul>
-                <li>✓ Verify insurance before visit</li>
-                <li>✓ Submit claims within 24-48 hours</li>
-                <li>✓ Link diagnoses to procedures</li>
-                <li>✓ Monitor aging reports weekly</li>
-                <li>✓ Follow up on claims >30 days</li>
-                <li>✓ Appeal valid denials promptly</li>
-                <li>✓ Document payer communications</li>
-            </ul>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#eligibility">Checking Insurance Eligibility</a></li><li><a href="#create-claim">Creating a Claim</a></li><li><a href="#check-claim">The Claim Check</a></li><li><a href="#submit-claim">Submitting and Following a Claim</a></li><li><a href="#dental-claims">Dental Claims</a></li><li><a href="#eras">Payments from Insurers (ERAs)</a></li><li><a href="#preauth">Pre-Authorizations</a></li><li><a href="#denials">Denials and Appeals</a></li></ul>
+<h2 id="eligibility">Checking Insurance Eligibility</h2>
+<ol>
+<li>Open the patient's insurance details, or a claim
+</li>
+<li>Click <strong>Check eligibility</strong>
+</li>
+<li>Read the result: whether cover is active, the copay, deductible left, coinsurance, out-of-pocket left and plan dates
+</li></ol>
+<p>Dental plans also show the annual maximum, cover by category, frequency limits and waiting periods.</p>
+<p>If something is missing, such as the practice NPI or the member ID, AureonCare tells you what to add.</p>
+<h2 id="create-claim">Creating a Claim</h2>
+<ol>
+<li>Go to <strong>Billing → Claims</strong> and click <strong>New Claim</strong>
+</li>
+<li>Choose the patient, the payer, and a pre-authorization if there is one
+</li>
+<li>Enter the service date and amount
+</li>
+<li>Add diagnosis (ICD-10) and procedure (CPT) codes, or load them from an existing diagnosis
+</li>
+<li>Optional, under <strong>Claim file details</strong>: the prior authorisation number, primary or secondary insurance, and attachments sent separately
+</li>
+<li>Click <strong>Create Claim</strong>
+</li></ol>
+<h2 id="check-claim">The Claim Check</h2>
+<p>Every claim is checked when you save it and again before it is sent.</p>
+<div style="overflow-x:auto"><table><tr><th>Result</th><th>Meaning</th></tr>
+<tr><td><strong>Errors</strong></td><td>Must be fixed first, for example a missing member ID, a diagnosis code that is not billable, a late claim or a duplicate</td></tr>
+<tr><td><strong>Warnings</strong></td><td>You can still submit, for example when eligibility was not checked</td></tr>
+<tr><td><strong>AI review</strong></td><td>Suggestions about likely denial reasons, if switched on. Never blocks a claim</td></tr>
+</table></div>
+<p>An administrator or billing manager can <strong>Override and submit anyway</strong> with a reason of at least 10 characters. The name and reason stay with the claim.</p>
+<h2 id="submit-claim">Submitting and Following a Claim</h2>
+<ol>
+<li>In the claims list, click <strong>Check and submit (EDI 837)</strong>
+</li>
+<li>Fix any errors
+</li>
+<li>The claim goes to your clearinghouse and becomes <em>Submitted</em>
+</li>
+<li>Later, ask the payer for its status from the claim. AureonCare also asks about open claims every night
+</li>
+<li>Use the <strong>Needs follow-up</strong> filter to see the ones that need you
+</li></ol>
+<p>Payer answers include Received, Accepted, Pending, Info requested, Paid, Denied, Rejected and Not on file. A denial opens a denial record for you.</p>
+<div class="callout callout-note">✅ <strong>Note:</strong> Submitting needs a clearinghouse account (Optum, Availity or SSI Group) set up under <strong>Settings → Integrations</strong>.</div>
+<h2 id="dental-claims">Dental Claims</h2>
+<ul>
+<li>From the <strong>Dental Chart</strong>, select completed procedures and click <strong>Dental claim (837D)</strong>
+</li>
+<li>In the claims list, <strong>ADA claim form (PDF)</strong> makes a form to print or upload
+</li>
+<li><strong>Print on ADA form</strong> fills a pre-printed red form. Print an alignment page first and set the offsets under <strong>ADA printing</strong>
+</li></ul>
+<div class="callout callout-warning">⚠️ <strong>Note:</strong> Dental claim files and ADA printing are built and tested, but no file has gone through a live clearinghouse yet. Send a test file first.</div>
+<h2 id="eras">Payments from Insurers (ERAs)</h2>
+<p>With a clearinghouse connected, AureonCare fetches ERA (835) files every night and posts the payments.</p>
+<ol>
+<li>Go to <strong>Billing → Payment Postings</strong>
+</li>
+<li>Click <strong>Fetch ERAs now</strong> to check at once, or <strong>Upload EDI 835 (ERA)</strong> to add a file by hand
+</li>
+<li>Read the result of each file: <em>Posted</em>, <em>Already posted</em>, <em>Not an ERA</em> or <em>Failed — will retry</em>
+</li></ol>
+<p>Nothing is posted twice. Enrol for ERAs with each payer through your clearinghouse first. To enter a payment by hand, click <strong>Post Payment</strong>.</p>
+<h2 id="preauth">Pre-Authorizations</h2>
+<ol>
+<li>Go to <strong>Billing → Pre-Authorizations</strong> and click <strong>Request Pre-Authorization</strong>
+</li>
+<li>Choose the patient, payer and service, and the dates
+</li>
+<li>Add ICD-10 codes, plus CPT or dental (CDT) codes
+</li>
+<li>Write the clinical justification. <strong>Draft letter</strong> helps, if your practice uses that AI feature
+</li>
+<li>Send it through Availity or Optum, or use <strong>Print &amp; Save</strong> if you have no clearinghouse
+</li></ol>
+<h2 id="denials">Denials and Appeals</h2>
+<ol>
+<li>Go to <strong>Billing → Denials</strong> and open or <strong>Record</strong> a denial
+</li>
+<li>Enter the reason code, amount, <strong>appeal deadline</strong> and priority
+</li>
+<li>Click <strong>Draft appeal</strong> for a first version, if your practice uses that AI feature
+</li>
+<li>Send the appeal and update the appeal status
+</li></ol>
+<div class="callout callout-tip">💡 <strong>Tip:</strong> Sort by appeal deadline. A late appeal is lost whatever its merits.</div>
+<h2>Related guides</h2><ul><li><a href="insurance-payers.html">Insurance Payers</a></li><li><a href="connected-services.html">Connected Services</a></li></ul>
         </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Insurance Claims</p></footer>
     </div>
-    <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
-        <p>AureonCare v1.6 | <a href="../index.html" style="color: white;">Documentation</a></p>
-    </footer>
 </body>
 </html>

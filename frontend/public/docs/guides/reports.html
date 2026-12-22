@@ -1,30 +1,72 @@
 <!DOCTYPE html>
-<html><head><title>Reports & Analytics - AureonCare</title><link rel="stylesheet" href="../styles.css"></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
 <body>
-<header class="doc-header"><div class="doc-header-content"><div class="doc-header-left"><a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a><div class="doc-header-title"><h1>📊 Reports & Analytics</h1><p>Data insights and reporting</p></div></div><span class="version-badge">v1.6</span></div></header>
-<div class="doc-container"><a href="../index.html" class="back-link">← Back</a>
-<div class="article-card"><h1>Reports & Analytics</h1>
-<p>Generate insights from your practice data with comprehensive reporting tools.</p>
-<h2>Accessing Reports</h2>
-<ol><li>Go to <strong>Reports</strong> module</li><li>Browse by category</li><li>Select report type</li><li>Set parameters (dates, filters)</li><li>Click <strong>Generate Report</strong></li></ol>
-<h2>Available Reports</h2>
-<h3>Clinical Reports</h3>
-<ul><li><strong>Patient Demographics:</strong> Age, gender, insurance distribution</li><li><strong>Diagnosis Trends:</strong> Most common conditions</li><li><strong>Medication Usage:</strong> Top prescribed drugs</li><li><strong>Lab Results Summary:</strong> Abnormal values tracking</li><li><strong>Quality Measures:</strong> HEDIS, PQRS metrics</li></ul>
-<h3>Operational Reports</h3>
-<ul><li><strong>Appointment Statistics:</strong> Volume, no-shows, cancellations</li><li><strong>Provider Productivity:</strong> Patients seen per day</li><li><strong>Wait Times:</strong> Average time to appointment</li><li><strong>Patient Satisfaction:</strong> Survey results</li></ul>
-<h3>Financial Reports</h3>
-<ul><li><strong>Revenue Summary:</strong> Monthly/annual revenue</li><li><strong>Claims Aging:</strong> Outstanding claims by age</li><li><strong>Payment Analysis:</strong> By payer, method</li><li><strong>Denial Rate:</strong> Percentage denied by payer</li><li><strong>Days in A/R:</strong> Average collection time</li><li><strong>CPT Code Analysis:</strong> Revenue by service</li></ul>
-<h2>Report Parameters</h2>
-<p><strong>Common filters:</strong></p>
-<ul><li>Date Range (from/to)</li><li>Provider(s)</li><li>Location(s)</li><li>Patient Status</li><li>Insurance Payer</li></ul>
-<h2>Exporting Reports</h2>
-<ol><li>Generate report</li><li>Click <strong>Export</strong> button</li><li>Choose format:<ul><li><strong>PDF:</strong> Formatted for printing</li><li><strong>Excel (XLSX):</strong> For further analysis</li><li><strong>CSV:</strong> Raw data import</li></ul></li><li>Download file</li></ol>
-<h2>Scheduled Reports</h2>
-<ol><li>Configure report parameters</li><li>Click <strong>Schedule</strong></li><li>Set frequency (daily, weekly, monthly)</li><li>Add email recipients</li><li>Reports auto-sent on schedule</li></ol>
-<h2>Dashboard Analytics</h2>
-<ul><li><strong>KPIs:</strong> Key performance indicators</li><li><strong>Trends:</strong> Line graphs over time</li><li><strong>Comparisons:</strong> Period-over-period</li><li><strong>Visualizations:</strong> Charts and graphs</li></ul>
-<h2>Best Practices</h2>
-<ul><li>✓ Review key reports weekly</li><li>✓ Set benchmark goals</li><li>✓ Track trends over time</li><li>✓ Share reports with team</li><li>✓ Use data for decision-making</li></ul>
-</div></div>
-<footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;"><p>AureonCare v1.6</p></footer>
-</body></html>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>📈 Reports</h1><p>Running, arranging and exporting reports</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#reports-list">Available Reports</a></li><li><a href="#run-report">Running a Report</a></li><li><a href="#shape-report">Arranging the Table</a></li><li><a href="#export-report">Exporting</a></li><li><a href="#custom-report">Custom Reports</a></li></ul>
+<h2 id="reports-list">Available Reports</h2>
+<div style="overflow-x:auto"><table><tr><th>Category</th><th>Reports</th></tr>
+<tr><td><strong>Operational</strong></td><td>Daily appointments, provider utilization, patient visits, no-shows, wait times</td></tr>
+<tr><td><strong>Financial</strong></td><td>Revenue, billing summary, outstanding payments, payment collection, refunds</td></tr>
+<tr><td><strong>Insurance &amp; Claims</strong></td><td>Claim status, rejections, denial analysis, payer performance</td></tr>
+<tr><td><strong>Patient</strong></td><td>Demographics, visit history, retention, satisfaction (estimated from completed visits)</td></tr>
+<tr><td><strong>Provider</strong></td><td>Doctor productivity, appointment volume, revenue by provider, telehealth usage</td></tr>
+<tr><td><strong>Compliance</strong> (administrators only)</td><td>Audit logs, access logs, HIPAA report, data access history</td></tr>
+<tr><td><strong>Accounts</strong></td><td>Trial balance, income statement, balance sheet, AR aging</td></tr>
+<tr><td><strong>Inventory</strong></td><td>Stock levels, low stock, valuation, movement history, expiry alerts</td></tr>
+</table></div>
+<h2 id="run-report">Running a Report</h2>
+<ol>
+<li>Go to <strong>Insights</strong> and choose a category, then a report
+</li>
+<li>Pick the period: last 7, 30 or 90 days, 6 months, a year, or a custom range
+</li>
+<li>Click <strong>Chart</strong> to add a bar, line, area, pie or donut chart
+</li></ol>
+<h2 id="shape-report">Arranging the Table</h2>
+<ul>
+<li>Click a column header to <strong>sort</strong>
+</li>
+<li>Click <strong>Columns</strong> to show or hide columns. Drag a header, or use the arrows, to change the order
+</li>
+<li>Use <strong>Search records</strong> to narrow the list
+</li>
+<li>Click a row to see everything about it, including its identifiers
+</li>
+<li><strong>Reset columns</strong> puts everything back
+</li></ul>
+<h2 id="export-report">Exporting</h2>
+<p>Click <strong>PDF</strong> or <strong>Excel</strong>. The file matches the table on screen: the same columns, order, sorting and search, for all pages.</p>
+<p>Reports are run when you need them. There is no scheduled or emailed report.</p>
+<h2 id="custom-report">Custom Reports</h2>
+<ol>
+<li>Open <strong>Custom Report</strong>
+</li>
+<li>Choose a source: appointments, claims, payments or patients
+</li>
+<li>Tick the fields, and add dates, a status and sorting
+</li>
+<li>Click <strong>Run Report</strong>, then export if you need a file
+</li></ol>
+<h2>Related guides</h2><ul><li><a href="financial-reports.html">Financial Reports</a></li><li><a href="accounting.html">Accounting</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Reports</p></footer>
+    </div>
+</body>
+</html>

@@ -1,55 +1,90 @@
 <!DOCTYPE html>
-<html><head><title>Common Issues - AureonCare</title><link rel="stylesheet" href="../styles.css"></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Troubleshooting - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
 <body>
-<header class="doc-header"><div class="doc-header-content"><div class="doc-header-left"><a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a><div class="doc-header-title"><h1>🔧 Troubleshooting</h1><p>Common issues and solutions</p></div></div><span class="version-badge">v1.6</span></div></header>
-<div class="doc-container"><a href="../index.html" class="back-link">← Back</a>
-<div class="article-card"><h1>Common Issues & Solutions</h1>
-<h2>Login Issues</h2>
-<h3>Can't log in / Invalid credentials</h3>
-<p><strong>Solutions:</strong></p>
-<ol><li>Verify email address is correct</li><li>Check Caps Lock is off</li><li>Click "Forgot Password" to reset</li><li>Clear browser cache and cookies</li><li>Try different browser</li><li>Contact admin if account is blocked</li></ol>
-<h3>Password reset email not received</h3>
-<ol><li>Check spam/junk folder</li><li>Verify email address on file</li><li>Wait 10 minutes and retry</li><li>Contact administrator</li></ol>
-<h2>Performance Issues</h2>
-<h3>System is slow</h3>
-<ol><li>Check internet speed (minimum 5 Mbps)</li><li>Close unnecessary browser tabs</li><li>Clear browser cache</li><li>Restart browser</li><li>Check if system maintenance is scheduled</li></ol>
-<h3>Page won't load</h3>
-<ol><li>Refresh page (F5 or Ctrl+R)</li><li>Clear cache and hard refresh (Ctrl+Shift+R)</li><li>Check internet connection</li><li>Try incognito/private mode</li><li>Try different browser</li></ol>
-<h2>Appointment Issues</h2>
-<h3>Can't create appointment</h3>
-<ol><li>Verify patient exists in system</li><li>Check provider availability</li><li>Ensure no scheduling conflicts</li><li>Check permissions (user role)</li></ol>
-<h3>Appointment not showing on calendar</h3>
-<ol><li>Refresh calendar view</li><li>Check date/time zone settings</li><li>Verify appointment was saved</li><li>Check calendar filters</li></ol>
-<h2>Prescription Issues</h2>
-<h3>ePrescribe not working</h3>
-<ol><li>Verify provider has DEA number</li><li>Check pharmacy is in directory</li><li>Ensure patient has current address</li><li>Check internet connection</li><li>Contact pharmacy to verify receipt</li></ol>
-<h3>Drug interaction alert won't clear</h3>
-<ol><li>Review interaction carefully</li><li>Document reason for override</li><li>Get supervising physician approval</li><li>Consider alternative medication</li></ol>
-<h2>Claims & Billing Issues</h2>
-<h3>Claim won't submit</h3>
-<ol><li>Verify all required fields complete</li><li>Check diagnosis codes are valid ICD-10</li><li>Verify CPT codes are current</li><li>Ensure patient insurance is active</li><li>Review validation errors</li></ol>
-<h3>Payment not posting</h3>
-<ol><li>Verify claim exists in system</li><li>Check payment amount matches</li><li>Ensure no duplicate payments</li><li>Review posting errors</li></ol>
-<h2>Telehealth Issues</h2>
-<h3>Video won't connect</h3>
-<ol><li>Check camera/microphone permissions</li><li>Allow access in browser settings</li><li>Test with browser's built-in test</li><li>Close other video applications</li><li>Restart browser</li></ol>
-<h3>Poor video/audio quality</h3>
-<ol><li>Check internet speed (need 5+ Mbps)</li><li>Move closer to WiFi router</li><li>Close other applications</li><li>Turn off video, use audio only</li></ol>
-<h2>Data Entry Issues</h2>
-<h3>Changes not saving</h3>
-<ol><li>Check for validation errors (red text)</li><li>Ensure all required fields completed</li><li>Check internet connection</li><li>Try saving again</li><li>Copy data and refresh page</li></ol>
-<h3>Can't find patient/record</h3>
-<ol><li>Check spelling of name</li><li>Try partial name search</li><li>Search by MRN or DOB</li><li>Check if record was archived</li><li>Verify you have permission to view</li></ol>
-<h2>Browser Compatibility</h2>
-<p><strong>Recommended browsers:</strong></p>
-<ul><li>Chrome 90+ (recommended)</li><li>Firefox 88+</li><li>Safari 14+</li><li>Edge 90+</li></ul>
-<p><strong>Not supported:</strong></p>
-<ul><li>Internet Explorer (any version)</li><li>Browsers older than 2 years</li></ul>
-<h2>Getting Help</h2>
-<p><strong>If issue persists:</strong></p>
-<ol><li>Press <strong>?</strong> key for in-app help</li><li>Check documentation at <strong>/docs</strong></li><li>Contact support:<ul><li>Email: support@aureoncare.tech</li><li>Phone: 1-800-XXX-XXXX</li><li>Live chat (business hours)</li></ul></li><li>Submit ticket via Admin Panel</li></ol>
-<p><strong>When contacting support, provide:</strong></p>
-<ul><li>Your name and organization</li><li>Detailed description of issue</li><li>Steps to reproduce</li><li>Browser and version</li><li>Screenshots if applicable</li><li>Error messages (exact text)</li></ul>
-</div></div>
-<footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;"><p>AureonCare v1.6</p></footer>
-</body></html>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>🔧 Troubleshooting</h1><p>Quick answers to common problems</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#ts-login">Signing In</a></li><li><a href="#ts-missing">A Screen or Tab Is Missing</a></li><li><a href="#ts-appointments">Appointments</a></li><li><a href="#ts-prescriptions">Prescriptions and Lab Orders</a></li><li><a href="#ts-billing">Claims and Payments</a></li><li><a href="#ts-files">Uploads</a></li><li><a href="#ts-browser">Slow or Blank Pages</a></li><li><a href="#ts-privacy">Privacy Questions</a></li><li><a href="#ts-support">Contacting Support</a></li></ul>
+<h2 id="ts-login">Signing In</h2>
+<div style="overflow-x:auto"><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Account locked</td><td>Wait 15 minutes, use <strong>Forgot password?</strong>, or ask an administrator to click <strong>Unlock</strong> in User Management</td></tr>
+<tr><td>No reset email</td><td>Check spam and the address. The link lasts 1 hour</td></tr>
+<tr><td>Lost phone</td><td>Sign in with a recovery code. Without one, email support@aureoncare.tech</td></tr>
+<tr><td>Code is refused</td><td>Set your phone's clock to automatic time</td></tr>
+<tr><td><em>No account found</em> with Google or Microsoft</td><td>Use the address you were invited with, or ask for an invitation</td></tr>
+<tr><td>Signed out too often</td><td>Your practice's inactivity limit. An administrator can change it in <strong>Team access &amp; security</strong></td></tr>
+</table></div>
+<h2 id="ts-missing">A Screen or Tab Is Missing</h2>
+<ol>
+<li>Check the plan under <strong>Settings → Subscription Plans</strong>
+</li>
+<li>Check your role under <strong>Settings → Roles &amp; Permissions</strong>
+</li>
+<li>Specialty tools need the right specialty in <strong>Settings → Practice Setup</strong>, where hidden menu items can be shown again
+</li>
+<li>Insurance, Membership and Part 2 tabs are switched under <strong>Practice Settings → Practice options</strong>
+</li></ol>
+<h2 id="ts-appointments">Appointments</h2>
+<div style="overflow-x:auto"><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>No free times online</td><td>Check the provider's schedule, that the booking link is <strong>Enabled</strong>, and that the appointment type is <strong>Active</strong></td></tr>
+<tr><td><em>Scheduling Conflict</em></td><td>Choose another time, or another provider</td></tr>
+<tr><td>Online booking not in the calendar</td><td>It may be a request. Look at <strong>Booking requests</strong> above the calendar</td></tr>
+<tr><td>Patient got no reminder</td><td>Check their email or number, which channels they switched on, and the provider's reminder setting</td></tr>
+</table></div>
+<h2 id="ts-prescriptions">Prescriptions and Lab Orders</h2>
+<div style="overflow-x:auto"><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Medicine not found</td><td>Search by NDC, or choose <strong>Type it in</strong> and print it</td></tr>
+<tr><td><em>Send eRx</em> names missing details</td><td>Add what it lists: pharmacy NCPDP ID, prescriber IDs or the drug's NDC</td></tr>
+<tr><td>Lab result not showing</td><td>Results are not imported. Upload the report under <strong>Records</strong></td></tr>
+</table></div>
+<h2 id="ts-billing">Claims and Payments</h2>
+<div style="overflow-x:auto"><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td>Claim will not submit</td><td>Open the claim check and fix the errors shown in red</td></tr>
+<tr><td><em>No ClearingHouse Integrated</em></td><td>Connect Optum, Availity or SSI Group under Settings → Integrations, or print the request</td></tr>
+<tr><td>No pay link on invoices</td><td>Finish <strong>Settings → Card payments</strong></td></tr>
+<tr><td>Autopay failed</td><td>It is retried after 1, 3 and 7 days unless the card cannot work. After that, ask the patient to pay another way</td></tr>
+</table></div>
+<h2 id="ts-files">Uploads</h2>
+<div style="overflow-x:auto"><table><tr><th>Problem</th><th>What to do</th></tr>
+<tr><td><em>This file was not accepted</em></td><td>The type is not allowed here, or the file is not what its name says. Save it as PDF, JPEG or PNG</td></tr>
+<tr><td><em>Held for a security review</em></td><td>An administrator must release it in <strong>Settings → File security</strong></td></tr>
+<tr><td>Too large</td><td>The limit is 10 MB for records, and 5 MB for patient uploads and message attachments</td></tr>
+</table></div>
+<h2 id="ts-browser">Slow or Blank Pages</h2>
+<ol>
+<li>Reload the page
+</li>
+<li>Close tabs you do not need
+</li>
+<li>Update your browser. Current versions of Chrome, Edge, Firefox and Safari work
+</li>
+<li>Try a private window to rule out extensions
+</li></ol>
+<h2 id="ts-privacy">Privacy Questions</h2>
+<p><strong>Who can see my records?</strong> Staff whose role allows it. Every time someone opens a record, it is written to an audit log that cannot be changed.</p>
+<p><strong>Can I delete my account?</strong> Yes, from your profile. The practice must keep your medical record.</p>
+<p><strong>How do I get a copy of my records?</strong> Download documents from the portal, or ask your practice.</p>
+<h2 id="ts-support">Contacting Support</h2>
+<p>Email <strong>support@aureoncare.tech</strong> with your role, what you were doing, the exact message, the time it happened and your browser.</p>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> Never put patient names or details in a support email or a screenshot.</div>
+<h2>Related guides</h2><ul><li><a href="../getting-started/login.html">Signing In</a></li><li><a href="../getting-started/navigation.html">Finding Your Way Around</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Troubleshooting</p></footer>
+    </div>
+</body>
+</html>

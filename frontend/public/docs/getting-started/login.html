@@ -3,204 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login & Authentication - AureonCare Documentation</title>
+    <title>Signing In - AureonCare</title>
     <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
     <header class="doc-header">
-        <div class="doc-container">
-            <h1>Login & Authentication</h1>
-            <div class="breadcrumb">
-                <a href="../index.html">Documentation</a> / <a href="../index.html#getting-started">Getting Started</a> / Login & Authentication
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>🔐 Signing In</h1><p>Accounts, passwords and sessions</p></div>
             </div>
+            <span class="version-badge">v1.7</span>
         </div>
     </header>
-
     <div class="doc-container">
-        <div class="doc-grid">
-            <aside class="doc-sidebar">
-                <h3>Getting Started</h3>
-                <nav>
-                    <ul>
-                        <li><a href="login.html" class="active">Login & Authentication</a></li>
-                        <li><a href="dashboard.html">Dashboard Overview</a></li>
-                        <li><a href="navigation.html">Navigation Guide</a></li>
-                    </ul>
-                </nav>
-            </aside>
-
-            <main class="doc-content">
-                <a href="../index.html" class="back-link">← Back to Documentation Home</a>
-
-                <h1>Login & Authentication</h1>
-
-                <p>AureonCare uses secure, role-based authentication to ensure patient data privacy and HIPAA compliance. This guide will help you access the system and manage your account.</p>
-
-                <h2>Accessing AureonCare</h2>
-
-                <h3>Step 1: Navigate to Login Page</h3>
-                <ol>
-                    <li>Open your web browser (Chrome, Firefox, Safari, or Edge recommended)</li>
-                    <li>Navigate to your AureonCare URL (provided by your administrator)</li>
-                    <li>You will see the AureonCare login screen</li>
-                </ol>
-
-                <h3>Step 2: Enter Your Credentials</h3>
-                <ol>
-                    <li><strong>Username:</strong> Enter your assigned username (usually your email address)</li>
-                    <li><strong>Password:</strong> Enter your secure password</li>
-                    <li>Click the <strong>"Sign In"</strong> button</li>
-                </ol>
-
-                <div class="callout callout-tip">
-                    <strong>💡 Tip:</strong>
-                    <p>Check the "Remember Me" option if you're using a personal, secure device. Do NOT use this option on shared computers.</p>
-                </div>
-
-                <h2>First-Time Login</h2>
-
-                <p>When you log in for the first time, you may be asked to:</p>
-                <ul>
-                    <li><strong>Change Your Password:</strong> Create a strong password that meets security requirements</li>
-                    <li><strong>Set Up Two-Factor Authentication (2FA):</strong> Add an extra layer of security (if enabled)</li>
-                    <li><strong>Review Terms of Service:</strong> Accept the user agreement and privacy policy</li>
-                    <li><strong>Complete Your Profile:</strong> Add contact information and preferences</li>
-                </ul>
-
-                <h3>Password Requirements</h3>
-                <ul>
-                    <li>Minimum 8 characters</li>
-                    <li>At least one uppercase letter</li>
-                    <li>At least one lowercase letter</li>
-                    <li>At least one number</li>
-                    <li>At least one special character (@, #, $, %, etc.)</li>
-                </ul>
-
-                <h2>Two-Factor Authentication (2FA)</h2>
-
-                <p>If your organization has enabled 2FA, you'll need to verify your identity using a second method after entering your password.</p>
-
-                <h3>Setting Up 2FA</h3>
-                <ol>
-                    <li>After entering your password, you'll be prompted to set up 2FA</li>
-                    <li>Choose your preferred method:
-                        <ul>
-                            <li><strong>SMS Text Message:</strong> Receive a code via text</li>
-                            <li><strong>Authenticator App:</strong> Use Google Authenticator or similar app</li>
-                            <li><strong>Email:</strong> Receive a code via email</li>
-                        </ul>
-                    </li>
-                    <li>Follow the on-screen instructions to complete setup</li>
-                    <li>Save your backup codes in a secure location</li>
-                </ol>
-
-                <div class="callout callout-warning">
-                    <strong>⚠️ Important:</strong>
-                    <p>Keep your backup codes secure. You'll need them if you lose access to your 2FA device.</p>
-                </div>
-
-                <h2>User Roles and Permissions</h2>
-
-                <p>AureonCare uses role-based access control (RBAC). Your role determines which features you can access:</p>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Role</th>
-                            <th>Description</th>
-                            <th>Key Permissions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Administrator</strong></td>
-                            <td>Full system access</td>
-                            <td>Manage users, configure settings, view all data</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Doctor</strong></td>
-                            <td>Clinical provider</td>
-                            <td>Patient care, prescribe, order labs, clinical notes</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Nurse</strong></td>
-                            <td>Clinical support</td>
-                            <td>Vital signs, assist with care, view patient data</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Receptionist</strong></td>
-                            <td>Front desk</td>
-                            <td>Schedule appointments, register patients, check-in</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Billing Manager</strong></td>
-                            <td>Revenue cycle</td>
-                            <td>Submit claims, process payments, financial reports</td>
-                        </tr>
-                        <tr>
-                            <td><strong>Patient</strong></td>
-                            <td>Self-service portal</td>
-                            <td>View records, schedule appointments, pay bills</td>
-                        </tr>
-                    </tbody>
-                </table>
-
-                <h2>Troubleshooting Login Issues</h2>
-
-                <h3>Forgot Password</h3>
-                <ol>
-                    <li>Click the <strong>"Forgot Password?"</strong> link on the login page</li>
-                    <li>Enter your username or email address</li>
-                    <li>Check your email for a password reset link</li>
-                    <li>Click the link and create a new password</li>
-                    <li>Return to the login page and sign in with your new password</li>
-                </ol>
-
-                <h3>Account Locked</h3>
-                <p>If you enter an incorrect password multiple times (usually 5 attempts), your account will be temporarily locked for security. Wait 15 minutes or contact your administrator to unlock it.</p>
-
-                <h3>Can't Receive 2FA Code</h3>
-                <ul>
-                    <li>Check your phone signal or email inbox</li>
-                    <li>Request a new code by clicking "Resend Code"</li>
-                    <li>Use a backup code if available</li>
-                    <li>Contact your administrator for assistance</li>
-                </ul>
-
-                <div class="callout callout-danger">
-                    <strong>🔒 Security Best Practices:</strong>
-                    <ul>
-                        <li>Never share your password with anyone</li>
-                        <li>Log out when leaving your workstation</li>
-                        <li>Use a unique password for AureonCare</li>
-                        <li>Report suspicious activity immediately</li>
-                        <li>Keep your contact information up to date</li>
-                    </ul>
-                </div>
-
-                <h2>Logging Out</h2>
-
-                <p>To securely log out of AureonCare:</p>
-                <ol>
-                    <li>Click your profile icon in the top-right corner</li>
-                    <li>Select <strong>"Logout"</strong> from the dropdown menu</li>
-                    <li>You will be returned to the login screen</li>
-                </ol>
-
-                <p>Your session will automatically expire after 30 minutes of inactivity for security purposes.</p>
-
-                <h2>Next Steps</h2>
-                <ul>
-                    <li><a href="dashboard.html">Learn about the Dashboard →</a></li>
-                    <li><a href="navigation.html">Navigation Guide →</a></li>
-                    <li><a href="../features/appointments.html">Schedule Your First Appointment →</a></li>
-                </ul>
-
-                <div class="doc-footer">
-                    <p>Need help? Contact your system administrator or IT support team.</p>
-                </div>
-            </main>
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#signin">Signing In</a></li><li><a href="#passwords">Password Rules</a></li><li><a href="#getting-account">Getting an Account</a></li><li><a href="#new-practice">Starting a New Practice</a></li><li><a href="#sessions">How Sessions Behave</a></li><li><a href="#mfa-setup">Setting Up Two-Factor Authentication</a></li><li><a href="#mfa-recovery">Recovery Codes</a></li></ul>
+<h2 id="signin">Signing In</h2>
+<p>Staff and patients sign in on the same page.</p>
+<ol>
+<li>Open the AureonCare address your practice gave you
+</li>
+<li>Enter your <strong>Email Address</strong> and <strong>Password</strong>
+</li>
+<li>Click <strong>Sign In</strong>, or choose <strong>Google</strong> or <strong>Microsoft</strong> under <em>Or continue with</em>
+</li>
+<li>If two-factor authentication is on, enter the 6-digit code from your authenticator app, or one of your recovery codes
+</li>
+<li>If you belong to more than one practice, choose where you are working under <strong>Which practice are you working in?</strong>
+</li></ol>
+<p>Patients land in their patient portal. Staff land on the dashboard.</p>
+<p><strong>Other links on the page:</strong> <em>Find a practice</em> (public search), <em>Start a subscription</em> (a new practice) and <em>Forgot password?</em></p>
+<p><strong>Forgotten password</strong></p>
+<ol>
+<li>Click <strong>Forgot password?</strong>
+</li>
+<li>Enter your email address and click <strong>Send Reset Link</strong>
+</li>
+<li>Open the link in the email within <strong>1 hour</strong>
+</li>
+<li>Choose a new password that meets the rules below
+</li></ol>
+<div style="overflow-x:auto"><table><tr><th>What you see</th><th>What it means</th><th>What to do</th></tr>
+<tr><td>Wrong email or password</td><td>The combination was not accepted. The message is the same whether or not the address is registered</td><td>Check both and try again</td></tr>
+<tr><td>Too many wrong passwords</td><td>The account locks after <strong>4</strong> wrong tries</td><td>Wait <strong>15 minutes</strong>, reset your password, or ask an administrator to click <strong>Unlock</strong></td></tr>
+<tr><td>Set up two-factor authentication</td><td>Your practice requires a code from your phone</td><td>Follow the steps on screen</td></tr>
+<tr><td>Waiting for approval</td><td>You joined with a work email address and nobody has accepted you yet</td><td>Ask your administrator</td></tr>
+<tr><td>Signed out after inactivity</td><td>You were idle longer than your practice allows (30 minutes unless changed)</td><td>Sign in again</td></tr>
+</table></div>
+<h2 id="passwords">Password Rules</h2>
+<p>A password needs at least <strong>12 characters</strong>, with an upper-case letter, a lower-case letter, a number and a special character. Passwords known from public data breaches are refused.</p>
+<h2 id="getting-account">Getting an Account</h2>
+<p>There is no open registration page. There are five ways in:</p>
+<div style="overflow-x:auto"><table><tr><th>You are</th><th>How you get an account</th></tr>
+<tr><td><strong>Staff, invited</strong></td><td>An administrator sends an invitation from <strong>Settings → User Management</strong>. Open the link and set a password, or continue with Google or Microsoft</td></tr>
+<tr><td><strong>Staff, with a work email</strong></td><td>If your practice has verified its email domain, open the <strong>Join your practice</strong> page (<code>/join</code>) and enter your work address. An administrator may need to approve you</td></tr>
+<tr><td><strong>Staff, from the practice's public page</strong></td><td>Click <strong>Work here? Ask to join</strong>, confirm your email address, and wait for an administrator to approve the request</td></tr>
+<tr><td><strong>Patient</strong></td><td>The practice clicks <strong>Invite to portal</strong> on your record. The emailed link works once, for 14 days</td></tr>
+<tr><td><strong>A new practice</strong></td><td>Go to <code>/signup</code>. Start a free trial without a card, subscribe straight away, or create a free listing</td></tr>
+</table></div>
+<div class="callout callout-tip">💡 <strong>Tip:</strong> If you already use AureonCare at another practice, accept the invitation with your <strong>existing</strong> password. The new practice is added to the same account.</div>
+<h2 id="new-practice">Starting a New Practice</h2>
+<ol>
+<li>Go to <code>/signup</code> and choose a plan
+</li>
+<li>Enter the practice name, your name, your work email, a password and the country
+</li>
+<li>US practices also read and accept the <strong>Business Associate Agreement</strong>
+</li>
+<li>Optional: tick the box to add <strong>sample patients, appointments, services and stock</strong>. You can remove them at any time
+</li>
+<li>Optional: apply a coupon code
+</li>
+<li>Click <strong>Start free trial</strong>, <strong>Subscribe now</strong> or <strong>Create my free listing</strong>
+</li>
+<li>For a trial or a free listing, open the link in the confirmation email. It works once, for 24 hours
+</li></ol>
+<p>Two-factor authentication is <strong>required</strong> in every new practice. You set it up the first time you sign in, so have your phone with you.</p>
+<p>When a trial ends without a subscription the workspace becomes read-only until you subscribe. Nothing is deleted.</p>
+<h2 id="sessions">How Sessions Behave</h2>
+<ul>
+<li>Reloading the page keeps you signed in; closing the browser signs you out
+</li>
+<li>The inactivity limit is measured from your <strong>last action</strong>, so continuous work is never interrupted. It is 30 minutes unless your administrator sets another value
+</li>
+<li><strong>Logout</strong> ends the session on the server, not just on the screen
+</li>
+<li>If you sign out or change person in one tab, the other AureonCare tabs return to the sign-in page
+</li></ul>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> Unsaved text in an open form is lost when a session ends. Save long notes as you go.</div>
+<h2 id="mfa-setup">Setting Up Two-Factor Authentication</h2>
+<p>Two-factor authentication (2FA) asks for a code from your phone as well as your password. It is required in every new practice, and an administrator can require it in older ones.</p>
+<p><strong>When you are asked at sign-in</strong></p>
+<ol>
+<li>Enter your email and password, or choose Google or Microsoft
+</li>
+<li>Install an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy
+</li>
+<li>Scan the QR code, or type the key shown
+</li>
+<li>Enter the 6-digit code
+</li>
+<li>Save your <strong>recovery codes</strong>, tick <strong>I have saved my recovery codes</strong> and click <strong>Continue</strong>
+</li></ol>
+<p>The set-up screen lasts 10 minutes. If it runs out, sign in again.</p>
+<p><strong>When it is optional:</strong> open <strong>My profile → Security</strong> and follow the same steps.</p>
+<h2 id="mfa-recovery">Recovery Codes</h2>
+<p>Each code signs you in <strong>once</strong> if you do not have your phone. They are shown one time only.</p>
+<ul>
+<li>Keep them in a password manager or on paper, away from the phone
+</li>
+<li><strong>New recovery codes</strong> makes a new set and cancels the old one
+</li>
+<li>If you lose the phone <strong>and</strong> the codes, email support@aureoncare.tech. Administrators cannot reset 2FA inside the app, so keep the codes safe
+</li></ul>
+<p>To turn 2FA off you need your password <strong>and</strong> a current code. If your practice requires it, you cannot turn it off.</p>
+<h2>Related guides</h2><ul><li><a href="navigation.html">Finding Your Way Around</a></li><li><a href="../guides/account-security.html">Account Security</a></li></ul>
         </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Signing In</p></footer>
     </div>
 </body>
 </html>
