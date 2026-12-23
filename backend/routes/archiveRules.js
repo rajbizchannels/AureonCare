@@ -405,12 +405,15 @@ router.post('/:id/trigger', async (req, res) => {
     console.log(`[Manual Trigger] Triggering rule: ${rule.rule_name}`);
     console.log(`[Manual Trigger] Selected modules:`, rule.selected_modules);
 
-    // Import and execute the rule using the scheduler's logic
+    if (!require('../archiveDb').archiveConfigured) {
+      return res.status(503).json({ error: 'Archive storage is not set up on this server.', code: 'ARCHIVE_NOT_CONFIGURED' });
+    }
+    if (!rule.selected_modules || !rule.selected_modules.length) return res.status(400).json({ error: 'This rule has no modules selected.' });
     const { executeArchiveRule } = require('../services/archiveScheduler');
-
-    // Archiving is paused until archive storage is separated per practice (services/archiveScheduler.js).
-    const out = await executeArchiveRule(rule, req.db || pool);
-    return res.status(409).json({ success: false, error: out.reason, rule_id: id, status: 'paused' });
+    const out = await executeArchiveRule(rule, {
+      db: req.db, tenantSchema: req.tenant && req.tenant.schemaName, practiceId: req.tenant && req.tenant.practiceId, user: req.user,
+    });
+    return res.json({ success: true, message: 'Archive rule ran', rule_id: id, archive: out.archive });
 
   } catch (error) {
     console.error('[Manual Trigger] Error triggering archive rule:', error);
@@ -424,6 +427,7 @@ router.post('/:id/trigger', async (req, res) => {
       ['failed', { error: error.message }, req.params.id]
     ).catch(err => console.error('Error updating failed status:', err));
 
+    if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ error: error.message, code: error.code });
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to trigger archive rule')) return;
     res.status(500).json({ error: 'Failed to trigger archive rule' });

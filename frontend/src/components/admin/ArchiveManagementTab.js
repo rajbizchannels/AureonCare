@@ -636,6 +636,9 @@ const ArchiveManagementTab = ({ theme, api, addNotification }) => {
           <p className={`text-sm mt-1 ${theme === 'dark' ? 'text-gray-400' : 'text-gray-600'}`}>
             {t.archiveSubtitle || 'Create, manage, and restore data archives with module selection and deduplication'}
           </p>
+          <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-gray-500' : 'text-gray-500'}`}>
+            Archives are copies: nothing is removed from your live records. They are kept separately for your practice and encrypted, and only your practice's administrators can see or restore them. Due rules run at least once a day.
+          </p>
         </div>
         <div className="flex gap-2">
           <button

@@ -163,7 +163,7 @@ A blind index keeps the shared routing table from being a readable "which patien
 
 **Known gap:** check E sees direct `require('../db')` use only. A service handed the raw pool as an argument is not traced; those are reviewed by hand (Stripe Connect, WhatsApp, practice profile resolve the schema explicitly).
 
-**Archiving is paused.** Archive rules are stored per practice, but running one is refused (HTTP 409). The archive database has no per-practice separation, so copying into it would mix practices' records. Rebuilding it per practice is an open item.
+**Archives are per practice.** Each practice's archives live in its own schema in the archive database (`arch_<tenant schema>`: `archive_metadata` + `archived_rows`), named on the server from `req.tenant`, never from the request. Rows are sealed with AES-256-GCM before they leave the practice schema. Archives are copies; restore re-inserts missing rows only. Due rules run from the daily cron (`/api/internal/cron/memberships`, or `/archive` alone). Test: `test/sec05/archive-per-practice.test.js`.
 
 > [`SEC-05_MULTI_TENANCY_PLAN.md`](../security/SEC-05_MULTI_TENANCY_PLAN.md) is the design record for this work and is now marked **superseded**; its §0.1 carries the shipped-state summary. Read it for *why* Model D was chosen over app-only scoping or RLS — not as a description of the system.
 
@@ -315,7 +315,7 @@ graph TB
 | `stripeWebhook.js` | `/api/stripe-webhook` | AureonCare's own Stripe account: signup and subscriptions only. |
 | `stripeConnectWebhook.js` | `/api/stripe-connect-webhook` | Practices' connected accounts: records card payments on the invoice in the right tenant schema. |
 | `v1/` | `/api/v1` | Integration API for other apps: scoped, expiring practice API keys; plan, permission and specialty gating; signed webhooks; FHIR R4 Patient, Appointment, Practitioner. OpenAPI at `/docs/api/openapi.json`. |
-| `cron.js` | `/api/internal/cron` | Vercel cron targets (reminders, memberships), guarded by `CRON_SECRET`. |
+| `cron.js` | `/api/internal/cron` | Vercel cron targets (reminders, memberships, archive rules), guarded by `CRON_SECRET`. |
 
 ---
 
@@ -964,7 +964,7 @@ graph TB
 | **Integration API** | `/api/v1`, OpenAPI 3.1 at `/docs/api`, scoped keys, webhooks, FHIR R4 | Active |
 | **AI** | Gateway with PHI anonymiser; Anthropic, OpenAI, Azure, Gemini, Mistral, self-hosted | Active (practice opt-in) |
 | **Upload security** | Magika + YARA + macro check, in-process | Active |
-| **Archiving** | Rules per practice; execution paused | Paused (needs per-practice archive store) |
+| **Archiving** | One encrypted schema per practice in the archive database; manual archives and daily rules | Active when `AC_ARCH_URI` is set |
 | **Messaging** | REST polling, AES-256-GCM at rest; email, SMS (Twilio), WhatsApp, Expo push | Active |
 | **Telehealth** | Zoom SDK, Google Meet, Webex, Teams | Active |
 | **Vendors** | Availity, SSI, Optum, LabCorp, Surescripts (US); NHS EPS, EU e-prescribing | Built; live use needs contracts and credentials |
@@ -990,7 +990,6 @@ These appear in dependency manifests or prose documentation but have **zero impo
 | `expo-auth-session` | Declared in mobile, **0 imports**. Mobile sign-in uses `expo-web-browser` with the server's `/auth/mobile/oauth/*` flow. |
 | `expo-document-picker` | Declared in mobile, **0 imports**. |
 | `@sendgrid/mail` | **0 requires.** Email goes through Nodemailer over SMTP. |
-| Archive execution | Rules are kept, running them is refused until archive storage is separated per practice. |
 | Backend `@azure/msal-*`, `@react-oauth/google`, `react` | Frontend dependencies leaked into the backend manifest; **0 backend requires**. |
 
 Biometric unlock (`expo-local-authentication`), push (`expo-notifications`) and native Google/Microsoft sign-in, listed here as missing until November 2026, are now implemented.

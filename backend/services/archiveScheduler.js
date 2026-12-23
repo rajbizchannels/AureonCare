@@ -1,28 +1,46 @@
 /**
- * Archive Scheduler Service
+ * Archive rules: run each practice's due rules into that practice's own archive
+ * (services/archiveStore.js, one schema per practice in the archive database).
  *
- * Automatically executes archive rules based on their schedules
- * Checks every minute for rules that need to run
+ * Due rules run from the daily cron (/api/internal/cron/memberships), since serverless hosts
+ * keep no process alive between requests. On a long-running server (Docker, on-premises)
+ * startScheduler() also checks hourly.
  */
 
-// Archive storage is one database with no per-practice separation (archiveDb.js creates every
-// table in its public schema), while practice data lives in one schema per practice. Copying a
-// practice's tables into it would put several practices' patient records side by side, so rules
-// do not run until the archive is separated per practice. Until then this refuses, and says so.
-const ARCHIVE_NOT_SEPARATED = 'Archiving is paused: archive storage is not yet separated per practice. '
-  + 'No data was copied or removed.';
+const archiveStore = require('./archiveStore');
 
-async function executeArchiveRule(rule, db) {
-  const ruleId = rule.id;
-  if (!db) throw new Error('executeArchiveRule needs the practice database handle');
-  await db.query(
-    `UPDATE archive_rules SET last_run_status = 'failed', last_run_at = NOW(), last_run_details = $1 WHERE id = $2`,
-    [{ status: 'failed', error: ARCHIVE_NOT_SEPARATED, execution_time: new Date().toISOString() }, ruleId]);
-  return { ran: false, reason: ARCHIVE_NOT_SEPARATED };
+/**
+ * Runs one rule for one practice and records the outcome on the rule.
+ * ctx: { db (tenant handle), tenantSchema, practiceId, user }
+ */
+async function executeArchiveRule(rule, ctx) {
+  if (!ctx || !ctx.db || !ctx.tenantSchema) throw new Error('executeArchiveRule needs the practice database handle and schema');
+  const { db } = ctx;
+  const started = Date.now();
+  await db.query(`UPDATE archive_rules SET last_run_status = 'running', last_run_at = NOW() WHERE id = $1`, [rule.id]);
+  try {
+    const stamp = new Date().toISOString().slice(0, 10);
+    const archive = await archiveStore.createArchive(ctx, {
+      name: `${rule.rule_name} — ${stamp}`,
+      description: rule.description || `Created by archive rule "${rule.rule_name}"`,
+      modules: rule.selected_modules || [],
+      retentionDays: rule.retention_days,
+      source: 'rule',
+      ruleId: rule.id,
+    });
+    const details = { status: 'success', archive_id: archive.id, archive_name: archive.archive_name, total_records: archive.record_count,
+      table_count: archive.table_count, skipped_tables: archive.skipped_tables, execution_ms: Date.now() - started, execution_time: new Date().toISOString() };
+    await db.query(
+      `UPDATE archive_rules SET last_run_status = 'success', last_run_at = NOW(), last_run_details = $1, next_run_at = $2 WHERE id = $3`,
+      [details, calculateNextRun(rule), rule.id]);
+    return { ran: true, archive };
+  } catch (e) {
+    await db.query(
+      `UPDATE archive_rules SET last_run_status = 'failed', last_run_at = NOW(), last_run_details = $1, next_run_at = $2 WHERE id = $3`,
+      [{ status: 'failed', error: e.message, execution_time: new Date().toISOString() }, calculateNextRun(rule), rule.id]).catch(() => {});
+    throw e;
+  }
 }
-
-// The original single-schema copy (see git history before this change) is what the
-// per-practice rewrite starts from.
 
 /**
  * Calculate next run time for a rule
@@ -31,76 +49,89 @@ function calculateNextRun(rule) {
   const now = new Date();
   const nextRun = new Date();
 
-  // Parse time (HH:MM:SS)
   if (rule.schedule_time) {
     const timeStr = typeof rule.schedule_time === 'string' ? rule.schedule_time : rule.schedule_time.toString();
     const [hours, minutes, seconds] = timeStr.split(':').map(Number);
-    nextRun.setHours(hours, minutes, seconds || 0, 0);
+    nextRun.setHours(hours || 0, minutes || 0, seconds || 0, 0);
   }
 
   switch (rule.schedule_type) {
-    case 'daily':
-      if (nextRun <= now) {
-        nextRun.setDate(nextRun.getDate() + 1);
-      }
-      break;
-
-    case 'weekly':
+    case 'weekly': {
       const targetDay = rule.schedule_day_of_week || 0;
       let daysUntilTarget = targetDay - nextRun.getDay();
-      if (daysUntilTarget < 0 || (daysUntilTarget === 0 && nextRun <= now)) {
-        daysUntilTarget += 7;
-      }
+      if (daysUntilTarget < 0 || (daysUntilTarget === 0 && nextRun <= now)) daysUntilTarget += 7;
       nextRun.setDate(nextRun.getDate() + daysUntilTarget);
       break;
-
-    case 'monthly':
-      const targetDate = rule.schedule_day_of_month || 1;
-      nextRun.setDate(targetDate);
-      if (nextRun <= now) {
-        nextRun.setMonth(nextRun.getMonth() + 1);
-      }
+    }
+    case 'monthly': {
+      nextRun.setDate(rule.schedule_day_of_month || 1);
+      if (nextRun <= now) nextRun.setMonth(nextRun.getMonth() + 1);
       break;
-
+    }
     case 'custom':
-      // For custom cron, set to next hour (simplified)
       nextRun.setHours(nextRun.getHours() + 1, 0, 0, 0);
       break;
-
+    case 'daily':
     default:
-      if (nextRun <= now) {
-        nextRun.setDate(nextRun.getDate() + 1);
-      }
+      if (nextRun <= now) nextRun.setDate(nextRun.getDate() + 1);
   }
-
   return nextRun;
 }
 
 /**
- * Check and execute due archive rules
+ * Runs every enabled rule that has fallen due, practice by practice.
  */
-async function checkAndExecuteRules() {
-  // Paused with executeArchiveRule: see ARCHIVE_NOT_SEPARATED.
-  return { ran: 0 };
+async function runAll(pool, { practiceId = null, budgetMs = 30000 } = {}) {
+  const out = { practices: 0, ran: 0, failed: 0, skipped: 0 };
+  if (!require('../archiveDb').archiveConfigured) return { ...out, configured: false };
+  const { makeTenantDb } = require('../db/requestTenantDb');
+  const deadline = Date.now() + budgetMs;
+  const { rows: tenants } = await pool.query(
+    `SELECT practice_id, schema_name FROM control.tenants
+      WHERE status = 'active' AND schema_name IS NOT NULL AND schema_name <> 'public' AND ($1::uuid IS NULL OR practice_id = $1)`, [practiceId]);
+  for (const t of tenants) {
+    if (Date.now() > deadline) break;
+    const db = makeTenantDb(pool, t.schema_name);
+    try {
+      if (!(await db.query("SELECT to_regclass('archive_rules') AS t")).rows[0].t) continue;
+      const { rows: due } = await db.query(
+        `SELECT * FROM archive_rules WHERE enabled = true AND next_run_at IS NOT NULL AND next_run_at <= NOW()
+           AND COALESCE(last_run_status, '') <> 'running' ORDER BY next_run_at LIMIT 5`);
+      if (!due.length) continue;
+      out.practices += 1;
+      for (const rule of due) {
+        if (Date.now() > deadline) { out.skipped += 1; continue; }
+        try { await executeArchiveRule(rule, { db, tenantSchema: t.schema_name, practiceId: t.practice_id, user: null }); out.ran += 1; }
+        catch (e) { out.failed += 1; console.error(`[archive] practice ${t.practice_id} rule ${rule.id}: ${e.message}`); }
+      }
+    } catch (e) {
+      out.failed += 1; console.error(`[archive] practice ${t.practice_id}: ${e.message}`);
+    } finally {
+      try { await db.release(); } catch (_) { /* ignore */ }
+    }
+  }
+  return out;
+}
+
+/** Kept for callers of the old name. */
+async function checkAndExecuteRules(pool) {
+  return runAll(pool || require('../db'));
 }
 
 /**
- * Start the archive scheduler
+ * Hourly check on a long-running server. Serverless hosts rely on the daily cron instead.
  */
 function startScheduler() {
-  // Archiving is opt-in (archiveDb.js): with no archive database there is nothing to schedule.
   if (!require('../archiveDb').archiveConfigured) {
     console.log('[Archive Scheduler] Archive storage is not configured (AC_ARCH_URI); scheduler not started.');
     return () => {};
   }
-  // See ARCHIVE_NOT_SEPARATED: no rule runs until archive storage is separated per practice.
-  console.log('[Archive Scheduler] Paused: archive storage is not yet separated per practice.');
-  return () => {};
+  if (process.env.VERCEL) return () => {};
+  const timer = setInterval(() => {
+    runAll(require('../db')).catch((e) => console.error('[Archive Scheduler]', e.message));
+  }, 60 * 60 * 1000);
+  if (timer.unref) timer.unref();
+  return () => clearInterval(timer);
 }
 
-module.exports = {
-  ARCHIVE_NOT_SEPARATED,
-  startScheduler,
-  executeArchiveRule,
-  checkAndExecuteRules
-};
+module.exports = { startScheduler, executeArchiveRule, checkAndExecuteRules, runAll, calculateNextRun };

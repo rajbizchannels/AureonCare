@@ -1817,12 +1817,15 @@ Switching one off hides the tab. Nothing recorded is deleted.
 
 **What is Data Archiving?**
 
-Data archiving moves older, infrequently accessed data to a separate archive database while keeping it searchable and restorable. This helps:
-- Improve system performance
-- Comply with data retention policies
-- Reduce primary database size
+Data archiving copies chosen records into a separate archive database, where they stay browsable and can be restored. This helps:
+- Keep a dated copy of records for retention policies
+- Get back records that were deleted or changed by mistake
 - Maintain historical records
 - Meet regulatory requirements (HIPAA, SOX, etc.)
+
+An archive is a **copy**: nothing is removed from your live records, so it does not make the main database smaller. Each practice's archives are kept apart from every other practice's and are encrypted in the archive database. Only your practice's administrators can list, browse, restore or delete them, and each of those actions is written to the audit log. Restoring puts back records that are missing; records that still exist are left as they are.
+
+Archiving needs an archive database to be set up on the server (`AC_ARCH_URI`). Without one, the page says so and nothing is archived.
 
 **Accessing Data Archiving:**
 

@@ -1,10 +1,11 @@
 // Practice data that used to be queried on the shared pool (FHIR tracking, archive rules) now
-// runs on the practice's own schema; archiving refuses to copy into the shared archive.
+// runs on the practice's own schema. (Per-practice archives: archive-per-practice.test.js.)
 const path = require('path');
 const crypto = require('crypto');
 
 const BACKEND = path.join(__dirname, '..', '..');
 process.env.PORT = process.env.TEST_PORT || '4971';
+delete process.env.AC_ARCH_URI; delete process.env.AC_ARCH_H;
 process.env.NODE_ENV = 'development';
 process.env.AC_JWT_S = process.env.AC_JWT_S || crypto.randomBytes(48).toString('base64');
 process.env.AC_TK_S = process.env.AC_TK_S || process.env.AC_JWT_S;
@@ -90,7 +91,7 @@ const report = (err) => {
     const listB = Array.isArray(r.body) ? r.body : (r.body.rules || r.body.data || []);
     check('practice B does not see practice A rules', r.status === 200 && !listB.some((x) => x.rule_name === `Rule ${RUN}`));
     r = await api('POST', `/archive-rules/${rule.id}/trigger`, A.admin.token);
-    check('running a rule is refused while archive storage is shared', r.status === 409 && /not yet separated per practice/.test(r.body.error || ''));
+    check('without archive storage, running a rule says so', r.status === 503 && r.body.code === 'ARCHIVE_NOT_CONFIGURED');
     void ruleId;
     report();
   } catch (e) { report(e); }
