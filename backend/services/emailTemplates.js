@@ -120,7 +120,7 @@ function renderPasswordResetEmail({ firstName, resetToken, resetLink }) {
   );
 }
 
-// ── Appointment confirmation / reminder / cancellation (services/reminderService.js) ─
+// ── Appointment confirmation / reminder / cancellation (services/appointmentReminders.js) ─
 const fmtDate = (d) => d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 const fmtTime = (d) => d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
 const centered = (html) => `<div style="text-align:center;margin:4px 0 16px">${html}</div>`;

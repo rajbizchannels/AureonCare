@@ -20,7 +20,7 @@ const authenticate = async (req, res, next) => {
   const portalToken = getPortalCookie(req);
   if (hasBearer || getSessionCookie(req) || !portalToken) return authenticateStaff(req, res, next);
   try {
-    const pool = req.app.locals.pool;
+    const pool = req.app.locals.pool; // raw-pool-ok: public calendar connections; tenant data via req.db
     const actor = await resolvePatientActor(pool, portalToken);
     if (!actor) return res.status(401).json({ error: 'Invalid or expired portal session' });
     req.user = { id: actor.id, role: 'patient', email: actor.email };

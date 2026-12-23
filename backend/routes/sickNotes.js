@@ -37,7 +37,7 @@ async function practiceFor(pool, practiceId) {
 
 // Who may sign a note: a clinician. An admin counts only if they are also a provider.
 async function issuer(req) {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public lookups only; tenant data via req.db
   const { rows: [u] } = await pool.query('SELECT id, first_name, last_name FROM public.users WHERE id = $1', [req.user.id]);
   const { rows: [prov] } = await pool.query('SELECT specialization, license_number FROM public.providers WHERE id = $1', [req.user.id]);
   const role = req.user.role;

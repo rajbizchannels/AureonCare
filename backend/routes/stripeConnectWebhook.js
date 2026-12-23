@@ -22,7 +22,7 @@ const router = express.Router();
  * Mounted with express.raw() before the JSON parser, for the signature check.
  */
 router.post('/', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: no user session; services resolve the tenant schema from the event
   // One secret per Stripe destination (snapshot events, thin events); either may sign a delivery.
   const secrets = [process.env.AC_STRIPE_CONNECT_WHS, process.env.AC_STRIPE_CONNECT_THIN_WHS]
     .flatMap((v) => String(v || '').split(',')).map((v) => v.trim()).filter(Boolean);

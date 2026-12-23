@@ -244,7 +244,7 @@ router.post('/', async (req, res) => {
 
     // Initialize FHIR tracking for lab order
     try {
-      await fhirTrackingIntegration.initializeLabOrderTracking({
+      await fhirTrackingIntegration.initializeLabOrderTracking({ db: req.db,
         labOrderId: labOrder.id,
         labOrder,
         vendorName: send_to_vendor ? 'labcorp' : null,
@@ -315,7 +315,7 @@ router.post('/', async (req, res) => {
 
           // Record vendor interaction in FHIR tracking
           try {
-            await fhirTrackingIntegration.recordLabOrderVendorInteraction({
+            await fhirTrackingIntegration.recordLabOrderVendorInteraction({ db: req.db,
               labOrderId: labOrder.id,
               vendorName: 'labcorp',
               vendorTrackingId: vendorResponse.vendorOrderId,
@@ -326,7 +326,7 @@ router.post('/', async (req, res) => {
             });
 
             // Update tracking status to sent_to_lab
-            await fhirTrackingIntegration.updateLabOrderTracking({
+            await fhirTrackingIntegration.updateLabOrderTracking({ db: req.db,
               labOrderId: labOrder.id,
               status: 'sent_to_lab',
               statusReason: 'Sent to Labcorp',
@@ -352,7 +352,7 @@ router.post('/', async (req, res) => {
 
           // Record error in FHIR tracking
           try {
-            await fhirTrackingIntegration.recordLabOrderError({
+            await fhirTrackingIntegration.recordLabOrderError({ db: req.db,
               labOrderId: labOrder.id,
               errorMessage: vendorResponse.error,
               errorDetails: { response: vendorResponse.response },
@@ -370,7 +370,7 @@ router.post('/', async (req, res) => {
 
         // Record error in FHIR tracking
         try {
-          await fhirTrackingIntegration.recordLabOrderError({
+          await fhirTrackingIntegration.recordLabOrderError({ db: req.db,
             labOrderId: labOrder.id,
             errorMessage: vendorError.message,
             errorDetails: { stack: vendorError.stack },
@@ -473,7 +473,7 @@ router.put('/:id', async (req, res) => {
     // Update FHIR tracking status if status changed
     if (status) {
       try {
-        await fhirTrackingIntegration.updateLabOrderTracking({
+        await fhirTrackingIntegration.updateLabOrderTracking({ db: req.db,
           labOrderId: id,
           status,
           statusReason: 'Manual update',

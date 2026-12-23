@@ -152,6 +152,8 @@ function parseDuration(durationStr) {
  * @returns {Object} Tracking record
  */
 async function initializePrescriptionTracking(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     prescriptionId,
     prescription,
@@ -161,7 +163,7 @@ async function initializePrescriptionTracking(params) {
     userId = null
   } = params;
 
-  const client = await pool.connect();
+  const client = await fhirTrackingService.clientOf(db);
   try {
     await client.query('BEGIN');
 
@@ -185,7 +187,7 @@ async function initializePrescriptionTracking(params) {
     const fhirResourceId = fhirResourceResult.rows[0].id;
 
     // Create tracking record
-    const tracking = await fhirTrackingService.createTracking({
+    const tracking = await tracking$.createTracking({
       resourceType: 'MedicationRequest',
       resourceReference: prescriptionId.toString(),
       fhirResourceId,
@@ -218,6 +220,8 @@ async function initializePrescriptionTracking(params) {
  * @param {Object} params - Update parameters
  */
 async function updatePrescriptionTracking(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     prescriptionId,
     status,
@@ -229,7 +233,7 @@ async function updatePrescriptionTracking(params) {
 
   try {
     // Get tracking ID from prescription
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM prescriptions WHERE id = $1',
       [prescriptionId]
     );
@@ -242,7 +246,7 @@ async function updatePrescriptionTracking(params) {
     const trackingId = result.rows[0].fhir_tracking_id;
 
     // Update tracking status
-    return await fhirTrackingService.updateStatus(trackingId, {
+    return await tracking$.updateStatus(trackingId, {
       status,
       statusReason,
       vendorStatus,
@@ -261,6 +265,8 @@ async function updatePrescriptionTracking(params) {
  * @param {Object} params - Vendor interaction parameters
  */
 async function recordPrescriptionVendorInteraction(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     prescriptionId,
     vendorName,
@@ -273,7 +279,7 @@ async function recordPrescriptionVendorInteraction(params) {
 
   try {
     // Get tracking ID from prescription
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM prescriptions WHERE id = $1',
       [prescriptionId]
     );
@@ -286,7 +292,7 @@ async function recordPrescriptionVendorInteraction(params) {
     const trackingId = result.rows[0].fhir_tracking_id;
 
     // Record vendor sync
-    await fhirTrackingService.recordVendorSync(trackingId, {
+    await tracking$.recordVendorSync(trackingId, {
       vendorName,
       vendorTrackingId,
       vendorStatus,
@@ -306,6 +312,8 @@ async function recordPrescriptionVendorInteraction(params) {
  * @param {Object} params - Error parameters
  */
 async function recordPrescriptionError(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     prescriptionId,
     errorCode = null,
@@ -318,7 +326,7 @@ async function recordPrescriptionError(params) {
 
   try {
     // Get tracking ID from prescription
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM prescriptions WHERE id = $1',
       [prescriptionId]
     );
@@ -333,14 +341,14 @@ async function recordPrescriptionError(params) {
     // Determine error code if not provided
     let finalErrorCode = errorCode;
     if (!finalErrorCode) {
-      finalErrorCode = await fhirTrackingService.determineErrorCode(
+      finalErrorCode = await tracking$.determineErrorCode(
         errorMessage,
         'MedicationRequest'
       );
     }
 
     // Record error
-    return await fhirTrackingService.recordError(trackingId, {
+    return await tracking$.recordError(trackingId, {
       errorCode: finalErrorCode,
       errorMessage,
       errorDetails,
@@ -361,6 +369,8 @@ async function recordPrescriptionError(params) {
  * @returns {Object} Tracking record
  */
 async function initializeLabOrderTracking(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     labOrderId,
     labOrder,
@@ -369,12 +379,12 @@ async function initializeLabOrderTracking(params) {
     userId = null
   } = params;
 
-  const client = await pool.connect();
+  const client = await fhirTrackingService.clientOf(db);
   try {
     await client.query('BEGIN');
 
     // Create tracking record
-    const tracking = await fhirTrackingService.createTracking({
+    const tracking = await tracking$.createTracking({
       resourceType: 'ServiceRequest',
       resourceReference: labOrderId.toString(),
       fhirResourceId,
@@ -407,6 +417,8 @@ async function initializeLabOrderTracking(params) {
  * @param {Object} params - Update parameters
  */
 async function updateLabOrderTracking(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     labOrderId,
     status,
@@ -418,7 +430,7 @@ async function updateLabOrderTracking(params) {
 
   try {
     // Get tracking ID from lab order
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM lab_orders WHERE id = $1',
       [labOrderId]
     );
@@ -431,7 +443,7 @@ async function updateLabOrderTracking(params) {
     const trackingId = result.rows[0].fhir_tracking_id;
 
     // Update tracking status
-    return await fhirTrackingService.updateStatus(trackingId, {
+    return await tracking$.updateStatus(trackingId, {
       status,
       statusReason,
       vendorStatus,
@@ -450,6 +462,8 @@ async function updateLabOrderTracking(params) {
  * @param {Object} params - Vendor interaction parameters
  */
 async function recordLabOrderVendorInteraction(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     labOrderId,
     vendorName,
@@ -462,7 +476,7 @@ async function recordLabOrderVendorInteraction(params) {
 
   try {
     // Get tracking ID from lab order
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM lab_orders WHERE id = $1',
       [labOrderId]
     );
@@ -475,7 +489,7 @@ async function recordLabOrderVendorInteraction(params) {
     const trackingId = result.rows[0].fhir_tracking_id;
 
     // Record vendor sync
-    await fhirTrackingService.recordVendorSync(trackingId, {
+    await tracking$.recordVendorSync(trackingId, {
       vendorName,
       vendorTrackingId,
       vendorStatus,
@@ -495,6 +509,8 @@ async function recordLabOrderVendorInteraction(params) {
  * @param {Object} params - Error parameters
  */
 async function recordLabOrderError(params) {
+  const db = params.db || pool; // tenant connection (req.db); see services/fhirTracking.js
+  const tracking$ = fhirTrackingService.forDb(params.db);
   const {
     labOrderId,
     errorCode = null,
@@ -507,7 +523,7 @@ async function recordLabOrderError(params) {
 
   try {
     // Get tracking ID from lab order
-    const result = await pool.query(
+    const result = await db.query(
       'SELECT fhir_tracking_id FROM lab_orders WHERE id = $1',
       [labOrderId]
     );
@@ -522,14 +538,14 @@ async function recordLabOrderError(params) {
     // Determine error code if not provided
     let finalErrorCode = errorCode;
     if (!finalErrorCode) {
-      finalErrorCode = await fhirTrackingService.determineErrorCode(
+      finalErrorCode = await tracking$.determineErrorCode(
         errorMessage,
         'ServiceRequest'
       );
     }
 
     // Record error
-    return await fhirTrackingService.recordError(trackingId, {
+    return await tracking$.recordError(trackingId, {
       errorCode: finalErrorCode,
       errorMessage,
       errorDetails,

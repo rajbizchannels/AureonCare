@@ -38,7 +38,7 @@ const fail = (res, e, what) => {
 
 router.get('/', async (req, res) => {
   try {
-    const pool = req.app.locals.pool;
+    const pool = req.app.locals.pool; // raw-pool-ok: Stripe account on public.practices; invoices via req.db
     let st = await connect.status(pool, practiceOf(req));
     // Still setting up: ask Stripe (at most every 30 s), so the screen is current even before a
     // webhook arrives.

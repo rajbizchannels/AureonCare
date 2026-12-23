@@ -85,7 +85,7 @@ admin.post('/templates', async (req, res) => {
 // name blocked for weeks, so switching it back on later would fail).
 admin.put('/templates', async (req, res) => {
   try {
-    const pool = req.app.locals.pool;
+    const pool = req.app.locals.pool; // raw-pool-ok: public WhatsApp connection; audit via req.db
     const keys = await wa.setSelection(pool, practiceOf(req), (req.body || {}).keys);
     const out = await wa.setupTemplates(pool, practiceOf(req));
     const conn = await wa.loadConnection(pool, practiceOf(req));

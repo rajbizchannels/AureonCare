@@ -318,7 +318,7 @@ router.post('/', async (req, res) => {
         [providerId]
       );
 
-      await fhirTrackingIntegration.initializePrescriptionTracking({
+      await fhirTrackingIntegration.initializePrescriptionTracking({ db: req.db,
         prescriptionId: prescription.id,
         prescription,
         patientData: patientResult.rows[0],
@@ -416,7 +416,7 @@ router.post('/', async (req, res) => {
 
           // Record vendor interaction in FHIR tracking
           try {
-            await fhirTrackingIntegration.recordPrescriptionVendorInteraction({
+            await fhirTrackingIntegration.recordPrescriptionVendorInteraction({ db: req.db,
               prescriptionId: prescription.id,
               vendorName: 'surescripts',
               vendorTrackingId: vendorResponse.vendorId,
@@ -443,7 +443,7 @@ router.post('/', async (req, res) => {
 
           // Record error in FHIR tracking
           try {
-            await fhirTrackingIntegration.recordPrescriptionError({
+            await fhirTrackingIntegration.recordPrescriptionError({ db: req.db,
               prescriptionId: prescription.id,
               errorMessage: vendorResponse.error,
               errorDetails: { response: vendorResponse.response },
@@ -461,7 +461,7 @@ router.post('/', async (req, res) => {
 
         // Record error in FHIR tracking
         try {
-          await fhirTrackingIntegration.recordPrescriptionError({
+          await fhirTrackingIntegration.recordPrescriptionError({ db: req.db,
             prescriptionId: prescription.id,
             errorMessage: vendorError.message,
             errorDetails: { stack: vendorError.stack },
@@ -547,7 +547,7 @@ router.put('/:id', async (req, res) => {
     // Update FHIR tracking status if status changed
     if (status) {
       try {
-        await fhirTrackingIntegration.updatePrescriptionTracking({
+        await fhirTrackingIntegration.updatePrescriptionTracking({ db: req.db,
           prescriptionId: req.params.id,
           status,
           statusReason: 'Manual update',
