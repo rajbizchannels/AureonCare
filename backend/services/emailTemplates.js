@@ -89,6 +89,23 @@ function renderJoinDecisionEmail({ approved }) {
   );
 }
 
+// ── Two-factor reset by an admin (routes/users.js) ───────────────────────────────────
+function renderMfaResetEmail({ firstName, adminName, practiceName, required, signInUrl }) {
+  return buildEmailHtml(
+    'Your two-factor authentication was reset',
+    '#d97706',
+    `Hello${firstName ? ` ${escapeHtml(firstName)}` : ''},`,
+    `${escapeHtml(adminName || 'An administrator')} at ${escapeHtml(practiceName || 'your practice')} reset two-factor authentication on your `
+      + `${product()} account. Your authenticator app and recovery codes no longer work, and you have been signed out everywhere. `
+      + (required
+        ? 'The next time you sign in you will be asked to set up two-factor authentication again.'
+        : 'Set it up again from My Profile → Security after you sign in.')
+      + ' If you did not ask for this, contact your practice administrator straight away.',
+    null,
+    signInUrl ? `Sign in: ${link(signInUrl)}` : null
+  );
+}
+
 // ── Password reset (routes/auth.js) ──────────────────────────────────────────────────
 function renderPasswordResetEmail({ firstName, resetToken, resetLink }) {
   return buildEmailHtml(
@@ -188,6 +205,7 @@ module.exports = {
   renderJoinRequestEmail,
   renderJoinDecisionEmail,
   renderPasswordResetEmail,
+  renderMfaResetEmail,
   renderAppointmentConfirmationEmail,
   renderAppointmentReminderEmail,
   renderAppointmentCancellationEmail,

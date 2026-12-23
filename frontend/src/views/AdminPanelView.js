@@ -20,7 +20,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import useWhatsAppAvailable, { whatsappKey } from '../hooks/useWhatsAppAvailable';
 import useEuErx from '../hooks/useEuErx';
 import PropTypes from 'prop-types';
-import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Bell, BookOpen, Package, ToggleLeft, ToggleRight, Webhook } from 'lucide-react';
+import { Settings, Users, Clock, Building2, Save, Edit, Trash2, UserPlus, Shield, Lock, Unlock, CheckCircle, CreditCard, Video, Plus, HardDrive, Cloud, Download, Upload, RefreshCw, X, User, Mail, Phone, FileText, Stethoscope, Globe, Languages, MapPin, Archive, ChevronDown, ChevronUp, ExternalLink, Copy, MessageCircle, Bell, BookOpen, Package, ToggleLeft, ToggleRight, Webhook, ShieldCheck, ShieldOff } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import ConfirmationModal from '../components/modals/ConfirmationModal';
 import InviteStaffPanel from '../components/InviteStaffPanel';
@@ -37,6 +37,7 @@ import LocationsTab from '../components/admin/LocationsTab';
 import PracticeProfileTab from '../components/admin/PracticeProfileTab';
 import DataImportTab from '../components/admin/DataImportTab';
 import ApiWebhooksTab from '../components/admin/ApiWebhooksTab';
+import MfaResetModal from '../components/admin/MfaResetModal';
 import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
 import BaaTab from '../components/admin/BaaTab';
@@ -740,6 +741,15 @@ const AdminPanelView = ({
       await addNotification('alert', error.message || 'Could not unlock the account');
     }
   }, [api, addNotification, setUsers]);
+
+  // Reset a staff member's 2FA (admins; reason required). See components/admin/MfaResetModal.
+  const [mfaResetFor, setMfaResetFor] = useState(null);
+  const handleMfaResetDone = useCallback(async (r) => {
+    const id = mfaResetFor && mfaResetFor.id;
+    setMfaResetFor(null);
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, mfaEnabled: false } : u)));
+    await addNotification('success', r.message || 'Two-factor authentication reset.');
+  }, [mfaResetFor, addNotification, setUsers]);
 
   const handleToggleUserStatus = useCallback(
     (userId, currentStatus) => {
@@ -2174,8 +2184,12 @@ const AdminPanelView = ({
    * Render User Management Tab with inline form
    * TODO: Extract to separate component UserManagementTab.js
    */
+  const currentUser = user;
   const renderUserManagementTab = () => (
     <div className="space-y-6">
+      {mfaResetFor && (
+        <MfaResetModal person={mfaResetFor} theme={theme} api={api} onClose={() => setMfaResetFor(null)} onDone={handleMfaResetDone} />
+      )}
 
       <div className="flex justify-between items-center">
         <h2 className={`text-xl font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
@@ -2718,6 +2732,11 @@ const AdminPanelView = ({
                   <p className={`text-sm ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
                     {user.email} • {user.role}{user.otherPractices > 0 ? ` • also at ${user.otherPractices} other practice${user.otherPractices > 1 ? 's' : ''}` : ''}
                   </p>
+                  {user.mfaEnabled ? (
+                    <p className={`mt-1 text-xs flex items-center gap-1 ${theme === 'dark' ? 'text-green-300' : 'text-green-700'}`}>
+                      <ShieldCheck className="w-3.5 h-3.5" /> Two-factor authentication on
+                    </p>
+                  ) : null}
                   {user.locked && (
                     <p className="mt-1 text-xs font-medium text-red-600 flex items-center gap-1">
                       <Lock className="w-3.5 h-3.5" /> Sign-in locked after 4 wrong passwords (unlocks itself after 15 minutes)
@@ -2732,6 +2751,17 @@ const AdminPanelView = ({
                       title="Let this person sign in again now"
                     >
                       <Unlock className="w-4 h-4" /> Unlock
+                    </button>
+                  )}
+                  {isAdmin(currentUser) && user.mfaEnabled && String(user.id) !== String(currentUser && currentUser.id) && (
+                    <button
+                      onClick={() => setMfaResetFor(user)}
+                      className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 border ${
+                        theme === 'dark' ? 'border-amber-500/50 text-amber-200 hover:bg-amber-500/10' : 'border-amber-300 text-amber-800 hover:bg-amber-50'
+                      }`}
+                      title="Reset this person's two-factor authentication (for example after a lost phone)"
+                    >
+                      <ShieldOff className="w-4 h-4" /> Reset 2FA
                     </button>
                   )}
                   <button

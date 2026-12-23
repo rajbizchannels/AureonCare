@@ -4723,6 +4723,18 @@ const api = {
     if (!r.ok) throw new Error(data.error || 'Could not unlock the account');
     return data;
   },
+  resetUserMfa: async (userId, { category, reason }) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}/mfa-reset`, { method: 'POST', body: JSON.stringify({ category, reason }) });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not reset two-factor authentication');
+    return data;
+  },
+  getUserMfaResets: async (userId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/users/${encodeURIComponent(userId)}/mfa-resets`);
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(data.error || 'Could not load the reset history');
+    return data;
+  },
   revokePortalInvite: async (patientId) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/portal-invites/patient/${encodeURIComponent(patientId)}`, { method: 'DELETE' });
     const data = await r.json().catch(() => ({}));

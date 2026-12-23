@@ -86,6 +86,19 @@
             <h3>Lost Phone and Recovery Codes</h3>
             <p>Use a recovery code to sign in, then set up the app on your new phone. If you have lost both, an administrator resets your access; you then set up 2FA again at your next sign-in.</p>
 
+            <h3>Resetting a Colleague's 2FA (Administrators)</h3>
+            <p>When someone has lost their phone and their recovery codes, has a new phone without moving the app, or you suspect their account is at risk:</p>
+            <ol>
+                <li><strong>Confirm who is asking</strong>, in person or by calling a number you already have for them. Requests from people pretending to be staff are a common way into accounts</li>
+                <li>Go to <strong>Settings → Users</strong>. People with 2FA show <em>Two-factor authentication on</em></li>
+                <li>Click <strong>Reset 2FA</strong> next to the person</li>
+                <li>Choose why: lost or stolen phone, new or replaced phone, locked out, security concern, or other</li>
+                <li>Write the reason (at least 10 characters), for example <em>"Phone stolen on 22 Dec; identity confirmed in person at reception"</em></li>
+                <li>Click <strong>Reset 2FA</strong></li>
+            </ol>
+            <p>What happens: their authenticator app and recovery codes stop working, they are signed out on every device, and they receive an email saying an administrator reset their 2FA. If your practice requires 2FA they set it up again at their next sign-in; otherwise they can turn it back on in User Profile → Security.</p>
+            <p>Every reset is recorded with the date, the administrator, the category and the reason. The dialog shows earlier resets for the person, and each reset also appears in the Audit Log. The record cannot be edited or deleted. You cannot reset your own 2FA this way: turn it off in your profile with your password and a code, or ask another administrator.</p>
+
             <h2>Session Timeout</h2>
             <p>Idle sessions expire automatically, enforced on the server.</p>
             <ul>
