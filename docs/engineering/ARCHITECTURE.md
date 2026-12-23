@@ -165,6 +165,25 @@ A blind index keeps the shared routing table from being a readable "which patien
 
 **Archives are per practice.** Each practice's archives live in its own schema in the archive database (`arch_<tenant schema>`: `archive_metadata` + `archived_rows`), named on the server from `req.tenant`, never from the request. Rows are sealed with AES-256-GCM before they leave the practice schema. Archives are copies; restore re-inserts missing rows only. Due rules run from the daily cron (`/api/internal/cron/memberships`, or `/archive` alone). Test: `test/sec05/archive-per-practice.test.js`.
 
+**The binding count is not the gap.** Most `app.locals.pool` use is correct by design:
+a route that has no authenticated user (public pages, signature-verified webhooks), one
+that bootstraps `req.db` itself via `makeTenantDb`, one doing cross-tenant routing, or one
+handing the pool to a service that resolves the tenant schema itself. `stripeConnect.js`
+makes this explicit with a two-handle convention — `(pool, db, …)`, raw pool for
+`control.*` and `public.practices`, a scoped handle for tenant tables.
+
+What actually breaks isolation is an **unqualified tenant table read through the raw
+pool**: with no tenant `search_path` on that handle the statement resolves to the database
+default — today `tenant_default` (migration 066) — so it touches the *default* tenant's
+rows whichever tenant the request belongs to. Check E flags these in every file, including
+allowlisted ones, on a shrink-only ratchet. 8 remain: 7 in `stripeWebhook.js` (legacy
+pre-Connect payment handlers) and 1 in `plans.js` (`GET /features` counting seats).
+
+> Migration 066's guardrail — "do not provision a SECOND tenant until the route query
+> sweep is complete" — has been overtaken. `signup.js`, `platform.js` and
+> `stripeWebhook.js` all call `provisionTenant`, so each remaining site is a live
+> cross-tenant access rather than a latent one.
+
 > [`SEC-05_MULTI_TENANCY_PLAN.md`](../security/SEC-05_MULTI_TENANCY_PLAN.md) is the design record for this work and is now marked **superseded**; its §0.1 carries the shipped-state summary. Read it for *why* Model D was chosen over app-only scoping or RLS — not as a description of the system.
 
 ---
@@ -299,12 +318,15 @@ graph TB
     RL --> RLS
 ```
 
-### New route modules
+### Route surface — 107 modules, 109 mounts
+
+The control-plane, onboarding and tenancy-sensitive routes are listed individually,
+because those are where isolation decisions live. The rest are grouped by domain.
 
 | Route | Mount | Purpose |
 |---|---|---|
 | `platform.js` | `/api/platform` | Control-plane console API — tenant fleet, subscriptions, break-glass. Operators authenticate against `control.operators` with a **separate secret and their own TOTP**. |
-| `signup.js` | `/api/signup` | Public self-serve signup — plan selection, coupon preview, Stripe checkout. Two-phase commit across DB + Stripe. |
+| `signup.js` | `/api/signup` | Public self-serve signup — plan selection, coupon preview, Stripe checkout. Two-phase commit across DB + Stripe. **Calls `provisionTenant`.** |
 | `invites.js` | `/api/invites` | Staff invites; binds OAuth-created accounts to a practice (closes the `practice_id IS NULL` → `public` hole). |
 | `teamAccess.js` | `/api/team-access` | Verified email-domain claims, self-service join requests with admin approval, **and security-policy endpoints**. |
 | `messages.js` | `/api/messages` | Secure messaging — care-team and patient threads, attachments, AES-256-GCM at rest. |
@@ -871,7 +893,7 @@ graph TB
         J2["2 · Docker Build Verification<br/>backend · frontend · update-agent<br/>GHA cache, no push"]
         J3["3 · Helm Lint<br/>chart + all 3 values files<br/>+ dry-run template render"]
         J4["4 · SEC-05 Tenant-Scoping Guard<br/>npm run check:tenant-scoping"]
-        J5["5 · SEC-05 Cross-Tenant Isolation Test<br/>postgres:16 service<br/>schema + migrations 063–073<br/>tenant fan-out<br/>isolation.test.js<br/>+ check-db-role.js (not superuser)"]
+        J5["5 · SEC-05 Cross-Tenant Isolation Test<br/>postgres:16 service<br/>baseline/000_baseline.sql + everything after<br/>via run-migrations.js, then tenant fan-out<br/>isolation.test.js<br/>+ check-db-role.js (not superuser)"]
     end
 
     subgraph REL[".github/workflows/release.yml — on v*.*.* tags"]
