@@ -99,7 +99,7 @@ api.post('/', authenticate, async (req, res) => {
     const base = (process.env.FRONTEND_URL || '').split(',')[0].trim().replace(/\/+$/, '');
     if (kind === 'booking') {
       if (!isValidSlug(slug)) return res.status(400).json({ error: 'A valid booking link name is required' });
-      const pool = req.app.locals.pool;
+      const pool = req.app.locals.pool; // raw-pool-ok: control booking-slug lookup; appointments via req.db
       const [route, mine] = await Promise.all([resolveBookingSlug(pool, slug), tenantIdFor(pool, req)]);
       if (!route || !mine || String(route.tenantId) !== String(mine)) {
         return res.status(404).json({ error: 'That booking link is not set up for your practice.' });

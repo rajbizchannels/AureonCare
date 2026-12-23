@@ -36,10 +36,17 @@ admin.use(notForUS);
 admin.get('/', async (req, res) => {
   try {
     // The connection row is in the shared public.practice_whatsapp table; the counts below go through req.db.
-    const conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
-    const view = wa.publicView(conn);
+    let conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
     // Where WhatsApp's review of the messages AureonCare created for the practice stands.
-    const templates = conn ? await wa.templateStatus(conn, { pool: req.app.locals.pool, practiceId: practiceOf(req) }).catch(() => null) : null;
+    let templates = conn ? await wa.templateStatus(conn, { pool: req.app.locals.pool, practiceId: practiceOf(req) }).catch(() => null) : null;
+    // The alert was approved as Marketing (WhatsApp never changes that): move to the Utility replacement now.
+    if (conn && templates && templates.alert && templates.alert.status === 'approved' && templates.alert.category && templates.alert.category !== 'utility'
+        && conn.template_name === wa.PRACTICE_TEMPLATES.alert.name) {
+      await wa.setupTemplates(req.app.locals.pool, practiceOf(req)).catch((e) => console.error('[whatsapp] alert switch failed:', e.message));
+      conn = await wa.loadConnection(req.app.locals.pool, practiceOf(req));
+      templates = await wa.templateStatus(conn, { pool: req.app.locals.pool, practiceId: practiceOf(req) }).catch(() => null);
+    }
+    const view = wa.publicView(conn);
     let stats = null;
     if (view.connected && req.db) {
       const { rows } = await req.db.query(
@@ -50,7 +57,7 @@ admin.get('/', async (req, res) => {
            (SELECT count(*)::int FROM whatsapp_events WHERE direction = 'out' AND status IN ('failed','skipped') AND created_at > now() - interval '30 days') AS problems_30d`);
       stats = rows[0];
     }
-    res.json({ ...view, stats, templates, usingOwnAlertTemplate: !!(conn && conn.template_name && conn.template_name !== wa.PRACTICE_TEMPLATES.alert.name), embeddedSignup: wa.embeddedSignupConfig(), webhookReady: view.ownApp || wa.webhookConfigured(),
+    res.json({ ...view, stats, templates, usingOwnAlertTemplate: !!(conn && conn.template_name && !wa.ALERT_NAMES.includes(conn.template_name)), embeddedSignup: wa.embeddedSignupConfig(), webhookReady: view.ownApp || wa.webhookConfigured(),
       webhookUrl: `${(process.env.FRONTEND_URL || process.env.AC_BE_URL || '').split(',')[0].trim().replace(/\/+$/, '').replace(/\/api$/, '')}/api/whatsapp-webhook` });
   } catch (e) { fail(res, e, 'load the WhatsApp connection'); }
 });
@@ -85,7 +92,7 @@ admin.post('/templates', async (req, res) => {
 // name blocked for weeks, so switching it back on later would fail).
 admin.put('/templates', async (req, res) => {
   try {
-    const pool = req.app.locals.pool;
+    const pool = req.app.locals.pool; // raw-pool-ok: public WhatsApp connection; audit via req.db
     const keys = await wa.setSelection(pool, practiceOf(req), (req.body || {}).keys);
     const out = await wa.setupTemplates(pool, practiceOf(req));
     const conn = await wa.loadConnection(pool, practiceOf(req));

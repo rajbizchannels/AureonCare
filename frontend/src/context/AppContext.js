@@ -397,25 +397,10 @@ const AppProvider = ({ children }) => {
       const results = await Promise.all(dataPromises);
       const [appointmentsData, patientsData, claimsData, paymentsData, notificationsData, tasksData, usersData, userData] = results;
 
-      // Derive display status for past scheduled appointments locally.
-      // Doing N PUT/PATCH calls on every load is costly and error-prone
-      // (FK drift can cause 500s). Status persists via normal appointment
-      // workflows; here we only adjust the in-memory representation.
-      const now = new Date();
-      const updatedAppointments = appointmentsData.map((apt) => {
-        if (apt.start_time && (apt.status === 'scheduled' || !apt.status)) {
-          try {
-            const startTime = new Date(apt.start_time.replace(' ', 'T'));
-            if (startTime < now) {
-              return { ...apt, status: 'completed' };
-            }
-          } catch (error) {
-            console.error('Error parsing appointment time:', error);
-          }
-        }
-        return apt;
-      });
-
+      // Past appointments keep their real status. They used to be shown as "completed" here
+      // whenever they were still "scheduled", which hid no-shows: staff record the outcome
+      // (attended or no-show) from the appointment itself.
+      const updatedAppointments = appointmentsData;
       setAppointments(updatedAppointments);
       setPatients(patientsData);
       setClaims(claimsData);

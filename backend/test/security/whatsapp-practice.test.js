@@ -45,9 +45,17 @@ wa.setTransport(async (method, p, { token, body } = {}) => {
   if (method === 'POST' && /subscribed_apps$/.test(p)) return { ok: true, status: 200, body: { success: true } };
   if (method === 'POST' && /\d+\/uploads$/.test(p)) return { ok: true, status: 200, body: { id: 'upload:abc' } };
   if (method === 'POST' && /^upload:/.test(p)) return { ok: true, status: 200, body: { h: 'example-handle' } };
+  const same = method === 'POST' && /message_templates$/.test(p) && created.find((t) => t.name === body.name);
+  if (same && same.category !== body.category) return { ok: false, status: 400, body: { error: { message: 'Invalid parameter', error_subcode: 2388026,
+    error_user_msg: `The category ${body.category} doesn't match the one that's already associated with this template, ${same.category}.` } } };
+  if (method === 'POST' && /^tpl\.\d+$/.test(p)) {
+    const t = created.find((x) => x.id === p);
+    if (!t || t.status === 'APPROVED') return { ok: false, status: 400, body: { error: { message: 'Cannot edit the category of an approved template' } } };
+    Object.assign(t, body, { status: 'PENDING' }); return { ok: true, status: 200, body: { success: true } };
+  }
   if (method === 'POST' && /message_templates$/.test(p) && created.some((t) => t.name === body.name)) return { ok: false, status: 400, body: { error: { message: 'Content in this language already exists', error_subcode: 2388024 } } };
-  if (method === 'POST' && /message_templates$/.test(p)) { created.push(body); return { ok: true, status: 200, body: { id: `tpl.${++seq}`, status: 'PENDING' } }; }
-  if (method === 'GET' && /message_templates$/.test(p)) return { ok: true, status: 200, body: { data: created.map((t) => ({ name: t.name, language: t.language, status: 'APPROVED' })) } };
+  if (method === 'POST' && /message_templates$/.test(p)) { const id = `tpl.${++seq}`; created.push({ ...body, id, status: 'APPROVED' }); return { ok: true, status: 200, body: { id, status: 'PENDING' } }; }
+  if (method === 'GET' && /message_templates$/.test(p)) return { ok: true, status: 200, body: { data: created.map((t) => ({ id: t.id, name: t.name, language: t.language, status: t.status, category: t.category })) } };
   if (method === 'POST' && /\/messages$/.test(p)) { sent.push({ token, ...body }); return { ok: true, status: 200, body: { messages: [{ id: `wamid.${++seq}` }] } }; }
   return { ok: false, status: 404, body: { error: { message: 'unexpected ' + p } } };
 });
@@ -126,6 +134,25 @@ const report = (err) => {
   const again = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
   check(`"Set up again" works (got ${again.status})`, again.status === 200 && again.body.templates && again.body.templates.alert.status === 'approved');
   check('...and a doctor cannot run it', (await call('POST', '/api/whatsapp/connection/templates', A.doctor.token)).status === 403);
+
+  // ── an alert already in the account as Marketing (Meta: "The category UTILITY doesn't match …") ──
+  const alertTpl = created.find((t) => t.name === 'aureoncare_message_alert');
+  Object.assign(alertTpl, { category: 'MARKETING', status: 'REJECTED' });
+  let fixr = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
+  check(`a rejected Marketing alert has its category changed to Utility (got ${fixr.status} ${JSON.stringify(fixr.body.problems || '')})`,
+    fixr.status === 200 && fixr.body.ok && alertTpl.category === 'UTILITY' && alertTpl.status === 'PENDING' && fixr.body.alertName === 'aureoncare_message_alert');
+  Object.assign(alertTpl, { category: 'MARKETING', status: 'APPROVED' });
+  fixr = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
+  const repl = created.find((t) => t.name === 'aureoncare_secure_message_notice');
+  check(`an approved Marketing alert is replaced by a Utility one, with no error (got ${JSON.stringify(fixr.body.problems || '')})`,
+    fixr.status === 200 && fixr.body.ok && repl && repl.category === 'UTILITY' && fixr.body.alertName === 'aureoncare_secure_message_notice');
+  const after = await call('GET', '/api/whatsapp/connection', A.admin.token);
+  check('...alerts now use it, the page shows its status, and it is not shown as "your own template"',
+    after.body.templateName === 'aureoncare_secure_message_notice' && after.body.templates.alert.name === 'aureoncare_secure_message_notice'
+    && after.body.templates.alert.status === 'approved' && after.body.usingOwnAlertTemplate === false && !after.body.lastError);
+  const rerun = await call('POST', '/api/whatsapp/connection/templates', A.admin.token);
+  check('..."Set up again" later stays on the replacement', rerun.body.ok && rerun.body.alertName === 'aureoncare_secure_message_notice'
+    && created.filter((t) => t.name === 'aureoncare_secure_message_notice').length === 1);
   const cat = got.body.templates && got.body.templates.catalogue;
   check('the page lists every catalogue message, all chosen until the practice picks, with its status',
     Array.isArray(cat) && cat.length === T.KEYS.length && cat.every((c) => c.selected && c.status === 'approved' && c.label && c.use));

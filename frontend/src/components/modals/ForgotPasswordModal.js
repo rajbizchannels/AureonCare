@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import { useAudit } from '../../hooks/useAudit';
 import { getTranslations } from '../../config/translations';
 import { useOptionalApp } from '../../context/AppContext';
+import { passwordProblem, PASSWORD_MIN_LENGTH } from '../../utils/passwordPolicy';
 
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
@@ -82,9 +83,10 @@ const ForgotPasswordModal = ({ theme, api, onClose }) => {
       return;
     }
 
-    if (newPassword.length < 6) {
-      setResetError(t.forgotPwTooShort || 'Password must be at least 6 characters long');
-      showToast('alert', t.forgotPwTooShort || 'Password must be at least 6 characters long');
+    const pwProblem = passwordProblem(newPassword);
+    if (pwProblem) {
+      setResetError(pwProblem);
+      showToast('alert', pwProblem);
       return;
     }
 
@@ -196,7 +198,7 @@ const ForgotPasswordModal = ({ theme, api, onClose }) => {
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
                 required
-                minLength={6}
+                minLength={PASSWORD_MIN_LENGTH}
                 placeholder={t.forgotPwNewPasswordPlaceholder || 'Enter new password'}
               />
             </div>
@@ -214,7 +216,7 @@ const ForgotPasswordModal = ({ theme, api, onClose }) => {
                     : 'bg-white border-gray-300 text-gray-900'
                 }`}
                 required
-                minLength={6}
+                minLength={PASSWORD_MIN_LENGTH}
                 placeholder={t.forgotPwConfirmPlaceholder || 'Confirm new password'}
               />
             </div>

@@ -42,10 +42,15 @@ const isSelfOrAdmin = (req, res, next) => {
   return res.status(403).json({ error: 'Access denied' });
 };
 
+// Credentials never leave the server, whoever asks: password and reset hashes, the 2FA secret
+// and recovery-code hashes, and session counters. (Routes here select u.* for convenience.)
+const SECRET_COLUMNS = new Set(['password_hash', 'reset_token', 'reset_token_expires', 'mfa_secret', 'mfa_backup_codes', 'token_version']);
+
 // Helper function to convert snake_case to camelCase
 const toCamelCase = (obj) => {
   const newObj = {};
   for (const key in obj) {
+    if (SECRET_COLUMNS.has(key)) continue;
     const camelKey = key.replace(/_([a-z])/g, (g) => g[1].toUpperCase());
     let value = obj[key];
 
@@ -104,6 +109,114 @@ router.post('/:id/unlock', authorize('admin'), async (req, res) => {
   } catch (error) {
     console.error('Error unlocking user:', error);
     res.status(500).json({ error: 'Could not unlock the account' });
+  }
+});
+
+// ── Reset a staff member's two-factor authentication (admins) ────────────────────────
+// For a lost or replaced phone, or a suspected compromise. Clears the authenticator secret and
+// recovery codes, signs the person out everywhere (token_version), records who did it and why in
+// public.mfa_resets and the practice audit log, and emails the person. If the practice requires
+// 2FA they set it up again at their next sign-in. An admin cannot reset their own 2FA here (that
+// needs their password and a code, in My Profile → Security).
+const MFA_RESET_CATEGORIES = {
+  lost_device: 'Lost or stolen phone',
+  new_device: 'New or replaced phone',
+  locked_out: 'Locked out (no codes)',
+  security_concern: 'Security concern',
+  other: 'Other',
+};
+router.post('/:id/mfa-reset', authorize('admin'), async (req, res) => {
+  const pool = req.app.locals.pool;
+  const { category, reason } = req.body || {};
+  const why = String(reason || '').trim();
+  if (!MFA_RESET_CATEGORIES[category]) return res.status(400).json({ error: 'Choose why two-factor authentication is being reset.' });
+  if (why.length < 10) return res.status(400).json({ error: 'Describe the reason for the reset (at least 10 characters).' });
+  if (why.length > 1000) return res.status(400).json({ error: 'Keep the reason under 1,000 characters.' });
+  if (String(req.params.id) === String(req.user.id)) {
+    return res.status(400).json({ error: 'You cannot reset your own two-factor authentication here. Use My Profile → Security, or ask another administrator.' });
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const { rows: [u] } = await client.query(
+      `SELECT u.id, u.email, u.first_name, u.last_name, u.mfa_enabled, u.mfa_secret IS NOT NULL AS has_secret, m.role
+         FROM users u
+         JOIN public.memberships m ON m.user_id = u.id AND m.practice_id = $2 AND m.status = 'active'
+        WHERE u.id::text = $1::text
+        FOR UPDATE OF u`, [req.params.id, req.user.practiceId || null]);
+    if (!u) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'User not found' }); }
+    if (u.role === 'patient') { await client.query('ROLLBACK'); return res.status(400).json({ error: 'Patients manage their own sign-in in the portal.' }); }
+    if (!u.mfa_enabled && !u.has_secret) {
+      await client.query('ROLLBACK');
+      return res.status(409).json({ error: `${u.first_name || 'This person'} does not have two-factor authentication set up.` });
+    }
+    await client.query(
+      `UPDATE users SET mfa_enabled = false, mfa_secret = NULL, mfa_enrolled_at = NULL, mfa_backup_codes = '{}',
+              token_version = token_version + 1, updated_at = NOW()
+        WHERE id = $1`, [u.id]);
+    const ip = String(req.ip || '').slice(0, 64) || null;
+    const { rows: [rec] } = await client.query(
+      `INSERT INTO public.mfa_resets (practice_id, user_id, reset_by, category, reason, ip_address)
+       VALUES ($1, $2, $3, $4, $5, $6) RETURNING id, created_at`,
+      [req.user.practiceId, u.id, req.user.id, category, why, ip]);
+    await client.query('COMMIT');
+
+    const name = `${u.first_name || ''} ${u.last_name || ''}`.trim() || u.email;
+    // Practice audit log (tenant schema).
+    try {
+      await (req.db || pool).query(
+        `INSERT INTO audit_logs (user_id, user_email, user_role, ip_address, action_type, resource_type, resource_name, resource_id,
+                                 action_description, module, new_values, status, metadata)
+         VALUES ($1, $2, $3, $4, 'mfa_reset', 'user', $5, $6, $7, 'Security', $8, 'success', '{}'::jsonb)`,
+        [req.user.id, req.user.email || null, req.user.role || null, ip, name, String(u.id),
+         `Two-factor authentication reset for ${name}: ${MFA_RESET_CATEGORIES[category]}. ${why}`,
+         JSON.stringify({ category, reason: why, reset_id: rec.id })]);
+    } catch (e) { console.error('[mfa-reset] audit write failed:', e.message); }
+
+    // Tell the person (best effort): a reset they did not ask for is a warning sign.
+    let required = false; let practiceName = null; let adminName = null;
+    try {
+      const { rows: [p] } = await pool.query('SELECT name, require_mfa FROM public.practices WHERE id = $1', [req.user.practiceId]);
+      required = Boolean(p && p.require_mfa); practiceName = p && p.name;
+      const { rows: [a] } = await pool.query('SELECT first_name, last_name FROM users WHERE id = $1', [req.user.id]);
+      adminName = a ? `${a.first_name || ''} ${a.last_name || ''}`.trim() : null;
+      if (u.email) {
+        const { sendEmail } = require('../services/notificationService');
+        const { renderMfaResetEmail } = require('../services/emailTemplates');
+        const base = (process.env.AC_FE_URL || process.env.FRONTEND_URL || '').replace(/\/$/, '');
+        await sendEmail(u.email, 'Your two-factor authentication was reset',
+          renderMfaResetEmail({ firstName: u.first_name, adminName, practiceName, required, signInUrl: base ? `${base}/login` : null }));
+      }
+    } catch (e) { console.error('[mfa-reset] notice email failed:', e.message); }
+
+    console.log(`[mfa-reset] admin ${req.user.id} reset 2FA for user ${u.id} (${category})`);
+    res.json({
+      reset: true, id: rec.id, created_at: rec.created_at, mfa_required: required,
+      message: required
+        ? `${name}'s two-factor authentication was reset and they were signed out. They will set it up again at their next sign-in.`
+        : `${name}'s two-factor authentication was reset and they were signed out.`,
+    });
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    console.error('Error resetting 2FA:', error);
+    res.status(500).json({ error: 'Could not reset two-factor authentication' });
+  } finally { client.release(); }
+});
+
+// The reset history for one person at this practice (admins).
+router.get('/:id/mfa-resets', authorize('admin'), async (req, res) => {
+  try {
+    const pool = req.app.locals.pool;
+    const { rows } = await pool.query(
+      `SELECT r.id, r.category, r.reason, r.created_at, r.reset_by,
+              NULLIF(btrim(COALESCE(a.first_name, '') || ' ' || COALESCE(a.last_name, '')), '') AS reset_by_name, a.email AS reset_by_email
+         FROM public.mfa_resets r LEFT JOIN users a ON a.id = r.reset_by
+        WHERE r.user_id::text = $1::text AND r.practice_id = $2
+        ORDER BY r.created_at DESC LIMIT 100`, [req.params.id, req.user.practiceId || null]);
+    res.json({ categories: MFA_RESET_CATEGORIES, resets: rows.map((r) => ({ ...r, category_label: MFA_RESET_CATEGORIES[r.category] || r.category })) });
+  } catch (error) {
+    console.error('Error listing 2FA resets:', error);
+    res.status(500).json({ error: 'Could not load the reset history' });
   }
 });
 

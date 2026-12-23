@@ -125,7 +125,12 @@ const hoursFromNow = (h) => new Date(Date.now() + h * 3600e3).toISOString();
   // ── 4. No-show and late-cancellation fees ──────────────────────────────────────────────────
   const b2 = await book(48);
   await pool.query(`UPDATE ${A.schema}.billing_invoices SET amount_paid = 30, balance_due = 0, status = 'paid' WHERE id = $1`, [b2.body.deposit.invoiceId]);
-  const ns = await call('PATCH', `/api/appointments/${b2.body.id}/status`, A.receptionist.token, { status: 'no_show' });
+  const early = await call('PATCH', `/api/appointments/${b2.body.id}/status`, A.receptionist.token, { status: 'no_show' });
+  check('a no-show cannot be recorded before the appointment time', early.status === 409 && early.body.code === 'not_started');
+  const bogus = await call('PATCH', `/api/appointments/${b2.body.id}/status`, A.receptionist.token, { status: 'vanished' });
+  check('an unknown status is refused', bogus.status === 400);
+  await pool.query(`UPDATE ${A.schema}.appointments SET start_time = now() - interval '2 hours', end_time = now() - interval '90 minutes' WHERE id = $1`, [b2.body.id]);
+  const ns = await call('PATCH', `/api/appointments/${b2.body.id}/status`, A.receptionist.token, { status: 'No-Show' });
   check(`a no-show keeps the €30 deposit and invoices the other €10 of the €40 fee (got ${JSON.stringify(ns.body.fee || null).slice(0, 100)})`,
     ns.status === 200 && ns.body.fee && ns.body.fee.depositKept === 30 && ns.body.fee.fee === 40
     && Number((await pool.query(`SELECT total_amount FROM ${A.schema}.billing_invoices WHERE id = $1`, [ns.body.fee.invoiceId])).rows[0].total_amount) === 10);

@@ -7,6 +7,35 @@
 
 const pool = require('../db');
 
+// Every table here is a practice (tenant) table, so queries must run on the request's tenant
+// connection (req.db). Use fhirTrackingService.forDb(req.db). req.db has no connect(): it is one
+// pinned client, so a "transaction client" for it is the handle itself.
+// A transaction opened while another is open on the same handle becomes a savepoint, so the
+// integration's outer transaction and createTracking's inner one commit or roll back together.
+const depth = new WeakMap();
+async function clientOf(db) {
+  if (typeof db.connect === 'function') return db.connect();
+  let savepoint = null;
+  return {
+    query(text, params) {
+      const verb = typeof text === 'string' ? text.trim().toUpperCase() : '';
+      const d = depth.get(db) || 0;
+      if (verb === 'BEGIN') {
+        depth.set(db, d + 1);
+        if (d > 0) { savepoint = `fhir_sp_${d}`; return db.query(`SAVEPOINT ${savepoint}`); }
+        return db.query('BEGIN');
+      }
+      if (verb === 'COMMIT' || verb === 'ROLLBACK') {
+        depth.set(db, Math.max(0, d - 1));
+        if (savepoint) return db.query(verb === 'COMMIT' ? `RELEASE SAVEPOINT ${savepoint}` : `ROLLBACK TO SAVEPOINT ${savepoint}`);
+        return db.query(verb);
+      }
+      return db.query(text, params);
+    },
+    release() {},
+  };
+}
+
 /**
  * Status mappings for different resource types
  */
@@ -39,6 +68,10 @@ const STATUS_MAPPINGS = {
 };
 
 class FHIRTrackingService {
+  constructor(db = pool) { this.db = db; }
+  /** The same service bound to a tenant connection (req.db). */
+  forDb(db) { return db ? new FHIRTrackingService(db) : this; }
+
   /**
    * Create a new FHIR tracking record
    *
@@ -57,7 +90,7 @@ class FHIRTrackingService {
       createdBy = null
     } = params;
 
-    const client = await pool.connect();
+    const client = await clientOf(this.db);
     try {
       await client.query('BEGIN');
 
@@ -144,7 +177,7 @@ class FHIRTrackingService {
       updatedBy = null
     } = updates;
 
-    const client = await pool.connect();
+    const client = await clientOf(this.db);
     try {
       await client.query('BEGIN');
 
@@ -230,7 +263,7 @@ class FHIRTrackingService {
       updatedBy = null
     } = vendorData;
 
-    const client = await pool.connect();
+    const client = await clientOf(this.db);
     try {
       await client.query('BEGIN');
 
@@ -288,7 +321,7 @@ class FHIRTrackingService {
       triggeredBy = null
     } = errorData;
 
-    const client = await pool.connect();
+    const client = await clientOf(this.db);
     try {
       await client.query('BEGIN');
 
@@ -392,7 +425,7 @@ class FHIRTrackingService {
       updatedBy = null
     } = resolution;
 
-    const client = await pool.connect();
+    const client = await clientOf(this.db);
     try {
       await client.query('BEGIN');
 
@@ -437,7 +470,7 @@ class FHIRTrackingService {
    * @returns {Object} Tracking record with events
    */
   async getByTrackingNumber(trackingNumber) {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT ft.*,
               fr.resource_data as fhir_resource_data,
               (
@@ -462,7 +495,7 @@ class FHIRTrackingService {
    * @returns {Object} Tracking record with events
    */
   async getByResource(resourceType, resourceReference) {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT ft.*,
               fr.resource_data as fhir_resource_data,
               (
@@ -485,7 +518,7 @@ class FHIRTrackingService {
    * @returns {Array} Tracking records requiring action
    */
   async getErrorsRequiringAction() {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT * FROM v_fhir_tracking_errors
        WHERE action_required = TRUE
        ORDER BY last_error_at DESC`
@@ -501,7 +534,7 @@ class FHIRTrackingService {
    * @returns {Array} Timeline events
    */
   async getTimeline(trackingId) {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT * FROM v_fhir_tracking_timeline
        WHERE tracking_id = $1
        ORDER BY event_time ASC`,
@@ -518,14 +551,14 @@ class FHIRTrackingService {
    * @returns {Object} Summary of prescriptions and lab orders
    */
   async getPatientTrackingSummary(patientId) {
-    const prescriptions = await pool.query(
+    const prescriptions = await this.db.query(
       `SELECT * FROM v_prescription_tracking
        WHERE patient_id = $1
        ORDER BY prescription_created_at DESC`,
       [patientId]
     );
 
-    const labOrders = await pool.query(
+    const labOrders = await this.db.query(
       `SELECT * FROM v_lab_order_tracking
        WHERE patient_id = $1
        ORDER BY order_created_at DESC`,
@@ -557,7 +590,7 @@ class FHIRTrackingService {
    * @returns {Object} Error action record
    */
   async getSuggestedActions(errorCode, resourceType = null, vendorName = null) {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT *
        FROM fhir_error_actions
        WHERE error_code = $1
@@ -582,7 +615,7 @@ class FHIRTrackingService {
    * @returns {Object} Matched error action
    */
   async findErrorActionByPattern(errorMessage, resourceType = null) {
-    const result = await pool.query(
+    const result = await this.db.query(
       `SELECT *
        FROM fhir_error_actions
        WHERE $1 ~* error_pattern
@@ -729,3 +762,4 @@ class FHIRTrackingService {
 }
 
 module.exports = new FHIRTrackingService();
+module.exports.clientOf = clientOf;

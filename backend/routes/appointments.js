@@ -14,6 +14,35 @@ const TelehealthProviderManager = require('../services/telehealthProviders/index
 const notificationService = require('../services/notificationService');
 const { sendDbError } = require('../utils/dbErrors');
 
+// Appointment statuses, stored in one spelling. The edit form sent "Cancelled" / "Completed" and
+// older data has "no-show", while the fee and recall rules compare exact lowercase values, so a
+// late cancellation or a no-show set from the form raised no fee. Unknown values are refused,
+// and a no-show cannot be recorded before the appointment has started.
+const APPOINTMENT_STATUSES = ['scheduled', 'confirmed', 'checked_in', 'in_progress', 'completed', 'cancelled', 'no_show', 'pending'];
+const STATUS_ALIASES = { canceled: 'cancelled', 'no-show': 'no_show', noshow: 'no_show', 'did_not_attend': 'no_show', 'checked-in': 'checked_in', 'in-progress': 'in_progress' };
+function normalizeStatus(req, res, next) {
+  const b = req.body || {};
+  if (b.status === undefined || b.status === null || b.status === '') return next();
+  const raw = String(b.status).trim().toLowerCase().replace(/\s+/g, '_');
+  const status = STATUS_ALIASES[raw] || raw;
+  if (!APPOINTMENT_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `Unknown appointment status. Use one of: ${APPOINTMENT_STATUSES.join(', ')}.` });
+  }
+  b.status = status;
+  next();
+}
+async function refuseEarlyNoShow(req, res, next) {
+  if ((req.body || {}).status !== 'no_show') return next();
+  try {
+    const db = req.db || req.app.locals.pool;
+    const { rows: [a] } = await db.query('SELECT start_time, status FROM appointments WHERE id::text = $1::text', [req.params.id]);
+    if (a && a.start_time && new Date(a.start_time).getTime() > Date.now() && String(a.status).toLowerCase() !== 'no_show') {
+      return res.status(409).json({ error: 'A no-show can only be recorded once the appointment time has passed.', code: 'not_started' });
+    }
+    next();
+  } catch (e) { next(e); }
+}
+
 // Whether the type and service this appointment was booked with have since been turned off or
 // deleted ('inactive' / 'deleted', null while live or when the type is free text), so screens can
 // mark them. The appointment itself keeps its type name and service either way.
@@ -405,7 +434,7 @@ router.post('/', async (req, res) => {
 // Update appointment status only (lightweight PATCH — avoids sending and
 // re-validating every field, which can trip the provider FK constraint when
 // a provider_id in an older appointment no longer exists in the providers table)
-router.patch('/:id/status', async (req, res) => {
+router.patch('/:id/status', normalizeStatus, refuseEarlyNoShow, async (req, res) => {
   const { status } = req.body;
 
   if (!status) {
@@ -471,7 +500,7 @@ router.patch('/:id/status', async (req, res) => {
 });
 
 // Update appointment
-router.put('/:id', async (req, res) => {
+router.put('/:id', normalizeStatus, refuseEarlyNoShow, async (req, res) => {
   const {
     patient_id, provider_id, practice_id, appointment_type,
     start_time, end_time, duration_minutes, reason, notes, status, offering_id

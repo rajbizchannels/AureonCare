@@ -6,6 +6,10 @@
 //      rely on search_path, never name a tenant schema.
 //   B. Qualifies a tenant table with `public.` — pins it to public, bypassing the tenant
 //      schema.
+//   E. Runs SQL naming a tenant table, unqualified, on the raw shared pool imported with
+//      require('../db') in a route or service: on that pool the search_path is public, which
+//      holds no tenant tables, so the statement fails (or, worse, would land in the wrong
+//      schema). Pass the request's req.db (or a tenant handle) instead.
 //   C. Binds the request pool as the raw shared pool (`const pool = req.app.locals.pool;`
 //      without the `req.db ||` fallback) in a file that is NOT an approved
 //      identity/shared/control route — i.e. an unswept or new route touching tenant data.
@@ -89,18 +93,22 @@ const RAW_POOL_ALLOWLIST = new Set([
 // more than one statement.
 function tenantTables() {
   const set = new Set();
-  (function walk(dir) {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      const p = path.join(dir, e.name);
-      if (e.isDirectory()) { walk(p); continue; }
-      if (!e.name.endsWith('.sql')) continue;
-      const txt = fs.readFileSync(p, 'utf8');
-      // INSERT INTO control.tenant_tables (...) VALUES ('name', n), ...
-      for (const m of txt.matchAll(/INTO\s+control\.tenant_tables[\s\S]*?VALUES([\s\S]*?);/gi)) {
-        for (const mm of m[1].matchAll(/\(\s*'([a-z_][a-z0-9_]*)'/g)) set.add(mm[1]);
-      }
+  for (const f of ['064_sec05_template_schema.sql', '068_sec05_expand_tenant_set.sql']) {
+    const p = path.join(MIGRATIONS, f);
+    if (!fs.existsSync(p)) continue;
+    const txt = fs.readFileSync(p, 'utf8');
+    // INSERT INTO control.tenant_tables ... VALUES ('name', n), ...
+    const m = txt.match(/tenant_tables[\s\S]*?VALUES([\s\S]*?);/i);
+    if (m) for (const mm of m[1].matchAll(/\('([a-z_]+)'/g)) set.add(mm[1]);
+  }
+  // Later tenant tables: created by the per-tenant migrations (unqualified CREATE TABLE).
+  for (const dir of [path.join(__dirname, '..', 'migrations', 'tenant'), path.join(__dirname, '..', 'migrations', 'history', 'tenant')]) {
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql'))) {
+      const txt = fs.readFileSync(path.join(dir, f), 'utf8');
+      for (const mm of txt.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_][a-z0-9_]*)\s*\(/gi)) set.add(mm[1].toLowerCase());
     }
-  })(MIGRATIONS);
+  }
   return set;
 }
 
@@ -207,7 +215,9 @@ for (const file of fs.readdirSync(ROUTES).filter(f => f.endsWith('.js'))) {
   // C. raw shared-pool binding in a non-allowlisted route
   if (!RAW_POOL_ALLOWLIST.has(file)) {
     lines.forEach((line, i) => {
-      if (/const\s+pool\s*=\s*req\.app\.locals\.pool\s*;/.test(line)) {
+      // `raw-pool-ok: <reason>` on the line marks a handler whose raw-pool queries are all on
+      // public/control tables (tenant data goes through req.db); the reason is required.
+      if (/const\s+pool\s*=\s*req\.app\.locals\.pool\s*;/.test(line) && !/raw-pool-ok:\s*\S/.test(line)) {
         violations.push(`${file}:${i + 1}  raw pool binding (use \`req.db || req.app.locals.pool\`): ${line.trim()}`);
       }
     });
@@ -250,6 +260,32 @@ for (const [file, allowed] of RAW_UNQUALIFIED_BASELINE) {
   if (found < allowed) {
     console.log(`SEC-05 note: ${file} now has ${found} unqualified raw-pool tenant read(s), below its baseline of ${allowed}.`);
     console.log('  Lower RAW_UNQUALIFIED_BASELINE in this script to lock that in.');
+  }
+}
+
+// E. tenant-table SQL on the raw pool from require('../db'), in routes and services.
+const RAW_REQUIRE = /const\s+(\w+)\s*=\s*require\(\s*['"](?:\.\.\/)+db['"]\s*\)/;
+const SQL_TABLE = /\b(?:FROM|INTO|UPDATE|JOIN)\s+([a-z_][a-z0-9_]*)\b(?!\.)/gi;
+for (const dir of [ROUTES, path.join(__dirname, '..', 'services')]) {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.js') ? [path.join(d, e.name)] : []));
+  for (const fp of walk(dir)) {
+    const src = fs.readFileSync(fp, 'utf8');
+    const m = src.match(RAW_REQUIRE);
+    if (!m) continue;
+    const name = m[1];
+    const call = new RegExp(`\\b${name}\\.(query|connect)\\(`, 'g');
+    for (const q of src.matchAll(call)) {
+      const tail = src.slice(q.index, q.index + 800);
+      const end = tail.search(/\)\s*;|\]\s*\)/);
+      const stmt = end > 0 ? tail.slice(0, end) : tail;
+      for (const t of stmt.matchAll(SQL_TABLE)) {
+        if (TENANT.has(t[1].toLowerCase())) {
+          const line = src.slice(0, q.index).split('\n').length;
+          violations.push(`${path.relative(path.join(__dirname, '..'), fp)}:${line}  tenant table ${t[1]} queried on the raw pool (require('../db')); use the request's req.db`);
+          break;
+        }
+      }
+    }
   }
 }
 

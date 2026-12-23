@@ -1113,6 +1113,8 @@ Reminders go out automatically. Each person decides how they get theirs.
 
 Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.
 
+**Recording a no-show:** once the appointment time has passed, open the appointment and click **Mark attended** or **No-show**. A no-show raises the missed-appointment fee for its type (the deposit is kept towards it). It cannot be recorded before the start time. Past appointments are no longer marked *Completed* automatically, so each one waits for its outcome.
+
 ### 6.8 Waitlist
 
 Patients join the waitlist from the portal when no time suits them. Staff work through it in **Scheduling → Waitlist**.
@@ -1815,12 +1817,15 @@ Switching one off hides the tab. Nothing recorded is deleted.
 
 **What is Data Archiving?**
 
-Data archiving moves older, infrequently accessed data to a separate archive database while keeping it searchable and restorable. This helps:
-- Improve system performance
-- Comply with data retention policies
-- Reduce primary database size
+Data archiving copies chosen records into a separate archive database, where they stay browsable and can be restored. This helps:
+- Keep a dated copy of records for retention policies
+- Get back records that were deleted or changed by mistake
 - Maintain historical records
 - Meet regulatory requirements (HIPAA, SOX, etc.)
+
+An archive is a **copy**: nothing is removed from your live records, so it does not make the main database smaller. Each practice's archives are kept apart from every other practice's and are encrypted in the archive database. Only your practice's administrators can list, browse, restore or delete them, and each of those actions is written to the audit log. Restoring puts back records that are missing; records that still exist are left as they are.
+
+Archiving needs an archive database to be set up on the server (`AC_ARCH_URI`). Without one, the page says so and nothing is archived.
 
 **Accessing Data Archiving:**
 
@@ -3068,7 +3073,9 @@ Each code signs you in **once** if you do not have your phone. They are shown on
 
 - Keep them in a password manager or on paper, away from the phone
 - **New recovery codes** makes a new set and cancels the old one
-- If you lose the phone **and** the codes, email support@aureoncare.tech. Administrators cannot reset 2FA inside the app, so keep the codes safe
+- If you lose the phone **and** the codes, ask a practice administrator to reset your 2FA (Settings → User Management → **Reset 2FA**). The only administrator? Email support@aureoncare.tech
+
+**Resetting a colleague's 2FA (administrators).** Confirm who is asking (in person, or call a number you already have). Then Settings → User Management → **Reset 2FA** next to the person, choose why (lost or stolen phone, new or replaced phone, locked out, security concern, other), write the reason (at least 10 characters) and click **Reset 2FA**. Their app and recovery codes stop working, they are signed out everywhere and emailed, and they set 2FA up again at their next sign-in if the practice requires it. Every reset is kept with who, when and why, and is in the Audit Log; it cannot be edited. You cannot reset your own 2FA this way.
 
 To turn 2FA off you need your password **and** a current code. If your practice requires it, you cannot turn it off.
 

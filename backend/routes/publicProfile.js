@@ -43,7 +43,7 @@ ${languageLinks(lang, tr, 'margin-top:20px;font-size:13px;color:#94A3B8')}</main
 }
 
 async function load(req) {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public directory profile, no tenant tables
   const profile = await P.resolvePublic(pool, req.params.slug);
   if (!profile) return null;
   const { rows: [tenant] } = await pool.query('SELECT schema_name FROM control.tenants WHERE practice_id = $1 AND status = \'active\'', [profile.practice_id]);

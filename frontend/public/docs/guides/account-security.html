@@ -19,7 +19,7 @@
     <div class="doc-container">
         <a href="../index.html" class="back-link">← Back to Documentation</a>
         <div class="article-card doc-content">
-<h2>On this page</h2><ul><li><a href="#mfa-setup">Setting Up Two-Factor Authentication</a></li><li><a href="#mfa-recovery">Recovery Codes</a></li><li><a href="#mfa-require">Rules for the Whole Practice</a></li><li><a href="#lockout">Locked Accounts</a></li><li><a href="#domain-join">Letting Colleagues Join by Work Email</a></li><li><a href="#audit">What Is Recorded</a></li><li><a href="#security-checklist">Checklist for Administrators</a></li><li><a href="#passwords">Password Rules</a></li><li><a href="#sessions">How Sessions Behave</a></li><li><a href="#change-password">Changing Your Password</a></li><li><a href="#delete-account">Deleting Your Account</a></li></ul>
+<h2>On this page</h2><ul><li><a href="#mfa-setup">Setting Up Two-Factor Authentication</a></li><li><a href="#mfa-recovery">Recovery Codes</a></li><li><a href="#mfa-reset">Resetting a Colleague's 2FA</a></li><li><a href="#mfa-require">Rules for the Whole Practice</a></li><li><a href="#lockout">Locked Accounts</a></li><li><a href="#domain-join">Letting Colleagues Join by Work Email</a></li><li><a href="#audit">What Is Recorded</a></li><li><a href="#security-checklist">Checklist for Administrators</a></li><li><a href="#passwords">Password Rules</a></li><li><a href="#sessions">How Sessions Behave</a></li><li><a href="#change-password">Changing Your Password</a></li><li><a href="#delete-account">Deleting Your Account</a></li></ul>
 <h2 id="mfa-setup">Setting Up Two-Factor Authentication</h2>
 <p>Two-factor authentication (2FA) asks for a code from your phone as well as your password. It is required in every new practice, and an administrator can require it in older ones.</p>
 <p><strong>When you are asked at sign-in</strong></p>
@@ -43,9 +43,24 @@
 </li>
 <li><strong>New recovery codes</strong> makes a new set and cancels the old one
 </li>
-<li>If you lose the phone <strong>and</strong> the codes, email support@aureoncare.tech. Administrators cannot reset 2FA inside the app, so keep the codes safe
+<li>If you lose the phone <strong>and</strong> the codes, ask a practice administrator to reset your 2FA (Settings → User Management → <strong>Reset 2FA</strong>). The only administrator? Email support@aureoncare.tech
 </li></ul>
 <p>To turn 2FA off you need your password <strong>and</strong> a current code. If your practice requires it, you cannot turn it off.</p>
+<h2 id="mfa-reset">Resetting a Colleague's 2FA (Administrators)</h2>
+<p>Use this when someone has lost their phone and recovery codes, has a new phone without moving the app, or their account may be at risk.</p>
+<ol>
+<li><strong>Confirm who is asking</strong>, in person or by calling a number you already have for them. Requests from people pretending to be staff are a common way into accounts
+</li>
+<li>Open <strong>Settings → User Management</strong>. People with 2FA show <em>Two-factor authentication on</em>
+</li>
+<li>Click <strong>Reset 2FA</strong> next to the person
+</li>
+<li>Choose why: lost or stolen phone, new or replaced phone, locked out, security concern, or other
+</li>
+<li>Write the reason (at least 10 characters), for example <em>"Phone stolen on 22 Dec; identity confirmed in person at reception"</em>, and click <strong>Reset 2FA</strong>
+</li></ol>
+<p>Their authenticator app and recovery codes stop working, they are signed out on every device, and they get an email saying an administrator reset their 2FA. If your practice requires 2FA they set it up again at their next sign-in.</p>
+<p>Every reset is kept with the date, the administrator, the category and the reason. The dialog lists earlier resets for that person, and each reset is also in the Audit Log. The record cannot be edited or deleted. You cannot reset your own 2FA this way: ask another administrator.</p>
 <h2 id="mfa-require">Rules for the Whole Practice</h2>
 <p>In <strong>Settings → Team access &amp; security</strong>, an administrator can set:</p>
 <div style="overflow-x:auto"><table><tr><th>Setting</th><th>What it does</th></tr>

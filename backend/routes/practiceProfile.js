@@ -46,7 +46,7 @@ async function isProvider(pool, userId, practiceId) {
 
 // ── profile ─────────────────────────────────────────────────────────────────────────
 router.get('/', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   try {
     const practiceId = practiceOf(req);
     const loaded = await P.loadProfile(pool, practiceId);
@@ -82,7 +82,7 @@ router.get('/', async (req, res) => {
 
 router.put('/', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'Only practice administrators can change the profile.' });
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   const b = req.body || {};
   try {
@@ -153,7 +153,7 @@ router.put('/', async (req, res) => {
 
 // ── photos ──────────────────────────────────────────────────────────────────────────
 router.post('/photos', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   const { kind, data } = req.body || {};
   if (!['cover', 'logo', 'gallery', 'provider'].includes(kind)) return res.status(400).json({ error: 'Unknown photo type' });
@@ -210,7 +210,7 @@ router.put('/photos/:id', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'Only practice administrators can review photos.' });
   const status = (req.body || {}).status;
   if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ error: "status must be 'approved' or 'rejected'" });
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   try {
     const { rows: [p] } = await pool.query(
       `UPDATE public.practice_profile_photos SET status = $1, reviewed_by = $2
@@ -225,7 +225,7 @@ router.put('/photos/:id', async (req, res) => {
 });
 
 router.delete('/photos/:id', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   try {
     const { rows: [p] } = await pool.query(
@@ -245,7 +245,7 @@ router.delete('/photos/:id', async (req, res) => {
 // ── admin: hide a consented provider (never consent for them) ───────────────────────
 router.put('/providers/:id/hidden', async (req, res) => {
   if (!isAdmin(req)) return res.status(403).json({ error: 'Only practice administrators can do this.' });
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   const hidden = Boolean((req.body || {}).hidden);
   try {
@@ -264,7 +264,7 @@ router.put('/providers/:id/hidden', async (req, res) => {
 
 // ── provider: their own consent ─────────────────────────────────────────────────────
 router.get('/me', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   try {
     if (!(await isProvider(pool, req.user.id, practiceId))) return res.json({ isProvider: false });
@@ -289,7 +289,7 @@ router.get('/me', async (req, res) => {
 });
 
 router.put('/me', async (req, res) => {
-  const pool = req.app.locals.pool;
+  const pool = req.app.locals.pool; // raw-pool-ok: public.practices profile
   const practiceId = practiceOf(req);
   const b = req.body || {};
   try {

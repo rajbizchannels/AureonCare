@@ -38,6 +38,7 @@ const ViewEditModal = ({
 }) => {
   const { logModalOpen, logModalClose, logError, startAction } = useAudit();
   const [editData, setEditData] = useState(editingItem?.data || {});
+  const [outcomeBusy, setOutcomeBusy] = useState(false);
   const [availableRoles, setAvailableRoles] = useState([]);
   const [loadingRoles, setLoadingRoles] = useState(true);
   const [showEPrescribe, setShowEPrescribe] = useState(false);
@@ -416,6 +417,38 @@ const ViewEditModal = ({
   if (!editingItem) return null;
 
   const isView = currentView === 'view';
+  // Appointment outcome: a past appointment still open is marked attended or no-show here.
+  const apptStatusKey = (st) => {
+    const k = String(st || 'scheduled').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    return ({ canceled: 'cancelled', noshow: 'no_show' })[k] || k;
+  };
+  const apptStatusLabel = (st, tr = {}) => ({
+    scheduled: tr.scheduled || 'Scheduled', confirmed: tr.confirmed || 'Confirmed', checked_in: tr.checkedIn || 'Checked in',
+    in_progress: tr.inProgress || 'In progress', completed: tr.completed || 'Completed', cancelled: tr.cancelled || 'Cancelled',
+    no_show: tr.noShow || 'No-show', pending: 'Pending',
+  })[apptStatusKey(st)] || String(st || '');
+  const apptStatusClass = (st) => ({
+    confirmed: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    completed: 'bg-green-500/20 text-green-700 dark:text-green-400',
+    no_show: 'bg-amber-500/20 text-amber-700 dark:text-amber-400',
+    cancelled: 'bg-red-500/20 text-red-700 dark:text-red-400',
+  })[apptStatusKey(st)] || 'bg-blue-500/20 text-blue-700 dark:text-blue-400';
+  const apptStartRaw = editingItem?.type === 'appointment' ? (editingItem.data?.start_time || null) : null;
+  const apptStarted = !apptStartRaw || new Date(String(apptStartRaw).replace(' ', 'T')).getTime() <= Date.now();
+  const awaitingOutcome = editingItem?.type === 'appointment' && apptStarted && apptStartRaw
+    && ['scheduled', 'confirmed', 'checked_in', 'in_progress', 'pending'].includes(apptStatusKey(editData.status));
+  const recordOutcome = async (status) => {
+    if (status === 'no_show' && !window.confirm(t.confirmNoShow || 'Record this appointment as a no-show? If its appointment type has a missed-appointment fee, the patient is invoiced.')) return;
+    setOutcomeBusy(true);
+    try {
+      const updated = await api.updateAppointmentStatus(editData.id, status);
+      setEditData((d) => ({ ...d, status: updated.status || status }));
+      if (setAppointments) setAppointments((prev) => prev.map((a) => (a.id === editData.id ? { ...a, ...updated } : a)));
+      await addNotification('success', status === 'no_show' ? (t.noShowRecorded || 'Recorded as a no-show.') : (t.attendedRecorded || 'Marked as attended.'));
+    } catch (e) {
+      await addNotification('alert', e.message || 'Could not update the appointment.');
+    } finally { setOutcomeBusy(false); }
+  };
   const { type } = editingItem;
 
   // ── the two participants an appointment can be moved between ────────────────────────
@@ -484,11 +517,8 @@ const ViewEditModal = ({
           // the column is cleared rather than the update failing on a cast.
           appointmentData.offering_id = editData.offering_id || null;
 
-          // Auto-update status to completed if appointment is in the past and currently scheduled
-          const now = new Date();
-          if (startDate < now && (appointmentData.status === 'scheduled' || !appointmentData.status)) {
-            appointmentData.status = 'completed';
-          }
+          // The status is what staff chose: a past appointment is not assumed to have happened
+          // (that hid no-shows, and their fees). Record the outcome with "Mark attended" / "No-show".
 
           // Remove old fields
           delete appointmentData.date;
@@ -844,23 +874,43 @@ const ViewEditModal = ({
                 <div>
                   <label className={`block text-sm font-medium mb-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>{t.status || 'Status'}</label>
                   {isView ? (
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      editData.status === 'Confirmed' ? 'bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-blue-500/20 text-blue-700 dark:text-blue-400'
-                    }`}>
-                      {editData.status}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${apptStatusClass(editData.status)}`}>
+                        {apptStatusLabel(editData.status, t)}
+                      </span>
+                      {awaitingOutcome && (
+                        <>
+                          <button type="button" disabled={outcomeBusy} onClick={() => recordOutcome('completed')}
+                            className="px-3 py-1 rounded-lg text-xs font-medium bg-green-600 hover:bg-green-700 text-white disabled:opacity-50">
+                            {t.markAttended || 'Mark attended'}
+                          </button>
+                          <button type="button" disabled={outcomeBusy} onClick={() => recordOutcome('no_show')}
+                            className={`px-3 py-1 rounded-lg text-xs font-medium border disabled:opacity-50 ${theme === 'dark' ? 'border-amber-500/60 text-amber-300 hover:bg-amber-500/10' : 'border-amber-500 text-amber-700 hover:bg-amber-50'}`}>
+                            {t.markNoShow || 'No-show'}
+                          </button>
+                        </>
+                      )}
+                    </div>
                   ) : (
                     <ThemedSelect
                       theme={theme}
                       focusClass="focus:border-cyan-500"
-                      value={editData.status}
+                      value={apptStatusKey(editData.status)}
                       onChange={(e) => setEditData({...editData, status: e.target.value})}
                     >
-                      <option value="Scheduled">{t.scheduled || 'Scheduled'}</option>
-                      <option value="Confirmed">{t.confirmed || 'Confirmed'}</option>
-                      <option value="Completed">{t.completed || 'Completed'}</option>
-                      <option value="Cancelled">{t.cancelled || 'Cancelled'}</option>
+                      <option value="scheduled">{t.scheduled || 'Scheduled'}</option>
+                      <option value="confirmed">{t.confirmed || 'Confirmed'}</option>
+                      <option value="checked_in">{t.checkedIn || 'Checked in'}</option>
+                      <option value="in_progress">{t.inProgress || 'In progress'}</option>
+                      <option value="completed">{t.completed || 'Completed'}</option>
+                      <option value="no_show" disabled={!apptStarted}>{t.noShow || 'No-show'}{apptStarted ? '' : ` (${t.afterStartTime || 'after the start time'})`}</option>
+                      <option value="cancelled">{t.cancelled || 'Cancelled'}</option>
                     </ThemedSelect>
+                  )}
+                  {awaitingOutcome && isView && (
+                    <p className={`text-xs mt-1 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}>
+                      {t.noShowFeeHint || 'This appointment has passed. A no-show raises the missed-appointment fee set for its type, if any.'}
+                    </p>
                   )}
                 </div>
               </div>

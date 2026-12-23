@@ -10,6 +10,7 @@
 //   GET /era           fetch new 835s from each practice's clearinghouse and post them (services/era; also run by /reminders)
 //   GET /claim-status  ask payers about submitted claims still open (services/claimStatus; also run by /memberships)
 //   GET /autopay       automatic card payments for due invoices (services/autopay.js; also run by /memberships)
+//   GET /archive       each practice's archive rules that have fallen due (services/archiveScheduler.js; also run by /memberships)
 //   (/reminders also emails prescribers about overdue medication monitoring — services/medMonitoring.js)
 
 const express = require('express');
@@ -67,12 +68,19 @@ router.get('/memberships', cronAuth, async (req, res) => {
     try { out.autopay = await require('../services/autopay').runAutopay(req.app.locals.pool); } catch (e) { console.error('[cron] autopay failed:', e.message); }
     // Claim status for submitted claims still open (US practices with a clearinghouse); /claim-status runs it alone.
     try { out.claimStatus = await require('../services/claimStatus').runAll(req.app.locals.pool, { budgetMs: 35000 }); } catch (e) { console.error('[cron] claim status failed:', e.message); }
+    // Archive rules that have fallen due, each into its own practice's archive; /archive runs them alone.
+    try { out.archive = await require('../services/archiveScheduler').runAll(req.app.locals.pool, { budgetMs: 20000 }); } catch (e) { console.error('[cron] archive rules failed:', e.message); }
     console.log('[cron] memberships:', JSON.stringify(out), `${Date.now() - started} ms`);
     res.json({ ok: true, ...out, ms: Date.now() - started });
   } catch (e) {
     console.error('[cron] memberships failed:', e);
     res.status(500).json({ error: 'The membership billing job failed.' });
   }
+});
+
+router.get('/archive', cronAuth, async (req, res) => {
+  try { res.json({ ok: true, archive: await require('../services/archiveScheduler').runAll(req.app.locals.pool, { budgetMs: 50000 }) }); }
+  catch (e) { console.error('[cron] archive rules failed:', e.message); res.status(500).json({ ok: false, error: e.message }); }
 });
 
 router.get('/autopay', cronAuth, async (req, res) => {

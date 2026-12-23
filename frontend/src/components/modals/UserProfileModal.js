@@ -9,6 +9,7 @@ import TwoFactorPanel from '../TwoFactorPanel';
 import ProviderListingPanel from '../ProviderListingPanel';
 import DeleteAccountDialog from '../account/DeleteAccountDialog';
 import { openPracticeChooser } from '../layout/PracticeChooser';
+import { passwordProblem, PASSWORD_MIN_LENGTH } from '../../utils/passwordPolicy';
 
 const UserProfileModal = ({
   theme,
@@ -102,8 +103,9 @@ const UserProfileModal = ({
       return;
     }
 
-    if (localPasswordData.newPassword.length < 6) {
-      await addNotification('alert', t.passwordTooShort);
+    const pwProblem = passwordProblem(localPasswordData.newPassword);
+    if (pwProblem) {
+      await addNotification('alert', pwProblem);
       return;
     }
 
@@ -485,7 +487,7 @@ const UserProfileModal = ({
                         : 'bg-white border-gray-300 text-gray-900'
                     }`}
                     required
-                    minLength={6}
+                    minLength={PASSWORD_MIN_LENGTH}
                   />
                 </div>
                 <div>
@@ -502,7 +504,7 @@ const UserProfileModal = ({
                         : 'bg-white border-gray-300 text-gray-900'
                     }`}
                     required
-                    minLength={6}
+                    minLength={PASSWORD_MIN_LENGTH}
                   />
                 </div>
                 <button

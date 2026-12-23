@@ -18,7 +18,7 @@ router.get('/:trackingNumber', authenticate, async (req, res) => {
   try {
     const { trackingNumber } = req.params;
 
-    const tracking = await fhirTrackingService.getByTrackingNumber(trackingNumber);
+    const tracking = await fhirTrackingService.forDb(req.db).getByTrackingNumber(trackingNumber);
 
     if (!tracking) {
       return res.status(404).json({
@@ -56,7 +56,7 @@ router.get('/resource/:resourceType/:resourceId', authenticate, async (req, res)
       });
     }
 
-    const tracking = await fhirTrackingService.getByResource(resourceType, resourceId);
+    const tracking = await fhirTrackingService.forDb(req.db).getByResource(resourceType, resourceId);
 
     if (!tracking) {
       return res.status(404).json({
@@ -87,7 +87,7 @@ router.get('/:trackingId/timeline', authenticate, async (req, res) => {
   try {
     const { trackingId } = req.params;
 
-    const timeline = await fhirTrackingService.getTimeline(trackingId);
+    const timeline = await fhirTrackingService.forDb(req.db).getTimeline(trackingId);
 
     res.json({
       success: true,
@@ -111,7 +111,7 @@ router.get('/patient/:patientId/summary', authenticate, async (req, res) => {
   try {
     const { patientId } = req.params;
 
-    const summary = await fhirTrackingService.getPatientTrackingSummary(patientId);
+    const summary = await fhirTrackingService.forDb(req.db).getPatientTrackingSummary(patientId);
 
     res.json({
       success: true,
@@ -133,7 +133,7 @@ router.get('/patient/:patientId/summary', authenticate, async (req, res) => {
  */
 router.get('/errors/action-required', authenticate, async (req, res) => {
   try {
-    const errors = await fhirTrackingService.getErrorsRequiringAction();
+    const errors = await fhirTrackingService.forDb(req.db).getErrorsRequiringAction();
 
     res.json({
       success: true,
@@ -181,7 +181,7 @@ router.post('/', authenticate, async (req, res) => {
       });
     }
 
-    const tracking = await fhirTrackingService.createTracking({
+    const tracking = await fhirTrackingService.forDb(req.db).createTracking({
       resourceType,
       resourceReference,
       fhirResourceId,
@@ -224,7 +224,7 @@ router.put('/:trackingId/status', authenticate, async (req, res) => {
       });
     }
 
-    const tracking = await fhirTrackingService.updateStatus(trackingId, {
+    const tracking = await fhirTrackingService.forDb(req.db).updateStatus(trackingId, {
       status,
       statusReason,
       vendorStatus,
@@ -265,7 +265,7 @@ router.post('/:trackingId/vendor-sync', authenticate, async (req, res) => {
       });
     }
 
-    await fhirTrackingService.recordVendorSync(trackingId, {
+    await fhirTrackingService.forDb(req.db).recordVendorSync(trackingId, {
       vendorName,
       vendorTrackingId,
       vendorStatus,
@@ -311,9 +311,9 @@ router.post('/:trackingId/error', authenticate, async (req, res) => {
     let finalErrorCode = errorCode;
     if (!finalErrorCode) {
       // Get tracking to determine resource type
-      const tracking = await fhirTrackingService.getByTrackingNumber(trackingId);
+      const tracking = await fhirTrackingService.forDb(req.db).getByTrackingNumber(trackingId);
       if (tracking) {
-        finalErrorCode = await fhirTrackingService.determineErrorCode(
+        finalErrorCode = await fhirTrackingService.forDb(req.db).determineErrorCode(
           errorMessage,
           tracking.resource_type
         );
@@ -322,7 +322,7 @@ router.post('/:trackingId/error', authenticate, async (req, res) => {
       }
     }
 
-    const result = await fhirTrackingService.recordError(trackingId, {
+    const result = await fhirTrackingService.forDb(req.db).recordError(trackingId, {
       errorCode: finalErrorCode,
       errorMessage,
       errorDetails,
@@ -362,7 +362,7 @@ router.post('/:trackingId/resolve-error', authenticate, async (req, res) => {
       });
     }
 
-    await fhirTrackingService.resolveError(trackingId, {
+    await fhirTrackingService.forDb(req.db).resolveError(trackingId, {
       actionTaken,
       actionResult,
       updatedBy: req.user.id
@@ -389,7 +389,7 @@ router.get('/actions/:errorCode', authenticate, async (req, res) => {
     const { errorCode } = req.params;
     const { resourceType, vendorName } = req.query;
 
-    const actions = await fhirTrackingService.getSuggestedActions(
+    const actions = await fhirTrackingService.forDb(req.db).getSuggestedActions(
       errorCode,
       resourceType,
       vendorName

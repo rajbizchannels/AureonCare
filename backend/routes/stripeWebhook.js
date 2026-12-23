@@ -83,71 +83,6 @@ function verifyAndParseEvent(rawBody, sigHeader, secret) {
 
 // ─── Event handlers ───────────────────────────────────────────────────────────
 
-async function handlePaymentIntentSucceeded(pool, paymentIntent) {
-  const { id, amount, charges } = paymentIntent;
-  const charge = charges?.data?.[0];
-
-  const amountDecimal = (amount / 100).toFixed(2);
-  const cardLast4  = charge?.payment_method_details?.card?.last4   || null;
-  const cardBrand  = charge?.payment_method_details?.card?.brand    || null;
-  const receiptUrl = charge?.receipt_url                            || null;
-
-  // Update any payment row that holds this PaymentIntent as its transaction_id
-  const result = await pool.query(`
-    UPDATE payments
-    SET payment_status = 'completed',
-        payment_date   = NOW(),
-        card_last_four = COALESCE($1, card_last_four),
-        card_brand     = COALESCE($2, card_brand),
-        notes          = COALESCE(notes || ' | Receipt: ' || $3, notes),
-        updated_at     = NOW()
-    WHERE transaction_id = $4
-    RETURNING id, patient_id, claim_id
-  `, [cardLast4, cardBrand, receiptUrl, id]);
-
-  if (result.rowCount === 0) {
-    // No existing payment row — create one so the event isn't lost
-    const paymentNumber = `STRIPE-${id.slice(-8).toUpperCase()}`;
-    await pool.query(`
-      INSERT INTO payments (
-        payment_number, amount, payment_method, payment_status,
-        transaction_id, card_last_four, card_brand, payment_date,
-        description, created_at, updated_at
-      ) VALUES ($1, $2, 'card', 'completed', $3, $4, $5, NOW(),
-                'Stripe payment (webhook)', NOW(), NOW())
-      ON CONFLICT (payment_number) DO NOTHING
-    `, [paymentNumber, amountDecimal, id, cardLast4, cardBrand]);
-  }
-
-  // If this PaymentIntent is linked to a billing invoice, mark it paid
-  if (result.rows[0]?.claim_id) {
-    await pool.query(`
-      UPDATE billing_invoices
-      SET status     = 'paid',
-          paid_date  = NOW(),
-          updated_at = NOW()
-      WHERE claim_id::text = $1::text AND status <> 'paid'
-    `, [result.rows[0].claim_id]).catch(() => {}); // ignore if table doesn't exist
-  }
-
-  console.log(`[stripe-webhook] payment_intent.succeeded: ${id} ($${amountDecimal})`);
-}
-
-async function handlePaymentIntentFailed(pool, paymentIntent) {
-  const { id, last_payment_error } = paymentIntent;
-  const reason = last_payment_error?.message || 'Payment declined';
-
-  await pool.query(`
-    UPDATE payments
-    SET payment_status = 'failed',
-        notes          = COALESCE(notes || ' | Failure: ' || $1, 'Failure: ' || $1),
-        updated_at     = NOW()
-    WHERE transaction_id = $2
-  `, [reason, id]);
-
-  console.log(`[stripe-webhook] payment_intent.payment_failed: ${id} — ${reason}`);
-}
-
 /**
  * Self-serve signup completing: provision the tenant the customer just paid for.
  *
@@ -336,61 +271,19 @@ async function recordRefundEvent(pool, event) {
   });
 }
 
+// Practice (clinic) card payments are taken on each practice's own connected Stripe account and
+// recorded by routes/stripeConnectWebhook.js, which knows the practice and its tenant schema.
+// This endpoint receives AureonCare's own account events (subscriptions, signup). Its old handlers
+// updated a `payments` table on the shared pool, which can only ever be a practice table: they
+// matched nothing (or would have written a payment with no practice), so they are gone.
+function ignoredClinicEvent(type, id) {
+  console.log(`[stripe-webhook] ${type} ${id || ''}: not a platform event; practice payments use the Connect webhook`);
+}
+
 async function handleCheckoutSessionCompleted(pool, session) {
-  // A platform signup is not a clinic payment — it has no `payments` row to reconcile.
+  // The only checkout on the platform account is self-serve signup.
   if (await handleSignupCheckout(pool, session)) return;
-
-  const { id, payment_intent, amount_total, customer_details } = session;
-  const amountDecimal = ((amount_total || 0) / 100).toFixed(2);
-
-  // If we stored the session ID as the transaction_id, update it now
-  // and replace with the real PaymentIntent ID for future lookups.
-  await pool.query(`
-    UPDATE payments
-    SET payment_status = 'completed',
-        payment_date   = NOW(),
-        transaction_id = COALESCE($1, transaction_id),
-        notes          = COALESCE(notes || ' | Checkout: ' || $2, 'Checkout: ' || $2),
-        updated_at     = NOW()
-    WHERE transaction_id = $3 OR transaction_id = $1
-  `, [payment_intent, id, id]);
-
-  console.log(`[stripe-webhook] checkout.session.completed: ${id} ($${amountDecimal})`);
-}
-
-async function handleChargeRefunded(pool, charge) {
-  const { payment_intent, amount_refunded } = charge;
-  const refundDecimal = ((amount_refunded || 0) / 100).toFixed(2);
-
-  await pool.query(`
-    UPDATE payments
-    SET payment_status = 'refunded',
-        notes          = COALESCE(notes || $1, $1),
-        updated_at     = NOW()
-    WHERE transaction_id = $2
-  `, [` | Refunded $${refundDecimal} via Stripe`, payment_intent]);
-
-  console.log(`[stripe-webhook] charge.refunded: pi=${payment_intent} refund=$${refundDecimal}`);
-}
-
-async function handleDisputeCreated(pool, dispute) {
-  const { id, charge, amount, reason } = dispute;
-  const amountDecimal = ((amount || 0) / 100).toFixed(2);
-
-  // Append a dispute note to the payment record — do NOT auto-flip status,
-  // disputes can be won.
-  await pool.query(`
-    UPDATE payments
-    SET notes      = COALESCE(notes || $1, $1),
-        updated_at = NOW()
-    FROM (
-      SELECT id AS payment_id FROM payments WHERE transaction_id = $2 LIMIT 1
-    ) sub
-    WHERE payments.id = sub.payment_id
-  `, [` | DISPUTE ${id}: ${reason} ($${amountDecimal}) — action required`, charge])
-    .catch(() => {}); // charge ID lookup; best-effort
-
-  console.warn(`[stripe-webhook] charge.dispute.created: ${id} ($${amountDecimal}) reason=${reason}`);
+  ignoredClinicEvent('checkout.session.completed', session.id);
 }
 
 // ─── Route ────────────────────────────────────────────────────────────────────
@@ -517,23 +410,18 @@ router.post('/', async (req, res) => {
   try {
     switch (event.type) {
       case 'payment_intent.succeeded':
-        await handlePaymentIntentSucceeded(pool, event.data.object);
-        break;
       case 'payment_intent.payment_failed':
-        await handlePaymentIntentFailed(pool, event.data.object);
+        ignoredClinicEvent(event.type, event.data.object && event.data.object.id);
         break;
       case 'checkout.session.completed':
         await handleCheckoutSessionCompleted(pool, event.data.object);
         break;
       case 'charge.refunded':
-        // Ledger FIRST, and independently: this is the platform's accounting record, and
-        // it must not be lost because the unrelated clinic-payments reconciliation below
-        // threw (its `payments` table may not even exist on a platform-only deployment).
+        // The platform's accounting record of a refund on AureonCare's own account.
         await recordRefundEvent(pool, event);
-        await handleChargeRefunded(pool, event.data.object);
         break;
       case 'charge.dispute.created':
-        await handleDisputeCreated(pool, event.data.object);
+        ignoredClinicEvent(event.type, event.data.object && event.data.object.id);
         break;
       // SEC-05 (S11): per-tenant subscription lifecycle -> control.subscriptions
       case 'customer.subscription.created':

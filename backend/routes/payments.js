@@ -2,12 +2,26 @@ const express = require('express');
 const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 router.use(authenticate);
+// Same permissions as the invoice payment routes (Settings → Roles & Permissions → Accounts → Payments).
+const { requireModulePermission } = require('../middleware/modulePermissions');
+const canView = requireModulePermission('accounts', 'payments', 'view');
+const canCreate = requireModulePermission('accounts', 'payments', 'create');
+const canEdit = requireModulePermission('accounts', 'payments', 'edit');
+const canDelete = requireModulePermission('accounts', 'payments', 'delete');
+// Card numbers and security codes must never reach our servers (Stripe takes cards).
+const refuseCardData = (req, res, next) => {
+  const b = req.body || {};
+  if (['card_number', 'cardNumber', 'cvv', 'cvc', 'expiry_date', 'expiryDate'].some((k) => b[k] !== undefined && b[k] !== '')) {
+    return res.status(400).json({ error: 'Card numbers and security codes are never accepted. Charge cards with the card reader or a pay link.' });
+  }
+  next();
+};
 router.use(require('../middleware/planEnforcement').enforceActiveBilling); // SEC-05 S11: read-only when subscription past_due/canceled
 const notificationService = require('../services/notificationService');
 const { sendDbError } = require('../utils/dbErrors');
 
 // Get all payments
-router.get('/', async (req, res) => {
+router.get('/', canView, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const { patientId, claimId, status } = req.query;
@@ -54,7 +68,7 @@ router.get('/', async (req, res) => {
 });
 
 // Get single payment
-router.get('/:id', async (req, res) => {
+router.get('/:id', canView, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(
@@ -78,7 +92,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Create new payment
-router.post('/', async (req, res) => {
+router.post('/', canCreate, refuseCardData, async (req, res) => {
   const {
     payment_number,
     patient_id,
@@ -93,6 +107,17 @@ router.post('/', async (req, res) => {
     description,
     notes
   } = req.body;
+
+  // This route RECORDS money received elsewhere; it charges nothing. Card numbers and security
+  // codes are refused outright (they must never reach our servers: Stripe takes cards), and a card
+  // payment recorded here needs the reference from the terminal that actually charged it.
+  if (card_last_four != null && card_last_four !== '' && !/^\d{4}$/.test(String(card_last_four))) {
+    return res.status(400).json({ error: 'card_last_four must be the last 4 digits only.' });
+  }
+  const cardMethod = ['credit_card', 'debit_card'].includes(String(payment_method || ''));
+  if (cardMethod && (payment_status || 'pending') === 'completed' && String(transaction_id || '').trim().length < 4) {
+    return res.status(400).json({ error: 'A card payment taken on another terminal needs that terminal\'s reference (authorisation code or receipt number).' });
+  }
 
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
@@ -133,7 +158,7 @@ router.post('/', async (req, res) => {
 });
 
 // Update payment
-router.put('/:id', async (req, res) => {
+router.put('/:id', canEdit, refuseCardData, async (req, res) => {
   const {
     payment_number,
     patient_id,
@@ -198,7 +223,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete payment
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', canDelete, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
     const result = await pool.query(

@@ -2106,3 +2106,11 @@ Notes:
 5. After changing the API, run `npm run docs:api` to republish the reference (a test fails if it is out of date).
 6. Smoke test: Settings → Integrations → API & webhooks → create a key (Practice: read, 1 day), then
    `curl -H "Authorization: Bearer <key>" https://app.aureoncare.tech/api/v1/practice`. Revoke the key afterwards.
+
+## Migration 155: admins reset staff two-factor authentication (with a recorded reason)
+
+1. Paste `backend/migrations/155_mfa_resets.sql` into the Supabase SQL editor (safe to re-run). It adds
+   `public.mfa_resets` (insert and read only for the app role, so the history cannot be edited).
+2. Redeploy. Settings → Users shows "Two-factor authentication on" and a **Reset 2FA** button for admins.
+3. Also in this release: the users API no longer returns password hashes, 2FA secrets, recovery-code hashes or
+   reset tokens to the browser (they were included in admin user lists before).

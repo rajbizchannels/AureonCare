@@ -94,7 +94,7 @@ router.get('/', async (req, res) => {
       ORDER BY created_at DESC
     `;
 
-    const result = await pool.query(query);
+    const result = await (req.db || pool).query(query);
 
     res.json({
       rules: result.rows,
@@ -115,7 +115,7 @@ router.get('/:id', async (req, res) => {
     const { id } = req.params;
 
     const query = 'SELECT * FROM archive_rules WHERE id = $1';
-    const result = await pool.query(query, [id]);
+    const result = await (req.db || pool).query(query, [id]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Archive rule not found' });
@@ -198,7 +198,7 @@ router.post('/', async (req, res) => {
       req.user?.id || req.headers['x-user-id']
     ];
 
-    const result = await pool.query(insertQuery, values);
+    const result = await (req.db || pool).query(insertQuery, values);
 
     console.log('Archive rule created:', result.rows[0]);
 
@@ -245,7 +245,7 @@ router.put('/:id', async (req, res) => {
 
     // Check if rule exists
     const checkQuery = 'SELECT * FROM archive_rules WHERE id = $1';
-    const checkResult = await pool.query(checkQuery, [id]);
+    const checkResult = await (req.db || pool).query(checkQuery, [id]);
 
     if (checkResult.rows.length === 0) {
       return res.status(404).json({ error: 'Archive rule not found' });
@@ -298,7 +298,7 @@ router.put('/:id', async (req, res) => {
       id
     ];
 
-    const result = await pool.query(updateQuery, values);
+    const result = await (req.db || pool).query(updateQuery, values);
 
     res.json({
       success: true,
@@ -329,7 +329,7 @@ router.delete('/:id', async (req, res) => {
     const { id } = req.params;
 
     const deleteQuery = 'DELETE FROM archive_rules WHERE id = $1 RETURNING id, rule_name';
-    const result = await pool.query(deleteQuery, [id]);
+    const result = await (req.db || pool).query(deleteQuery, [id]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Archive rule not found' });
@@ -363,7 +363,7 @@ router.post('/:id/toggle', async (req, res) => {
       RETURNING *
     `;
 
-    const result = await pool.query(query, [id]);
+    const result = await (req.db || pool).query(query, [id]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({ error: 'Archive rule not found' });
@@ -394,7 +394,7 @@ router.post('/:id/trigger', async (req, res) => {
 
     // Get rule details
     const ruleQuery = 'SELECT * FROM archive_rules WHERE id = $1';
-    const ruleResult = await pool.query(ruleQuery, [id]);
+    const ruleResult = await (req.db || pool).query(ruleQuery, [id]);
 
     if (ruleResult.rows.length === 0) {
       return res.status(404).json({ error: 'Archive rule not found' });
@@ -405,35 +405,21 @@ router.post('/:id/trigger', async (req, res) => {
     console.log(`[Manual Trigger] Triggering rule: ${rule.rule_name}`);
     console.log(`[Manual Trigger] Selected modules:`, rule.selected_modules);
 
-    // Import and execute the rule using the scheduler's logic
+    if (!require('../archiveDb').archiveConfigured) {
+      return res.status(503).json({ error: 'Archive storage is not set up on this server.', code: 'ARCHIVE_NOT_CONFIGURED' });
+    }
+    if (!rule.selected_modules || !rule.selected_modules.length) return res.status(400).json({ error: 'This rule has no modules selected.' });
     const { executeArchiveRule } = require('../services/archiveScheduler');
-
-    // Respond immediately - execution happens in background
-    res.json({
-      success: true,
-      message: `Archive rule "${rule.rule_name}" triggered successfully`,
-      rule_name: rule.rule_name,
-      rule_id: id,
-      status: 'started'
+    const out = await executeArchiveRule(rule, {
+      db: req.db, tenantSchema: req.tenant && req.tenant.schemaName, practiceId: req.tenant && req.tenant.practiceId, user: req.user,
     });
-
-    // Execute in background
-    setImmediate(async () => {
-      try {
-        console.log(`[Manual Trigger] Starting archive execution for rule: ${rule.rule_name}`);
-        await executeArchiveRule(rule);
-        console.log(`[Manual Trigger] Archive execution completed for rule: ${rule.rule_name}`);
-      } catch (error) {
-        console.error(`[Manual Trigger] Error executing rule ${rule.rule_name}:`, error);
-        console.error(`[Manual Trigger] Error stack:`, error.stack);
-      }
-    });
+    return res.json({ success: true, message: 'Archive rule ran', rule_id: id, archive: out.archive });
 
   } catch (error) {
     console.error('[Manual Trigger] Error triggering archive rule:', error);
 
     // Update rule status to failed
-    await pool.query(
+    await (req.db || pool).query(
       `UPDATE archive_rules
        SET last_run_status = $1,
            last_run_details = $2
@@ -441,6 +427,7 @@ router.post('/:id/trigger', async (req, res) => {
       ['failed', { error: error.message }, req.params.id]
     ).catch(err => console.error('Error updating failed status:', err));
 
+    if (error.statusCode && error.statusCode < 500) return res.status(error.statusCode).json({ error: error.message, code: error.code });
     // A constraint the request broke is the caller's to fix, not a server fault.
     if (sendDbError(res, error, 'Failed to trigger archive rule')) return;
     res.status(500).json({ error: 'Failed to trigger archive rule' });
