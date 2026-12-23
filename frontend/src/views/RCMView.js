@@ -1890,7 +1890,7 @@ const RCMView = ({
             className={`flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors`}
           >
             <CreditCard className="w-4 h-4" />
-            Process Payment
+            Take or Record Payment
           </button>
         )}
         {activeTab === 'payment-postings' && (

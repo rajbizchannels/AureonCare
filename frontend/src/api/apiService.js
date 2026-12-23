@@ -343,7 +343,7 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!response.ok) throw new Error('Failed to create payment');
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Failed to create payment'); }
     return response.json();
   },
   updatePayment: async (id, data) => {
@@ -3294,6 +3294,31 @@ const api = {
     });
     const body = await response.json().catch(() => ({}));
     if (!response.ok) throw Object.assign(new Error(body.error || 'Failed to void the payment'), { status: response.status, code: body.code });
+    return body;
+  },
+  // Card reader payments for an invoice (Stripe Terminal; backend services/cardPresent.js).
+  getCardReaders: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/billing/card-readers`);
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || 'Could not load the card readers');
+    return body;
+  },
+  startReaderPayment: async (invoiceId, { readerId, amount }) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${encodeURIComponent(invoiceId)}/card-present`, { method: 'POST', body: JSON.stringify({ readerId, amount }) });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || 'Could not send the payment to the reader');
+    return body;
+  },
+  getReaderPaymentStatus: async (invoiceId, intentId, readerId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${encodeURIComponent(invoiceId)}/card-present/${encodeURIComponent(intentId)}?readerId=${encodeURIComponent(readerId || '')}`);
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || 'Could not check the reader payment');
+    return body;
+  },
+  cancelReaderPayment: async (invoiceId, intentId, readerId) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/billing/invoices/${encodeURIComponent(invoiceId)}/card-present/${encodeURIComponent(intentId)}/cancel`, { method: 'POST', body: JSON.stringify({ readerId }) });
+    const body = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(body.error || 'Could not cancel the reader payment');
     return body;
   },
   createInvoicePayLink: async (id) => {

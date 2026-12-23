@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { CreditCard, X, Save, Lock } from 'lucide-react';
+import { CreditCard, X, Save, Info } from 'lucide-react';
+import ChargeCardPanel from '../billing/ChargeCardPanel';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
@@ -10,11 +11,10 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
     patientId: editingPayment?.patient_id?.toString() || '',
     claimId: editingPayment?.claim_id?.toString() || '',
     amount: editingPayment?.amount?.toString() || '',
-    paymentMethod: editingPayment?.payment_method || 'credit_card',
-    cardNumber: '',
-    cardholderName: '',
-    expiryDate: '',
-    cvv: '',
+    paymentMethod: editingPayment?.payment_method || 'cash',
+    reference: editingPayment?.transaction_id || '',
+    cardLastFour: editingPayment?.card_last_four || '',
+    confirmedTaken: false,
     description: editingPayment?.description || '',
     notes: editingPayment?.notes || ''
   });
@@ -24,14 +24,20 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
   const [claimPaymentPostings, setClaimPaymentPostings] = useState([]);
   const [remainderAmount, setRemainderAmount] = useState(0);
 
-  const paymentMethods = [
-    { id: 'credit_card', name: 'Credit Card', icon: '💳' },
-    { id: 'debit_card', name: 'Debit Card', icon: '💳' },
-    { id: 'paypal', name: 'PayPal', icon: '🅿️' },
-    { id: 'apple_pay', name: 'Apple Pay', icon: '🍎' },
-    { id: 'google_pay', name: 'Google Pay', icon: '🔵' },
-    { id: 'bank_transfer', name: 'Bank Transfer', icon: '🏦' }
+  // This form RECORDS money already received. It never charges a card: card charges go through
+  // Stripe in the "Charge a card" section (ChargeCardPanel), which records the payment itself.
+  const RECORD_METHODS = [
+    { id: 'cash', name: 'Cash', icon: '💵' },
+    { id: 'check', name: 'Cheque', icon: '🧾' },
+    { id: 'bank_transfer', name: 'Bank transfer', icon: '🏦' },
+    { id: 'credit_card', name: 'Card, on another terminal', icon: '💳' },
+    { id: 'other', name: 'Other', icon: '➕' },
   ];
+  const paymentMethods = editingPayment && !RECORD_METHODS.some((m) => m.id === editingPayment.payment_method)
+    ? [...RECORD_METHODS, { id: editingPayment.payment_method, name: String(editingPayment.payment_method || '').replace(/_/g, ' '), icon: '•' }]
+    : RECORD_METHODS;
+  const [mode, setMode] = useState(editingPayment ? 'record' : 'charge'); // 'charge' | 'record'
+  const isCardRecord = ['credit_card', 'debit_card'].includes(formData.paymentMethod);
 
   // Log form view on mount
   useEffect(() => {
@@ -103,27 +109,11 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
     fetchPaymentPostingsForClaim();
   }, [formData.claimId, claims, api]);
 
-  const formatCardNumber = (value) => {
-    // Remove non-digits
-    const cleaned = value.replace(/\D/g, '');
-    // Add space every 4 digits
-    const formatted = cleaned.match(/.{1,4}/g)?.join(' ') || cleaned;
-    return formatted.substring(0, 19); // Max 16 digits + 3 spaces
-  };
 
-  const formatExpiryDate = (value) => {
-    // Remove non-digits
-    const cleaned = value.replace(/\D/g, '');
-    // Add slash after 2 digits
-    if (cleaned.length >= 2) {
-      return cleaned.substring(0, 2) + '/' + cleaned.substring(2, 4);
-    }
-    return cleaned;
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+    if (!canRecord) return;
     // Show confirmation before submitting
     setShowConfirmation(true);
   };
@@ -142,6 +132,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
           claim_id: formData.claimId || null,
           amount: parseFloat(formData.amount),
           payment_method: formData.paymentMethod,
+          transaction_id: formData.reference.trim() || null,
           description: formData.description || `Payment for ${claim?.claim_number || 'medical services'}`,
           notes: formData.notes
         };
@@ -165,21 +156,9 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
         onSuccess(updatedPayment);
         onClose();
       } else {
-        // Create new payment
-        // Generate payment number
+        // Record a payment received outside AureonCare. Nothing is charged here.
         const paymentNo = `PAY-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`;
-
-        // Simulate payment processing
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        // Get card brand from card number (simple detection)
-        let cardBrand = 'Unknown';
-        const firstDigit = formData.cardNumber.charAt(0);
-        if (firstDigit === '4') cardBrand = 'Visa';
-        else if (firstDigit === '5') cardBrand = 'Mastercard';
-        else if (firstDigit === '3') cardBrand = 'Amex';
-        else if (firstDigit === '6') cardBrand = 'Discover';
-
+        const methodName = (paymentMethods.find((m) => m.id === formData.paymentMethod) || {}).name || formData.paymentMethod;
         const paymentData = {
           payment_number: paymentNo,
           patient_id: formData.patientId,
@@ -187,12 +166,11 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
           amount: parseFloat(formData.amount),
           payment_method: formData.paymentMethod,
           payment_status: 'completed',
-          transaction_id: `TXN-${Date.now()}`,
-          card_last_four: formData.cardNumber.replace(/\D/g, '').slice(-4),
-          card_brand: cardBrand,
+          transaction_id: formData.reference.trim() || null,
+          card_last_four: isCardRecord ? (formData.cardLastFour.replace(/\D/g, '').slice(-4) || null) : null,
           payment_date: new Date().toISOString(),
           description: formData.description || `Payment for ${claim?.claim_number || 'medical services'}`,
-          notes: formData.notes
+          notes: [formData.notes, `Recorded by staff (${methodName}); not charged through AureonCare.`].filter(Boolean).join('\n'),
         };
 
         const newPayment = await api.createPayment(paymentData);
@@ -211,14 +189,14 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
         });
 
         const patientName = patient ? `${patient.first_name} ${patient.last_name}` : 'patient';
-        await addNotification('success', `Payment ${paymentNo} processed successfully for ${patientName}`);
+        await addNotification('success', `Payment ${paymentNo} recorded for ${patientName}. No card was charged.`);
 
         onSuccess(newPayment);
         onClose();
       }
     } catch (err) {
       console.error('Error processing payment:', err);
-      await addNotification('alert', editingPayment ? 'Payment update failed. Please try again.' : 'Payment processing failed. Please try again.');
+      await addNotification('alert', err.message && !/^Failed to/.test(err.message) ? err.message : (editingPayment ? 'Payment update failed. Please try again.' : 'The payment could not be recorded. Please try again.'));
 
       // Log error
       logError('NewPaymentForm', 'form', err.message || `Failed to ${editingPayment ? 'update' : 'process'} payment`, {
@@ -235,7 +213,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
     }
   };
 
-  const requiresCardDetails = !editingPayment && ['credit_card', 'debit_card'].includes(formData.paymentMethod);
+  const canRecord = !isCardRecord || editingPayment || (formData.reference.trim().length >= 4 && formData.confirmedTaken);
 
   return (
     <>
@@ -244,10 +222,10 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
         isOpen={showConfirmation}
         onClose={() => setShowConfirmation(false)}
         onConfirm={handleActualSubmit}
-        title={editingPayment ? "Update Payment" : "Process Payment"}
-        message={editingPayment ? "Are you sure you want to update this payment?" : "Are you sure you want to process this payment?"}
+        title={editingPayment ? "Update Payment" : "Record Payment"}
+        message={editingPayment ? "Are you sure you want to update this payment?" : "Record this payment as received? Nothing will be charged."}
         type="confirm"
-        confirmText={editingPayment ? "Update Payment" : "Process Payment"}
+        confirmText={editingPayment ? "Update Payment" : "Record Payment"}
         cancelText="Cancel"
       />
       <div className={`h-full flex flex-col ${theme === 'dark' ? 'bg-slate-900' : 'bg-gray-50'}`}>
@@ -257,7 +235,7 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               <CreditCard className={`w-5 h-5 ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`} />
             </div>
             <h2 className={`text-2xl font-bold ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>
-              {editingPayment ? 'Edit Payment' : 'Process Payment'}
+              {editingPayment ? 'Edit Payment' : 'Take or Record a Payment'}
             </h2>
           </div>
           {!processing && (
@@ -309,6 +287,24 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               </div>
             </div>
 
+            {!editingPayment && (
+              <div role="tablist" aria-label="Payment type" className={`grid grid-cols-2 gap-2 p-1 rounded-lg ${theme === 'dark' ? 'bg-slate-800' : 'bg-gray-200'}`}>
+                {[['charge', 'Charge a card'], ['record', 'Record a payment received']].map(([k, label]) => (
+                  <button key={k} type="button" role="tab" aria-selected={mode === k} onClick={() => setMode(k)}
+                    className={`px-3 py-2 rounded-md text-sm font-medium ${mode === k ? (theme === 'dark' ? 'bg-slate-600 text-white' : 'bg-white text-gray-900 shadow') : (theme === 'dark' ? 'text-slate-300' : 'text-gray-600')}`}>
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {mode === 'charge' && !editingPayment && (
+              <ChargeCardPanel api={api} theme={theme} patientId={formData.patientId} addNotification={addNotification}
+                onPaid={(r) => { onSuccess?.(r); }} />
+            )}
+
+            {(mode === 'record' || editingPayment) && (
+              <>
             {/* Payment Postings Summary */}
             {formData.claimId && claimPaymentPostings.length > 0 && (
               <div className={`p-4 rounded-lg border ${theme === 'dark' ? 'bg-slate-800/50 border-slate-700' : 'bg-blue-50 border-blue-200'}`}>
@@ -377,73 +373,44 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               </div>
             </div>
 
-            {/* Card Details (only for credit/debit card) */}
-            {requiresCardDetails && (
+            {/* Reference for a payment taken elsewhere */}
+            <div>
+              <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                {isCardRecord ? <>Terminal or receipt reference <span className="text-red-600 dark:text-red-400">*</span></> : 'Reference (optional)'}
+              </label>
+              <input
+                type="text"
+                disabled={processing}
+                maxLength={100}
+                value={formData.reference}
+                onChange={(e) => setFormData({...formData, reference: e.target.value})}
+                placeholder={isCardRecord ? 'e.g. authorisation code or receipt number from the terminal' : formData.paymentMethod === 'check' ? 'Cheque number' : 'e.g. bank reference'}
+                className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
+              />
+            </div>
+            {isCardRecord && (
               <>
                 <div>
                   <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Card Number <span className="text-red-600 dark:text-red-400">*</span>
+                    Last 4 digits of the card (optional)
                   </label>
                   <input
                     type="text"
-                    required={requiresCardDetails}
+                    inputMode="numeric"
                     disabled={processing}
-                    value={formData.cardNumber}
-                    onChange={(e) => setFormData({...formData, cardNumber: formatCardNumber(e.target.value)})}
-                    placeholder="1234 5678 9012 3456"
-                    maxLength="19"
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
+                    maxLength={4}
+                    value={formData.cardLastFour}
+                    onChange={(e) => setFormData({...formData, cardLastFour: e.target.value.replace(/\D/g, '').slice(0, 4)})}
+                    placeholder="1234"
+                    className={`w-32 px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
                   />
                 </div>
-
-                <div>
-                  <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Cardholder Name <span className="text-red-600 dark:text-red-400">*</span>
+                {!editingPayment && (
+                  <label className={`flex items-start gap-2 text-sm ${theme === 'dark' ? 'text-slate-200' : 'text-gray-800'}`}>
+                    <input type="checkbox" className="mt-1" checked={formData.confirmedTaken} onChange={(e) => setFormData({...formData, confirmedTaken: e.target.checked})} />
+                    <span>The card was charged on another terminal and the payment was approved.</span>
                   </label>
-                  <input
-                    type="text"
-                    required={requiresCardDetails}
-                    disabled={processing}
-                    value={formData.cardholderName}
-                    onChange={(e) => setFormData({...formData, cardholderName: e.target.value})}
-                    placeholder="John Doe"
-                    className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      Expiry Date <span className="text-red-600 dark:text-red-400">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required={requiresCardDetails}
-                      disabled={processing}
-                      value={formData.expiryDate}
-                      onChange={(e) => setFormData({...formData, expiryDate: formatExpiryDate(e.target.value)})}
-                      placeholder="MM/YY"
-                      maxLength="5"
-                      className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
-                    />
-                  </div>
-
-                  <div>
-                    <label className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                      CVV <span className="text-red-600 dark:text-red-400">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required={requiresCardDetails}
-                      disabled={processing}
-                      value={formData.cvv}
-                      onChange={(e) => setFormData({...formData, cvv: e.target.value.replace(/\D/g, '').substring(0, 4)})}
-                      placeholder="123"
-                      maxLength="4"
-                      className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:border-green-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400'}`}
-                    />
-                  </div>
-                </div>
+                )}
               </>
             )}
 
@@ -477,16 +444,18 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               />
             </div>
 
-            {/* Security Notice */}
+              </>
+            )}
+
+            {/* What this form does */}
             <div className="p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
               <div className="flex items-start gap-3">
-                <Lock className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-blue-400 text-sm font-medium mb-1">Secure Payment</p>
-                  <p className={`text-xs ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
-                    Your payment information is encrypted and secure. We comply with PCI DSS standards for payment processing.
-                  </p>
-                </div>
+                <Info className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
+                <p className={`text-xs ${theme === 'dark' ? 'text-slate-300' : 'text-gray-700'}`}>
+                  {mode === 'charge' && !editingPayment
+                    ? 'Cards are charged by Stripe on your practice\'s account. AureonCare never sees or stores card numbers. The payment is recorded on the invoice as soon as Stripe confirms it.'
+                    : 'Recording a payment does not charge anything. Use it for money you have already received. To take a card payment, use "Charge a card".'}
+                </p>
               </div>
             </div>
           </div>
@@ -502,11 +471,11 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
                   : ''
               } ${theme === 'dark' ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-gray-200 hover:bg-gray-300 text-gray-900'}`}
             >
-              Cancel
+              {mode === 'charge' && !editingPayment ? 'Close' : 'Cancel'}
             </button>
-            <button
+            {(mode === 'record' || editingPayment) && <button
               type="submit"
-              disabled={processing}
+              disabled={processing || !canRecord}
               className={`flex-1 px-6 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 ${
                 processing ? 'opacity-75 cursor-wait' : ''
               } ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}
@@ -514,15 +483,15 @@ const NewPaymentForm = ({ theme, api, patients, claims, onClose, onSuccess, addN
               {processing ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                  Processing...
+                  Saving...
                 </>
               ) : (
                 <>
                   <Save className="w-5 h-5" />
-                  Process Payment
+                  {editingPayment ? 'Update Payment' : 'Record Payment'}
                 </>
               )}
-            </button>
+            </button>}
           </div>
         </form>
       </div>
