@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connected Services - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>🔌 Connected Services</h1><p>What you can connect, and what is live</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#conn-overview">What You Can Connect</a></li><li><a href="#conn-us">US Clearinghouses, Surescripts and Labcorp</a></li><li><a href="#conn-eu">Electronic Prescribing in Europe</a></li><li><a href="#conn-stt">Speech-to-Text</a></li></ul>
+<h2 id="conn-overview">What You Can Connect</h2>
+<p>Integrations need the Enterprise or On-Premises plan. Only an administrator can change them, and you see only what applies in your country.</p>
+<div style="overflow-x:auto"><table><tr><th>Service</th><th>Region</th><th>What it does</th><th>Status</th></tr>
+<tr><td><strong>Zoom, Google Meet, Teams, Webex</strong></td><td>All</td><td>Video visits</td><td>Connect your account</td></tr>
+<tr><td><strong>Stripe</strong></td><td>Where Stripe operates</td><td>Card payments</td><td>Connect your account</td></tr>
+<tr><td><strong>Google Calendar, Google Drive, OneDrive</strong></td><td>All</td><td>Calendar sync (Google) and backups</td><td>Connect your account</td></tr>
+<tr><td><strong>Twilio, Vonage</strong></td><td>All</td><td>SMS reminders</td><td>Connect your account</td></tr>
+<tr><td><strong>WhatsApp Business</strong></td><td>Not US</td><td>Messages from your own number</td><td>Connect your account</td></tr>
+<tr><td><strong>Deepgram, Whisper-compatible</strong></td><td>All</td><td>Visit recording to text</td><td>Connect your account</td></tr>
+<tr><td><strong>AI providers</strong></td><td>All</td><td>The AI Suite</td><td>Bring your own key</td></tr>
+<tr><td><strong>Optum, Availity, SSI Group</strong></td><td>US</td><td>Claims, eligibility, status and ERAs</td><td>Needs a contract and credentials</td></tr>
+<tr><td><strong>Surescripts</strong></td><td>US</td><td>Electronic prescriptions</td><td>Needs certification and an account</td></tr>
+<tr><td><strong>Labcorp</strong></td><td>US</td><td>Lab orders</td><td>Needs Labcorp's onboarding</td></tr>
+<tr><td><strong>National e-prescribing</strong></td><td>Europe</td><td>Electronic prescriptions</td><td>Needs onboarding in each country</td></tr>
+<tr><td><strong>FHIR</strong></td><td>All</td><td>Exchanging records with other systems</td><td>See FHIR Resources and Tracking</td></tr>
+</table></div>
+<h2 id="conn-us">US Clearinghouses, Surescripts and Labcorp</h2>
+<ol>
+<li>Sign up with the vendor and get your credentials
+</li>
+<li>Go to <strong>Settings → Integrations</strong> and open the vendor
+</li>
+<li>Enter the details, choose the test environment first, and switch it on
+</li>
+<li>Click <strong>Test</strong>, then try one real transaction before you rely on it
+</li></ol>
+<p>Also fill in the <strong>NPI</strong> in Practice Settings, each prescriber's own identifiers in User Management, and the <strong>Electronic Payer ID</strong> of each payer.</p>
+<h2 id="conn-eu">Electronic Prescribing in Europe</h2>
+<p>Connections are built for Germany, France, Italy, Spain, Portugal, Sweden and England (NHS), plus a general FHIR gateway.</p>
+<ol>
+<li>Go to <strong>Settings → E-prescribing (Europe)</strong>
+</li>
+<li>Choose the country and start with <strong>Sandbox (test)</strong>. Without a service address, nothing leaves AureonCare
+</li>
+<li>Enter the details from your national service and click <strong>Test connection</strong>
+</li>
+<li>Change to <strong>Production</strong> only after your onboarding is complete
+</li></ol>
+<div class="callout callout-warning">⚠️ <strong>Note:</strong> No country is live yet. Each one needs its own registration, certificates or cards. Prescribers sign with their own card or e-ID; AureonCare never holds signing keys.</div>
+<h2 id="conn-stt">Speech-to-Text</h2>
+<ol>
+<li>Go to <strong>Settings → Speech-to-text</strong>
+</li>
+<li>Choose <strong>Deepgram</strong> or an <strong>OpenAI-compatible (Whisper)</strong> service, including one you host yourself
+</li>
+<li>Enter the key, switch on <strong>Use this account</strong> and save
+</li></ol>
+<p>US practices need a Business Associate Agreement with the provider first.</p>
+<h2>Related guides</h2><ul><li><a href="claims.html">Insurance Claims</a></li><li><a href="../features/eprescribe.html">Prescriptions</a></li><li><a href="ai-suite.html">AI Suite</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Connected Services</p></footer>
+    </div>
+</body>
+</html>

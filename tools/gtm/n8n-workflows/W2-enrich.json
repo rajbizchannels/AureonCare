@@ -1,0 +1,144 @@
+{
+  "name": "W2 Enrich (reveal contacts for shortlisted people)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// INPUT: replace the example with real shortlisted people.\n// twentyPersonId = Twenty person UUID.\n// leadoceanPersonId = the NUMERIC id from the LeadOcean search row, meta.source_ids.person_id (not a placeholder, not the Twenty id).\nconst shortlist = [\n  { twentyPersonId: 'REPLACE-TWENTY-UUID', leadoceanPersonId: 'REPLACE-LEADOCEAN-ID' }\n];\nfor (const p of shortlist) {\n  if (!/^\\d+$/.test(String(p.leadoceanPersonId))) {\n    throw new Error('leadoceanPersonId must be the numeric meta.source_ids.person_id from a LeadOcean search row; got: ' + p.leadoceanPersonId);\n  }\n}\nreturn shortlist.map(p => ({ json: p }));"
+      },
+      "id": "b2000000-0000-4000-8000-000000000002",
+      "name": "Shortlist Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/people/enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ person_id: $json.leadoceanPersonId, reveal_email: true }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000003",
+      "name": "LeadOcean Reveal Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "LeadOcean GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// LeadOcean returns { success, data: leadocean.person.v1 }. Emails are under data.contact_data.contact_emails (revealed because reveal_email is true).\n// Keep the Twenty id, take the first email, stamp enrichment time.\nconst shortlist = $('Shortlist Input').all();\nconst res = $input.all();\nconst out = [];\nres.forEach((r, i) => {\n  const emails = r.json.data?.contact_data?.contact_emails ?? [];\n  const first = emails[0];\n  const email = typeof first === 'string' ? first : first?.email;\n  if (!email) return;\n  out.push({ json: { twentyPersonId: shortlist[i].json.twentyPersonId, email, enrichedAt: new Date().toISOString() } });\n});\nreturn out;"
+      },
+      "id": "b2000000-0000-4000-8000-000000000004",
+      "name": "Map Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:3000/rest/people/{{ $json.twentyPersonId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ emails: { primaryEmail: $json.email }, enrichedAt: $json.enrichedAt }) }}",
+        "options": {}
+      },
+      "id": "b2000000-0000-4000-8000-000000000005",
+      "name": "Twenty Save Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Shortlist Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shortlist Input": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Reveal Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Reveal Email": {
+      "main": [
+        [
+          {
+            "node": "Map Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Email": {
+      "main": [
+        [
+          {
+            "node": "Twenty Save Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

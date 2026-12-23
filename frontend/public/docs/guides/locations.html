@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Locations - AureonCare</title>
     <link rel="stylesheet" href="../styles.css">
 </head>
@@ -8,94 +10,47 @@
     <header class="doc-header">
         <div class="doc-header-content">
             <div class="doc-header-left">
-                <a href="/" class="home-button">
-                    <svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
-                    </svg>
-                    Back to AureonCare
-                </a>
-                <div class="doc-header-title">
-                    <h1>📍 Locations</h1>
-                    <p>Sites as a first-class entity</p>
-                </div>
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>📍 Locations</h1><p>Clinics, camps, mobile units and partners</p></div>
             </div>
-            <span class="version-badge">v1.6</span>
+            <span class="version-badge">v1.7</span>
         </div>
     </header>
     <div class="doc-container">
-        <a href="../index.html" class="back-link">&larr; Back to Documentation</a>
-        <div class="article-card">
-            <h1>Locations</h1>
-            <p>Found under <strong>Settings &rarr; Practice &rarr; Locations</strong>.</p>
-            <p>Until V1.5 AureonCare assumed one implicit place. Locations makes sites explicit, which is what multi-branch practices, departments, and anything held off-site need.</p>
-
-            <h2>Location Types</h2>
-            <table>
-                <tr><th>Type</th><th>Use For</th></tr>
-                <tr><td>Clinic</td><td>A permanent site your practice operates</td></tr>
-                <tr><td>Camp</td><td>A venue used for an outreach event</td></tr>
-                <tr><td>Mobile</td><td>A vehicle or travelling service</td></tr>
-                <tr><td>Partner</td><td>A site operated by someone else where you deliver care</td></tr>
-            </table>
-
-            <h2>Adding a Location</h2>
-            <ol>
-                <li>Go to <strong>Settings &rarr; Practice &rarr; Locations</strong></li>
-                <li>Click <strong>+ New Location</strong></li>
-                <li>Enter the details</li>
-                <li>Click <strong>Save</strong></li>
-            </ol>
-
-            <table>
-                <tr><th>Field</th><th>Description</th></tr>
-                <tr><td>Name</td><td>What the site is called</td></tr>
-                <tr><td>Type</td><td>Clinic, Camp, Mobile or Partner</td></tr>
-                <tr><td>Address</td><td>Street address</td></tr>
-                <tr><td>City</td><td>City or town</td></tr>
-                <tr><td>Phone</td><td>Site contact number</td></tr>
-                <tr><td>Time Zone</td><td>The site's local time zone</td></tr>
-                <tr><td>Primary Site</td><td>Whether this is the practice's main site</td></tr>
-            </table>
-
-            <p><strong>Exactly one location is primary.</strong> Marking a different site primary moves the flag rather than creating a second one. Your existing clinic details became the primary site automatically when you upgraded.</p>
-
-            <h2>What Carries a Location</h2>
-            <p>Once sites exist, these records can each name one:</p>
-            <ul>
-                <li><strong>Appointments</strong> &mdash; where the appointment takes place</li>
-                <li><strong>Provider availability</strong> &mdash; which site a clinician works from, and when</li>
-                <li><strong>Working hours</strong> &mdash; opening hours per site</li>
-                <li><strong>Inventory stock movements</strong> &mdash; which site stock moved at</li>
-            </ul>
-            <p>A record without a location is still valid; the field is optional everywhere.</p>
-
-            <h2>Removing a Location</h2>
-            <ol>
-                <li>Open the location</li>
-                <li>Click <strong>Delete</strong></li>
-                <li>Confirm</li>
-            </ol>
-            <p><strong>Deleting a site never deletes history.</strong> Appointments, stock movements and availability that referenced it simply lose the location reference; the records themselves stay intact.</p>
-
-            <h2>Best Practices</h2>
-            <ul>
-                <li>&#10003; Create a location before scheduling anything at it</li>
-                <li>&#10003; Set the time zone correctly &mdash; appointment times depend on it</li>
-                <li>&#10003; Use <strong>Camp</strong> type for outreach venues rather than a permanent clinic</li>
-                <li>&#10003; Keep the primary site pointing at your main place of business</li>
-                <li>&#10007; Don't delete a site to "clean up" &mdash; mark it inactive if it may return</li>
-            </ul>
-
-            <h2>Related Guides</h2>
-            <ul>
-                <li><a href="medical-camps.html">Medical Camps</a></li>
-                <li><a href="practice-setup.html">Practice Setup Wizard</a></li>
-                <li><a href="practice-settings.html">Practice Settings</a></li>
-            </ul>
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#location-types">Types of Location</a></li><li><a href="#location-add">Adding a Location</a></li><li><a href="#location-remove">Closing a Location</a></li><li><a href="#location-tips">Best Practices</a></li></ul>
+<h2 id="location-types">Types of Location</h2>
+<div style="overflow-x:auto"><table><tr><th>Type</th><th>Use it for</th></tr>
+<tr><td><strong>Clinic</strong></td><td>A permanent site</td></tr>
+<tr><td><strong>Camp venue</strong></td><td>An outreach event</td></tr>
+<tr><td><strong>Mobile unit</strong></td><td>A vehicle or travelling service</td></tr>
+<tr><td><strong>Partner premises</strong></td><td>A site run by someone else</td></tr>
+</table></div>
+<h2 id="location-add">Adding a Location</h2>
+<ol>
+<li>Go to <strong>Settings → Locations</strong> and click <strong>Add site</strong>
+</li>
+<li>Enter the name, type and time zone
+</li>
+<li>Add the address, phone, email and notes
+</li>
+<li>Click <strong>Save</strong>
+</li></ol>
+<p>One site is always the <strong>primary site</strong>. Anything without a site belongs to it. To change it, click <strong>Make primary site</strong>. Your plan sets how many locations you can have.</p>
+<h2 id="location-remove">Closing a Location</h2>
+<p>Choose <strong>Deactivate site</strong> when a site closes. It stays on old records and can be switched on again. <strong>Delete site</strong> cannot be undone; the records that used it keep everything except the site's name.</p>
+<h2 id="location-tips">Best Practices</h2>
+<ul>
+<li>✅ Set the right time zone, because appointment times depend on it
+</li>
+<li>✅ Add a site before you schedule anything there
+</li>
+<li>✅ Choose which sites are shown to the public under Practice Profile
+</li></ul>
+<h2>Related guides</h2><ul><li><a href="practice-directory.html">Practice Directory</a></li><li><a href="medical-camps.html">Medical Camps</a></li></ul>
         </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Locations</p></footer>
     </div>
-    <footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;">
-        <p>AureonCare v1.6 - Locations</p>
-    </footer>
 </body>
 </html>

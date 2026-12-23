@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications, SMS and WhatsApp - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>🔔 Notifications, SMS and WhatsApp</h1><p>Choosing alerts and setting up channels</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#my-notifications">Choosing Your Own Notifications</a></li><li><a href="#my-preferences">My Preferences</a></li><li><a href="#bell">The Notification List</a></li><li><a href="#tasks">Tasks</a></li><li><a href="#sms">Setting Up SMS (Administrators)</a></li><li><a href="#whatsapp">Setting Up WhatsApp (Administrators)</a></li><li><a href="#reminders">Appointment Reminders</a></li></ul>
+<h2 id="my-notifications">Choosing Your Own Notifications</h2>
+<ol>
+<li>Go to <strong>Settings → My notifications</strong>
+</li>
+<li>For each event, switch <strong>In the app</strong>, <strong>Email</strong> and <strong>WhatsApp</strong> on or off. Each switch saves at once
+</li>
+<li>Use <strong>All on</strong> or <strong>All off</strong> for a whole channel
+</li></ol>
+<p>You only see events your role receives:</p>
+<div style="overflow-x:auto"><table><tr><th>Group</th><th>Examples</th></tr>
+<tr><td><strong>Appointments</strong></td><td>Booked, changed, cancelled, reminders, tomorrow's summary</td></tr>
+<tr><td><strong>Clinical</strong></td><td>Prescriptions, lab orders, patient uploads to approve</td></tr>
+<tr><td><strong>Billing</strong></td><td>Claim status, payments, failed autopay, ERAs posted (US)</td></tr>
+<tr><td><strong>Front desk</strong></td><td>Insurance problems for tomorrow (US)</td></tr>
+<tr><td><strong>Inventory</strong></td><td>An item at or below its reorder level</td></tr>
+<tr><td><strong>AI</strong></td><td>Drafts to review, limits and changes</td></tr>
+<tr><td><strong>Messages</strong></td><td>Someone writes to you. The alert never shows the text</td></tr>
+<tr><td><strong>Security</strong></td><td>A file is held for review (administrators)</td></tr>
+</table></div>
+<p>A greyed-out channel is missing your address or number. Add it under <strong>Settings → My preferences</strong>.</p>
+<h2 id="my-preferences">My Preferences</h2>
+<p><strong>Settings → My preferences</strong> holds your own email, SMS and WhatsApp choices and numbers. If your WhatsApp number is the same as your phone, click <strong>Use the same number</strong>.</p>
+<h2 id="bell">The Notification List</h2>
+<p>Click the bell in the top bar. Click one to open what it is about, clear it, or click <strong>Clear All</strong>.</p>
+<h2 id="tasks">Tasks</h2>
+<ol>
+<li>Click <strong>Pending Tasks</strong> on the dashboard to see what is open
+</li>
+<li>Create a task with a title, description, priority (Low, Medium, High, Urgent), status, due date and a person's name
+</li>
+<li>Tick a task to mark it complete
+</li></ol>
+<p>An invoice can create a payment reminder task for you: tick <strong>Create payment reminder task</strong> when you write it.</p>
+<h2 id="sms">Setting Up SMS (Administrators)</h2>
+<ol>
+<li>Go to <strong>Settings → SMS reminders</strong>
+</li>
+<li>Choose <strong>Twilio</strong> or <strong>Vonage</strong> and enter that account's details
+</li>
+<li>Switch on <strong>Use this account</strong> and save
+</li>
+<li>Send a test to your own phone
+</li></ol>
+<p>Patients receive texts only after they switch SMS on themselves.</p>
+<h2 id="whatsapp">Setting Up WhatsApp (Administrators)</h2>
+<p>Messages go out from AureonCare's number unless you connect your own.</p>
+<ol>
+<li>Go to <strong>Settings → WhatsApp</strong>
+</li>
+<li>Click <strong>Connect with WhatsApp</strong> and sign in with Facebook
+</li>
+<li>Choose or create the WhatsApp Business account and a number that is not already used in the WhatsApp app
+</li>
+<li>Wait until the messages show <strong>Ready</strong>. WhatsApp usually checks them within minutes, at most 24 hours
+</li>
+<li>Send a test message
+</li></ol>
+<p>You choose which messages leave from your number. Anything switched off, or not ready, goes from AureonCare's number. Your own number is not available for US practices.</p>
+<h2 id="reminders">Appointment Reminders</h2>
+<p>Reminders go out automatically. Each person decides how they get theirs.</p>
+<div style="overflow-x:auto"><table><tr><th>Channel</th><th>Who gets it</th><th>What the practice sets up</th></tr>
+<tr><td><strong>Email</strong></td><td>Patients, unless they switched it off</td><td>Nothing</td></tr>
+<tr><td><strong>SMS</strong></td><td>Patients who switched it on</td><td>A Twilio or Vonage account in <strong>Settings → SMS reminders</strong></td></tr>
+<tr><td><strong>WhatsApp</strong></td><td>Patients who switched it on</td><td>Optional: your own number in <strong>Settings → WhatsApp</strong></td></tr>
+<tr><td><strong>App notification</strong></td><td>Patients and staff using the mobile app</td><td>Nothing</td></tr>
+</table></div>
+<ul>
+<li>The provider's booking settings decide how many hours before the visit (24 unless changed)
+</li>
+<li>Texts say who and when, never the reason for the visit. A <strong>STOP</strong> reply switches texts off
+</li>
+<li>Staff choose their own reminders in <strong>Settings → My notifications</strong>
+</li></ul>
+<p><strong>Confirm, Reschedule and Cancel buttons:</strong> switch on <strong>Let patients confirm or cancel from WhatsApp</strong> in Settings → WhatsApp. It is off by default, and your cancellation rules still apply.</p>
+<h2>Related guides</h2><ul><li><a href="../features/appointments.html">Appointments</a></li><li><a href="connected-services.html">Connected Services</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Notifications, SMS and WhatsApp</p></footer>
+    </div>
+</body>
+</html>

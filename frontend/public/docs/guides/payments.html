@@ -1,42 +1,102 @@
 <!DOCTYPE html>
-<html><head><title>Payment Processing - AureonCare</title><link rel="stylesheet" href="../styles.css"></head>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Taking Payments - AureonCare</title>
+    <link rel="stylesheet" href="../styles.css">
+</head>
 <body>
-<header class="doc-header"><div class="doc-header-content"><div class="doc-header-left"><a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a><div class="doc-header-title"><h1>💳 Payment Processing</h1><p>Patient payment collection and management</p></div></div><span class="version-badge">v1.6</span></div></header>
-<div class="doc-container"><a href="../index.html" class="back-link">← Back</a>
-<div class="article-card"><h1>Payment Processing</h1>
-<p>Process and track patient payments for services rendered.</p>
-<h2>Recording Payments</h2>
-<ol><li>Go to <strong>RCM</strong> > <strong>Payments</strong></li><li>Click <strong>+ New Payment</strong></li><li>Select patient</li><li>Enter payment details</li></ol>
-<h3>Payment Methods</h3>
-<ul><li><strong>Cash:</strong> Record cash amount</li><li><strong>Check:</strong> Enter check number</li><li><strong>Credit/Debit Card:</strong> Process via integrated payment gateway</li><li><strong>ACH/Bank Transfer:</strong> Electronic bank payment</li><li><strong>Patient Portal:</strong> Online payment by patient</li></ul>
-<h3>Payment Types</h3>
-<table><tr><th>Type</th><th>Description</th></tr><tr><td>Copay</td><td>Fixed amount patient pays at visit</td></tr><tr><td>Coinsurance</td><td>Percentage of bill patient owes</td></tr><tr><td>Deductible</td><td>Amount before insurance pays</td></tr><tr><td>Self-Pay</td><td>Full payment by uninsured patient</td></tr></table>
-<h2>Payment Form</h2>
-<p><strong>Required fields:</strong></p>
-<ul><li>Patient</li><li>Amount</li><li>Payment method</li><li>Date received</li><li>Received by (staff member)</li></ul>
-<p><strong>Optional:</strong></p>
-<ul><li>Check number</li><li>Transaction ID</li><li>Notes</li></ul>
-<h2>Posting Payments</h2>
-<ol><li>Navigate to claim/invoice</li><li>Click <strong>Post Payment</strong></li><li>Enter amount paid</li><li>System applies to patient balance</li><li>Remaining balance calculated</li></ol>
+    <header class="doc-header">
+        <div class="doc-header-content">
+            <div class="doc-header-left">
+                <a href="/" class="home-button"><svg class="home-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>Back to AureonCare</a>
+                <div class="doc-header-title"><h1>💳 Taking Payments</h1><p>Invoices, cards, autopay, memberships and vouchers</p></div>
+            </div>
+            <span class="version-badge">v1.7</span>
+        </div>
+    </header>
+    <div class="doc-container">
+        <a href="../index.html" class="back-link">← Back to Documentation</a>
+        <div class="article-card doc-content">
+<h2>On this page</h2><ul><li><a href="#invoice">Quotes and Invoices</a></li><li><a href="#card-setup">Setting Up Card Payments</a></li><li><a href="#take-payment">Taking a Payment</a></li><li><a href="#autopay">Saved Cards and Autopay</a></li><li><a href="#memberships">Memberships</a></li><li><a href="#vouchers">Gift Vouchers</a></li><li><a href="#fees">Deposits, No-Show and Late-Cancellation Fees</a></li><li><a href="#rcm-payments">Recording a Card Payment Taken Elsewhere</a></li></ul>
+<h2 id="invoice">Quotes and Invoices</h2>
+<ol>
+<li>Go to <strong>Billing → Quotes &amp; Invoices</strong> and click <strong>New Invoice</strong>
+</li>
+<li>Choose the patient and the due date
+</li>
+<li>Add items, linked to a service or diagnosis if useful
+</li>
+<li>Add a discount, coupon code or tax rate
+</li>
+<li>Set the status to <strong>Sent</strong> and click <strong>Create Invoice</strong>
+</li></ol>
+<p>A quote becomes an invoice with <strong>Convert to Invoice</strong>. Member prices, included sessions and paid deposits are taken off automatically.</p>
+<p>Each invoice also offers a <strong>PDF</strong>, a <strong>superbill</strong> the patient can send to their insurer, and a yearly <strong>patient statement</strong>.</p>
+<h2 id="card-setup">Setting Up Card Payments</h2>
+<ol>
+<li>An administrator opens <strong>Settings → Card payments</strong>
+</li>
+<li>Choose the country your practice is registered in. It cannot be changed later
+</li>
+<li>Connect or open a <strong>Stripe</strong> account and complete Stripe's questions
+</li></ol>
+<p>Payments go to your own Stripe account. The payment page shows only the invoice number and the amount, never the care given.</p>
+<h2 id="take-payment">Taking a Payment</h2>
+<div style="overflow-x:auto"><table><tr><th>Method</th><th>How</th></tr>
+<tr><td><strong>Card, by link</strong></td><td>Click <strong>Pay link (card)</strong> on the invoice and send it</td></tr>
+<tr><td><strong>Card, in the portal</strong></td><td>The patient pays under <strong>Bills</strong></td></tr>
+<tr><td><strong>Card, in person</strong></td><td>Use a Stripe card reader or Tap to Pay in the mobile app</td></tr>
+<tr><td><strong>Cash, cheque or bank transfer</strong></td><td>Open <strong>Payments</strong> on the invoice and click <strong>Record payment</strong>. A cheque needs its number</td></tr>
+<tr><td><strong>Gift voucher</strong></td><td>Use <strong>Take a voucher as payment</strong></td></tr>
+</table></div>
+<p>You can record part of the amount. The balance stays open.</p>
+<p><strong>Mistakes:</strong> use <strong>Void (recorded in error)</strong> with a reason for cash, cheque and transfer. Refund card payments in your <strong>Stripe dashboard</strong>.</p>
 <h2 id="autopay">Saved Cards and Autopay</h2>
-<p>A patient can save a card in the patient portal or the mobile app and switch on <strong>automatic payment</strong>. It is opt-in only: the patient agrees to a short authorisation, and the wording and time are kept on their record. Payments go to the practice's own Stripe account.</p>
-<h3>When a patient is charged</h3>
-<ul><li>Each invoice you send with a balance is charged on its due date (or, with no due date, once it is sent)</li><li>The charge runs once a day, early in the morning (UTC)</li><li>The patient gets a receipt as usual</li></ul>
-<h3 id="autopay-retries">When a charge fails: the retry schedule</h3>
-<p>If the card is declined for a reason that may clear up, such as insufficient funds or a temporary bank error, AureonCare tries again automatically:</p>
-<table><tr><th>Attempt</th><th>When</th></tr><tr><td>First try</td><td>On the due date</td></tr><tr><td>Retry 1</td><td>1 day after the first try</td></tr><tr><td>Retry 2</td><td>3 days after retry 1</td></tr><tr><td>Retry 3 (last)</td><td>7 days after retry 2</td></tr></table>
-<ul><li>The patient is told after each failed attempt (in-app notification and push), including when the next try will be</li><li>After the last retry fails, autopay stops for that invoice and it stays open for the patient to pay by hand; follow it up like any unpaid invoice</li><li>The schedule is the same for every practice and cannot be changed</li></ul>
-<h3>When AureonCare does not retry</h3>
-<ul><li><strong>The card cannot work:</strong> lost, stolen, expired, wrong number, blocked or suspected fraud. The patient needs to add a new card</li><li><strong>The bank wants the patient to confirm the payment</strong> (3-D Secure / strong customer authentication): the patient pays from the portal or app, where they can confirm it</li></ul>
-<h3>What stops the retries</h3>
-<ul><li>The invoice is paid another way (card in clinic, cash, cheque, transfer, portal)</li><li>The patient switches autopay off or removes the card</li></ul>
-<p><strong>Tip:</strong> tell patients who switch on autopay that a declined card is retried up to three times over about 11 days, so a short-lived problem with their card sorts itself out.</p>
-<h2>Refunds</h2>
-<ol><li>Find payment record</li><li>Click <strong>Issue Refund</strong></li><li>Enter refund amount</li><li>Select refund method</li><li>Add reason</li><li>Process refund</li></ol>
-<h2>Payment Reports</h2>
-<ul><li><strong>Daily Deposits:</strong> Total payments by date</li><li><strong>By Method:</strong> Cash, card, check totals</li><li><strong>Outstanding Balances:</strong> Patients with balances due</li><li><strong>Payment Trends:</strong> Monthly collection trends</li></ul>
-<h2>Best Practices</h2>
-<ul><li>✓ Collect copays at check-in</li><li>✓ Verify insurance before visit</li><li>✓ Offer payment plans for large balances</li><li>✓ Send statements within 7 days</li><li>✓ Reconcile daily deposits</li><li>✓ Document all payments immediately</li></ul>
-</div></div>
-<footer style="background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%); color: white; padding: 2rem; text-align: center; margin-top: 3rem;"><p>AureonCare v1.6</p></footer>
-</body></html>
+<p>Patients save a card and switch on autopay themselves, after agreeing to a short text. Each sent invoice is charged on its due date.</p>
+<div style="overflow-x:auto"><table><tr><th>Attempt</th><th>When</th></tr>
+<tr><td>First</td><td>On the due date</td></tr>
+<tr><td>Second</td><td>1 day later</td></tr>
+<tr><td>Third</td><td>3 days after that</td></tr>
+<tr><td>Last</td><td>7 days after that</td></tr>
+</table></div>
+<p>The patient is told each time. A lost, stolen or expired card is not retried, and nor is a payment the bank wants the patient to confirm. After the last try the invoice stays open.</p>
+<h2 id="memberships">Memberships</h2>
+<p><strong>Create a plan</strong></p>
+<ol>
+<li>Go to <strong>Billing → Memberships</strong> and click <strong>New plan</strong>
+</li>
+<li>Enter the price and whether it is billed each month, quarter or year
+</li>
+<li>Set the sessions included, the discount on other services, a joining fee and a minimum term
+</li>
+<li>Tick <strong>Patients can join in the portal</strong> if you want
+</li>
+<li>Click <strong>Save plan</strong>
+</li></ol>
+<p><strong>Enrol a patient</strong> from the <strong>Membership</strong> tab in the chart. Bill by invoice each period, or by card automatically. Completed visits count against the included sessions.</p>
+<p>Retiring a plan stops new members; existing ones keep it.</p>
+<h2 id="vouchers">Gift Vouchers</h2>
+<p><strong>At the desk:</strong> go to <strong>Billing → Gift vouchers</strong>, click <strong>Sell a voucher</strong>, and take the payment now or put it on an invoice. The code looks like <em>GV-XXXX-XXXX</em>.</p>
+<p><strong>Online:</strong> switch on <strong>Sell gift vouchers on my public page</strong>, then set the amounts, validity and terms. You need card payments and a public practice page.</p>
+<p><strong>To use one:</strong> enter the code, choose the invoice and click <strong>Pay with voucher</strong>. What is left stays on the voucher.</p>
+<div class="callout callout-tip">💡 <strong>Tip:</strong> Rules on expiry dates differ between countries. Check yours before you set one.</div>
+<h2 id="fees">Deposits, No-Show and Late-Cancellation Fees</h2>
+<ol>
+<li>Go to <strong>Scheduling → Appointment Types</strong> and find <strong>Deposits and fees</strong>
+</li>
+<li>For each type, enter a deposit, a no-show fee, a late-cancel fee and the notice period in hours
+</li>
+<li>Choose whether to ask for the deposit on <strong>Online bookings</strong> or <strong>Every booking</strong>
+</li></ol>
+<p>Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.</p>
+<h2 id="rcm-payments">Recording a Card Payment Taken Elsewhere</h2>
+<p><strong>Billing → Payments</strong> keeps a record of payments. It stores the method and only the last four digits of a card.</p>
+<div class="callout callout-warning">⚠️ <strong>Warning:</strong> <strong>This screen does not charge the card.</strong> To take a card payment, use a pay link, the patient portal or the mobile app. See Taking Payments.</div>
+<h2>Related guides</h2><ul><li><a href="billing-overview.html">Billing Overview</a></li><li><a href="patient-portal.html">Patient Portal</a></li><li><a href="mobile-app.html">Mobile App</a></li></ul>
+        </div>
+        <footer class="doc-footer"><p>AureonCare v1.7 - Taking Payments</p></footer>
+    </div>
+</body>
+</html>

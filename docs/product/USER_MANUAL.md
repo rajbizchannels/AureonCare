@@ -1,6 +1,6 @@
 # AureonCare User Manual
 
-**Version 1.6 - Updated November 2026**
+**Version 1.7 - Updated December 2026**
 **Modern Healthcare Practice Management System**
 
 ---
@@ -21,7 +21,7 @@
 12. [Laboratory Orders & Results](#12-laboratory-orders--results)
 13. [Pharmacy Management](#13-pharmacy-management)
 14. [Revenue Cycle Management](#14-revenue-cycle-management)
-15. [Healthcare Offerings](#15-healthcare-offerings)
+15. [Services, Packages and Promotions](#15-services-packages-and-promotions)
 16. [Patient Portal](#16-patient-portal)
 17. [Reports & Analytics](#17-reports--analytics)
 18. [Notifications & Tasks](#18-notifications--tasks)
@@ -43,6 +43,12 @@
 34. [AI Suite](#34-ai-suite)
 35. [Practice Directory](#35-practice-directory)
 36. [Working in Several Practices](#36-working-in-several-practices)
+37. [Specialty Clinical Tools](#37-specialty-clinical-tools)
+38. [Taking Payments](#38-taking-payments)
+39. [Connected Services](#39-connected-services)
+40. [Importing Data](#40-importing-data)
+41. [File Security](#41-file-security)
+42. [Privacy and Agreements](#42-privacy-and-agreements)
 
 ---
 
@@ -57,23 +63,23 @@ AureonCare is a comprehensive, enterprise-grade medical practice management plat
 - Appointment scheduling, waitlist, and public self-booking links
 - Medical camps: outreach events run as a station pipeline
 - Multi-site support with locations for clinics, camps, mobile and partner venues
-- Specialty configuration with starter packs for 36 specialties
-- Optional AI assistance across 12 features, with your own provider key and mandatory human review
+- Specialty configuration with starter packs, and clinical tools that follow your specialty
+- Optional AI assistance across 13 features, with your own provider key and mandatory human review
 - Public practice directory with per-provider listing consent
 - One account across several practices, with a practice switcher
-- Revenue Cycle Management (RCM) with claims and billing
+- Claims and billing for insurers, and card payments, memberships and vouchers for patients
 - Double-entry accounting and inventory management
 - Custom form building with automated patient intake
 - Telehealth video consultations across Zoom, Google Meet, Teams, and Webex
 - Secure messaging between staff, and between the practice and its patients
 - Patient portal for self-service
-- Native mobile apps for iOS and Android
+- Mobile app for iOS and Android (store listing in preparation)
 - Laboratory and pharmacy management
-- Email and WhatsApp notifications across every module
-- FHIR HL7 compliant for interoperability
+- Reminders and notifications by email, SMS, WhatsApp and app
+- FHIR support for exchanging records with other systems
 - Multi-language support (5 languages: English, Spanish, French, German, Arabic)
 - Two-factor authentication and enforced session timeouts
-- HIPAA-ready security and compliance
+- Security and audit tools that support your HIPAA and GDPR duties
 - Cloud, customer-cloud, and on-premises deployment
 
 ### 1.2 Who Should Use This Manual
@@ -116,7 +122,39 @@ This manual is designed for:
 - 💡 **Tip** - Helpful suggestions and best practices
 - ✅ **Note** - Additional information
 
-### 1.5 What's New in Version 1.6 (November 2026)
+### 1.5 What's New in Version 1.7 (December 2026)
+
+**Scheduling**
+- Recurring appointments, group sessions with a waitlist, and recall lists (Section 6)
+- Online bookings by guests arrive as **requests** that you confirm
+- Deposits, no-show fees and late-cancellation fees
+- Patients can move their own visits; reminders by email, SMS, WhatsApp and app
+- Overnight insurance checks for US practices
+
+**Clinical**
+- Vitals with trends in the chart, sick notes, shared group notes and visit recording for the AI scribe (Section 8)
+- Printed and emailed prescriptions, typed-in medicines and printable lab requests (Sections 9 and 12)
+- Tools by specialty: dental and gum charts, body chart with photos, imaging, outcome measures, psychotherapy notes, medication monitoring, meal plans, food diary, homeopathy and herbal formulas (Section 37)
+
+**Payments and billing**
+- Card payments through your own Stripe account, saved cards, autopay, card readers and Tap to Pay (Section 38)
+- Memberships and gift vouchers
+- Claims checked before they are sent, claim status, automatic ERA posting, and dental claims (Section 14)
+
+**Administration**
+- Two-factor authentication is **required in new practices**; accounts lock after 4 wrong passwords (Section 30)
+- File security: every upload is scanned (Section 41)
+- Importing patients, appointments, stock, services, suppliers and insurers (Section 40)
+- SMS, WhatsApp, speech-to-text and European e-prescribing connections (Section 39)
+- Data Processing Agreement, US Business Associate Agreement and 42 CFR Part 2 consents (Section 42)
+- Free trial, free Listing plan, and extra providers or locations on any plan (Section 27)
+- Clinic Settings is now called **Practice Settings**, with options to hide insurance and memberships
+
+**Corrections to earlier editions**
+
+Earlier versions of this manual described some screens that do not exist. This edition was checked against the application source code and removes them: keyboard shortcuts, refill requests, scheduled reports, merging patients, provider time-off requests, a system health page, switching between roles, entering lab results by value and resetting another person's 2FA.
+
+### 1.6 What's New in Version 1.6 (November 2026)
 
 **Major New Features:**
 
@@ -191,7 +229,7 @@ This manual is designed for:
 - Buttons show a busy state on login, offerings and twelve other forms
 - Inventory, Accounts and Audit Log screens translated
 
-### 1.6 What's New in Version 1.5 (October 2026)
+### 1.7 What's New in Version 1.5 (October 2026)
 
 **Major New Features:**
 
@@ -251,7 +289,7 @@ This manual is designed for:
 - Sign-in through Google or Microsoft reports why an authorisation was rejected
 - Provider search is reachable before you pick a date
 
-### 1.7 What's New in Version 1.4 (September 2026)
+### 1.8 What's New in Version 1.4 (September 2026)
 
 **Major New Features:**
 
@@ -330,7 +368,7 @@ This manual is designed for:
 - A published library of short how-to videos covering front desk, clinical, finance, and administration workflows
 - Linked from the in-app help drawer
 
-### 1.8 What's New in Version 1.3 (August 2026)
+### 1.9 What's New in Version 1.3 (August 2026)
 
 **Major New Features:**
 
@@ -424,7 +462,7 @@ This manual is designed for:
 - CI/CD pipelines and an automated update agent
 - Supports cloud, customer-cloud, and on-premises deployment
 
-### 1.9 What's New in Version 1.2 (January 2026)
+### 1.10 What's New in Version 1.2 (January 2026)
 
 **Major New Features:**
 
@@ -521,7 +559,7 @@ This manual is designed for:
 - Contextual help based on current module
 - Quick access via Help icon in header or ?help=true URL parameter
 
-### 1.10 What's New in Version 1.1 (December 2025)
+### 1.11 What's New in Version 1.1 (December 2025)
 
 **Previous Enhancements:**
 
@@ -578,521 +616,128 @@ This manual is designed for:
 
 ## 2. Getting Started
 
-### 2.1 Logging In
+### 2.1 Signing In
 
-**Staff Portal Login:**
+Staff and patients sign in on the same page.
 
-1. Navigate to the AureonCare URL provided by your administrator
-2. Enter your **Email Address**
-3. Enter your **Password**
-4. Click **Sign In**
-5. If two-factor authentication is on, enter the 6-digit code from your authenticator app
+1. Open the AureonCare address your practice gave you
+2. Enter your **Email Address** and **Password**
+3. Click **Sign In**, or choose **Google** or **Microsoft** under *Or continue with*
+4. If two-factor authentication is on, enter the 6-digit code from your authenticator app, or one of your recovery codes
+5. If you belong to more than one practice, choose where you are working under **Which practice are you working in?**
 
-**Patient Portal Login:**
+Patients land in their patient portal. Staff land on the dashboard.
 
-1. Navigate to the Patient Portal URL
-2. Enter your registered **Email Address**
-3. Enter your **Password**
-4. Click **Sign In**
+**Other links on the page:** *Find a practice* (public search), *Start a subscription* (a new practice) and *Forgot password?*
 
-💡 **Tip:** Use the "Remember Me" option on trusted devices for faster access.
+**Forgotten password**
 
-**Forgot Password:**
+1. Click **Forgot password?**
+2. Enter your email address and click **Send Reset Link**
+3. Open the link in the email within **1 hour**
+4. Choose a new password that meets the rules below
 
-1. Click **Forgot Password** on the login screen
-2. Enter your email address
-3. Check your email for a password reset link (valid for 1 hour)
-4. Click the link and create a new password
-5. Confirm your new password
-6. Log in with your new credentials
+| What you see | What it means | What to do |
+|---|---|---|
+| Wrong email or password | The combination was not accepted. The message is the same whether or not the address is registered | Check both and try again |
+| Too many wrong passwords | The account locks after **4** wrong tries | Wait **15 minutes**, reset your password, or ask an administrator to click **Unlock** |
+| Set up two-factor authentication | Your practice requires a code from your phone | Follow the steps on screen |
+| Waiting for approval | You joined with a work email address and nobody has accepted you yet | Ask your administrator |
+| Signed out after inactivity | You were idle longer than your practice allows (30 minutes unless changed) | Sign in again |
 
-**Sign-in Messages You May See:**
+### 2.2 Password Rules
 
-| Message | What it means | What to do |
-|---------|---------------|------------|
-| *Invalid email or password* | The email and password combination was not accepted | Re-check both. For your safety this message is identical whether or not the address is registered |
-| *Enter your authentication code* | Your account has 2FA enabled | Open your authenticator app and enter the current code |
-| *Your account is awaiting approval* | You signed up through your practice's email domain and an administrator has not yet accepted you | Contact your practice administrator |
-| *Your account has been blocked* | An administrator has disabled the account | Contact your practice administrator |
-| *Your session has expired* | You were idle longer than your practice's timeout | Sign in again |
+A password needs at least **12 characters**, with an upper-case letter, a lower-case letter, a number and a special character. Passwords known from public data breaches are refused.
 
-⚠️ **Note:** AureonCare deliberately gives the same message for a wrong password and an unknown email address. This stops an outsider from discovering who has an account.
+### 2.3 Getting an Account
 
-**Session Timeout:**
+There is no open registration page. There are five ways in:
 
-🆕 **NEW IN V1.4:** Idle sessions expire automatically.
+| You are | How you get an account |
+|---|---|
+| **Staff, invited** | An administrator sends an invitation from **Settings → User Management**. Open the link and set a password, or continue with Google or Microsoft |
+| **Staff, with a work email** | If your practice has verified its email domain, open the **Join your practice** page (`/join`) and enter your work address. An administrator may need to approve you |
+| **Staff, from the practice's public page** | Click **Work here? Ask to join**, confirm your email address, and wait for an administrator to approve the request |
+| **Patient** | The practice clicks **Invite to portal** on your record. The emailed link works once, for 14 days |
+| **A new practice** | Go to `/signup`. Start a free trial without a card, subscribe straight away, or create a free listing |
 
-- The clock runs from your **last action**, not from when you signed in
-- Working continuously will not sign you out mid-note
-- The timeout length is set by your administrator in **Settings → Practice**
-- When a session expires you are returned to the sign-in screen; unsaved work in an open form is lost
+💡 **Tip:** If you already use AureonCare at another practice, accept the invitation with your **existing** password. The new practice is added to the same account.
 
-💡 **Tip:** Save long clinical notes as you go rather than leaving a form open while you step away.
+### 2.4 Starting a New Practice
 
-### 2.2 First-Time Login
+1. Go to `/signup` and choose a plan
+2. Enter the practice name, your name, your work email, a password and the country
+3. US practices also read and accept the **Business Associate Agreement**
+4. Optional: tick the box to add **sample patients, appointments, services and stock**. You can remove them at any time
+5. Optional: apply a coupon code
+6. Click **Start free trial**, **Subscribe now** or **Create my free listing**
+7. For a trial or a free listing, open the link in the confirmation email. It works once, for 24 hours
 
-When logging in for the first time:
+Two-factor authentication is **required** in every new practice. You set it up the first time you sign in, so have your phone with you.
 
-1. You may be prompted to change your temporary password
-2. Set up your user profile (name, contact information)
-3. Upload a profile picture (optional)
-4. Set your language preference
-5. Review your assigned roles and permissions
-6. Set up two-factor authentication, if your practice requires it (see Section 30)
+When a trial ends without a subscription the workspace becomes read-only until you subscribe. Nothing is deleted.
 
-**Password Requirements:**
+### 2.5 How Sessions Behave
 
-🆕 **UPDATED IN V1.4:** Passwords must be at least **12 characters** and mix character types — upper case, lower case, digits, and symbols.
+- Reloading the page keeps you signed in; closing the browser signs you out
+- The inactivity limit is measured from your **last action**, so continuous work is never interrupted. It is 30 minutes unless your administrator sets another value
+- **Logout** ends the session on the server, not just on the screen
+- If you sign out or change person in one tab, the other AureonCare tabs return to the sign-in page
 
-### 2.2.1 Getting an Account
+⚠️ **Warning:** Unsaved text in an open form is lost when a session ends. Save long notes as you go.
 
-⚠️ **CHANGED IN V1.6:** The public self-registration page has been removed. Nobody creates their own AureonCare account from a sign-up form any more — staff and patients join **by invitation**. The only thing you can still start yourself is a brand-new practice with its own subscription.
-There are three ways for staff to get an AureonCare account (patients: see **4** below). There is no open self-registration page — every account starts from an invitation, a verified work-email domain, or a new practice subscription:
+### 2.6 Finding Your Way Around
 
-**1. Staff — invitation from your practice**
-- An administrator adds you under **Settings → Users** and sends an invitation
-- You receive a branded email with a one-time link
-- Set a password, or accept with **Google** or **Microsoft** sign-in
-- 🆕 **V1.6:** If you already have an AureonCare account at another practice, accepting with your **existing** password adds the new practice rather than creating a second account (see Section 36)
+The screen has three panes:
 
-**2. Patients — invitation from the practice** (🆕 NEW IN V1.6)
-- A staff member invites you from your existing patient record
-- You receive an email with a one-time link
-- Open it, choose a password or continue with Google or Microsoft
-- You land in the portal already signed in, attached to your existing chart
-**3. Signing up with your work email** (🆕 NEW IN V1.4)
-- If your practice has claimed and verified its email domain, you can sign yourself up with your work address
-- Open the join page (`/join`) and register with that address
-- Your account is created in a **pending** state and appears in your practice's approval queue
-- An administrator approves it before you can sign in
-- Self-serve joiners are never given administrator rights
+| Pane | What it holds |
+|---|---|
+| **1. Workspaces** | Home, Scheduling, Patients, Clinical, Billing, Operations, Growth, Insights, Settings |
+| **2. Modules** | The screens inside the workspace you selected |
+| **3. Content** | The screen you are working in |
 
-✅ **Note:** Only the patient ever chooses their own portal password. Staff cannot set it for them, and the invitation ties the login to the chart already on file, so no duplicate patient record is created.
+The **top bar** holds search, messages, notifications, help, light and dark mode, the language menu, the practice switcher (if you belong to several practices) and your profile menu with **Logout**. The round **AI assistant** button can be dragged to wherever it is out of your way.
 
-**4. Starting a new practice**
-- Go to `/signup`
-- Choose a subscription plan
-- Enter your practice details and apply a coupon code if you have one
-- Complete payment through Stripe Checkout
-- Your workspace and administrator account are created once payment succeeds
+💡 **Tip:** If a screen is missing, one of these is the reason: your **plan** does not include it, your **role** does not allow it, your **specialty** does not use it, or it does not apply in your **country**.
 
-✅ **Note:** Card details are handled entirely by Stripe and never reach AureonCare.
+### 2.7 Navigation Map
 
-**What if I used to have an account that never worked?**
+| Workspace | Screens |
+|---|---|
+| **Home** | Dashboard |
+| **Scheduling** | Calendar, Appointments, Group Sessions*, Waitlist, Recalls, Insurance checks (US), Medical Camps, Provider Scheduling, Appointment Types |
+| **Patients** | Patient Records, Patient History, Patient Intake, Form Templates, Form Submissions, Form Audit Log, Messages, Patient Portal |
+| **Clinical** | Telehealth, Diagnoses, Medication monitoring*, Remedy library*, Repertory*, Herbal library*, Pharmacies, Laboratories, FHIR Resources, FHIR Tracking |
+| **Billing** | Claims, Pre-Authorizations, Payments, Payment Postings, Denials, Quotes & Invoices, Memberships, Gift vouchers, Insurance Payers |
+| **Operations** | Accounting (Overview, Chart of Accounts, Journal, Receivables, Payables, Reconciliation, Statements); Inventory (Overview, Items, Stock, Purchase Orders, Suppliers, Categories) |
+| **Growth** | CRM Overview, Campaigns, Services, Packages, Categories, Promotions, Statistics |
+| **Insights** | Reports by category, Custom Report |
+| **Settings: mine** | My notifications, My preferences |
+| **Settings: practice** | Practice Settings, Practice Setup, Practice Profile, Locations, Working Hours, Appointment Settings |
+| **Settings: access and security** | User Management, Roles & Permissions, Team access & security, File security |
+| **Settings: billing and agreements** | Subscription Plans, Card payments, Data processing agreement, Business Associate Agreement (US) |
+| **Settings: system** | Integrations, WhatsApp, SMS reminders, Speech-to-text, E-prescribing (Europe), Telehealth Setup, Import Data, Backup & Restore, Archive Management, Audit Logs |
 
-Accounts left behind by the old self-registration page were never attached to a practice, so they never appeared in User Management and could not be cleaned up. 🆕 **V1.6:** An invitation sent to that email address now **adopts** the orphaned account instead of failing. An invitation is only refused when the address already belongs to someone in a practice.
+\* Shown only for the specialties that use it. **Practice Settings** was called Clinic Settings before version 1.7.
 
-### 2.3 Social Login (OAuth)
-**4. Patients: an invitation from the practice** (🆕 NEW)
-- Staff open the patient's record (the edit form in Electronic Health Records, or the chart) and click **Invite to portal** under *Patient portal*. The patient needs an email address on file.
-- The patient receives an email with a one-time link (valid for 14 days) and chooses a password, or continues with Google or Microsoft. They land in their portal, signed in.
-- Staff see the status — *Not invited yet*, *Invited … link expires …*, or *Portal active* — and can **Re-send** (the old link stops working) or **Withdraw** a pending invitation.
-- If the email cannot be sent, the panel shows the link once so it can be passed on another way.
-- Staff never see or set a patient's password.
+### 2.8 Searching Everything
 
-### 2.3 Social Login (OAuth)
+1. Click the **search** icon in the top bar
+2. Type at least **2 characters**. Results appear as you type
+3. Click a result to open it
 
-AureonCare supports signing in with Google or Microsoft:
+Search covers patients, appointments, providers, claims, pre-authorizations, denials, payments, prescriptions, lab orders, diagnoses, tasks, services, campaigns, quotes, invoices and coupons.
 
-1. On the login screen, click **Sign in with Google** or **Sign in with Microsoft**
-2. Authorize AureonCare with the provider
+### 2.9 Getting Help Inside the App
 
-Social sign-in signs you in to an account you **already have**, or creates one when you
-arrive with an invitation (or with a verified work email at a domain your practice has
-claimed — see 2.2.1). It does not create an account for an address AureonCare does not
-know: you will see *"No account found … Ask your practice to send you an invitation."*
+Click the **?** icon in the top bar:
 
-### 2.3.1 How sessions behave (🆕 NEW)
+- **Ask AI** answers questions about using AureonCare
+- **Search** finds articles by keyword
+- **This Page** shows help for the screen you are on
+- **Browse** lists every topic
 
-- **Reloading the page keeps you signed in.** The app checks with the server who the
-  session belongs to and reloads everything fresh — nothing is restored from the browser.
-- **Closing the browser signs you out.** When the browser is reopened (or a tab restored
-  with no AureonCare tab open), you start at the sign-in page and the old session is
-  ended on the server too.
-- **A new tab** opened while another AureonCare tab is signed in shows the sign-in page;
-  the other tab is not affected.
-- **Tabs stay in step.** If you sign in as a different person in one tab, or sign out in
-  one tab, the other AureonCare tabs return to the sign-in page with a short note — a tab
-  never keeps showing one person while acting as another.
-- **Log out** ends the session on the server, not just on the screen.
-
-### 2.4 Understanding the Interface
-
-**🆕 UPDATED IN V1.3:** AureonCare uses a three-pane application shell.
-
-**The Three Panes:**
-
-| Pane | Name | What it holds |
-|------|------|---------------|
-| **1** | Primary navigation | Workspace groups — Home, Scheduling, Patients, Clinical, Billing, Operations, Growth, Insights, Settings |
-| **2** | Secondary navigation | The modules and sub-modules inside the workspace you selected |
-| **3** | Content | The module view you are working in |
-
-Select a workspace in pane 1, pick a module in pane 2, and it opens in pane 3. A breadcrumb trail above the content shows your position and lets you step back.
-
-✅ **Note:** Home holds a single destination, so the shell hides pane 2 and the dashboard fills the content area.
-
-**Header Controls:**
-- **Universal Search** - Search every module (Ctrl+K / Cmd+K)
-- **Notifications Icon** - View system notifications
-- **Help Icon (?)** - Open the help drawer
-- **User Profile Icon** - Access settings and logout
-- **Theme Toggle** - Switch between light and dark mode
-- **Language Selector** - Change interface language
-
-**Dashboard Layout:**
-- **Stat Cards** - Key metrics at a glance
-- **Quick Actions** - Frequently used functions
-- **Recent Activity** - Latest updates and changes
-- **Upcoming Appointments** - Today's schedule
-- **Pending Tasks** - Action items requiring attention
-
-Dashboard cards drill down into detail views nested under Home.
-
-### 2.5 Navigation Map
-
-Every module in AureonCare lives in exactly one workspace group. Use this map to find what you need.
-
-**🏠 Home**
-- Dashboard — today at a glance
-
-**📅 Scheduling**
-- *Calendar:* Calendar view (day/week/month), Appointment list, Waitlist
-- *Providers:* Provider management
-- *Medical Camps:* Camp planning, Registration desk, Station board, Camp outcomes
-- *Setup:* Appointment types
-
-**👥 Patients**
-- *Records:* EHR, Patient history
-- *Forms:* Patient intake, Form templates, Form submissions, Form audit
-- *Engagement:* Messages, Patient portal — appointments, diagnoses, prescriptions, records, forms, messages
-
-**🩺 Clinical**
-- *Care:* Telehealth, Diagnosis
-- *Network:* Pharmacies, Laboratories
-- *FHIR:* FHIR tracking
-
-⚠️ **Moved in V1.4:** Diagnosis management is now under **Clinical**, not Patients. Messages is new under **Patients → Engagement**.
-
-**💰 Billing**
-- *Revenue Cycle:* Claims, Pre-approvals, Payments, Payment postings, Denials
-- *Patient Billing:* Invoices
-- *Setup:* Insurance payers
-
-**⚙️ Operations**
-- *Accounting:* Overview, Chart of accounts, Journal, Receivables, Payables, Reconciliation, Statements
-- *Inventory:* Overview, Items, Stock, Purchase orders, Suppliers, Categories
-
-**📈 Growth**
-- *CRM:* Overview, Campaigns
-- *Catalog:* Offerings, Packages, Service categories, Promotions, Catalog stats
-
-**📊 Insights**
-- Reports (by category)
-- Custom report builder
-
-**🔧 Settings**
-- *Practice:* Practice setup, Practice settings, Practice profile, Locations, Working hours, Appointment settings
-- *Access:* Users, Roles, Permissions, Plans
-- *System:* Integrations (including AI), Telehealth setup, Backup, Archive, Audit logs
-
-💡 **Tip:** What you see depends on three things: your subscription tier, your role, and your practice's specialty. A module must be in your plan **and** permitted by your role before it appears; a specialty pack can then hide modules you do not use, and an administrator can pin any of those back. See Sections 27 and 33.
-
-🆕 **Added in V1.5:** Medical Camps under **Scheduling**; Practice Setup and Locations under **Settings → Practice**.
-
-🆕 **Added in V1.6:** Practice Profile under **Settings → Practice** (Section 35); the AI section inside **Settings → Integrations** (Section 34); and a **practice switcher** in the top bar if you belong to more than one practice (Section 36).
-
-**Common Actions:**
-- **View** - Click on a record to see details
-- **Edit** - Click the Edit button or pencil icon
-- **Delete** - Click the Delete button or trash icon
-- **Search** - Use the search box at the top of lists
-- **Filter** - Use filter dropdowns to narrow results
-
-### 2.6 Universal Search
-
-**🆕 NEW IN V1.2:** Powerful global search across all modules!
-
-**What is Universal Search?**
-
-Universal Search allows you to search across all modules and records in AureonCare from a single search bar. Instead of navigating to each module separately, you can find patients, providers, appointments, prescriptions, diagnoses, and more from anywhere in the system.
-
-**Accessing Universal Search:**
-
-1. Click the **Search icon** (magnifying glass) in the top header
-2. Or use keyboard shortcut **Ctrl+K** (Windows) or **Cmd+K** (Mac)
-3. Search bar appears with focus ready for input
-
-**What You Can Search:**
-
-Universal Search covers **all major entities**:
-- **Patients** - Search by name, MRN, phone number, email, date of birth
-- **Providers** - Search by name, specialty, license number
-- **Appointments** - Search by patient name, provider name, date, status
-- **Prescriptions** - Search by medication name, patient name
-- **Diagnoses** - Search by ICD code, diagnosis name, patient name
-- **Lab Orders** - Search by test name, patient name, CPT code
-- **Medical Records** - Search by patient name, record type
-- **Pharmacies** - Search by pharmacy name, address
-- **Lab Facilities** - Search by facility name, CLIA number
-- **Insurance Payers** - Search by payer name
-- **Healthcare Offerings** - Search by offering name, description
-- **CRM Campaigns** - Search by campaign name, status
-
-**How to Use Universal Search:**
-
-1. Click the search icon or press Ctrl+K
-2. Start typing your search query (minimum 2 characters)
-3. Results appear in real-time as you type
-4. Results are grouped by entity type (Patients, Providers, etc.)
-5. Each result shows:
-   - **Entity name** (e.g., patient name, provider name)
-   - **Entity type** (e.g., "Patient", "Prescription")
-   - **Relevant details** (e.g., MRN, phone, DOB for patients)
-6. Click on any search result to navigate directly to that record
-
-**Clickable Results:**
-
-When you click a search result, AureonCare automatically:
-- Opens the appropriate module
-- Loads the specific record
-- Shows the detailed view or edit form
-- For patients: Opens the patient chart with correct tab
-- For prescriptions/diagnoses/lab orders: Opens patient chart on the relevant tab
-- For appointments: Opens the appointment in edit mode
-
-**Example Search Scenarios:**
-
-**Find a Patient:**
-- Type: "John Smith" or "12345" (MRN) or "555-1234" (phone)
-- Results show all matching patients
-- Click patient to open their chart
-
-**Find a Prescription:**
-- Type: "Lisinopril" or "Smith Lisinopril"
-- Results show all prescriptions containing that medication
-- Click to open patient chart on Prescriptions tab
-
-**Find an Appointment:**
-- Type: "Dr. Johnson 2026-01-30"
-- Results show appointments for that provider on that date
-- Click to view/edit appointment
-
-**Search Tips:**
-
-💡 **Partial Matching:**
-- Search supports partial matches
-- "Smi" will find "Smith", "Smithson", etc.
-
-💡 **Multiple Words:**
-- Searches across all searchable fields
-- "John 555" will find patients with "John" in name AND "555" in phone
-
-💡 **Case Insensitive:**
-- Search is not case-sensitive
-- "john smith" = "John Smith" = "JOHN SMITH"
-
-💡 **Special Characters:**
-- Phone numbers can be entered with or without formatting
-- "5551234" = "555-1234" = "(555) 123-4"
-
-💡 **Recent Searches:**
-- System remembers your recent searches
-- Quickly re-run previous searches
-
-**Search Performance:**
-
-- Real-time results as you type
-- Results typically appear in < 500ms
-- Maximum 50 results shown per entity type
-- Ordered by relevance and recency
-
-**Access Control:**
-
-- You can only search and view records you have permission to access
-- Search results respect role-based permissions
-- Hidden/archived records not shown in search results
-
-### 2.7 Help & Documentation System
-
-**🆕 NEW IN V1.2:** Comprehensive in-app help and documentation!
-
-AureonCare now includes a powerful help system to assist you with any questions or tasks. Get instant answers, step-by-step instructions, and contextual guidance without leaving the application.
-
-#### 2.7.1 Accessing Help
-
-**In-App Help Drawer:**
-
-1. Click the **Help icon** (question mark) in the top header
-2. Or add `?help=true` to any URL to open help automatically after login
-3. Help drawer slides in from the right side of the screen
-
-**Documentation Website:**
-
-1. Navigate to `/docs` from your browser (e.g., `http://localhost:3001/docs`)
-2. No login required - publicly accessible
-3. Browse all documentation guides and articles
-
-#### 2.7.2 Help Drawer Features
-
-The help drawer provides three main tabs:
-
-**📚 Browse Tab:**
-- Explore all help articles organized by category:
-  - **Getting Started** - Login, navigation, dashboard basics
-  - **Clinical Workflows** - Patient management, EHR, prescriptions, diagnoses
-  - **Revenue Cycle** - Claims, payments, billing
-  - **Administration** - User management, settings, reports
-  - **Troubleshooting** - Common issues and solutions
-- Click any article to view full content
-- Click "Read Full Documentation" to open detailed guide in new tab
-
-**🔍 Search Tab:**
-- Search across all help articles
-- Real-time results as you type
-- Shows article title, category, and summary (headline + 2 lines)
-- Click any result to view full article
-- Search by keywords, module names, or topics
-
-**🤖 AI Assistant Tab:**
-- Interactive AI-powered help assistant
-- Ask questions in natural language
-- Get contextual answers based on your current module
-- Suggested questions to get started
-- View related documentation articles
-- Click articles to see full content
-- AI provides specific, actionable guidance
-
-#### 2.7.3 Comprehensive Documentation Guides
-
-The following detailed guides are available in the documentation system:
-
-| Guide | Description | Access URL |
-|-------|-------------|------------|
-| **Clinical Notes** | Complete guide to clinical documentation with SOAP notes format, templates, macros, voice dictation, signing procedures, and addendums | `/docs/guides/clinical-notes.html` |
-| **Vital Signs** | Vital signs management including recording methods, normal ranges, color-coded alerts, trending, and graphs | `/docs/guides/vitals.html` |
-| **Telehealth** | Virtual care guide covering scheduling, video controls, billing with CPT codes and Modifier 95, privacy, security, and troubleshooting | `/docs/guides/telehealth.html` |
-| **Claims Management** | Insurance claims workflow including CPT codes, submissions (EDI 837, CMS-1500), claim status, denials, and appeals | `/docs/guides/claims.html` |
-| **Payment Processing** | Complete payment guide with payment methods (Cash, Check, Card, ACH, Portal), payment types, posting to claims, refunds, and reports | `/docs/guides/payments.html` |
-| **Reports & Analytics** | Reports system covering clinical, operational, and financial reports with parameters, filters, exports (PDF, Excel, CSV), and scheduled reports | `/docs/guides/reports.html` |
-| **User Management** | User administration with v1.2 features including language selection (5 languages with auto-switching), inline forms, role assignment, and permissions for all 14 modules | `/docs/guides/user-management.html` |
-| **Practice Settings** | Practice configuration guide covering organization info, working hours, appointment settings, billing, communication, security, integrations, and OAuth cloud backups | `/docs/guides/practice-settings.html` |
-| **Common Issues** | Troubleshooting guide for login issues, performance problems, appointments, prescriptions, claims, telehealth, data entry, and browser compatibility | `/docs/troubleshooting/common-issues.html` |
-
-#### 2.7.4 Documentation Features
-
-**Professional Styling:**
-- Blue gradient theme matching main AureonCare interface
-- Responsive design for desktop, tablet, and mobile
-- Clean, readable layout with proper typography
-- Consistent headers, footers, and navigation
-
-**Comprehensive Content:**
-- Step-by-step instructions for all major workflows
-- Tables summarizing key information (CPT codes, vital ranges, payment types, etc.)
-- Lists of features and options
-- Best practices and tips
-- Common questions and answers
-- Visual hierarchy with headings and sections
-
-**No Authentication Required:**
-- All documentation is publicly accessible
-- No login needed to browse guides
-- Direct URL access for sharing with team members
-- Can be accessed from any device or browser
-
-**Easy Navigation:**
-- Home button to return to main website
-- Back to documentation link on each page
-- Hash-based navigation for deep linking
-- Breadcrumb navigation showing current location
-
-#### 2.7.5 Using the AI Assistant
-
-The AI Assistant provides intelligent, contextual help:
-
-**How to Use:**
-
-1. Open Help Drawer and click **AI Assistant** tab
-2. Type your question in the chat input
-3. Press Enter or click Send
-4. AI analyzes your question and current context
-5. Receive detailed answer with relevant documentation links
-6. Click suggested articles to learn more
-
-**Example Questions:**
-
-- "How do I create a new patient?"
-- "What are the steps to submit a claim?"
-- "How do I schedule a telehealth appointment?"
-- "Where can I find payment reports?"
-- "How do I add a new user with specific permissions?"
-- "What should I do if a patient's chart won't load?"
-
-**AI Assistant Features:**
-
-- **Context-Aware:** Knows which module you're currently using
-- **Documentation Links:** Provides relevant help articles with each response
-- **Conversational:** Ask follow-up questions for clarification
-- **Suggested Questions:** Click pre-written questions to get started
-- **Article Preview:** View full article content in modal without leaving chat
-- **Persistent History:** See previous questions and answers in session
-
-**Tips for Best Results:**
-
-💡 **Be Specific:** "How do I record vital signs?" is better than "vitals?"
-💡 **Include Context:** "How do I void a posted payment?" vs "void payment"
-💡 **Ask Follow-ups:** Get clarification or more details on any answer
-💡 **Check Articles:** Click related articles for comprehensive step-by-step guides
-
-#### 2.7.6 Help Access by Module
-
-Help is contextual - when you open the help drawer from a specific module, you'll see:
-
-- Relevant articles for that module highlighted
-- AI Assistant knows your current module context
-- Search results prioritized by relevance to current module
-- Quick actions specific to the module you're working in
-
-**Module-Specific Help:**
-
-| Module | Contextual Help Includes |
-|--------|-------------------------|
-| **Patients** | Patient registration, searching, demographics, allergies, PMH, family history |
-| **Appointments** | Scheduling, rescheduling, cancellations, waitlist, calendar views |
-| **EHR/Medical Records** | Clinical notes, SOAP format, vital signs, templates, macros, signing |
-| **Prescriptions** | ePrescribe workflow, medication search, drug interactions, refills |
-| **Diagnoses** | ICD code search, SOAP notes, linking prescriptions, diagnosis tracking |
-| **Telehealth** | Session setup, video controls, troubleshooting, billing, documentation |
-| **Lab Orders** | Creating orders, CPT codes, tracking results, printing orders |
-| **Claims** | Creating claims, CPT codes, submissions, status tracking, denials |
-| **Payments** | Recording payments, payment types, posting, refunds, reports |
-| **Reports** | Accessing reports, parameters, filters, exports, scheduled reports |
-| **Administration** | User management, roles, permissions, settings, backups, audit logs |
-
-#### 2.7.7 Getting Help When You Need It
-
-**During Onboarding:**
-- First-time users can access guided tours (opt-in)
-- Help drawer provides getting started articles
-- AI Assistant answers common beginner questions
-
-**While Working:**
-- Click Help icon anytime you have questions
-- Search for specific topics instantly
-- Get step-by-step guidance without leaving your workflow
-
-**For Troubleshooting:**
-- Access comprehensive troubleshooting guide
-- Search for error messages or symptoms
-- AI Assistant helps diagnose common issues
-- Links to technical support when needed
-
-**For Advanced Features:**
-- Detailed guides for complex workflows
-- Best practices from clinical and operational experts
-- Tips for optimizing efficiency
-- Instructions for all v1.2 features
+The same help is public at `/docs`. No sign-in is needed, so you can share a page with a colleague or a patient.
 
 ---
 
@@ -1265,1651 +910,523 @@ AureonCare uses a Role-Based Access Control (RBAC) system with 8 predefined role
 - Varies based on specific needs
 - Support role activities
 
-### 3.2 Multi-Role Support
+### 3.2 One Role per Practice
 
-Users can have multiple roles simultaneously:
-
-**Example:** A nurse who also handles billing could have both **Nurse** and **Billing Manager** roles.
-
-**Switching Between Roles:**
-1. Click on your profile icon
-2. Select **Switch Role**
-3. Choose the role you want to activate
-4. The interface will update to show permissions for that role
-
-💡 **Tip:** Your active role determines what you can see and do in the system.
+A person has one role in each practice. If someone does two jobs, create a custom role with the permissions of both. Someone who works in several practices can have a different role in each (Section 36).
 
 ### 3.3 Custom Roles
 
-Administrators can create custom roles:
-
-1. Navigate to **Admin Panel** > **Role Management**
-2. Click **Create New Role**
-3. Enter role name and description
-4. Select permissions from the available options
-5. Click **Save Role**
-
-**Permission Categories:**
-- **Patients** - View, Create, Edit, Delete
-- **Appointments** - View, Create, Edit, Delete, Manage
-- **Billing** - View, Create, Edit, Delete, Process, Export
-- **CRM** - View, Create, Edit, Delete, Manage
-- **EHR** - View, Create, Edit, Delete
-- **Reports** - View, Export
-- **Admin** - Manage Users, Manage Roles, Manage Settings
-- **Telehealth** - View, Create, Manage
+Administrators create roles and set their permissions in **Settings → Roles & Permissions**. See Section 19.2.
 
 ---
 
 ## 4. Dashboard Overview
 
-### 4.1 Dashboard Components
+### 4.1 Your Dashboard
 
-The dashboard is your central hub for daily activities:
+The dashboard is the first screen staff see. What it shows depends on your role and plan.
 
-**Stat Cards (Top Row):**
-- **Today's Appointments** - Number of appointments scheduled for today
-- **Pending Tasks** - Action items requiring attention
-- **Total Patients** - Active patients in the system
-- **Monthly Revenue** - Revenue for current month
+- **Summary cards** for appointments, patients, revenue and tasks. Click one to open the list behind it
+- **Quick Actions** for the things you do most, such as a new appointment, patient or diagnosis
+- **Upcoming appointments** and **pending tasks**
+- **Approvals pending**, only when patients have uploaded documents that need a review
 
-Each stat card shows:
-- Current value
-- Trend indicator (up/down arrow)
-- Percentage change from previous period
+### 4.2 Queues That Appear When Something Is Waiting
 
-**Quick Actions Panel:**
-Provides one-click access to common tasks based on your role:
+Some work shows itself only when there is something to do:
 
-**For Doctors:**
-- New Appointment
-- Add Patient
-- View Schedule
-- Create Prescription
+| Queue | Where | What to do |
+|---|---|---|
+| **Uploads to review** | Dashboard card and top bar | Open each patient document, then **Accept** or **Reject** |
+| **Booking requests** | Above the calendar | Confirm who a guest booking is for, or decline it |
+| **Sick note requests** | Above the calendar | Issue a note, or decline with a reason |
+| **AI drafts** | Your notifications | Accept, edit or reject |
 
-**For Receptionists:**
-- Schedule Appointment
-- Register Patient
-- Check-In Patient
-- View Waitlist
+### 4.3 The Dashboard on a Free Listing
 
-**For Billing Managers:**
-- Create Claim
-- Process Payment
-- View Pending Claims
-- Revenue Report
-
-**Main Content Area:**
-- **Upcoming Appointments** - Shows today's schedule
-- **Recent Tasks** - Latest task updates
-- **Recent Activity** - System activity log
-- **Quick Stats** - Visual charts and graphs
-
-### 4.2 Customizing Your Dashboard
-
-**Customize Quick Actions:**
-1. Click the **Settings** icon on the dashboard
-2. Select **Customize Quick Actions**
-3. Drag and drop actions to reorder
-4. Select/deselect actions to show/hide
-5. Click **Save Changes**
-
-**Dashboard Theme:**
-- Toggle between **Light Mode** and **Dark Mode** using the theme icon
-- Settings are saved per user
-
-**Language Selection:**
-1. Click the **Language** dropdown in the top menu
-2. Select from 5 available languages:
-   - English (EN)
-   - Spanish (ES)
-   - French (FR)
-   - German (DE)
-   - Arabic (AR)
-3. Interface updates immediately
-
-### 4.3 Understanding Dashboard Metrics
-
-**Today's Appointments:**
-- Counts all scheduled appointments for the current day
-- Click to view detailed schedule
-- Color-coded by status (scheduled, completed, cancelled)
-
-**Pending Tasks:**
-- Shows tasks assigned to you with status "Pending" or "In Progress"
-- Click to view task details
-- Sorted by priority and due date
-
-**Total Patients:**
-- Active patients in the system
-- Excludes inactive patients
-- Click to view patient list
-
-**Monthly Revenue:**
-- Total revenue for current month
-- Includes all completed payments
-- Trend shows comparison to previous month
+A practice on the free **Listing** plan sees a smaller home screen: its public page, booking requests, confirmed bookings, and a button to see the paid plans.
 
 ---
 
 ## 5. Patient Management
 
-### 5.1 Patient Registration
+### 5.1 Registering a Patient
 
-**To Register a New Patient:**
+1. Go to **Patients → Patient Records**
+2. Click **New Patient**
+3. Fill in the sections:
 
-1. Navigate to **Patients** > **Add New Patient**
-2. Fill in the patient registration form:
+| Section | Fields |
+|---|---|
+| **Personal Information** | First name, last name, date of birth, gender |
+| **Contact Information** | Phone, email, address, city, state, ZIP code |
+| **Insurance Information** | Insurance payer, provider name, insurance ID |
+| **Emergency Contact** | Name and phone |
+| **Medical History** | Allergies, past medical history, family history |
+| **Additional Forms to Send** | Extra forms for this patient. Default intake forms are always included |
 
-**Personal Information:**
-- First Name (required)
-- Middle Name (optional)
-- Last Name (required)
-- Date of Birth (required)
-- Gender (required): Male, Female, Other
-- Medical Record Number (MRN) - Auto-generated or manual entry
-- Email Address (required for patient portal)
-- Phone Number (required)
+4. Click **Add Patient**
 
-**Address Information:**
-- Street Address
-- City
-- State/Province
-- ZIP/Postal Code
-- Country
+The medical record number (MRN) is given automatically.
 
-**Medical Profile:**
-- Height
-- Weight
-- Blood Type
-- **Allergies** - 🆕 ENHANCED IN V1.2
-  - Comprehensive allergies field
-  - Document medication allergies, food allergies, environmental allergies
-  - Include reaction type and severity
-  - Critical for medication safety and clinical decision support
-- **Past Medical History (PMH)** - 🆕 ENHANCED IN V1.2
-  - Document previous medical conditions
-  - Surgical history
-  - Hospitalizations
-  - Chronic conditions
-  - Important for comprehensive patient background
-- Current Medications
-- **Family History** - 🆕 ENHANCED IN V1.2
-  - Document hereditary conditions
-  - Family medical conditions (cancer, diabetes, heart disease, etc.)
-  - Genetic risk factors
-  - Helps identify at-risk patients for preventive care
+💡 **Tip:** Add the email address straight away. Without it you cannot invite the patient to the portal or send reminders.
 
-**Insurance Information:**
-- Insurance Carrier
-- Policy Number
-- Group Number
-- Insurance Phone Number
+### 5.2 Finding a Patient
 
-**Patient Portal Access:**
-- ✅ Enable Patient Portal (checked by default)
-- Patient will receive email with portal login instructions
+- **Patients → Patient Records:** search by name, MRN, email or phone
+- **Search icon in the top bar:** finds patients along with everything else
 
-3. Click **Save Patient** to create the record
+Search before you register someone. There is no tool for merging two records, so avoiding duplicates matters.
 
-✅ **Note:** Fields marked with asterisk (*) are required.
+### 5.3 The Patient Chart
 
-### 5.2 Searching for Patients
+Open a patient from **Patient Records** or **Patient History**. The tabs you see depend on your specialty and your practice options.
 
-**Quick Search:**
-1. Go to **Patients** module
-2. Use the search box at the top
-3. Enter patient name, MRN, email, or phone number
-4. Results appear as you type
+| Tab | Who sees it |
+|---|---|
+| **Overview** with vitals, history and medicines | Everyone with chart access |
+| **Records, Diagnoses, Prescriptions, Lab Orders, Appointments, Sick Notes** | Everyone with chart access |
+| **Insurance** | Practices that accept insurance |
+| **Membership** | Practices that sell memberships |
+| **42 CFR Part 2** | US substance use disorder programs |
+| **Dental Chart, Gum Chart** | Dental specialties |
+| **Body Chart** | Dermatology, physiotherapy, chiropractic, osteopathy and similar |
+| **Imaging** | Dental, musculoskeletal and radiology specialties |
+| **Outcome Measures** | Mental health, general practice, musculoskeletal and others |
+| **Psychotherapy Notes, Monitoring** | Mental health; monitoring is psychiatry only |
+| **Meal Plans** and food diary | Nutrition |
+| **Remedies** | Homeopathy |
+| **Herbal formulas** | Complementary medicine |
 
-**Advanced Filtering:**
-- **Status Filter** - Active, Inactive, All
-- **Date Range** - Registration date range
-- **Sort Options** - Name, MRN, Date of Birth, Registration Date
+To change details, click **Edit Patient Chart**.
 
-### 5.3 Viewing Patient Details
+### 5.4 Inviting a Patient to the Portal
 
-1. Click on a patient name from the patient list
-2. Patient detail view shows:
+1. Open the patient's record and find **Patient portal**
+2. Click **Invite to portal**. The patient needs an email address on file
+3. The patient opens the link (it works once, for 14 days) and sets a password or continues with Google or Microsoft
 
-**Patient Overview Tab:**
-- Demographics and contact information
-- Insurance details
-- Patient portal status
-- Registration date
-- Last visit date
+The panel shows *Not invited yet*, *Invited* or *Portal active*. You can **Re-send** or **Withdraw** an invitation, or let the patient scan its QR code. If the patient locks themselves out, click **Unlock now**.
 
-**Medical History Tab:**
-- Medical records
-- Prescriptions (active and historical)
-- Diagnoses
-- Allergies
-- Vital signs history
-- Past medical history
+✅ **Note:** Staff never see or set a patient's password.
 
-**Appointments Tab:**
-- Upcoming appointments
-- Past appointments
-- Cancelled/no-show appointments
-- Quick reschedule option
+### 5.5 Reviewing Documents Patients Send
 
-**Billing Tab:**
-- Claims associated with patient
-- Payment history
-- Outstanding balances
-- Insurance information
+1. Open the **Approvals pending** card or the review icon in the top bar
+2. Open the document
+3. Click **Accept** to file it in the chart, or **Reject**
 
-**Documents Tab:**
-- Uploaded medical documents
-- Lab results
-- Imaging reports
-- Consent forms
+Every file is scanned before anyone can open it. See File Security.
 
-### 5.4 Updating Patient Information
+### 5.6 Sick Notes
 
-1. Open the patient record
-2. Click **Edit Patient**
-3. Update the necessary fields
-4. Click **Save Changes**
+Only a doctor or nurse can issue a sick note. Other staff can print or email existing ones.
 
-⚠️ **Warning:** Changes to patient demographics (name, DOB) should be verified carefully as they affect medical records.
+1. Open the patient's **Sick Notes** tab and click **Issue sick note**
+2. Choose the advice: **Not fit**, or **May be fit, with adjustments**
+3. Enter the dates. Leave the condition blank to print *A medical condition*
+4. Click **Issue**, then **Print** or **Email**
 
-### 5.5 Patient Status Management
+**When a patient asks for one:** requests from the portal or the app appear above the calendar and on the patient's Sick Notes tab. Click **Issue from request**, or **Decline** with a reason the patient will see.
 
-**Changing Patient Status:**
-1. Open patient record
-2. Click **Status** dropdown
-3. Select **Active** or **Inactive**
-4. Confirm the change
+To correct a mistake, **Void** the note with a reason and issue a new one.
 
-**Active Status:** Patient can book appointments and access patient portal
-**Inactive Status:** Patient cannot book new appointments but historical data is preserved
-
-### 5.6 Patient Portal Management
-
-**Enabling Portal Access:**
-1. Open patient record
-2. Check **Enable Patient Portal**
-3. Click **Send Portal Invitation**
-4. Patient receives email with login instructions
-
-**Disabling Portal Access:**
-1. Open patient record
-2. Uncheck **Enable Patient Portal**
-3. Patient can no longer access portal
-
-**Resetting Portal Password:**
-1. Open patient record
-2. Click **Reset Portal Password**
-3. Patient receives password reset email
-
-### 5.7 Merging Duplicate Patients
-
-If duplicate patient records are created:
-
-1. Navigate to **Patients** > **Merge Patients**
-2. Search for the duplicate records
-3. Select the records to merge
-4. Choose the primary record (data to keep)
-5. Review merge preview
-6. Click **Merge Patients**
-7. Confirm the action
-
-⚠️ **Warning:** Merging cannot be undone. Verify carefully before proceeding.
+⚠️ **Warning:** The patient hands this note to an employer or school. Only write a diagnosis they have agreed to share.
 
 ---
 
 ## 6. Appointment Scheduling
 
-### 6.1 Creating a New Appointment
+### 6.1 Booking an Appointment
 
-**Quick Appointment Creation:**
+1. Go to **Scheduling → Calendar** and click **New Appointment**
+2. Choose the **Patient** and the **Provider**
+3. Choose the **Appointment Type**, and a **Service/Offering** if you use them
+4. Set the **Date**, **Time** and **Duration**
+5. Add the **Reason for Visit** and any notes
+6. Click **Schedule Appointment**
 
-1. Navigate to **Practice Management** > **Appointments**
-2. Click **New Appointment** or use Quick Action on dashboard
-3. Fill in appointment details:
+If the time clashes with another appointment you see **Scheduling Conflict**. Click **Choose Different Time**.
 
-**Appointment Information:**
-- **Patient** - Search and select patient (required)
-- **Provider** - Select provider/doctor (required)
-- **Appointment Type** - Select type from dropdown (required)
-- **Date** - Select appointment date (required)
-- **Start Time** - Select start time (required)
-- **Duration** - Select duration in minutes (required)
-- **Reason** - Brief reason for visit (optional)
-- **Notes** - Additional notes (optional)
+### 6.2 Booking a Course of Sessions
 
-4. Click **Check Availability** to verify no conflicts
-5. Click **Schedule Appointment**
+1. Start a new appointment as above
+2. Tick **Repeat (course of sessions)**
+3. Choose how often: every so many days, weeks (on the days you pick) or months
+4. End the series after a **Number of sessions** or on a **Last date**
+5. Save
 
-✅ **Note:** The system prevents double-booking automatically.
+Sessions that clash with existing appointments are skipped and listed, so you can book those by hand. Each session is its own appointment with its own reminder, so you change or cancel them one at a time.
 
-### 6.2 Appointment Types
+### 6.3 Calendar and List
 
-Common appointment types include:
-- **New Patient Visit** - First-time patient consultation
-- **Follow-Up Visit** - Return visit for ongoing care
-- **Annual Physical** - Routine yearly examination
-- **Sick Visit** - Acute illness or injury
-- **Telehealth Consultation** - Virtual video visit
-- **Lab Work** - Laboratory tests only
-- **Procedure** - Minor procedures
-- **Custom Types** - Defined by administrators
+| View | Use it for |
+|---|---|
+| **Calendar, Day** | One day, hour by hour |
+| **Calendar, Week** | Seven days at a glance |
+| **List** | Finding appointments by patient, status or type with **Filters** |
 
-Each appointment type has:
-- Default duration
-- Color coding on calendar
-- Associated billing codes
+From the list you can **View**, **Edit**, **Delete** or start a telehealth session.
 
-### 6.3 Calendar Views
+### 6.4 Changing or Cancelling
 
-**Switching Calendar Views:**
+1. Open the appointment and click **Edit**
+2. Change the date, time, provider or type, or set the **Status** to Scheduled, Confirmed, Completed or Cancelled
+3. Click **Save Changes**
 
-**Day View:**
-- Shows one day's schedule
-- Hourly time slots
-- All providers or individual provider
-- Best for detailed daily planning
+Cancel rather than delete. A cancelled appointment stays in the history; a deleted one does not.
 
-**Week View:**
-- Shows 7-day schedule
-- Multiple providers side-by-side
-- Best for weekly planning
+If the change raises a deposit or a fee, AureonCare tells you straight away.
 
-**Month View:**
-- Shows entire month
-- Appointment counts per day
-- Best for long-term planning
+### 6.5 Booking Requests from the Public Page
 
-**List View:**
-- Tabular list of appointments
-- Sortable and filterable
-- Best for searching specific appointments
+When someone books online **without signing in**, the booking is a **request**. The time is held, but no patient record is touched.
 
-**Switching Views:**
-1. Go to **Practice Management** > **Appointments**
-2. Click the view toggle buttons: **Day** | **Week** | **Month** | **List**
+1. Open **Booking requests** above the calendar
+2. Check the name and contact details. *Same email as patient* points out a likely match
+3. Confirm it for an existing patient or as a new patient, or click **Decline**
 
-### 6.4 Managing Appointments
+The person is emailed the outcome. Patients who book while signed in to the portal skip this step.
 
-**Rescheduling an Appointment:**
-1. Click on the appointment in calendar or list
-2. Click **Reschedule**
-3. Select new date and time
-4. Verify availability
-5. Click **Update Appointment**
-6. Patient receives automatic notification
+### 6.6 Appointment Reminders
 
-**Cancelling an Appointment:**
-1. Click on the appointment
-2. Click **Cancel Appointment**
-3. Select cancellation reason:
-   - Patient cancelled
-   - Provider cancelled
-   - Weather/emergency
-   - Other
-4. Add cancellation notes (optional)
-5. Click **Confirm Cancellation**
-6. Patient receives cancellation notification
+Reminders go out automatically. Each person decides how they get theirs.
 
-**Marking as No-Show:**
-1. Click on the appointment
-2. Click **Mark as No-Show**
-3. Add notes if needed
-4. Click **Confirm**
+| Channel | Who gets it | What the practice sets up |
+|---|---|---|
+| **Email** | Patients, unless they switched it off | Nothing |
+| **SMS** | Patients who switched it on | A Twilio or Vonage account in **Settings → SMS reminders** |
+| **WhatsApp** | Patients who switched it on | Optional: your own number in **Settings → WhatsApp** |
+| **App notification** | Patients and staff using the mobile app | Nothing |
 
-**Checking In a Patient:**
-1. Find today's appointment
-2. Click **Check-In** button
-3. Confirm patient arrival time
-4. Update any demographic changes
-5. Patient status changes to "Checked In"
+- The provider's booking settings decide how many hours before the visit (24 unless changed)
+- Texts say who and when, never the reason for the visit. A **STOP** reply switches texts off
+- Staff choose their own reminders in **Settings → My notifications**
 
-### 6.5 Appointment Reminders
+**Confirm, Reschedule and Cancel buttons:** switch on **Let patients confirm or cancel from WhatsApp** in Settings → WhatsApp. It is off by default, and your cancellation rules still apply.
 
-**Automatic Reminders:**
-AureonCare sends automatic appointment reminders via:
-- **Email** - 48 hours before appointment
-- **SMS** - 24 hours before appointment (if configured)
-- **WhatsApp** - 24 hours before appointment (if integrated)
+### 6.7 Deposits, No-Show and Late-Cancellation Fees
 
-**Manual Reminder:**
-1. Select appointment
-2. Click **Send Reminder**
-3. Choose method (Email, SMS, WhatsApp)
-4. Click **Send**
+1. Go to **Scheduling → Appointment Types** and find **Deposits and fees**
+2. For each type, enter a deposit, a no-show fee, a late-cancel fee and the notice period in hours
+3. Choose whether to ask for the deposit on **Online bookings** or **Every booking**
 
-**Configuring Reminder Preferences:**
-1. Go to **Settings** > **Appointment Settings**
-2. Set reminder timings
-3. Enable/disable reminder methods
-4. Save changes
+Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.
 
-### 6.6 Recurring Appointments
+### 6.8 Waitlist
 
-**Creating Recurring Appointments:**
-1. Create a new appointment
-2. Check **Repeat Appointment**
-3. Select recurrence pattern:
-   - Daily
-   - Weekly (select days of week)
-   - Monthly (select day of month)
-   - Custom interval
-4. Set end date or number of occurrences
-5. Click **Schedule All**
+Patients join the waitlist from the portal when no time suits them. Staff work through it in **Scheduling → Waitlist**.
 
-**Managing Recurring Series:**
-- **Edit Single Occurrence** - Changes only one appointment
-- **Edit Series** - Changes all future appointments
-- **Delete Single Occurrence** - Removes one appointment
-- **Delete Series** - Removes all future appointments
+1. Filter by status: Active, Notified, Scheduled, Cancelled or Expired
+2. Click **Notify Patient** on one entry, or notify the next patient in line
+3. When the patient agrees, click **Confirm & Schedule**. The appointment is created and the entry becomes *Scheduled*
 
-### 6.7 Waitlist Management
+Only administrators and receptionists can notify and schedule from the waitlist.
 
-**Accessing the Waitlist:**
+### 6.9 Recalls
 
-The waitlist is fully integrated into Practice Management:
-1. Go to **Practice Management** module
-2. Click the **Waitlist** tab (next to List and Calendar views)
-3. View all waitlisted patients in one unified interface
+A recall reminds you, and the patient, that they are due back.
 
-✅ **Note:** Waitlist is now part of Practice Management for unified appointment and waitlist workflow.
+**Set a rule once**
 
-**Adding Patient to Waitlist:**
+1. Go to **Scheduling → Recalls** and click **New rule**
+2. Name it, for example *Six-month check-up*
+3. Choose the appointment type it follows and the interval
+4. Set how many days before the due date to remind, and whether to email automatically
+5. Click **Save rule**
 
-When no appointments are available:
-1. Click **Add to Waitlist**
-2. Select patient (required)
-3. Select provider (optional)
-4. Select preferred date range
-5. Select preferred time of day
-6. Set priority level:
-   - **High** - Urgent need
-   - **Medium** - Standard priority
-   - **Low** - Flexible timing
-7. Add appointment type
-8. Add reason/notes
-9. Click **Add to Waitlist**
+A recall is created whenever a matching visit is completed, and marked booked when the patient books.
 
-**Waitlist View Features:**
+**Work the list**
 
-**Status Indicators:**
-- 🔵 **Active** - Waiting for slot
-- 🟡 **Notified** - Patient has been contacted
-- 🟢 **Scheduled** - Appointment confirmed
-- ⚪ **Cancelled** - Request cancelled
-- 🔴 **Expired** - Request expired
+- **Contact first** puts the most important recalls on top. *Why* explains the priority
+- **Remind** emails the patient. **Log contact** records a call, its outcome and when to ring back
+- **AI outreach suggestion** drafts a message, if your practice uses that AI feature
+- **Dismiss** takes a patient off the list
 
-**Filter Options:**
-- All entries
-- Active only
-- Notified
-- Scheduled
-- Cancelled
-- Expired
+### 6.10 Group Sessions and Classes
 
-**Priority Badges:**
-- High (Red)
-- Medium (Yellow)
-- Low (Blue)
+Shown for specialties that run groups, such as mental health, physiotherapy, nutrition, antenatal and fertility care.
 
-**Managing Waitlist Entries:**
+1. Go to **Scheduling → Group Sessions** and click **New session**
+2. Enter the title, provider, date, time, length and number of **Places**
+3. Tick **Waitlist when full**, **Patients can book in the portal** or **Repeat weekly** as needed
+4. Click **Create**
 
-**View Entry Details:**
-- Patient name and contact info
-- Preferred date/time range
-- Provider preference
-- Appointment type
-- Reason/notes
-- Priority level
-- Date added
-- Current status
+Open a session to add patients and mark each one **Attended** or **No-show**. When a place frees up, the next person on the waitlist is booked automatically.
 
-**Notify Next Patient:**
-1. When slot becomes available, click **Notify Next Patient**
-2. System automatically selects highest-priority active patient
-3. Patient receives notification via email/SMS/WhatsApp
-4. Entry status changes to "Notified"
-5. Wait for patient response
+Clinical groups can also write one **Group note** for everyone. See Clinical Notes.
 
-**Confirm Appointment:**
-1. When patient confirms, find their waitlist entry
-2. Click **Confirm Appointment** button
-3. Confirmation modal appears
-4. Select appointment date and time
-5. Click **Confirm**
-6. Entry status changes to "Scheduled"
-7. Patient automatically removed from active waitlist
-8. Appointment appears in calendar
+### 6.11 Overnight Insurance Checks (US)
 
-**Auto-Notification Flow:**
-When a slot becomes available:
-1. System identifies highest-priority active patient
-2. Patient receives notification via email/SMS/WhatsApp
-3. Patient can confirm or decline
-4. If confirmed, appointment scheduled
-5. If declined, next patient is automatically notified
+**Scheduling → Insurance checks** lists tomorrow's insured patients with the result of an overnight check, problems first. Click **Check now** for any that have not been checked.
 
-**Manual Waitlist Conversion:**
-1. Find patient on waitlist
-2. Click **Confirm Appointment**
-3. Select available date and time slot
-4. Click **Confirm**
-5. Patient is removed from active waitlist
-6. Appointment created in schedule
-
-💡 **Tip:** Use the integrated Practice Management view to seamlessly switch between scheduling appointments (List/Calendar tabs) and managing the waitlist (Waitlist tab).
-
-### 6.8 Provider Availability
-
-**Viewing Provider Schedules:**
-1. Go to **Provider Management** > **Availability**
-2. Select provider
-3. View weekly schedule
-4. See blocked times and time-off
-
-**Blocking Time Slots:**
-1. Select provider calendar
-2. Click on time slot to block
-3. Select reason:
-   - Lunch break
-   - Meeting
-   - Administrative time
-   - Other
-4. Click **Block Time**
-
-**Time-Off Requests:**
-1. Go to **Provider Management** > **Time Off**
-2. Click **Request Time Off**
-3. Select provider
-4. Select date range
-5. Select type (Vacation, Sick, Conference, Other)
-6. Add notes
-7. Click **Submit Request**
-8. Admin approves/denies request
+It needs a clearinghouse connection (Optum or Availity) under **Settings → Integrations**. These checks are for US payers only.
 
 ---
 
 ## 7. Provider Management
 
-### 7.1 Adding a New Provider
+### 7.1 Provider Scheduling
 
-1. Navigate to **Provider Management** > **Providers**
-2. Click **Add New Provider**
-3. Fill in provider information:
+**Scheduling → Provider Scheduling** lists your providers. Each has three tabs.
 
-**Basic Information:**
-- First Name (required)
-- Last Name (required)
-- Email Address (required)
-- Phone Number (required)
-- Specialization (required)
-- License Number
-- NPI Number (National Provider Identifier)
+| Tab | What you do there |
+|---|---|
+| **Schedule** | See and change the weekly hours |
+| **Public Booking** | Get the booking link and see its rules |
+| **Appointment Types** | See what this provider offers |
 
-**Contact Details:**
-- Office Phone
-- Mobile Phone
-- Fax Number
-- Email
+A person becomes a provider when you add them in **Settings → User Management** with a clinical role. Your plan sets how many providers you can have.
 
-**Professional Information:**
-- Medical School
-- Residency
-- Board Certifications
-- Languages Spoken
-- Years of Experience
+### 7.2 Setting a Provider's Hours
 
-4. Link to user account (if provider logs into system)
-5. Click **Save Provider**
+1. Open the provider and choose **Schedule**
+2. Click **Set Clinic Hours** to copy the practice's opening hours, or **Manage Schedule** to set your own
+3. In **Edit Schedule**, use **Add Time Slot** for each block. For a lunch break, add one slot before and one after
+4. Save
 
-### 7.2 Provider Profiles
+To close a day, remove its time slots.
 
-**Viewing Provider Profile:**
-1. Go to **Provider Management** > **Providers**
-2. Click on provider name
-3. View profile with:
-   - Professional credentials
-   - Specializations
-   - Contact information
-   - Associated appointments
-   - Patient reviews (if enabled)
+### 7.3 Public Booking Link
 
-**Editing Provider Profile:**
-1. Open provider profile
-2. Click **Edit Provider**
-3. Update information
-4. Click **Save Changes**
+1. Open the provider and choose **Public Booking**
+2. If there is none yet, click **Initialize Booking Setup**
+3. Set the link to **Enabled**
+4. Click **Copy**, or print the QR code for the waiting room
 
-### 7.3 Provider Scheduling
+The tab also shows the slot interval, time zone, cancellation, rescheduling and reminder rules used for online booking.
 
-**Setting Up Provider Schedule:**
+### 7.4 Appointment Types
 
-1. Go to **Provider Management** > **Availability**
-2. Select provider
-3. Click **Set Availability**
-4. For each day of the week:
-   - Check **Available** if provider works that day
-   - Set **Start Time** and **End Time**
-   - Add break times
-   - Set appointment slot duration
-5. Click **Save Schedule**
+1. Go to **Scheduling → Appointment Types** and click **Create Appointment Type**
+2. Enter a name, description, duration, colour and display order
+3. Leave **Active** on to let patients choose it when they book
+4. Click **Add Appointment Type**
 
-**Example Weekly Schedule:**
-```
-Monday:    9:00 AM - 5:00 PM (Lunch: 12:00 PM - 1:00 PM)
-Tuesday:   9:00 AM - 5:00 PM (Lunch: 12:00 PM - 1:00 PM)
-Wednesday: 9:00 AM - 5:00 PM (Lunch: 12:00 PM - 1:00 PM)
-Thursday:  9:00 AM - 5:00 PM (Lunch: 12:00 PM - 1:00 PM)
-Friday:    9:00 AM - 3:00 PM (No lunch break)
-Saturday:  Not Available
-Sunday:    Not Available
-```
+### 7.5 Calendar Sync
 
-### 7.4 Appointment Type Configuration
-
-**Setting Provider-Specific Appointment Types:**
-
-1. Open provider profile
-2. Go to **Appointment Configuration** tab
-3. Select which appointment types this provider accepts:
-   - ✅ New Patient Visit (60 min)
-   - ✅ Follow-Up Visit (30 min)
-   - ✅ Telehealth Consultation (30 min)
-   - ❌ Lab Work Only
-4. Set custom durations if different from defaults
-5. Click **Save Configuration**
-
-### 7.5 Provider Time-Off Management
-
-**Viewing Time-Off Calendar:**
-1. Go to **Provider Management** > **Time Off**
-2. View all providers' time-off on calendar
-3. Filter by provider, date range, or type
-
-**Approving Time-Off Requests:**
-1. Go to **Time Off Requests** tab
-2. Review pending requests
-3. Check for scheduling conflicts
-4. Click **Approve** or **Deny**
-5. Add notes if denying
-6. Click **Confirm**
+Providers can connect Google Calendar so that AureonCare appointments appear there. When an appointment moves, the calendar entry moves with it.
 
 ---
 
 ## 8. Electronic Health Records (EHR)
 
-### 8.1 Accessing Patient Medical Records
+### 8.1 Records and Uploads
 
-1. Go to **Patients** module
-2. Search for and select patient
-3. Click on **Medical Records** tab
+1. Open the patient and choose the **Records** tab
+2. Click **Upload Record**
+3. Choose the file, then enter a title, the record date and a classification
+4. Save
 
-Or:
+Files can be up to **10 MB** for staff and **5 MB** for patients. Each file is scanned first. A refused file is reported at once; a suspicious one is held for an administrator.
 
-1. From an appointment, click **View EHR**
-2. Opens patient's complete medical history
+### 8.2 Visit Notes
 
-### 8.2 Creating a Medical Record
+Visit notes are written in the diagnosis form, in the order of a visit.
 
-**To Document a Patient Encounter:**
+1. Open the patient's **Diagnoses** tab and click **New Diagnosis**
+2. Check the provider and date
+3. Enter the **Diagnosis Name**
+4. Write the **SOAP Notes**: Subjective, Objective, Assessment and Plan
+5. Add ICD-10 and CPT codes, or click **Suggest codes** if your practice uses that AI feature
+6. Set the severity and status
+7. Add medicines, lab orders or forms for the patient
+8. Save
 
-1. Open patient record
-2. Go to **Medical Records** tab
-3. Click **New Medical Record**
-4. Fill in record details:
+| Part | What to write |
+|---|---|
+| **S**ubjective | What the patient tells you |
+| **O**bjective | What you measure and see |
+| **A**ssessment | What you think it is |
+| **P**lan | What happens next |
 
-**Record Header:**
-- **Record Type** - Select from:
-  - Progress Note
-  - Consultation Note
-  - Procedure Note
-  - Discharge Summary
-  - Lab Result
-  - Imaging Report
-  - Other
-- **Record Date** - Date of encounter (required)
-- **Title** - Brief description (required)
-- **Provider** - Attending provider (required)
+### 8.3 Recording a Visit for the AI Scribe
 
-**Clinical Documentation:**
-- **Chief Complaint** - Reason for visit
-- **History of Present Illness** - Detailed history
-- **Review of Systems** - Systematic review
-- **Physical Examination** - Examination findings
-- **Assessment** - Clinical assessment
-- **Plan** - Treatment plan
-- **Follow-up** - Follow-up instructions
+AureonCare can record a visit, turn it into text and draft the SOAP note for you.
 
-**Medications:**
-- Add current medications (structured data)
-- Include dosage, frequency, route
-- Link to prescriptions
+**Before the first use** an administrator adds a speech-to-text account in **Settings → Speech-to-text** and switches on the Ambient Scribe AI feature.
 
-**Attachments:**
-- Upload related documents
-- Attach lab results
-- Attach imaging files
-- Supported formats: PDF, JPG, PNG, DOCX
+1. In the visit note, click **Record visit**
+2. Ask the patient. Tick the consent box and say how consent was given and by whom
+3. Choose the language spoken. For a video visit, also tick the box to record the call's sound
+4. Click **Start recording**. You can **Pause** and **Resume**
+5. Click **Stop**, read the transcript, and use **Swap speakers** if the two voices are the wrong way round
+6. Let the AI scribe draft the note, then check and correct it before you save
 
-5. Click **Save Record**
+✅ **Note:** The audio is transcribed and dropped. AureonCare does not keep recordings. If the patient changes their mind, click **Patient withdrew consent**.
 
-### 8.3 Medical Record Templates
+### 8.4 Group Notes
 
-**Using Templates:**
-1. When creating a medical record, click **Use Template**
-2. Select from available templates:
-   - Annual Physical Template
-   - Sick Visit Template
-   - Follow-up Template
-   - Specialist Consultation Template
-3. Template pre-fills standard sections
-4. Customize as needed
-5. Save record
+For clinical groups, write one note for the whole session.
 
-💡 **Tip:** Ask your administrator to create custom templates for your practice.
+1. Open **Scheduling → Group Sessions**, choose the session and click **Group note**
+2. Pick a format: DAP, BIRP, SOAP or free text
+3. Write the shared part: topic, activities and how the group went
+4. For each member, mark **Attended**, **Left early** or **Did not attend**, and write their own part
+5. Save drafts as you go. Click **Sign and file** when finished
 
-### 8.4 Viewing Medical History
+Signing locks the note and files it in each attending member's chart: the shared part plus that member's own part.
 
-**Patient Medical History Browser:**
+⚠️ **Warning:** The shared part is copied into every member's chart. Do not name or describe other members in it.
 
-1. Open patient EHR
-2. View chronological timeline of:
-   - All medical records
-   - Prescriptions
-   - Diagnoses
-   - Lab results
-   - Procedures
-   - Hospitalizations
+### 8.5 Vital Signs
 
-**Filtering Medical History:**
-- By date range
-- By record type
-- By provider
-- By diagnosis
+1. Open the patient chart and find **Vitals and body measures** in the overview
+2. Click **Record**
+3. Enter the measurements you have. Tick **Imperial units** for lb, in, °F and mg/dL
+4. Save
 
-**Exporting Medical History:**
-1. Click **Export Records**
-2. Select date range
-3. Select record types to include
-4. Choose format (PDF, FHIR, HL7)
-5. Click **Generate Export**
+AureonCare works out BMI and shows the BMI and blood-pressure category. Trend lines show change over time; choose the period with **Time range**.
 
-### 8.5 Vital Signs Documentation
+To correct a mistake, use **Remove as entered in error**. The reading leaves the trends but the removal stays on record.
 
-**Recording Vital Signs:**
+### 8.6 Reading the History
 
-1. Open patient record
-2. Go to **Vital Signs** tab
-3. Click **Add Vital Signs**
-4. Enter measurements:
-   - **Blood Pressure** - Systolic/Diastolic (mmHg)
-   - **Heart Rate** - Beats per minute
-   - **Respiratory Rate** - Breaths per minute
-   - **Temperature** - °F or °C
-   - **Oxygen Saturation** - SpO2 percentage
-   - **Height** - Feet/inches or cm
-   - **Weight** - Pounds or kg
-   - **BMI** - Automatically calculated
-5. Add notes if needed
-6. Click **Save Vital Signs**
+The chart gathers records, diagnoses, prescriptions, lab orders and appointments in one place. **Ask the chart** answers questions about it, if your practice uses that AI feature. Always check its answer against the record.
 
-**Vital Signs Trends:**
-- View graphs of vital signs over time
-- Identify trends and abnormal values
-- Export for analysis
+### 8.7 Allergies
 
-### 8.6 Allergies Management
+Record allergies under **Edit Patient Chart → Medical History**. AureonCare checks them when you prescribe from the drug list, when you build a herbal formula and when you add food to a meal plan.
 
-**Recording Patient Allergies:**
-
-1. Open patient record
-2. Go to **Allergies** tab
-3. Click **Add Allergy**
-4. Enter allergy information:
-   - **Allergen** - Name of substance (required)
-   - **Type** - Drug, Food, Environmental, Other
-   - **Reaction** - Description of reaction (required)
-   - **Severity** - Mild, Moderate, Severe, Life-threatening
-   - **Onset Date** - When allergy was identified
-   - **Status** - Active or Resolved
-   - **Notes** - Additional information
-5. Click **Save Allergy**
-
-⚠️ **Warning:** Allergy information appears prominently throughout the system and during prescription creation to prevent adverse reactions.
-
-**No Known Allergies:**
-- Check **No Known Allergies (NKA)** box if patient has no allergies
-- This prevents repeated allergy questions
+⚠️ **Warning:** A prescription you **type in** by hand is not checked against allergies or interactions.
 
 ---
 
 ## 9. Prescriptions Management
 
-### 9.1 Creating a Prescription
+### 9.1 Writing a Prescription
 
-**To Prescribe Medication:**
+1. Open the patient's **Prescriptions** tab and click **New ePrescription**
+2. Choose how to add the medicine:
+   - **Search the drug list**: type at least 2 characters of the name or the NDC code
+   - **Type it in**: for anything not in the list, or a compounded formula with one ingredient per line
+3. Read any **Safety Warnings**
+4. Enter the dosage, frequency, duration, quantity, refills and instructions
+5. Click **Add to Prescription**. Repeat for more medicines
+6. Choose a **pharmacy**, or leave it empty to print
+7. Check the **Prescription Summary** and finish
 
-1. Open patient record or from current appointment
-2. Click **New Prescription**
-3. Fill in prescription details:
+⚠️ **Warning:** Typed-in medicines are not checked for interactions and cannot be sent electronically.
 
-**Medication Information:**
-- **Medication Name** - Start typing, select from database (required)
-- **Dosage** - Strength and units (e.g., "500mg") (required)
-- **Form** - Tablet, Capsule, Liquid, Injection, etc.
-- **Frequency** - How often (e.g., "Twice daily", "Every 6 hours") (required)
-- **Route** - Oral, Topical, IV, IM, etc.
-- **Duration** - How long to take (e.g., "7 days", "30 days") (required)
-- **Quantity** - Total amount to dispense
-- **Refills** - Number of refills allowed (0-12)
+### 9.2 Printing, Emailing or Sending
 
-**Instructions:**
-- **Special Instructions** - Patient instructions (e.g., "Take with food")
-- **Clinical Notes** - Notes for pharmacy or internal use
+| Method | How | Good to know |
+|---|---|---|
+| **Print** | **Print All** | One PDF on your letterhead with a signature line |
+| **Email** | **Email the prescription (PDF)** | To the pharmacy, the patient or another address. Keep clinical details out of the email text |
+| **Send electronically (US)** | Surescripts | Needs Surescripts certification, a practice account and each prescriber's IDs. Not available until those are in place |
+| **Send electronically (Europe)** | Your national service | Needs onboarding in your country. See Connected Services |
 
-**Pharmacy:**
-- **Select Pharmacy** - Patient's preferred pharmacy or select from list
+Electronic sending of **controlled substances** is not supported.
 
-4. Click **Check Drug Interactions** (recommended)
-5. Review any warnings or alerts
-6. Click **Save Prescription**
+### 9.3 Changing a Prescription
 
-**Using ePrescribe Modal (Enhanced Workflow):**
+- Click **Edit prescription** to reopen it with everything filled in
+- Click **Delete prescription** to remove one entered by mistake
+- Patients see their prescriptions in the portal and can print them. To renew, they message the practice or book a visit
 
-The ePrescribe modal provides a guided, step-by-step prescription workflow:
+### 9.4 Safety Checks
 
-**Step 1: Medication Selection**
-1. Click **ePrescribe** button from patient history
-2. Search for medication by name
-3. Select medication from search results
-4. System displays medication details automatically
-
-**Step 2: Prescription Details**
-1. Enter dosage strength (e.g., "500mg")
-2. Select dosage form (tablet, capsule, liquid, etc.)
-3. Enter quantity to dispense
-4. Select route of administration
-5. Enter frequency (e.g., "twice daily")
-6. Add special instructions for patient
-
-**Step 3: Pharmacy Selection**
-1. Select patient's preferred pharmacy (auto-populated)
-2. Or search for different pharmacy
-3. Verify pharmacy accepts e-prescriptions
-
-**Step 4: Review & Submit**
-1. Review all prescription details
-2. Check for drug interactions
-3. Click **Submit Prescription**
-4. Prescription sent electronically to pharmacy
-
-**Editing Existing Prescriptions:**
-
-The ePrescribe modal now supports edit mode:
-
-1. Go to **Patient History** > **Prescriptions** tab
-2. Find the prescription you want to edit
-3. Click **Edit** button (pencil icon)
-4. ePrescribe modal opens in edit mode
-
-**Edit Mode Features:**
-- **Medication name prefilled** in search box - You can immediately see which medication you're editing
-- **All prescription details loaded** - Dosage, frequency, quantity, etc. pre-populated
-- **Current medication visible** - Appears in search results as already selected
-- **Step navigation enabled** - Can navigate back to any step to make changes
-- **Smart context retention** - If you navigate back to Step 1, medication name remains visible
-
-**Benefits of Edit Mode:**
-- No need to search for medication again
-- Prevents errors from selecting wrong medication
-- Faster editing workflow
-- Clear context of what you're modifying
-- Follows best practices for form editing
-
-💡 **Tip:** When editing prescriptions, the medication name follows this priority: Generic Name > Brand Name > Drug Name for display.
-
-### 9.2 E-Prescribing
-
-**Sending Electronic Prescriptions:**
-
-1. After creating prescription, click **Send to Pharmacy**
-2. Verify pharmacy information
-3. Click **Send e-Prescription**
-4. With your practice's Surescripts connection switched on, the prescription is sent to the pharmacy as an NCPDP SCRIPT message and marked sent only when the network accepts it; if details are missing (pharmacy NCPDP ID, your SPI/NPI, the NDC…) you are told which. The patient is notified by WhatsApp.
-
-⚠️ **Note:** Surescripts requires certification and an account for your practice before this goes live, and controlled substances need EPCS (refused until then). Until then, give the patient or pharmacy the prescription by your usual route.
-
-### 9.3 Drug Interaction Checking
-
-**Automatic Safety Checks:**
-
-When creating a prescription, the system automatically checks for:
-- **Drug-Drug Interactions** - With other active medications
-- **Drug-Allergy Interactions** - Against documented allergies
-- **Duplicate Therapy** - Similar medications already prescribed
-- **Contraindications** - Based on patient conditions
-
-**Warning Levels:**
-- 🔴 **Severe** - Contraindicated, do not prescribe
-- 🟡 **Moderate** - Use caution, monitor closely
-- 🟢 **Minor** - Informational only
-
-**Overriding Warnings:**
-1. Review warning details
-2. Click **Override Warning**
-3. Document reason for override
-4. Add monitoring plan
-5. Click **Confirm Override**
-
-⚠️ **Warning:** Only override warnings when clinically appropriate and document justification.
-
-### 9.4 Managing Active Prescriptions
-
-**Viewing Active Prescriptions:**
-
-1. Open patient record
-2. Go to **Prescriptions** tab
-3. View list of all prescriptions:
-   - ✅ **Active** - Currently prescribed
-   - ⏸️ **Inactive** - Completed or expired
-   - 🚫 **Discontinued** - Stopped by provider
-
-**Renewing a Prescription:**
-1. Find prescription in patient's active list
-2. Click **Renew**
-3. Update quantity/refills if needed
-4. Click **Send Renewal**
-
-**Discontinuing a Prescription:**
-1. Find active prescription
-2. Click **Discontinue**
-3. Select reason:
-   - Completed therapy
-   - Changed medication
-   - Side effects
-   - Patient request
-   - Other
-4. Add discontinuation notes
-5. Click **Confirm**
-
-### 9.5 Prescription History
-
-**Viewing Prescription History:**
-
-1. Open patient record
-2. Go to **Prescription History**
-3. View complete medication history including:
-   - All past prescriptions
-   - Dates prescribed
-   - Prescribing provider
-   - Pharmacy filled
-   - Refill history
-
-**Medication Adherence Tracking:**
-- View when prescriptions were filled
-- Identify missed refills
-- Flag non-adherence issues
-
-### 9.6 Prescription Refill Requests
-
-**Processing Patient Refill Requests:**
-
-1. Go to **Prescriptions** > **Refill Requests**
-2. View pending refill requests from patient portal
-3. For each request:
-   - Review patient's current medications
-   - Check when last filled
-   - Verify refills remaining
-4. Click **Approve** or **Deny**
-5. If denied, add reason and contact patient
-
-**Auto-Refill Notifications:**
-- Patients receive reminders when prescriptions are due for refill
-- Patients can request refills through patient portal
+For medicines from the drug list, AureonCare checks the patient's other medicines and recorded allergies while you write. The check supports your judgement and does not replace it: it only knows what is recorded in the chart.
 
 ---
 
 ## 10. Diagnosis Management
 
-⚠️ **MOVED IN V1.4:** Diagnosis management now lives under **Clinical → Diagnosis**. It was previously under Patients. Everything else works as before.
+### 10.1 Recording a Diagnosis
 
-🆕 **NEW IN V1.4:** The standalone diagnosis form now has its own patient picker, so you can record a diagnosis without opening the chart first. The form sits above the diagnosis list on the same screen.
+Go to **Clinical → Diagnoses**, or open the **Diagnoses** tab in a chart.
 
-### 10.1 Creating a Diagnosis
+1. Click **New Diagnosis** and choose the patient if you are not in a chart
+2. Enter the diagnosis name and SOAP notes
+3. Search for **ICD-10** and **CPT** codes by code or description
+4. Set the **severity** (Mild, Moderate, Severe) and **status** (Active, Resolved, Chronic)
+5. Optional: add medicines, lab orders or forms to send to the patient
+6. Save
 
-**To Document a Patient Diagnosis:**
+### 10.2 Managing Diagnoses
 
-1. Open patient record or from current appointment
-2. Click **New Diagnosis**
-3. Fill in diagnosis information:
-
-**Diagnosis Details:**
-- **ICD Code** - Search for ICD-10 code (required)
-  - Start typing condition name
-  - Select from suggestions
-  - Or enter ICD code directly
-- **Diagnosis Name** - Auto-filled from ICD code or enter custom
-- **Severity** - Select severity level:
-  - Mild
-  - Moderate
-  - Severe
-  - Critical
-- **Status** - Current status (required):
-  - Active - Ongoing condition
-  - Resolved - Condition resolved
-  - Chronic - Long-term condition
-- **Diagnosed Date** - Date of diagnosis (required)
-- **SOAP Notes** - 🆕 NEW IN V1.2: Structured clinical documentation
-  - **S (Subjective)** - Patient's description of symptoms, complaints
-  - **O (Objective)** - Observable findings, vital signs, test results
-  - **A (Assessment)** - Your clinical assessment and diagnosis
-  - **P (Plan)** - Treatment plan, medications, follow-up
-
-**Association:**
-- **Link to Appointment** - Associate with current appointment
-- **Primary Diagnosis** - Check if this is the primary condition
-- **Link to Prescription** - Optionally link related prescriptions to this diagnosis
-
-4. Click **Save Diagnosis**
-
-💡 **Tip:** SOAP Notes provide structured clinical documentation that improves care quality, supports medical necessity, and enhances compliance with clinical documentation requirements.
-
-**Example SOAP Note:**
-```
-S: Patient reports persistent cough for 2 weeks, worse at night.
-   Denies fever, chest pain. Non-smoker.
-
-O: Temp 98.6°F, BP 120/80, RR 16, O2 sat 98%
-   Lung auscultation: mild wheezing bilateral
-   No respiratory distress
-
-A: Acute bronchitis (ICD-10: J20.9)
-   Likely viral etiology
-
-P: 1. Albuterol inhaler 2 puffs q4-6h PRN
-   2. Increase fluid intake
-   3. OTC cough suppressant at bedtime
-   4. Follow-up in 1 week if not improving
-   5. Return sooner if develops fever, SOB, or chest pain
-```
-
-**Linking Prescriptions to Diagnoses:**
-
-AureonCare now supports linking prescriptions directly to diagnoses for better clinical documentation:
-
-**Benefits:**
-- Clear association between diagnosis and treatment
-- Improved clinical documentation
-- Better tracking of treatment efficacy
-- Enhanced reporting and analytics
-- Supports quality measures and compliance
-
-**How to Link:**
-1. When creating or editing a diagnosis
-2. Patient field is read-only (automatically set from context)
-3. After entering diagnosis information
-4. System maintains diagnosis-prescription relationships
-5. View linked prescriptions in diagnosis details
-
-**View Linked Prescriptions:**
-1. Open patient record
-2. Go to **Diagnoses** tab
-3. Click on a diagnosis
-4. View **Associated Prescriptions** section
-5. See all medications prescribed for this diagnosis
-
-### 10.2 ICD Code Search
-
-**Finding the Right ICD Code:**
-
-1. In the ICD Code search field, start typing:
-   - Condition name (e.g., "diabetes")
-   - Body system (e.g., "respiratory")
-   - Symptoms (e.g., "cough")
-2. System displays matching ICD-10 codes with descriptions
-3. Select the most appropriate code
-4. Code details appear including:
-   - Full ICD-10 code
-   - Complete description
-   - Category
-   - Subcategories if applicable
-
-💡 **Tip:** Be as specific as possible with ICD codes for accurate billing and documentation.
-
-### 10.3 Managing Patient Diagnoses
-
-**Viewing Patient Diagnoses:**
-
-1. Open patient record
-2. Go to **Diagnoses** tab
-3. View all diagnoses organized by:
-   - Active diagnoses
-   - Resolved diagnoses
-   - Chronic conditions
-   - Historical diagnoses
-
-**Updating Diagnosis Status:**
-
-1. Find diagnosis in patient record
-2. Click **Edit Diagnosis**
-3. Change status:
-   - Active → Resolved (when condition improves)
-   - Active → Chronic (for long-term conditions)
-4. Update severity if changed
-5. Add clinical notes documenting the change
-6. Click **Save Changes**
-
-**Linking Diagnoses to Claims:**
-- Diagnoses automatically link to billing claims
-- Multiple diagnoses can be associated with one claim
-- Primary diagnosis appears first on claim forms
-
-### 10.4 Problem List
-
-**Patient Problem List:**
-
-The problem list provides a summary of active conditions:
-
-1. Go to patient's **Problem List** tab
-2. View active conditions organized by:
-   - Chronic conditions (long-term)
-   - Active acute conditions
-   - Past medical history
-3. Click on any problem for detailed information
-
-**Adding to Problem List:**
-- Chronic and active diagnoses automatically appear
-- Manually add other health concerns
-- Track onset date and status
+- Search by patient, diagnosis or code, and filter by status
+- Click **Edit diagnosis** to change the status, for example from Active to Resolved
+- Codes can be loaded into a claim or a pre-authorization, so record them carefully
 
 ---
 
 ## 11. Telehealth Video Consultations
 
-Found under **Clinical → Telehealth**.
+### 11.1 Connecting a Video Provider
 
-### 11.0 Supported Video Providers
-
-**🆕 UPDATED IN V1.3:** AureonCare connects to four video platforms.
-
-| Provider | Connection | Notes |
-|----------|-----------|-------|
-| **Zoom** | OAuth | Embedded SDK experience; Marketplace-compliant consent and recording indicators |
-| **Google Meet** | OAuth | Meeting links generated on the practice Google account |
-| **Microsoft Teams** | OAuth | Meeting links generated via Microsoft Graph |
-| **Webex** | OAuth | Meeting links generated on the practice Webex account |
-
-**Connecting a Provider:**
+AureonCare works with **Zoom, Google Meet, Microsoft Teams and Webex**. An administrator connects the practice's account once.
 
 1. Go to **Settings → Telehealth Setup**
-2. Choose the provider
-3. Click **Connect** and complete the OAuth consent screen
-4. The connection is confirmed and tokens refresh automatically
-5. Toggle **Enabled** to make the provider available for scheduling
+2. Click **Connect** next to the provider and sign in to that account
+3. Click **Test** to check it
 
-✅ **Note:** More than one provider can be enabled at once. Access tokens refresh in the background; if a connection lapses, Settings → Telehealth Setup shows a reconnect prompt.
+All providers in the practice then use this connection. A patient's preferred platform is used when you have connected it.
 
-**Patient Telehealth Preference:**
+### 11.2 Creating a Session
 
-Each patient record carries a preferred video platform. When a telehealth appointment is booked, the system uses that preference if the provider is enabled, and falls back to the practice default otherwise. Set it on the patient record under **Preferences**.
+1. Book an appointment as usual
+2. Go to **Clinical → Telehealth** and click **New Session**
+3. Select the upcoming appointment
+4. Optional: tick **Pre-Session Forms** for the patient to fill in first
+5. Click **Create Session**
 
-### 11.1 Scheduling Telehealth Appointments
+The patient gets the link by email, and by WhatsApp if they chose it. You can also copy the link or show its QR code from the appointment.
 
-**Creating a Telehealth Appointment:**
+### 11.3 Joining
 
-1. Navigate to **Scheduling → Calendar** and start a new appointment
-2. Select **Telehealth Consultation** as appointment type
-3. Fill in appointment details (patient, provider, date, time)
-4. Confirm or change the video platform — it defaults to the patient's preference
-5. Click **Schedule Appointment**
-6. System automatically creates the virtual meeting room
-7. Patient receives the meeting link by email, and by WhatsApp if they have opted in
+- **Provider:** click **Join** in **Clinical → Telehealth**, or **Start Telehealth Session** in the appointment list or chart
+- **Patient:** use the link in the message, or **Join Meeting** in the portal or app
 
-### 11.2 Starting a Telehealth Session
+Mute, screen sharing, chat and recording are the controls of the video platform you use. If your platform records to its own cloud, **View Recording** appears under Recent Sessions.
 
-**For Providers:**
+⚠️ **Warning:** Ask for consent before you record a video call, and note it in the chart. To draft a note without keeping a recording, use **Record visit** instead.
 
-1. Go to **Telehealth** > **My Sessions**
-2. Find upcoming session
-3. Click **Start Session** when ready (up to 10 minutes before scheduled time)
-4. System opens video room
-5. Wait for patient to join
+### 11.4 Tips and Problems
 
-Or from appointment:
-1. Open today's appointments
-2. Find telehealth appointment
-3. Click **Start Video Session**
+| Problem | Try this |
+|---|---|
+| *Video Conferencing Not Set Up* | Ask an administrator to connect a provider in Telehealth Setup |
+| Session cannot be created | Reconnect the account in Telehealth Setup; the permission may have expired |
+| No picture or sound | Allow the camera and microphone in the browser, and close other apps that use them |
+| Poor quality | Move closer to the router, close other programs, or turn the camera off |
 
-**Pre-Session Checklist:**
-- ✅ Test camera and microphone
-- ✅ Ensure good lighting
-- ✅ Find quiet, private location
-- ✅ Review patient chart before session
-- ✅ Have EHR access ready
-
-### 11.3 Patient Joining Telehealth Session
-
-**For Patients (via Patient Portal):**
-
-1. Log into patient portal
-2. Go to **My Appointments**
-3. Find scheduled telehealth appointment
-4. Click **Join Video Session** (button appears 10 minutes before appointment)
-5. Allow camera and microphone permissions
-6. Wait in virtual waiting room
-7. Provider admits you to session
-
-**Meeting Link:**
-- Patients also receive unique meeting URL via email
-- Can join directly from email link
-- No software installation required (browser-based)
-
-### 11.4 During the Video Consultation
-
-**Video Controls:**
-
-**For Providers:**
-- 📹 **Video** - Toggle camera on/off
-- 🎤 **Microphone** - Mute/unmute audio
-- 💬 **Chat** - Text messaging with patient
-- 📺 **Screen Share** - Share screen with patient (for showing results, images, etc.)
-- 🔴 **Record** - Start/stop session recording (with patient consent)
-- 🔚 **End Session** - Terminate video call
-
-**For Patients:**
-- 📹 **Video** - Toggle camera on/off
-- 🎤 **Microphone** - Mute/unmute audio
-- 💬 **Chat** - Send messages to provider
-- ❓ **Help** - Get technical support
-
-**Best Practices During Consultation:**
-- Look at camera when speaking
-- Minimize background noise
-- Use headphones for better audio quality
-- Have good front lighting
-- Keep camera at eye level
-
-### 11.5 Recording Sessions
-
-**Recording Telehealth Sessions:**
-
-1. During session, click **Record** button
-2. All participants notified that recording started
-3. Click **Stop Recording** when done
-4. Recording automatically saved to patient record
-
-⚠️ **Warning:** Always obtain patient consent before recording. Recording notification appears automatically but verbal consent should be documented.
-
-**Accessing Recordings:**
-1. Go to patient record > **Telehealth** tab
-2. View list of recorded sessions
-3. Click **Play** to watch recording
-4. Click **Download** to save locally
-
-### 11.6 Post-Session Documentation
-
-**After Telehealth Session:**
-
-1. Click **End Session** when consultation complete
-2. System prompts for session summary
-3. Document encounter:
-   - Session duration (auto-calculated)
-   - Chief complaint
-   - Clinical findings
-   - Assessment and plan
-   - Follow-up instructions
-4. Create prescriptions if needed
-5. Create/update diagnoses
-6. Schedule follow-up appointment if needed
-7. Click **Complete Session**
-
-Session automatically linked to:
-- Patient's medical record
-- Appointment record
-- Billing/claims (if applicable)
-
-### 11.7 Troubleshooting Telehealth Issues
-
-**Common Issues and Solutions:**
-
-**No Video Appearing:**
-- Check camera permissions in browser
-- Ensure camera not in use by another application
-- Try different browser (Chrome recommended)
-- Check camera hardware connection
-
-**No Audio:**
-- Check microphone permissions
-- Verify microphone selected in settings
-- Check system audio settings
-- Test with headphones
-
-**Poor Video Quality:**
-- Check internet connection speed (minimum 5 Mbps recommended)
-- Close other applications using bandwidth
-- Turn off video temporarily (audio-only consultation)
-- Ask patient to turn off their video
-
-**Cannot Join Session:**
-- Verify appointment scheduled as "Telehealth Consultation"
-- Check that you're within time window (10 min before to appointment end)
-- Clear browser cache and cookies
-- Try incognito/private browsing mode
-
-**Technical Support:**
-- Click **Help** button during session
-- Call clinic tech support
-- Use chat feature to communicate issues to provider
+- ✅ Test your camera and microphone before the first visit of the day
+- ✅ Confirm the patient's name, date of birth and location at the start
+- ❌ Do not use video for an emergency
 
 ---
 
 ## 12. Laboratory Orders & Results
 
-### 12.1 Creating Lab Orders
+### 12.1 Ordering Tests
 
-**To Order Laboratory Tests:**
+1. Open the patient's **Lab Orders** tab and click **New Lab Order**
+2. Optional: link a diagnosis. Its codes are added for you
+3. Choose the **Lab Tests (CPT Codes)**. You can pick several
+4. Choose a **Laboratory**, or **None — print the request**
+5. Set the **priority**: Routine, Urgent or STAT
+6. Choose **One-Time** or **Recurring** and, if recurring, how often
+7. Choose who collects the sample and who receives the results
+8. Add notes or special instructions and save
 
-1. Open patient record or from appointment
-2. Click **New Lab Order**
-3. Fill in order details:
+### 12.2 Printed Requests
 
-**Order Information:**
-- **Ordering Provider** - Auto-filled or select (required)
-- **Order Date** - Date ordered (required)
-- **Priority** - Routine, Urgent, STAT
-- **Diagnosis/Indication** - Reason for test (links to patient diagnosis)
+You do not need a connected laboratory. Without one, AureonCare saves the order and prints a request on your letterhead for the patient to take to any laboratory. Use **Print Lab Order** to print it again.
 
-**Lab Facility:**
-- **Select Laboratory** - Choose from lab directory
-- Or use patient's preferred lab
+### 12.3 Results
 
-**Test Selection (Enhanced CPT Code Multiselect):**
+Follow each order by status: Pending, Sent to Lab, Completed or Cancelled.
 
-AureonCare now features an advanced multiselect dropdown for laboratory tests with CPT codes:
+⚠️ **Note:** Results are **not** imported automatically. When a report arrives, upload it under the patient's **Records** tab and mark the order **Completed**. The Labcorp connection is built but needs Labcorp's onboarding before it can send orders.
 
-1. Click on **Select Lab Tests** dropdown
-2. Search for tests by name or CPT code (80000-89999 range)
-3. Select multiple tests at once
-4. Common tests available include:
-   - **Complete Blood Count (CBC)** - 85025, 85027
-   - **Basic Metabolic Panel (BMP)** - 80047, 80048
-   - **Comprehensive Metabolic Panel (CMP)** - 80053
-   - **Lipid Panel** - 80061
-   - **Hemoglobin A1C** - 83036, 83037
-   - **Thyroid Function Tests** - 84439, 84443, 84480
-   - **Urinalysis** - 81000, 81001, 81002
-   - **Liver Function Tests** - 80076
-   - **Coagulation Panel** - 85610, 85730
-   - **Iron Studies** - 83540, 83550
-   - **Vitamin D** - 82306
-   - **PSA** - 84153
-   - **And 80+ more common tests...**
+**Explain results** drafts a plain-language explanation, if your practice uses that AI feature. A clinician must approve it.
 
-**Search Features:**
-- Type test name (e.g., "glucose", "cholesterol")
-- Type CPT code (e.g., "80053", "85025")
-- Multiselect - select multiple tests in one order
-- Auto-complete suggestions
-- CPT code and test name displayed together
+### 12.4 Laboratory Directory
 
-**Order Status & Scheduling:**
-
-Select order status to control when tests are performed:
-
-- **One-Time** - Single lab order, perform immediately
-- **Recurring** - Repeated tests on schedule
-- **Future** - Scheduled for specific future date
-
-**For Recurring Orders:**
-1. Select **Recurring** as order status
-2. Choose frequency:
-   - Daily
-   - Weekly
-   - Monthly
-   - Quarterly
-   - Annually
-3. Set start date
-4. Set end date (optional)
-
-**For Future Orders:**
-1. Select **Future** as order status
-2. Choose specific date for test performance
-3. System schedules order for that date
-
-**Collection Method:**
-
-Specify who collects the specimen:
-
-- **Clinic Collect** - Specimen collected at your clinic, sent to lab
-- **Lab Collect** - Patient goes to lab for collection
-
-**Result Recipients:**
-
-Select who receives lab results (multiselect):
-
-- **Ordering Doctor**
-- **Primary Care Provider**
-- **Specialists**
-- **Nursing Staff**
-- **Patient** (via patient portal)
-
-**Specimen Information:**
-- **Specimen Type** - Blood, Urine, Tissue, etc.
-- **Collection Date/Time** - When specimen collected
-- **Fasting Status** - Fasting or Non-fasting
-
-**Clinical Notes:**
-- Add any special instructions
-- Note relevant clinical history
-- Specify if comparison needed with previous results
-
-4. Click **Save Lab Order**
-5. Click **Send to Lab** to transmit electronically
-
-**Print Lab Orders:**
-
-Generate professional print-ready lab orders:
-
-1. After creating lab order
-2. Click **Print** button
-3. System generates formatted lab order with:
-   - Patient demographics
-   - All selected CPT codes and test names
-   - Order status and frequency
-   - Collection method
-   - Result recipients
-   - Clinical notes
-   - Provider signature line
-4. Print or save as PDF
-
-**Viewing Lab Orders in Patient History:**
-
-Lab orders are now integrated into Patient History:
-
-1. Go to **Patient History View**
-2. Click **Lab Orders** tab
-3. View all lab orders for this patient:
-   - Order date
-   - Ordered tests (CPT codes)
-   - Order status
-   - Collection method
-   - Results status
-4. Click on order to view details
-5. Print orders directly from history
-
-💡 **Tip:** Use the CPT code multiselect to order multiple related tests efficiently, such as ordering a complete metabolic panel plus additional specific tests.
-
-### 12.2 Managing Lab Orders
-
-**Viewing Lab Orders:**
-
-1. Go to **Laboratories** > **Lab Orders**
-2. View all orders with status:
-   - 📋 **Ordered** - Order created, not yet sent
-   - 📤 **Sent** - Sent to laboratory
-   - 🔬 **In Progress** - Lab processing specimen
-   - ✅ **Completed** - Results available
-   - ❌ **Cancelled** - Order cancelled
-
-**Filtering Lab Orders:**
-- By patient
-- By provider
-- By date range
-- By lab facility
-- By status
-- By test type
-
-**Tracking Order Status:**
-1. Click on lab order
-2. View order timeline:
-   - Order created
-   - Order sent to lab
-   - Specimen received by lab
-   - Results in progress
-   - Results completed
-   - Results reviewed by provider
-
-### 12.3 Lab Results Management
-
-**Entering Lab Results:**
-
-**For Lab Staff:**
-1. Find lab order
-2. Click **Enter Results**
-3. For each test, enter:
-   - **Result Value** - Numeric value or qualitative result
-   - **Units** - mg/dL, mmol/L, etc.
-   - **Reference Range** - Normal range for comparison
-   - **Flag** - Normal, High, Low, Critical
-4. Attach result documents (PDF reports)
-5. Click **Save Results**
-6. Click **Mark Complete**
-
-**Auto-Notification:**
-- Ordering provider automatically notified of results
-- Patient notified results are available (via patient portal)
-
-### 12.4 Reviewing Lab Results
-
-**For Providers:**
-
-1. Go to **Laboratories** > **Pending Results**
-2. View all results requiring review
-3. Click on result to view details
-4. Review all test values:
-   - Values flagged as abnormal highlighted
-   - Compare with previous results
-   - View trend graphs
-
-**Result Actions:**
-- **Acknowledge** - Mark as reviewed
-- **Flag for Follow-up** - Requires action
-- **Share with Patient** - Make visible in patient portal
-- **Order Additional Tests** - If needed based on results
-- **Create Treatment Plan** - Document clinical response
-
-**Critical Results:**
-- Critical values highlighted in red
-- Immediate notification to provider
-- Requires urgent acknowledgment
-- Document clinical action taken
-
-### 12.5 Patient Access to Lab Results
-
-**Sharing Results with Patients:**
-
-1. Review lab results
-2. Click **Share with Patient**
-3. Optionally add provider notes/interpretation
-4. Click **Publish to Patient Portal**
-5. Patient receives notification
-
-**Patient View (via Patient Portal):**
-- Patients can view results released by provider
-- Results show:
-  - Test name
-  - Result value
-  - Normal range
-  - Provider comments
-- Graphs show trends over time
-
-💡 **Tip:** Add patient-friendly notes explaining results before sharing.
-
-### 12.6 Lab Directory Management
-
-**Managing Laboratory Facilities:**
-
-1. Go to **Laboratories** > **Lab Directory**
-2. View all contracted labs
-3. Click **Add New Lab** to add facility
-
-**Adding New Laboratory:**
-
-1. Click **Add New Laboratory**
-2. Fill in laboratory details using the enhanced form with toggle switches:
-
-**Basic Information:**
-- **Laboratory Name** (required)
-- **Lab Type** - Select type:
-  - Reference Laboratory
-  - Hospital Laboratory
-  - Clinical Laboratory
-  - Pathology Laboratory
-  - Specialty Laboratory
-  - Other
-- **CLIA Number** - Clinical Laboratory Improvement Amendments ID
-
-**Address Information:**
-- **Street Address** (required)
-- **City** (required)
-- **State** (required)
-- **ZIP Code** (required)
-- **Country**
-
-**Contact Information:**
-- **Phone Number** (required)
-- **Fax Number**
-- **Email Address**
-- **Website URL**
-- **Contact Person** - Main point of contact
-
-**Service Features (Toggle Switches):**
-
-- 🔵 **Accepts Electronic Orders** - Toggle ON if lab accepts e-orders
-- 🔵 **Active Status** - Toggle ON to make lab active in system
-
-**Operational Details:**
-- **Result Turnaround Time** - Average time for results (e.g., "24-48 hours")
-- **Operating Hours** - Hours of operation
-- **Supported Test Menu** - Types of tests offered
-- **Specialty Services** - Advanced or specialized testing capabilities
-
-**Integration Settings:**
-- **Electronic Interface** - HL7/FHIR integration status
-- **Result Delivery Method** - Electronic, fax, portal, etc.
-- **Priority Handling** - STAT and urgent test capabilities
-
-3. Click **Save Laboratory**
-
-**Lab Facility Information Display:**
-- Lab name and location
-- Contact information
-- Supported test menu
-- Result turnaround times
-- Electronic ordering capability
-- Active status
-- Integration status
-
-**Editing Laboratory:**
-
-1. Find laboratory in directory
-2. Click **Edit** button
-3. Update information using toggle switches
-4. Modify contact or service details
-5. Click **Update Laboratory**
-
-💡 **Tip:** Use toggle switches to quickly enable/disable laboratory features without having to check/uncheck multiple boxes.
+**Clinical → Laboratories** lists your laboratories. Click **Add Laboratory** and enter the name, CLIA number, NPI, specialty, address and contact details. Switch on **Accepts Electronic Orders** only if the laboratory does.
 
 ---
 
@@ -2917,702 +1434,214 @@ Lab orders are now integrated into Patient History:
 
 ### 13.1 Pharmacy Directory
 
-**Viewing Pharmacy Directory:**
+1. Go to **Clinical → Pharmacies** and click **Add Pharmacy**
+2. Enter the name, chain, **NCPDP ID**, NPI, address and contact details
+3. Set the switches: Active, Accepts eRx, Accepts Insurance, Preferred Network, Delivery Available, Drive Through
+4. Save
 
-1. Go to **Pharmacies** module
-2. View list of all pharmacies in system
-3. Search by:
-   - Pharmacy name
-   - Location/ZIP code
-   - Phone number
+The NCPDP ID is required for electronic prescriptions in the US.
 
-**Pharmacy Information Includes:**
-- Pharmacy name
-- Address and location
-- Phone and fax numbers
-- Hours of operation
-- E-prescribing capability
-- Services offered
+### 13.2 A Patient's Preferred Pharmacy
 
-### 13.2 Adding Pharmacies
-
-**To Add New Pharmacy:**
-
-1. Go to **Pharmacies** > **Add Pharmacy**
-2. Fill in pharmacy details using the enhanced form with toggle switches:
-
-**Basic Information:**
-- **Pharmacy Name** (required)
-- **NCPDP ID** - National pharmacy identifier
-- **Chain Name** - Pharmacy chain (e.g., CVS, Walgreens)
-- **Type** - Select pharmacy type:
-  - Community
-  - Hospital
-  - Mail Order
-  - Specialty
-  - Long-term Care
-  - Other
-
-**Address Information:**
-- **Street Address** (required)
-- **City** (required)
-- **State** (required)
-- **ZIP Code** (required)
-- **Country**
-
-**Contact Information:**
-- **Phone Number** (required)
-- **Fax Number**
-- **Email Address**
-- **Website URL**
-
-**Service Features (Toggle Switches):**
-
-Modern toggle switches replace checkboxes for better UX:
-
-- 🔵 **24-Hour Service** - Toggle ON if pharmacy is open 24/7
-- 🔵 **Accepts E-Prescriptions** - Toggle ON if accepts electronic prescriptions
-- 🔵 **Delivery Available** - Toggle ON if pharmacy offers delivery service
-- 🔵 **Drive-Through** - Toggle ON if pharmacy has drive-through window
-- 🔵 **Accepts Insurance** - Toggle ON if pharmacy accepts insurance
-- 🔵 **Preferred Network** - Toggle ON if this is a preferred network pharmacy
-- 🔵 **Active Status** - Toggle ON to make pharmacy active in system
-
-**Operating Hours:**
-- Set hours for each day of the week
-- Specify if closed on certain days
-
-**Additional Information:**
-- **Notes** - Special instructions or additional information
-- **Services** - List of specialized services offered
-
-3. Click **Save Pharmacy**
-
-💡 **Tip:** Toggle switches provide clear visual indication of enabled features - blue toggle means enabled, gray means disabled.
-
-**Editing Existing Pharmacy:**
-
-1. Find pharmacy in directory
-2. Click **Edit** button
-3. Update information using same form
-4. Use toggle switches to enable/disable features
-5. Click **Update Pharmacy**
-
-**Toggle Switch Benefits:**
-- Clear visual state (ON/OFF)
-- More accessible than checkboxes
-- Modern, intuitive interface
-- Consistent with mobile app design patterns
-- Easier to use on touch devices
-
-### 13.3 Patient Preferred Pharmacy
-
-**Setting Patient's Preferred Pharmacy:**
-
-1. Open patient record
-2. Go to **Pharmacy** tab
-3. Click **Set Preferred Pharmacy**
-4. Search for pharmacy by name or location
-5. Select pharmacy from list
-6. Click **Save Preference**
-
-**Benefits:**
-- Auto-selects preferred pharmacy when prescribing
-- Streamlines prescription workflow
-- Ensures prescriptions go to patient's chosen location
-
-**Changing Preferred Pharmacy:**
-1. Open patient record > **Pharmacy** tab
-2. Click **Change Pharmacy**
-3. Select new preferred pharmacy
-4. Confirm change
-
-### 13.4 Prescription Fulfillment
-
-**Tracking Prescription Status:**
-
-1. View patient's prescriptions
-2. Status indicators:
-   - 📤 **Sent to Pharmacy** - E-prescription transmitted
-   - 🔄 **In Progress** - Pharmacy filling prescription
-   - ✅ **Filled** - Ready for pickup
-   - 📦 **Picked Up** - Patient collected medication
-   - ❌ **Cancelled** - Prescription cancelled
-
-**Pharmacy Communication:**
-- Pharmacies can send messages through system
-- Questions about prescriptions
-- Drug availability issues
-- Prior authorization needs
-- Alternative medication suggestions
+Open the patient, click **Edit Patient Chart** and choose a **Preferred Pharmacy**. It is marked *Preferred* when you prescribe. Patients can also set it in their portal.
 
 ---
 
 ## 14. Revenue Cycle Management
 
-### 14.1 Creating Claims
+### 14.1 How Billing Fits Together
 
-**To Create an Insurance Claim:**
+| You want to | Go to |
+|---|---|
+| Bill an insurer | **Billing → Claims** |
+| Ask an insurer for approval first | **Billing → Pre-Authorizations** |
+| Record what an insurer paid | **Billing → Payment Postings** |
+| Follow up a refusal | **Billing → Denials** |
+| Bill the patient | **Billing → Quotes & Invoices** |
+| Take a card payment | A **pay link** on an invoice, the patient portal, or the mobile app |
+| Sell sessions by subscription | **Billing → Memberships** |
 
-1. Navigate to **RCM** > **Claims**
-2. Click **New Claim**
-3. Fill in claim information:
+Claims, eligibility checks and clearinghouses are for **US payers**. A self-pay or private practice can switch insurance off under **Settings → Practice Settings → Practice options**.
 
-**Claim Header:**
-- **Claim Number** - Auto-generated unique identifier
-- **Patient** - Select patient (required)
-- **Insurance Payer** - Select insurance company (required)
-- **Service Date** - Date of service (required)
-- **Provider** - Rendering provider (required)
+### 14.2 Checking Insurance Eligibility
 
-**Claim Details:**
-- **Claim Amount** - Total amount charged (required)
-- **Diagnosis Codes** - Add all applicable ICD-10 codes
-  - Primary diagnosis (required)
-  - Secondary diagnoses (up to 11 more)
-- **Procedure Codes** - Add CPT codes for services rendered
-  - Code
-  - Description
-  - Units
-  - Charge per unit
-  - Total charge
+1. Open the patient's insurance details, or a claim
+2. Click **Check eligibility**
+3. Read the result: whether cover is active, the copay, deductible left, coinsurance, out-of-pocket left and plan dates
 
-**Additional Information:**
-- **Place of Service** - Office, Hospital, etc.
-- **Authorization Number** - If prior auth obtained
-- **Referral Number** - If applicable
-- **Claim Notes** - Additional documentation
+Dental plans also show the annual maximum, cover by category, frequency limits and waiting periods.
 
-4. Click **Save Claim**
+If something is missing, such as the practice NPI or the member ID, AureonCare tells you what to add.
 
-### 14.2 Submitting Claims
+### 14.3 Creating a Claim
 
-**Electronic Claim Submission:**
+1. Go to **Billing → Claims** and click **New Claim**
+2. Choose the patient, the payer, and a pre-authorization if there is one
+3. Enter the service date and amount
+4. Add diagnosis (ICD-10) and procedure (CPT) codes, or load them from an existing diagnosis
+5. Optional, under **Claim file details**: the prior authorisation number, primary or secondary insurance, and attachments sent separately
+6. Click **Create Claim**
 
-1. Review claim for completeness
-2. Click **Validate Claim** to check for errors
-3. Fix any validation errors
-4. Click **Submit Claim**
-5. Select submission method:
-   - Electronic (HL7 837)
-   - Paper (generate claim form)
-6. Confirm submission
-7. Claim status changes to "Submitted"
+### 14.4 The Claim Check
 
-**Claim Validation Checks:**
-- Required fields completed
-- Valid diagnosis codes
-- Valid procedure codes
-- Patient insurance active
-- No duplicate claims
-- Date of service within coverage period
+Every claim is checked when you save it and again before it is sent.
 
-### 14.3 Claim Status Tracking
+| Result | Meaning |
+|---|---|
+| **Errors** | Must be fixed first, for example a missing member ID, a diagnosis code that is not billable, a late claim or a duplicate |
+| **Warnings** | You can still submit, for example when eligibility was not checked |
+| **AI review** | Suggestions about likely denial reasons, if switched on. Never blocks a claim |
 
-**Claim Statuses:**
+An administrator or billing manager can **Override and submit anyway** with a reason of at least 10 characters. The name and reason stay with the claim.
 
-- 📋 **Pending** - Created but not submitted
-- 📤 **Submitted** - Sent to insurance payer
-- 🔄 **In Review** - Under payer review
-- ✅ **Approved** - Claim approved for payment
-- ❌ **Denied** - Claim denied by payer
-- 💰 **Paid** - Payment received
-- 🔁 **Resubmitted** - Corrected and resubmitted after denial
+### 14.5 Submitting and Following a Claim
 
-**Tracking Claim Progress:**
+1. In the claims list, click **Check and submit (EDI 837)**
+2. Fix any errors
+3. The claim goes to your clearinghouse and becomes *Submitted*
+4. Later, ask the payer for its status from the claim. AureonCare also asks about open claims every night
+5. Use the **Needs follow-up** filter to see the ones that need you
 
-1. Go to **RCM** > **Claims**
-2. View claims dashboard showing:
-   - Pending claims count
-   - Submitted claims count
-   - Denied claims count
-   - Total amount pending
-3. Filter by status, date range, payer, or provider
-4. Click on claim to view detailed status
+Payer answers include Received, Accepted, Pending, Info requested, Paid, Denied, Rejected and Not on file. A denial opens a denial record for you.
 
-### 14.4 Managing Denied Claims
+✅ **Note:** Submitting needs a clearinghouse account (Optum, Availity or SSI Group) set up under **Settings → Integrations**.
 
-**Processing Claim Denials:**
+### 14.6 Dental Claims
 
-1. Go to **RCM** > **Denied Claims**
-2. Click on denied claim
-3. Review denial reason:
-   - Invalid diagnosis code
-   - Not covered service
-   - Missing information
-   - Pre-authorization required
-   - Duplicate claim
-   - Other
+- From the **Dental Chart**, select completed procedures and click **Dental claim (837D)**
+- In the claims list, **ADA claim form (PDF)** makes a form to print or upload
+- **Print on ADA form** fills a pre-printed red form. Print an alignment page first and set the offsets under **ADA printing**
 
-**Correcting and Resubmitting:**
-1. Click **Edit Claim**
-2. Correct the identified issues
-3. Add denial response notes
-4. Click **Resubmit Claim**
-5. Monitor resubmission status
+⚠️ **Note:** Dental claim files and ADA printing are built and tested, but no file has gone through a live clearinghouse yet. Send a test file first.
 
-**Appeal Process:**
-1. For valid claims denied incorrectly, click **Appeal**
-2. Attach supporting documentation
-3. Write appeal letter
-4. Submit appeal
-5. Track appeal status
+### 14.7 Payments from Insurers (ERAs)
 
-### 14.5 Insurance Payer Management
+With a clearinghouse connected, AureonCare fetches ERA (835) files every night and posts the payments.
 
-**Managing Insurance Payers:**
+1. Go to **Billing → Payment Postings**
+2. Click **Fetch ERAs now** to check at once, or **Upload EDI 835 (ERA)** to add a file by hand
+3. Read the result of each file: *Posted*, *Already posted*, *Not an ERA* or *Failed — will retry*
 
-1. Go to **RCM** > **Insurance Payers**
-2. View list of all insurance companies
-3. Click **Add Insurance Payer** to add new
+Nothing is posted twice. Enrol for ERAs with each payer through your clearinghouse first. To enter a payment by hand, click **Post Payment**.
 
-**Payer Information:**
-- **Payer Name** (required)
-- **Payer ID** - Electronic payer ID
-- **Address**
-- **Phone Number**
-- **Website**
-- **Claims Submission Method** - Electronic, Paper, or Both
-- **Electronic Payer ID**
-- **Claims Address**
-- **Contact Person**
-- **Notes** - Special instructions
+### 14.8 Pre-Authorizations
 
-**Payer-Specific Settings:**
-- Claim submission requirements
-- Prior authorization requirements
-- Accepted procedure codes
-- Fee schedules
-- Payment timelines
+1. Go to **Billing → Pre-Authorizations** and click **Request Pre-Authorization**
+2. Choose the patient, payer and service, and the dates
+3. Add ICD-10 codes, plus CPT or dental (CDT) codes
+4. Write the clinical justification. **Draft letter** helps, if your practice uses that AI feature
+5. Send it through Availity or Optum, or use **Print & Save** if you have no clearinghouse
 
-### 14.6 Payment Processing
+### 14.9 Denials and Appeals
 
-**Recording Patient Payments:**
+1. Go to **Billing → Denials** and open or **Record** a denial
+2. Enter the reason code, amount, **appeal deadline** and priority
+3. Click **Draft appeal** for a first version, if your practice uses that AI feature
+4. Send the appeal and update the appeal status
 
-1. Go to **RCM** > **Payments**
-2. Click **New Payment**
-3. Fill in payment details:
+💡 **Tip:** Sort by appeal deadline. A late appeal is lost whatever its merits.
 
-**Payment Information:**
-- **Payment Number** - Auto-generated
-- **Patient** - Select patient (required)
-- **Amount** - Payment amount (required)
-- **Payment Date** - Date received (required)
-- **Payment Method** (required):
-  - Credit Card
-  - Debit Card
-  - Cash
-  - Check
-  - Bank Transfer
-  - Insurance Payment
+### 14.10 Insurance Payers
 
-**Payment Method Details:**
+1. Go to **Billing → Insurance Payers** and click **Add Insurance Payer**
+2. Enter the payer ID, name, type and contact details
+3. Set the claim submission method: Electronic, Paper or Portal
+4. For electronic claims, enter the **Electronic Payer ID (EDI)**
+5. Set the **Timely Filing Limit** in days, and whether prior authorization is required
+6. Save
 
-**For Card Payments:**
-- Last 4 digits of card
-- Card brand (Visa, MasterCard, etc.)
-- Transaction ID
+The claim check uses these settings, so a wrong filing limit gives wrong warnings.
 
-**For Check Payments:**
-- Check number
-- Bank name
+### 14.11 Recording a Card Payment Taken Elsewhere
 
-**For Bank Transfers:**
-- Transaction reference
-- Bank name
+**Billing → Payments** keeps a record of payments. It stores the method and only the last four digits of a card.
 
-**Association:**
-- **Link to Claim** - If payment related to claim
-- **Payment Type** - Copay, Deductible, Coinsurance, Full Payment
-- **Description** - Payment description/notes
-
-4. Click **Save Payment**
-
-**Payment Receipt:**
-- Automatically generate receipt
-- Print or email to patient
-- Receipt includes transaction details
-
-### 14.7 Financial Reporting
-
-**Accessing Financial Reports:**
-
-1. Go to **RCM** > **Reports**
-2. Select report type:
-   - **Revenue Report** - Total revenue by period
-   - **Claims Report** - Claim submission and approval rates
-   - **Payment Report** - Payments received
-   - **Outstanding Balance Report** - Amounts owed
-   - **Payer Analysis** - Performance by insurance company
-   - **Provider Productivity** - Revenue by provider
-
-**Generating Reports:**
-1. Select report type
-2. Choose date range
-3. Select filters (provider, payer, etc.)
-4. Click **Generate Report**
-5. View report on screen
-6. Export options:
-   - PDF
-   - Excel
-   - CSV
-
-**Key Metrics:**
-- Total revenue
-- Claims submitted
-- Claims approved
-- Denial rate
-- Days in A/R (accounts receivable)
-- Collection rate
-- Payment by method
-- Revenue by service type
+⚠️ **Warning:** **This screen does not charge the card.** To take a card payment, use a pay link, the patient portal or the mobile app. See Taking Payments.
 
 ---
 
-## 15. Healthcare Offerings
+## 15. Services, Packages and Promotions
 
-### 15.1 About Healthcare Offerings
+### 15.1 Services and Packages
 
-Healthcare offerings are service packages that practices can create and offer to patients. Examples include:
-- Annual wellness packages
-- Weight management programs
-- Chronic disease management bundles
-- Preventive care packages
-- Cosmetic procedure packages
+**Growth → Services** is your price list. A service can be linked to an appointment, an invoice or a form.
 
-### 15.2 Creating Healthcare Offerings
+1. Go to **Growth → Services** and click **Add New Service**
+2. Enter the name, category, duration and codes
+3. Set **Active**, **Featured** (shown first in the portal) and **Available Online**
+4. If needed, add age or gender limits, preparation instructions and a consent form
+5. Save
 
-**To Create a New Offering:**
+A **package** groups services with a base price, a discount and a validity in days. **Triggered forms** are sent to the patient automatically when they order the service.
 
-1. Go to **Offerings** module
-2. Click **Create New Offering**
-3. Fill in offering details:
+### 15.2 Promotions and Statistics
 
-**Basic Information:**
-- **Offering Name** (required)
-- **Category** - Wellness, Preventive, Chronic Care, etc.
-- **Description** - Detailed description of services included
-- **Duration** - Length of program (e.g., "3 months", "1 year")
+- **Promotions** give a percentage or a fixed amount off with a promo code between two dates
+- **Statistics** show active services, enrolments, revenue and the most popular services
 
-**Services Included:**
-- Click **Add Service**
-- Select services from list:
-  - Office visits (quantity)
-  - Lab tests included
-  - Procedures
-  - Consultations
-  - Other services
-- Specify quantity of each service
+### 15.3 CRM and Email Campaigns
 
-**Pricing:**
-- **Base Price** - Standard package price
-- **Promotional Price** - Discounted price (optional)
-- **Insurance Pricing** - Different pricing by insurance plan
-- **Payment Options** - One-time, Monthly, Quarterly
-
-**Additional Details:**
-- **Eligibility Criteria** - Who can enroll
-- **Terms and Conditions**
-- **Featured Offering** - Display prominently on patient portal
-- **Active Status** - Active or Inactive
-
-4. Click **Save Offering**
-
-### 15.3 Managing Offerings
-
-**Viewing All Offerings:**
-1. Go to **Offerings** module
-2. View all packages with:
-   - Offering name
-   - Category
-   - Price
-   - Enrollment count
-   - Status
-
-**Editing Offerings:**
-1. Click on offering
-2. Click **Edit Offering**
-3. Update information
-4. Click **Save Changes**
-
-**Deactivating Offerings:**
-1. Open offering
-2. Toggle **Status** to Inactive
-3. Existing enrollments continue, but no new enrollments accepted
-
-### 15.4 Patient Enrollment
-
-**Enrolling Patient in Offering:**
-
-1. Open patient record
-2. Go to **Offerings** tab
-3. Click **Enroll in Offering**
-4. Select offering from list
-5. Confirm enrollment details:
-   - Start date
-   - Price/payment plan
-   - Insurance coverage (if applicable)
-6. Click **Enroll Patient**
-
-**Managing Enrollments:**
-- View active enrollments
-- Track service utilization
-- Monitor completion status
-- Process enrollment payments
-
-### 15.5 Offering Analytics
-
-**Tracking Offering Performance:**
-
-1. Go to **Offerings** > **Analytics**
-2. View metrics for each offering:
-   - Total enrollments
-   - Revenue generated
-   - Service utilization rates
-   - Patient satisfaction ratings
-   - Completion rates
-
-**Optimizing Offerings:**
-- Identify popular packages
-- Adjust pricing based on demand
-- Modify services based on utilization
-- Create new offerings based on patient needs
+Available on Clinical Pro and above. Go to **Growth → Campaigns**, click **Create Campaign**, and enter a name, subject, audience and message. Save it as a draft until it has been checked by a second person.
 
 ---
 
 ## 16. Patient Portal
 
-### 16.1 Patient Portal Overview
+### 16.1 What Patients Can Do
 
-The Patient Portal is a secure online platform where patients can:
-- View and manage appointments
-- Access medical records
-- View prescriptions
-- Complete assigned forms
-- Exchange secure messages with the practice
-- Manage personal information
-- Browse healthcare offerings
+Patients sign in on the normal sign-in page, or in the mobile app.
 
-**🆕 UPDATED IN V1.4:** Portal sections in the second pane are now Appointments, Diagnoses, Prescriptions, Records, **Forms**, and **Messages**.
+| Tab | What it is for |
+|---|---|
+| **Overview** | What is coming up and what needs attention |
+| **Appointments** | Book, move and cancel visits, join video calls, join the waitlist |
+| **Prescriptions** | See and print prescriptions |
+| **Records** | See and upload documents |
+| **Sick Notes** | Ask for a note, see its status, print it |
+| **Bills** | See what is owed, pay, save a card, download invoices and superbills |
+| **Forms Requested** | Fill in forms from the practice |
+| **Messages** | Write to the care team |
+| **Classes, Membership, Meal plan, Food diary, Privacy** | Shown only when the practice uses them |
 
-When a patient signs in, the portal *is* their Home workspace — they land directly on it rather than navigating to it.
+The portal is available in English, Spanish, French, German and Arabic.
 
-Patients can also use the **mobile app** (Section 29) instead of the browser portal.
+### 16.2 Booking a Visit
 
-**Portal Security:**
-- Session tokens are hashed at rest and bound to the specific patient
-- Repeated failed logins trigger rate limiting and temporary account lockout
-- Sessions clear when the browser closes
-- Social login tokens are validated server-side before any account is created
-- 🆕 **V1.4:** Sign-in gives the same message for a wrong password and an unknown email, so an outsider cannot discover who is registered
-- 🆕 **V1.4:** Passwords must be at least 12 characters with mixed character types
+1. Open **Appointments** and click **Book Appointment**
+2. Filter by specialty, or search by provider name
+3. Choose the provider, type and date
+4. Pick a free time and confirm
 
-### 16.2 Public Booking Links
+If nothing suits, click **Join Waitlist** and you will be told when a time opens.
 
-**🆕 NEW IN V1.3:** Let patients book without an account.
+### 16.3 Moving or Cancelling a Visit
 
-Every practice has a public booking page at:
+1. Open the appointment and click **Reschedule** or **Cancel appointment**
+2. Pick a new time and click **Confirm new time**, or confirm the cancellation
 
-```
-https://<your-domain>/book/<practice-slug>
-```
+A deposit moves with the appointment. If it is too late to change online, call the practice. A late cancellation may have a fee.
 
-**Setting It Up:**
+### 16.4 Paying Bills
 
-1. Go to **Settings → Practice Settings**
-2. Find **Public Booking Link**
-3. Set the practice slug (the readable name in the URL)
-4. Toggle **Enable public booking**
-5. Choose which appointment types are bookable publicly
-6. Click **Save**
+1. Open **Bills**
+2. Click to pay. You are taken to a secure Stripe page
+3. Or save a card to pay in one click next time
 
-**What Patients See:**
+**Autopay:** choose a saved card and click **Turn on autopay**. Each bill is then paid on its due date. Turn it off at any time.
 
-- Available appointment types with prices in the practice's configured currency
-- Open slots drawn from live provider availability
-- A short form for name, contact details, and reason for visit
-- Immediate booking confirmation by email
+### 16.5 Reminders and Language
 
-**What Happens Next:**
+Under your profile, choose **Email**, **SMS** and **WhatsApp**, and set your language, preferred pharmacy and address. To change your name, date of birth or email, contact the practice.
 
-Public bookings arrive in the normal appointment queue. If the contact details match an existing patient, the booking attaches to that record; otherwise a provisional patient record is created for staff to complete at check-in.
+### 16.6 Deleting Your Portal Account
 
-💡 **Tip:** Share the booking link on your website, in email signatures, and on appointment reminder messages.
+Open your profile and click **Delete my account**. This closes your sign-in for good. The practice keeps your medical record, appointments and invoices, as the law requires.
 
-⚠️ **Warning:** The booking page is public by design. It exposes appointment types, availability, and prices — nothing else. No patient data is readable from it.
+### 16.7 Tips for Patients
 
-### 16.3 Patient Portal Setup
-
-**Enabling Portal for a Patient:**
-
-1. Open patient record
-2. Check **Enable Patient Portal**
-3. Click **Send Portal Invitation**
-4. Patient receives email with:
-   - Portal URL
-   - Temporary password or registration link
-   - Instructions for first-time login
-
-### 16.4 Patient Portal Features (Patient View)
-
-**After Logging Into Patient Portal:**
-
-#### Dashboard
-- Upcoming appointments
-- Recent messages from providers
-- Prescription refill reminders
-- Test results notifications
-- Health reminders
-
-#### My Appointments
-
-**Viewing Appointments:**
-- See all upcoming appointments
-- View past appointment history
-- Appointment details:
-  - Date and time
-  - Provider name
-  - Appointment type
-  - Location or telehealth link
-
-**Booking Appointments:**
-1. Click **Book Appointment**
-2. Select appointment type
-3. Choose a provider:
-   - 🆕 **Filter by specialty** (V1.5) — narrow the list to the right kind of clinician
-   - 🆕 **Search by name or specialty** (V1.5) — type to find someone directly
-   - Or leave it open and take any available provider
-4. Choose available date and time from calendar
-5. Add reason for visit
-6. Click **Book Appointment**
-
-💡 **Tip (V1.5):** The specialty list is built from the practice's actual staff, so it always reflects who really works there. If you change the filter and the provider you had chosen is no longer shown, the selection clears — so you cannot accidentally book with someone the filter has hidden.
-
-✅ **Note:** Provider search is available before you pick a date, so you can find the right clinician first and then see when they are free.
-7. Receive confirmation email
-
-**Rescheduling Appointments:**
-1. Click on appointment
-2. Click **Reschedule**
-3. Select new date/time
-4. Confirm change
-
-**Cancelling Appointments:**
-1. Click on appointment
-2. Click **Cancel Appointment**
-3. Confirm cancellation
-
-⚠️ **Note:** Cancellation policies may apply. Check with your provider.
-
-**Joining Telehealth Appointments:**
-1. Find scheduled telehealth appointment
-2. Click **Join Video Call** (appears 10 minutes before appointment)
-3. Allow camera/microphone permissions
-4. Wait for provider to start session
-
-#### My Medical Records
-
-**Viewing Medical Records:**
-- View all released medical records
-- Records organized by date
-- Filter by record type
-- Search records
-
-**Record Details Include:**
-- Date of visit
-- Provider name
-- Diagnosis
-- Treatment provided
-- Prescriptions
-- Follow-up instructions
-
-#### My Prescriptions
-
-**Viewing Prescriptions:**
-- See all active prescriptions
-- View prescription details:
-  - Medication name and dosage
-  - Instructions
-  - Refills remaining
-  - Prescribing provider
-  - Pharmacy
-
-**Requesting Refills:**
-1. Find prescription needing refill
-2. Click **Request Refill**
-3. Add any notes for provider
-4. Click **Submit Request**
-5. Provider receives notification
-6. Receive notification when approved/denied
-
-#### My Test Results
-
-**Viewing Lab Results:**
-- Access released lab results
-- View result values and normal ranges
-- See provider comments/interpretation
-- View result trends over time
-- Download results as PDF
-
-#### My Profile
-
-**Managing Personal Information:**
-- View and update contact information
-- Update address
-- Update phone number and email
-- Update emergency contact
-- Select preferred pharmacy
-- Set communication preferences
-
-**Cannot Change:**
-- Name (contact office to update)
-- Date of birth (contact office to update)
-- Medical record number
-
-#### Healthcare Offerings
-
-**Browsing Offerings:**
-- View available healthcare packages
-- See featured offerings
-- Read detailed descriptions
-- View pricing
-- Check eligibility
-
-**Enrolling in Offerings:**
-1. Browse offerings
-2. Click **Learn More** on offering
-3. Review details
-4. Click **Enroll Now**
-5. Complete enrollment form
-6. Submit for approval
-
-#### Messages (If Enabled)
-
-**Secure Messaging:**
-- Send secure messages to care team
-- Receive responses from providers
-- Attach documents if needed
-- View message history
-
-⚠️ **Note:** Do not use messaging for urgent issues. Call clinic or go to emergency room for emergencies.
-
-### 16.5 Patient Portal Best Practices
-
-**For Patients:**
-- ✅ Keep contact information up to date
-- ✅ Check portal regularly for messages and results
-- ✅ Request prescription refills before running out
-- ✅ Arrive to appointments on time
-- ✅ Use secure messaging for non-urgent questions
-- ❌ Don't share your login credentials
-- ❌ Don't use portal for medical emergencies
-
-**For Staff:**
-- ✅ Release test results promptly
-- ✅ Respond to messages within 24-48 hours
-- ✅ Encourage patients to use portal
-- ✅ Provide portal instructions during registration
-- ✅ Keep patient email addresses current
+- ✅ Check your messages before calling
+- ✅ Upload documents a day or two before the visit so there is time to review them
+- ❌ Never use messages for an emergency. Call your local emergency number
 
 ---
 
@@ -3620,316 +1649,105 @@ Public bookings arrive in the normal appointment queue. If the contact details m
 
 ### 17.1 Available Reports
 
-AureonCare offers comprehensive reporting across all modules:
+| Category | Reports |
+|---|---|
+| **Operational** | Daily appointments, provider utilization, patient visits, no-shows, wait times |
+| **Financial** | Revenue, billing summary, outstanding payments, payment collection, refunds |
+| **Insurance & Claims** | Claim status, rejections, denial analysis, payer performance |
+| **Patient** | Demographics, visit history, retention, satisfaction (estimated from completed visits) |
+| **Provider** | Doctor productivity, appointment volume, revenue by provider, telehealth usage |
+| **Compliance** (administrators only) | Audit logs, access logs, HIPAA report, data access history |
+| **Accounts** | Trial balance, income statement, balance sheet, AR aging |
+| **Inventory** | Stock levels, low stock, valuation, movement history, expiry alerts |
 
-#### Revenue Reports
-- Total revenue by period
-- Revenue by provider
-- Revenue by service type
-- Revenue by insurance payer
-- Revenue trends and forecasts
+### 17.2 Running a Report
 
-#### Appointment Reports
-- Appointment volume
-- No-show rates
-- Cancellation rates
-- Provider utilization
-- Peak scheduling times
-- Average wait times
+1. Go to **Insights** and choose a category, then a report
+2. Pick the period: last 7, 30 or 90 days, 6 months, a year, or a custom range
+3. Click **Chart** to add a bar, line, area, pie or donut chart
 
-#### Patient Reports
-- New patient registrations
-- Active patient counts
-- Patient demographics
-- Patient retention rates
-- Portal usage statistics
+### 17.3 Arranging the Table
 
-#### Clinical Reports
-- Diagnosis frequency
-- Prescription patterns
-- Lab test utilization
-- Telehealth session counts
-- Clinical quality measures
+- Click a column header to **sort**
+- Click **Columns** to show or hide columns. Drag a header, or use the arrows, to change the order
+- Use **Search records** to narrow the list
+- Click a row to see everything about it, including its identifiers
+- **Reset columns** puts everything back
 
-#### Claims Reports
-- Claims submitted
-- Claims approved/denied
-- Denial reasons analysis
-- Days in accounts receivable
-- Payer performance
-- Clean claim rate
+### 17.4 Exporting
 
-#### Operational Reports
-- Staff productivity
-- Task completion rates
-- System usage statistics
-- Waitlist statistics
-- Patient satisfaction scores
+Click **PDF** or **Excel**. The file matches the table on screen: the same columns, order, sorting and search, for all pages.
 
-### 17.2 Generating Reports
+Reports are run when you need them. There is no scheduled or emailed report.
 
-**To Generate a Report:**
+### 17.5 Custom Reports
 
-1. Navigate to **Reports** module
-2. Select report category
-3. Select specific report type
-4. Configure report parameters:
-
-**Common Parameters:**
-- **Date Range** - Start and end dates
-- **Provider** - All or specific provider
-- **Location** - If multi-location practice
-- **Insurance Payer** - For financial reports
-- **Patient Status** - Active, Inactive, or All
-- **Comparison Period** - To compare with previous period
-
-5. Click **Generate Report**
-6. Report displays on screen
-
-### 17.3 Report Visualization
-
-**Report Display Options:**
-
-**Charts and Graphs:**
-- Bar charts
-- Line graphs
-- Pie charts
-- Trend lines
-- Heat maps
-
-**Tables:**
-- Sortable columns
-- Filterable data
-- Expandable rows
-- Summary totals
-
-**Dashboards:**
-- Multiple metrics in one view
-- Interactive widgets
-- Drill-down capability
-- Real-time updates
-
-### 17.4 Exporting Reports
-
-**Export Options:**
-
-1. After generating report, click **Export**
-2. Select format:
-   - **PDF** - For printing or sharing
-   - **Excel** - For further analysis
-   - **CSV** - For data import to other systems
-3. Choose to download or email
-4. Click **Export**
-
-**Scheduled Reports:**
-1. Click **Schedule Report**
-2. Set schedule:
-   - Daily, Weekly, Monthly, Quarterly
-   - Specific day/time
-3. Add email recipients
-4. Click **Save Schedule**
-5. Reports automatically generated and emailed
-
-### 17.5 Report Permissions
-
-**Who Can Access Reports:**
-
-Based on role permissions:
-- **Administrators** - All reports
-- **Billing Managers** - Financial reports
-- **Providers** - Clinical reports, own productivity
-- **CRM Managers** - Patient engagement reports
-- **Receptionists** - Appointment reports
-
-💡 **Tip:** Contact administrator to request access to additional reports.
-
-### 17.6 Key Performance Indicators (KPIs)
-
-**Monitor These Important Metrics:**
-
-**Financial KPIs:**
-- Monthly revenue
-- Revenue per patient
-- Collection rate
-- Days in A/R
-- Claim denial rate
-
-**Operational KPIs:**
-- Appointment no-show rate
-- Patient wait time
-- Provider utilization rate
-- Patient satisfaction score
-- Portal adoption rate
-
-**Clinical KPIs:**
-- Patient outcomes
-- Quality measure compliance
-- Prescription accuracy
-- Telehealth adoption
-- Preventive care completion rates
+1. Open **Custom Report**
+2. Choose a source: appointments, claims, payments or patients
+3. Tick the fields, and add dates, a status and sorting
+4. Click **Run Report**, then export if you need a file
 
 ---
 
 ## 18. Notifications & Tasks
 
-### 18.1 Notifications System
+### 18.1 Choosing Your Own Notifications
 
-**🆕 UPDATED IN V1.3:** Notifications are now centralised across every module and delivered by email and WhatsApp in addition to in-app alerts.
+1. Go to **Settings → My notifications**
+2. For each event, switch **In the app**, **Email** and **WhatsApp** on or off. Each switch saves at once
+3. Use **All on** or **All off** for a whole channel
 
-**Delivery Channels:**
+You only see events your role receives:
 
-| Channel | Recipients | Opt-in Required |
-|---------|-----------|-----------------|
-| **In-app** | All users | No |
-| **Email** | Patients, providers, admins | No |
-| **WhatsApp** | Patients | Yes — patient must opt in |
-| **WhatsApp** | Providers, admins | No — sent to the number on record |
+| Group | Examples |
+|---|---|
+| **Appointments** | Booked, changed, cancelled, reminders, tomorrow's summary |
+| **Clinical** | Prescriptions, lab orders, patient uploads to approve |
+| **Billing** | Claim status, payments, failed autopay, ERAs posted (US) |
+| **Front desk** | Insurance problems for tomorrow (US) |
+| **Inventory** | An item at or below its reorder level |
+| **AI** | Drafts to review, limits and changes |
+| **Messages** | Someone writes to you. The alert never shows the text |
+| **Security** | A file is held for review (administrators) |
 
-✅ **Note:** Notification delivery never blocks the underlying action. If an email or WhatsApp message fails, the failure is logged and the appointment, claim, or order still completes.
+A greyed-out channel is missing your address or number. Add it under **Settings → My preferences**.
 
-**Types of Notifications:**
+### 18.2 My Preferences
 
-AureonCare sends automatic notifications for:
-- New appointment bookings, including public booking-link bookings
-- Appointment reminders
-- Appointment cancellations and reschedules
-- Waitlist slot availability and booking confirmations
-- Telehealth session links and start reminders
-- Lab results available
-- Prescription refill requests
-- Form assignments and submission receipts
-- New secure messages (🆕 V1.4)
-- Documents awaiting review in the upload queue (🆕 V1.4)
-- Patient portal messages
-- Claim status updates
-- Payment receipts and failures
-- Inventory low-stock alerts (to the people who can reorder; choose channels under Settings → My notifications)
-- Task assignments
-- System alerts
+**Settings → My preferences** holds your own email, SMS and WhatsApp choices and numbers. If your WhatsApp number is the same as your phone, click **Use the same number**.
 
-**Patient WhatsApp Opt-In:**
+### 18.3 The Notification List
 
-1. Open the patient record
-2. Go to **Preferences → Notification Preferences**
-3. Toggle **WhatsApp notifications**
-4. Confirm the mobile number
-5. Click **Save**
+Click the bell in the top bar. Click one to open what it is about, clear it, or click **Clear All**.
 
-Patients can also manage this themselves in the Patient Portal.
+### 18.4 Tasks
 
-**Configuring Notification Delivery:**
+1. Click **Pending Tasks** on the dashboard to see what is open
+2. Create a task with a title, description, priority (Low, Medium, High, Urgent), status, due date and a person's name
+3. Tick a task to mark it complete
 
-Administrators set the sending email account and WhatsApp credentials in **Settings → Integrations**. Admin contact details for system alerts are taken from the organisation settings.
+An invoice can create a payment reminder task for you: tick **Create payment reminder task** when you write it.
 
-### 18.2 Viewing Notifications
+### 18.5 Setting Up SMS (Administrators)
 
-**Accessing Notifications:**
+1. Go to **Settings → SMS reminders**
+2. Choose **Twilio** or **Vonage** and enter that account's details
+3. Switch on **Use this account** and save
+4. Send a test to your own phone
 
-1. Click the **Bell Icon** 🔔 in top menu
-2. Notification panel opens showing:
-   - Unread notifications (highlighted)
-   - Read notifications
-   - Notification time
-   - Notification type/icon
+Patients receive texts only after they switch SMS on themselves.
 
-**Notification Details:**
-- Click on notification to view full details
-- Related actions available (e.g., "View Appointment", "Reply to Message")
+### 18.6 Setting Up WhatsApp (Administrators)
 
-### 18.3 Managing Notifications
+Messages go out from AureonCare's number unless you connect your own.
 
-**Marking as Read:**
-- Click on notification to mark as read
-- Or click **Mark as Read** button
-- Or click **Mark All as Read**
+1. Go to **Settings → WhatsApp**
+2. Click **Connect with WhatsApp** and sign in with Facebook
+3. Choose or create the WhatsApp Business account and a number that is not already used in the WhatsApp app
+4. Wait until the messages show **Ready**. WhatsApp usually checks them within minutes, at most 24 hours
+5. Send a test message
 
-**Clearing Notifications:**
-- Click **Clear** on individual notification
-- Or click **Clear All Notifications**
-
-**Notification Preferences:**
-1. Go to **Settings** > **Notifications**
-2. Configure preferences for each notification type:
-   - Email notification - Yes/No
-   - SMS notification - Yes/No
-   - In-app notification - Yes/No
-   - Push notification - Yes/No (if mobile app)
-3. Set notification frequency:
-   - Immediately
-   - Digest (once daily)
-   - Off
-4. Click **Save Preferences**
-
-### 18.4 Task Management
-
-**What Are Tasks?**
-
-Tasks are action items assigned to users that require completion. Examples:
-- Review lab result
-- Call patient for follow-up
-- Complete prior authorization
-- Verify insurance
-- Update patient record
-
-### 18.5 Viewing Tasks
-
-**My Tasks Dashboard:**
-
-1. Click **Tasks** in main menu
-2. View all your tasks organized by:
-   - **Pending** - Not yet started
-   - **In Progress** - Currently working on
-   - **Completed** - Finished tasks
-   - **Cancelled** - Cancelled tasks
-
-**Task Details Include:**
-- Task title
-- Description
-- Priority (High, Medium, Low)
-- Due date
-- Assigned by (who created the task)
-- Status
-- Related patient or record
-
-### 18.6 Creating Tasks
-
-**To Create a Task:**
-
-1. Click **New Task**
-2. Fill in task details:
-   - **Title** - Brief description (required)
-   - **Description** - Detailed description
-   - **Assign To** - Select user (required)
-   - **Priority** - High, Medium, or Low (required)
-   - **Due Date** - When task should be completed
-   - **Related To** - Link to patient, appointment, claim, etc.
-3. Click **Create Task**
-
-**Assigned user receives notification**
-
-### 18.7 Managing Tasks
-
-**Updating Task Status:**
-1. Open task
-2. Click **Change Status**
-3. Select new status:
-   - Pending → In Progress (when you start working)
-   - In Progress → Completed (when finished)
-   - Any status → Cancelled (if no longer needed)
-4. Add notes about progress
-5. Click **Update**
-
-**Completing Tasks:**
-1. Open task
-2. Add completion notes
-3. Click **Mark Complete**
-4. Task moves to completed list
-5. Person who assigned task receives notification
-
-**Task Reminders:**
-- Receive reminders for tasks approaching due date
-- High-priority tasks highlighted in red
-- Overdue tasks marked clearly
+You choose which messages leave from your number. Anything switched off, or not ready, goes from AureonCare's number. Your own number is not available for US practices.
 
 ---
 
@@ -3937,375 +1755,59 @@ Tasks are action items assigned to users that require completion. Examples:
 
 ### 19.1 User Management
 
-🆕 **UPDATED IN V1.2:** Improved inline form experience and language selection!
-
-**Accessing User Management:**
-
-1. Navigate to **Admin Panel** > **Users** tab
-2. View all system users in table format
-
-**Adding New Users:**
-
-1. Click **Add New User** button
-2. Full-screen inline form appears (no modal popups)
-3. Fill in user information:
-
-**Personal Information:**
-   - First Name (required)
-   - Last Name (required)
-   - Email (required) - Used for login and notifications
-   - Phone Number
-   - Address
-   - Date of Birth
-
-**Professional Information:**
-   - License Number (for clinical staff)
-   - Specialty (for providers/doctors)
-   - NPI Number (for billing providers)
-   - DEA Number (for prescribing providers)
-   - Credentials (e.g., MD, DO, NP, PA)
-
-**Language Preference** - 🆕 NEW IN V1.2:
-   - Select preferred language from dropdown:
-     - English
-     - Spanish (Español)
-     - French (Français)
-     - German (Deutsch)
-     - Arabic (العربية)
-   - **Automatic Language Switching:** When user logs in, interface automatically switches to their preferred language
-   - User can change language anytime in their profile settings
-
-**Account Settings:**
-   - Temporary Password (user will be prompted to change on first login)
-   - Password must meet security requirements:
-     - Minimum 8 characters
-     - At least one uppercase letter
-     - At least one lowercase letter
-     - At least one number
-     - At least one special character
-
-**Role Assignment:**
-3. Assign one or more roles:
-   - Administrator - Full system access
-   - Doctor - Clinical care provider
-   - Nurse - Clinical support staff
-   - Receptionist - Front desk and scheduling
-   - Billing Manager - Revenue cycle management
-   - CRM Manager - Patient engagement and marketing
-   - Staff - General staff member
-   - Or assign custom roles
-
-**User Status:**
-4. Set initial status:
-   - **Active** - User can log in immediately
-   - **Pending** - Account created but not yet activated
-   - **Blocked** - Account suspended (cannot log in)
-
-5. Click **Create User** button
-6. User receives welcome email with:
-   - Login credentials
-   - Link to set password (if temporary password used)
-   - Patient portal link
-   - Getting started guide
-
-**Inline Form Benefits:**
-- Full-screen form for better data entry experience
-- No modal popups to manage
-- Easier to navigate between fields
-- Better mobile and tablet experience
-- Form validation in real-time
-- Auto-save drafts (prevents data loss)
-
-**Editing Users:**
-1. Find user in list
-2. Click on user row or **Edit** button
-3. Full-screen inline form appears with current user data
-4. Update any information
-5. Changes are validated in real-time
-6. Click **Save Changes**
-7. Success message appears
-8. User receives email notification of profile changes (if email changed)
-
-**Managing User Roles:**
-1. Open user record
-2. Go to **Roles** tab
-3. Check/uncheck roles
-4. Click **Update Roles**
-
-⚠️ **Warning:** Users must have at least one role.
-
-**Deactivating Users:**
-1. Open user record
-2. Change status to **Blocked**
-3. User can no longer log in
-4. Historical data preserved
-
-### 19.2 Role Management
-
-**Viewing Roles:**
-
-1. Go to **Admin Panel** > **Roles**
-2. View all roles with:
-   - Role name
-   - Number of users
-   - Number of permissions
-   - System role indicator
-
-**System Roles (Cannot Be Deleted):**
-- Administrator
-- Doctor
-- Patient
-- Nurse
-- Receptionist
-- Billing Manager
-- CRM Manager
-- Staff
-
-**Creating Custom Roles:**
-
-🆕 **UPDATED IN V1.2:** Now supports granular permissions across all 14 modules!
-
-1. Click **Create New Role**
-2. Enter role name (e.g., "Clinical Coordinator", "Lab Technician")
-3. Enter description
-4. Select permissions for each module:
-
-**Available Permissions (All 14 Modules):**
-
-**1. Patients Module**
-  - View Patients
-  - Create Patients
-  - Edit Patients
-  - Delete Patients
-
-**2. Appointments Module**
-  - View Appointments
-  - Create Appointments
-  - Edit Appointments
-  - Delete Appointments
-
-**3. Providers Module**
-  - View Providers
-  - Create Providers
-  - Edit Providers
-  - Delete Providers
-
-**4. EHR (Electronic Health Records) Module**
-  - View Medical Records
-  - Create Medical Records
-  - Edit Medical Records
-  - Delete Medical Records
-
-**5. Prescriptions Module**
-  - View Prescriptions
-  - Create Prescriptions
-  - Edit Prescriptions
-  - Delete Prescriptions
-
-**6. Diagnoses Module**
-  - View Diagnoses
-  - Create Diagnoses
-  - Edit Diagnoses
-  - Delete Diagnoses
-
-**7. Lab Orders Module**
-  - View Lab Orders
-  - Create Lab Orders
-  - Edit Lab Orders
-  - Delete Lab Orders
-
-**8. Telehealth Module**
-  - View Sessions
-  - Create Sessions
-  - Edit Sessions
-  - Delete Sessions
-
-**9. RCM (Revenue Cycle Management) Module**
-  - View Claims
-  - Create Claims
-  - Edit Claims
-  - Delete Claims
-
-**10. Pharmacy Module**
-  - View Pharmacies
-  - Create Pharmacies
-  - Edit Pharmacies
-  - Delete Pharmacies
-
-**11. Offerings (Healthcare Offerings) Module**
-  - View Offerings
-  - Create Offerings
-  - Edit Offerings
-  - Delete Offerings
-
-**12. CRM (Customer Relationship Management) Module**
-  - View Campaigns
-  - Create Campaigns
-  - Edit Campaigns
-  - Delete Campaigns
-
-**13. Administration Module**
-  - View Users
-  - Create Users
-  - Edit Users
-  - Delete Users
-
-**14. Reports Module**
-  - View Reports
-  - Create Reports
-  - Edit Reports
-  - Delete Reports
-
-**Permission Levels:**
-
-Each module supports 4 standard permission levels:
-- **View** - Read-only access to view records
-- **Create** - Ability to create new records
-- **Edit** - Ability to modify existing records
-- **Delete** - Ability to remove records
-
-5. Check/uncheck permissions for each module as needed
-6. Click **Create Role**
-
-**Example Custom Roles:**
-
-**Lab Coordinator:**
-- Lab Orders: View, Create, Edit
-- Patients: View
-- Providers: View
-- Reports: View
-
-**Medical Assistant:**
-- Patients: View, Create, Edit
-- Appointments: View, Create, Edit
-- EHR: View, Create
-- Prescriptions: View
-- Lab Orders: View, Create
-
-**Billing Specialist:**
-- RCM: View, Create, Edit
-- Patients: View
-- Appointments: View
-- Reports: View, Create
-
-**Care Coordinator:**
-- Patients: View, Edit
-- Appointments: View, Create, Edit
-- Telehealth: View, Create
-- Offerings: View
-- CRM: View, Create, Edit
-
-**Editing Roles:**
-1. Click on role
-2. Click **Edit Role**
-3. Modify permissions
-4. Click **Save Changes**
-
-### 19.3 Subscription Plan Management
-
-**Viewing Plans:**
-
-1. Go to **Admin Panel** > **Plans**
-2. View all subscription tiers:
-   - Free
-   - Starter
-   - Professional
-   - Enterprise
-
-**Plan Features:**
-
-Each plan includes:
-- User limits
-- Patient limits
-- Feature access
-- Storage limits
-- Support level
-- Price (monthly/yearly)
-
-**Assigning Plan to Organization:**
-
-1. Go to **Admin Panel** > **Organization Settings**
-2. Click **Change Plan**
-3. Select new plan
-4. Set start date
-5. Set billing cycle (Monthly/Yearly)
-6. Click **Assign Plan**
-
-**Managing Plan Features:**
-- Enable/disable features per plan
-- Set usage limits
-- Configure auto-renewal
-- View usage statistics
-
-### 19.4 Organization Settings
-
-**Configuring Clinic Information:**
-
-1. Go to **Admin Panel** > **Organization Settings**
-2. Update clinic details:
-   - **Organization Name**
-   - **Address**
-   - **Phone Number**
-   - **Email**
-   - **Website**
-   - **Tax ID**
-   - **NPI Number**
-   - **Logo** (upload)
-
-**Working Hours:**
-- Set clinic hours for each day of week
-- Set break times
-- Set holidays and closures
-
-**Appointment Settings:**
-- Default appointment duration
-- Booking window (how far in advance patients can book)
-- Cancellation policy
-- No-show policy
-- Reminder settings
-
-**Billing Settings:**
-- Default payment methods
-- Invoice template
-- Late payment fees
-- Payment terms
-
-**Communication Settings:**
-- Email server configuration
-- SMS provider configuration
-- WhatsApp integration
-- Notification templates
-
-3. Click **Save Settings**
-
-### 19.5 System Monitoring
-
-**System Health:**
-
-1. Go to **Admin Panel** > **System Health**
-2. View system metrics:
-   - Server uptime
-   - Database status
-   - API response time
-   - Storage usage
-   - Active users
-   - Recent errors
-
-**Performance Metrics:**
-- Monitor system performance
-- Track response times
-- Identify bottlenecks
-- Optimize system resources
-
-**Alerts & Notifications:**
-- Configure system alerts
-- Set thresholds for warnings
-- Email notifications for critical issues
-- SMS alerts for emergencies
-
-💡 **Tip:** For detailed audit logging, see [Section 19.7 Audit Logging](#197-audit-logging)
-
-💡 **Tip:** For data archiving and retention, see [Section 19.6 Data Archiving](#196-data-archiving)
+**Add someone to your practice**
+
+1. Go to **Settings → User Management**
+2. Under **Invite team members**, enter their name, email and role
+3. Send the invitation. They can join with a password, Google or Microsoft
+4. If the email does not arrive, give them the link or QR code. It works once
+
+Choosing the role **Patient** sends a portal invitation instead of a staff account.
+
+**Edit, block or unlock**
+
+| Action | What it does |
+|---|---|
+| **Edit user** | Change contact details, role, specialty, licence, language and the identifiers used for prescriptions and claims |
+| **Approve** | Lets in someone who is waiting |
+| **Block user** | Stops sign-in and keeps the history. Use it when someone leaves |
+| **Unlock** | Ends a lock after 4 wrong passwords |
+| **Delete user** | Cannot be undone. Prefer Block |
+
+US prescribers and billing clinicians need their own **NPI**. A **DEA number** is only for controlled substances.
+
+### 19.2 Roles & Permissions
+
+1. Go to **Settings → Roles & Permissions**
+2. To add a role, enter a **Role name** under **Create Custom Role** and click **Create role**. It starts with no access
+3. In **Module Permissions**, tick what each role may do: View, Create, Edit, Delete, Approve or Export
+
+Changes save at once. A row marked *default* follows the built-in access; **Reset to the role default** undoes your change. Administrators always have full access.
+
+The built-in roles are Admin, Doctor, Nurse, Receptionist, Billing manager, CRM manager, Staff and Patient. A person has one role in each practice.
+
+### 19.3 Subscription Plans
+
+See the Subscription Plans & Licensing section. Only administrators can change the plan.
+
+### 19.4 Practice Settings
+
+**Settings → Practice Settings** (called Clinic Settings before 1.7) holds the name, email, phone, website, address, tax ID, country, time zone, **NPI** and currency. The country decides which services and agreements you see.
+
+**Practice options**
+
+| Option | What it switches |
+|---|---|
+| **We accept insurance** | The Insurance tab in the chart. Turn it off for a self-pay practice |
+| **Memberships** | The Membership tab |
+| **42 CFR Part 2** (US) | The tab for substance use disorder consents |
+
+Switching one off hides the tab. Nothing recorded is deleted.
+
+### 19.5 Working Hours and Appointment Settings
+
+- **Working Hours:** set the opening hours for each day and click **Save Working Hours**. Providers can copy them
+- **Appointment Settings:** default duration (5-480 minutes), slot interval (5-120 minutes), how far ahead patients can book (1-365 days) and the cancellation deadline (0-168 hours)
 
 ### 19.6 Data Archiving
 
@@ -4774,454 +2276,121 @@ Status: Success
 3. Try smaller date range
 4. Check browser download settings
 
-### 19.8 Backup & Restore
+### 19.8 Backup and Restore
 
-**🆕 UPDATED IN V1.2:** Now with OAuth integration for Google Drive and OneDrive!
+1. Go to **Settings → Backup & Restore**
+2. Click **Download Backup**, or connect **Google Drive** or **OneDrive** and back up there
+3. To restore, choose a backup. AureonCare shows its date and size and asks before it replaces anything
 
-**Automatic Backups:**
+⚠️ **Warning:** A restore replaces your current data and cannot be undone. Take a fresh backup first.
 
-- Daily automatic backups at 2:00 AM
-- Incremental backups (only changes since last backup)
-- Full backup weekly (Sunday 2:00 AM)
-- Retention: 30 daily backups, 12 weekly backups, 12 monthly backups
-
-**Backup Destinations:**
-
-**Local Storage:**
-- Stored on backup server
-- Encrypted at rest
-- Redundant storage (RAID)
-
-**Cloud Storage with OAuth:**
-
-**Google Drive Integration:**
-1. Go to **Admin Panel** > **Backup & Restore**
-2. Click **Configure Google Drive**
-3. Click **Connect to Google Drive**
-4. Sign in with Google account (OAuth)
-5. Authorize AureonCare to access Google Drive
-6. Select backup folder
-7. Configure backup schedule
-8. Click **Save Configuration**
-
-**OneDrive Integration:**
-1. Go to **Admin Panel** > **Backup & Restore**
-2. Click **Configure OneDrive**
-3. Click **Connect to OneDrive**
-4. Sign in with Microsoft account (OAuth)
-5. Authorize AureonCare to access OneDrive
-6. Select backup folder
-7. Configure backup schedule
-8. Click **Save Configuration**
-
-**Reconfiguring Cloud Providers:**
-1. Go to **Backup & Restore** tab
-2. Find configured provider (Google Drive or OneDrive)
-3. Click **Reconfigure** button
-4. Re-authenticate with OAuth
-5. Update settings as needed
-6. Click **Save**
-
-**Manual Backup:**
-
-1. Go to **Admin Panel** > **Backup & Restore**
-2. Click **Create Backup Now**
-3. Select backup type:
-   - **Full Backup** - Complete database
-   - **Partial Backup** - Selected modules only
-4. Choose destination (Local, Google Drive, OneDrive)
-5. Click **Start Backup**
-6. Monitor progress
-7. Receive confirmation when complete
-
-**Backup Monitoring:**
-
-**Backup Status:**
-- Last backup date/time
-- Backup size
-- Success/failure status
-- Next scheduled backup
-
-**Backup Verification:**
-- Automatic integrity checks
-- Verification after each backup
-- Alert if backup fails verification
-
-**Restoring from Backup:**
-
-⚠️ **Warning:** Restore operations will overwrite current data. Always create a backup before restoring!
-
-🆕 **NEW IN V1.5 — Restore now asks before it runs.** Previously, choosing a backup file started the restore immediately: a misclick in a file dialog was enough to wipe and reload the practice's tables with no prompt and no undo. Both restore paths now confirm first.
-
-**What the confirmation tells you:**
-
-The backup file is read *before* you are asked, so the prompt shows:
-- When the backup was taken
-- How many records it contains
-- How many tables it spans
-
-A malformed or unreadable file is rejected at that point — you are never asked to approve something that could not have worked.
-
-✅ **Scope (V1.5):** Backup and restore operate only on **your own practice's data**. A restore no longer touches tables shared between practices.
-
-**Full Restore:**
-1. Go to **Backup & Restore**
-2. View list of available backups
-3. Select backup to restore
-4. Click **Restore**
-5. **Read the confirmation carefully** — check the backup date and record count match what you expect
-6. Confirm action (requires admin password)
-7. System performs restore (may take several minutes)
-8. Users are logged out during restore
-9. System restarts automatically
-10. Verify data after restore
-
-💡 **Tip:** If the date or record count in the confirmation is not what you expected, cancel. That prompt exists precisely to catch the wrong file.
-
-**Partial Restore:**
-1. Select backup
-2. Choose **Partial Restore**
-3. Select specific modules to restore
-4. Confirm action
-5. Monitor progress
-
-**Backup Best Practices:**
-
-✅ Verify backups weekly
-✅ Test restore process monthly
-✅ Keep backups in multiple locations
-✅ Use cloud storage for offsite backup
-✅ Monitor backup logs for failures
-✅ Document restore procedures
-✅ Maintain backup retention policy
-✅ Encrypt all backups
-✅ Restrict backup access to admins only
-✅ Include audit logs in backups
+Accounts and Inventory can also be backed up on their own. Only data from your practice is included.
 
 ---
 
 ## 20. Settings & Preferences
 
-### 20.1 User Profile Settings
+### 20.1 Your Profile
 
-**Accessing Your Profile:**
+Click your avatar, then **My profile**, to see your role and contact details, change your WhatsApp number and dark mode, set up two-factor authentication and manage your listing on the practice's public page.
 
-1. Click on **Your Name/Avatar** in top-right corner
-2. Select **My Profile**
-3. View and edit your information:
+### 20.2 Changing Your Password
 
-**Personal Information:**
-- Name
-- Email
-- Phone number
-- Upload profile picture
-
-**Professional Information:**
-- License number
-- Specialty
-- Credentials
-- Bio
-
-**Preferences:**
-- Language
-- Time zone
-- Date format
-- Time format
-
-4. Click **Save Profile**
-
-### 20.2 Password Management
-
-**Changing Your Password:**
-
-1. Go to **My Profile** > **Security**
+1. Open **My profile** and find **Security**
 2. Click **Change Password**
-3. Enter current password
-4. Enter new password
-5. Confirm new password
-6. Click **Update Password**
+3. Enter the current password, then the new one twice
+4. Click **Update Password** and confirm
 
-**Password Requirements:**
-- Minimum 8 characters
-- At least one uppercase letter
-- At least one lowercase letter
-- At least one number
-- At least one special character
+The rules: at least 12 characters with upper and lower case, a number and a special character.
 
-### 20.3 Theme Settings
+### 20.3 Theme and Language
 
-**Changing Theme:**
+Use the sun or moon icon for light and dark mode, and the language menu for English, Spanish, French, German or Arabic. Arabic switches the screen to right-to-left.
 
-1. Click **Theme Toggle** icon (sun/moon)
-2. Select:
-   - **Light Mode** - Light background
-   - **Dark Mode** - Dark background
-3. Setting saves automatically
+### 20.4 Deleting Your Account
 
-💡 **Tip:** Dark mode reduces eye strain in low-light environments.
+1. Open **My profile** and click **Delete my account**
+2. Read what is deleted and what is kept
+3. Enter your password (or confirm with Google or Microsoft), type **DELETE MY ACCOUNT** and confirm
 
-### 20.4 Language Settings
-
-**Changing Interface Language:**
-
-1. Click **Language** dropdown in top menu
-2. Select from available languages:
-   - English (EN)
-   - Spanish (ES)
-   - French (FR)
-   - German (DE)
-   - Arabic (AR)
-3. Interface updates immediately
-
-### 20.5 Notification Preferences
-
-**Configuring Notifications:**
-
-1. Go to **Settings** > **Notifications**
-2. For each notification type, toggle:
-   - ✅ Email notifications
-   - ✅ SMS notifications (if configured)
-   - ✅ In-app notifications
-3. Set notification frequency:
-   - Immediately
-   - Daily digest
-   - Off
-4. Click **Save Preferences**
-
-### 20.6 Privacy Settings
-
-**Managing Privacy:**
-
-1. Go to **Settings** > **Privacy**
-2. Configure settings:
-   - Profile visibility
-   - Activity sharing
-   - Data export
-   - Account deletion request
+Your sign-in and settings are removed and you are signed out everywhere. Records you wrote stay with the practice and keep your name. The **last administrator**, and the owner of a practice with a paid subscription, cannot delete their account until someone else takes over.
 
 ---
 
 ## 21. Troubleshooting & FAQs
 
-### 21.1 Login Issues
+### 21.1 Signing In
 
-**Q: I forgot my password. What should I do?**
+| Problem | What to do |
+|---|---|
+| Account locked | Wait 15 minutes, use **Forgot password?**, or ask an administrator to click **Unlock** in User Management |
+| No reset email | Check spam and the address. The link lasts 1 hour |
+| Lost phone | Sign in with a recovery code. Without one, email support@aureoncare.tech |
+| Code is refused | Set your phone's clock to automatic time |
+| *No account found* with Google or Microsoft | Use the address you were invited with, or ask for an invitation |
+| Signed out too often | Your practice's inactivity limit. An administrator can change it in **Team access & security** |
 
-A: Click "Forgot Password" on the login screen, enter your email, and follow the reset instructions sent to your email. The reset link is valid for 1 hour.
+### 21.2 A Screen or Tab Is Missing
 
-**Q: I'm not receiving the password reset email.**
+1. Check the plan under **Settings → Subscription Plans**
+2. Check your role under **Settings → Roles & Permissions**
+3. Specialty tools need the right specialty in **Settings → Practice Setup**, where hidden menu items can be shown again
+4. Insurance, Membership and Part 2 tabs are switched under **Practice Settings → Practice options**
 
-A:
-- Check your spam/junk folder
-- Verify you're using the correct email address
-- Wait a few minutes for email delivery
-- Contact your administrator if issue persists
+### 21.3 Appointments
 
-**Q: My account is locked. How do I unlock it?**
+| Problem | What to do |
+|---|---|
+| No free times online | Check the provider's schedule, that the booking link is **Enabled**, and that the appointment type is **Active** |
+| *Scheduling Conflict* | Choose another time, or another provider |
+| Online booking not in the calendar | It may be a request. Look at **Booking requests** above the calendar |
+| Patient got no reminder | Check their email or number, which channels they switched on, and the provider's reminder setting |
 
-A: After multiple failed login attempts, accounts are temporarily locked for security. Wait 30 minutes or contact your administrator to unlock immediately.
+### 21.4 Prescriptions and Lab Orders
 
-### 21.2 Appointment Issues
+| Problem | What to do |
+|---|---|
+| Medicine not found | Search by NDC, or choose **Type it in** and print it |
+| *Send eRx* names missing details | Add what it lists: pharmacy NCPDP ID, prescriber IDs or the drug's NDC |
+| Lab result not showing | Results are not imported. Upload the report under **Records** |
 
-**Q: I can't find available appointment slots.**
+### 21.5 Claims and Payments
 
-A:
-- Try selecting a different provider
-- Expand your date range
-- Check if provider is on time-off
-- Consider joining the waitlist
+| Problem | What to do |
+|---|---|
+| Claim will not submit | Open the claim check and fix the errors shown in red |
+| *No ClearingHouse Integrated* | Connect Optum, Availity or SSI Group under Settings → Integrations, or print the request |
+| No pay link on invoices | Finish **Settings → Card payments** |
+| Autopay failed | It is retried after 1, 3 and 7 days unless the card cannot work. After that, ask the patient to pay another way |
 
-**Q: How do I reschedule an appointment?**
+### 21.6 Uploads
 
-A: Click on the appointment, select "Reschedule," choose a new date/time, and confirm. Both patient and provider receive notification of the change.
+| Problem | What to do |
+|---|---|
+| *This file was not accepted* | The type is not allowed here, or the file is not what its name says. Save it as PDF, JPEG or PNG |
+| *Held for a security review* | An administrator must release it in **Settings → File security** |
+| Too large | The limit is 10 MB for records, and 5 MB for patient uploads and message attachments |
 
-**Q: What happens if I'm late to my appointment?**
+### 21.7 Slow or Blank Pages
 
-A: Contact the clinic immediately. Depending on how late, the appointment may need to be rescheduled.
+1. Reload the page
+2. Close tabs you do not need
+3. Update your browser. Current versions of Chrome, Edge, Firefox and Safari work
+4. Try a private window to rule out extensions
 
-**Q: Can I book appointments for family members?**
+### 21.8 Privacy Questions
 
-A: Each patient needs their own account. Contact the front desk to set up accounts for family members.
+**Who can see my records?** Staff whose role allows it. Every time someone opens a record, it is written to an audit log that cannot be changed.
 
-### 21.3 Patient Portal Issues
+**Can I delete my account?** Yes, from your profile. The practice must keep your medical record.
 
-**Q: I can't access the patient portal.**
+**How do I get a copy of my records?** Download documents from the portal, or ask your practice.
 
-A:
-- Verify you're using the correct URL
-- Clear browser cache and cookies
-- Try a different browser
-- Ensure patient portal is enabled for your account (contact clinic)
+### 21.9 Contacting Support
 
-**Q: My test results aren't showing up.**
+Email **support@aureoncare.tech** with your role, what you were doing, the exact message, the time it happened and your browser.
 
-A: Results are released by providers after review. If you were told results are ready but don't see them, contact the clinic.
-
-**Q: How do I request prescription refills?**
-
-A: Go to "My Prescriptions," find the medication, and click "Request Refill." Your provider will review and approve/deny the request.
-
-### 21.4 Telehealth Issues
-
-**Q: My video isn't working during telehealth.**
-
-A:
-- Check camera permissions in browser
-- Ensure camera isn't being used by another app
-- Try refreshing the page
-- Use Chrome browser (recommended)
-
-**Q: I can't hear the provider.**
-
-A:
-- Check your speaker volume
-- Check browser audio permissions
-- Ensure correct audio output device selected
-- Try using headphones
-
-**Q: The video quality is poor.**
-
-A:
-- Check your internet connection (minimum 5 Mbps)
-- Close other apps using bandwidth
-- Turn off video temporarily (audio-only)
-- Move closer to WiFi router
-
-**Q: I was disconnected from the telehealth session.**
-
-A: Click "Join Session" again to rejoin. If problems persist, call the clinic.
-
-### 21.5 Technical Issues
-
-**Q: The system is running slowly.**
-
-A:
-- Clear browser cache
-- Close unused browser tabs
-- Check internet connection
-- Try logging out and back in
-
-**Q: I'm seeing an error message.**
-
-A:
-- Note the error message
-- Try refreshing the page
-- Log out and log back in
-- Contact support with error details
-
-**Q: My uploaded file won't save.**
-
-A:
-- Check file size (maximum 10MB)
-- Verify file format is supported
-- Ensure stable internet connection
-- Try uploading again
-
-### 21.6 Data & Privacy
-
-**Q: How is my data protected?**
-
-A: AureonCare uses encryption, secure authentication, role-based access control, and follows HIPAA compliance standards to protect your health information.
-
-**Q: Who can see my medical records?**
-
-A: Only authorized healthcare providers involved in your care and administrative staff with appropriate permissions can access your records.
-
-**Q: Can I delete my account?**
-
-A: Contact your clinic administrator. Medical records must be retained according to legal requirements, but portal access can be disabled.
-
-**Q: How do I export my health data?**
-
-A: Request a data export from your provider. You can receive records in PDF or FHIR format.
-
-### 21.7 Billing Questions
-
-**Q: Where can I see my bill?**
-
-A: Go to the Patient Portal > Billing section, or contact the billing department.
-
-**Q: My insurance information is wrong.**
-
-A: Contact the front desk to update your insurance information in the system.
-
-**Q: I was charged incorrectly.**
-
-A: Contact the billing department immediately. They can review the claim and make corrections if needed.
-
-**Q: What payment methods are accepted?**
-
-A: Credit card, debit card, cash, check, bank transfer, and insurance (varies by clinic).
-
-### 21.8 Getting Help
-
-**🆕 In-App Help System (NEW IN V1.2):**
-
-**Help Drawer:**
-1. Click the **Help icon** (?) in the top header
-2. Browse articles by category or search for specific topics
-3. Use AI Assistant for interactive help and answers
-4. Access comprehensive documentation guides
-5. Get contextual help based on your current module
-
-**Documentation Website:**
-- Navigate to `/docs` (e.g., `http://localhost:3001/docs`)
-- No login required - publicly accessible
-- 9 comprehensive guides covering all major features
-- Step-by-step instructions with tables and best practices
-- Professional styling matching AureonCare theme
-
-**AI Assistant:**
-- Ask questions in natural language
-- Get instant answers with relevant documentation links
-- Context-aware based on current module
-- View related articles and guides
-- Available 24/7 within the application
-
-**Comprehensive Guides Available:**
-- Clinical Notes & SOAP documentation (`/docs/guides/clinical-notes.html`)
-- Vital Signs management (`/docs/guides/vitals.html`)
-- Telehealth consultations (`/docs/guides/telehealth.html`)
-- Claims management (`/docs/guides/claims.html`)
-- Payment processing (`/docs/guides/payments.html`)
-- Reports & analytics (`/docs/guides/reports.html`)
-- User management (`/docs/guides/user-management.html`)
-- Practice settings (`/docs/guides/practice-settings.html`)
-- Troubleshooting (`/docs/troubleshooting/common-issues.html`)
-
-See **Section 2.7 Help & Documentation System** for complete details on using the help system.
-
-**Technical Support:**
-
-If you need additional assistance beyond the help system:
-
-- Email: support@aureoncare.tech
-- Phone: [Clinic phone number]
-- Live chat: Available during business hours
-- Support ticket system via Administration > Support
-
-**For Medical Questions:**
-- Contact your provider directly
-- Use patient portal messaging (non-urgent)
-- Call clinic for urgent issues
-- Go to ER for emergencies
-
-**Business Hours:**
-- [Insert clinic hours]
-
-⚠️ **For Medical Emergencies:** Call 911 or go to the nearest emergency room. Do not use AureonCare for emergencies.
-
-**When Contacting Support:**
-
-Provide the following information to get faster help:
-
-- Your name and role
-- Description of the issue
-- Steps you took before the problem occurred
-- Error messages (take a screenshot if possible)
-- Browser and operating system you're using
-- Module/feature you were working with
-- Date and time the issue occurred
+⚠️ **Warning:** Never put patient names or details in a support email or a screenshot.
 
 ---
 
@@ -5316,7 +2485,6 @@ Provide the following information to get faster help:
 **Payment Processing:**
 - Post payments daily
 - Reconcile payments with claims
-- Issue receipts promptly
 - Document payment method accurately
 - Follow up on outstanding balances
 - Maintain accurate patient ledgers
@@ -5342,8 +2510,7 @@ Provide the following information to get faster help:
 **System Maintenance:**
 - Perform regular backups
 - Test backup restoration
-- Monitor system performance
-- Update software regularly
+- Keep browsers up to date
 - Review security settings
 - Plan for disaster recovery
 
@@ -5360,7 +2527,7 @@ Provide the following information to get faster help:
 **Using Patient Portal:**
 - Check portal regularly for messages
 - Keep contact information current
-- Request refills before running out
+- Ask for a renewal by message or book a visit before you run out
 - Review test results when released
 - Ask questions through messaging (non-urgent)
 - Update health information
@@ -5498,532 +2665,222 @@ Provide the following information to get faster help:
 
 ## 24. Form Management
 
-**🆕 NEW IN V1.3** — Found under **Patients → Forms**
+### 24.1 Building a Template
 
-Form Management lets you build custom forms, assign them to patients, and track every submission with a full audit trail.
+1. Go to **Patients → Form Templates** and click **New Template**
+2. Enter the form name, description, category and specialty
+3. Click a field type to add it, then set its label, help text and options
+4. Mark fields **Required** where you cannot do without the answer
+5. Use **Conditional Visibility** to show a question only after a certain answer
+6. Optional: **Require Signature**, **Require Witness**, and translations
+7. Check it with **Preview Form**, then click **Save Template**
 
-### 24.1 Form Templates
+**Field types:** text, text area, dropdown, radio buttons, checkbox, multi-checkbox, date, number, email, phone, rating scale, signature, section heading, paragraph, medication list and insurance payer.
 
-**Creating a Template:**
+### 24.2 Versions
 
-1. Go to **Patients → Form Templates**
-2. Click **+ New Template**
-3. Give the template a name, description, and category
-4. Add fields from the builder:
+Saving a change makes a new version. Each submission keeps the version the patient filled in. Open **Version History** to see earlier ones or **Restore this version**.
 
-| Field Type | Use For |
-|------------|---------|
-| Text / Text area | Free-text answers |
-| Number | Numeric values |
-| Date | Dates of birth, onset dates |
-| Dropdown | Single choice from a list |
-| Checkbox | Multiple selections |
-| Radio | Single choice, all options visible |
-| Signature | Patient or provider sign-off |
-| File upload | Supporting documents |
+### 24.3 Sending a Form
 
-5. Mark fields **Required** where an answer is mandatory
-6. Click **Save Template**
+- Click **Send Form to Patient** on a template and choose the patient
+- Default intake forms go out when you register a patient
+- Forms can also be sent from a new telehealth session, a diagnosis, or automatically with a service
 
-**Template Library:**
+The patient finds them under **Forms Requested** in the portal or the app.
 
-AureonCare ships with starter templates for common intake scenarios — new patient registration, medical history, consent, and insurance details. Copy one and adapt it rather than starting from scratch.
+### 24.4 Reviewing Submissions
 
-**Versioning:**
+1. Go to **Patients → Form Submissions**
+2. Open a submission and read the answers
+3. Click **Approve** or **Reject**
+4. Use **Export PDF** for a copy
 
-Editing a published template creates a new version. Submissions stay attached to the version that was live when the patient completed the form, so historical records never change retroactively.
+Questionnaires such as PHQ-9 are scored when the patient submits them. **Form Audit Log** shows who did what.
 
-🆕 **V1.5:** Each submission now records the exact template version the patient saw. A later edit to the template cannot change what someone answered, or how the question was worded when they answered it.
+### 24.5 Best Practices
 
-🆕 **V1.5:** Fixed 18 form fields that previously rendered as a label with no input box. If you built a template before this release and a field looked unanswerable, re-open the template — it will now render correctly.
-
-### 24.2 Default Intake Forms
-
-Mark a template as a **default intake form** and it is assigned automatically when a new patient registers.
-
-1. Open the template
-2. Toggle **Assign on patient registration**
-3. Save
-
-The patient sees the form in their portal on first login. Staff see its status on the patient record.
-
-### 24.3 Assigning Forms Manually
-
-1. Open the patient's record
-2. Go to the **Forms** tab
-3. Click **Assign Form**
-4. Choose the template and a due date
-5. Click **Assign**
-
-The patient is notified by email (and WhatsApp, if opted in) that a form is waiting.
-
-### 24.4 Form Submissions
-
-Go to **Patients → Form Submissions** to review completed forms.
-
-**Submission Statuses:**
-
-- 📋 **Assigned** — Sent to the patient, not started
-- ✏️ **In Progress** — Patient has begun answering
-- ✅ **Submitted** — Completed and awaiting review
-- 👁️ **Reviewed** — A staff member has reviewed it
-- ❌ **Declined** — Patient declined to complete
-
-**Reviewing a Submission:**
-
-1. Click the submission
-2. Read the answers
-3. Click **Mark Reviewed**, or **Request Changes** to send it back with a note
-
-### 24.5 Form Audit Trail
-
-**Patients → Form Audit** records every action taken on every form:
-
-- Who created or edited a template, and when
-- When a form was assigned and to whom
-- Every save the patient made while completing it
-- Who reviewed the submission
-- Any changes requested
-
-The audit trail is immutable and exportable for compliance reporting.
-
-### 24.6 Best Practices
-
-- ✅ Keep intake forms short — completion rates drop sharply past 20 fields
-- ✅ Mark only genuinely mandatory fields as Required
-- ✅ Use dropdowns instead of free text where you plan to report on the answers
-- ✅ Review submissions within 24 hours of receipt
-- ✅ Version templates rather than editing them in place mid-cycle
-- ❌ Don't collect data you have no workflow for
-- ❌ Don't duplicate fields the patient record already stores
+- ✅ Keep intake forms short and ask only what you will use
+- ✅ Use dropdowns where you want to compare answers
+- ✅ Test a form as a patient before you send it
+- ❌ Do not ask again for details already in the patient record
 
 ---
 
 ## 25. Accounting
 
-**🆕 NEW IN V1.3** — Found under **Operations → Accounting**
+### 25.1 Overview
 
-The Accounting module provides double-entry bookkeeping for the practice, linked to Revenue Cycle payments and Inventory purchase orders.
-
-### 25.1 Accounting Overview
-
-The overview dashboard shows:
-
-- Cash position across all bank accounts
-- Outstanding receivables and payables
-- Revenue and expenses for the current period
-- Unreconciled transaction count
-- Period-over-period comparison
+**Operations → Accounting** is a double-entry ledger. The overview shows money owed to you (AR), money you owe (AP), the cash balance and draft entries waiting to be posted.
 
 ### 25.2 Chart of Accounts
 
-The Chart of Accounts is the list of every account the practice books against.
+1. Go to **Operations → Chart of Accounts** and click **New Account**
+2. Enter the name and type: Asset, Liability, Equity, Revenue, Expense or a contra account
+3. Set the normal balance, parent account, currency and opening balance
+4. Under **Module Integrations**, link it to receivables, payables, billing or claims if it is used for them
+5. Click **Create Account**
 
-**Account Types:**
+| Type | Normal balance | Examples |
+|---|---|---|
+| Asset | Debit | Bank, equipment, stock |
+| Liability | Credit | Supplier bills, loans |
+| Equity | Credit | Owner's capital |
+| Revenue | Credit | Patient and insurance income |
+| Expense | Debit | Salaries, rent, supplies |
 
-| Type | Normal Balance | Examples |
-|------|----------------|----------|
-| **Asset** | Debit | Cash, Accounts Receivable, Equipment, Inventory |
-| **Liability** | Credit | Accounts Payable, Loans, Accrued Expenses |
-| **Equity** | Credit | Owner's Capital, Retained Earnings |
-| **Revenue** | Credit | Patient Revenue, Insurance Revenue, Product Sales |
-| **Expense** | Debit | Salaries, Rent, Supplies, Utilities |
-
-**Adding an Account:**
-
-1. Go to **Operations → Chart of Accounts**
-2. Click **+ New Account**
-3. Enter the account number, name, and type
-4. Optionally nest it under a parent account
-5. Click **Save**
-
-💡 **Tip:** Number accounts in blocks — 1000s for assets, 2000s liabilities, 3000s equity, 4000s revenue, 5000s expenses. Reports group cleanly when you do.
+Deactivate an account you no longer use. Its history stays.
 
 ### 25.3 Journal Entries
 
-**Creating an Entry:**
+1. Go to **Operations → Journal** and click **New Entry**
+2. Enter the date, type and description
+3. Add at least two lines, each with an account and a debit or credit
+4. Check that it says **Balanced**, then click **Create Entry**
+5. The entry is a **Draft**. Click **Post** to make it count
 
-1. Go to **Operations → Journal**
-2. Click **+ New Journal Entry**
-3. Set the entry date and a description
-4. Add lines — each line takes an account, a debit or a credit, and an optional memo
-5. Confirm total debits equal total credits
-6. Click **Post Entry**
+To undo a posted entry, **void** it. This reverses its effect on the balances and keeps the record.
 
-⚠️ **Warning:** An entry will not post unless debits and credits balance exactly.
+### 25.4 Receivables
 
-**Automatic Entries:**
+**Operations → Receivables** lists money owed by patients and insurers. Click **New AR Record** for the type, payer, amount and dates. Use the aging groups (current, 1-30, 31-60, 61-90, 91-120 and over 120 days) to decide whom to contact first.
 
-The system posts journal entries for you when:
+### 25.5 Payables
 
-- A patient or insurance payment is recorded in Revenue Cycle
-- An invoice is issued
-- A purchase order is received into Inventory
-- A refund is processed
-
-Automatic entries are marked with a system flag and link back to the source record.
-
-### 25.4 Accounts Receivable
-
-**Operations → Receivables** tracks money owed to the practice.
-
-- Outstanding patient balances
-- Outstanding insurance claims
-- Aging buckets: current, 31–60, 61–90, 90+ days
-- Drill through to the originating claim or invoice
-
-Receivables reconcile against the A/R figures in Revenue Cycle reporting.
-
-### 25.5 Accounts Payable
-
-**Operations → Payables** tracks money the practice owes.
-
-**Recording a Bill:**
-
-1. Go to **Operations → Payables**
-2. Click **+ New Bill**
-3. Select the supplier
-4. Enter the bill number, date, due date, and amount
-5. Assign it to an expense account
-6. Click **Save**
-
-**Paying a Bill:**
-
-1. Open the bill
-2. Click **Record Payment**
-3. Enter the amount, date, and payment method
-4. Click **Save** — the journal entry posts automatically
-
-Bills raised from Inventory purchase orders appear here automatically when stock is received.
+**Operations → Payables** lists bills you owe. Click **New AP Record**, enter the vendor, invoice number, amount, dates and expense category, then have it **Approved**.
 
 ### 25.6 Bank Reconciliation
 
-1. Go to **Operations → Reconciliation**
-2. Select the bank account and statement period
-3. Enter the closing balance from your bank statement
-4. Tick each transaction that appears on the statement
-5. The difference must reach zero
-6. Click **Complete Reconciliation**
+1. Go to **Operations → Reconciliation** and start a new one
+2. Choose the account, the period and the **Statement Balance** from your bank
+3. Compare it with the **System Balance**
+4. Find and correct any difference, then click **Complete**
 
-✅ **Note:** Reconciled transactions lock. Reopen the reconciliation to amend them.
+### 25.7 Statements and Financial Reports
 
-### 25.7 Financial Statements
+**Operations → Statements** creates a statement for a patient or payer, which you mark as sent.
 
-**Operations → Statements** generates:
-
-| Statement | Shows |
-|-----------|-------|
-| **Profit & Loss** | Revenue less expenses over a period |
-| **Balance Sheet** | Assets, liabilities, and equity at a point in time |
-| **Cash Flow** | Cash movement across operating, investing, financing |
-| **Trial Balance** | All account balances, proving debits equal credits |
-| **General Ledger** | Every transaction, by account |
-
-All statements export to PDF, Excel, and CSV.
+The trial balance, income statement, balance sheet and AR aging report are under **Insights → Accounts**.
 
 ### 25.8 Best Practices
 
-- ✅ Reconcile bank accounts monthly, without exception
-- ✅ Review the trial balance before closing a period
-- ✅ Post journal entries with descriptions a colleague would understand
-- ✅ Match payables to purchase orders before paying
-- ✅ Run P&L monthly and compare against the prior period
-- ❌ Don't edit reconciled transactions without reopening the reconciliation
-- ❌ Don't post to a suspense account and forget about it
+- ✅ Reconcile every bank account monthly
+- ✅ Post drafts before you run month-end reports
+- ✅ Write descriptions a colleague would understand
+- ⚠️ Card and desk payments update the **invoice**, not the ledger. Enter the matching journal entry, or have your accountant do so
 
 ---
 
 ## 26. Inventory Management
 
-**🆕 NEW IN V1.3** — Found under **Operations → Inventory**
+### 26.1 Overview
 
-Track consumables, medications, and equipment — from purchase order through to consumption.
-
-### 26.1 Inventory Overview
-
-The overview shows:
-
-- Total inventory value
-- Items at or below reorder point
-- Out-of-stock items
-- Open purchase orders
-- Recent stock movements
-- Expiring stock (where expiry dates are tracked)
+**Operations → Inventory** shows the number and value of items, low stock, items expiring within 30 days and recent movements.
 
 ### 26.2 Items
 
-**Adding an Item:**
+1. Go to **Operations → Items** and click **New Item**
+2. Enter the name, type and unit of measure (all required)
+3. Add the category, main supplier, SKU, barcode, unit cost and selling price
+4. Set the **Reorder Level** (when to warn) and **Reorder Quantity** (how much to buy)
+5. Switch on **Lot / Batch Tracked**, **Expiry Date Tracked** or **Requires Refrigeration** where it applies
+6. Click **Create Item**
 
-1. Go to **Operations → Items**
-2. Click **+ New Item**
-3. Enter the item details:
+You can load many items at once. See Importing Data.
 
-| Field | Description |
-|-------|-------------|
-| **Item Name** | What the item is called (required) |
-| **SKU / Code** | Your internal identifier |
-| **Category** | Groups the item for reporting |
-| **Unit of Measure** | Each, box, vial, ml, etc. |
-| **Unit Cost** | What you pay per unit |
-| **Reorder Point** | Stock level that triggers a low-stock alert |
-| **Reorder Quantity** | How much to order when restocking |
-| **Preferred Supplier** | Default supplier for purchase orders |
-| **Track Expiry** | Whether the item carries expiry dates |
-| **Storage Location** | Where it is kept |
+### 26.3 Stock Movements
 
-4. Click **Save Item**
+1. Go to **Operations → Stock** and click **Record Stock Movement**
+2. Choose the item and the movement type
 
-### 26.3 Stock Levels
+| Type | Use it when |
+|---|---|
+| Stock In (Receipt) | Goods arrive |
+| Stock Out (Dispense) | You use or sell an item |
+| Adjustment | A count does not match |
+| Transfer | Stock moves between places |
+| Return | Goods go back |
+| Write-off / Expired | Stock is damaged or out of date |
 
-**Operations → Stock** shows current quantity on hand for every item.
+3. Enter the date and quantity (always positive), and the lot and expiry date if tracked
+4. Click **Record Movement**
 
-**Recording a Stock Movement:**
+### 26.4 Low-Stock Alerts
 
-1. Go to **Operations → Stock**
-2. Find the item
-3. Click **Adjust Stock**
-4. Choose the movement type:
+When an item falls to its reorder level, the people who can reorder are told once, on the channels they chose in **My notifications**. The alert resets when stock rises again. **Forecast reorder** suggests quantities, if your practice uses that AI feature.
 
-| Type | Effect | Used When |
-|------|--------|-----------|
-| **Receipt** | Increase | Stock arrives from a supplier |
-| **Consumption** | Decrease | Item used during patient care |
-| **Adjustment** | Either | Correcting a count discrepancy |
-| **Transfer** | Moves | Shifting stock between locations |
-| **Write-off** | Decrease | Damaged, expired, or lost stock |
+### 26.5 Purchase Orders
 
-5. Enter the quantity and a reason
-6. Click **Save**
+1. Go to **Operations → Purchase Orders** and click **New Purchase Order**
+2. Choose the supplier and the dates
+3. Add items, quantities and costs, then click **Create Purchase Order**
+4. Someone with permission clicks **Approve**
+5. When the goods arrive, click **Receive**. Stock goes up for the whole order
 
-Every movement is timestamped and attributed to the user who recorded it.
+Check the delivery first: **Receive** books in the full order. If something is missing, correct it with an **Adjustment**.
 
-**Low-Stock Alerts:**
+### 26.6 Suppliers and Categories
 
-When stock falls to the reorder point, everyone who can reorder — by default admins, billing managers and nurses, as your Roles & Permissions allow — is alerted in the app, by email and by WhatsApp (each person chooses under **Settings → My notifications**). In a practice where only the admin handles stock, the admin is alerted. One alert per dip: restocking above the level re-arms it. The item is also flagged on the Inventory overview and listed in **Reports → Low stock** until it is replenished.
-
-### 26.4 Purchase Orders
-
-**Raising a Purchase Order:**
-
-1. Go to **Operations → Purchase Orders**
-2. Click **+ New Purchase Order**
-3. Select the supplier
-4. Add line items — item, quantity, and unit cost
-5. Review the order total
-6. Click **Submit Order**
-
-**Purchase Order Statuses:**
-
-- 📝 **Draft** — Being prepared, not yet sent
-- 📤 **Submitted** — Sent to the supplier
-- ✅ **Confirmed** — Supplier acknowledged
-- 📦 **Partially Received** — Some lines delivered
-- ✔️ **Received** — All lines delivered
-- ❌ **Cancelled** — Order withdrawn
-
-**Receiving Stock:**
-
-1. Open the purchase order
-2. Click **Receive Stock**
-3. Enter the quantity received per line — partial receipts are supported
-4. Record batch numbers and expiry dates where the item tracks them
-5. Click **Confirm Receipt**
-
-Stock levels increase, and a bill is raised in Accounts Payable automatically.
-
-### 26.5 Suppliers
-
-**Operations → Suppliers** holds your vendor list.
-
-**Supplier Record:**
-- Supplier name and account number
-- Contact person, phone, email
-- Address and delivery terms
-- Payment terms (e.g. Net 30)
-- Items typically supplied
-- Notes
-
-Supplier performance — order volume, on-time delivery, average lead time — is visible on the supplier record.
-
-### 26.6 Categories
-
-**Operations → Categories** groups items for reporting and reorder policy. Categories can nest, for example *Consumables → Wound Care → Dressings*.
+**Suppliers** keep contact details, tax ID and payment terms (Net 15 to 90, COD, prepaid or consignment). **Categories** group items and can sit inside each other. Switch off a category you no longer use rather than deleting it.
 
 ### 26.7 Best Practices
 
-- ✅ Set realistic reorder points based on actual usage, not guesswork
-- ✅ Count physical stock quarterly and reconcile against the system
-- ✅ Record consumption at the point of use, not at the end of the week
-- ✅ Review expiring stock monthly
-- ✅ Match delivery notes against purchase orders before confirming receipt
-- ❌ Don't let write-offs accumulate unexplained
-- ❌ Don't order outside the purchase order system — the audit trail breaks
+- ✅ Set reorder levels from real use, not guesses
+- ✅ Record use the same day
+- ✅ Count stock every quarter
+- ❌ Do not write off stock without a note explaining why
 
 ---
 
 ## 27. Subscription Plans & Licensing
 
-**🆕 NEW IN V1.3** — Found under **Settings → Plans**
+### 27.1 What Each Plan Includes
 
-### 27.1 How Access is Determined
+| Module | Listing (free) | Essentials | Clinical Pro | Enterprise | On-Premises |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Public page and booking requests | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Calendar, patients, EHR, prescriptions, labs | — | ✅ | ✅ | ✅ | ✅ |
+| Patient portal and secure messages | — | ✅ | ✅ | ✅ | ✅ |
+| Forms, reports, accounting, inventory | — | ✅ | ✅ | ✅ | ✅ |
+| Telehealth | — | — | ✅ | ✅ | ✅ |
+| Billing and claims | — | — | ✅ | ✅ | ✅ |
+| CRM, services and packages | — | — | ✅ | ✅ | ✅ |
+| Medical camps | — | — | ✅ | ✅ | ✅ |
+| Third-party integrations | — | — | — | ✅ | ✅ |
 
-**🆕 UPDATED IN V1.5:** There are now three filters, not two.
+Current prices are shown on the sign-up page and under **Settings → Subscription Plans**.
 
-A module appears for a user only when **both** of these hold:
+### 27.2 Why You See What You See
 
-1. The module is included in the practice's **subscription tier**
-2. The user's **role** permits access to it
+A screen appears only when your **plan** includes it **and** your **role** allows it. Your **specialty** can hide screens you do not need, and an administrator can show them again. Nothing can reveal a screen your plan does not include.
 
-If either check fails, the module does not appear. On top of that, a third filter can *hide* a module that passes both:
+### 27.3 Providers, Locations and Storage
 
-3. Your practice's **specialty** may hide modules it typically does not use — unless an administrator has pinned the module back
+Each plan includes a number of providers, locations and gigabytes of hosted storage. **Staff accounts and patients are unlimited.**
 
-```
-visible  =  (plan  ∩  role)  minus  (specialty-hidden, unless pinned)
-```
+1. Go to **Settings → Subscription Plans**
+2. See what is included and what you use
+3. Add or remove extra providers or locations, check the monthly cost and click **Save changes**
 
-⚠️ **Important:** Specialty can only ever narrow the menu. It can never reveal a module your plan or your role forbids — so it cannot be used to reach a feature you have not paid for. See Section 33.
+If you reach a limit, AureonCare refuses the new provider or location and tells you what to do.
 
-### 27.2 Subscription Tiers
+### 27.4 Changing Plan
 
-| Module | Practice Essentials | Clinical Pro | Enterprise | On-Premises |
-|--------|:---:|:---:|:---:|:---:|
-| Dashboard | ✅ | ✅ | ✅ | ✅ |
-| Practice Management | ✅ | ✅ | ✅ | ✅ |
-| Provider Management | ✅ | ✅ | ✅ | ✅ |
-| EHR | ✅ | ✅ | ✅ | ✅ |
-| Patient Portal | ✅ | ✅ | ✅ | ✅ |
-| Clinical Services | ✅ | ✅ | ✅ | ✅ |
-| Reports | ✅ | ✅ | ✅ | ✅ |
-| Form Management | ✅ | ✅ | ✅ | ✅ |
-| Accounting | ✅ | ✅ | ✅ | ✅ |
-| Inventory | ✅ | ✅ | ✅ | ✅ |
-| Secure Messaging | ✅ | ✅ | ✅ | ✅ |
-| Mobile App | ✅ | ✅ | ✅ | ✅ |
-| Locations | ✅ | ✅ | ✅ | ✅ |
-| Practice Setup Wizard | ✅ | ✅ | ✅ | ✅ |
-| Administration | ✅ | ✅ | ✅ | ✅ |
-| Medical Camps | — | ✅ | ✅ | ✅ |
-| Telehealth | — | ✅ | ✅ | ✅ |
-| Revenue Cycle (RCM) | — | ✅ | ✅ | ✅ |
-| CRM | — | ✅ | ✅ | ✅ |
-| Healthcare Offerings | — | ✅ | ✅ | ✅ |
-| Integrations | — | — | ✅ | ✅ |
+1. Go to **Settings → Subscription Plans** and click **Switch to** next to the plan
+2. Read the summary: unused time on the old plan is credited and the new plan is charged in proportion
+3. Confirm
 
-**Tier Summary:**
+A change to a smaller plan is refused while you use more than it allows. Reduce the number of providers or locations first.
 
-- **Practice Essentials** — Core clinical and operational tools for a single practice
-- **Clinical Pro** — Adds telehealth, revenue cycle, CRM, offerings, and medical camps
-- **Enterprise** — Adds third-party integrations
-- **On-Premises / Customer Cloud** — Enterprise feature set, deployed on infrastructure you control
+### 27.5 Trial and Free Listing
 
-### 27.3 Viewing Your Plan
+- A **free trial** needs no card. If you do not subscribe before it ends, the workspace becomes read-only
+- The **free Listing** has no end date. It gives you a public page and booking requests, and nothing else
+- From a Listing you can start **one** free trial of a paid plan
 
-1. Go to **Settings → Plans**
-2. The current tier, seat limits, and renewal date are shown
-3. Usage against each limit is displayed alongside
+### 27.6 Licence Keys
 
-**Seat Limits:**
-- Maximum providers
-- Maximum users
-- Maximum patient records
-
-⚠️ **Warning:** Reaching a seat limit blocks new records of that type until seats are freed or the plan is upgraded.
-
-### 27.4 Changing Your Plan
-
-1. Go to **Settings → Plans**
-2. Click **Change Plan**
-3. Select the new tier
-4. Review what is gained or lost
-5. Confirm
-
-Upgrades take effect immediately. Downgrades take effect at the end of the current billing period, and modules dropped by the new tier become unavailable at that point — the data is retained.
-
-### 27.5 License Keys (On-Premises)
-
-On-premises and customer-cloud deployments are activated with a license key.
-
-**Activating a License:**
-
-1. Go to **Settings → Plans → License**
-2. Paste the license key
-3. Click **Activate**
-4. The tier, seat limits, and validity period are applied
-
-**License Properties:**
-- Plan tier
-- Maximum providers, users, and patients
-- Valid-from and valid-until dates
-- Activation status
-
-**Validity:**
-
-The system checks the license on startup and periodically thereafter. An expired license restricts the platform to read-only access until renewed — no data is deleted.
-
-Administrators can generate, activate, and revoke license keys from the same screen where the deployment permits it.
-
-### 27.6 Deployment Options
-
-| Deployment | Description |
-|------------|-------------|
-| **AureonCare Cloud** | Fully managed, hosted by AureonCare |
-| **Customer Cloud** | Deployed into your own cloud account via Docker or Helm |
-| **On-Premises** | Deployed on your own servers, license-key activated |
-
-Self-hosted deployments ship with Docker images, Helm charts, CI/CD pipeline templates, and an update agent that applies releases on a schedule you control.
-
-### 27.7 Self-Service Signup & Domain Joining
-
-**🆕 NEW IN V1.4**
-
-#### Starting a New Practice
-
-1. Go to `/signup`
-2. Choose a subscription tier
-3. Enter practice name, your name, and your email address
-4. Apply a coupon code if you have one — the discount is shown before you pay
-5. Continue to Stripe Checkout and complete payment
-6. Your workspace, subscription, and administrator account are created automatically
-
-✅ **Note:** Nothing is created until payment succeeds. If you close the browser tab after paying, your workspace is still created — check your email for the sign-in link.
-
-⚠️ **Warning:** Card details are entered on Stripe's own page and never pass through AureonCare.
-
-#### Claiming Your Email Domain
-
-Claiming a domain lets colleagues sign themselves up with their work address instead of waiting for an invitation.
-
-**To claim a domain:**
-
-1. Go to **Settings → Access → Team Access**
-2. Click **Claim Domain**
-3. Enter the domain, for example `yourpractice.com`
-4. The system gives you a DNS TXT record
-5. Add that record to your domain's DNS settings
-6. Return and click **Verify** — verification confirms you control the domain
-
-⚠️ **Warning:** Public mailbox providers such as `gmail.com`, `outlook.com`, or `yahoo.com` cannot be claimed. A domain can only be claimed by one practice.
-
-**Join Policy:**
-
-| Policy | What happens when a colleague signs up |
-|--------|----------------------------------------|
-| **Request approval** (default) | Account created as *pending*; an administrator must approve it |
-| **Auto-join** | Account is activated immediately |
-
-💡 **Tip:** Leave the policy on *Request approval*. A claimed domain is not a staff list, and for a clinical system a person should decide who gets in.
-
-#### Approving Pending Joiners
-
-1. Go to **Settings → Access → Team Access**
-2. Open the **Pending Requests** queue
-3. Review the name, email address, and how the address was verified
-4. Click **Approve** or **Reject**
-
-⚠️ **Warning:** Rejecting blocks the account rather than leaving it pending, so it cannot be approved later by mistake.
-
-✅ **Note:** Two proofs are required before anyone can join this way — your practice must have proven it controls the *domain*, and the joiner must have proven they control the *address*. Neither alone is enough.
+On-premises installations run on a licence key issued by AureonCare. It sets the plan, the limits and the end date. Ask support when you need a new one.
 
 ---
 
@@ -6080,22 +2937,18 @@ The thread updates for every participant. Patients are notified by email, and by
 
 ### 28.5 Attachments
 
-**Sending an attachment:**
+1. Click **Attach a file** in the message box. Files can be up to 5 MB each, five per message
+2. If the conversation is about a patient, choose where the document goes:
 
-1. Click the paperclip in the message composer
-2. Choose the file
-3. Send
+| Choice | What happens |
+|---|---|
+| **Records** | Filed under Patient Records, visible in the chart and the portal |
+| **Request** | Filed under Forms Requested. The patient must open and acknowledge it |
+| **Chat** | Stays in this conversation only |
 
-**Filing a patient's attachment into the chart:**
+3. Click **Send message**
 
-1. Open the message containing the document
-2. Click **File to Chart** on the attachment
-3. Choose the record type and add a description
-4. Confirm
-
-The document is added to the patient's records and stays visible in the message thread.
-
-💡 **Tip:** File clinically relevant documents promptly. A document that lives only in a message thread is easy to miss when someone later reads the chart.
+Documents a patient sends are added to their records for your team to review. Every attachment is scanned first; one that looks suspicious is held for an administrator.
 
 ### 28.6 Patient View
 
@@ -6133,247 +2986,130 @@ They cannot:
 
 ## 29. Mobile App
 
-**🆕 NEW IN V1.4** — Available for iOS and Android
+### 29.1 Getting Started
 
-AureonCare ships native mobile apps for both staff and patients. They are real native applications sharing the platform's API, not a wrapped website.
+One app serves patients and staff. It opens the right screens for your account.
 
-### 29.1 Installing
+✅ **Note:** The app is being prepared for the App Store and Google Play. Until it is listed there, ask your practice how to install it.
 
-1. Search for **AureonCare** in the App Store (iOS) or Google Play (Android)
-2. Install and open the app
-3. Enter the practice URL if prompted
-4. Sign in with the same email and password you use on the web
+1. Open the app. If your practice runs its own server, tap **Change server** and enter the address
+2. Sign in with your password, Google or Microsoft
+3. If your practice requires two-factor authentication, enter your code or set it up on screen
+4. Allow Face ID, Touch ID or fingerprint to unlock it faster next time
+5. Allow notifications
 
-The app chooses the right experience automatically based on your account — you do not pick "staff" or "patient".
+### 29.2 For Patients
 
-### 29.2 Signing In & Security
+| Where | What you can do |
+|---|---|
+| **Home** | See your next visit and anything waiting for you |
+| **Visits** | See, move or cancel visits, join a video call, add a visit to your calendar |
+| **Book** | Book a visit |
+| **Messages** | Write to your care team and send photos |
+| **More** | Records and forms, bills and payments, sick notes, profile, find a practice; also classes, membership, meal plan, food diary and privacy when your practice uses them |
 
-**Biometric Unlock:**
+**Food diary:** search for a food or scan its barcode, then add the amount and a photo. **Save** keeps a copy of your own documents on your phone.
 
-1. Sign in with your password once
-2. When prompted, enable **Face ID**, **Touch ID**, or **fingerprint unlock**
-3. Subsequent launches unlock biometrically
+### 29.3 For Staff
 
-Credentials are held in the device's secure hardware store (iOS Keychain / Android Keystore).
+| Tab | What you can do |
+|---|---|
+| **Today** | Your day, and approvals waiting |
+| **Schedule** | Appointments |
+| **Messages** | Colleagues and patients |
+| **Patients** | Look someone up, open the chart, add a quick note, record a visit |
+| **Tasks** | Your open tasks |
+| **More** | Approvals, waitlist, recalls due, invoices and payments, camps, forms, two-factor, switch practice |
 
-**Two-Factor Authentication:**
+A **tablet** has room for more tabs. Clinicians also get Chart and Orders, the front desk gets Camps and Billing, and administrators get Chart, Billing and Practice.
 
-If your account has 2FA enabled, the app asks for your authenticator code at sign-in exactly as the web app does.
+### 29.4 Taking Payments on the Phone
 
-**Automatic Sign-Out:**
+Open **More → Invoices and payments**, choose an invoice, and take cash, a cheque, a transfer or a card. Cards work with a Stripe card reader or **Tap to Pay**.
 
-The app signs you out if the server rejects your stored credential — for example after a password change or an administrator disabling the account.
+Tap to Pay on iPhone needs Apple's approval for the app and is not available yet. Your practice must have finished **Settings → Card payments**.
 
-⚠️ **Warning:** Enable a device passcode and biometric lock. An unlocked phone with the app installed is an unlocked chart.
+### 29.5 Deleting Your Account
 
-### 29.3 Staff App
+You can delete your own account in the app from your profile. The practice keeps the medical record.
 
-**Tabs on a phone:**
+### 29.6 Problems
 
-| Tab | What it shows |
-|-----|---------------|
-| **Schedule** | Today's appointments, with the ability to open each one |
-| **Patients** | Patient search and chart summary |
-| **Orders** | Lab and prescription orders |
-| **Billing** | Claims and payment status |
-| **More** | Messages, settings, sign out |
-
-**Additional tablet tabs:**
-
-On a tablet the app adds the workflows that need more room:
-- **Encounter capture** — document a visit
-- **Orders** with multi-select pickers
-- **Revenue cycle** with side-by-side context
-
-### 29.4 Patient App
-
-| Tab | What it shows |
-|-----|---------------|
-| **Home** | Next appointment, recent activity, outstanding forms |
-| **Visits** | Upcoming and past appointments |
-| **Records** | Medical records, prescriptions, results |
-| **Messages** | Secure messages with the practice |
-| **More** | Profile, notification settings, sign out |
-
-### 29.5 Responsive Layout
-
-The app measures the window width live rather than assuming a device type:
-
-- **Under 600dp** — phone layout, screens stack
-- **900dp and above** — tablet layout, list and detail side by side
-
-This matters for iPad Split View and Android foldables, which change size while the app is running.
-
-### 29.6 Push Notifications
-
-Enable notifications when first prompted, or later in your device settings.
-
-You will be notified for:
-- New secure messages
-- Appointment reminders
-- Appointment changes and cancellations
-- Lab results (patients)
-- Task assignments (staff)
-
-Notification preferences follow the same settings as email and WhatsApp — see Section 18.
-
-### 29.7 Camera Capture
-
-1. Open a message thread
-2. Tap the camera icon
-3. Take the photo
-4. Review and send
-
-The photo is encrypted and attached to the message. Staff can file it into the patient's chart.
-
-💡 **Tip:** This is the fastest way for a patient to send an insurance card, a rash photo, or a home reading.
-
-### 29.8 Troubleshooting
-
-| Problem | Fix |
-|---------|-----|
-| **Cannot sign in** | Confirm the practice URL, and that your account works on the web |
-| **Biometric unlock stopped working** | Sign in with your password; the stored credential is cleared when it is rejected |
-| **No notifications** | Check notification permission in device settings, then your in-app preferences |
-| **Data looks stale** | Pull down to refresh |
-| **Signed out unexpectedly** | Your session hit the idle timeout, or an administrator changed your account |
+| Problem | What to do |
+|---|---|
+| Cannot sign in | Check the server address, then try the web version |
+| Biometric unlock stopped working | Sign in with your password once |
+| No notifications | Allow them in the phone's settings, then check your choices in the app |
+| A tab is missing | Your role, plan or practice does not use it |
 
 ---
 
 ## 30. Account Security
 
-**🆕 NEW IN V1.4**
+### 30.1 Setting Up Two-Factor Authentication
 
-### 30.1 Two-Factor Authentication (2FA)
+Two-factor authentication (2FA) asks for a code from your phone as well as your password. It is required in every new practice, and an administrator can require it in older ones.
 
-Two-factor authentication asks for a 6-digit code from your phone in addition to your password. It is the single most effective protection for an account that touches patient data.
+**When you are asked at sign-in**
 
-#### Enrolling
+1. Enter your email and password, or choose Google or Microsoft
+2. Install an authenticator app, such as Google Authenticator, Microsoft Authenticator, 1Password or Authy
+3. Scan the QR code, or type the key shown
+4. Enter the 6-digit code
+5. Save your **recovery codes**, tick **I have saved my recovery codes** and click **Continue**
 
-1. Open **User Profile → Security**
-2. Click **Enable Two-Factor Authentication**
-3. Scan the QR code with an authenticator app, **or** type the setup key shown beneath it
-4. Enter the 6-digit code your app displays
-5. Click **Verify**
-6. **Save your ten recovery codes** — they are shown only once
+The set-up screen lasts 10 minutes. If it runs out, sign in again.
 
-✅ **Note:** 2FA switches on only after a code from your app verifies. An abandoned setup cannot lock you out.
+**When it is optional:** open **My profile → Security** and follow the same steps.
 
-**Supported authenticator apps:** Google Authenticator, Microsoft Authenticator, Authy, 1Password, Bitwarden, or any app supporting TOTP.
+### 30.2 Recovery Codes
 
-#### Recovery Codes
+Each code signs you in **once** if you do not have your phone. They are shown one time only.
 
-- Ten codes are issued when you enrol
-- Each works **once**
-- Use one in place of an authenticator code if you lose your phone
-- They are stored hashed — AureonCare cannot show them to you again
+- Keep them in a password manager or on paper, away from the phone
+- **New recovery codes** makes a new set and cancels the old one
+- If you lose the phone **and** the codes, ask a practice administrator to reset your 2FA (Settings → User Management → **Reset 2FA**). The only administrator? Email support@aureoncare.tech
 
-⚠️ **Warning:** Save your recovery codes somewhere safe and offline **before** leaving the enrolment screen. Losing both your phone and your recovery codes means an administrator must reset your access.
+**Resetting a colleague's 2FA (administrators).** Confirm who is asking (in person, or call a number you already have). Then Settings → User Management → **Reset 2FA** next to the person, choose why (lost or stolen phone, new or replaced phone, locked out, security concern, other), write the reason (at least 10 characters) and click **Reset 2FA**. Their app and recovery codes stop working, they are signed out everywhere and emailed, and they set 2FA up again at their next sign-in if the practice requires it. Every reset is kept with who, when and why, and is in the Audit Log; it cannot be edited. You cannot reset your own 2FA this way.
 
-**Regenerating recovery codes:**
+To turn 2FA off you need your password **and** a current code. If your practice requires it, you cannot turn it off.
 
-1. Go to **User Profile → Security**
-2. Click **Regenerate Recovery Codes**
-3. Enter a current authenticator code
-4. Save the new set — the old set stops working immediately
+### 30.3 Rules for the Whole Practice
 
-#### Signing In With 2FA
+In **Settings → Team access & security**, an administrator can set:
 
-1. Enter your email and password
-2. Enter the 6-digit code from your authenticator app
-3. If you cannot reach your phone, click **Use a recovery code** and enter one
+| Setting | What it does |
+|---|---|
+| **Sign out after inactivity** | Between 5 and 1440 minutes. 30 minutes applies if you never set it |
+| **Require two-factor authentication** | Everyone sets it up at their next sign-in. New practices always have this on |
+| **Email domain** | Lets colleagues join with a work address, after you prove you own the domain |
+| **New signups** | Need approval, Join immediately, or Not allowed |
 
-#### Turning 2FA Off
+### 30.4 Locked Accounts
 
-1. Go to **User Profile → Security**
-2. Click **Disable Two-Factor Authentication**
-3. Enter **both** your password and a current authenticator code
-4. Confirm
+Four wrong passwords or codes lock an address for 15 minutes. It then unlocks by itself. To unlock someone sooner, open **Settings → User Management** and click **Unlock**, or **Unlock now** in a patient's portal panel. Resetting the password also unlocks it.
 
-⚠️ **Warning:** Being signed in is deliberately not enough to remove your second factor — that is exactly what someone holding a stolen session would try to do.
+### 30.5 Letting Colleagues Join by Work Email
 
-#### Requiring 2FA Practice-Wide
+1. In **Team access & security**, enter your domain and click **Claim domain**
+2. Add the TXT record shown to your domain's DNS settings
+3. Verify the domain
+4. Choose the role for new people and whether they need approval
 
-Administrators can require 2FA for every account.
+Free mail domains such as gmail.com cannot be claimed. Keep **Need approval** on: a work address does not prove someone should see patient records.
 
-1. Go to **Settings → Access → Team Access**
-2. Enable **Require two-factor authentication**
-3. Save
+### 30.6 What Is Recorded
 
-⚠️ **Warning:** The setting is refused while any administrator still lacks a second factor, and the error names them. Enabling it otherwise would lock the person enabling it out of their own practice at the next sign-in.
+Sign-ins, changes, exports and **every time a patient record is opened** are written to the audit log. It records what was opened, not what it said, and nobody can edit or delete it. Only administrators can read it, under **Settings → Audit Logs**.
 
-💡 **Tip:** Have every administrator enrol first, then switch the requirement on, then give staff a deadline to enrol.
+### 30.7 Checklist for Administrators
 
-### 30.2 Passwords
-
-**Requirements (updated in V1.4):**
-- Minimum **12 characters**
-- Mix of upper case, lower case, digits, and symbols
-
-**Changing your password:**
-
-1. Go to **User Profile → Security**
-2. Click **Change Password**
-3. Enter your current password, then the new one twice
-4. Click **Save**
-
-**Best practice:**
-- ✅ Use a password manager and a unique password per system
-- ✅ Change it immediately if you suspect exposure
-- ❌ Don't reuse a password from another system
-- ❌ Don't share credentials, ever — audit entries are attributed to the account that acted
-
-### 30.3 How Sessions Are Protected
-
-You do not need to configure any of this, but it is worth knowing:
-
-- Your session is held in a protected browser cookie that page scripts cannot read, so a malicious script cannot steal it
-- Requests carry a second token that proves they came from the real application
-- Sessions expire after a period of inactivity, enforced on the server
-- Signing out invalidates the session immediately — it cannot be replayed
-- Google and Microsoft sign-in use an exchange completed by the server, so no third-party token is exposed to the browser
-
-### 30.4 What Gets Audited
-
-🆕 **EXPANDED IN V1.4:** The audit trail now records reads as well as changes.
-
-**Recorded:**
-- Who signed in, when, and from what address
-- Every create, edit, and delete
-- **Every read of patient data** — who opened which chart, record, prescription, lab order, or diagnosis
-- Permission and role changes
-- Export and backup operations
-
-**Not recorded:**
-- The patient data itself. Entries record *what* was accessed, never the content returned — an audit trail that copied the data would become a second place to leak it.
-
-**Immutability:**
-
-Audit entries cannot be edited or deleted by anyone, including administrators. This is enforced by the database, not by application permissions.
-
-To review: **Settings → System → Audit Logs**. See Section 19 for filtering and export.
-
-### 30.5 Data Protection
-
-| Protection | What it covers |
-|------------|----------------|
-| **Encryption in transit** | Everything between your browser or phone and the server |
-| **Encryption at rest** | The database, plus message bodies and attachments encrypted separately |
-| **Encrypted backups** | Backups containing patient data are encrypted before leaving your infrastructure |
-| **Rate limiting** | Repeated failed sign-ins are throttled and the account is temporarily locked |
-| **Send quotas** | Per-recipient limits on email and WhatsApp, so a fault cannot flood a patient |
-
-### 30.6 Security Checklist for Administrators
-
-- ✅ Require 2FA for all accounts, administrators first
-- ✅ Set an idle session timeout appropriate to your setting — shorter for shared workstations
-- ✅ Review the pending-joiner queue regularly; reject anything unexpected
-- ✅ Review user accounts quarterly and disable leavers the day they leave
-- ✅ Check audit logs for unusual access patterns
-- ✅ Confirm backups are running and encrypted
-- ✅ Keep the claimed-domain join policy on *Request approval*
-- ❌ Don't share administrator accounts
-- ❌ Don't leave departed staff accounts active "just in case"
+- ✅ Keep two administrators, so one can unlock the other
+- ✅ Check that everyone has saved their recovery codes
+- ✅ Remove people on the day they leave
+- ✅ Look at join requests and held files every week
+- ✅ Shorten the inactivity limit on shared computers
+- ❌ Never share an account. The audit log cannot tell two people apart
 
 ---
 
@@ -6508,65 +3244,33 @@ Two distinct reports:
 
 ## 32. Locations
 
-**🆕 NEW IN V1.5** — Found under **Settings → Practice → Locations**
+### 32.1 Types of Location
 
-Until this release AureonCare assumed one implicit place. Locations makes sites explicit, which is what multi-branch practices, departments, and anything held off-site need.
-
-### 32.1 Location Types
-
-| Type | Use For |
-|------|---------|
-| **Clinic** | A permanent site your practice operates |
-| **Camp** | A venue used for an outreach event (see Section 31) |
-| **Mobile** | A vehicle or travelling service |
-| **Partner** | A site operated by someone else where you deliver care |
+| Type | Use it for |
+|---|---|
+| **Clinic** | A permanent site |
+| **Camp venue** | An outreach event |
+| **Mobile unit** | A vehicle or travelling service |
+| **Partner premises** | A site run by someone else |
 
 ### 32.2 Adding a Location
 
-1. Go to **Settings → Practice → Locations**
-2. Click **+ New Location**
-3. Enter the details:
-
-| Field | Description |
-|-------|-------------|
-| **Name** | What the site is called |
-| **Type** | Clinic, Camp, Mobile or Partner |
-| **Address** | Street address |
-| **City** | City or town |
-| **Phone** | Site contact number |
-| **Time Zone** | The site's local time zone |
-| **Primary Site** | Whether this is the practice's main site |
-
+1. Go to **Settings → Locations** and click **Add site**
+2. Enter the name, type and time zone
+3. Add the address, phone, email and notes
 4. Click **Save**
 
-✅ **Note:** Exactly one location is the primary site. Marking a different site primary moves the flag rather than creating a second one. Your existing clinic details became the primary site automatically when you upgraded.
+One site is always the **primary site**. Anything without a site belongs to it. To change it, click **Make primary site**. Your plan sets how many locations you can have.
 
-### 32.3 What Carries a Location
+### 32.3 Closing a Location
 
-Once sites exist, these records can each name one:
+Choose **Deactivate site** when a site closes. It stays on old records and can be switched on again. **Delete site** cannot be undone; the records that used it keep everything except the site's name.
 
-- **Appointments** — where the appointment takes place
-- **Provider availability** — which site a clinician works from, and when
-- **Working hours** — opening hours per site
-- **Inventory stock movements** — which site stock moved at
+### 32.4 Best Practices
 
-A record without a location is still valid; the field is optional everywhere.
-
-### 32.4 Removing a Location
-
-1. Open the location
-2. Click **Delete**
-3. Confirm
-
-⚠️ **Note:** Deleting a site never deletes history. Appointments, stock movements and availability that referenced it simply lose the location reference; the records themselves stay intact.
-
-### 32.5 Best Practices
-
-- ✅ Create a location before scheduling anything at it
-- ✅ Set the time zone correctly — appointment times depend on it
-- ✅ Use **Camp** type for outreach venues rather than creating a permanent clinic
-- ✅ Keep the primary site pointing at your main place of business
-- ❌ Don't delete a site to "clean up" — mark it inactive if it may return
+- ✅ Set the right time zone, because appointment times depend on it
+- ✅ Add a site before you schedule anything there
+- ✅ Choose which sites are shown to the public under Practice Profile
 
 ---
 
@@ -6709,7 +3413,7 @@ Before anything is sent to a provider, identifying details are **replaced with p
 - An auditor can see exactly which values were substituted
 - Requests are logged under the **AI** module in the audit trail
 
-### 34.4 The Twelve Features
+### 34.4 The Thirteen Features
 
 Each can be switched on or off independently, with its own provider and model.
 
@@ -6736,6 +3440,7 @@ Each can be switched on or off independently, with its own provider and model.
 |---------|--------------|
 | **Message Drafts** | Drafts a reply to a patient message |
 | **No-Show Prediction** | Flags appointments at risk of a no-show |
+| **Recall Outreach** | Suggests who to contact first and drafts the message |
 | **Inventory Forecast** | Projects stock needs |
 | **Camp Summaries** | Summarises a medical camp's outcomes |
 | **Help Assistant** | Answers questions about using AureonCare |
@@ -6754,7 +3459,7 @@ The screen shows, per feature:
 - Actual **usage** so far this month
 - Any **limit** you have set
 
-💡 **Tip:** Turn on one feature, watch the cost and the review queue for a week, then decide about the next. Switching all twelve on at once makes both the bill and the queue hard to reason about.
+💡 **Tip:** Turn on one feature, watch the cost and the review queue for a week, then decide about the next. Switching everything on at once makes both the bill and the queue hard to reason about.
 
 ### 34.6 The Review Queue
 
@@ -6848,8 +3553,8 @@ The Directory lets a practice publish a plain public page and, if it chooses, be
 
 **To consent (as a provider):**
 
-1. Go to your own profile
-2. Open **Directory listing**
+1. Click your avatar and open **My profile**
+2. Open **Practice profile listing**
 3. Choose what to show: specialties, a short bio, languages, a photo
 4. Read and accept the consent text
 5. Save
@@ -6969,20 +3674,338 @@ Figures are scoped to the practice you are in, not the platform:
 
 ---
 
-## Appendix A: Keyboard Shortcuts
+## 37. Specialty Clinical Tools
 
-**Global Shortcuts:**
-- `Ctrl + /` - Open search
-- `Ctrl + K` - Quick navigation
-- `Esc` - Close modal/panel
-- `Ctrl + S` - Save (when in edit mode)
+### 37.1 Switching Tools On
 
-**Navigation:**
-- `Ctrl + 1` - Go to Dashboard
-- `Ctrl + 2` - Go to Patients
-- `Ctrl + 3` - Go to Appointments
-- `Ctrl + 4` - Go to EHR
-- `Ctrl + N` - Create new record (context-dependent)
+These tools follow the specialties you chose in **Settings → Practice Setup**. Add the specialty and the chart tab appears.
+
+### 37.2 Dental Chart
+
+1. Open the patient's **Dental Chart** tab and click one or more teeth. FDI numbers are shown with Universal numbers below
+2. Choose the type: Condition found, Existing work, Planned treatment or Treatment done today
+3. Pick the condition or work, the surfaces, and CDT codes with a fee
+4. Save
+
+The **Treatment plan** lists planned work. Click **Mark done** when it is finished, then **Invoice selected** or **Dental claim (837D)**.
+
+### 37.3 Gum Chart
+
+1. Open **Gum Chart** and click **New gum chart**
+2. For each tooth enter depth and recession at six points, bleeding, plaque, mobility and furcation
+3. Click a tooth number to mark it missing
+4. Save
+
+The summary compares mean depth, deep sites, bleeding and plaque with the last exam.
+
+### 37.4 Body Chart and Photos
+
+1. Open **Body Chart** and click a region, front or back
+2. Enter the finding, size, severity (0-10) and notes, then click **Add finding**
+3. Open **Photos** to add a dated photo
+4. Compare two photos side by side or on top of each other
+5. Click **Mark resolved** when it has gone
+
+Photos are encrypted and never shown in the portal.
+
+### 37.5 Imaging
+
+1. Open **Imaging** and click **Upload image**: JPEG, PNG or DICOM
+2. Enter the type, date and the teeth or body site, then click **Save to record**
+3. Open an image to zoom, rotate, change the brightness or measure
+4. Tick two images to **Compare** them
+5. Write the **Report / findings** and save
+
+A DICOM file is opened in your browser and a viewing copy is stored. Keep the original in your imaging system. There is no direct link to X-ray sensors.
+
+### 37.6 Outcome Measures
+
+Send a questionnaire from **Forms**. It is scored when the patient submits it, and the **Outcome Measures** tab shows the trend.
+
+| Area | Questionnaires |
+|---|---|
+| Depression and anxiety | PHQ-9, GAD-7, EPDS (after childbirth) |
+| Trauma, distress and wellbeing | PCL-5, K10, WHO-5 |
+| Alcohol | AUDIT |
+| Pain and function | Pain rating, PSFS |
+
+⚠️ **Warning:** PHQ-9 and EPDS include a question about self-harm. A positive answer raises an alert in the chart. Agree in your practice who acts on it, and how quickly.
+
+### 37.7 Psychotherapy Notes
+
+For mental-health practices. These private process notes belong to the person who wrote them. They are encrypted, kept apart from the medical record and never shown to colleagues, the portal, exports or the AI. Put anything others need for care in the normal notes.
+
+### 37.8 Medication Monitoring
+
+For psychiatry. A monitoring plan starts when you prescribe **clozapine, lithium, valproate, carbamazepine or an antipsychotic**.
+
+- The **Monitoring** tab shows the checks due and lets you enter results
+- Results outside the range are marked amber or red
+- **Clinical → Medication monitoring** lists everyone with a red result or an overdue check
+- Prescribers get one email a day about new ones, without patient details
+
+You can set different ranges for a single patient. The built-in schedules are a starting point: check them against your own protocol.
+
+### 37.9 Meal Plans and Food Diary
+
+1. Open **Meal Plans** and click **New meal plan**
+2. Enter the title, number of days, goal and targets
+3. Search for foods and add them to each day and meal, in grams or servings
+4. Check the daily average and the allergy warnings
+5. Print it, or tick **Shared in the portal**
+
+Foods come from the built-in list, your own foods or the USDA database. Patients keep a **food diary** in the portal or the app. You review it in the chart and leave comments, shared or private.
+
+### 37.10 Homeopathy: Remedies and Repertory
+
+**Clinical → Remedy library** lists remedies. **Clinical → Repertory** lists rubrics with graded remedies, in English and German; you can add your own. In the chart, the **Remedies** tab lets you compare rubrics and record what you prescribe.
+
+AureonCare makes no claim about how well complementary therapies work.
+
+### 37.11 Herbal Formulas
+
+Build a formula in the chart, check its doses and cautions, finalise it, then dispense and label it. The full steps are in the Herbal Formulas guide.
+
+### 37.12 Before You Rely on Them
+
+Starter forms, codes, schedules and herb data were prepared by AureonCare's team and have **not had clinical review**. Check them against your own protocols first.
+
+---
+
+## 38. Taking Payments
+
+### 38.1 Quotes and Invoices
+
+1. Go to **Billing → Quotes & Invoices** and click **New Invoice**
+2. Choose the patient and the due date
+3. Add items, linked to a service or diagnosis if useful
+4. Add a discount, coupon code or tax rate
+5. Set the status to **Sent** and click **Create Invoice**
+
+A quote becomes an invoice with **Convert to Invoice**. Member prices, included sessions and paid deposits are taken off automatically.
+
+Each invoice also offers a **PDF**, a **superbill** the patient can send to their insurer, and a yearly **patient statement**.
+
+### 38.2 Setting Up Card Payments
+
+1. An administrator opens **Settings → Card payments**
+2. Choose the country your practice is registered in. It cannot be changed later
+3. Connect or open a **Stripe** account and complete Stripe's questions
+
+Payments go to your own Stripe account. The payment page shows only the invoice number and the amount, never the care given.
+
+### 38.3 Taking a Payment
+
+| Method | How |
+|---|---|
+| **Card, by link** | Click **Pay link (card)** on the invoice and send it |
+| **Card, in the portal** | The patient pays under **Bills** |
+| **Card, in person** | Use a Stripe card reader or Tap to Pay in the mobile app |
+| **Cash, cheque or bank transfer** | Open **Payments** on the invoice and click **Record payment**. A cheque needs its number |
+| **Gift voucher** | Use **Take a voucher as payment** |
+
+You can record part of the amount. The balance stays open.
+
+**Mistakes:** use **Void (recorded in error)** with a reason for cash, cheque and transfer. Refund card payments in your **Stripe dashboard**.
+
+### 38.4 Saved Cards and Autopay
+
+Patients save a card and switch on autopay themselves, after agreeing to a short text. Each sent invoice is charged on its due date.
+
+| Attempt | When |
+|---|---|
+| First | On the due date |
+| Second | 1 day later |
+| Third | 3 days after that |
+| Last | 7 days after that |
+
+The patient is told each time. A lost, stolen or expired card is not retried, and nor is a payment the bank wants the patient to confirm. After the last try the invoice stays open.
+
+### 38.5 Memberships
+
+**Create a plan**
+
+1. Go to **Billing → Memberships** and click **New plan**
+2. Enter the price and whether it is billed each month, quarter or year
+3. Set the sessions included, the discount on other services, a joining fee and a minimum term
+4. Tick **Patients can join in the portal** if you want
+5. Click **Save plan**
+
+**Enrol a patient** from the **Membership** tab in the chart. Bill by invoice each period, or by card automatically. Completed visits count against the included sessions.
+
+Retiring a plan stops new members; existing ones keep it.
+
+### 38.6 Gift Vouchers
+
+**At the desk:** go to **Billing → Gift vouchers**, click **Sell a voucher**, and take the payment now or put it on an invoice. The code looks like *GV-XXXX-XXXX*.
+
+**Online:** switch on **Sell gift vouchers on my public page**, then set the amounts, validity and terms. You need card payments and a public practice page.
+
+**To use one:** enter the code, choose the invoice and click **Pay with voucher**. What is left stays on the voucher.
+
+💡 **Tip:** Rules on expiry dates differ between countries. Check yours before you set one.
+
+---
+
+## 39. Connected Services
+
+### 39.1 What You Can Connect
+
+Integrations need the Enterprise or On-Premises plan. Only an administrator can change them, and you see only what applies in your country.
+
+| Service | Region | What it does | Status |
+|---|---|---|---|
+| **Zoom, Google Meet, Teams, Webex** | All | Video visits | Connect your account |
+| **Stripe** | Where Stripe operates | Card payments | Connect your account |
+| **Google Calendar, Google Drive, OneDrive** | All | Calendar sync (Google) and backups | Connect your account |
+| **Twilio, Vonage** | All | SMS reminders | Connect your account |
+| **WhatsApp Business** | Not US | Messages from your own number | Connect your account |
+| **Deepgram, Whisper-compatible** | All | Visit recording to text | Connect your account |
+| **AI providers** | All | The AI Suite | Bring your own key |
+| **Optum, Availity, SSI Group** | US | Claims, eligibility, status and ERAs | Needs a contract and credentials |
+| **Surescripts** | US | Electronic prescriptions | Needs certification and an account |
+| **Labcorp** | US | Lab orders | Needs Labcorp's onboarding |
+| **National e-prescribing** | Europe | Electronic prescriptions | Needs onboarding in each country |
+| **FHIR** | All | Exchanging records with other systems | See FHIR Resources and Tracking |
+
+### 39.2 US Clearinghouses, Surescripts and Labcorp
+
+1. Sign up with the vendor and get your credentials
+2. Go to **Settings → Integrations** and open the vendor
+3. Enter the details, choose the test environment first, and switch it on
+4. Click **Test**, then try one real transaction before you rely on it
+
+Also fill in the **NPI** in Practice Settings, each prescriber's own identifiers in User Management, and the **Electronic Payer ID** of each payer.
+
+### 39.3 Electronic Prescribing in Europe
+
+Connections are built for Germany, France, Italy, Spain, Portugal, Sweden and England (NHS), plus a general FHIR gateway.
+
+1. Go to **Settings → E-prescribing (Europe)**
+2. Choose the country and start with **Sandbox (test)**. Without a service address, nothing leaves AureonCare
+3. Enter the details from your national service and click **Test connection**
+4. Change to **Production** only after your onboarding is complete
+
+⚠️ **Note:** No country is live yet. Each one needs its own registration, certificates or cards. Prescribers sign with their own card or e-ID; AureonCare never holds signing keys.
+
+### 39.4 Speech-to-Text
+
+1. Go to **Settings → Speech-to-text**
+2. Choose **Deepgram** or an **OpenAI-compatible (Whisper)** service, including one you host yourself
+3. Enter the key, switch on **Use this account** and save
+
+US practices need a Business Associate Agreement with the provider first.
+
+---
+
+## 40. Importing Data
+
+### 40.1 Importing a File
+
+Only administrators can import.
+
+1. Go to **Settings → Import Data**
+2. Download the template for what you want to import, as CSV or Excel. One workbook holds all of them
+3. Fill it in. Keep the column names; columns marked * are required
+4. Choose the file. AureonCare checks every row and saves nothing yet
+5. Fix the problems listed by row and column, then choose the file again
+6. Click **Import**
+
+An import is **all or nothing**: if one row has a problem, no rows are saved.
+
+### 40.2 Import in This Order
+
+| Order | What | Matched on |
+|---|---|---|
+| 1 | Suppliers | Name |
+| 2 | Products & stock | SKU |
+| 3 | Services with prices | Name |
+| 4 | Insurers | Payer ID |
+| 5 | Patients | MRN |
+| 6 | Appointments | Patient and start time |
+
+- Importing the same file twice adds nothing twice
+- Empty cells never erase what you already have
+- **Opening stock** is set only when a product is created
+- Up to 5,000 rows per file
+- Imported patients are not invited to the portal. Invite them when you are ready
+
+### 40.3 Removing Sample Data
+
+If you started with sample data, this page shows it and removes it with one click. Your own records are not touched.
+
+### 40.4 Importing from Another System
+
+Create an API key on the same page to send data on a schedule. The key can only import; it cannot read records. Copy it straight away, because it is shown once. **Revoke** a key you no longer use.
+
+### 40.5 Best Practices
+
+- ✅ Try ten rows before you send ten thousand
+- ✅ Remove sample data before you add real patients
+- ✅ Write dates as YYYY-MM-DD
+- ❌ Do not email patient spreadsheets. Delete them from your computer afterwards
+
+---
+
+## 41. File Security
+
+### 41.1 How Files Are Checked
+
+Every file that is uploaded, sent in a message or fetched from a clearinghouse is scanned inside AureonCare. Nothing is sent to an outside scanner.
+
+| Result | What happens |
+|---|---|
+| **Clean** | The file is delivered as usual |
+| **Held** | It waits in quarantine until an administrator decides |
+| **Refused** | It is not stored, and the sender is told |
+
+A file is refused if its type is not allowed in that place, or if its contents do not match its name.
+
+### 41.2 Reviewing Held Files
+
+1. Go to **Settings → File security** and open **Quarantine**
+2. Open the file's details: who sent it, where, and why it was held
+3. Add a note for the log
+4. Click **Release** if you are sure it is safe, or **Block** to delete it and refuse it in future
+
+⚠️ **Warning:** If you were not expecting the file, contact the sender another way before you release it.
+
+### 41.3 Setting the Policy
+
+Under **Policy**, choose which file types each area accepts, and whether to use the community malware rules and the list of known malware. The **Activity log** shows every decision and cannot be changed.
+
+---
+
+## 42. Privacy and Agreements
+
+### 42.1 Data Processing Agreement
+
+For practices under the GDPR. Go to **Settings → Data processing agreement**, read it, enter your practice's legal details and accept. The address you give receives 30 days' notice of any new subprocessor.
+
+### 42.2 Business Associate Agreement (US)
+
+US practices sign it when they sign up. See or renew it under **Settings → Business Associate Agreement**. You also need your own agreement with every AI, speech-to-text, SMS or video provider you connect that handles patient data.
+
+### 42.3 42 CFR Part 2 Records (US)
+
+For federally assisted substance use disorder programs. Switch it on under **Practice Settings → Practice options**.
+
+1. Open the patient's **42 CFR Part 2** tab
+2. Mark the whole patient as **Part 2 protected**, or tick **single entries**
+3. Click **Record consent**, or let the patient sign in the portal under **Privacy**
+4. Choose one consent for treatment, payment and operations, or a named recipient and purpose
+
+Protected records do not leave the practice in a claim, lab order, prescription or export without a consent or a recorded medical emergency. Every disclosure is listed. **Revoke** ends a consent from that moment.
+
+### 42.4 What AureonCare Does and What You Do
+
+AureonCare gives you access control, encryption, audit logs and agreements. **Software alone does not make a practice compliant.** You still need your own policies, staff training and risk assessments.
+
+---
+
+## Appendix A: Keyboard
+
+AureonCare has no shortcut keys of its own. Use **Tab** and **Shift + Tab** to move between fields, **Enter** to confirm and **Esc** to close help and some pop-up windows. Your browser's own shortcuts work as usual.
 
 ---
 
@@ -6991,7 +4014,7 @@ Figures are scoped to the practice you are in, not the platform:
 **AureonCare Support:**
 - Email: support@aureoncare.tech
 - Website: https://aureoncare.tech
-- Documentation: https://docs.aureoncare.tech
+- Documentation: the `/docs` page of your AureonCare address
 
 **Emergency Support:**
 - For medical emergencies: Call 911
@@ -7006,26 +4029,29 @@ Figures are scoped to the practice you are in, not the platform:
 
 ## Appendix C: System Limits
 
-**File Uploads:**
-- Maximum file size: 10 MB per file
-- Supported formats: PDF, JPG, PNG, DOCX, XLSX
-- Maximum files per record: 20
-
-**Data Limits:**
-- Patient records: Per subscription plan
-- Users: Per subscription plan
-- Appointments per day: Unlimited
-- Prescriptions per patient: Unlimited
-- Medical records per patient: Unlimited
-
-**Session Limits:**
-- Session timeout: 4 hours of inactivity
-- Patient portal session: 24 hours
-- Maximum concurrent sessions per user: 3
+| Limit | Value |
+|---|---|
+| Medical record upload by staff | 10 MB |
+| Medical record upload by a patient | 5 MB |
+| Message attachment | 5 MB each, up to 5 per message |
+| Public page photo | 2 MB, JPEG or PNG |
+| Import file | 5,000 rows |
+| Password | At least 12 characters |
+| Wrong passwords before a lock | 4, then locked for 15 minutes |
+| Sign-out after inactivity | 30 minutes unless changed (5 to 1440) |
+| Password reset link | 1 hour |
+| Portal invitation link | 14 days |
+| Sign-up confirmation link | 24 hours |
+| Providers, locations and storage | Set by your plan |
 
 ---
 
 ## Document Version History
+
+**Version 1.7** - December 2026
+- Rewrote Sections 2, 4 to 18, 20, 21, 24 to 27, 29, 30 and 32, and most of Section 19, from the application source code
+- Added Sections 37 to 42: specialty tools, payments, connected services, data import, file security, privacy and agreements
+- Removed descriptions of screens that do not exist (see Section 1.5)
 
 **Version 1.6** - November 2026 - Major Update with:
 - AI Suite: 12 features, bring-your-own-key across six providers, PHI placeholder
@@ -7064,7 +4090,7 @@ Figures are scoped to the practice you are in, not the platform:
 
 **Version 1.4** - September 2026 - Major Update with:
 - Secure Messaging between staff, and between the practice and its patients
-- Native mobile apps for iOS and Android, with biometric unlock and push notifications
+- Mobile app for iOS and Android (store listing in preparation), with biometric unlock and push notifications
 - Two-factor authentication (TOTP) with recovery codes and a practice-wide requirement option
 - Server-enforced idle session timeout, measured from last activity
 - Self-service practice signup through Stripe Checkout, with coupon support
@@ -7138,21 +4164,3 @@ Figures are scoped to the practice you are in, not the platform:
 *This manual is subject to updates. Please check for the latest version regularly.*
 
 *AureonCare - Empowering Healthcare Practices with Modern Technology*
-
-
----
-
-## Release notes — 22 November 2026: notifications, eligibility and claim checks
-
-### My notifications (Settings → My settings → My notifications)
-Every staff member chooses, for each notification their role receives, whether it arrives **in the app**, by **email** and/or by **WhatsApp**. Each switch saves at once; **All on / All off** works per channel. A channel you cannot receive yet (no email or mobile number on your profile) is shown greyed out with the reason. Patients choose theirs in the patient portal.
-
-### Checking a patient's insurance eligibility
-Open the patient's record (Insurance Information) or a claim and click **Check eligibility**. AureonCare asks the payer through your practice's clearinghouse and shows whether coverage is active on the date of service, the copay, deductible left, coinsurance, out-of-pocket left and the plan dates. If something is missing — the practice NPI, the payer's electronic ID, the patient's member ID — it tells you exactly what to add. An admin switches the clearinghouse connection on under Settings → Integrations → Optum.
-
-### Claim checks before submission
-Saving a claim shows a check; **Submit** on the Claims list checks the claim again before anything is sent.
-- **Errors** (red) must be fixed before the claim can be submitted — e.g. a missing member ID, a category ICD-10 code such as E11 instead of a billable one, a date past the payer's filing limit, a duplicate of another claim, coverage reported inactive.
-- **Warnings** (amber) can be submitted — e.g. eligibility not checked, prior authorisation not linked, the payer has no electronic ID.
-- **AI review** (purple, when switched on under Settings → Integrations → AI → Claim Scrubbing) lists likely denial reasons. Check before acting; it never blocks a claim.
-- An **admin or billing manager** can override errors with a reason when the payer has confirmed it will accept the claim; the name and reason are kept on the claim.

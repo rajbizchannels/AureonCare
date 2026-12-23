@@ -1,0 +1,800 @@
+{
+  "name": "W1 Ingest (LeadOcean to Twenty)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 7,
+              "triggerAtMinute": 30
+            }
+          ]
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Daily Schedule (disabled)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        200
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000011",
+              "name": "market",
+              "value": "EU",
+              "type": "string"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000012",
+              "name": "specialty",
+              "value": "dental",
+              "type": "string"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000013",
+              "name": "hqCountry",
+              "value": "=[\"GB\",\"IE\",\"ES\",\"IT\",\"NL\",\"BE\",\"PT\"]",
+              "type": "array"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000014",
+              "name": "keywords",
+              "value": "=[\"dental practice\",\"dentist\"]",
+              "type": "array"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000015",
+              "name": "employeeRange",
+              "value": "=[\"1-10\",\"11-50\"]",
+              "type": "array"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000016",
+              "name": "pageSize",
+              "value": 10,
+              "type": "number"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000017",
+              "name": "revealContacts",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Set Run Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/companies/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ hqCountry: [].concat($json.hqCountry).flat(), keywords: $json.keywords, employeeRange: $json.employeeRange, limit: Math.min(Number($json.pageSize) || 10, 100), slim: false, fields: [\"company_data.company_id\",\"company_data.company_name\",\"company_data.company_domain\",\"company_data.company_social_links\",\"company_data.company_tags\",\"company_data.company_industries\",\"company_data.company_primary_address\",\"company_data.company_employees\"] }) }}",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "LeadOcean Search Companies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "LeadOcean GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// LeadOcean returns { success, data: [company, ...], meta }. Each company is leadocean.company.v1: fields sit under company_data.\n// Keep the run's market and specialty, drop duplicates within this batch.\nconst cfg = $('Set Run Config').first().json;\nconst rows = Array.isArray($input.first().json.data) ? $input.first().json.data : [];\nconst EXCLUDE_TAGS = ['software-company', 'saas', 'staffing-firm', 'consulting-firm', 'business-coaching', 'cybersecurity-services'];\nconst EXCLUDE_INDUSTRIES = ['construction', 'it-services'];\nconst seen = new Set();\nconst out = [];\nfor (const r of rows) {\n  const cd = r.company_data || {};\n  const domain = (cd.company_domain || '').toLowerCase().trim();\n  if (!domain || seen.has(domain)) continue;\n  // Qualification: drop vendors, brokers, consultants and trade suppliers that LeadOcean tags as dental.\n  const tags = cd.company_tags || [];\n  const industries = (cd.company_industries || []).map(i => i.name2);\n  if (tags.some(t => EXCLUDE_TAGS.includes(t)) || industries.some(i => EXCLUDE_INDUSTRIES.includes(i))) continue;\n  seen.add(domain);\n  out.push({ json: {\n    name: cd.company_name || domain,\n    domain,\n    linkedin: cd.company_social_links?.linkedin?.url || '',\n    addressCity: cd.company_primary_address?.city || null,\n    addressPostcode: cd.company_primary_address?.postal_code || null,\n    addressCountry: cd.company_primary_address?.country || null,\n    market: cfg.market,\n    specialty: cfg.specialty,\n    source: 'leadocean',\n    sourceRecordId: String(cd.company_id || domain)\n  }});\n}\nreturn out;"
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Normalise and Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "filter",
+              "value": "={{ 'domainName.primaryLinkUrl[eq]:\"' + $json.domain + '\"' }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Twenty Lookup Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nconst empty = v => v === null || v === undefined || v === '';\nlooks.forEach((l, i) => {\n  const idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (!company) return;\n  const d = company.json;\n  const existing = l.json.data.companies[0];\n  if (!existing) { out.push({ json: { ...d, isNew: true } }); return; }\n  const patch = {};\n  if (empty(existing.market) && !empty(d.market)) patch.market = d.market;\n  if (empty(existing.specialty) && !empty(d.specialty)) patch.specialty = d.specialty;\n  if (empty(existing.source) && !empty(d.source)) patch.source = d.source;\n  if (empty(existing.sourcerecordid) && !empty(d.sourceRecordId)) patch.sourcerecordid = d.sourceRecordId;\n  if (empty(existing.linkedinLink?.primaryLinkUrl) && !empty(d.linkedin)) patch.linkedinLink = { primaryLinkUrl: d.linkedin };\n  if (empty(existing.address?.addressCity) && !empty(d.addressCity)) patch.address = { addressCity: d.addressCity, addressPostcode: d.addressPostcode || null, addressCountry: d.addressCountry || null };\n  out.push({ json: { ...d, isNew: false, existingId: existing.id, patch } });\n});\nreturn out;"
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Plan Create or Update",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/rest/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId, linkedinLink: { primaryLinkUrl: $json.linkedin }, address: { addressCity: $json.addressCity, addressPostcode: $json.addressPostcode, addressCountry: $json.addressCountry } }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Twenty Create Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000001",
+              "leftValue": "={{ $json.isNew }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000009",
+      "name": "Is New Company",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1380,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:3000/rest/companies/{{ $json.existingId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.patch }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Twenty Update Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1560,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000002",
+              "leftValue": "={{ $('Set Run Config').first().json.revealContacts }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Reveal Contacts On?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/people/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ domain: [$('Plan Create or Update').item.json.domain], maxPerCompany: 2, limit: 2 }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "LeadOcean Find People",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "LeadOcean GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const plan = $('Plan Create or Update').item.json;\nlet companyId = plan.existingId ?? null;\nif (!companyId) {\n  try { companyId = $('Twenty Create Company').item.json.data.createCompany.id; } catch (e) {}\n}\nconst rows = Array.isArray($json.data) ? $json.data : [];\nconst personIds = companyId ? rows.map(r => r.meta?.source_ids?.person_id).filter(Boolean) : [];\nreturn { json: { personIds, companyId, domain: plan.domain } };"
+      },
+      "id": "a1000000-0000-4000-8000-000000000013",
+      "name": "Expand People",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/people/enrich",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ person_id: $json.personIds, reveal_email: true, reveal_phone: true }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000014",
+      "name": "LeadOcean Reveal Person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2280,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "LeadOcean GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const CALLING = { '+44': 'GB', '+49': 'DE', '+41': 'CH', '+43': 'AT' };\n// Twenty rejects numbers without a country code, so only known prefixes are sent.\nconst phoneParts = raw => {\n  const c = Object.keys(CALLING).find(p => raw.startsWith(p));\n  return c ? { primaryPhoneNumber: raw.slice(c.length).replace(/\\s/g, ''), primaryPhoneCallingCode: c, primaryPhoneCountryCode: CALLING[c] } : null;\n};\nconst companyId = $('Expand People').item.json.companyId;\n// LeadOcean person_id used by W2 to reveal email later (numeric, from the people search row).\nconst leadoceanPersonId = String($('Split People').item.json.personIds ?? '');\nconst p = $json.data?.person ?? $json.person ?? $json.data ?? $json;\nconst cd = p.contact_data ?? {};\nconst pd = p.profile_data ?? {};\nconst emails = (cd.contact_emails ?? []).map(e => e.email).filter(Boolean);\nconst allPhones = (cd.contact_phones ?? []).map(x => x.phone).filter(Boolean);\nconst phones = allPhones.filter(x => Object.keys(CALLING).some(p => x.startsWith(p)));\nconst unmatchedPhones = allPhones.filter(x => !phones.includes(x));\nconst first = pd.profile_first_name ?? (pd.profile_full_name ?? '').split(' ')[0] ?? '';\nconst last = pd.profile_last_name ?? (pd.profile_full_name ?? '').split(' ').slice(1).join(' ');\nconst linkedin = pd.profile_url ?? null;\nconst body = {\n  name: { firstName: first, lastName: last },\n  emails: { primaryEmail: emails[0] ?? null, additionalEmails: emails.slice(1) },\n  phones: { ...(phones[0] ? phoneParts(phones[0]) : { primaryPhoneNumber: null, primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' }), additionalPhones: phones.slice(1).map(phoneParts) },\n  jobTitle: cd.contact_current_experiences?.[0]?.job_title ?? null,\n  linkedinLink: linkedin ? { primaryLinkUrl: linkedin } : null,\n  companyId,\n  ...(leadoceanPersonId ? { leadoceanPersonId } : {}),\n  ...(unmatchedPhones.length ? { unmatchedPhones: unmatchedPhones.join(', ') } : {})\n};\nreturn { json: { body, email: emails[0] ?? null, hasContact: emails.length + phones.length > 0 || !!linkedin } };"
+      },
+      "id": "a1000000-0000-4000-8000-000000000015",
+      "name": "Map Person Body",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/rest/people",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $(\"Map Person Body\").item.json.body }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000016",
+      "name": "Twenty Create Person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3180,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "personIds",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000018",
+      "name": "Split People",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2190,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.hasContact }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000019",
+      "name": "Has Contact?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=http://localhost:3000/rest/people",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "1"
+            },
+            {
+              "name": "filter",
+              "value": "={{ 'emails.primaryEmail[eq]:\"' + ($('Map Person Body').item.json.email || '__no_email__') + '\"' }}"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "a1d0f0c2-0000-4000-8000-000000000101",
+      "name": "Twenty Find Person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2820,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1d0f0c2-0000-4000-8000-000000000102",
+              "leftValue": "={{ ($json.data?.people?.length ?? 0) === 0 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1d0f0c2-0000-4000-8000-000000000103",
+      "name": "Person Is New?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3000,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Set Run Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Schedule (disabled)": {
+      "main": [
+        [
+          {
+            "node": "Set Run Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Run Config": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Search Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Search Companies": {
+      "main": [
+        [
+          {
+            "node": "Normalise and Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise and Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Twenty Lookup Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Lookup Company": {
+      "main": [
+        [
+          {
+            "node": "Plan Create or Update",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan Create or Update": {
+      "main": [
+        [
+          {
+            "node": "Is New Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is New Company": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Company",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Twenty Update Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Create Company": {
+      "main": [
+        [
+          {
+            "node": "Reveal Contacts On?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reveal Contacts On?": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Find People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Find People": {
+      "main": [
+        [
+          {
+            "node": "Expand People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand People": {
+      "main": [
+        [
+          {
+            "node": "Split People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Reveal Person": {
+      "main": [
+        [
+          {
+            "node": "Map Person Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Person Body": {
+      "main": [
+        [
+          {
+            "node": "Has Contact?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split People": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Reveal Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Contact?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Find Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Twenty Find Person": {
+      "main": [
+        [
+          {
+            "node": "Person Is New?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Person Is New?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Person",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
