@@ -2,7 +2,7 @@
 
 Comprehensive architecture diagrams for all components and infrastructure of the AureonCare healthcare practice management system.
 
-> **Accuracy note.** These diagrams document what is **implemented in the code**, verified by reading the source. Several packages are declared in `package.json` but never imported; they are listed in §21 as *not implemented* rather than drawn as if they exist.
+> **Accuracy note.** These diagrams document what is **implemented in the code**, verified by reading the source (last checked 23 December 2026, against branch `claude/security-audit-impact-vEc4g`). Packages declared but never imported are listed in §18 as *not implemented* rather than drawn as if they exist.
 
 ---
 
@@ -11,69 +11,80 @@ Comprehensive architecture diagrams for all components and infrastructure of the
 ```mermaid
 graph TB
     subgraph Clients["Client Layer"]
-        WEB["Clinic Web App<br/>React 18 SPA"]
+        WEB["Practice Web App<br/>React 18 SPA"]
         PORTAL["Patient Portal<br/>React SPA routes"]
-        MOB["Native Mobile App<br/>React Native + Expo 54"]
-        CONSOLE["Platform Console<br/>Static HTML/JS<br/>served by backend"]
+        MOB["Native Mobile App<br/>React Native + Expo 54<br/>staff + patient"]
+        CONSOLE["Platform Console<br/>static HTML/JS"]
+        INTEG["Other apps<br/>Integration API v1<br/>practice API keys"]
+        DOCS["/docs and /docs/api<br/>help + OpenAPI 3.1"]
     end
 
     subgraph Edge["Edge / Ingress"]
-        VERCEL["Vercel<br/>Static + Serverless"]
+        VERCEL["Vercel<br/>static + serverless + 2 crons"]
         NGINX["Nginx / K8s Ingress<br/>self-hosted"]
     end
 
     subgraph Backend["Backend — Node.js / Express (single service)"]
-        MW["Middleware Chain<br/>helmet · CORS · CSRF · rate limit<br/>authenticate · tenant context"]
-        API["59 Route Modules<br/>/api/*"]
-        PLAT["Control Plane API<br/>/api/platform"]
-        SVC["20+ Services<br/>business logic"]
+        MW["Middleware chain<br/>helmet · CORS · CSRF · rate limit<br/>authenticate · tenant context · plan"]
+        API["107 route modules<br/>/api/*"]
+        V1["/api/v1<br/>scoped API keys · FHIR R4"]
+        PLAT["Control-plane API<br/>/api/platform"]
+        SVC["95 services + 10 service packages"]
+        SCAN["Upload scanning<br/>Magika · YARA · macro check<br/>all in-process"]
     end
 
-    subgraph Data["Data Layer — PostgreSQL"]
-        CTRL["control schema<br/>tenant registry · billing · operators"]
-        TPL["template schema<br/>golden structural clone"]
-        T1["tenant_a schema<br/>PHI"]
-        T2["tenant_b schema<br/>PHI"]
-        PUB["public schema<br/>identity + shared master data"]
+    subgraph Data["Data Layer — PostgreSQL (Supabase)"]
+        CTRL["control<br/>tenants · billing · routing · operators"]
+        TPL["template<br/>golden clone, 167 tenant tables"]
+        T1["tenant_* schemas<br/>one per practice, PHI"]
+        PUB["public<br/>identity · practices · shared master data"]
     end
 
-    subgraph Infra["Supporting Infra"]
-        REDIS["Redis<br/>rate-limit store · send quota"]
-        FILES["File Storage<br/>Multer → disk / PVC"]
+    subgraph Storage["Files"]
+        FILES["Uploads<br/>disk/PVC or the practice's<br/>configured cloud storage"]
     end
 
     subgraph External["External Services"]
-        STRIPE["Stripe<br/>billing + webhooks"]
-        VIDEO["Zoom · Google Meet<br/>Webex · Teams"]
-        VENDOR["LabCorp · Optum<br/>SureScripts"]
-        GOOG["Google APIs<br/>Drive backup · Calendar"]
-        MSGRAPH["Microsoft Graph"]
-        COMMS["SMTP / SendGrid<br/>WhatsApp Graph API"]
+        STRIPE["Stripe<br/>platform subscriptions"]
+        CONNECT["Stripe Connect<br/>practice card payments<br/>Checkout · Terminal · Tap to Pay"]
+        AI["AI providers (practice choice)<br/>Anthropic · OpenAI · Azure · Gemini<br/>Mistral · self-hosted"]
+        CLEAR["US clearinghouses<br/>Availity · SSI · Optum<br/>270/271 · 276/277 · 837 · 835 SFTP"]
+        RX["e-prescribing<br/>Surescripts (US) · NHS EPS (UK)<br/>EU national connectors"]
+        LAB["LabCorp"]
+        VIDEO["Zoom · Meet · Webex · Teams"]
+        COMMS["Email (SMTP) · SMS (Twilio)<br/>WhatsApp Cloud API · Expo push"]
+        GOOG["Google / Microsoft<br/>sign-in · calendar · backup"]
+        FOOD["Open Food Facts<br/>barcode fallback"]
     end
 
     WEB --> Edge
     PORTAL --> Edge
     MOB --> Edge
     CONSOLE --> Edge
+    INTEG --> Edge
     Edge --> MW
     MW --> API
+    MW --> V1
     MW --> PLAT
     API --> SVC
+    V1 --> SVC
+    API --> SCAN --> FILES
     PLAT --> CTRL
+    SVC -->|"req.db: tenant search_path"| T1
     SVC --> PUB
-    SVC --> T1
-    SVC --> T2
+    SVC --> CTRL
     CTRL -.provisions from.-> TPL
     TPL -.stamps.-> T1
-    TPL -.stamps.-> T2
-    MW --> REDIS
-    SVC --> FILES
     SVC --> STRIPE
+    SVC --> CONNECT
+    SVC -->|"PHI tokens replaced first"| AI
+    SVC --> CLEAR
+    SVC --> RX
+    SVC --> LAB
     SVC --> VIDEO
-    SVC --> VENDOR
-    SVC --> GOOG
-    SVC --> MSGRAPH
     SVC --> COMMS
+    SVC --> GOOG
+    SVC --> FOOD
 ```
 
 ---
@@ -142,11 +153,17 @@ A blind index keeps the shared routing table from being a readable "which patien
 
 | Metric | Value |
 |---|---|
-| Route files using tenant-scoped `req.db` | 44 |
-| Route files still using `app.locals.pool` directly | 56 |
-| Enforcement | `backend/scripts/check-tenant-scoping.js` + explicit `RAW_POOL_ALLOWLIST` |
-| Allowlist rationale | identity plane, shared master data, control-plane billing |
-| CI gates | SEC-05 Tenant-Scoping Guard + Cross-Tenant Isolation Test |
+| Enforcement | `backend/scripts/check-tenant-scoping.js` (CI job 4), currently **0 violations** |
+| A–B | No hardcoded tenant schema; no tenant table pinned to `public.` |
+| C | A route binding the raw pool must be allowlisted (identity, onboarding, control plane) or carry `raw-pool-ok: <reason>` on that line (15 handlers, each checked to send only public/control SQL through it) |
+| D | No runtime DDL (allowlist empty) |
+| E | No tenant-table SQL on a pool imported with `require('../db')` in any route **or service**. Added December 2026 after five modules were found doing it (FHIR tracking ×2, archive rules, archive scheduler, an unused reminder service) |
+| Tenant tables known to the guard | 167 (SEC-05 lists plus every `CREATE TABLE` in the tenant migrations) |
+| CI gates | Tenant-Scoping Guard + Cross-Tenant Isolation Test |
+
+**Known gap:** check E sees direct `require('../db')` use only. A service handed the raw pool as an argument is not traced; those are reviewed by hand (Stripe Connect, WhatsApp, practice profile resolve the schema explicitly).
+
+**Archiving is paused.** Archive rules are stored per practice, but running one is refused (HTTP 409). The archive database has no per-practice separation, so copying into it would mix practices' records. Rebuilding it per practice is an open item.
 
 > [`SEC-05_MULTI_TENANCY_PLAN.md`](../security/SEC-05_MULTI_TENANCY_PLAN.md) is the design record for this work and is now marked **superseded**; its §0.1 carries the shipped-state summary. Read it for *why* Model D was chosen over app-only scoping or RLS — not as a description of the system.
 
@@ -157,13 +174,15 @@ A blind index keeps the shared routing table from being a readable "which patien
 ```mermaid
 graph TB
     subgraph PUBLIC["public — identity & shared master data"]
-        USERS["users<br/>+ mfa_secret, mfa_enabled<br/>mfa_backup_codes, last_activity_at"]
+        USERS["users · memberships<br/>+ mfa_secret, mfa_enabled<br/>mfa_backup_codes, last_activity_at"]
+        MFARS["mfa_resets<br/>append-only: who, why, when"]
+        KEYS["practice_api_keys · webhook_endpoints<br/>webhook_deliveries"]
         PRACT["practices<br/>+ session_idle_minutes, require_mfa"]
         ROLES["roles · permissions<br/>role_permissions · user_roles"]
         MASTER["medical_codes · medications<br/>insurance_payers · pharmacies<br/>laboratories"]
     end
 
-    subgraph CONTROL["control — control plane (13 tables)"]
+    subgraph CONTROL["control — control plane (16 tables)"]
         TENANTS["tenants"]
         TTABLES["tenant_tables"]
         CFG["config_baseline"]
@@ -172,7 +191,7 @@ graph TB
         SUBS["subscriptions<br/>subscription_grants"]
         BILL["billing_events"]
         SIGNUP["signup_intents"]
-        PROUTE["portal_identity_route<br/>portal_session_route"]
+        PROUTE["portal_identity_route · portal_session_route<br/>portal_invite_route · booking_slug_route"]
         PNOTIF["platform_notifications"]
         BG["break_glass_sessions"]
     end
@@ -182,7 +201,7 @@ graph TB
     end
 
     subgraph TENANT["tenant_* — one schema per clinic (PHI)"]
-        PHI["patients · appointments · claims<br/>medical_records · prescriptions<br/>lab_orders · diagnosis · payments<br/>payment_postings · denials · preapprovals<br/>patient_intake_forms · patient_portal_sessions<br/>fhir_resources · audit_logs"]
+        PHI["patients · appointments · claims<br/>medical_records · prescriptions<br/>lab_orders · diagnosis · billing_invoices<br/>billing_payments · payments · denials<br/>part2 consents/disclosures · group notes<br/>file_security quarantine · fhir_tracking<br/>archive_rules · audit_logs (167 tables)"]
     end
 
     TENANTS -->|schema_name| TENANT
@@ -197,20 +216,25 @@ graph TB
 ```mermaid
 graph LR
     subgraph G["Global track"]
-        GM["backend/migrations/*.sql<br/>001 – 082"]
-        GR["run-migrations.js<br/>targets public + control"]
+        GM["backend/migrations/NNN_*.sql<br/>latest 155"]
+        GR["run-migrations.js<br/>public + control"]
+    end
+    subgraph T["Tenant track"]
+        TM["backend/migrations/tenant/*.sql"]
+        TR["run-tenant-migrations.js<br/>template + every tenant schema"]
+    end
+    subgraph B["Baseline"]
+        BL["migrations/baseline/000_baseline.sql<br/>history/ folded in"]
     end
 
-    subgraph DB_LAYER["Data Access Layer"]
-        DBJS["db.js<br/>PostgreSQL Pool (pg)"]
-        ARCHDB["archiveDb.js<br/>Data Archival"]
-    end
-
+    BL -.new database.-> GR
     GM --> GR
     TM --> TR
     GR -->|"1. first"| DEPLOY["Deploy"]
-    TR -->|"2. then, every tenant + template"| DEPLOY
+    TR -->|"2. then"| DEPLOY
 ```
+
+In production the global files are pasted into the Supabase SQL editor by hand (the app's role cannot run DDL). Each file ends with its own `schema_migrations` row.
 
 Each tenant schema tracks applied versions in its own `<schema>.schema_migrations`, so the runner is idempotent and a safe no-op when the directory is empty.
 
@@ -221,13 +245,14 @@ Each tenant schema tracks applied versions in its own `<schema>.schema_migration
 ```mermaid
 graph TB
     subgraph Boot["server.js"]
-        RAW["/api/stripe-webhook<br/>express.raw() — mounted BEFORE json()<br/>so signature verification works"]
+        RAW["/api/stripe-webhook · /api/stripe-connect-webhook<br/>express.raw() — mounted BEFORE json()<br/>so signature verification works"]
         JSON["express.json()"]
         HELM["helmet<br/>COEP credentialless (Zoom WASM)<br/>COOP same-origin-allow-popups<br/>CSP frame-ancestors 'self'"]
         CORSM["CORS multi-origin allowlist<br/>+ same-host fallback for /platform"]
         STATIC["/platform static console<br/>X-Robots-Tag noindex · no-store"]
         UPL["/uploads/* — authenticate<br/>+ path-traversal check<br/>(express.static deliberately NOT used)"]
         HEALTH["GET /health<br/>pings Postgres"]
+        CRONR["/api/internal/cron/*<br/>CRON_SECRET · reminders · memberships"]
     end
 
     subgraph MWChain["Middleware"]
@@ -241,15 +266,17 @@ graph TB
         PLANE["planEnforcement.js<br/>entitlements"]
     end
 
-    subgraph Routes["Route Groups (59 modules)"]
+    subgraph Routes["Route groups (107 modules + v1)"]
         CLIN["Clinical<br/>patients · appointments · medical-records<br/>prescriptions · diagnosis · lab-orders<br/>medications · telehealth · fhir"]
-        RCMR["Revenue Cycle<br/>claims · payments · payment-postings<br/>preapprovals · denials · edi<br/>insurance-payers · billing"]
+        RCMR["Revenue Cycle<br/>claims · payments · payment-postings<br/>preapprovals · denials · edi · era<br/>eligibility · claim status · billing<br/>cardPayments · appointment-fees"]
         FIN["Finance — NEW<br/>accounts (GL) · inventory · licenses<br/>stripeSettings · stripeWebhook"]
         IAMR["Identity<br/>auth · users · roles · permissions<br/>plans · invites · teamAccess"]
         TENR["Tenancy — NEW<br/>platform · signup"]
         ENG["Engagement<br/>patient-portal · notifications<br/>waitlist · campaigns · intake-forms<br/>messages"]
         PRACR["Practice<br/>providers · scheduling · offerings<br/>clinicSettings · form-management · tasks"]
-        INTR["Integration<br/>integrationOAuth · vendorIntegrationSettings<br/>medical-codes · calendar-sync · search<br/>backup · archive · audit"]
+        INTR["Integration<br/>integrationOAuth · vendorIntegrationSettings<br/>medical-codes · calendar-sync · search<br/>backup · archive · audit · whatsapp<br/>eu-erx · nhs-eps · dataImport · fileSecurity"]
+        APIV1["Integration API — /api/v1<br/>patients · appointments · availability<br/>providers · invoices · payments · FHIR"]
+        CLINX["Specialty packs<br/>homeopathy · herbal formulas<br/>group notes · food diary · camps"]
     end
 
     subgraph Services["Services"]
@@ -257,8 +284,12 @@ graph TB
         PLATS["platformAudit · platformBilling<br/>platformNotify · billingLedger"]
         SECS["userMfa (speakeasy+qrcode)<br/>phiAudit · domainJoin"]
         INTS["telehealthProviders/<br/>zoom · teams · googleMeet · webex"]
-        VENS["vendorIntegrations/<br/>labcorp · optum · surescripts"]
-        MISC["archiveScheduler · reminderService<br/>notificationService · whatsappService<br/>licenseService · cloudBackupStorage<br/>fhirTracking · messageDocumentFiling"]
+        VENS["vendorIntegrations/<br/>availity · ssiGroup · optum<br/>labcorp · surescripts"]
+        MISC["notificationService · staffNotifications<br/>appointmentReminders · smsService<br/>pushNotifications · whatsappService · practiceWhatsApp<br/>webhooks · apiKeys · cloudBackupStorage<br/>fhirTracking · messageDocumentFiling"]
+        PAYS["stripeConnect · cardPresent · autopay<br/>manualPayments · appointmentFees"]
+        CLAIMS["eligibility/ · claimStatus/ · era/<br/>ncpdp/ · euErx/ · x12 837P/837D"]
+        AIS["ai/ — aiGateway · phiAnonymizer<br/>featureCatalog · aiAudit · providers"]
+        FSEC["fileSecurity/ — Magika type<br/>YARA rules · OLE macro check<br/>fingerprints · quarantine"]
     end
 
     RAW --> JSON --> HELM --> CORSM
@@ -281,7 +312,10 @@ graph TB
 | `inventory.js` | `/api/inventory` | Inventory management. |
 | `licenses.js` | `/api/licenses` | Provider license tracking. |
 | `stripeSettings.js` | `/api/stripe-settings` | Stripe configuration. |
-| `stripeWebhook.js` | `/api/stripe-webhook` | Raw-body webhook receiver for signature verification. |
+| `stripeWebhook.js` | `/api/stripe-webhook` | AureonCare's own Stripe account: signup and subscriptions only. |
+| `stripeConnectWebhook.js` | `/api/stripe-connect-webhook` | Practices' connected accounts: records card payments on the invoice in the right tenant schema. |
+| `v1/` | `/api/v1` | Integration API for other apps: scoped, expiring practice API keys; plan, permission and specialty gating; signed webhooks; FHIR R4 Patient, Appointment, Practitioner. OpenAPI at `/docs/api/openapi.json`. |
+| `cron.js` | `/api/internal/cron` | Vercel cron targets (reminders, memberships), guarded by `CRON_SECRET`. |
 
 ---
 
@@ -296,17 +330,19 @@ graph TB
         EB["ErrorBoundary.js"]
     end
 
-    subgraph Views["27 Views"]
+    subgraph Views["41 views"]
         CORE["Dashboard · EHR · RCM · CRM<br/>Reports · Telehealth · FHIR"]
         PAT["PatientPortal · PatientHistory<br/>PatientHistoryDirectory<br/>PatientIntake · PatientDiagnosis"]
         MGMT["AdminPanel · PracticeManagement<br/>ProviderManagement · OfferingManagement<br/>LaboratoryManagement · PharmacyManagement<br/>AppointmentTypesManagement<br/>CampaignsManagement · WaitlistManagement"]
-        NEW["NEW: Accounts · Inventory · Messages<br/>FormManagement · ClinicalServices<br/>Integrations"]
+        NEW["Accounts · Inventory · Messages<br/>FormManagement · ClinicalServices<br/>Integrations · GroupSessions · UploadReview<br/>Camps · Recalls"]
     end
 
     subgraph Comps["Notable Components"]
         SEC["TwoFactorPanel.js — 2FA enrolment UI"]
         TEAM["TeamAccessPanel.js<br/>InviteStaffPanel.js"]
         SUB["SubscriptionPlansPanel.js"]
+        SETX["Settings: API & webhooks · File security<br/>WhatsApp · MFA reset · Card payments"]
+        PAYX["ChargeCardPanel.js<br/>reader or pay link, never card numbers"]
         ZOOM["ZoomMeetingEmbed.js"]
         SHARED["IntegrationCard · Toggle<br/>modals · forms · panels · cards"]
     end
@@ -337,62 +373,54 @@ graph TB
 graph TB
     subgraph Shell["React Native 0.81 + Expo SDK 54"]
         ROOT["RootNavigator.tsx<br/>React Navigation v7"]
-        STACK["Native Stack<br/>SignIn · Server · App"]
+        STACK["Native stack<br/>SignIn · FindPractice · Server · App"]
+        OTA["expo-updates<br/>OTA channel"]
     end
 
-    subgraph Tabs["Actor-Selected Tab Sets"]
-        STAFF["StaffTabs"]
-        PATIENT["PatientTabs"]
+    subgraph StaffS["Staff"]
+        S1["Today · Schedule · Patients · Chart<br/>Orders · Billing · Invoices"]
+        S2["Approvals · Recalls · Waitlist<br/>Tasks · Sick notes · Camps · Forms"]
     end
 
-    subgraph StaffS["Staff Screens"]
-        TODAY["TodayScreen"]
-        SCHED["ScheduleScreen"]
-        PATS["PatientsScreen"]
-        CHART["ChartScreen<br/>tablet split-view"]
-        ORD["OrdersScreen"]
-        BILLS["BillingScreen"]
-    end
-
-    subgraph PatS["Patient Screens"]
-        HOME["HomeScreen"]
-        VIS["VisitsScreen"]
-        REC["RecordsScreen"]
+    subgraph PatS["Patient"]
+        P1["Home · Visits · Book · Records<br/>Billing · Paperwork · Profile"]
+        P2["Food diary + barcode · Meal plan<br/>Classes · Sick notes · Privacy (Part 2)"]
     end
 
     subgraph SharedS["Shared"]
-        SIGN["SignInScreen"]
-        SERV["ServerScreen"]
-        MORE["MoreScreen"]
-        MSGS["messaging/<br/>MessagesScreen · ThreadList · Conversation"]
+        MSGS["Messages · ThreadList<br/>Conversation · Compose"]
+        SEC["Security · PracticeSwitcher<br/>Notifications · DeleteAccount · More"]
+    end
+
+    subgraph Native["Device features"]
+        PUSH["expo-notifications<br/>→ Expo push service"]
+        BIO["expo-local-authentication<br/>biometric unlock"]
+        OAUTH["expo-web-browser<br/>Google / Microsoft sign-in"]
+        CAM["expo-camera<br/>barcode scanning"]
+        AUD["expo-audio<br/>visit recording"]
+        TTP["Stripe Terminal<br/>Tap to Pay"]
+        VIEW["WebView · file-system · sharing<br/>in-app document preview"]
     end
 
     subgraph Lib["src/lib"]
-        APICL["api.ts<br/>Credential union:<br/>staff token | portal token+patientId"]
-        STOR["storage.ts<br/>SecureStore (tokens)<br/>AsyncStorage (prefs)"]
-        HLTH["health.ts<br/>probes /health then /api/health"]
-        RES["useResource.ts · chart.ts<br/>server.ts · url.ts · device.ts"]
+        APICL["api.ts<br/>staff token | portal token + patientId"]
+        STOR["storage.ts<br/>SecureStore (tokens)"]
     end
 
-    subgraph Ctx["Contexts"]
-        SESS["SessionContext"]
-        ACTIVE["ActivePatientContext"]
-    end
-
-    ROOT --> STACK --> Tabs
-    Tabs --> STAFF --> StaffS
-    Tabs --> PATIENT --> PatS
+    ROOT --> STACK --> StaffS
+    STACK --> PatS
     STACK --> SharedS
     StaffS --> Lib
     PatS --> Lib
-    Lib --> Ctx
+    SharedS --> Lib
+    StaffS --> Native
+    PatS --> Native
 ```
 
-- Native app (not a webview wrapper), `newArchEnabled: true`, bundle IDs `tech.aureoncare.app` (iOS + Android).
-- Both credential kinds ride the same `Authorization: Bearer` header; only `/patient-portal/*` is portal-only.
+- Native app, `newArchEnabled: true`, bundle ID `tech.aureoncare.app`.
+- Both credential kinds use the same `Authorization: Bearer` header; only `/patient-portal/*` is portal-only.
+- Staff can move a visit forward (start, complete). No-shows and cancellations stay on the web, where the fee policy is shown next to them.
 - Tests: `mobile/tests/*.test.mjs` (node:test).
-
-> Biometric unlock, push notifications and native OAuth are **described in `mobile/README.md` but not implemented** — see §21.
 
 ---
 
@@ -529,27 +557,31 @@ flowchart TD
     end
 
     subgraph Enc["Encounter"]
-        VISIT["Visit"]
+        VISIT["Visit<br/>attended · no-show (fee)"]
+        SCRIBE["Visit recording<br/>speech-to-text · AI draft"]
         TELE["Telehealth Session"]
         EHR["EHR / SOAP Notes"]
         DX["Diagnosis (ICD-10)"]
-        RX["e-Prescribe → SureScripts"]
+        RX["e-Prescribe → Surescripts (US)<br/>NHS EPS (UK) · EU connectors"]
         LAB["Lab Order → LabCorp"]
         FHIRS["FHIR R4 Sync"]
     end
 
     subgraph RCM["Revenue Cycle"]
         CODE["Coding (CPT + ICD-10)"]
-        PRE["Pre-Auth → Optum"]
-        CLAIM["Claim → EDI 837"]
-        ERA["ERA ← EDI 835"]
+        ELIG["Eligibility 270/271<br/>batch + dental benefits"]
+        PRE["Pre-Auth"]
+        CLAIM["Claim → 837P / 837D<br/>or ADA form print"]
+        CST["Claim status 276/277"]
+        ERA["ERA ← 835<br/>auto-fetch over SFTP"]
         POST["Payment Posting"]
         DENY["Denial Management"]
     end
 
     subgraph Eng["Engagement"]
         MSG["Secure Messaging"]
-        NOTIF["Email / WhatsApp"]
+        NOTIF["Email · SMS · WhatsApp · push"]
+        PAY["Card payment<br/>Stripe Connect"]
         PORTAL["Patient Portal"]
     end
 
@@ -562,7 +594,11 @@ flowchart TD
     DX --> LAB
     DX --> CODE
     EHR --> FHIRS
-    CODE --> PRE --> CLAIM --> ERA
+    BOOK --> ELIG
+    CODE --> PRE --> CLAIM --> CST
+    CLAIM --> ERA
+    VISIT --> SCRIBE --> EHR
+    POST --> PAY
     ERA --> POST
     ERA --> DENY --> CODE
     CONF --> NOTIF
@@ -614,7 +650,35 @@ graph TB
     SUBS --> BL --> ACCT
 ```
 
-Signup is a **two-phase commit across the database and Stripe**. `platformBilling.js` is the only consumer of the `stripe` SDK.
+Signup is a **two-phase commit across the database and Stripe**.
+
+### Practice card payments (Stripe Connect)
+
+```mermaid
+graph LR
+    STAFF["Staff: Take or Record Payment"]
+    PATIENT["Patient portal / app"]
+    subgraph Ways["Ways to charge"]
+        LINK["Pay link<br/>Stripe Checkout"]
+        READER["Card reader<br/>Terminal, server-driven"]
+        TAP["Tap to Pay<br/>mobile app"]
+        SAVED["Saved card · autopay<br/>retry schedule"]
+    end
+    ACCT["Practice's connected<br/>Stripe account"]
+    CWH["/api/stripe-connect-webhook"]
+    INV["billing_invoices / billing_payments<br/>in the practice schema"]
+    REC["Record a payment received<br/>cash · cheque · transfer · other terminal<br/>(reference required for cards)"]
+
+    STAFF --> LINK & READER
+    PATIENT --> LINK & SAVED
+    STAFF --> TAP
+    LINK & READER & TAP & SAVED --> ACCT
+    ACCT -->|"payment_intent.succeeded"| CWH --> INV
+    READER -.status poll also records, once.-> INV
+    STAFF --> REC --> INV
+```
+
+AureonCare never receives a card number: the old form that asked for one (and only simulated a charge) was removed in December 2026, and `/api/payments` refuses card numbers and security codes. The platform webhook ignores practice payment events.
 
 ---
 
@@ -660,41 +724,42 @@ Zoom's in-browser SDK is why `helmet` sets COEP `credentialless` and COOP `same-
 
 ---
 
-## 12. FHIR R4 & Vendor Integrations
+## 12. FHIR R4, Integration API & Vendor Integrations
 
 ```mermaid
 graph TB
-    subgraph FHIR["FHIR R4"]
-        FR["/api/fhir"]
-        FT["/api/fhir-tracking"]
-        FRES["fhir_resources (per tenant)"]
-        FTRK["fhir_tracking · tracking_events<br/>error_actions"]
-        FTYPES["Patient · Observation · Condition<br/>MedicationRequest · DiagnosticReport<br/>Encounter · AllergyIntolerance<br/>Immunization · Practitioner · CarePlan"]
+    subgraph Inbound["Integration API — /api/v1"]
+        KEY["practice_api_keys<br/>scopes · expiry · revoke<br/>hashed, shown once"]
+        GATE["gates: plan (apiAccess) · scope<br/>module permission · specialty · Part 2"]
+        RES["patients · appointments · availability<br/>providers · services · invoices · payments"]
+        FHIRV1["FHIR R4: Patient · Appointment<br/>Practitioner · CapabilityStatement"]
+        WH["webhooks.js<br/>HMAC-signed · retries · SSRF guard"]
     end
 
-    subgraph Vendors["Vendor Integrations"]
-        LC["labcorpService.js → LabCorp<br/>lab orders + results"]
-        OPT["optumService.js → Optum<br/>eligibility + claims"]
-        SS["surescriptsService.js → SureScripts<br/>e-prescription network"]
-        VLOG["vendor_transaction_log"]
-        ERXQ["erx_message_queue"]
+    subgraph FHIR["FHIR R4 (internal)"]
+        FR["/api/fhir · /api/fhir-tracking"]
+        FTRK["fhir_resources · fhir_tracking<br/>events · error_actions (per practice)"]
     end
 
-    subgraph Ext["External Consumers"]
-        EHRX["External EHR Systems"]
-        PAYERS["Insurance Payers"]
+    subgraph US["US (shown only to US practices)"]
+        AV["Availity · SSI Group · Optum<br/>270/271 · 276/277 · 837P/837D"]
+        ERA["835 ERA — SFTP auto-fetch"]
+        SS["Surescripts — NCPDP SCRIPT"]
+        LC["LabCorp"]
     end
 
-    FR --> FRES --> FTYPES
-    FT --> FTRK
-    FR <--> Ext
-    LC --> VLOG
-    OPT --> VLOG
-    SS --> ERXQ
-    SS --> VLOG
+    subgraph EU["UK / EU (shown only there)"]
+        NHS["NHS EPS"]
+        EUX["EU national e-prescribing<br/>connectors"]
+    end
+
+    KEY --> GATE --> RES
+    GATE --> FHIRV1
+    RES -.events.-> WH
+    FR --> FTRK
 ```
 
-**Standards:** FHIR R4, HL7 v2 / EDI 837 + 835, ICD-10, CPT.
+**Standards:** FHIR R4, X12 270/271, 276/277, 837P, 837D, 835, NCPDP SCRIPT, ICD-10, CPT, CDT, OpenAPI 3.1.
 
 ---
 
@@ -717,16 +782,20 @@ graph LR
         NR["/api/notifications"]
         NP["/api/notification-preferences"]
         NS["notificationService.js"]
+        SN["staffNotifications.js<br/>per-event, role-gated preferences"]
     end
 
     subgraph Channels["Delivery"]
-        EMAIL["Email — Nodemailer / SendGrid"]
-        WA["WhatsApp — Meta Graph API v18"]
+        EMAIL["Email — Nodemailer (SMTP)"]
+        SMS["SMS — Twilio"]
+        WA["WhatsApp Cloud API<br/>each practice's own number<br/>(Embedded Signup, Tech Provider)<br/>appointment buttons"]
+        PUSH["Push — Expo push service"]
         INAPP["In-app — REST polling"]
     end
 
     T --> Notif --> NS --> Channels
     NP --> NS
+    NS --> SN
     T --> Msg
     THREADS --> CRYPTO
     ATT --> CRYPTO
@@ -761,38 +830,35 @@ graph TB
 
     subgraph Supabase["Supabase Cloud"]
         %% Database only. The app speaks the Postgres wire protocol; it uses no Supabase HTTP API.
-        PG_SB["PostgreSQL Database<br/>76 Tables"]
+        PG_SB["PostgreSQL<br/>public · control · template<br/>+ one schema per practice"]
     end
 
     subgraph Onprem["On-Premises Lifecycle"]
         INST["deployment/onprem/install.sh"]
-        AGENT["update-agent/agent.js<br/>polls release registry<br/>webhook on new version<br/>optional docker compose pull && up -d<br/>/status endpoint on :8080"]
+        AGENT["update-agent/agent.js<br/>polls release registry<br/>optional compose pull && up -d<br/>/status on :8080"]
         ARGO["deployment/saas/argocd-app.yaml"]
     end
 
-    subgraph ExtAPIs["External APIs"]
-        OAUTH_EXT["OAuth Providers<br/>Google · Microsoft"]
-        HEALTH_APIS["Healthcare APIs<br/>LabCorp · Optum · SureScripts"]
-        VIDEO_APIS["Video APIs<br/>Zoom · Google Meet · Webex"]
-        EMAIL_SVC["Email Services<br/>SMTP · SendGrid"]
+    subgraph Crons["Vercel crons"]
+        C1["06:00 UTC reminders"]
+        C2["05:30 UTC memberships"]
     end
 
-    USER_BR -->|"HTTPS"| CDN_VERCEL
-    PATIENT_BR -->|"HTTPS"| CDN_VERCEL
-    CDN_VERCEL --> REACT_BUILD
-    REACT_BUILD -->|"API calls /api/*"| NODE_SLS
-    NODE_SLS --> API_FUNC
-    API_FUNC -->|"pg driver + SSL"| PG_SB
-    API_FUNC -->|"ioredis"| REDIS_INST
-    API_FUNC -->|"HTTPS"| OAUTH_EXT
-    API_FUNC -->|"HTTPS"| HEALTH_APIS
-    API_FUNC -->|"HTTPS"| VIDEO_APIS
-    API_FUNC -->|"SMTP/TLS"| EMAIL_SVC
+    BROWSER["Browsers · mobile app · other apps"] -->|"HTTPS"| VS
+    BROWSER -->|"HTTPS /api/*"| VN
+    Crons -->|"CRON_SECRET"| VN
+    VN -->|"pg + TLS"| PG_SB
+    BK --> PG
+    BK --> RD
+    FE --> BK
+    UA -.updates.-> BK
+    INST --> Compose
+    AGENT -.-> Compose
 ```
 
 **Health check:** exactly one endpoint — `GET /health` (`backend/server.js:127`), pinging Postgres. Referenced by `vercel.json`, both Helm probes, and the compose healthcheck. There is **no `/api/health`**; the mobile client probes `['/health', '/api/health']` in order purely as proxy tolerance.
 
-**Redis status:** live for the rate-limit store and send quota when `AC_RD_H`/`AC_RD_URL` are set. The `redisClient` in `server.js` is **commented out**, so `/health` reports Redis as `"not configured"` even when the rate limiter is using it.
+**Redis status:** live for the rate-limit store and send quota when `AC_RD_H`/`AC_RD_URL` are set. The `redisClient` block in `server.js` is still **commented out**, so `/health` reports Redis as `"not configured"` even when the rate limiter is using it.
 
 ---
 
@@ -816,10 +882,14 @@ graph TB
 
     J1 --> J2
     J4 --> J5
+    subgraph WA[".github/workflows/whatsapp-templates.yml — manual"]
+        W1["Register AureonCare's WhatsApp<br/>templates with Meta"]
+    end
+
     R1 --> R2 --> R3
 ```
 
-**Backend test suites** (`backend/test/`): `sec05/isolation.test.js`, and `signup/{flow, plan-change, billing, accounting, notify, domain-join, mfa-session}.test.js` — wired to `test:sec05`, `test:signup`, `test:plans`, `test:billing`, `test:accounting`, `test:notify`, `test:domains`, `test:mfa`.
+**Backend test suites** (`backend/test/`): over 100 suites in 30 areas (`sec05`, `security`, `api-v1`, `billing`, `rcm`, `edi`, `clinical`, `portal`, `notifications`, `signup`, …). Each starts the server against a local Postgres, provisions throwaway practices and prints `N/M checks passed`. Known failures: `signup/flow.test.js` 2 checks need live Stripe.
 
 ---
 
@@ -843,10 +913,16 @@ graph TB
         TIMING["DUMMY_PASSWORD_HASH<br/>constant-time login"]
         LOCK["Portal lockout — 20/IP + 3/account per 15min"]
         UPLOADX["Authenticated uploads<br/>+ path-traversal check"]
+        FSCAN["Upload scanning in-process<br/>allowed types only · Magika · YARA<br/>macro check · quarantine · release/block log"]
+        APIK["API keys: scoped, expiring,<br/>hashed · webhook HMAC + SSRF guard"]
+        MFAR["Admin 2FA reset<br/>reason required, logged, emailed"]
+        NOCARD["No card data accepted<br/>Stripe only"]
     end
 
     subgraph Data["Data"]
-        TENANTX["Schema-per-tenant isolation<br/>+ CI guard"]
+        TENANTX["Schema-per-tenant isolation<br/>+ CI guard (checks A–E)"]
+        P2["42 CFR Part 2<br/>consents · disclosures · per-entry flag"]
+        AIANON["AI: PHI replaced by tokens<br/>before any provider call"]
         MSGENC["AES-256-GCM message envelope"]
         BAKENC["backupCrypto.js"]
         BLIND["Blind index — HMAC-SHA256 + pepper"]
@@ -876,22 +952,27 @@ graph TB
 | **Clinic web** | React 18, CRA/craco, Tailwind, React Router v6 | Active |
 | **Mobile** | React Native 0.81, Expo SDK 54, React Navigation v7, TypeScript | Active |
 | **Platform console** | Static HTML/JS served by backend at `/platform` | Active |
-| **Backend** | Node.js 18, Express 4, 59 route modules, 20+ services | Active |
+| **Backend** | Node.js, Express 4, 107 route modules + `/api/v1`, 95 services + 10 packages | Active |
 | **Database** | PostgreSQL — `public` + `control` + `template` + per-tenant schemas | Active |
 | **Tenancy** | Schema-per-tenant, `search_path` pinned per statement | Active |
 | **Cache** | Redis — rate-limit store + send quota | Partial (client commented out in `server.js`) |
 | **Auth** | JWT HS256, HttpOnly cookie, TOTP 2FA, idle timeout | Active |
-| **Social auth** | Google + Microsoft code exchange | Active |
+| **Social auth** | Google + Microsoft code exchange (web and mobile) | Active |
 | **Social auth (legacy)** | Facebook via `/social-login` | Deprecated — retired by env var |
-| **Billing** | Stripe Checkout + webhooks, internal GL | Active |
-| **Messaging** | REST polling, AES-256-GCM at rest | Active |
+| **Billing (platform)** | Stripe Checkout + webhooks, internal GL | Active |
+| **Practice payments** | Stripe Connect: pay links, Terminal readers, Tap to Pay, saved cards, autopay | Active (each practice onboards) |
+| **Integration API** | `/api/v1`, OpenAPI 3.1 at `/docs/api`, scoped keys, webhooks, FHIR R4 | Active |
+| **AI** | Gateway with PHI anonymiser; Anthropic, OpenAI, Azure, Gemini, Mistral, self-hosted | Active (practice opt-in) |
+| **Upload security** | Magika + YARA + macro check, in-process | Active |
+| **Archiving** | Rules per practice; execution paused | Paused (needs per-practice archive store) |
+| **Messaging** | REST polling, AES-256-GCM at rest; email, SMS (Twilio), WhatsApp, Expo push | Active |
 | **Telehealth** | Zoom SDK, Google Meet, Webex, Teams | Active |
-| **Vendors** | LabCorp, Optum, SureScripts | Active |
-| **Interop** | FHIR R4, HL7 v2 / EDI 837+835, ICD-10, CPT | Active |
+| **Vendors** | Availity, SSI, Optum, LabCorp, Surescripts (US); NHS EPS, EU e-prescribing | Built; live use needs contracts and credentials |
+| **Interop** | FHIR R4, X12 270/271/276/277/837P/837D/835, NCPDP SCRIPT, ICD-10, CPT, CDT | Active |
 | **Containers** | Docker (backend, frontend, update-agent) | Active |
 | **Orchestration** | Helm chart, 3 values profiles, HPA, ingress, PVC | Active |
 | **On-prem** | `install.sh` + auto-update agent | Active |
-| **CI/CD** | GitHub Actions — 5 CI jobs, tagged releases to ghcr.io | Active |
+| **CI/CD** | GitHub Actions — 5 CI jobs, tagged releases to ghcr.io, WhatsApp template workflow | Active |
 
 ---
 
@@ -906,10 +987,10 @@ These appear in dependency manifests or prose documentation but have **zero impo
 | `joi` | **0 requires.** Validation is hand-rolled. |
 | Row-Level Security | **No policies exist.** Isolation is schema + `search_path`, enforced in app code and CI. |
 | Redis client in `server.js` | **Commented out.** Redis is genuinely used by the rate-limit store, but `/health` reports `"not configured"`. |
-| `expo-local-authentication` (biometric unlock) | Declared in mobile, **0 imports**. A `biometrics` preference key exists in `storage.ts` but nothing reads the biometric API. |
-| `expo-notifications` (push / APNs / FCM) | Declared in mobile, **0 imports**. |
-| `expo-auth-session` / `expo-web-browser` | Declared in mobile, **0 imports**; `app.json` client IDs are empty placeholders. |
-| `expo-document-picker`, `expo-crypto`, `expo-linking`, `react-native-svg` | Declared in mobile, **0 imports** (RN's own `Linking` is used). |
+| `expo-auth-session` | Declared in mobile, **0 imports**. Mobile sign-in uses `expo-web-browser` with the server's `/auth/mobile/oauth/*` flow. |
+| `expo-document-picker` | Declared in mobile, **0 imports**. |
+| `@sendgrid/mail` | **0 requires.** Email goes through Nodemailer over SMTP. |
+| Archive execution | Rules are kept, running them is refused until archive storage is separated per practice. |
 | Backend `@azure/msal-*`, `@react-oauth/google`, `react` | Frontend dependencies leaked into the backend manifest; **0 backend requires**. |
 
-`mobile/README.md` cites biometrics, push notifications and deep links as *motivation for choosing React Native* — that is rationale, not shipped functionality.
+Biometric unlock (`expo-local-authentication`), push (`expo-notifications`) and native Google/Microsoft sign-in, listed here as missing until November 2026, are now implemented.
