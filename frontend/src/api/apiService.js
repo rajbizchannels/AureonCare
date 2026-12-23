@@ -197,7 +197,7 @@ const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ status })
     });
-    if (!response.ok) throw new Error('Failed to update appointment status');
+    if (!response.ok) { const b = await response.json().catch(() => ({})); throw new Error(b.error || 'Failed to update appointment status'); }
     return announceAppointmentMoney(await response.json());
   },
   deleteAppointment: async (id) => {

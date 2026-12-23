@@ -47,11 +47,12 @@
 <div style="overflow-x:auto"><table><tr><th>Method</th><th>How</th></tr>
 <tr><td><strong>Card, by link</strong></td><td>Click <strong>Pay link (card)</strong> on the invoice and send it</td></tr>
 <tr><td><strong>Card, in the portal</strong></td><td>The patient pays under <strong>Bills</strong></td></tr>
-<tr><td><strong>Card, in person</strong></td><td>Use a Stripe card reader or Tap to Pay in the mobile app</td></tr>
+<tr><td><strong>Card, in person</strong></td><td>In <strong>Billing → Payments</strong>, click <strong>Take or Record Payment</strong>, choose <strong>Charge a card</strong>, pick the invoice and a Stripe card reader. Or use Tap to Pay in the mobile app</td></tr>
+<tr><td><strong>Card, on another terminal</strong></td><td>Choose <strong>Record a payment received</strong> and enter the terminal's reference. This records the payment; it does not charge the card</td></tr>
 <tr><td><strong>Cash, cheque or bank transfer</strong></td><td>Open <strong>Payments</strong> on the invoice and click <strong>Record payment</strong>. A cheque needs its number</td></tr>
 <tr><td><strong>Gift voucher</strong></td><td>Use <strong>Take a voucher as payment</strong></td></tr>
 </table></div>
-<p>You can record part of the amount. The balance stays open.</p>
+<p>You can record part of the amount. The balance stays open. AureonCare never asks for a card number: cards are charged only through Stripe.</p>
 <p><strong>Mistakes:</strong> use <strong>Void (recorded in error)</strong> with a reason for cash, cheque and transfer. Refund card payments in your <strong>Stripe dashboard</strong>.</p>
 <h2 id="autopay">Saved Cards and Autopay</h2>
 <p>Patients save a card and switch on autopay themselves, after agreeing to a short text. Each sent invoice is charged on its due date.</p>
@@ -91,6 +92,7 @@
 <li>Choose whether to ask for the deposit on <strong>Online bookings</strong> or <strong>Every booking</strong>
 </li></ol>
 <p>Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.</p>
+<p><strong>Recording a no-show:</strong> once the appointment time has passed, open the appointment and click <strong>Mark attended</strong> or <strong>No-show</strong>. A no-show raises the missed-appointment fee for its type (the deposit is kept towards it). A no-show cannot be recorded before the start time. Past appointments are no longer marked <em>Completed</em> automatically, so each one waits for its outcome.</p>
 <h2 id="rcm-payments">Recording a Card Payment Taken Elsewhere</h2>
 <p><strong>Billing → Payments</strong> keeps a record of payments. It stores the method and only the last four digits of a card.</p>
 <div class="callout callout-warning">⚠️ <strong>Warning:</strong> <strong>This screen does not charge the card.</strong> To take a card payment, use a pay link, the patient portal or the mobile app. See Taking Payments.</div>

@@ -78,8 +78,8 @@ async function requestDeposit(pool, db, practiceId, appt, { source = 'staff' } =
  */
 async function onStatusChange(pool, db, practiceId, before, after) {
   try {
-    if (!after || !after.patient_id || before.status === after.status) return null;
-    const status = String(after.status);
+    if (!after || !after.patient_id || String(before.status).toLowerCase() === String(after.status).toLowerCase()) return null;
+    const status = String(after.status).toLowerCase();
     let appt = await refreshDeposit(db, after);
     const t = await typeFor(db, appt);
     if (!t) return null;

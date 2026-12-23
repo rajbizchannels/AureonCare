@@ -1113,6 +1113,8 @@ Reminders go out automatically. Each person decides how they get theirs.
 
 Leave a box blank for no charge. A deposit is invoiced when the visit is booked and taken off the final bill. If the patient does not come or cancels too late, the deposit is kept towards the fee.
 
+**Recording a no-show:** once the appointment time has passed, open the appointment and click **Mark attended** or **No-show**. A no-show raises the missed-appointment fee for its type (the deposit is kept towards it). It cannot be recorded before the start time. Past appointments are no longer marked *Completed* automatically, so each one waits for its outcome.
+
 ### 6.8 Waitlist
 
 Patients join the waitlist from the portal when no time suits them. Staff work through it in **Scheduling → Waitlist**.
