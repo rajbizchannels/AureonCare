@@ -26,6 +26,7 @@ import ThemedSelect from '../components/forms/ThemedSelect';
 import SecureMessaging from '../components/messaging/SecureMessaging';
 import WhatsAppAlertsCard from '../components/whatsapp/WhatsAppAlertsCard';
 import DeleteAccountDialog from '../components/account/DeleteAccountDialog';
+import { passwordProblem, PASSWORD_MIN_LENGTH } from '../utils/passwordPolicy';
 
 // A provider record carries its specialty as `specialization` (providers table)
 // or `specialty` (users table), depending on which query filled it in.
@@ -1026,8 +1027,9 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
     }
 
     // Validate password length
-    if (passwordData.newPassword.length < 6) {
-      addNotification('alert', t.passwordTooShort || 'Password must be at least 6 characters');
+    const pwProblem = passwordProblem(passwordData.newPassword);
+    if (pwProblem) {
+      addNotification('alert', pwProblem);
       return;
     }
 
@@ -2183,7 +2185,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ? 'bg-slate-700 border-slate-600 text-white'
                         : 'bg-white border-gray-300 text-gray-900'
                     }`}
-                    minLength={6}
+                    minLength={PASSWORD_MIN_LENGTH}
                   />
                 </div>
                 <div>
@@ -2199,7 +2201,7 @@ const PatientPortalView = ({ theme, api, addNotification, user, activeTab: shell
                         ? 'bg-slate-700 border-slate-600 text-white'
                         : 'bg-white border-gray-300 text-gray-900'
                     }`}
-                    minLength={6}
+                    minLength={PASSWORD_MIN_LENGTH}
                   />
                 </div>
                 <button

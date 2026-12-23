@@ -74,6 +74,7 @@ import { usIdentifiersApply, countryOptions, isValidNpi, isValidDea } from '../u
 import { guidelineText } from '../utils/uploadGuidelines';
 import ThemedSelect from '../components/forms/ThemedSelect';
 import { timeZoneOptions, zoneForCountry } from '../utils/timezones';
+import { passwordProblem } from '../utils/passwordPolicy';
 
 
 
@@ -2090,16 +2091,16 @@ const AdminPanelView = ({
     if (!isEditMode) {
       if (!userFormData.password) {
         newErrors.password = 'Password is required';
-      } else if (userFormData.password.length < 6) {
-        newErrors.password = 'Password must be at least 6 characters';
+      } else if (passwordProblem(userFormData.password)) {
+        newErrors.password = passwordProblem(userFormData.password);
       }
 
       if (userFormData.password !== userFormData.confirmPassword) {
         newErrors.confirmPassword = 'Passwords do not match';
       }
     } else if (userFormData.password) {
-      if (userFormData.password.length < 6) {
-        newErrors.password = 'Password must be at least 6 characters';
+      if (passwordProblem(userFormData.password)) {
+        newErrors.password = passwordProblem(userFormData.password);
       }
       if (userFormData.password !== userFormData.confirmPassword) {
         newErrors.confirmPassword = 'Passwords do not match';

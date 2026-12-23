@@ -4,6 +4,7 @@ import { X, Save } from 'lucide-react';
 import ConfirmationModal from '../modals/ConfirmationModal';
 import { useAudit } from '../../hooks/useAudit';
 import ThemedSelect from './ThemedSelect';
+import { passwordProblem, PASSWORD_MIN_LENGTH } from '../../utils/passwordPolicy';
 
 const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) => {
   const { logFormView, logCreate, logError, startAction } = useAudit();
@@ -98,8 +99,8 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
       return;
     }
 
-    if (formData.password && formData.password.length < 6) {
-      showToast('alert', 'Password must be at least 6 characters long');
+    if (formData.password && passwordProblem(formData.password)) {
+      showToast('alert', passwordProblem(formData.password));
       return;
     }
 
@@ -264,8 +265,8 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
                   value={formData.password}
                   onChange={(e) => setFormData({...formData, password: e.target.value})}
                   className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-500'}`}
-                  placeholder="Minimum 6 characters"
-                  minLength={6}
+                  placeholder={`Minimum ${PASSWORD_MIN_LENGTH} characters`}
+                  minLength={PASSWORD_MIN_LENGTH}
                 />
               </div>
 
@@ -280,7 +281,7 @@ const NewUserForm = ({ theme, api, user, onClose, onSuccess, addNotification }) 
                   onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
                   className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:border-purple-500 ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-white placeholder-slate-500' : 'bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-500'}`}
                   placeholder="Re-enter password"
-                  minLength={6}
+                  minLength={PASSWORD_MIN_LENGTH}
                 />
               </div>
             </div>
