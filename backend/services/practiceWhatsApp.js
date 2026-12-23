@@ -160,6 +160,16 @@ const PRACTICE_TEMPLATES = {
     body: 'Hello, you have a new secure message from {{1}}. Please sign in to AureonCare at {{2}} to read it.',
     examples: ['Harbour Clinic', 'https://app.aureoncare.tech'],
   },
+  // Used instead of `alert` when the practice's account already holds aureoncare_message_alert as
+  // an APPROVED Marketing template: Meta never changes an approved template's category, and an
+  // alert sent as Marketing is billed as marketing and can be held back. Worded as a plain account
+  // notification, so it is reviewed as Utility.
+  alertUtility: {
+    name: 'aureoncare_secure_message_notice',
+    body: 'You have a new secure message from {{1}} in your patient account. Sign in at {{2}} to read it. This is an automated account notification.',
+    examples: ['Harbour Clinic', 'https://app.aureoncare.tech'],
+    onlyWhenNeeded: true,
+  },
   test: {
     name: 'aureoncare_connection_check',
     body: 'This is a test message from AureonCare. Your practice WhatsApp number is connected and ready to send alerts.',
@@ -167,6 +177,7 @@ const PRACTICE_TEMPLATES = {
   },
 };
 const PRACTICE_TEMPLATE_LANG = 'en';
+const ALERT_NAMES = [PRACTICE_TEMPLATES.alert.name, PRACTICE_TEMPLATES.alertUtility.name];
 
 // ── AureonCare's message catalogue in the practice's own account ─────────────────────────────────
 // Templates belong to one WhatsApp account, so a practice's number cannot send the ones in
@@ -212,6 +223,7 @@ async function uploadExampleImage(token) {
   return up.body.h;
 }
 
+const isCategoryMismatch = (r) => /2388026|doesn.t match the one that.s already associated/i.test(`${graphError(r)} ${r.body && r.body.error && r.body.error.error_subcode}`);
 const isAlreadyThere = (r) => /already exists|duplicate|2388024/i.test(`${graphError(r)} ${r.body && r.body.error && r.body.error.error_subcode}`);
 
 /**
@@ -219,25 +231,58 @@ const isAlreadyThere = (r) => /already exists|duplicate|2388024/i.test(`${graphE
  * plus each catalogue message the practice uses (only those missing, when `existing` names are
  * given). Never throws; returns { ok, problems, created }.
  */
-async function setupTemplates(pool, practiceId, { existing = null } = {}) {
+async function setupTemplates(pool, practiceId, { existing = null, known = null } = {}) {
   const conn = await loadConnection(pool, practiceId);
   if (!conn || !conn.waba_id) return { ok: false, reason: 'no_waba', problems: [], created: [] };
   const token = tokenOf(conn);
   const problems = [];
   const created = [];
   const have = (name) => existing && existing.has(name);
-  const create = async (name, components) => {
-    if (have(name)) return;
-    const r = await graph('POST', `${conn.waba_id}/message_templates`, { token, timeoutMs: 15000,
-      body: { name, language: PRACTICE_TEMPLATE_LANG, category: 'UTILITY', components } });
-    if (r.ok) created.push(name);
-    else if (!isAlreadyThere(r)) problems.push(`${name}: ${graphError(r)}`);
+  const notes = [];
+  let alertName = PRACTICE_TEMPLATES.alert.name;
+  const post = (name, components) => graph('POST', `${conn.waba_id}/message_templates`, { token, timeoutMs: 15000,
+    body: { name, language: PRACTICE_TEMPLATE_LANG, category: 'UTILITY', components } });
+  // The name is already taken in this account under another category (usually Marketing).
+  // Rejected or paused: Meta lets us change the category in place. Approved: it never does, so
+  // the alert moves to a Utility replacement; a catalogue message keeps working as it is.
+  const fixCategory = async (name) => {
+    const found = await graph('GET', `${conn.waba_id}/message_templates`, { token, timeoutMs: 8000,
+      query: { name, fields: 'id,name,status,category,language', limit: '20' } });
+    const t = found.ok && found.body && Array.isArray(found.body.data)
+      ? found.body.data.find((x) => x.name === name && String(x.language || '').split('_')[0] === PRACTICE_TEMPLATE_LANG) : null;
+    if (!t) return { ok: false, error: graphError(found) || 'not found' };
+    if (t.status !== 'APPROVED') {
+      const r = await graph('POST', t.id, { token, timeoutMs: 15000, body: { category: 'UTILITY' } });
+      return r.ok ? { ok: true, recategorised: true } : { ok: false, error: graphError(r) };
+    }
+    return { ok: false, approvedAs: t.category || 'MARKETING' };
   };
-  for (const t of Object.values(PRACTICE_TEMPLATES)) {
-    const body = { type: 'BODY', text: t.body };
-    if (t.examples.length) body.example = { body_text: [t.examples] };
-    await create(t.name, [body]);
+  const create = async (name, components, { isAlert = false } = {}) => {
+    if (have(name)) return;
+    const r = await post(name, components);
+    if (r.ok) { created.push(name); return; }
+    if (isAlreadyThere(r)) return;
+    if (!isCategoryMismatch(r)) { problems.push(`${name}: ${graphError(r)}`); return; }
+    const fix = await fixCategory(name);
+    if (fix.ok) { created.push(name); notes.push(`${name}: category changed to Utility; WhatsApp is checking it again`); return; }
+    if (!fix.approvedAs) { problems.push(`${name}: could not change its category (${fix.error})`); return; }
+    if (!isAlert) { notes.push(`${name}: WhatsApp approved it as ${String(fix.approvedAs).toLowerCase()}, so it is billed that way`); return; }
+    alertName = PRACTICE_TEMPLATES.alertUtility.name;
+  };
+  const bodyOf = (t) => { const b = { type: 'BODY', text: t.body }; if (t.examples.length) b.example = { body_text: [t.examples] }; return [b]; };
+  if (conn.template_name === PRACTICE_TEMPLATES.alertUtility.name) alertName = PRACTICE_TEMPLATES.alertUtility.name;
+  // Already approved as Marketing in this account: go straight to the Utility replacement.
+  const account = known || await accountTemplates(conn).catch(() => null);
+  const current = account && account.get(PRACTICE_TEMPLATES.alert.name);
+  if (current && current.status === 'approved' && current.category && current.category !== 'utility'
+      && (!conn.template_name || ALERT_NAMES.includes(conn.template_name))) alertName = PRACTICE_TEMPLATES.alertUtility.name;
+  if (alertName === PRACTICE_TEMPLATES.alert.name) await create(PRACTICE_TEMPLATES.alert.name, bodyOf(PRACTICE_TEMPLATES.alert), { isAlert: true });
+  if (alertName === PRACTICE_TEMPLATES.alertUtility.name) {
+    const before = problems.length;
+    await create(alertName, bodyOf(PRACTICE_TEMPLATES.alertUtility));
+    if (problems.length === before && !have(alertName)) notes.push(`${PRACTICE_TEMPLATES.alert.name} is approved as Marketing in your WhatsApp account and WhatsApp does not change that, so alerts now use ${alertName} (Utility)`);
   }
+  await create(PRACTICE_TEMPLATES.test.name, bodyOf(PRACTICE_TEMPLATES.test));
   const { CATALOGUE, metaComponents } = catalogue();
   let handle = null;
   for (const key of await getSelection(pool, practiceId)) {
@@ -251,11 +296,11 @@ async function setupTemplates(pool, practiceId, { existing = null } = {}) {
   // Use our alert template unless the practice chose one of its own.
   await pool.query(
     `UPDATE public.practice_whatsapp SET template_name = $2, template_language = $3, updated_at = now()
-      WHERE practice_id = $1 AND (template_name IS NULL OR template_name = $2)`,
-    [practiceId, PRACTICE_TEMPLATES.alert.name, PRACTICE_TEMPLATE_LANG]);
+      WHERE practice_id = $1 AND (template_name IS NULL OR template_name = ANY($4::text[]))`,
+    [practiceId, alertName, PRACTICE_TEMPLATE_LANG, ALERT_NAMES]);
   await pool.query('UPDATE public.practice_whatsapp SET last_error = $2, updated_at = now() WHERE practice_id = $1',
     [practiceId, problems.length ? `Could not create WhatsApp messages: ${problems.join('; ')}`.slice(0, 1000) : null]);
-  return { ok: problems.length === 0, problems, created };
+  return { ok: problems.length === 0, problems, created, notes, alertName };
 }
 
 const STATUS_LABEL = { APPROVED: 'approved', PENDING: 'in_review', IN_APPEAL: 'in_review', REJECTED: 'rejected', PAUSED: 'paused', DISABLED: 'disabled' };
@@ -265,11 +310,11 @@ async function accountTemplates(conn) {
   let after = null;
   for (let page = 0; page < 10; page += 1) {
     const r = await graph('GET', `${conn.waba_id}/message_templates`, { token: tokenOf(conn), timeoutMs: 8000,
-      query: { fields: 'name,status,language,rejected_reason', limit: '200', ...(after ? { after } : {}) } });
+      query: { fields: 'name,status,language,rejected_reason,category', limit: '200', ...(after ? { after } : {}) } });
     if (!r.ok) return page ? out : null;
     for (const x of (r.body && Array.isArray(r.body.data)) ? r.body.data : []) {
       if (String(x.language || '').split('_')[0] !== PRACTICE_TEMPLATE_LANG) continue;
-      out.set(x.name, { status: STATUS_LABEL[x.status] || String(x.status || '').toLowerCase(),
+      out.set(x.name, { status: STATUS_LABEL[x.status] || String(x.status || '').toLowerCase(), category: x.category ? String(x.category).toLowerCase() : null,
         reason: x.rejected_reason && x.rejected_reason !== 'NONE' ? x.rejected_reason : null });
     }
     after = r.body && r.body.paging && r.body.paging.next && r.body.paging.cursors && r.body.paging.cursors.after;
@@ -288,7 +333,9 @@ async function templateStatus(conn, { pool = null, practiceId = null } = {}) {
   const found = await accountTemplates(conn);
   if (!found) return null;
   const out = {};
-  for (const [k, t] of Object.entries(PRACTICE_TEMPLATES)) out[k] = found.get(t.name) || MISSING;
+  for (const [k, t] of Object.entries(PRACTICE_TEMPLATES)) if (!t.onlyWhenNeeded) out[k] = found.get(t.name) || MISSING;
+  // The alert in use: the Utility replacement once the practice has moved to it.
+  if (conn.template_name === PRACTICE_TEMPLATES.alertUtility.name) out.alert = { ...(found.get(PRACTICE_TEMPLATES.alertUtility.name) || MISSING), name: PRACTICE_TEMPLATES.alertUtility.name };
   const { KEYS, CATALOGUE } = catalogue();
   const selected = pool && practiceId ? await getSelection(pool, practiceId) : KEYS;
   out.catalogue = KEYS.map((key) => ({ key, name: catalogueName(key), label: CATALOGUE[key].label || key, use: CATALOGUE[key].use || '',
@@ -309,7 +356,7 @@ async function syncAllPractices(pool) {
       const conn = await loadConnection(pool, practiceId);
       const found = conn && await accountTemplates(conn);
       if (!found) continue;
-      const out = await setupTemplates(pool, practiceId, { existing: new Set(found.keys()) });
+      const out = await setupTemplates(pool, practiceId, { existing: new Set(found.keys()), known: found });
       summary.practices += 1; summary.created += out.created.length; summary.problems += out.problems.length;
     } catch (e) { console.error('[whatsapp] template sync failed for a practice:', e.message); }
   }
@@ -801,7 +848,7 @@ module.exports = {
   loadConnection, connect, connectEmbedded, updateSettings, disconnect, sendTestMessage,
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
-  setupTemplates, templateStatus, friendlySendError, PRACTICE_TEMPLATES,
+  setupTemplates, templateStatus, friendlySendError, PRACTICE_TEMPLATES, ALERT_NAMES,
   getSelection, setSelection, syncAllPractices, sendCatalogue, practiceUses, catalogueName,
   NOTICE_VERSION,
   _internal: { codeHash, peerHash, digits, REPLIES },

@@ -227,6 +227,18 @@ again** fixes that.
 Until the alert template is *Ready*, alerts reach only people who wrote to the number in the last 24 hours; the rest show
 as "not delivered" in the counts.
 
+**"The category UTILITY doesn't match the one that's already associated with this template, MARKETING."** The
+practice's account already holds that name as a Marketing template (from an earlier setup, or because WhatsApp
+re-classed it). AureonCare deals with it by itself on the next **Set up again**, page load or daily job:
+
+- *Not accepted* or paused: its category is changed to Utility in place, and WhatsApp checks it again.
+- *Ready* as Marketing: WhatsApp never changes the category of an approved template, so the alert moves to a Utility
+  replacement, `aureoncare_secure_message_notice` ("You have a new secure message from {{1}} in your patient account.
+  Sign in at {{2}} to read it. This is an automated account notification."), once that is *Ready*. Until then the
+  page shows it as being checked. The old Marketing one stays in the account unused; the practice can delete it in
+  WhatsApp Manager.
+- Any other catalogue message approved as Marketing keeps working; WhatsApp bills it as marketing.
+
 *Advanced:* a practice that made its own Utility template can enter its name and language under **Advanced: use my own
 alert template** (`{{1}}` practice name, `{{2}}` sign-in link). Saving an empty name goes back to AureonCare's.
 
