@@ -808,6 +808,19 @@
       } else if (btn.dataset.act === 'sub') {
         var sub = await api('/tenants/' + id + '/subscription').catch(function () { return null; });
         var plans = await api('/plans');
+        var changes = await api('/tenants/' + id + '/subscription-changes').catch(function () { return []; });
+        var day = function (v) { return v ? String(v).slice(0, 10) : '—'; };
+        var changesHtml = '<h5>Plan changes by the practice</h5>' + (changes.length
+          ? '<table class="small"><thead><tr><th>Requested</th><th>By</th><th>From → to</th><th>Plan from</th><th>Billed from</th><th>Billing</th><th>Status</th></tr></thead><tbody>' +
+            changes.map(function (c) {
+              return '<tr><td>' + esc(fmt(c.requested_at)) + '</td><td>' + esc(c.requested_by_email || '—') + '</td>' +
+                '<td>' + esc(c.from_plan_name || '—') + ' → ' + esc(c.to_plan_name) + ' <span class="muted">(' + esc(c.direction) + ')</span></td>' +
+                '<td>' + esc(day(c.access_from)) + '</td><td>' + esc(day(c.billing_from)) + '</td>' +
+                '<td>' + esc(c.billed_via) + (c.to_price != null ? ' · ' + esc(c.to_price) + ' ' + esc(String(c.currency || '').toUpperCase()) : '') + '</td>' +
+                '<td><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' +
+                  (c.cancelled_by ? ' <span class="muted">by ' + esc(c.cancelled_by) + '</span>' : '') + '</td></tr>';
+            }).join('') + '</tbody></table>'
+          : '<p class="muted small">None yet.</p>');
         detail.hidden = false;
         detail.innerHTML =
           '<hr><div class="row"><label>Plan<select data-f="plan">' +
@@ -822,7 +835,8 @@
           '<label>Seats<input data-f="seats" type="number" min="0" value="' + esc(sub && sub.seats || 0) + '" /></label>' +
           '<button data-act="save-sub" class="primary">Save</button></div>' +
           '<p class="muted small">past_due or canceled makes the workspace read-only. ' +
-          'A plan change is prorated from the moment you confirm it.</p>';
+          'A plan change made here is prorated from the moment you confirm it. Practices switching ' +
+          'themselves are billed the new price from their next billing period.</p>' + changesHtml;
         detail.dataset.planWas = sub && sub.plan_id != null ? String(sub.plan_id) : '';
       } else if (btn.dataset.act === 'save-sub') {
         var body = {

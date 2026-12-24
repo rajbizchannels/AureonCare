@@ -4457,7 +4457,7 @@ const api = {
   previewPlanChange: async (planId) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/plans/preview/${planId}`);
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(d.error || 'Could not price that change');
+    if (!r.ok) throw new Error(d.error || 'Could not look up that plan change');
     return d;
   },
 
@@ -4495,9 +4495,16 @@ const api = {
     if (!response.ok) throw new Error(data.error || 'Could not start checkout');
     return data;
   },
+  // Cancel a plan change that has not started yet (a downgrade waiting for the next billing period).
+  cancelScheduledPlanChange: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/scheduled`, { method: 'DELETE' });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not cancel the plan change');
+    return d;
+  },
   changePlan: async (planId, prorationDate) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/plans/current`, {
-      method: 'PUT',
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ plan_id: planId, prorationDate }),
     });
     const d = await r.json().catch(() => ({}));

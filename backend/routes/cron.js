@@ -10,6 +10,7 @@
 //   GET /era           fetch new 835s from each practice's clearinghouse and post them (services/era; also run by /reminders)
 //   GET /claim-status  ask payers about submitted claims still open (services/claimStatus; also run by /memberships)
 //   GET /autopay       automatic card payments for due invoices (services/autopay.js; also run by /memberships)
+//   (/memberships also applies scheduled plan changes — services/planSwitch.js)
 //   GET /archive       each practice's archive rules that have fallen due (services/archiveScheduler.js; also run by /memberships)
 //   (/reminders also emails prescribers about overdue medication monitoring — services/medMonitoring.js)
 
@@ -68,6 +69,8 @@ router.get('/memberships', cronAuth, async (req, res) => {
     try { out.autopay = await require('../services/autopay').runAutopay(req.app.locals.pool); } catch (e) { console.error('[cron] autopay failed:', e.message); }
     // Claim status for submitted claims still open (US practices with a clearinghouse); /claim-status runs it alone.
     try { out.claimStatus = await require('../services/claimStatus').runAll(req.app.locals.pool, { budgetMs: 35000 }); } catch (e) { console.error('[cron] claim status failed:', e.message); }
+    // Plan downgrades practices scheduled for the start of their next billing period.
+    try { out.planChanges = await require('../services/planSwitch').applyDue(req.app.locals.pool); } catch (e) { console.error('[cron] plan changes failed:', e.message); }
     // Archive rules that have fallen due, each into its own practice's archive; /archive runs them alone.
     try { out.archive = await require('../services/archiveScheduler').runAll(req.app.locals.pool, { budgetMs: 20000 }); } catch (e) { console.error('[cron] archive rules failed:', e.message); }
     console.log('[cron] memberships:', JSON.stringify(out), `${Date.now() - started} ms`);

@@ -8,7 +8,7 @@ import { Check, Loader2, AlertCircle, CreditCard, Minus, Plus, Users, MapPin, Ha
  * Free/Starter/Professional/Enterprise regardless of what plans existed, and "Select Plan"
  * changed nothing. Plans now come from the API, the current plan comes from
  * control.subscriptions (authoritative — the legacy organization_settings row is shared by
- * every tenant), and changing plan is prorated by Stripe.
+ * every tenant), and a plan switch is billed from the next billing period (services/planSwitch.js).
  */
 const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
   const dark = theme === 'dark';
@@ -42,8 +42,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
 
   useEffect(() => { load(); }, [load]);
 
-  // Ask what the change costs BEFORE committing, so the amount is shown rather than
-  // discovered on the next invoice.
+  // Show when the new plan and its price start BEFORE committing.
   const startChange = async (plan) => {
     setBusy(true);
     setError('');
@@ -93,7 +92,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
   const confirmChange = async () => {
     setBusy(true);
     try {
-      const res = await api.changePlan(pending.plan.id, pending.preview.prorationDate);
+      const res = await api.changePlan(pending.plan.id);
       addNotification?.('success', res.message || 'Plan changed.');
       setPending(null);
       load();
@@ -102,6 +101,16 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
     } finally {
       setBusy(false);
     }
+  };
+
+  const cancelScheduled = async () => {
+    if (!window.confirm('Cancel the plan change? You stay on your current plan and price.')) return;
+    setBusy(true); setError('');
+    try {
+      await api.cancelScheduledPlanChange();
+      addNotification?.('success', 'The plan change was cancelled.');
+      load();
+    } catch (e) { setError(e.message || 'Could not cancel the plan change.'); } finally { setBusy(false); }
   };
 
   const card = dark ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-200';
@@ -160,11 +169,21 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
         )}
         {current && current.billing_linked === false && !onTrial && !onListing && (
           <p className={`mt-2 text-sm ${muted}`}>
-            This practice is not billed through Stripe, so plan changes are recorded but
-            nothing is charged.
+            This practice is invoiced manually. When you switch plan, the new price appears on
+            your invoice from the next billing period.
           </p>
         )}
       </div>
+
+      {current && current.scheduled_change && (
+        <div className={`p-3 rounded-lg border text-sm flex flex-wrap items-center justify-between gap-3 ${dark ? 'bg-amber-500/10 border-amber-500/30 text-amber-100' : 'bg-amber-50 border-amber-300 text-amber-900'}`} role="status" data-testid="plan-scheduled">
+          <span>
+            Switching to <strong>{current.scheduled_change.to_plan_name}</strong> on {new Date(current.scheduled_change.access_from).toLocaleDateString()}, with
+            your next billing period. Until then you keep {current.plan_display_name || current.plan_name}.
+          </span>
+          <button type="button" onClick={cancelScheduled} disabled={busy} className={`px-3 py-1.5 rounded-lg border text-sm ${card} ${text}`}>Cancel change</button>
+        </div>
+      )}
 
       {usage && extras && (usage.providers.included != null || usage.locations.included != null) && (
         <div className={`border rounded-lg p-5 ${card}`} data-testid="plan-usage">
@@ -255,14 +274,25 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                       className={`w-full py-2 rounded-lg font-medium border ${card} ${text} disabled:opacity-60`}>{plan.purchasable ? 'Subscribe' : 'Contact us to subscribe'}</button>
                   </div>
                 ) : onTrial ? (
-                  <button onClick={() => subscribe(plan)} disabled={busy || !plan.purchasable}
-                    className="mt-5 w-full py-2 rounded-lg font-medium bg-blue-600 text-white disabled:opacity-60">
-                    {!plan.purchasable ? 'Contact us to subscribe' : isCurrent ? 'Subscribe to this plan' : 'Subscribe to this plan instead'}
-                  </button>
+                  <div className="mt-5 space-y-2">
+                    {plan.purchasable ? (
+                      <button onClick={() => subscribe(plan)} disabled={busy}
+                        className="w-full py-2 rounded-lg font-medium bg-blue-600 text-white disabled:opacity-60">
+                        {isCurrent ? 'Subscribe to this plan' : 'Subscribe to this plan instead'}
+                      </button>
+                    ) : null}
+                    {isCurrent ? (!plan.purchasable ? (
+                      <div className={`w-full py-2 rounded-lg font-medium text-center ${dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-600'}`}>
+                        <span className="flex items-center justify-center gap-1"><Check className="w-4 h-4" /> Current plan</span>
+                      </div>) : null) : (
+                      <button onClick={() => startChange(plan)} disabled={busy}
+                        className={`w-full py-2 rounded-lg font-medium border ${card} ${text} disabled:opacity-60`}>Switch trial to this plan</button>
+                    )}
+                  </div>
                 ) : (
                 <button
                   onClick={() => startChange(plan)}
-                  disabled={isCurrent || busy || !plan.purchasable}
+                  disabled={isCurrent || busy || (current && current.billing_linked && !plan.purchasable)}
                   className={`mt-5 w-full py-2 rounded-lg font-medium ${
                     isCurrent
                       ? (dark ? 'bg-slate-700 text-slate-400' : 'bg-gray-200 text-gray-600')
@@ -271,7 +301,9 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
                 >
                   {isCurrent ? (
                     <span className="flex items-center justify-center gap-1"><Check className="w-4 h-4" /> Current plan</span>
-                  ) : !plan.purchasable ? 'Not available' : 'Switch to this plan'}
+                  ) : current && current.billing_linked && !plan.purchasable ? 'Contact us to switch'
+                    : current && current.scheduled_change && current.scheduled_change.to_plan_id === plan.id ? 'Switch scheduled'
+                    : 'Switch to this plan'}
                 </button>
                 )}
               </div>
@@ -280,7 +312,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
         </div>
       )}
 
-      {/* Proration confirmation — the amount comes from Stripe, not from our arithmetic. */}
+      {/* Confirmation: when the new plan and its price start; nothing is charged now. */}
       {pending && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className={`w-full max-w-md rounded-xl border p-6 ${card}`}>
@@ -289,47 +321,20 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
               Switch to {pending.plan.display_name || pending.plan.name}?
             </h3>
 
-            {pending.preview.prorated ? (
-              <>
-                <p className={`mt-3 text-sm ${muted}`}>
-                  Your current plan is credited for the unused part of this period and the
-                  new plan is charged pro rata. This appears on your next invoice.
-                </p>
-                {pending.preview.lines && pending.preview.lines.length > 0 && (
-                  <ul className={`mt-3 text-sm ${muted} space-y-1`}>
-                    {pending.preview.lines.map((l, i) => (
-                      <li key={i} className="flex justify-between gap-4">
-                        <span>{l.description}</span>
-                        <span className={text}>{money(l.amount, pending.preview.currency)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className={`mt-3 font-semibold ${text}`}>
-                  {pending.preview.source === 'local' ? 'Prorated amount: ' : 'Due on next invoice: '}
-                  {money(pending.preview.amountDue, pending.preview.currency)}
-                </p>
-                {pending.preview.effectiveAt && (
-                  <p className={`mt-1 text-xs ${muted}`}>
-                    Effective {new Date(pending.preview.effectiveAt).toLocaleString()} — the change is
-                    prorated from that moment.
-                  </p>
-                )}
-                {/* Said plainly, because "prorated" reads as "charged" and for these
-                    practices no card is charged at all. */}
-                {pending.preview.source === 'local' && (
-                  <p className={`mt-2 text-xs ${muted}`}>
-                    This practice is invoiced manually, so nothing is charged to a card. The
-                    amount above is recorded against your account for your next invoice.
-                  </p>
-                )}
-              </>
-            ) : (
-              <p className={`mt-3 text-sm ${muted}`}>
-                Nothing will be charged.
-                {pending.preview.reason ? ` ${pending.preview.reason}` : ''}
-              </p>
-            )}
+            <p className={`mt-3 text-sm ${muted}`}>{pending.preview.message}</p>
+            <ul className={`mt-3 text-sm ${muted} space-y-1`}>
+              <li className="flex justify-between gap-4"><span>New plan's features</span>
+                <span className={text}>{pending.preview.immediate ? 'Now' : new Date(pending.preview.accessFrom).toLocaleDateString()}</span></li>
+              <li className="flex justify-between gap-4"><span>New price</span>
+                <span className={text}>{money(pending.preview.toPrice, pending.preview.currency)} / {pending.plan.billing_cycle || 'month'}</span></li>
+              <li className="flex justify-between gap-4"><span>{pending.preview.trialing ? 'Billing starts' : 'Billed from'}</span>
+                <span className={text}>{new Date(pending.preview.billingFrom).toLocaleDateString()}</span></li>
+              <li className="flex justify-between gap-4"><span>Charged now</span>
+                <span className={text}>{money(0, pending.preview.currency)}</span></li>
+            </ul>
+            {pending.preview.replacesScheduled ? (
+              <p className={`mt-2 text-xs ${muted}`}>This replaces the change to {pending.preview.replacesScheduled.toPlan} you scheduled earlier.</p>
+            ) : null}
 
             <div className="mt-6 flex gap-3 justify-end">
               <button onClick={() => setPending(null)} disabled={busy}

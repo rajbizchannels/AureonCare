@@ -339,8 +339,9 @@ Earlier versions of this manual described some screens that do not exist. This e
 
 🆕 **Subscription Plans in Settings**
 - **Settings → Plans** is now live and administrator-only
-- Change plan and see the prorated amount before confirming
-- Changes sync to billing automatically
+- Switch plan from **Settings → Subscription Plans**; the new price is billed from the next billing period (no part-month charge)
+- Larger plans apply at once; smaller plans start with the next period and can be cancelled until then
+- Every switch is recorded for AureonCare's tenant management
 
 🆕 **Diagnoses Moved to Clinical**
 - Diagnosis management now lives under **Clinical → Diagnosis** rather than Patients
