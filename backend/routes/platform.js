@@ -640,6 +640,13 @@ router.put('/plans/:id', requireOperatorRole('billing'), async (req, res) => {
   }
 });
 
+// Plan switches the practice made itself (Settings → Subscription Plan): requested, scheduled,
+// applied or cancelled, with when the plan and its price start (services/planSwitch.js).
+router.get('/tenants/:id/subscription-changes', async (req, res) => {
+  try { res.json(await require('../services/planSwitch').history(req.app.locals.pool, req.params.id)); }
+  catch (e) { if (e.code === '42P01') return res.json([]); console.error('[platform] plan change history:', e.message); res.status(500).json({ error: 'Could not load the plan changes.' }); }
+});
+
 router.get('/tenants/:id/subscription', async (req, res) => {
   const pool = req.app.locals.pool;
   const { rows } = await pool.query(

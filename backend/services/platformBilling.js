@@ -279,7 +279,7 @@ async function previewPlanChange({ subscriptionId, newPriceId, prorationDate: pi
  * period. The credit/charge lands on the next invoice rather than being taken immediately,
  * which is the conventional SaaS behaviour and avoids surprise card charges mid-period.
  */
-async function changeSubscriptionPlan({ subscriptionId, newPriceId, prorationDate }) {
+async function changeSubscriptionPlan({ subscriptionId, newPriceId, prorationDate, prorationBehavior = 'create_prorations' }) {
   const s = stripe();
   const sub = await s.subscriptions.retrieve(subscriptionId);
   // The base plan item — not an extra-provider or extra-location add-on.
@@ -292,10 +292,11 @@ async function changeSubscriptionPlan({ subscriptionId, newPriceId, prorationDat
   }
   return s.subscriptions.update(subscriptionId, {
     items: [{ id: itemId, price: newPriceId }],
-    proration_behavior: 'create_prorations',
+    // 'none' when the new price starts with the next billing period (a practice's own switch).
+    proration_behavior: prorationBehavior,
     // Pin to the timestamp the customer was quoted, so the amount they confirmed is the
     // amount they are billed even if they sat on the confirmation for a while.
-    ...(prorationDate ? { proration_date: prorationDate } : {}),
+    ...(prorationDate && prorationBehavior !== 'none' ? { proration_date: prorationDate } : {}),
   });
 }
 

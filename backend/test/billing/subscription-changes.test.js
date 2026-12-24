@@ -181,18 +181,14 @@ const DAY = 86400;
 
   // ── 2. a practice admin changing their own plan ────────────────────────────────────
   const quoted = await api('GET', `/api/plans/preview/${planB.id}`, undefined, admin.token);
-  check('the tenant preview is prorated', quoted.status === 200 && quoted.body.prorated === true);
-  check('the preview says Stripe priced it', quoted.body.source === 'stripe');
-  check('amountDue is the whole next invoice, not just the proration',
-        quoted.body.amountDue === 99);
-  check('the proration net is reported separately', quoted.body.prorationNet === 27.5);
-  check('the preview carries an effective date', Boolean(quoted.body.effectiveAt));
+  // A practice's own switch is billed from its next billing period, never prorated (services/planSwitch.js).
+  check('the tenant preview is not prorated: nothing is charged now', quoted.status === 200 && !quoted.body.prorated);
+  check('the preview says when the plan and its price start', Boolean(quoted.body.accessFrom && quoted.body.billingFrom));
 
   const changed = await api('PUT', '/api/plans/current',
     { plan_id: planB.id, prorationDate: quoted.body.prorationDate }, admin.token);
   check('the admin can change the plan', changed.status === 200);
-  check('the response reports the proration it booked', changed.body.proration
-        && changed.body.proration.net === 27.5 && changed.body.proration.source === 'stripe');
+  check('the response says nothing was prorated', changed.body.prorated === false && Boolean(changed.body.billingFrom));
   check('the change was not silently un-booked', !changed.body.accountingWarning);
 
   const audit1 = await auditFor(t.tenantId);
@@ -205,38 +201,12 @@ const DAY = 86400;
   check('the audit entry records what the plan moved FROM',
         obj(paD.plan) && obj(obj(paD.plan).from).id === planA.id);
   check('...as well as what it moved to', obj(obj(paD.plan).to).id === planB.id);
-  check('the audit entry carries the proration',
-        obj(paD.proration).netMinor === 2750
-        && obj(paD.proration).pricedBy === 'stripe');
-  check('the audit entry dates the change', Boolean(obj(paD.proration).effectiveAt));
+  check('the audit entry dates when the plan and its price start', Boolean(paD.accessFrom && paD.billingFrom) && paD.prorated === false);
 
   const led1 = await ledgerFor(t.tenantId);
-  const credit = pick(led1, 'subscription.proration_credit');
-  const charge = pick(led1, 'subscription.proration_charge');
-  check('a tenant-initiated plan change is booked in the ledger', Boolean(credit.event_type && charge.event_type));
-  check('the credit is negative', Number(credit.amount_minor) === -1250);
-  check('the charge is positive', Number(charge.amount_minor) === 4000);
-  check('both are accruals, not cash', credit.entry_kind === 'accrual' && charge.entry_kind === 'accrual');
-  check('the entries are dated at the proration date, not at insert time',
-        credit.occurred_at
-        && Math.abs(Math.floor(new Date(credit.occurred_at).getTime() / 1000) - quoted.body.prorationDate) <= 1);
-  check('the entries carry the currency', credit.currency === 'usd');
-  check('no third row double-counts the net',
-        led1.filter((e) => String(e.event_type).startsWith('subscription.')).length === 2);
-
-  // The reason accruals are kept apart from cash: they must not inflate collected revenue.
-  const totals = await api('GET', '/api/platform/billing/tenants', undefined, opTok);
-  const mine = (totals.body || []).find((r) => r.tenant_id === t.tenantId);
-  check('a proration does not count as collected revenue', mine && Number(mine.collected) === 0);
-  check('it is reported separately as unbilled', mine && Number(mine.accrued) === 27.5);
-
-  const revenueAfter = JSON.stringify(
-    ((await api('GET', '/api/platform/billing/summary', undefined, opTok)).body || {}).collectedByMonth);
-  check('booking a proration does not move platform collected revenue', revenueAfter === revenueBefore);
-
-  const csv = await api('GET', '/api/platform/billing/export.csv', undefined, opTok);
-  check('the accountant\'s export distinguishes cash from accrual',
-        typeof csv.body === 'string' && csv.body.includes('"subscription.proration_charge","accrual"'));
+  check('a practice\'s own switch books no proration', !led1.some((e) => String(e.event_type).startsWith('subscription.proration')));
+  const { rows: rec1 } = await pool.query('SELECT status, billing_from FROM control.subscription_changes WHERE tenant_id = $1', [t.tenantId]);
+  check('it is recorded for tenant management instead', rec1.length === 1 && rec1[0].status === 'applied' && rec1[0].billing_from);
 
   // ── 3. the same change made by an operator ─────────────────────────────────────────
   const opPreview = await api('GET', `/api/platform/tenants/${t.tenantId}/subscription/preview/${planC.id}`, undefined, opTok);
@@ -255,8 +225,28 @@ const DAY = 86400;
   check('the operator entry also records the previous plan', opAudit && opAudit.detail.plan.from.id === planB.id);
 
   const led2 = await ledgerFor(t.tenantId);
-  check('the operator change is booked too',
-        led2.filter((e) => e.event_type === 'subscription.proration_charge').length === 2);
+  const credit = pick(led2, 'subscription.proration_credit');
+  const charge = pick(led2, 'subscription.proration_charge');
+  check('the operator change is booked in the ledger', Boolean(credit.event_type && charge.event_type)
+        && led2.filter((e) => e.event_type === 'subscription.proration_charge').length === 1);
+  check('both are accruals, not cash', credit.entry_kind === 'accrual' && charge.entry_kind === 'accrual');
+  check('the entries are dated at the proration date, not at insert time',
+        credit.occurred_at
+        && Math.abs(Math.floor(new Date(credit.occurred_at).getTime() / 1000) - opPreview.body.prorationDate) <= 1);
+  check('no third row double-counts the net',
+        led2.filter((e) => String(e.event_type).startsWith('subscription.')).length === 2);
+
+  // The reason accruals are kept apart from cash: they must not inflate collected revenue.
+  const totals = await api('GET', '/api/platform/billing/tenants', undefined, opTok);
+  const mine = (totals.body || []).find((r) => r.tenant_id === t.tenantId);
+  check('a proration does not count as collected revenue', mine && Number(mine.collected) === 0);
+  check('it is reported separately as unbilled', mine && Number(mine.accrued) === 27.5);
+  const revenueAfter = JSON.stringify(
+    ((await api('GET', '/api/platform/billing/summary', undefined, opTok)).body || {}).collectedByMonth);
+  check('booking a proration does not move platform collected revenue', revenueAfter === revenueBefore);
+  const csv = await api('GET', '/api/platform/billing/export.csv', undefined, opTok);
+  check('the accountant\'s export distinguishes cash from accrual',
+        typeof csv.body === 'string' && csv.body.includes('"subscription.proration_charge","accrual"'));
   check('the operator entry is attributed to them',
         led2.filter((e) => e.event_type === 'subscription.proration_charge').at(-1).detail.actor.type === 'operator');
 
@@ -312,41 +302,20 @@ const DAY = 86400;
   const mTok = mLogin.body && mLogin.body.token;
 
   const mPreview = await api('GET', `/api/plans/preview/${planB.id}`, undefined, mTok);
-  check('a manually invoiced practice is still quoted a figure', mPreview.status === 200 && mPreview.body.prorated === true);
-  check('and is told we computed it, not Stripe', mPreview.body.source === 'local');
+  check('a manually invoiced practice is told the new price starts with its next period, nothing now',
+        mPreview.status === 200 && !mPreview.body.prorated && mPreview.body.billedVia === 'manual' && Boolean(mPreview.body.billingFrom));
 
   const mChange = await api('PUT', '/api/plans/current', { plan_id: planB.id }, mTok);
   check('the manual practice can change plan', mChange.status === 200);
-  check('nothing was pushed to Stripe', mChange.body.prorated === false);
-  check('but the change was still prorated locally', mChange.body.proration.source === 'local');
-  const mLed = await ledgerFor(manual.tenantId);
-  check('and booked', mLed.some((e) => e.event_type === 'subscription.proration_charge'));
-  check('as an accrual', mLed.every((e) => e.entry_kind === 'accrual'));
-  // Half the period remains, so roughly half of each plan's price.
-  const mCharge = mLed.find((e) => e.event_type === 'subscription.proration_charge');
-  const expectCharge = Math.round(Number(planB.price) * 100 * 0.5);
-  check('the local charge is about half a period of the new plan',
-        Math.abs(Number(mCharge.amount_minor) - expectCharge) <= Math.max(2, expectCharge * 0.02));
+  check('nothing was pushed to Stripe or prorated', mChange.body.prorated === false && mChange.body.billedVia === 'manual');
+  check('and nothing is booked before the next invoice', !(await ledgerFor(manual.tenantId)).some((e) => String(e.event_type).startsWith('subscription.proration')));
+
   // ── 5b. a practice admin cannot backdate their own change ────────────────────────
-  // The proration date decides how much of the period is credited. Left unbounded, a
-  // practice could downgrade, pin the change to the start of the period, and claim a full
-  // period's credit for a period it had already used. The client may only echo back a
-  // quote it was just given; anything older is ignored and the change is priced now.
+  // A practice's switch is never prorated, so a proration date it sends is simply ignored.
   const stolen = Math.floor(Date.now() / 1000) - 20 * DAY;
-  const bdChange = await api('PUT', '/api/plans/current',
-    { plan_id: planC.id, prorationDate: stolen }, mTok);
+  const bdChange = await api('PUT', '/api/plans/current', { plan_id: planC.id, prorationDate: stolen }, mTok);
   check('a change with a stale proration date still succeeds', bdChange.status === 200);
-  const bdRow = (await ledgerFor(manual.tenantId))
-    .filter((e) => e.event_type === 'subscription.proration_charge').at(-1) || {};
-  check('a tenant-supplied backdate is ignored, not honoured',
-        bdRow.occurred_at
-        && Math.floor(new Date(bdRow.occurred_at).getTime() / 1000) - stolen > 19 * DAY);
-  check('so the credit is for the time actually left, not the whole period',
-        Math.abs(Number(bdRow.amount_minor) - Math.round(Number(planC.price) * 100 * 0.5))
-          <= Math.max(2, Number(planC.price) * 100 * 0.02));
-  check('a quote echoed back within the window IS honoured, so the quoted amount is billed',
-        (await api('GET', `/api/plans/preview/${planB.id}?at=${Math.floor(Date.now() / 1000) - 30}`,
-          undefined, mTok)).body.prorationDate === Math.floor(Date.now() / 1000) - 30);
+  check('and books no credit for it', !(await ledgerFor(manual.tenantId)).some((e) => String(e.event_type).startsWith('subscription.proration')));
 
   // ── 5c. an operator MAY date a correction, and the entry carries that date ───────
   // With the change priced at "now", an entry stamped now() looks identical to one stamped
@@ -389,12 +358,11 @@ const DAY = 86400;
   const bLogin = await api('POST', '/api/auth/login', { email: bareEmail, password: 'A-Strong-Passphrase!23' });
   const bChange = await api('PUT', '/api/plans/current', { plan_id: planB.id }, bLogin.body.token);
   check('a change with no billing period still succeeds', bChange.status === 200);
-  check('and says why it was not prorated', bChange.body.proration.source === 'none'
-        && typeof bChange.body.proration.reason === 'string');
-  const bLed = await ledgerFor(bare.tenantId);
-  check('an unprorateable change is still an accounting entry',
-        bLed.length === 1 && bLed[0].event_type === 'subscription.changed' && Number(bLed[0].amount_minor) === 0);
-  check('the entry says why it carries no amount', bLed[0].description.includes('not prorated'));
+  // With no period on record, the new price starts on the 1st of next month.
+  const firstNext = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1)).toISOString().slice(0, 10);
+  check('and is billed from the first of next month', bChange.body.prorated === false && String(bChange.body.billingFrom).slice(0, 10) === firstNext);
+  const { rows: bRec } = await pool.query('SELECT billing_from FROM control.subscription_changes WHERE tenant_id = $1', [bare.tenantId]);
+  check('which is what tenant management records', bRec.length === 1 && new Date(bRec[0].billing_from).toISOString().slice(0, 10) === firstNext);
 
   // ── 7. status and seat changes are audited without inventing money ────────────────
   const statusChange = await api('PUT', `/api/platform/tenants/${t.tenantId}/subscription`,
