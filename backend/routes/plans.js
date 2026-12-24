@@ -298,8 +298,7 @@ router.get('/features', async (req, res) => {
         (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id AND m.practice_id::text = $1::text AND m.status = 'active'
           WHERE u.status = 'active' AND m.role <> 'patient' AND NOT COALESCE(u.is_sample, false)) AS current_users,
         (SELECT COUNT(*) FROM public.users u JOIN public.memberships m ON m.user_id = u.id AND m.practice_id::text = $1::text AND m.status = 'active'
-          WHERE u.status = 'active' AND m.role = 'doctor' AND NOT COALESCE(u.is_sample, false)) AS current_providers,
-        (SELECT COUNT(*) FROM patients WHERE status = 'Active')                     AS current_patients
+          WHERE u.status = 'active' AND m.role = 'doctor' AND NOT COALESCE(u.is_sample, false)) AS current_providers
       FROM organization_settings os
       JOIN subscription_plans sp ON os.current_plan_id = sp.id
       LIMIT 1
@@ -310,6 +309,13 @@ router.get('/features', async (req, res) => {
     }
 
     const d = result.rows[0];
+    // Patients live in the practice's own schema, so count them through the request's tenant
+    // handle. On the shared pool this would count the default tenant's patients for everyone.
+    d.current_patients = 0;
+    if (req.db) {
+      const { rows: pc } = await req.db.query(`SELECT COUNT(*)::int AS n FROM patients WHERE status = 'Active'`);
+      d.current_patients = pc[0] ? pc[0].n : 0;
+    }
     const effectiveProviderLimit =
       d.max_providers === -1 ? -1
         : d.max_providers + (d.provider_seats_purchased || 0);

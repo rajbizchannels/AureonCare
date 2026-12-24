@@ -93,19 +93,16 @@ const RAW_POOL_ALLOWLIST = new Set([
 // more than one statement.
 function tenantTables() {
   const set = new Set();
-  for (const f of ['064_sec05_template_schema.sql', '068_sec05_expand_tenant_set.sql']) {
-    const p = path.join(MIGRATIONS, f);
-    if (!fs.existsSync(p)) continue;
+  const walk = (d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : [])
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : e.name.endsWith('.sql') ? [path.join(d, e.name)] : []));
+  for (const p of walk(MIGRATIONS)) {
     const txt = fs.readFileSync(p, 'utf8');
-    // INSERT INTO control.tenant_tables ... VALUES ('name', n), ...
-    const m = txt.match(/tenant_tables[\s\S]*?VALUES([\s\S]*?);/i);
-    if (m) for (const mm of m[1].matchAll(/\('([a-z_]+)'/g)) set.add(mm[1]);
-  }
-  // Later tenant tables: created by the per-tenant migrations (unqualified CREATE TABLE).
-  for (const dir of [path.join(__dirname, '..', 'migrations', 'tenant'), path.join(__dirname, '..', 'migrations', 'history', 'tenant')]) {
-    if (!fs.existsSync(dir)) continue;
-    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.sql'))) {
-      const txt = fs.readFileSync(path.join(dir, f), 'utf8');
+    // INSERT INTO control.tenant_tables ... VALUES ('name', n), ...  — every block, not just the first.
+    for (const m of txt.matchAll(/INSERT\s+INTO\s+control\.tenant_tables[\s\S]*?VALUES([\s\S]*?);/gi)) {
+      for (const mm of m[1].matchAll(/\('([a-z_][a-z0-9_]*)'/g)) set.add(mm[1]);
+    }
+    // Tables the per-tenant migrations create (unqualified CREATE TABLE, run in each tenant schema).
+    if (/[\\/]tenant[\\/]/.test(p)) {
       for (const mm of txt.matchAll(/CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?([a-z_][a-z0-9_]*)\s*\(/gi)) set.add(mm[1].toLowerCase());
     }
   }
@@ -143,18 +140,11 @@ function sqlArgAt(src, open) {
 // RATCHET — counts may only ever SHRINK, and a file absent here may have none at all.
 // Do not add entries or raise a number to make CI pass; fix the site instead.
 const RAW_UNQUALIFIED_BASELINE = new Map([
-  // Legacy pre-Connect payment handlers: handlePaymentIntentSucceeded / ...Failed /
-  // handleChargeRefunded write `payments` and `billing_invoices` on the raw pool with no
-  // tenant resolved, while the rest of this file correctly resolves one through
-  // ledger.tenantForCustomer(). Patient card payments now arrive via Connect
-  // (stripeConnectWebhook.js -> stripeConnect.recordCheckoutPayment), which does resolve
-  // the schema. Fixing these means deciding whether they are obsolete or need the same
-  // tenantForCustomer treatment — a payments-correctness call, not a mechanical rename.
-  ['stripeWebhook.js', 7],
-  // GET /features counts seats/usage against `patients` on the raw pool, so every practice
-  // is measured against the default tenant's patient count.
-  ['plans.js', 1],
-]);
+  // Empty: the last sites were fixed in December 2026 — stripeWebhook.js's pre-Connect payment
+  // handlers were removed (practice card payments arrive via stripeConnectWebhook.js, which
+  // resolves the schema) and plans.js's GET /features count goes through req.db. A file that
+  // gains one now fails the guard.
+])
 
 // D. Runtime DDL ratchet. Creating tables at request time is what caused the tenant
 // shadowing bug fixed by migration 071 (a lazy CREATE under a tenant search_path makes
