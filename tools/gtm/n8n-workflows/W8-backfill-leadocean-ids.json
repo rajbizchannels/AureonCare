@@ -1,0 +1,271 @@
+{
+  "name": "W8 Backfill LeadOcean person ids (one-off)",
+  "nodes": [
+    {
+      "id": "b0000000-0000-4000-8000-000000000001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000002",
+      "name": "Twenty Get People Missing Id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/people",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "200"
+            },
+            {
+              "name": "depth",
+              "value": "1"
+            },
+            {
+              "name": "filter",
+              "value": "leadoceanpersonid[is]:NULL"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "Twenty GTM": {
+          "id": "REPLACE-TWENTY-CRED-ID",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000003",
+      "name": "Prepare People",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// One item per Twenty person that has no LeadOcean id, with the company domain needed for the search.\nconst people = $input.first().json.data?.people ?? [];\nreturn people\n  .map(p => ({\n    json: {\n      twentyId: p.id,\n      name: [p.name?.firstName, p.name?.lastName].filter(Boolean).join(' ').trim(),\n      domain: p.company?.domainName?.primaryLinkUrl ?? null\n    }\n  }))\n  .filter(x => x.json.name && x.json.domain);"
+      }
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000004",
+      "name": "LeadOcean Find Person",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.leadocean.io/v1/people/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ domain: [$json.domain], q: $json.name, emailStatus: [\"verified\",\"catch_all_valid\",\"catch_all\",\"risky\",\"unknown\",\"untested\",\"invalid\",\"role\",\"disposable\",\"spam_trap\",\"abuse\",\"derived\",\"verified_previous_company\",\"shared\",\"none\"], limit: 3, slim: true }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "Twenty GTM": {
+          "id": "REPLACE-TWENTY-CRED-ID",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000005",
+      "name": "Match Person Id",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Exact name match among the returned rows. Ambiguous or missing matches are left empty.\nconst person = $('Prepare People').item.json;\nconst rows = $json.items ?? $json.data ?? [];\nconst want = person.name.toLowerCase().replace(/\\s+/g, ' ').trim();\nconst hits = rows.filter(r => String(r.profile_data?.profile_full_name ?? '').toLowerCase().replace(/\\s+/g, ' ').trim() === want);\nconst personId = hits.length >= 1 ? String(hits[0].meta?.source_ids?.person_id ?? '') : '';\nreturn { json: { twentyId: person.twentyId, name: person.name, personId, matches: hits.length } };"
+      }
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000006",
+      "name": "Has Person Id?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b0000000-0000-4000-8000-000000000016",
+              "leftValue": "={{ $json.personId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000007",
+      "name": "Twenty Save LeadOcean Id",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ],
+      "parameters": {
+        "method": "PATCH",
+        "url": "=http://localhost:3000/rest/people/{{ $json.twentyId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ ({ leadoceanpersonid: $json.personId }) }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "credentials": {
+        "Twenty GTM": {
+          "id": "REPLACE-TWENTY-CRED-ID",
+          "name": "Twenty GTM"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Twenty Get People Missing Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Get People Missing Id": {
+      "main": [
+        [
+          {
+            "node": "Prepare People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare People": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Find Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LeadOcean Find Person": {
+      "main": [
+        [
+          {
+            "node": "Match Person Id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Person Id": {
+      "main": [
+        [
+          {
+            "node": "Has Person Id?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Person Id?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Save LeadOcean Id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {},
+  "active": false
+}
