@@ -280,6 +280,6 @@ function applyToEntitlements(ent) {
 
 module.exports = {
   LicenceError, GRACE_DAYS, signingKey, publicKeyPem, issue, list, get, revoke,
-  verify, standing, tokenOf, installationStatus, cachedStatus, install, applyToEntitlements, selfHosted,
+  verify, standing, tokenOf, installationStatus, cachedStatus, install, applyToEntitlements, selfHosted, formatLicence,
   _resetForTests: () => { _pub = null; _status = null; _statusAt = 0; },
 };

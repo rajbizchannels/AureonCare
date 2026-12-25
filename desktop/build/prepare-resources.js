@@ -123,6 +123,10 @@ async function main() {
   const web = path.join(repo, 'frontend', 'build');
   if (!fs.existsSync(path.join(web, 'index.html'))) throw new Error('Build the web app first: cd frontend && npm run build');
   copyDir(web, path.join(out, 'web'), (s) => s.endsWith('.map'));
+  // The cloud page loads a Google font for the Google sign-in button, which installed servers
+  // do not show: the installed app loads nothing from outside.
+  const idx = path.join(out, 'web', 'index.html');
+  fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/g, ''));
 
   // 4. PostgreSQL for the target platform.
   const plat = { win32: 'windows', darwin: 'darwin', linux: 'linux' }[platform];
