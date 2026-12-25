@@ -338,7 +338,7 @@ async function reopenPeriod(period, reason, by) {
 async function billingProfile(q, tenantId) {
   const { rows: [t] } = await q.query(
     `SELECT t.id, t.name, t.practice_id, b.billing_name, b.billing_email, b.billing_address, b.tax_id, b.tax_rate,
-            b.tax_note, b.payment_terms_days,
+            b.tax_note, b.payment_terms_days, COALESCE(b.no_subscription_invoices, false) AS no_subscription_invoices,
             (SELECT u.email FROM public.users u WHERE u.practice_id = t.practice_id AND u.role = 'admin' AND u.status = 'active'
               ORDER BY u.created_at LIMIT 1) AS admin_email
        FROM control.tenants t LEFT JOIN control.gl_tenant_billing b ON b.tenant_id = t.id WHERE t.id = $1`, [tenantId]);
@@ -353,12 +353,12 @@ async function updateBillingProfile(tenantId, p, by) {
   if (terms != null && !(Number.isInteger(terms) && terms >= 0 && terms <= 120)) throw err(400, 'Payment terms are 0-120 days.');
   if (p.billing_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.billing_email)) throw err(400, 'That billing email does not look right.');
   await pool.query(
-    `INSERT INTO control.gl_tenant_billing (tenant_id, billing_name, billing_email, billing_address, tax_id, tax_rate, tax_note, payment_terms_days, updated_by)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+    `INSERT INTO control.gl_tenant_billing (tenant_id, billing_name, billing_email, billing_address, tax_id, tax_rate, tax_note, payment_terms_days, updated_by, no_subscription_invoices)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
      ON CONFLICT (tenant_id) DO UPDATE SET billing_name=$2, billing_email=$3, billing_address=$4, tax_id=$5, tax_rate=$6,
-       tax_note=$7, payment_terms_days=$8, updated_by=$9, updated_at=now()`,
+       tax_note=$7, payment_terms_days=$8, updated_by=$9, no_subscription_invoices=$10, updated_at=now()`,
     [tenantId, p.billing_name || null, p.billing_email || null, p.billing_address || null, p.tax_id || null, rate,
-     p.tax_note || null, terms, (by && by.id) || null]);
+     p.tax_note || null, terms, (by && by.id) || null, p.no_subscription_invoices === true]);
   return billingProfile(pool, tenantId);
 }
 
@@ -787,14 +787,16 @@ async function runSubscriptionInvoicing({ period, dryRun = false, tenantIds = nu
             COALESCE((to_jsonb(s)->>'extra_locations')::int, 0) AS extra_locations, s.stripe_subscription_id,
             p.display_name, p.price, p.billing_cycle, p.currency,
             (to_jsonb(p)->>'extra_provider_price') AS extra_provider_price, (to_jsonb(p)->>'extra_location_price') AS extra_location_price,
-            t.name AS tenant_name, t.status AS tenant_status
+            t.name AS tenant_name, t.status AS tenant_status, COALESCE(gb.no_subscription_invoices, false) AS no_invoices
        FROM control.subscriptions s JOIN control.tenants t ON t.id = s.tenant_id
+       LEFT JOIN control.gl_tenant_billing gb ON gb.tenant_id = s.tenant_id
        LEFT JOIN public.subscription_plans p ON p.id = s.plan_id
       ${tenantIds && tenantIds.length ? 'WHERE s.tenant_id = ANY($1)' : ''}
       ORDER BY t.name`, tenantIds && tenantIds.length ? [tenantIds] : []);
   const out = [];
   for (const sub of subs) {
     if (sub.tenant_status && sub.tenant_status !== 'active') { out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, skipped: `Practice ${sub.tenant_status}` }); continue; }
+    if (sub.no_invoices) { out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, skipped: 'Set not to be invoiced' }); continue; }
     const r = await subscriptionDraft(pool, sub, periodStart);
     if (r.skip) { out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, skipped: r.skip }); continue; }
     if (dryRun) { out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, draft: r.draft }); continue; }
@@ -1078,7 +1080,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e5e7eb;vertical-a
 td.n,th.n{text-align:right;white-space:nowrap}.grid{display:flex;justify-content:space-between;gap:24px;margin-top:20px}
 .muted{color:#6b7280}.tot td{font-weight:600}.stamp{display:inline-block;border:2px solid;padding:2px 10px;border-radius:4px;font-weight:700;margin-top:8px}
 .void{color:#b91c1c}.paid{color:#047857}@media print{.noprint{display:none}body{margin:0}}
-</style></head><body><p class="noprint"><button onclick="window.print()">Print / save as PDF</button></p>${body}</body></html>`;
+</style></head><body><p class="noprint muted">Use your browser's Print command (Ctrl+P or ⌘P) to print or save as PDF.</p>${body}</body></html>`;
 }
 function header(s, docTitle, number) {
   return `<div class="grid"><div><h1>${h(s.company_name)}</h1><div class="muted">${nl(s.company_address)}${s.company_tax_id ? `<br>Tax ID ${h(s.company_tax_id)}` : ''}${s.company_email ? `<br>${h(s.company_email)}` : ''}</div></div>

@@ -4454,6 +4454,22 @@ const api = {
     return r.json();
   },
 
+  // Invoices AureonCare has sent this practice (practices invoiced by AureonCare, not Stripe).
+  getPlatformInvoices: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/invoices`);
+    if (!r.ok) return [];
+    return r.json();
+  },
+  // The printable invoice, as HTML, opened in a new tab (it needs the session, so it is fetched, not linked).
+  openPlatformInvoice: async (id) => {
+    const w = window.open('', '_blank');
+    const r = await authenticatedFetch(`${API_BASE_URL}/plans/invoices/${id}/print`);
+    if (!r.ok) { if (w) w.close(); throw new Error('Could not open the invoice'); }
+    const url = URL.createObjectURL(new Blob([await r.text()], { type: 'text/html' }));
+    if (w) w.location.href = url; else window.location.href = url;
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  },
+
   previewPlanChange: async (planId) => {
     const r = await authenticatedFetch(`${API_BASE_URL}/plans/preview/${planId}`);
     const d = await r.json().catch(() => ({}));

@@ -50,3 +50,15 @@ th{color:var(--muted);font-weight:600}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);
        color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;max-width:80vw}
 .toast.err{background:var(--danger)}
+/* Ledger tab */
+.subtabs button{padding:8px 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.stat .k{color:var(--muted);font-size:12px}.stat .v{font-size:18px;font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.tot td{font-weight:600;border-top:2px solid var(--line)}
+tr.click{cursor:pointer}tr.click:hover td{background:#f9fafb}
+.pill.paid{color:var(--ok);border-color:var(--ok)}.pill.open,.pill.partially_paid{color:var(--warn);border-color:var(--warn)}
+.pill.void,.pill.written_off,.pill.closed{color:var(--muted)}.pill.overdue{color:var(--danger);border-color:var(--danger)}
+.lines td input,.lines td select{margin:0}
+.ok{color:var(--ok)}.neg{color:var(--danger)}
