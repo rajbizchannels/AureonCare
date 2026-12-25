@@ -30,7 +30,7 @@ start_one() {
   if [ "$port" != "-" ] && port_busy "$port"; then echo "[$name] port $port already in use, skipping"; return; fi
   [ -d "$dir" ] || { echo "[$name] folder not found: $dir"; return; }
   local use=""
-  [ "$ver" != "default" ] && use="nvm use $ver >/dev/null && "
+  [ "$ver" != "default" ] && use=". \"$NVM_DIR/nvm.sh\" && nvm use $ver >/dev/null && "
   tmux new-session -d -s "$name" "cd '$dir' && ${use}${cmd}; echo '[$name] exited. Press Enter to close.'; read"
   echo "[$name] started (tmux session '$name')"
 }
