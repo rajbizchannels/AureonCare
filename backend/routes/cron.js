@@ -71,6 +71,17 @@ router.get('/memberships', cronAuth, async (req, res) => {
     try { out.claimStatus = await require('../services/claimStatus').runAll(req.app.locals.pool, { budgetMs: 35000 }); } catch (e) { console.error('[cron] claim status failed:', e.message); }
     // Plan downgrades practices scheduled for the start of their next billing period.
     try { out.planChanges = await require('../services/planSwitch').applyDue(req.app.locals.pool); } catch (e) { console.error('[cron] plan changes failed:', e.message); }
+    // AureonCare's books: post new Stripe/billing events, then (if switched on in the console)
+    // invoice the practices AureonCare bills itself for the current month. Runs after the plan
+    // switches above so the right plan is billed.
+    try {
+      const L = require('../services/platformLedger');
+      out.ledger = await L.syncBillingEvents();
+      if ((await L.settings()).auto_invoice) {
+        const run = await L.runSubscriptionInvoicing({ dryRun: false, by: { label: 'Monthly invoicing' } });
+        out.ledger.invoiced = run.results.filter((r) => r.invoiceId).length;
+      }
+    } catch (e) { console.error('[cron] ledger failed:', e.message); }
     // Archive rules that have fallen due, each into its own practice's archive; /archive runs them alone.
     try { out.archive = await require('../services/archiveScheduler').runAll(req.app.locals.pool, { budgetMs: 20000 }); } catch (e) { console.error('[cron] archive rules failed:', e.message); }
     console.log('[cron] memberships:', JSON.stringify(out), `${Date.now() - started} ms`);

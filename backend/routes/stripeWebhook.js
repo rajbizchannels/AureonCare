@@ -230,7 +230,10 @@ async function recordInvoiceEvent(pool, event) {
     currency: inv.currency || null,
     description: inv.number ? `Invoice ${inv.number}` : 'Invoice',
     occurredAt: inv.status_transitions?.paid_at || inv.created,
-    detail: { hosted_invoice_url: inv.hosted_invoice_url || null, amount_due: inv.amount_due },
+    // tax lets the books split the payment into revenue and tax payable (services/platformLedger.js).
+    detail: { hosted_invoice_url: inv.hosted_invoice_url || null, amount_due: inv.amount_due,
+      tax: Number(inv.tax != null ? inv.tax : (Array.isArray(inv.total_taxes) ? inv.total_taxes.reduce((a, t) => a + (t.amount || 0), 0)
+        : Array.isArray(inv.total_tax_amounts) ? inv.total_tax_amounts.reduce((a, t) => a + (t.amount || 0), 0) : 0)) || 0 },
   });
 
   // A failed payment is the one invoice outcome someone must act on. Keyed on the invoice
