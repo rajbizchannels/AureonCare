@@ -274,6 +274,43 @@ router.delete('/scheduled', authorize('admin'), async (req, res) => {
   }
 });
 
+// Invoices AureonCare has issued to this practice (practices invoiced by AureonCare, not by
+// Stripe; Stripe-billed practices get Stripe's own invoices by email). Admin only.
+async function ownTenantId(req) {
+  const { rows: [t] } = await req.app.locals.pool.query('SELECT id FROM control.tenants WHERE practice_id = $1', [req.user.practiceId]);
+  return t ? t.id : null;
+}
+router.get('/invoices', authorize('admin'), async (req, res) => {
+  try {
+    const tenantId = await ownTenantId(req);
+    if (!tenantId) return res.json([]);
+    const list = await require('../services/platformLedger').invoices({ tenantId, limit: 100 });
+    res.json(list.filter((i) => i.status !== 'void').map((i) => ({
+      id: i.id, number: i.invoice_number, issueDate: i.issue_date, dueDate: i.due_date, periodStart: i.period_start, periodEnd: i.period_end,
+      currency: i.currency, total: Number(i.total_minor) / 100, balance: Number(i.balance_minor) / 100, status: i.status })));
+  } catch (e) {
+    if (e.code === '42P01') return res.json([]);
+    console.error('Error listing AureonCare invoices:', e.message);
+    res.status(500).json({ error: 'Could not load invoices.' });
+  }
+});
+router.get('/invoices/:id/print', authorize('admin'), async (req, res) => {
+  try {
+    if (!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.status(400).json({ error: 'Invalid id.' });
+    const L = require('../services/platformLedger');
+    const tenantId = await ownTenantId(req);
+    const inv = await L.invoice(req.params.id).catch(() => null);
+    // Another practice's invoice reads as not found.
+    if (!tenantId || !inv || inv.tenant_id !== tenantId || inv.status === 'void') return res.status(404).json({ error: 'Invoice not found.' });
+    res.set('Content-Type', 'text/html; charset=utf-8');
+    res.set('Cache-Control', 'no-store');
+    res.send(await L.invoiceHtml(inv.id));
+  } catch (e) {
+    console.error('Error printing AureonCare invoice:', e.message);
+    res.status(500).json({ error: 'Could not load the invoice.' });
+  }
+});
+
 // Get plan features and limits (includes provider seats)
 router.get('/features', async (req, res) => {
   try {

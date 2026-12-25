@@ -172,9 +172,12 @@ CREATE TABLE IF NOT EXISTS control.gl_tenant_billing (
   tax_rate             numeric(6,3) CHECK (tax_rate IS NULL OR (tax_rate >= 0 AND tax_rate < 100)),
   tax_note             varchar(200),
   payment_terms_days   integer CHECK (payment_terms_days IS NULL OR payment_terms_days BETWEEN 0 AND 120),
+  -- Never invoice this practice for its subscription (e.g. AureonCare's own or a partner practice).
+  no_subscription_invoices boolean NOT NULL DEFAULT false,
   updated_at           timestamptz NOT NULL DEFAULT now(),
   updated_by           uuid
 );
+ALTER TABLE control.gl_tenant_billing ADD COLUMN IF NOT EXISTS no_subscription_invoices boolean NOT NULL DEFAULT false;
 
 -- ── Invoices ────────────────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS control.gl_document_counters (

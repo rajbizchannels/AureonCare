@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, AlertCircle, CreditCard, Minus, Plus, Users, MapPin, HardDrive } from 'lucide-react';
+import { Check, Loader2, AlertCircle, CreditCard, Minus, Plus, Users, MapPin, HardDrive, FileText } from 'lucide-react';
 
 /**
  * The practice's real subscription, and the plans it can move to.
@@ -20,6 +20,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
   const [busy, setBusy] = useState(false);
   const [usage, setUsage] = useState(null);
   const [extras, setExtras] = useState(null); // { provider, location } being edited
+  const [invoices, setInvoices] = useState([]);
 
   const load = useCallback(async () => {
     setError('');
@@ -29,6 +30,7 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
         api.getCurrentSubscription().catch(() => null),
         api.getPlanUsage ? api.getPlanUsage().catch(() => null) : null,
       ]);
+      if (api.getPlatformInvoices) api.getPlatformInvoices().then(setInvoices).catch(() => setInvoices([]));
       setPlans(p);
       setCurrent(c);
       setUsage(u);
@@ -309,6 +311,39 @@ const SubscriptionPlansPanel = ({ theme, api, addNotification }) => {
               </div>
             );
           })}
+        </div>
+      )}
+
+      {invoices.length > 0 && (
+        <div className={`p-4 rounded-xl border ${card}`} data-testid="platform-invoices">
+          <h3 className={`font-semibold flex items-center gap-2 ${text}`}><FileText className="w-4 h-4" /> Invoices from AureonCare</h3>
+          <table className="w-full mt-3 text-sm">
+            <thead><tr className={muted}>
+              <th className="text-left font-medium py-1">Invoice</th><th className="text-left font-medium">Issued</th>
+              <th className="text-left font-medium">Due</th><th className="text-right font-medium">Total</th>
+              <th className="text-right font-medium">Still to pay</th><th className="text-left font-medium pl-4">Status</th>
+            </tr></thead>
+            <tbody>
+              {invoices.map((i) => {
+                const overdue = ['open', 'partially_paid'].includes(i.status) && String(i.dueDate).slice(0, 10) < new Date().toISOString().slice(0, 10);
+                const label = overdue ? 'Overdue' : { open: 'Unpaid', partially_paid: 'Part paid', paid: 'Paid', written_off: 'Closed' }[i.status] || i.status;
+                const tone = overdue ? (dark ? 'text-red-300' : 'text-red-700') : i.status === 'paid' ? (dark ? 'text-green-300' : 'text-green-700') : muted;
+                return (
+                  <tr key={i.id} className={`border-t ${dark ? 'border-slate-700' : 'border-gray-100'} ${text}`}>
+                    <td className="py-2">
+                      <button type="button" className="text-blue-600 hover:underline"
+                        onClick={() => api.openPlatformInvoice(i.id).catch((e) => addNotification?.('error', e.message))}>{i.number}</button>
+                    </td>
+                    <td>{new Date(i.issueDate).toLocaleDateString()}</td>
+                    <td>{new Date(i.dueDate).toLocaleDateString()}</td>
+                    <td className="text-right">{money(i.total, i.currency)}</td>
+                    <td className="text-right">{i.balance > 0 ? money(i.balance, i.currency) : '—'}</td>
+                    <td className={`pl-4 ${tone}`}>{label}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

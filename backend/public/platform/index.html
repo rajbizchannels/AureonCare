@@ -46,6 +46,7 @@
       <button data-tab="tenants" class="active">Tenants</button>
       <button data-tab="plans">Plans</button>
       <button data-tab="billing">Billing</button>
+      <button data-tab="ledger">Ledger</button>
       <button data-tab="coupons">Coupons</button>
       <button data-tab="codes">Codes</button>
       <button data-tab="operators">Operators</button>
@@ -249,6 +250,31 @@
     </div>
 
     <!-- Security -->
+    <!-- Ledger: AureonCare's own books (ledger.js) -->
+    <div class="tab" data-panel="ledger" hidden>
+      <div class="row between">
+        <h2>Ledger</h2>
+        <label class="row" style="margin:0">Currency <select id="lgCurrency" style="width:auto;margin:0"></select></label>
+      </div>
+      <p class="muted small">
+        AureonCare's own books, double-entry. Invoices, payments, credit notes, Stripe payments and
+        refunds all post here. Nothing is edited after posting: corrections are reversing entries.
+      </p>
+      <div class="tabs subtabs" id="lgTabs">
+        <button data-lg="overview" class="active">Overview</button>
+        <button data-lg="invoices">Invoices</button>
+        <button data-lg="payments">Payments</button>
+        <button data-lg="credits">Credit notes</button>
+        <button data-lg="receivables">Receivables</button>
+        <button data-lg="journal">Journal</button>
+        <button data-lg="reports">Reports</button>
+        <button data-lg="periods">Months</button>
+        <button data-lg="accounts">Accounts</button>
+        <button data-lg="settings">Settings</button>
+      </div>
+      <div id="lgBody"></div>
+    </div>
+
     <div class="tab" data-panel="security" hidden>
       <h2>Your account</h2>
       <div class="card">
@@ -291,5 +317,6 @@
 <div id="toast" class="toast" hidden role="status"></div>
 <script src="./vendor/xlsx.full.min.js"></script>
 <script src="./console.js"></script>
+<script src="./ledger.js"></script>
 </body>
 </html>

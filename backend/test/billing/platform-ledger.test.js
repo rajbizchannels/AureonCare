@@ -94,6 +94,13 @@ const C = 'chf';
     trialDraft && trialDraft.subtotalMinor === Math.round(10000 * billedDays / totalDays));
   check('a dry run issues nothing', (await pool.query('SELECT 1 FROM control.platform_invoices WHERE tenant_id = ANY($1)', [ids])).rows.length === 0);
 
+  // A practice set "never invoice" is left out (AureonCare's own practice, say).
+  const extra = await provisionTenant(pool, { name: `Ledger Internal ${RUN}`, planId: plan.id });
+  await pool.query(`UPDATE control.subscriptions SET status='active', trial_end=NULL, stripe_subscription_id=NULL WHERE tenant_id=$1`, [extra.tenant.id]);
+  const ex = await api('PUT', `/api/platform/ledger/practices/${extra.tenant.id}/billing`, { no_subscription_invoices: true }, billingOp);
+  const exRun = await api('POST', '/api/platform/ledger/invoices/run', { dryRun: true, tenantIds: [extra.tenant.id] }, billingOp);
+  check('a practice set never to be invoiced is skipped', ex.status === 200 && ex.body.no_subscription_invoices === true && /not to be invoiced/.test(byT(exRun, extra.tenant.id).skipped || ''));
+
   const run = await api('POST', '/api/platform/ledger/invoices/run', { dryRun: false, tenantIds: ids }, billingOp);
   const inv1 = byT(run, T.manual);
   check('the run issues the manual practice its invoice', run.status === 200 && inv1.invoiceId && /^ACT-\d{4}-\d{4}$/.test(inv1.invoiceNumber));
@@ -238,6 +245,25 @@ const C = 'chf';
   check('an account can be added', na.status === 201 || (await api('GET', '/api/platform/ledger/accounts', undefined, readonly)).body.some((a) => a.code === '6200'));
   check('an account code must match its type', (await api('POST', '/api/platform/ledger/accounts', { code: '1999', name: 'Wrong', type: 'expense' }, billingOp)).status === 400);
   check('system accounts cannot be deactivated', (await api('PUT', '/api/platform/ledger/accounts/1100', { active: false }, billingOp)).status === 409);
+
+  // ── the practice sees its own invoices in Settings → Subscription Plans ──
+  const mkAdmin = async (practiceId, role = 'admin') => {
+    const email = `ladm_${role}_${crypto.randomBytes(3).toString('hex')}@example.com`;
+    await pool.query(`INSERT INTO public.users (id,email,first_name,last_name,role,status,password_hash,practice_id,created_at)
+       VALUES (gen_random_uuid(),$1,'L','A',$2,'active',$3,$4,NOW())`, [email, role, hash, practiceId]);
+    const l = await api('POST', '/api/auth/login', { email, password: 'A-Strong-Passphrase!23' });
+    return l.body && l.body.token;
+  };
+  const mAdmin = await mkAdmin(manual.practiceId);
+  const mine = await api('GET', '/api/plans/invoices', undefined, mAdmin);
+  check('a practice admin sees the invoices AureonCare sent them', mine.status === 200 && mine.body.length === 2
+    && mine.body.some((i) => i.number === inv1.invoiceNumber && i.status === 'paid'));
+  const myPrint = await fetch(`${BASE}/api/plans/invoices/${inv1.invoiceId}/print`, { headers: { Authorization: 'Bearer ' + mAdmin } });
+  check('...and can open one', myPrint.status === 200 && (await myPrint.text()).includes(inv1.invoiceNumber));
+  const theirs = await fetch(`${BASE}/api/plans/invoices/${trialInv.invoiceId}/print`, { headers: { Authorization: 'Bearer ' + mAdmin } });
+  check('another practice\'s invoice reads as not found', theirs.status === 404);
+  const staffTok = await mkAdmin(manual.practiceId, 'staff');
+  check('staff cannot see the practice\'s AureonCare invoices', (await api('GET', '/api/plans/invoices', undefined, staffTok)).status === 403);
 
   // ── audit ──
   const { rows: aud } = await pool.query(`SELECT action FROM control.audit_log WHERE tenant_id = $1 AND action LIKE 'ledger.%'`, [T.manual]);

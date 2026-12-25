@@ -385,7 +385,7 @@ graph TB
 
 ### Platform console — a deliberately separate UI
 
-`backend/public/platform/{index.html, console.js, console.css}` is served as **static files by the backend** at `/platform`, with `X-Robots-Tag: noindex` and `Cache-Control: no-store`. It is intentionally not part of the React SPA so operator code never ships in a clinic user's bundle.
+`backend/public/platform/{index.html, console.js, ledger.js, console.css}` is served as **static files by the backend** at `/platform`, with `X-Robots-Tag: noindex` and `Cache-Control: no-store`. It is intentionally not part of the React SPA so operator code never ships in a clinic user's bundle.
 
 ---
 
@@ -660,19 +660,45 @@ graph TB
         TENREC["control.tenants row"]
     end
 
-    subgraph Ledger["Internal Accounting"]
-        BL["billingLedger.js"]
-        ACCT["accounts.js — GL"]
+    subgraph Ledger["AureonCare's own books"]
+        BL["billingLedger.js<br/>event list"]
+        GL["platformLedger.js<br/>double-entry GL (control.gl_*)"]
+        INV["platform_invoices / payments / credit notes"]
     end
 
     PLAN --> COUPON --> INTENT --> CHECKOUT
     CHECKOUT --> RAWW --> VERIFY --> EVENTS
     EVENTS --> SUBS --> GRANTS --> ENTL --> ENFORCE
     EVENTS --> PROV --> STAMP --> TENREC
-    SUBS --> BL --> ACCT
+    EVENTS --> BL --> GL
+    SUBS --> INV --> GL
 ```
 
 Signup is a **two-phase commit across the database and Stripe**.
+
+### AureonCare's own books (migration 157)
+
+`services/platformLedger.js` keeps a double-entry general ledger in the control schema:
+`gl_accounts` (chart of accounts), `gl_periods` (months, closable), `gl_journal_entries` and
+`gl_journal_lines`. The database enforces the rules: entries are append-only (corrections are
+reversing entries), each entry balances (a deferred constraint trigger checked at commit), and
+nothing posts into a closed month. `(source, source_ref)` is unique, so a repeated posting is a
+no-op. Each entry is in one currency, and reports are per currency.
+
+What posts: invoices AureonCare issues to practices it bills itself (`platform_invoices`,
+monthly from `control.subscriptions` after due plan switches are applied, or one-off),
+payments received (`platform_payments`, allocated to invoices oldest-first), credit notes,
+write-offs, voids, manual journals, and every `control.billing_events` row (Stripe invoices
+paid, refunds, prorations, adjustments), which `syncBillingEvents` posts idempotently from
+the daily job and before each ledger read. Reports: trial balance, profit and loss, balance
+sheet (with earnings computed, so there is no year-end closing entry), account ledgers,
+receivables aging, practice statements, CSV journal export. The operator UI is the console's
+Ledger tab (`public/platform/ledger.js`, routes under `/api/platform/ledger`: read for any
+operator, write for `billing`, reopening a month for `owner`). Practice admins see their
+invoices in Settings → Subscription Plans (`/api/plans/invoices`).
+
+Practices' own accounting (their chart of accounts and journals, `routes/accounts.js`) is a
+separate ledger in each tenant schema and is not affected.
 
 ### Practice card payments (Stripe Connect)
 

@@ -765,6 +765,7 @@
     if (tab === 'coupons') loadCoupons();
     if (tab === 'operators') { loadOperators(); loadNotifications(); }
     if (tab === 'codes') loadCodes();
+    if (tab === 'ledger' && window.ACLedger) window.ACLedger.load();
   });
 
   // ── tenants ────────────────────────────────────────────────────────────────
@@ -1007,6 +1008,9 @@
       renderMfaState({ mfaEnabled: true });
     } catch (err) { toast(err.message, true); }
   });
+
+  // Shared with ledger.js (the Ledger tab), which is a separate file to keep this one readable.
+  window.ACConsole = { api: api, esc: esc, toast: toast, fmt: fmt, $: $ };
 
   // ── boot: restore the session from the cookie, if there is one ─────────────
   (async function init() {
