@@ -68,3 +68,7 @@ __pycache__/
 
 # Local agent worktrees
 .claude/worktrees/
+
+# The desktop server app builds from its manifest and lockfile (npm ci in the installer workflow).
+!desktop/package.json
+!desktop/package-lock.json

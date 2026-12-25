@@ -1,0 +1,16 @@
+AureonCare - licence agreement for installed servers
+
+By installing AureonCare you agree to the AureonCare Terms of Service
+(https://app.aureoncare.tech/terms) and to the terms of the licence AureonCare
+issued to your practice, including the number of practitioners and locations
+it covers and the date it runs until.
+
+Your practice's records stay on the computer you install AureonCare on, and in
+the backups you choose to make. AureonCare does not receive them. Your practice
+is responsible for that computer: keeping it physically secure, keeping its
+operating system up to date, protecting it with a sign-in password, keeping
+backups away from it, and keeping the recovery key safe.
+
+AureonCare includes open-source software, among it PostgreSQL (PostgreSQL
+Licence), Electron (MIT Licence) and Node.js (MIT Licence). Their licences are
+included with the application.

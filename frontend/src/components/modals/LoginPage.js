@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import SocialSignInButton from '../common/SocialSignInButton';
+import useSelfHosted from '../../hooks/useSelfHosted';
 import { requestPracticeChoice } from '../layout/PracticeChooser';
 import { Sun, Moon, Loader2 } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
@@ -13,6 +14,9 @@ import MfaCodeAtSignIn from './MfaCodeAtSignIn';
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule, onCreatePractice }) => {
+  // An installed server has no Google or Microsoft sign-in (those are set up for the cloud).
+  const selfHostedInfo = useSelfHosted();
+  const socialSignIn = !(selfHostedInfo && selfHostedInfo.selfHosted);
   const t = useT();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -293,6 +297,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
           </button>
         </form>
 
+        {socialSignIn && (
         <div className="mt-6">
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
@@ -311,6 +316,7 @@ const LoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotif
             <SocialSignInButton provider="microsoft" theme={theme} onClick={handleMicrosoftLogin} />
           </div>
         </div>
+        )}
 
         <div className="mt-6 text-center space-y-3">
           {/* Accounts come from invitations: staff are invited by their practice's

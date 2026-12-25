@@ -30,7 +30,7 @@ function todayStr() {
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
     const dateStr = todayStr();
-    const uploadDir = path.join(__dirname, '../uploads/medical-records', dateStr);
+    const uploadDir = path.join(require('../utils/paths').uploadsRoot(), 'medical-records', dateStr);
     // Create directory if it doesn't exist
     if (!fs.existsSync(uploadDir)) {
       fs.mkdirSync(uploadDir, { recursive: true });
@@ -674,7 +674,7 @@ fileSecurity.registerDelivery('medical_records', async ({ db, item, bytes }) => 
   const ctx = item.context || {};
   if (!ctx.patientId) throw new Error('The held file has no patient to file it against');
   const uploadDate = todayStr();
-  const dir = path.join(__dirname, '../uploads/medical-records', uploadDate);
+  const dir = path.join(require('../utils/paths').uploadsRoot(), 'medical-records', uploadDate);
   fs.mkdirSync(dir, { recursive: true });
   const ext = path.extname(item.file_name || '').slice(0, 12);
   const filename = `${uploadDate}-file-${Date.now()}-${Math.round(Math.random() * 1E9)}${ext}`;
@@ -704,7 +704,7 @@ fileSecurity.registerDelivery('medical_records:remove', async ({ db, item }) => 
   const ref = item.stored_ref && item.stored_ref.ref_table === 'uploads' ? item.stored_ref.ref_id : null;
   if (!ref) return null;
   const result = { local: 'not_found', cloud: [], records: [] };
-  const root = path.resolve(__dirname, '../uploads');
+  const root = require('../utils/paths').uploadsRoot();
   const full = path.resolve(root, ref);
   if (full.startsWith(root + path.sep) && fs.existsSync(full)) { fs.unlinkSync(full); result.local = 'deleted'; }
 

@@ -4455,6 +4455,22 @@ const api = {
   },
 
   // Invoices AureonCare has sent this practice (practices invoiced by AureonCare, not Stripe).
+  // Installed (self-hosted) servers: the licence (Settings → Licence).
+  getLicence: async () => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/self-hosted/licence`);
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not read the licence');
+    return d;
+  },
+  saveLicence: async (text) => {
+    const r = await authenticatedFetch(`${API_BASE_URL}/self-hosted/licence`, {
+      method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: text,
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not save the licence');
+    return d;
+  },
+
   getPlatformInvoices: async () => {
     const r = await authenticatedFetch(`${API_BASE_URL}/plans/invoices`);
     if (!r.ok) return [];

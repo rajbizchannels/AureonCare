@@ -86,8 +86,10 @@ async function getTenantEntitlements(pool, practiceId) {
     extraLocations: r.extra_locations || 0,
     storageGb: r.storage_gb ?? null,
   };
-  _cache.set(practiceId, { ent, ts: Date.now() });
-  return ent;
+  // Installed (self-hosted) servers: the licence sets the limits and whether changes are allowed.
+  const final = require('./selfHostedLicence').applyToEntitlements(ent);
+  _cache.set(practiceId, { ent: final, ts: Date.now() });
+  return final;
 }
 
 function invalidateEntitlements(practiceId) {

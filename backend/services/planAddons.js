@@ -81,13 +81,23 @@ async function usage(pool, db, practiceId) {
   const pUsed = await providersInUse(pool, practiceId);
   const lUsed = await locationsInUse(db);
   const bytes = await storageUsed(pool, db, practiceId);
-  return {
+  const out = {
     plan: { id: r.id, name: r.name, displayName: r.display_name, currency: r.currency, billingCycle: r.billing_cycle },
     providers: describe(r.included_providers ?? null, r.seats, r.max_providers, pUsed, r.extra_provider_price),
     locations: describe(r.included_locations ?? null, r.extra_locations, r.max_locations, lUsed, r.extra_location_price),
     storage: { usedBytes: bytes, limitGb: r.storage_gb ?? null },
     billedByStripe: Boolean(r.stripe_subscription_id) && r.status !== 'canceled',
   };
+  // An installed (self-hosted) server: the licence sets the limits, and nothing is bought here.
+  const lic = require('./selfHostedLicence');
+  const s = lic.selfHosted() && lic.cachedStatus();
+  if (s && s.licence) {
+    const cap = (n) => (n === -1 ? UNLIMITED : n);
+    out.providers = { included: null, extra: 0, limit: cap(s.licence.maxProviders), max: cap(s.licence.maxProviders), used: pUsed, price: null, canBuy: false };
+    out.locations = { included: null, extra: 0, limit: cap(s.licence.maxLocations), max: cap(s.licence.maxLocations), used: lUsed, price: null, canBuy: false };
+    out.licensed = true;
+  }
+  return out;
 }
 
 async function setAddons(pool, db, practiceId, { extraProviders, extraLocations }) {

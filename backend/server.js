@@ -216,6 +216,16 @@ app.use('/api/v1', require('./routes/v1'));
 // header automatically — so existing token-based clients are unaffected.
 app.use('/api', require('./middleware/csrf').verifyCsrf);
 
+// Self-hosted installs (the desktop server app sets AC_SELF_HOSTED=1): one practice, licensed
+// offline. The AureonCare platform console, public sign-up and buying or switching plans are
+// cloud-only, so they are not served here at all.
+app.use('/api/self-hosted', require('./routes/selfHosted'));
+if (process.env.AC_SELF_HOSTED === '1') {
+  const cloudOnly = (req, res) => res.status(404).json({ error: 'Not available on an installed AureonCare server.' });
+  app.use(['/api/platform', '/platform', '/api/signup'], cloudOnly);
+  app.use('/api/plans', (req, res, next) => (['GET', 'HEAD', 'OPTIONS'].includes(req.method) ? next() : cloudOnly(req, res)));
+}
+
 // Import and use routes
 // SEC-05 (S10): control-plane console — super-admin surface, separate from the tenant app.
 app.use('/api/platform', require('./routes/platform'));
@@ -345,7 +355,7 @@ app.use('/api/licenses', require('./routes/licenses'));
 // express.static is intentionally NOT used here; unauthenticated access to
 // PHI documents (medical records, consent forms) would be a HIPAA violation.
 const { authenticate } = require('./middleware/auth');
-const UPLOADS_ROOT = path.resolve(__dirname, 'uploads');
+const UPLOADS_ROOT = require('./utils/paths').uploadsRoot();
 
 app.get('/uploads/*', authenticate, async (req, res) => {
   // Resolve the requested path and confirm it stays inside UPLOADS_ROOT
@@ -378,6 +388,33 @@ app.get('/uploads/*', authenticate, async (req, res) => {
   fileSecurity.safeDownloadHeaders(res, { fileName: path.basename(requestedPath), mime, inline: true });
   res.sendFile(requestedPath);
 });
+
+// Self-hosted installs: this process also serves the web app (in the cloud, Vercel serves it).
+// Same headers Vercel gives the app's pages, and every page path falls back to index.html.
+const WEB_DIR = (process.env.AC_WEB_DIR || '').trim();
+if (WEB_DIR && fs.existsSync(path.join(WEB_DIR, 'index.html'))) {
+  const pageHeaders = (res) => {
+    res.removeHeader('Cross-Origin-Embedder-Policy');
+    res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  };
+  app.use(express.static(WEB_DIR, {
+    index: false,
+    setHeaders: (res, file) => {
+      pageHeaders(res);
+      // Hashed build files never change; everything else is re-checked.
+      res.setHeader('Cache-Control', /[\\/]static[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
+  }));
+  app.get(/^\/docs\/(api\/)?$/, (req, res, next) => {
+    const f = path.join(WEB_DIR, req.path, 'index.html');
+    if (!fs.existsSync(f)) return next();
+    pageHeaders(res); res.setHeader('Cache-Control', 'no-cache'); res.sendFile(f);
+  });
+  app.get(/^\/(?!api\/|uploads\/|platform)[^.]*$/, (req, res) => {
+    pageHeaders(res); res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(WEB_DIR, 'index.html'));
+  });
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -430,6 +467,19 @@ async function startServer() {
       console.log('⚠️  Redis not configured (continuing without cache)');
     }
 
+    // Self-hosted: read and check this installation's licence before taking requests,
+    // and again every few minutes (it is how a licence's end date takes effect).
+    if (process.env.AC_SELF_HOSTED === '1') {
+      const lic = require('./services/selfHostedLicence');
+      const s = await lic.installationStatus(pool, { fresh: true }).catch((e) => ({ state: 'error', message: e.message }));
+      console.log(`✓ Licence: ${s.state} — ${s.message}`);
+      setInterval(() => {
+        lic.installationStatus(pool, { fresh: true })
+          .then(() => require('./services/entitlements').invalidateEntitlements())
+          .catch((e) => console.error('[licence] check failed:', e.message));
+      }, 10 * 60 * 1000).unref();
+    }
+
     // Start Archive Scheduler
     let stopScheduler = null;
     try {
@@ -441,7 +491,9 @@ async function startServer() {
     }
 
     // Start Express server
-    app.listen(PORT, () => {
+    // HOST: an installed server listens on this computer only (127.0.0.1); other computers
+    // reach it over HTTPS through the desktop app. Unset (the cloud), it listens on all.
+    app.listen(PORT, process.env.HOST || undefined, () => {
       console.log(`\n=================================`);
       console.log(`🚀 AureonCare Backend Server Running`);
       console.log(`=================================`);

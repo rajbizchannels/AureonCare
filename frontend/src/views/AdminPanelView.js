@@ -26,6 +26,8 @@ import ConfirmationModal from '../components/modals/ConfirmationModal';
 import InviteStaffPanel from '../components/InviteStaffPanel';
 import TeamAccessPanel from '../components/TeamAccessPanel';
 import SubscriptionPlansPanel from '../components/SubscriptionPlansPanel';
+import LicencePanel from '../components/LicencePanel';
+import useSelfHosted from '../hooks/useSelfHosted';
 import CredentialModal from '../components/modals/CredentialModal';
 import InfoTip from '../components/common/InfoTip';
 import { getSetupTip } from '../constants/integrationSetupTips';
@@ -297,6 +299,8 @@ const AdminPanelView = ({
   // ==================== CONTEXT ====================
   const { updateUserPreferences, user, setUser } = useApp();
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
+  // An installed (self-hosted) server is licensed, not subscribed: Settings shows the licence.
+  const selfHosted = Boolean(useSelfHosted()?.selfHosted);
   const euErxAvailable = useEuErx(whatsappKey(user)).available;
 
   // ==================== STATE ====================
@@ -469,7 +473,7 @@ const AdminPanelView = ({
       { id: ADMIN_TABS.MY_PREFERENCES, label: t.myPreferences || 'My preferences', icon: Bell },
       // Billing is admin-only. The API enforces this too (authorize('admin') on
       // PUT /api/plans/current); hiding the tab stops non-admins reaching a 403.
-      ...(isAdmin(user) ? [{ id: ADMIN_TABS.PLANS, label: t.subscriptionPlans || 'Subscription Plans', icon: CreditCard }] : []),
+      ...(isAdmin(user) ? [{ id: ADMIN_TABS.PLANS, label: selfHosted ? 'Licence' : (t.subscriptionPlans || 'Subscription Plans'), icon: CreditCard }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.CARD_PAYMENTS, label: t.cardPayments || 'Card payments', icon: CreditCard }] : []),
       ...(isAdmin(user) && whatsappAvailable ? [{ id: ADMIN_TABS.WHATSAPP, label: 'WhatsApp', icon: MessageCircle }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.SMS, label: 'SMS reminders', icon: MessageCircle }] : []),
@@ -487,7 +491,7 @@ const AdminPanelView = ({
       { id: ADMIN_TABS.ARCHIVE, label: 'Archive Management', icon: Archive },
       { id: ADMIN_TABS.AUDIT, label: 'Audit Logs', icon: FileText },
     ],
-    [t, user, whatsappAvailable, euErxAvailable]
+    [t, user, whatsappAvailable, euErxAvailable, selfHosted]
   );
 
   // rolePermissionEntries memoised the rows of the coarse module x role matrix. That
@@ -3312,8 +3316,9 @@ const AdminPanelView = ({
    */
   // Real plans from the API, the practice's own subscription, and a Stripe-priced
   // proration preview before any change is committed.
-  const renderSubscriptionPlansTab = () => (
-    <SubscriptionPlansPanel theme={theme} api={api} addNotification={addNotification} />
+  const renderSubscriptionPlansTab = () => (selfHosted
+    ? <LicencePanel theme={theme} api={api} addNotification={addNotification} isAdmin={isAdmin(user)} />
+    : <SubscriptionPlansPanel theme={theme} api={api} addNotification={addNotification} />
   );
 
   const renderWorkingHoursTab = () => (

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import SocialSignInButton from '../common/SocialSignInButton';
+import useSelfHosted from '../../hooks/useSelfHosted';
 import { Sun, Moon } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
@@ -13,6 +14,9 @@ import { useOptionalApp } from '../../context/AppContext';
 const useT = () => getTranslations(useOptionalApp()?.language || 'en');
 
 const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, addNotification, setShowForgotPassword, setCurrentModule }) => {
+  // An installed server has no Google or Microsoft sign-in (those are set up for the cloud).
+  const selfHostedInfo = useSelfHosted();
+  const socialSignIn = !(selfHostedInfo && selfHostedInfo.selfHosted);
   const t = useT();
   const { logViewAccess, logError } = useAudit();
   const [email, setEmail] = useState('');
@@ -215,6 +219,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
           </button>
         </form>
 
+        {socialSignIn && (
         <div className="mt-6">
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
@@ -233,6 +238,7 @@ const PatientLoginPage = ({ theme, setTheme, api, setUser, setIsAuthenticated, a
             <SocialSignInButton provider="microsoft" theme={theme} onClick={handleMicrosoftLogin} />
           </div>
         </div>
+        )}
 
         <div className="mt-6 text-center space-y-3">
           {/* Patients join through their practice's invitation (portal invites) — there

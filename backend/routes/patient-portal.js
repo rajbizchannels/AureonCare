@@ -1012,9 +1012,9 @@ router.delete('/:patientId/medical-records/:recordId', async (req, res) => {
             let filePath;
             if (attachment.path) {
               // attachment.path is a URL path like /uploads/medical-records/2026-03-28/filename.ext
-              filePath = path.join(__dirname, '..', attachment.path);
+              filePath = require('../utils/paths').uploadsFile(attachment.path);
             } else if (attachment.filename) {
-              filePath = path.join(__dirname, '../uploads/medical-records', attachment.filename);
+              filePath = require('../utils/paths').uploadsFile(`medical-records/${path.basename(String(attachment.filename))}`);
             }
             if (filePath && fs.existsSync(filePath)) {
               fs.unlinkSync(filePath);

@@ -1,0 +1,142 @@
+name: Desktop installers
+
+# Builds the AureonCare installers for practices' own computers:
+#   Windows  AureonCare-Setup-<version>.exe and AureonCare-<version>.msi
+#   macOS    AureonCare-<version>-x64.dmg (Intel) and AureonCare-<version>-arm64.dmg (Apple silicon)
+#
+# Run it from the Actions tab (Run workflow), or push a tag desktop-v1.2.3 to build and publish
+# a GitHub release with the installers attached.
+#
+# Needs AureonCare's licence key, which is read from the live site
+# (https://app.aureoncare.tech/api/self-hosted/public-key, migration 158 applied). Optional secrets:
+#   WIN_CSC_LINK, WIN_CSC_KEY_PASSWORD         Windows code-signing certificate (.pfx, base64)
+#   MAC_CSC_LINK, MAC_CSC_KEY_PASSWORD         Apple "Developer ID Application" certificate (.p12, base64)
+#   APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD, APPLE_TEAM_ID   to notarise the Mac app
+# Without them the installers work, but Windows and macOS warn that the publisher is unknown.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number for the installers (e.g. 1.0.0). Empty: the one in desktop/package.json."
+        required: false
+  push:
+    tags:
+      - "desktop-v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Windows
+            os: windows-latest
+            platform: win32
+            arch: x64
+            builder: --win nsis msi --x64
+          - name: macOS (Apple silicon)
+            os: macos-latest
+            platform: darwin
+            arch: arm64
+            builder: --mac dmg --arm64
+          - name: macOS (Intel)
+            os: macos-latest
+            platform: darwin
+            arch: x64
+            builder: --mac dmg --x64
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Version
+        shell: bash
+        run: |
+          V="${{ github.event.inputs.version }}"
+          if [ -z "$V" ] && [[ "$GITHUB_REF_NAME" == desktop-v* ]]; then V="${GITHUB_REF_NAME#desktop-v}"; fi
+          if [ -n "$V" ]; then cd desktop && npm version "$V" --no-git-tag-version --allow-same-version; fi
+          echo "VERSION=$(node -p "require('./desktop/package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Build the web app
+        working-directory: frontend
+        env:
+          CI: "false"
+          GENERATE_SOURCEMAP: "false"
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Install the desktop app's tools
+        working-directory: desktop
+        run: npm ci --no-audit --no-fund
+
+      - name: Gather the server, PostgreSQL and the licence key
+        working-directory: desktop
+        run: node build/prepare-resources.js --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
+
+      - name: Build the installers
+        working-directory: desktop
+        shell: bash
+        env:
+          CSC_LINK: ${{ matrix.platform == 'win32' && secrets.WIN_CSC_LINK || secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ matrix.platform == 'win32' && secrets.WIN_CSC_KEY_PASSWORD || secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          # No certificate: build unsigned rather than fail.
+          if [ -z "$CSC_LINK" ]; then unset CSC_LINK CSC_KEY_PASSWORD; export CSC_IDENTITY_AUTO_DISCOVERY=false; fi
+          EXTRA=""
+          if [ "${{ matrix.platform }}" = "darwin" ] && [ -n "$APPLE_ID" ] && [ -n "$CSC_LINK" ]; then EXTRA="-c.mac.notarize=true"; fi
+          npx electron-builder ${{ matrix.builder }} --publish never $EXTRA
+
+      # The packaged files, run for real: a new database, setup, sign-in, access from another
+      # computer, an encrypted backup and restoring it (desktop/test/headless.test.js). Signed
+      # with a throwaway test licence. Skipped for the Intel Mac build, made on an Apple Mac.
+      - name: Test the packaged server
+        if: matrix.platform == 'win32' || matrix.arch == 'arm64'
+        working-directory: desktop
+        shell: bash
+        run: |
+          node test/make-test-licence.js "$RUNNER_TEMP/lic"
+          AC_DESKTOP_BACKEND="$PWD/resources/backend" AC_DESKTOP_WEB="$PWD/resources/web" AC_DESKTOP_PG="$PWD/resources/pg" \
+          AC_DESKTOP_LICENCE_KEY="$RUNNER_TEMP/lic/test-key.pem" AC_TEST_LICENCE="$RUNNER_TEMP/lic/test.aclicence" \
+            node test/headless.test.js
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AureonCare-${{ env.VERSION }}-${{ matrix.platform }}-${{ matrix.arch }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.msi
+            desktop/dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: Publish the release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/desktop-v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: installers
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" \
+            --title "AureonCare for your own computer ${GITHUB_REF_NAME#desktop-v}" \
+            --notes "Installers for practices running AureonCare on their own computer. Windows: AureonCare-Setup (.exe) or the .msi. Mac: the -arm64 .dmg for Apple silicon (M1 and later), the -x64 .dmg for Intel Macs. See docs/self-hosted/INSTALL.md."

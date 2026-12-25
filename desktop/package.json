@@ -1,0 +1,33 @@
+{
+  "name": "aureoncare-server",
+  "productName": "AureonCare",
+  "version": "1.0.0",
+  "description": "AureonCare practice management, installed on your own computer.",
+  "author": "AureonCare",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "prepare-resources": "node build/prepare-resources.js",
+    "dist:win": "npm run prepare-resources && electron-builder --win nsis msi --x64",
+    "dist:mac": "npm run prepare-resources && electron-builder --mac dmg --x64 --arm64",
+    "dist:linux": "npm run prepare-resources && electron-builder --linux AppImage --x64",
+    "test:headless": "node test/headless.test.js"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "selfsigned": "^5.5.0",
+    "tar": "^7.5.24"
+  },
+  "optionalDependencies": {
+    "@embedded-postgres/darwin-arm64": "17.12.0-beta.19",
+    "@embedded-postgres/darwin-x64": "17.12.0-beta.19",
+    "@embedded-postgres/linux-x64": "17.12.0-beta.19",
+    "@embedded-postgres/windows-x64": "17.12.0-beta.19"
+  },
+  "devDependencies": {
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12"
+  }
+}

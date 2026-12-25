@@ -92,8 +92,8 @@ async function record(client, filename, executed) {
   );
 }
 
-async function applyFile(filename, absPath) {
-  const sql = fs.readFileSync(absPath, 'utf8');
+async function applyFile(filename, absPath, transform = (x) => x) {
+  const sql = transform(fs.readFileSync(absPath, 'utf8'));
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
@@ -111,7 +111,15 @@ async function applyFile(filename, absPath) {
 async function seedBaseline() {
   console.log('🌱 Empty database — seeding from baseline/000_baseline.sql');
   if (DRY_RUN) return baselineContains();
-  await applyFile(BASELINE_KEY, BASELINE_FILE);
+  // The baseline was dumped from a database whose owner role was ci_pg and which had an
+  // aureoncare_app role. A new database elsewhere (an installed server, a new cloud project) has
+  // neither: the app role is created (no login) and the owner's default privileges are set for
+  // whoever is running this.
+  await pool.query(`DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'aureoncare_app') THEN CREATE ROLE aureoncare_app NOLOGIN; END IF;
+    END $$`).catch((e) => console.warn(`   (could not create role aureoncare_app: ${e.message})`));
+  const { rows: [{ has }] } = await pool.query("SELECT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'ci_pg') AS has");
+  await applyFile(BASELINE_KEY, BASELINE_FILE, (sql) => (has ? sql : sql.replace(/FOR ROLE ci_pg\b/g, 'FOR ROLE CURRENT_USER')));
 
   const contained = baselineContains();
   const client = await pool.connect();
