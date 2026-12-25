@@ -113,6 +113,9 @@ router.post('/login', loginLimiter, async (req, res) => {
 // Everything below requires an authenticated operator.
 router.use(requirePlatformAdmin);
 
+// AureonCare's own books: double-entry ledger, invoices, payments, credit notes, reports.
+router.use('/ledger', require('./platformLedger'));
+
 // Sign out: clear the operator cookies. Bumping token_version would additionally revoke
 // every device for this operator; that is deliberately a separate admin action.
 router.post('/logout', async (req, res) => {
