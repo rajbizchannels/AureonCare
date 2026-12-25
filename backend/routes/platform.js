@@ -115,6 +115,8 @@ router.use(requirePlatformAdmin);
 
 // AureonCare's own books: double-entry ledger, invoices, payments, credit notes, reports.
 router.use('/ledger', require('./platformLedger'));
+// Licences for practices that run AureonCare on their own computer (the desktop installer).
+router.use('/licences', require('./platformLicences'));
 
 // Sign out: clear the operator cookies. Bumping token_version would additionally revoke
 // every device for this operator; that is deliberately a separate admin action.

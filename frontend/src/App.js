@@ -84,6 +84,8 @@ import PublicBookingPage from './components/scheduling/PublicBookingPage';
 import LoginPage from './components/modals/LoginPage';
 import PatientLoginPage from './components/modals/PatientLoginPage';
 import SignupPage from './components/modals/SignupPage';
+import LicenceBanner from './components/LicenceBanner';
+import useSelfHosted from './hooks/useSelfHosted';
 import SignupCompletePage from './components/modals/SignupCompletePage';
 import AcceptInvitePage from './components/modals/AcceptInvitePage';
 import PortalActivatePage from './components/modals/PortalActivatePage';
@@ -506,6 +508,8 @@ function App() {
     return null;
   });
   const [showSignup, setShowSignup] = React.useState(false);
+  // On an installed (self-hosted) server there is one practice and no public sign-up.
+  const selfHosted = Boolean(useSelfHosted()?.selfHosted);
   const goToSignIn = React.useCallback(() => { window.location.assign('/'); }, []);
 
   // Check if URL is patient login page
@@ -957,7 +961,7 @@ function App() {
   const publicPage = (node) => <PublicPageShell theme={theme}>{node}</PublicPageShell>;
 
   // ── Public self-serve pages ────────────────────────────────────────────────
-  if (publicRoute?.kind === 'signup') {
+  if (publicRoute?.kind === 'signup' && !selfHosted) {
     return publicPage(<SignupPage theme={theme} onSignIn={goToSignIn} onBack={goToSignIn} />);
   }
   if (publicRoute?.kind === 'signupComplete') {
@@ -1103,7 +1107,7 @@ function App() {
           />
         ) : (
           <LoginPage
-            onCreatePractice={() => setShowSignup(true)}
+            onCreatePractice={selfHosted ? undefined : () => setShowSignup(true)}
             theme={theme}
             setTheme={setTheme}
             api={api}
@@ -1127,6 +1131,8 @@ function App() {
 
   return (
     <>
+      {/* Installed (self-hosted) servers: licence ending, ended or missing. */}
+      <LicenceBanner api={api} user={user} onOpenLicence={() => handleSelectNavItem({ module: 'admin', tab: 'plans' })} />
       {/* Loading Overlay */}
       {loading && (
         <div className={`fixed inset-0 z-50 flex items-center justify-center ${theme === 'dark' ? 'bg-black/50' : 'bg-black/30'}`}>

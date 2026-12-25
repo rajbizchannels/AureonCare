@@ -782,6 +782,7 @@
     if (tab === 'operators') { loadOperators(); loadNotifications(); }
     if (tab === 'codes') loadCodes();
     if (tab === 'ledger' && window.ACLedger) window.ACLedger.load();
+    if (tab === 'licences' && window.ACLicences) window.ACLicences.load();
   });
 
   // ── tenants ────────────────────────────────────────────────────────────────

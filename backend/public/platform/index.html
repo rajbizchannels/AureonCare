@@ -47,6 +47,7 @@
       <button data-tab="plans">Plans</button>
       <button data-tab="billing">Billing</button>
       <button data-tab="ledger">Ledger</button>
+      <button data-tab="licences">Licences</button>
       <button data-tab="coupons">Coupons</button>
       <button data-tab="codes">Codes</button>
       <button data-tab="operators">Operators</button>
@@ -250,6 +251,13 @@
     </div>
 
     <!-- Security -->
+    <!-- Licences for self-hosted installs (licences.js) -->
+    <div class="tab" data-panel="licences" hidden>
+      <h2>Licences</h2>
+      <p class="muted small">Signed licences for practices that run AureonCare on their own computer. Licences are checked offline by the installed server.</p>
+      <div id="licBody"></div>
+    </div>
+
     <!-- Ledger: AureonCare's own books (ledger.js) -->
     <div class="tab" data-panel="ledger" hidden>
       <div class="row between">
@@ -318,5 +326,6 @@
 <script src="./vendor/xlsx.full.min.js"></script>
 <script src="./console.js"></script>
 <script src="./ledger.js"></script>
+<script src="./licences.js"></script>
 </body>
 </html>
