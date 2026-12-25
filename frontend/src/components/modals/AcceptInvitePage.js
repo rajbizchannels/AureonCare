@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SocialSignInButton from '../common/SocialSignInButton';
+import useSelfHosted from '../../hooks/useSelfHosted';
 import { Loader2, AlertCircle, UserPlus, CheckCircle2 } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
@@ -26,6 +27,9 @@ const withStrong = (str, values) => str.split(/(\{\w+\})/).map((part, i) => (
  * provider-verified email.
  */
 const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAccepted, onAuthenticated, onSignIn }) => {
+  // An installed server has no Google or Microsoft sign-in (those are set up for the cloud).
+  const selfHostedInfo = useSelfHosted();
+  const socialSignIn = !(selfHostedInfo && selfHostedInfo.selfHosted);
   const t = useT();
   const dark = theme === 'dark';
   const [invite, setInvite] = useState(null);
@@ -250,6 +254,7 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
         </form>
         )}
 
+        {socialSignIn && (<>
         <div className={`my-4 text-center text-sm ${muted}`}>{t.acceptInviteOr || 'or'}</div>
 
         <div className="space-y-2">
@@ -259,6 +264,7 @@ const AcceptInvitePage = ({ theme = 'light', token, api, addNotification, onAcce
         <p className={`mt-3 text-xs text-center ${muted}`}>
           {withStrong(t.acceptInviteUseAccount || 'Use the Google or Microsoft account for {email} — the invite is tied to that address.', { '{email}': invite.email })}
         </p>
+        </>)}
       </div>
     </div>
   );

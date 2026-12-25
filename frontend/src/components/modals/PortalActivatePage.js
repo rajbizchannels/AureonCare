@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import SocialSignInButton from '../common/SocialSignInButton';
+import useSelfHosted from '../../hooks/useSelfHosted';
 import { Loader2, AlertCircle, HeartPulse, CheckCircle2 } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import { getMicrosoftAuthCode } from '../../utils/msAuthCode';
@@ -20,6 +21,9 @@ const useT = () => getTranslations(useOptionalApp()?.language || 'en');
  * holds a single-use code, redeemed on the server.
  */
 const PortalActivatePage = ({ theme = 'light', token, api, onActivated, onSignIn }) => {
+  // An installed server has no Google or Microsoft sign-in (those are set up for the cloud).
+  const selfHostedInfo = useSelfHosted();
+  const socialSignIn = !(selfHostedInfo && selfHostedInfo.selfHosted);
   const t = useT();
   const dark = theme === 'dark';
   const [invite, setInvite] = useState(null);
@@ -162,6 +166,7 @@ const PortalActivatePage = ({ theme = 'light', token, api, onActivated, onSignIn
           </div>
         )}
 
+        {socialSignIn && (<>
         <div className="mt-5 space-y-2">
           <SocialSignInButton provider="google" theme={theme} onClick={() => googleLogin()} disabled={!!busy} busy={busy === 'google'}
                               label={t.portalActivateContinueGoogle} busyLabel={t.portalActivateConnecting || 'Connecting…'} />
@@ -170,6 +175,7 @@ const PortalActivatePage = ({ theme = 'light', token, api, onActivated, onSignIn
         </div>
 
         <div className={`my-4 text-center text-sm ${muted}`}>{t.portalActivateOrPassword || 'or choose a password'}</div>
+        </>)}
 
         <form onSubmit={withPassword} className="space-y-3">
           <label className="block">

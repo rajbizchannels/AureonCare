@@ -1,0 +1,86 @@
+# Installers for AureonCare on the practice's own computers.
+#   Windows: AureonCare-Setup-<version>.exe (guided installer) and AureonCare-<version>.msi
+#   macOS:   AureonCare-<version>-x64.dmg and -arm64.dmg (Intel and Apple silicon)
+# Build with `npm run dist:win` / `dist:mac` after `npm run prepare-resources`
+# (.github/workflows/desktop-installers.yml does both).
+appId: tech.aureoncare.server
+productName: AureonCare
+copyright: Copyright © AureonCare
+directories:
+  output: dist
+  buildResources: build
+files:
+  - main.js
+  - preload.js
+  - lib/**
+  - ui/**
+  - package.json
+  - "!node_modules/@embedded-postgres/**"
+  - "!node_modules/electron/**"
+  - "!test/**"
+extraResources:
+  - from: resources/backend
+    to: backend
+  - from: resources/node_modules
+    to: node_modules
+  - from: resources/web
+    to: web
+  - from: resources/pg
+    to: pg
+  - from: resources/licence-public-key.pem
+    to: licence-public-key.pem
+asar: true
+compression: normal
+
+win:
+  icon: build/icon.png
+  target: [nsis, msi]
+  artifactName: AureonCare-Setup-${version}.${ext}
+  # Signing: set CSC_LINK (the .pfx file, base64) and CSC_KEY_PASSWORD in the build
+  # environment. Unsigned installers work, but Windows shows a SmartScreen warning.
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: AureonCare
+  runAfterFinish: true
+  # Uninstalling keeps the practice's records (they are in the user's app data, not here).
+  deleteAppDataOnUninstall: false
+  license: build/licence-agreement.txt
+msi:
+  artifactName: AureonCare-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  runAfterFinish: true
+
+mac:
+  icon: build/icon.png
+  category: public.app-category.medical
+  target: [dmg]
+  artifactName: AureonCare-${version}-${arch}.${ext}
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.plist
+  # Signing and notarising: set CSC_LINK / CSC_KEY_PASSWORD (Developer ID Application
+  # certificate) and APPLE_ID / APPLE_APP_SPECIFIC_PASSWORD / APPLE_TEAM_ID. Without them
+  # the app runs, but macOS asks people to open it with right-click → Open the first time.
+  notarize: false
+  binaries:
+    - Contents/Resources/pg/bin/initdb
+    - Contents/Resources/pg/bin/pg_ctl
+    - Contents/Resources/pg/bin/postgres
+dmg:
+  title: AureonCare
+  artifactName: AureonCare-${version}-${arch}.${ext}
+
+linux:
+  icon: build/icon.png
+  target: [AppImage]
+  category: Office
+  artifactName: AureonCare-${version}-${arch}.${ext}
