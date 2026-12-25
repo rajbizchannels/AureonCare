@@ -80,6 +80,12 @@
               "name": "revealContacts",
               "value": false,
               "type": "boolean"
+            },
+            {
+              "id": "c1000000-0000-4000-8000-000000000099",
+              "name": "maxPages",
+              "value": 5,
+              "type": "number"
             }
           ]
         },
@@ -102,7 +108,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ hqCountry: [].concat($json.hqCountry).flat(), keywords: $json.keywords, employeeRange: $json.employeeRange, limit: Math.min(Number($json.pageSize) || 10, 100), slim: false, fields: [\"company_data.company_id\",\"company_data.company_name\",\"company_data.company_domain\",\"company_data.company_social_links\",\"company_data.company_tags\",\"company_data.company_industries\",\"company_data.company_primary_address\",\"company_data.company_employees\"] }) }}",
+        "jsonBody": "={{ ({ hqCountry: [].concat($('Set Run Config').first().json.hqCountry).flat(), keywords: $('Set Run Config').first().json.keywords, employeeRange: $('Set Run Config').first().json.employeeRange, limit: Math.min(Number($('Set Run Config').first().json.pageSize) || 10, 100), cursor: $json.nextCursor || undefined, slim: false, fields: [\"company_data.company_id\",\"company_data.company_name\",\"company_data.company_domain\",\"company_data.company_social_links\",\"company_data.company_tags\",\"company_data.company_industries\",\"company_data.company_primary_address\",\"company_data.company_employees\"] }) }}",
         "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000004",
@@ -648,6 +654,54 @@
           "name": "Twenty GTM"
         }
       }
+    },
+    {
+      "id": "d0000000-0000-4000-8000-000000000001",
+      "name": "Page Cursor",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Reads LeadOcean's next-page cursor and decides whether to fetch another page.\nconst res = $input.first().json;\nconst nextCursor = res.meta?.nextCursor ?? null;\nconst page = $runIndex + 1;\nconst maxPages = Number($('Set Run Config').first().json.maxPages) || 1;\nreturn [{ json: { nextCursor, page, hasNext: !!nextCursor && page < maxPages } }];"
+      }
+    },
+    {
+      "id": "d0000000-0000-4000-8000-000000000002",
+      "name": "Has Next Page?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        320
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000003",
+              "leftValue": "={{ $json.hasNext }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
     }
   ],
   "connections": {
@@ -689,6 +743,11 @@
         [
           {
             "node": "Normalise and Dedupe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Page Cursor",
             "type": "main",
             "index": 0
           }
@@ -869,6 +928,29 @@
         [
           {
             "node": "Twenty Fill LeadOcean Id",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Page Cursor": {
+      "main": [
+        [
+          {
+            "node": "Has Next Page?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Next Page?": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Search Companies",
             "type": "main",
             "index": 0
           }
