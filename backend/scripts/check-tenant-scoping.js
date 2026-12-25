@@ -37,6 +37,9 @@ const RAW_POOL_ALLOWLIST = new Set([
   'medications.js', 'plans.js',                          // shared master / control
   'stripeSettings.js', 'stripeWebhook.js',               // control-plane billing config
   'platform.js',                                         // control-plane console: operates on control.* + explicit withTenant (break-glass)
+  // Self-hosted licences: control.licence_signing_keys, control.selfhosted_licences and
+  // control.selfhosted_installation only (migration 158); no tenant table is referenced.
+  'platformLicences.js', 'selfHosted.js',
   // Onboarding runs BEFORE a tenant exists (signup) or acts on global tables only
   // (invites: public.staff_invites, public.users, public.practices). Neither touches a
   // tenant table, and signup has no authenticated user to resolve a tenant from.
