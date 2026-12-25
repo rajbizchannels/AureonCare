@@ -184,16 +184,10 @@
     }
   }
 
-  document.addEventListener('submit', async function (e) {
-    var form = e.target.closest('form.planForm');
-    if (!form) return;
-    e.preventDefault();
-    var msg = form.querySelector('.planMsg');
-    msg.textContent = 'Saving…';
-    try {
-      var saved = await api('/plans/' + encodeURIComponent(form.dataset.id), {
-        method: 'PUT',
-        body: {
+  // What the plan form holds, as the PUT /plans/:id body. Shared by Save and by
+  // "Create in Stripe", which saves first so a price typed but not saved is not lost.
+  function planFormBody(form) {
+    return {
           isActive: form.isActive.checked,
           selfServe: form.selfServe.checked,
           stripePriceId: form.stripePriceId.value.trim(),
@@ -212,8 +206,20 @@
           maxLocations: form.maxLocations.value === '' ? undefined : Number(form.maxLocations.value),
           extraLocationPrice: form.extraLocationPrice.value === '' ? null : Number(form.extraLocationPrice.value),
           storageGb: form.storageGb.value === '' ? undefined : Number(form.storageGb.value),
-        },
-      });
+        };
+  }
+  function savePlanForm(form) {
+    return api('/plans/' + encodeURIComponent(form.dataset.id), { method: 'PUT', body: planFormBody(form) });
+  }
+
+  document.addEventListener('submit', async function (e) {
+    var form = e.target.closest('form.planForm');
+    if (!form) return;
+    e.preventDefault();
+    var msg = form.querySelector('.planMsg');
+    msg.textContent = 'Saving…';
+    try {
+      var saved = await savePlanForm(form);
       var sync = saved && saved.stripeSync;
       msg.textContent = !sync ? 'Saved.'
         : sync.pushed ? 'Saved, and the new price is in Stripe (' + sync.priceId + '). Practices see it now; use "Apply price to existing subscribers" to bill them from their next renewal.'
@@ -260,8 +266,18 @@
     )) return;
 
     btn.disabled = true;
-    msg.textContent = 'Creating in Stripe…';
+    msg.className = 'planMsg small';
+    msg.textContent = 'Saving…';
     try {
+      // Save what is in the form first: Stripe is given the SAVED price, so an unsaved price
+      // would otherwise be sent as the old one (often 0).
+      var saved = await savePlanForm(form);
+      if (saved && saved.stripeSync && saved.stripeSync.pushed) {
+        msg.textContent = 'Saved, and the price is in Stripe (' + saved.stripeSync.priceId + ').';
+        loadPlans();
+        return;
+      }
+      msg.textContent = 'Creating in Stripe…';
       var updated = await api('/plans/' + encodeURIComponent(btn.dataset.id) + '/stripe', { method: 'POST' });
       msg.textContent = 'Created ' + updated.stripe_price_id +
         (updated.archivedPriceId ? ' (archived ' + updated.archivedPriceId + ')' : '');
