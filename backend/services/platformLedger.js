@@ -871,11 +871,15 @@ async function syncBillingEvents({ limit = 2000 } = {}) {
 // ── reports ───────────────────────────────────────────────────────────────────────────────
 const SIGN = { asset: 1, expense: 1, liability: -1, equity: -1, revenue: -1 };
 
+/** Currencies to offer: those of the plans AureonCare sells, plus any already in the books. */
 async function currencies() {
   const { rows } = await pool.query(
-    `SELECT currency FROM control.gl_journal_entries GROUP BY currency
-     UNION SELECT currency FROM control.platform_invoices GROUP BY currency ORDER BY 1`);
-  return rows.map((r) => r.currency);
+    `SELECT lower(currency) AS currency FROM public.subscription_plans WHERE currency IS NOT NULL
+     UNION SELECT currency FROM control.gl_journal_entries
+     UNION SELECT currency FROM control.platform_invoices
+     UNION SELECT lower(currency) FROM control.billing_events WHERE currency IS NOT NULL
+     ORDER BY 1`);
+  return rows.map((r) => r.currency).filter((c) => /^[a-z]{3}$/.test(c));
 }
 
 async function balances({ from = null, to = null, currency }) {
