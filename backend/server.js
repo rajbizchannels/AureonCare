@@ -491,7 +491,9 @@ async function startServer() {
     }
 
     // Start Express server
-    app.listen(PORT, () => {
+    // HOST: an installed server listens on this computer only (127.0.0.1); other computers
+    // reach it over HTTPS through the desktop app. Unset (the cloud), it listens on all.
+    app.listen(PORT, process.env.HOST || undefined, () => {
       console.log(`\n=================================`);
       console.log(`🚀 AureonCare Backend Server Running`);
       console.log(`=================================`);
