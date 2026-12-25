@@ -22,6 +22,15 @@ SERVICES=(
 need() { command -v "$1" >/dev/null || { echo "missing: $1"; exit 1; }; }
 need tmux
 
+# Databases first: Listmonk and Twenty need PostgreSQL (5432), Twenty needs Redis (6379).
+ensure_service() {
+  local svc="$1" port="$2"
+  if port_busy "$port"; then echo "[$svc] already listening on $port"; return; fi
+  sudo service "$svc" start >/dev/null 2>&1 || { echo "[$svc] could not start (is it installed? sudo apt install $svc)"; return; }
+  sleep 2
+  port_busy "$port" && echo "[$svc] started" || echo "[$svc] started but port $port still closed"
+}
+
 port_busy() { [ "$1" = "-" ] && return 1; (exec 3<>/dev/tcp/127.0.0.1/"$1") 2>/dev/null; }
 
 start_one() {
@@ -48,7 +57,8 @@ status_one() {
 }
 
 case "$ACTION" in
-  start)  for s in "${SERVICES[@]}"; do start_one "$s"; sleep 3; done
+  start)  ensure_service postgresql 5432; ensure_service redis-server 6379
+          for s in "${SERVICES[@]}"; do start_one "$s"; sleep 3; done
           echo; echo "Give Twenty and n8n about a minute, then run: bash $0 status" ;;
   stop)   for ((i=${#SERVICES[@]}-1; i>=0; i--)); do stop_one "${SERVICES[$i]}"; done ;;
   status) for s in "${SERVICES[@]}"; do status_one "$s"; done ;;
