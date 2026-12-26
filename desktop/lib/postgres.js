@@ -5,7 +5,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const paths = require('./paths');
 
 const DB_USER = 'aureoncare';
@@ -13,7 +13,7 @@ const DB_NAME = 'aureoncare';
 
 function run(bin, args, opts = {}) {
   return new Promise((resolve, reject) => {
-    execFile(paths.exe(bin), args, { windowsHide: true, maxBuffer: 16 * 1024 * 1024, ...opts }, (err, stdout, stderr) => {
+    execFile(paths.exe(bin), args, { windowsHide: true, maxBuffer: 16 * 1024 * 1024, timeout: 180000, ...opts }, (err, stdout, stderr) => {
       if (err) { err.message = `${bin} failed: ${(stderr || stdout || err.message).toString().trim().slice(-2000)}`; reject(err); }
       else resolve({ stdout: String(stdout), stderr: String(stderr) });
     });
@@ -50,10 +50,30 @@ async function isRunning(dataDir) {
   try { await run('pg_ctl', ['status', '-D', pgdata(dataDir)]); return true; } catch (_) { return false; }
 }
 
-async function start(dataDir, cfg) {
-  if (await isRunning(dataDir)) return;
-  fs.mkdirSync(path.join(dataDir, 'logs'), { recursive: true });
-  await run('pg_ctl', ['start', '-D', pgdata(dataDir), '-l', logFile(dataDir), '-w', '-t', '90', '-o', `-p ${cfg.ports.db}`]);
+/**
+ * Start the database. pg_ctl is run with its output going nowhere rather than captured: the
+ * server it launches inherits pg_ctl's output channels and keeps them open, so on Windows
+ * anything waiting for that output to end would wait for ever. pg_ctl -w waits until the
+ * database accepts connections; problems are in logs/database.log.
+ */
+function start(dataDir, cfg) {
+  return isRunning(dataDir).then((running) => {
+    if (running) return undefined;
+    fs.mkdirSync(path.join(dataDir, 'logs'), { recursive: true });
+    return new Promise((resolve, reject) => {
+      const child = spawn(paths.exe('pg_ctl'), ['start', '-D', pgdata(dataDir), '-l', logFile(dataDir), '-w', '-t', '90', '-o', `-p ${cfg.ports.db}`],
+        { stdio: 'ignore', windowsHide: true });
+      const timer = setTimeout(() => reject(new Error('The database did not start within two minutes. Details are in logs/database.log.')), 120000);
+      child.on('error', (e) => { clearTimeout(timer); reject(e); });
+      child.on('exit', (code) => {
+        clearTimeout(timer);
+        if (code === 0) return resolve();
+        let tail = '';
+        try { tail = fs.readFileSync(logFile(dataDir), 'utf8').trim().split('\n').slice(-5).join('\n'); } catch (_) { /* no log yet */ }
+        reject(new Error(`The database did not start.${tail ? `\n${tail}` : ' Details are in logs/database.log.'}`));
+      });
+    });
+  });
 }
 
 async function stop(dataDir) {

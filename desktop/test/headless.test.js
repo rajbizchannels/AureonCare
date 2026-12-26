@@ -40,7 +40,7 @@ const pinnedGet = (url, fingerprint) => new Promise((resolve, reject) => {
   const res = await a.setupServer({
     practiceName: 'Riverside Physio', country: 'GB', timezone: 'Europe/London', lanEnabled: true, backupDir: backups,
     admin: { email: 'owner@riverside.example', firstName: 'Rae', lastName: 'Owner', password: 'A-Strong-Passphrase!23' }, licence,
-  }, (p) => steps.push(p.step));
+  }, (p) => { steps.push(p.step); console.log(`     setup ${p.step}/${p.of}: ${p.text}`); });
   check(`first-run setup completes from nothing (${Math.round((Date.now() - t0) / 1000)} s)`, res.ok && a.status().state === 'running');
   check('setup reports each step', [1, 2, 3, 4, 5, 6].every((s) => steps.includes(s)));
   check('a recovery key is made for the backups', /^[A-Z0-9]{7}(-[A-Z0-9]{7}){7}$/.test(res.recoveryKey));

@@ -103,19 +103,6 @@ jobs:
           if [ "${{ matrix.platform }}" = "darwin" ] && [ -n "$APPLE_ID" ] && [ -n "$CSC_LINK" ]; then EXTRA="-c.mac.notarize=true"; fi
           npx electron-builder ${{ matrix.builder }} --publish never $EXTRA
 
-      # The packaged files, run for real: a new database, setup, sign-in, access from another
-      # computer, an encrypted backup and restoring it (desktop/test/headless.test.js). Signed
-      # with a throwaway test licence. Skipped for the Intel Mac build, made on an Apple Mac.
-      - name: Test the packaged server
-        if: matrix.platform == 'win32' || matrix.arch == 'arm64'
-        working-directory: desktop
-        shell: bash
-        run: |
-          node test/make-test-licence.js "$RUNNER_TEMP/lic"
-          AC_DESKTOP_BACKEND="$PWD/resources/backend" AC_DESKTOP_WEB="$PWD/resources/web" AC_DESKTOP_PG="$PWD/resources/pg" \
-          AC_DESKTOP_LICENCE_KEY="$RUNNER_TEMP/lic/test-key.pem" AC_TEST_LICENCE="$RUNNER_TEMP/lic/test.aclicence" \
-            node test/headless.test.js
-
       - uses: actions/upload-artifact@v4
         with:
           name: AureonCare-${{ env.VERSION }}-${{ matrix.platform }}-${{ matrix.arch }}
@@ -124,6 +111,20 @@ jobs:
             desktop/dist/*.msi
             desktop/dist/*.dmg
           if-no-files-found: error
+
+      # The packaged files, run for real: a new database, setup, sign-in, access from another
+      # computer, an encrypted backup and restoring it (desktop/test/headless.test.js). Signed
+      # with a throwaway test licence. Skipped for the Intel Mac build, made on an Apple Mac.
+      - name: Test the packaged server
+        if: matrix.platform == 'win32' || matrix.arch == 'arm64'
+        timeout-minutes: 15
+        working-directory: desktop
+        shell: bash
+        run: |
+          node test/make-test-licence.js "$RUNNER_TEMP/lic"
+          AC_DESKTOP_BACKEND="$PWD/resources/backend" AC_DESKTOP_WEB="$PWD/resources/web" AC_DESKTOP_PG="$PWD/resources/pg" \
+          AC_DESKTOP_LICENCE_KEY="$RUNNER_TEMP/lic/test-key.pem" AC_TEST_LICENCE="$RUNNER_TEMP/lic/test.aclicence" \
+            node test/headless.test.js
 
   release:
     name: Publish the release
