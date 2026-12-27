@@ -71,3 +71,31 @@ After they accept and reply:
 >
 > Kind regards,
 > `<Name>`, AureonCare
+
+## 7. ETL ADVISION: ticket received, fix a meeting (German)
+
+Reply in the thread where they answered. Remove the first sentence if the tickets came from somewhere else.
+
+> Guten Tag,
+>
+> vielen Dank für die Tickets zur therapro. Am Freitag, 29. Januar, komme ich gern um 13:15 Uhr zum Workshop „Digitalisierung & Personal“ an Ihren Stand.
+>
+> Hätten Sie um 14:15 Uhr 20 Minuten Zeit? Sie beraten Praxisgründer, AureonCare bietet Praxissoftware für kleinere Praxen. Ich möchte mit Ihnen besprechen, ob gegenseitige Empfehlungen sinnvoll sind.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare, `<Telefon>`
+
+## 8. Physio Deutschland and IFK: meeting at therapro (German)
+
+Send through the association's contact form, one at a time. For IFK, replace the second paragraph with: "Sind Sie dieses Jahr wieder mit einem Stand dabei?"
+
+> Guten Tag,
+>
+> ich vertrete AureonCare, eine Praxissoftware für kleinere Praxen, und besuche die therapro am 29. Januar.
+>
+> Am Freitag höre ich mir Ihren Beitrag „Digitalisierung & Personal“ am Stand von ETL ADVISION an.
+>
+> Hätten Sie am selben Tag 15 Minuten Zeit? Mich interessiert, was Ihre Mitglieder mit eigener Praxis von einer Software erwarten und ob Sie mit Anbietern zusammenarbeiten.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare, `<Telefon>`
