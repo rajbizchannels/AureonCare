@@ -36,7 +36,7 @@ Seven workflows for the pipeline in `docs/gtm/PIPELINE_SPEC.md`. All import **in
 | W5 | `REPLACE_W3_WORKFLOW_ID` | The ID of the imported W3 workflow |
 | W5 | `LIST_MAP` | One Listmonk list ID per `market|specialty` key you use. Find IDs under Lists in Listmonk. Unmapped combinations are skipped, which is intended |
 | W2 | `shortlist` array | Twenty person UUID and LeadOcean `person_id` for each shortlisted person |
-| W1 | "Set Run Config" node | `market`, `specialty`, `hqCountry`, `keywords`, `employeeRange`, `pageSize` (start at 10) |
+| W1 | "Set Run Config" node | `market`, `specialty`, `hqCountry`, `keywords`, `employeeRange`, `pageSize` (start at 10), `minEmployees`, `maxEmployees`, `excludeKeywords`, `minIcpScore`. Values per segment are in `docs/gtm/ICP.md` section 9 |
 
 ### Twenty fields that must exist
 
@@ -47,7 +47,9 @@ Create these in Twenty under **Settings → Data model** before running. Names m
 | Company | `market` | Text or select (UK, DE, CH, AT, EU, US) |
 | Company | `specialty` | Text or select |
 | Company | `source` | Text |
-| Company | `sourceRecordId` | Text |
+| Company | `sourcerecordid` | Text (lowercase in the API) |
+| Company | `icpscore` | Number |
+| Company | `icpgrade`, `icpreasons` | Text |
 | Person | `market`, `specialty`, `practiceType` (sole, small_group, group) | Text or select |
 | Person | `lawfulBasis` (legitimate_interest_b2b, consent, none) | Select |
 | Person | `consentStatus` (none, granted, withdrawn) | Select |
@@ -64,6 +66,17 @@ Create these in Twenty under **Settings → Data model** before running. Names m
 - **Cal.com:** add a webhook under Settings → Developer → Webhooks. Trigger `BOOKING_CREATED`. URL `http://localhost:5678/webhook/calcom-booking`. Activate W6 first, because Cal.com won't reach an inactive webhook.
 - **Listmonk:** create the API user `n8n` with subscriber and list permissions. Create one list per key in `LIST_MAP`, double opt-in for consent lists.
 - **Output folder:** W7 writes to `/mnt/d/marketingtools/exports/`. Create the folder first.
+
+### W1 lead scoring
+
+- `ICP Score` gives each company 0-100 points, a grade and the reasons, following `docs/gtm/ICP.md` section 8.
+- New companies scoring below `minIcpScore`, or graded Reject, are not created in Twenty.
+- `segment` is `practice` (default) or `group`. Group scores 16-50 staff as the right size, adds points for several sites, and looks up three senior people instead of two.
+- LeadOcean tags no longer remove a company whose industry is health care, because clinics are often tagged wrongly.
+- Grade A needs private-payment wording in the LeadOcean text. Without it the grade stays at B until a person checks the website.
+- A grade already in Twenty is never overwritten. Change it by hand after checking the website, or clear `icpgrade` to have W1 score the company again.
+- People are only looked up for companies that qualify. For existing companies that means grade A or B.
+- `Fields Ready` stops the run before any LeadOcean credits are spent if a Twenty field is missing.
 
 ## Test order
 

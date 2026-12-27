@@ -86,6 +86,36 @@
               "name": "maxPages",
               "value": 5,
               "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000001",
+              "name": "minEmployees",
+              "value": 2,
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000002",
+              "name": "maxEmployees",
+              "value": 15,
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000003",
+              "name": "excludeKeywords",
+              "value": "=[\"software\",\"recruitment\",\"nhs trust\",\"equipment supplier\",\"veterinary\"]",
+              "type": "array"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000004",
+              "name": "minIcpScore",
+              "value": 50,
+              "type": "number"
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000006",
+              "name": "segment",
+              "value": "practice",
+              "type": "string"
             }
           ]
         },
@@ -108,7 +138,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ hqCountry: [].concat($('Set Run Config').first().json.hqCountry).flat(), keywords: $('Set Run Config').first().json.keywords, employeeRange: $('Set Run Config').first().json.employeeRange, limit: Math.min(Number($('Set Run Config').first().json.pageSize) || 10, 100), cursor: $json.nextCursor || undefined, slim: false, fields: [\"company_data.company_id\",\"company_data.company_name\",\"company_data.company_domain\",\"company_data.company_social_links\",\"company_data.company_tags\",\"company_data.company_industries\",\"company_data.company_primary_address\",\"company_data.company_employees\"] }) }}",
+        "jsonBody": "={{ ({ hqCountry: [].concat($('Set Run Config').first().json.hqCountry).flat(), keywords: $('Set Run Config').first().json.keywords, employeeRange: $('Set Run Config').first().json.employeeRange, minEmployees: Number($('Set Run Config').first().json.minEmployees) || undefined, maxEmployees: Number($('Set Run Config').first().json.maxEmployees) || undefined, excludeKeywords: $('Set Run Config').first().json.excludeKeywords, limit: Math.min(Number($('Set Run Config').first().json.pageSize) || 10, 100), cursor: $json.nextCursor || undefined, slim: false, fields: [\"company_data.company_id\",\"company_data.company_name\",\"company_data.company_domain\",\"company_data.company_social_links\",\"company_data.company_tags\",\"company_data.company_industries\",\"company_data.company_primary_address\",\"company_data.company_employees\",\"company_data.company_description\",\"company_data.company_specialties\",\"company_data.company_number_of_profiles\",\"company_data.company_number_of_decision_makers\",\"company_detected_technologies\"] }) }}",
         "options": {}
       },
       "id": "a1000000-0000-4000-8000-000000000004",
@@ -128,7 +158,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// LeadOcean returns { success, data: [company, ...], meta }. Each company is leadocean.company.v1: fields sit under company_data.\n// Keep the run's market and specialty, drop duplicates within this batch.\nconst cfg = $('Set Run Config').first().json;\nconst rows = Array.isArray($input.first().json.data) ? $input.first().json.data : [];\nconst EXCLUDE_TAGS = ['software-company', 'saas', 'staffing-firm', 'consulting-firm', 'business-coaching', 'cybersecurity-services'];\nconst EXCLUDE_INDUSTRIES = ['construction', 'it-services'];\nconst seen = new Set();\nconst out = [];\nfor (const r of rows) {\n  const cd = r.company_data || {};\n  const domain = (cd.company_domain || '').toLowerCase().trim();\n  if (!domain || seen.has(domain)) continue;\n  // Qualification: drop vendors, brokers, consultants and trade suppliers that LeadOcean tags as dental.\n  const tags = cd.company_tags || [];\n  const industries = (cd.company_industries || []).map(i => i.name2);\n  if (tags.some(t => EXCLUDE_TAGS.includes(t)) || industries.some(i => EXCLUDE_INDUSTRIES.includes(i))) continue;\n  seen.add(domain);\n  out.push({ json: {\n    name: cd.company_name || domain,\n    domain,\n    linkedin: cd.company_social_links?.linkedin?.url || '',\n    addressCity: cd.company_primary_address?.city || null,\n    addressPostcode: cd.company_primary_address?.postal_code || null,\n    addressCountry: cd.company_primary_address?.country || null,\n    market: cfg.market,\n    specialty: cfg.specialty,\n    source: 'leadocean',\n    sourceRecordId: String(cd.company_id || domain)\n  }});\n}\nreturn out;"
+        "jsCode": "// LeadOcean returns { success, data: [company, ...], meta }. Each company is leadocean.company.v1: fields sit under company_data.\n// Keep the run's market and specialty, drop duplicates within this batch.\nconst cfg = $('Set Run Config').first().json;\nconst rows = Array.isArray($input.first().json.data) ? $input.first().json.data : [];\nconst EXCLUDE_TAGS = ['software-company', 'saas', 'staffing-firm', 'consulting-firm', 'business-coaching', 'cybersecurity-services'];\nconst EXCLUDE_INDUSTRIES = ['construction', 'it-services'];\nconst seen = new Set();\nconst out = [];\nfor (const r of rows) {\n  const cd = r.company_data || {};\n  const domain = (cd.company_domain || '').toLowerCase().trim();\n  if (!domain || seen.has(domain)) continue;\n  // Qualification: drop vendors, brokers, consultants and trade suppliers that LeadOcean tags as dental.\n  const tags = cd.company_tags || [];\n  const industries = (cd.company_industries || []).map(i => i.name2);\n  // LeadOcean's tags are often wrong for clinics, so they only count when the industry is not health care.\n  const isCare = (cd.company_industries || []).some(i => ['healthcare-providers', 'wellness-fitness'].includes(i.name2) || /health|wellness|medic|dentist|chiropract|therap/i.test(i.name3 || ''));\n  if ((!isCare && tags.some(t => EXCLUDE_TAGS.includes(t))) || industries.some(i => EXCLUDE_INDUSTRIES.includes(i))) continue;\n  seen.add(domain);\n  out.push({ json: {\n    name: cd.company_name || domain,\n    domain,\n    linkedin: cd.company_social_links?.linkedin?.url || '',\n    addressCity: cd.company_primary_address?.city || null,\n    addressPostcode: cd.company_primary_address?.postal_code || null,\n    addressCountry: cd.company_primary_address?.country || null,\n    market: cfg.market,\n    specialty: cfg.specialty,\n    source: 'leadocean',\n    sourceRecordId: String(cd.company_id || domain),\n    // Used only by ICP Score; not written to Twenty.\n    countryCode: cd.company_primary_address?.country_code || cd.company_primary_address?.country || null,\n    employees: cd.company_employees?.number_of_employees ?? null,\n    description: cd.company_description || '',\n    specialties: cd.company_specialties || [],\n    industryNames: (cd.company_industries || []).map(i => i.name3).filter(Boolean),\n    technologies: (r.company_detected_technologies || []).map(t => t.technology_product?.name).filter(Boolean),\n    profiles: cd.company_number_of_profiles || 0,\n    decisionMakers: cd.company_number_of_decision_makers || 0\n  }});\n}\nreturn out;"
       },
       "id": "a1000000-0000-4000-8000-000000000005",
       "name": "Normalise and Dedupe",
@@ -189,7 +219,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const norm = $('Normalise and Dedupe').all();\nconst looks = $input.all();\nconst out = [];\nconst empty = v => v === null || v === undefined || v === '';\nlooks.forEach((l, i) => {\n  const idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (!company) return;\n  const d = company.json;\n  const existing = l.json.data.companies[0];\n  if (!existing) { out.push({ json: { ...d, isNew: true } }); return; }\n  const patch = {};\n  if (empty(existing.market) && !empty(d.market)) patch.market = d.market;\n  if (empty(existing.specialty) && !empty(d.specialty)) patch.specialty = d.specialty;\n  if (empty(existing.source) && !empty(d.source)) patch.source = d.source;\n  if (empty(existing.sourcerecordid) && !empty(d.sourceRecordId)) patch.sourcerecordid = d.sourceRecordId;\n  if (empty(existing.linkedinLink?.primaryLinkUrl) && !empty(d.linkedin)) patch.linkedinLink = { primaryLinkUrl: d.linkedin };\n  if (empty(existing.address?.addressCity) && !empty(d.addressCity)) patch.address = { addressCity: d.addressCity, addressPostcode: d.addressPostcode || null, addressCountry: d.addressCountry || null };\n  out.push({ json: { ...d, isNew: false, existingId: existing.id, patch } });\n});\nreturn out;"
+        "jsCode": "const norm = $('ICP Score').all();\nconst looks = $input.all();\nconst out = [];\nconst empty = v => v === null || v === undefined || v === '';\nlooks.forEach((l, i) => {\n  const idx = l.pairedItem?.item ?? i;\n  const company = norm[idx];\n  if (!Array.isArray(l.json?.data?.companies)) {\n    throw new Error('Twenty lookup failed for ' + (company?.json?.domain ?? 'unknown domain') + ': ' + JSON.stringify(l.json).slice(0, 300));\n  }\n  if (!company) return;\n  const d = company.json;\n  const existing = l.json.data.companies[0];\n  if (!existing) {\n    // New companies below minIcpScore, or rejected, are not added to Twenty.\n    if (d.qualified) out.push({ json: { ...d, isNew: true }, pairedItem: { item: i } });\n    return;\n  }\n  const patch = {};\n  if (empty(existing.market) && !empty(d.market)) patch.market = d.market;\n  if (empty(existing.specialty) && !empty(d.specialty)) patch.specialty = d.specialty;\n  if (empty(existing.source) && !empty(d.source)) patch.source = d.source;\n  if (empty(existing.sourcerecordid) && !empty(d.sourceRecordId)) patch.sourcerecordid = d.sourceRecordId;\n  if (empty(existing.linkedinLink?.primaryLinkUrl) && !empty(d.linkedin)) patch.linkedinLink = { primaryLinkUrl: d.linkedin };\n  if (empty(existing.address?.addressCity) && !empty(d.addressCity)) patch.address = { addressCity: d.addressCity, addressPostcode: d.addressPostcode || null, addressCountry: d.addressCountry || null };\n  // A score already in Twenty is kept, so manual corrections survive. Clear icpgrade in Twenty to score again.\n  let qualified = d.qualified;\n  if (empty(existing.icpgrade)) {\n    patch.icpscore = d.icpScore;\n    patch.icpgrade = d.icpGrade;\n    patch.icpreasons = d.icpReasons;\n  } else {\n    qualified = ['A', 'B'].includes(String(existing.icpgrade).trim().toUpperCase());\n  }\n  out.push({ json: { ...d, isNew: false, existingId: existing.id, patch, qualified }, pairedItem: { item: i } });\n});\nreturn out;"
       },
       "id": "a1000000-0000-4000-8000-000000000007",
       "name": "Plan Create or Update",
@@ -208,7 +238,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId, linkedinLink: { primaryLinkUrl: $json.linkedin }, address: { addressCity: $json.addressCity, addressPostcode: $json.addressPostcode, addressCountry: $json.addressCountry } }) }}",
+        "jsonBody": "={{ ({ name: $json.name, domainName: { primaryLinkUrl: $json.domain }, market: $json.market, specialty: $json.specialty, source: $json.source, sourcerecordid: $json.sourceRecordId, icpscore: $json.icpScore, icpgrade: $json.icpGrade, icpreasons: $json.icpReasons, linkedinLink: { primaryLinkUrl: $json.linkedin }, address: { addressCity: $json.addressCity, addressPostcode: $json.addressPostcode, addressCountry: $json.addressCountry } }) }}",
         "options": {
           "batching": {
             "batch": {
@@ -317,6 +347,16 @@
                 "operation": "true",
                 "singleValue": true
               }
+            },
+            {
+              "id": "e1000000-0000-4000-8000-000000000005",
+              "leftValue": "={{ $('Plan Create or Update').item.json.qualified }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
           ],
           "combinator": "and"
@@ -340,7 +380,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ ({ domain: [$('Plan Create or Update').item.json.domain], maxPerCompany: 2, limit: 2 }) }}",
+        "jsonBody": "={{ ({ domain: [$('Plan Create or Update').item.json.domain], ...(String($('Set Run Config').first().json.segment).toLowerCase() === 'group' ? { seniority: ['owner','founder','partner','c_suite','director','head','manager'], maxPerCompany: 3, limit: 3 } : { maxPerCompany: 2, limit: 2 }) }) }}",
         "options": {
           "batching": {
             "batch": {
@@ -649,8 +689,8 @@
         }
       },
       "credentials": {
-        "Twenty GTM": {
-          "id": "REPLACE-TWENTY-CRED-ID",
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
           "name": "Twenty GTM"
         }
       }
@@ -702,6 +742,64 @@
         },
         "options": {}
       }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000010",
+      "name": "Twenty Field Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        -120
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "http://localhost:3000/rest/companies",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000011",
+      "name": "Fields Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -120
+      ],
+      "parameters": {
+        "jsCode": "// Stops before any LeadOcean credits are spent if Twenty is missing a field W1 writes to.\nconst c = $input.first().json?.data?.companies?.[0];\nif (c) {\n  const need = ['market', 'specialty', 'source', 'sourcerecordid', 'icpscore', 'icpgrade', 'icpreasons'];\n  const missing = need.filter(f => !(f in c));\n  if (missing.length) throw new Error('Twenty Company is missing: ' + missing.join(', ') + '. Add them under Settings, Data model, Companies (icpscore is a Number, the rest are Text).');\n}\nreturn [{ json: { fieldsReady: true } }];"
+      }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000012",
+      "name": "ICP Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        -60
+      ],
+      "parameters": {
+        "jsCode": "// Scores each company 0-100 against docs/gtm/ICP.md, using only what LeadOcean returns.\n// Prices, team make-up and buying signals still need a two-minute look at the website.\nconst cfg = $('Set Run Config').first().json;\nconst SPECIALTY = {\n  physio:        { pts: 25, re: /physio|physical therap|fisioterap|kinesi|krankengymnast/i },\n  osteo:         { pts: 25, re: /osteopat/i },\n  chiro:         { pts: 25, re: /chiropra|chiropract|quiropr/i },\n  mental_health: { pts: 18, re: /psych|psic|psyk|counsel|mental health|cbt|talking therap/i },\n  psychiatry:    { pts: 18, re: /psychiat|psiquiat|psichiat/i },\n  dental:        { pts: 18, re: /\\bdent|zahn|tandarts|odonto|orthodon/i },\n  nutrition:     { pts: 8,  re: /nutri|diet|ern[aä]hrung/i },\n  dietetics:     { pts: 8,  re: /nutri|diet|ern[aä]hrung/i },\n  homeopathy:    { pts: 8,  re: /hom(o|oe|ö)?eopat|homöopath/i }\n};\nconst COUNTRY = { GB: 15, IE: 15, DE: 8, AT: 8, CH: 8 };\nconst EU = ['BE','BG','CY','CZ','DK','EE','ES','FI','FR','GR','HR','HU','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK'];\n// Only names and industries are used to reject. LeadOcean's tags and company types are too unreliable.\nconst REJECT_NAME = /\\b(nhs|university|college|academy|hospitals?|charity|charitable|foundation|recruitment|staffing|software|supplies|wholesale|laborator(y|ies)|vets?|veterinary|equine|canine|animal)\\b/i;\nconst REJECT_CHAIN = /\\b(mydentist|bupa|portman|colosseum|nuffield health|circle health|ascenti|connect health|the priory|priory group|spire healthcare)\\b/i;\nconst REJECT_INDUSTRY = ['Veterinary Services', 'Veterinary', 'Higher Education', 'Non-profit Organizations', 'Non-profit Organization Management', 'Software Development', 'Staffing and Recruiting', 'Medical Equipment Manufacturing', 'Government Administration', 'Pharmaceutical Manufacturing'];\n// Regulators, professional bodies and charities that describe themselves as such.\nconst REJECT_TEXT = /regulates the practice|\\bis (a|an|the) [^.]{0,40}\\b(regulator|professional body|charity)\\b|registered charity|charity registered/i;\nconst MULTI_SITE = /\\b(two|three|four|five|six|seven|eight|nine|ten|\\d{1,2}) [^.]{0,30}(clinics|locations|branches|practices|sites)\\b|network of|clinics (across|in)|\\bclinics?\\b[^.]{0,40}\\bgroup\\b/i;\nconst PRIVATE = /self[- ]?pay|self[- ]?fund|private(ly)? (dent|pract|clinic|patient|physio|osteo|chiro|psych|therap|treatment|health|care)|non[- ]nhs|privatpraxis|selbstzahler|privatpatient/i;\nconst NHS = /(?<!non[- ])\\bnhs\\b/i;\nconst STATUTORY = /\\bgkv\\b|kassenpraxis|alle kassen|gesetzlich(e|en)? (kranken)?(kasse|versicher)/i;\nconst INSURER = /health insurance|insurance compan|insurers?\\b|\\bbupa\\b|\\baxa\\b|aviva|vitality/i;\nconst GENERIC_BOOKING = /calendly|acuity|setmore|simplybook|square appointments|youcanbook/i;\nconst OTHER_PMS = /cliniko|jane ?app|writeupp|nookal|pabau|semble|dentally|physitrack|powerdiary|power diary|zanda|doctolib/i;\n\nreturn $input.all().map((item, i) => {\n  const d = item.json;\n  const text = [d.name, d.description, ...(d.specialties || [])].join(' ');\n  const tech = (d.technologies || []).join(' ');\n  const why = [];\n  let score = 0;\n  const add = (pts, label) => { score += pts; why.push(label + ' ' + pts); };\n\n  const sp = SPECIALTY[d.specialty];\n  if (!sp) add(0, 'specialty not in ICP');\n  else if (sp.re.test(text)) add(sp.pts, d.specialty);\n  else add(Math.round(sp.pts / 2), d.specialty + ' not confirmed in text');\n\n  // Headcount includes reception staff, so 2-15 staff stands in for 2-10 practitioners.\n  const n = Number(d.employees) || 0;\n  // segment 'group' looks for 16-50 staff, which stands in for 10-25 practitioners.\n  const group = String(cfg.segment || 'practice').toLowerCase() === 'group';\n  if (group) {\n    if (n >= 16 && n <= 50) add(20, 'group size ' + n);\n    else if (n >= 10 && n < 16) add(10, 'small for a group ' + n);\n    else add(0, n ? 'not group size ' + n : 'size unknown');\n  }\n  else if (n >= 2 && n <= 15) add(20, 'size ' + n);\n  else if (n === 1) add(8, 'solo');\n  else if (n > 15 && n <= 25) add(10, 'size ' + n);\n  else add(0, n ? 'size ' + n : 'size unknown');\n\n  const nhs = NHS.test(text) || STATUTORY.test(text);\n  const privatePay = !nhs && !INSURER.test(text) && PRIVATE.test(text);\n  if (nhs) add(0, 'payment: NHS or statutory mentioned');\n  else if (INSURER.test(text)) add(8, 'payment: insurers mentioned');\n  else if (privatePay) add(20, 'payment: private');\n  else add(0, 'payment unknown, check website');\n\n  const c = String(d.countryCode || '').toUpperCase();\n  add(COUNTRY[c] ?? (EU.includes(c) ? 4 : 0), 'market ' + (c || 'unknown'));\n\n  if (d.decisionMakers > 0) add(10, 'decision maker known');\n  else if (d.profiles > 0) add(5, 'staff known');\n  else add(0, 'no contact known');\n\n  let signals = 0;\n  if (GENERIC_BOOKING.test(tech + ' ' + text)) signals += 5;\n  if (/new (clinic|location|premises|practice)|second (clinic|location)|now hiring|membership|packages|class(es)?\\b|pilates|yoga/i.test(text)) signals += 5;\n  if (group && MULTI_SITE.test(text)) signals += 5;\n  signals = Math.min(signals, 10);\n  if (signals) add(signals, 'signals');\n\n  const rival = (tech + ' ' + text).match(OTHER_PMS);\n  if (rival) why.push('uses ' + rival[0]);\n\n  let reject = '';\n  if (REJECT_NAME.test(d.name) || REJECT_CHAIN.test(d.name)) reject = 'name';\n  else if ((d.industryNames || []).some(x => REJECT_INDUSTRY.includes(x))) reject = 'industry';\n  else if (REJECT_TEXT.test(d.description || '')) reject = 'regulator, association or charity';\n  else if (n > 50) reject = 'over 50 staff';\n\n  let grade = score >= 70 ? 'A' : score >= 50 ? 'B' : 'C';\n  // Grade A needs evidence of private payment. Otherwise it waits at B for a website check.\n  if (grade === 'A' && !privatePay) { grade = 'B'; why.push('held at B until payment is checked'); }\n  if (reject) { grade = 'Reject'; why.unshift('Rejected: ' + reject); }\n  const minScore = Number(cfg.minIcpScore ?? 50);\n  return {\n    json: { ...d, icpScore: score, icpGrade: grade, icpReasons: why.join('; '), qualified: !reject && score >= minScore },\n    pairedItem: { item: i }\n  };\n});\n"
+      }
     }
   ],
   "connections": {
@@ -731,7 +829,7 @@
       "main": [
         [
           {
-            "node": "LeadOcean Search Companies",
+            "node": "Twenty Field Check",
             "type": "main",
             "index": 0
           }
@@ -758,7 +856,7 @@
       "main": [
         [
           {
-            "node": "Twenty Lookup Company",
+            "node": "ICP Score",
             "type": "main",
             "index": 0
           }
@@ -956,6 +1054,50 @@
           }
         ],
         []
+      ]
+    },
+    "Twenty Field Check": {
+      "main": [
+        [
+          {
+            "node": "Fields Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fields Ready": {
+      "main": [
+        [
+          {
+            "node": "LeadOcean Search Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ICP Score": {
+      "main": [
+        [
+          {
+            "node": "Twenty Lookup Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Update Company": {
+      "main": [
+        [
+          {
+            "node": "Reveal Contacts On?",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },
