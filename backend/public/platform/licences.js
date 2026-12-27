@@ -31,10 +31,31 @@
     var body = $('licBody');
     body.innerHTML = '<p class="muted">Loading…</p>';
     try {
-      var res = await Promise.all([api('/licences'), api('/tenants').catch(function () { return []; })]);
+      var res = await Promise.all([api('/licences'), api('/tenants').catch(function () { return []; }), api('/licences/connect').catch(function () { return []; })]);
       tenants = res[1] || [];
       render(res[0] || []);
+      renderConnect(res[2] || []);
     } catch (e) { body.innerHTML = '<p class="error">' + esc(e.message) + '</p>'; }
+  }
+
+  // Installations using AureonCare Connect. Deliveries waiting for them are sealed to their own
+  // key; only the count is known here.
+  function renderConnect(list) {
+    var box = document.createElement('div');
+    box.className = 'card';
+    var rows = list.map(function (r) {
+      return '<tr><td>' + esc(r.practice_name || '') + '<div class="muted small">' + esc(r.licence_number || '') + '</div></td>' +
+        '<td>' + esc((r.services || []).join(', ') || '—') + '</td>' +
+        '<td>' + esc((r.numbers || []).join(', ') || '—') + '</td>' +
+        '<td>' + (r.last_seen_at ? esc(new Date(r.last_seen_at).toLocaleString()) : '—') + '</td>' +
+        '<td>' + esc(String(r.waiting || 0)) + '</td>' +
+        '<td>' + (r.status === 'active' ? '<span class="pill ok">On</span>' : '<span class="pill">Off' + (r.disabled_reason ? ' (' + esc(r.disabled_reason) + ')' : '') + '</span>') +
+        (r.terms_accepted_by ? '<div class="muted small">by ' + esc(r.terms_accepted_by) + '</div>' : '') + '</td></tr>';
+    }).join('');
+    box.innerHTML = '<h3>AureonCare Connect</h3><p class="muted small">Installed servers relaying WhatsApp and Zoom through the cloud. What waits for them is encrypted to their own key; only the count shows here.</p>' +
+      (list.length ? '<table><thead><tr><th>Practice</th><th>Services</th><th>WhatsApp numbers</th><th>Last contact</th><th>Waiting</th><th>State</th></tr></thead><tbody>' + rows + '</tbody></table>'
+        : '<p class="muted">No installation has switched Connect on.</p>');
+    $('licBody').appendChild(box);
   }
 
   function render(list) {

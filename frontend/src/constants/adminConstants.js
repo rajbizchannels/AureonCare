@@ -203,6 +203,7 @@ export const ADMIN_TABS = {
   PLANS: 'plans',
   CARD_PAYMENTS: 'cardPayments',
   WHATSAPP: 'whatsapp',
+  CONNECT: 'aureoncare-connect',
   DPA: 'dpa',
   BAA: 'baa',
   EU_ERX: 'euErx',

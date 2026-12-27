@@ -11,6 +11,7 @@ root as [`../DEPLOYMENT_CHECKLIST.md`](../DEPLOYMENT_CHECKLIST.md).
 - [DEPLOYMENT.md](engineering/DEPLOYMENT.md) — on-premises, customer-cloud (Helm) and SaaS (ArgoCD) deployment models.
 - [self-hosted/INSTALL.md](self-hosted/INSTALL.md): installing AureonCare on a practice's own computer (Windows and Mac installers), for practices.
 - [self-hosted/BUILDING.md](self-hosted/BUILDING.md): building the installers, code signing and issuing licences, for AureonCare staff.
+- [self-hosted/CONNECT.md](self-hosted/CONNECT.md): AureonCare Connect, the opt-in relay for WhatsApp and Zoom on installed servers.
 - [RBAC.md](engineering/RBAC.md) — what decides access (`module_permissions`, `authorize`), roles, multi-role users, language, plans and limits.
 - [AUDIT_LOGGING.md](engineering/AUDIT_LOGGING.md) — the append-only audit trail, PHI-read logging, the `useAudit` hook and the audit API.
 - [FEATURE_IMPLEMENTATION_STEPS.md](engineering/FEATURE_IMPLEMENTATION_STEPS.md) — worked runbook for features that need tenant tables (locations, camps, specialty packs).

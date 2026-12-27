@@ -192,7 +192,9 @@ class TelehealthProviderManager {
       case 'zoom': {
         const hasJwt = config.api_key && config.api_secret;
         const hasOAuth = config.client_id && config.client_secret;
-        if (!hasJwt && !hasOAuth) {
+        // On an installed server, Zoom connected through AureonCare Connect has no secret here.
+        const viaConnect = config.settings && config.settings.via === 'connect' && config.access_token;
+        if (!hasJwt && !hasOAuth && !viaConnect) {
           throw new Error(
             'Zoom is enabled but API credentials are not configured. ' +
             'Please add your Zoom API Key & Secret (or Client ID & Secret) in Admin Panel > Telehealth Settings.'
@@ -219,7 +221,8 @@ class TelehealthProviderManager {
         }
         break;
       case 'microsoft_teams':
-        if (!config.client_id || !config.client_secret) {
+        // An installed server's Microsoft sign-in app is a public client without a secret.
+        if (!config.client_id || (!config.client_secret && !require('../nativeOAuth').publicClient('microsoft_teams'))) {
           throw new Error(
             'Microsoft Teams is enabled but credentials are not configured. ' +
             'Please connect Teams in Admin Panel > Telehealth Settings.'

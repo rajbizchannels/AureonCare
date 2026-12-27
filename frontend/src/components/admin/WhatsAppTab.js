@@ -3,6 +3,7 @@ import { MessageCircle, Loader2, CheckCircle, AlertTriangle, ToggleLeft, ToggleR
 import { apiFetch } from '../../api/apiService';
 import InfoTip from '../common/InfoTip';
 import { getSetupTip, integrationUrls } from '../../constants/integrationSetupTips';
+import useSelfHosted from '../../hooks/useSelfHosted';
 
 /**
  * Settings → WhatsApp: the practice connects ITS OWN WhatsApp Business number. WhatsApp is used
@@ -109,6 +110,24 @@ const WhatsAppTab = ({ theme, addNotification }) => {
       addNotification?.('success', 'WhatsApp is connected.');
     });
   };
+
+  // Installed server: Meta's sign-up runs on AureonCare's site through AureonCare Connect, in the
+  // person's browser; this page waits for the connection to arrive.
+  const sh = useSelfHosted();
+  const viaConnect = Boolean(sh && sh.selfHosted && sh.connect && sh.connect.whatsapp);
+  const connectThroughConnect = () => run('embedded', async () => {
+    const r = await apiFetch('/self-hosted/connect/session', { method: 'POST', body: JSON.stringify({ kind: 'whatsapp' }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || 'Could not start the WhatsApp sign-up.');
+    window.open(j.url, '_blank', 'noopener');
+    addNotification?.('info', 'Finish the WhatsApp sign-up in your browser. This page updates when it is done.');
+    for (let i = 0; i < 200; i += 1) {
+      await new Promise((res) => setTimeout(res, 3000));
+      const st = await call('').catch(() => null);
+      if (st && st.connected) { await reload(); addNotification?.('success', 'WhatsApp is connected.'); return; }
+    }
+    throw new Error('The WhatsApp sign-up did not finish. Click Connect WhatsApp to try again.');
+  });
 
   const connectEmbedded = () => run('embedded', async () => {
     if (pin && !/^\d{6}$/.test(pin)) throw new Error('The two-step verification PIN is 6 digits.');
@@ -309,7 +328,21 @@ const WhatsAppTab = ({ theme, addNotification }) => {
         </>
       ) : s ? (
         <>
-          {s.embeddedSignup ? (
+          {viaConnect ? (
+            <div className={card}>
+              <h3 className={`font-semibold ${text}`}>Connect with WhatsApp (recommended)</h3>
+              <p className={`mt-1 text-sm ${muted}`}>Opens Meta's sign-up in your browser, on AureonCare's site. Choose or create your WhatsApp Business account and number. Messages to that number then reach this server through AureonCare Connect.</p>
+              <button type="button" disabled={!!busy} className={`${btn} mt-3 bg-green-700 text-white`} onClick={connectThroughConnect}>
+                {busy === 'embedded' ? <Loader2 className="w-4 h-4 inline animate-spin" /> : null} Connect WhatsApp
+              </button>
+            </div>
+          ) : sh && sh.selfHosted ? (
+            <div className={card}>
+              <h3 className={`font-semibold ${text}`}>Patients' replies need AureonCare Connect</h3>
+              <p className={`mt-1 text-sm ${muted}`}>This server is not reachable from the internet, so WhatsApp cannot deliver replies or button taps to it. Switch on WhatsApp under Settings → AureonCare Connect to connect in one click. Your own Meta app below can still send alerts.</p>
+            </div>
+          ) : null}
+          {s.embeddedSignup && !viaConnect ? (
             <div className={card}>
               <h3 className={`font-semibold ${text}`}>Connect with WhatsApp (recommended)</h3>
               <p className={`mt-1 text-sm ${muted}`}>Sign in with Facebook, choose or create your WhatsApp Business account and number, and you are done. Use a number that is not already in the WhatsApp app on a phone.</p>

@@ -209,6 +209,11 @@ app.use('/', require('./routes/directory').sitemap);   // /sitemap-practices.xml
 // the CSRF check (a key sent as X-API-Key is no more forgeable cross-site than a Bearer header).
 app.use('/api/v1', require('./routes/v1'));
 
+// AureonCare Connect (cloud side, routes/connect.js): installed servers authenticate with a
+// relay token in a header, and the one-time pages carry their own token; nothing there acts as
+// a signed-in user, so it sits before the CSRF check.
+app.use('/api/connect', require('./routes/connect'));
+
 // SEC-15: CSRF protection for cookie-authenticated requests. The session cookie must be
 // SameSite=None (the SPA and API are on different origins), so SameSite offers no
 // protection and this double-submit check is what prevents forged state-changing
@@ -473,6 +478,8 @@ async function startServer() {
       const lic = require('./services/selfHostedLicence');
       const s = await lic.installationStatus(pool, { fresh: true }).catch((e) => ({ state: 'error', message: e.message }));
       console.log(`✓ Licence: ${s.state} — ${s.message}`);
+      // AureonCare Connect, if switched on: collect what waits for this server.
+      await require('./services/connectClient').boot(pool).catch((e) => console.error('[connect] start failed:', e.message));
       setInterval(() => {
         lic.installationStatus(pool, { fresh: true })
           .then(() => require('./services/entitlements').invalidateEntitlements())

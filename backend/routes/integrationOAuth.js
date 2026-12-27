@@ -386,6 +386,16 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
     // An installed server signs in to Google and Microsoft through AureonCare's desktop apps
     // (services/nativeOAuth.js). Other providers need a web address the internet can reach,
     // which it does not have; say that plainly rather than fail at the provider.
+    // Zoom on an installed server signs in at AureonCare's cloud through Connect, which hands
+    // the sign-in back to this server (services/connectClient.js).
+    if (process.env.AC_SELF_HOSTED === '1' && providerType === 'zoom' && require('../services/connectClient').publicStatus().zoom) {
+      try {
+        const s = await require('../services/connectClient').startSession(req.app.locals.pool, 'zoom');
+        return res.json({ authUrl: s.url, viaConnect: true });
+      } catch (e) {
+        return res.status(e.status || 502).json({ error: e.message });
+      }
+    }
     if (process.env.AC_SELF_HOSTED === '1' && !native.supports(providerType)) {
       return res.status(400).json({
         error: native.FAMILY[providerType]
