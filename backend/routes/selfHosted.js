@@ -18,7 +18,7 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   if (!lic.selfHosted()) return res.json({ selfHosted: false });
   const s = lic.cachedStatus();
-  res.json({ selfHosted: true, licenceState: s ? s.state : 'unknown', version: process.env.AC_APP_VERSION || null });
+  res.json({ selfHosted: true, licenceState: s ? s.state : 'unknown', version: process.env.AC_APP_VERSION || null, oauth: require('../services/nativeOAuth').available(), connect: require('../services/connectClient').publicStatus() });
 });
 
 router.get('/public-key', async (req, res) => {

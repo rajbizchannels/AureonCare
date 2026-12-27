@@ -16,6 +16,7 @@ const { Controller } = require('./lib/controller');
 const network = require('./lib/network');
 const backup = require('./lib/backup');
 const paths = require('./lib/paths');
+const oauthReturn = require('./lib/oauthReturn');
 
 app.setName('AureonCare');
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -200,6 +201,13 @@ app.whenReady().then(async () => {
   // the office network), so never through a proxy configured for the internet.
   await session.fromPartition('persist:aureoncare').setProxy({ mode: 'direct' });
   if (process.platform === 'darwin' && app.dock) app.dock.setIcon(path.join(__dirname, 'ui', 'icon.png'));
+  // Google and Microsoft sign-ins started from this computer come back here (lib/oauthReturn.js).
+  oauthReturn.start(() => {
+    const k = controller.cfg;
+    if (!k || !k.setupComplete) return null;
+    if (k.mode === 'client' && k.client) return { url: k.client.url, fingerprint: k.client.fingerprint };
+    return k.mode === 'server' ? { url: `http://127.0.0.1:${k.ports.app}` } : null;
+  }, { log: (m) => console.warn(`[aureoncare] ${m}`) });
   const hidden = process.argv.includes('--hidden') || app.getLoginItemSettings().wasOpenedAsHidden;
   const c = controller.cfg;
   if (!c || !c.setupComplete) { openSetup(); return; }

@@ -126,7 +126,10 @@ async function getAccessToken(pool, provider) {
 
   const clientId = row?.client_id || fromEnv(cfg.envClientId);
   const clientSecret = open(row?.client_secret) || fromEnv(cfg.envClientSecret);
-  if (!clientId || !clientSecret) {
+  // OneDrive on an installed server signs in through AureonCare's desktop app, a public
+  // client with no secret (services/nativeOAuth.js).
+  const native = require('./nativeOAuth');
+  if (!clientId || (!clientSecret && !native.publicClient(provider))) {
     throw new Error(
       `${label} session expired and client credentials are missing. Please reconnect it in Admin Settings.`
     );
@@ -136,12 +139,12 @@ async function getAccessToken(pool, provider) {
   try {
     const response = await axios.post(
       cfg.tokenUrl,
-      new URLSearchParams({
+      new URLSearchParams(native.tokenFields(provider, {
         grant_type: 'refresh_token',
         refresh_token: refreshToken,
         client_id: clientId,
         client_secret: clientSecret,
-      }).toString(),
+      })).toString(),
       { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
     tokens = response.data;

@@ -90,6 +90,19 @@ connection is encrypted.
 To go back to an earlier backup on the same computer: AureonCare icon → *Server and backups* →
 *Restore a backup*. Anything entered after that backup is lost.
 
+## Google and Microsoft connections
+
+Under *Settings → Telehealth Setup* and *Settings → Backup & Restore*, **Connect** for Google
+Meet, Google Drive, Microsoft Teams and OneDrive works on an installed server too:
+
+1. Click **Connect** in the AureonCare app, on any of the practice's computers.
+2. Your web browser opens Google's or Microsoft's sign-in. Sign in and allow access.
+3. The browser shows *Connected*. Close that tab; AureonCare shows the connection a moment later.
+
+The sign-in comes back to the computer you clicked on and goes from there to your practice's
+server. Your account's tokens are kept on your server only. Use the AureonCare app for this, not
+a web browser pointed at the server, which cannot receive the sign-in.
+
 ## Email (optional)
 
 So AureonCare can send appointment reminders, invoices and password resets, enter your email

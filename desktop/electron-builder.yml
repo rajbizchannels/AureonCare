@@ -29,6 +29,8 @@ extraResources:
     to: pg
   - from: resources/licence-public-key.pem
     to: licence-public-key.pem
+  - from: resources/oauth-clients.json
+    to: oauth-clients.json
 asar: true
 compression: normal
 

@@ -17,6 +17,7 @@ const axios = require('axios');
 const { sendDbError } = require('../utils/dbErrors');
 
 const JWT_SECRET = process.env.AC_TK_S;
+const native = require('../services/nativeOAuth');
 
 /**
  * `authenticate` is applied per-route rather than to the whole router, because
@@ -26,7 +27,8 @@ const JWT_SECRET = process.env.AC_TK_S;
  * can never complete. The callback authorises on its signed `state` instead.
  */
 router.use((req, res, next) => {
-  if (/\/callback$/.test(req.path)) return next();
+  // The provider's return carries no session; the signed state authorises it.
+  if (/\/callback$/.test(req.path) || req.path === '/return') return next();
   return authenticate(req, res, next);
 });
 
@@ -43,9 +45,10 @@ router.use((req, res, next) => {
 // back to an unauthenticated callback with no session, so without this the callback
 // cannot know which tenant schema to write the tokens into. The value is inside the
 // signed token, so a caller cannot tamper with it to target another tenant.
-const signOAuthState = (providerType, userId, tenantId) =>
+// `n` names the PKCE verifier kept on an installed server (services/nativeOAuth.js).
+const signOAuthState = (providerType, userId, tenantId, nonce) =>
   jwt.sign(
-    { providerType, uid: String(userId), tid: tenantId ? String(tenantId) : null },
+    { providerType, uid: String(userId), tid: tenantId ? String(tenantId) : null, ...(nonce ? { n: nonce } : {}) },
     JWT_SECRET,
     { expiresIn: '10m', algorithm: 'HS256' }
   );
@@ -99,8 +102,10 @@ function sendOAuthResult(res, success, providerType, errorDetail) {
   const icon = success ? '&#x2713;' : '&#x2717;';
   const iconColor = success ? '#22c55e' : '#ef4444';
   const title = success ? 'Connected!' : 'Connection Failed';
+  // On an installed server the sign-in finishes in the person's own browser, which a page
+  // cannot close; say so instead of promising it.
   const subtitle = success
-    ? 'Connected successfully. This window will close automatically.'
+    ? (native.active() ? 'Connected. You can close this tab and go back to AureonCare.' : 'Connected successfully. This window will close automatically.')
     : (errorDetail || 'Please close this window and try again.');
 
   const safeProvider = String(providerType).replace(/[^a-z0-9_]/gi, '');
@@ -378,6 +383,18 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
       });
     }
 
+    // An installed server signs in to Google and Microsoft through AureonCare's desktop apps
+    // (services/nativeOAuth.js). Other providers need a web address the internet can reach,
+    // which it does not have; say that plainly rather than fail at the provider.
+    if (process.env.AC_SELF_HOSTED === '1' && !native.supports(providerType)) {
+      return res.status(400).json({
+        error: native.FAMILY[providerType]
+          ? 'This installer was built without AureonCare\'s sign-in apps, so this connection is not available on it.'
+          : 'This connection is not available on an installed AureonCare server.',
+        notOnInstalledServer: true,
+      });
+    }
+
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped (OAuth callback falls back to default tenant)
     const info = getTableInfo(providerType);
     if (!info) return res.status(400).json({ error: 'Invalid provider type' });
@@ -400,7 +417,7 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
     const { client_id, client_secret, idSource, secretSource } =
       resolveClientCredentials(providerType, dbRow);
 
-    if (!client_id || !client_secret) {
+    if (!client_id || (!client_secret && !native.publicClient(providerType))) {
       // The hint used to name variables that do not exist (GOOGLE_MEET_CLIENT_ID rather
       // than AC_GM_CID), sending whoever read it to set the wrong thing. idSource and
       // secretSource carry the real names.
@@ -425,8 +442,11 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
       );
     }
 
-    const state = signOAuthState(providerType, req.user.id, req.tenant && req.tenant.tenantId);
-    const redirectUri = `${getBaseUrl(req)}/api/integrations/oauth/${providerType}/callback`;
+    const pkce = native.supports(providerType) ? native.startPkce() : null;
+    const state = signOAuthState(providerType, req.user.id, req.tenant && req.tenant.tenantId, pkce && pkce.nonce);
+    const redirectUri = pkce
+      ? native.redirectUri()
+      : `${getBaseUrl(req)}/api/integrations/oauth/${providerType}/callback`;
 
     // Build authorization URL
     const authUrl = new URL(config.authUrl);
@@ -435,6 +455,10 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
     authUrl.searchParams.append('response_type', 'code');
     authUrl.searchParams.append('scope', config.scope);
     authUrl.searchParams.append('state', state);
+    if (pkce) {
+      authUrl.searchParams.append('code_challenge', pkce.challenge);
+      authUrl.searchParams.append('code_challenge_method', 'S256');
+    }
 
     if (['google_meet', 'google_drive'].includes(providerType)) {
       authUrl.searchParams.append('access_type', 'offline');
@@ -459,9 +483,22 @@ router.get('/:providerType/initiate', adminOnly, async (req, res) => {
 
 // ─── OAuth callback handler ─────────────────────────────────────────────────
 
-router.get('/:providerType/callback', async (req, res) => {
+// An installed server's sign-ins come back to the computer the person clicked Connect on;
+// the AureonCare desktop app there passes them here (desktop/lib/oauthReturn.js). The
+// provider is read from the signed state, since that return address is the same for all.
+router.get('/return', (req, res) => {
+  let claims = null;
+  try { claims = jwt.verify(String(req.query.state || ''), JWT_SECRET, { algorithms: ['HS256'] }); } catch (_) { /* below */ }
+  if (!claims || !native.supports(claims.providerType)) {
+    return sendOAuthResult(res, false, 'oauth', 'This sign-in has expired or does not belong to this server. Click Connect again.');
+  }
+  return handleCallback(req, res, claims.providerType);
+});
+
+router.get('/:providerType/callback', (req, res) => handleCallback(req, res, req.params.providerType));
+
+async function handleCallback(req, res, providerType) {
   try {
-    const { providerType } = req.params;
     const { code, state, error: oauthError } = req.query;
 
     if (oauthError) {
@@ -502,7 +539,7 @@ router.get('/:providerType/callback', async (req, res) => {
     const dbRow = result.rows[0] || null;
     const { client_id, client_secret, idSource, secretSource } = resolveClientCredentials(providerType, dbRow);
 
-    if (!client_id || !client_secret) {
+    if (!client_id || (!client_secret && !native.publicClient(providerType))) {
       // Name the variable that is missing rather than the category. With the pairwise
       // resolution above this is now reachable where it previously borrowed another
       // provider's id and failed later as invalid_client instead.
@@ -510,19 +547,28 @@ router.get('/:providerType/callback', async (req, res) => {
         `Provider not configured — id from ${idSource}, secret from ${secretSource}.`);
     }
 
-    const redirectUri = `${getBaseUrl(req)}/api/integrations/oauth/${providerType}/callback`;
+    let verifier = null;
+    if (native.supports(providerType)) {
+      verifier = native.takeVerifier(stateClaims.n);
+      if (!verifier) {
+        return sendOAuthResult(res, false, providerType, 'This sign-in has expired or was already used. Click Connect again.');
+      }
+    }
+    const redirectUri = verifier
+      ? native.redirectUri()
+      : `${getBaseUrl(req)}/api/integrations/oauth/${providerType}/callback`;
 
     // Exchange authorization code for tokens (using axios for Node.js compatibility)
     let tokens;
     try {
       const tokenResponse = await axios.post(config.tokenUrl,
-        new URLSearchParams({
+        new URLSearchParams(native.tokenFields(providerType, {
           grant_type: 'authorization_code',
           code,
           redirect_uri: redirectUri,
           client_id,
           client_secret,
-        }).toString(),
+        }, verifier)).toString(),
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       tokens = tokenResponse.data;
@@ -660,9 +706,9 @@ router.get('/:providerType/callback', async (req, res) => {
     sendOAuthResult(res, true, providerType);
   } catch (error) {
     console.error('Error handling OAuth callback:', error.message, error.stack);
-    sendOAuthResult(res, false, req.params.providerType, error.message || 'Unexpected error');
+    sendOAuthResult(res, false, providerType, error.message || 'Unexpected error');
   }
-});
+}
 
 // ─── OAuth configuration status ─────────────────────────────────────────────
 
@@ -872,12 +918,12 @@ router.post('/:providerType/refresh', adminOnly, async (req, res) => {
     let tokens;
     try {
       const tokenResponse = await axios.post(config.tokenUrl,
-        new URLSearchParams({
+        new URLSearchParams(native.tokenFields(providerType, {
           grant_type: 'refresh_token',
           refresh_token: refreshToken,
           client_id,
           client_secret,
-        }).toString(),
+        })).toString(),
         { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
       );
       tokens = tokenResponse.data;

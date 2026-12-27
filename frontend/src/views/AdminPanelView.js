@@ -300,7 +300,19 @@ const AdminPanelView = ({
   const { updateUserPreferences, user, setUser } = useApp();
   const whatsappAvailable = useWhatsAppAvailable(whatsappKey(user));
   // An installed (self-hosted) server is licensed, not subscribed: Settings shows the licence.
-  const selfHosted = Boolean(useSelfHosted()?.selfHosted);
+  const selfHostedInfo = useSelfHosted();
+  const selfHosted = Boolean(selfHostedInfo?.selfHosted);
+  // On an installed server, Google and Microsoft connect through AureonCare's desktop sign-in
+  // apps (when the installer carries them); Zoom needs AureonCare Connect; Webex is not offered.
+  const installedCan = useCallback((providerType) => {
+    if (!selfHosted) return true;
+    const o = selfHostedInfo?.oauth || {};
+    const c = selfHostedInfo?.connect || {};
+    if (providerType === 'google_meet' || providerType === 'google_drive') return Boolean(o.google);
+    if (providerType === 'microsoft_teams' || providerType === 'onedrive') return Boolean(o.microsoft);
+    if (providerType === 'zoom') return Boolean(c.enabled && c.zoom);
+    return false;
+  }, [selfHosted, selfHostedInfo]);
   const euErxAvailable = useEuErx(whatsappKey(user)).available;
 
   // ==================== STATE ====================
@@ -1064,6 +1076,10 @@ const AdminPanelView = ({
 
         await addNotification('info', `Starting ${displayName} OneClick Integration...`);
 
+        // On an installed server the sign-in opens in the person's own browser, so there is no
+        // popup to watch: wait for the server to report the tokens instead.
+        if (selfHosted) { await openOAuthPopupRef.current(providerType, displayName); return; }
+
         const response = await apiFetch(`/integrations/oauth/${providerType}/initiate`);
         const data = await response.json();
 
@@ -1107,7 +1123,7 @@ const AdminPanelView = ({
         await addNotification('alert', error.message || 'OneClick Integration failed. Please try manual configuration.');
       }
     },
-    [api, addNotification]
+    [api, addNotification, selfHosted]
   );
 
   /**
@@ -1240,6 +1256,8 @@ const AdminPanelView = ({
       onOAuthComplete(success);
     });
   }, [api, addNotification, pollOAuthStatus]);
+  const openOAuthPopupRef = useRef(openOAuthPopup);
+  openOAuthPopupRef.current = openOAuthPopup;
 
   /**
    * Disconnect a telehealth provider (clear OAuth tokens, keep app credentials)
@@ -3121,11 +3139,18 @@ const AdminPanelView = ({
       </div>
 
       <div className="grid grid-cols-1 gap-6">
-        {TELEHEALTH_CARD_CONFIG.map(renderTelehealthProviderCard)}
+        {TELEHEALTH_CARD_CONFIG.filter((c) => installedCan(c.providerType)).map(renderTelehealthProviderCard)}
       </div>
 
+      {selfHosted && TELEHEALTH_CARD_CONFIG.some((c) => !installedCan(c.providerType)) && (
+        <div className={`p-4 rounded-lg border text-sm ${theme === 'dark' ? 'bg-slate-800 border-slate-700 text-slate-300' : 'bg-gray-50 border-gray-200 text-gray-700'}`}>
+          Not available on this installed server: {TELEHEALTH_CARD_CONFIG.filter((c) => !installedCan(c.providerType)).map((c) => c.displayName).join(', ')}.
+          {' '}Zoom works once AureonCare Connect is switched on (Settings → AureonCare Connect). Sign-ins open in your browser; connect from the AureonCare app on any of the practice's computers.
+        </div>
+      )}
+
       {/* Developer-only setup guide — collapsed by default */}
-      <PlatformSetupGuide theme={theme} />
+      {!selfHosted && <PlatformSetupGuide theme={theme} />}
 
       {/* Vendor, payment and AI integrations live on Settings › System › Integrations. */}
     </div>
@@ -3545,6 +3570,7 @@ const AdminPanelView = ({
           </div>
 
           {/* Google Drive Backup */}
+          {installedCan('google_drive') && (
           <div className={`p-6 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-300'}`}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -3594,8 +3620,10 @@ const AdminPanelView = ({
               )}
             </button>
           </div>
+          )}
 
           {/* OneDrive Backup */}
+          {installedCan('onedrive') && (
           <div className={`p-6 border rounded-lg ${theme === 'dark' ? 'bg-slate-800 border-slate-700' : 'bg-white border-gray-300'}`}>
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
@@ -3645,6 +3673,7 @@ const AdminPanelView = ({
               )}
             </button>
           </div>
+          )}
         </div>
       </div>
 
