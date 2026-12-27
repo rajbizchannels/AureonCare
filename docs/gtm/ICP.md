@@ -97,7 +97,7 @@ Do not claim: NHS or statutory billing, any certification, SMS reminders, clinic
 - **Below 50 (C):** no outreach. Leave for content and inbound.
 - Any reject rule in section 4 overrides the score.
 
-Size, payment and signals need a look at the website, about two minutes a lead. LeadOcean does not hold them reliably.
+W1 fills in a first score from LeadOcean data. Payment and signals are rarely in that data, so W1 holds a lead at B unless the text shows private payment. Look at the website (about two minutes), then set `icpgrade` in Twenty to A, B, C or Reject. W1 keeps your grade.
 
 ## 9. Settings for W1 (`Set Run Config`)
 
@@ -114,7 +114,7 @@ One run per row. Leave `revealContacts` off until the lead scores 50 or more.
 - **Ireland:** run it separately with `market` `EU` and `hqCountry` `=["IE"]`. It is not under UK email rules.
 - **Tier 2B:** `specialty` `dental`, `keywords` `=["private dentist","private dental practice"]`.
 - **Tier 3:** `market` `DE`, `hqCountry` `=["DE"]`, `keywords` `=["Osteopathie","Heilpraktiker","Privatpraxis"]`. German keywords find far more than the English ones used in the pipeline spec.
-- `1-10` includes one-person firms, because W1 cannot yet filter by exact headcount. The score handles them.
+- `minEmployees` 2 and `maxEmployees` 15 leave out one-person firms. Headcount includes reception staff, so 15 staff is roughly 10 practitioners. For Tier 4, set `minEmployees` to 1 and `minIcpScore` to 40.
 
 ## 10. Competition for this customer
 

@@ -31,7 +31,7 @@ If any gate is not met, do the Data and CRM block only. Do not run W3 to W5.
 - [ ] Check the Qualify output count. Expect fewer companies than the raw result.
 - [ ] Check that no excluded vendor, broker, consultant or construction company was created.
 - [ ] Check in Twenty that new companies have `market`, `specialty`, `source = leadocean` and `sourcerecordid` filled.
-- [ ] Remove any company that fails the fit check, and note why in its Twenty record.
+- [ ] Open the website of each new company with `icpgrade` B. Set the grade to A, B, C or Reject, and note why.
 - [ ] Shortlist people for email. Run W2 on the shortlist.
 - [ ] Check that each person in Twenty has an email and a lawful-basis field.
 
