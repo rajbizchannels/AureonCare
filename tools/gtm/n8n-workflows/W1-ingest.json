@@ -464,7 +464,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const CALLING = { '+44': 'GB', '+49': 'DE', '+41': 'CH', '+43': 'AT' };\n// Twenty rejects numbers without a country code, so only known prefixes are sent.\nconst phoneParts = raw => {\n  const c = Object.keys(CALLING).find(p => raw.startsWith(p));\n  return c ? { primaryPhoneNumber: raw.slice(c.length).replace(/\\s/g, ''), primaryPhoneCallingCode: c, primaryPhoneCountryCode: CALLING[c] } : null;\n};\nconst companyId = $('Expand People').item.json.companyId;\n// LeadOcean person_id used by W2 to reveal email later (numeric, from the people search row).\nconst leadoceanpersonid = String($('Split People').item.json.personIds ?? '');\nconst p = $json.data?.person ?? $json.person ?? $json.data ?? $json;\nconst cd = p.contact_data ?? {};\nconst pd = p.profile_data ?? {};\nconst emails = (cd.contact_emails ?? []).map(e => e.email).filter(Boolean);\nconst allPhones = (cd.contact_phones ?? []).map(x => x.phone).filter(Boolean);\nconst phones = allPhones.filter(x => Object.keys(CALLING).some(p => x.startsWith(p)));\nconst unmatchedphones = allPhones.filter(x => !phones.includes(x));\nconst first = pd.profile_first_name ?? (pd.profile_full_name ?? '').split(' ')[0] ?? '';\nconst last = pd.profile_last_name ?? (pd.profile_full_name ?? '').split(' ').slice(1).join(' ');\nconst linkedin = pd.profile_url ?? null;\nconst body = {\n  name: { firstName: first, lastName: last },\n  emails: { primaryEmail: emails[0] ?? null, additionalEmails: emails.slice(1) },\n  phones: { ...(phones[0] ? phoneParts(phones[0]) : { primaryPhoneNumber: null, primaryPhoneCallingCode: '', primaryPhoneCountryCode: '' }), additionalPhones: phones.slice(1).map(phoneParts) },\n  jobTitle: cd.contact_current_experiences?.[0]?.job_title ?? null,\n  linkedinLink: linkedin ? { primaryLinkUrl: linkedin } : null,\n  companyId,\n  ...(leadoceanpersonid ? { leadoceanpersonid } : {}),\n  ...(unmatchedphones.length ? { unmatchedphones: unmatchedphones.join(', ') } : {})\n};\nreturn { json: { body, email: emails[0] ?? null, hasContact: emails.length + phones.length > 0 || !!linkedin } };"
+        "jsCode": "// Twenty checks every phone number and refuses the whole person if one is wrong.\n// Full international numbers are sent, so Twenty works out the country itself (Jersey and Guernsey also use +44).\nconst clean = raw => {\n  let s = String(raw).replace(/\\(0\\)/g, '').replace(/[^\\d+]/g, '').replace(/^00/, '+');\n  if (s.startsWith('+440')) s = '+44' + s.slice(4);\n  const digits = s.slice(1);\n  if (!/^\\+[1-9]\\d{7,14}$/.test(s)) return null;\n  if (s.startsWith('+44') && digits.length !== 12) return null;\n  if (s.startsWith('+1') && digits.length !== 11) return null;\n  return s;\n};\nconst companyId = $('Expand People').item.json.companyId;\n// LeadOcean person_id used by W2 to reveal email later (numeric, from the people search row).\nconst leadoceanpersonid = String($('Split People').item.json.personIds ?? '');\nconst p = $json.data?.person ?? $json.person ?? $json.data ?? $json;\nconst cd = p.contact_data ?? {};\nconst pd = p.profile_data ?? {};\nconst emails = [...new Set((cd.contact_emails ?? []).map(e => String(e.email ?? '').trim().toLowerCase()).filter(e => /^[^\\s@\"]+@[^\\s@\"]+\\.[^\\s@\"]+$/.test(e)))];\nconst allPhones = [...new Set((cd.contact_phones ?? []).map(x => x.phone).filter(Boolean).map(String))];\nconst phones = [...new Set(allPhones.map(clean).filter(Boolean))];\nconst unmatchedphones = allPhones.filter(x => !clean(x));\nconst first = pd.profile_first_name ?? (pd.profile_full_name ?? '').split(' ')[0] ?? '';\nconst last = pd.profile_last_name ?? (pd.profile_full_name ?? '').split(' ').slice(1).join(' ');\nconst linkedin = pd.profile_url ?? null;\nconst body = {\n  name: { firstName: first, lastName: last },\n  ...(emails.length ? { emails: { primaryEmail: emails[0], additionalEmails: emails.slice(1) } } : {}),\n  ...(phones.length ? { phones: { primaryPhoneNumber: phones[0], additionalPhones: phones.slice(1).map(number => ({ number })) } } : {}),\n  jobTitle: cd.contact_current_experiences?.[0]?.job_title ?? null,\n  linkedinLink: linkedin ? { primaryLinkUrl: linkedin } : null,\n  companyId,\n  ...(leadoceanpersonid ? { leadoceanpersonid } : {}),\n  ...(unmatchedphones.length ? { unmatchedphones: unmatchedphones.join(', ') } : {})\n};\nreturn { json: { body, email: emails[0] ?? null, hasContact: emails.length + phones.length > 0 || !!linkedin } };"
       },
       "id": "a1000000-0000-4000-8000-000000000015",
       "name": "Map Person Body",
@@ -483,7 +483,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ $(\"Map Person Body\").item.json.body }}",
+        "jsonBody": "={{ $json.body }}",
         "options": {
           "batching": {
             "batch": {
@@ -498,7 +498,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3180,
+        3420,
         0
       ],
       "credentials": {
@@ -506,7 +506,8 @@
           "id": "REPLACE_AFTER_IMPORT",
           "name": "Twenty GTM"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -569,7 +570,7 @@
             },
             {
               "name": "filter",
-              "value": "={{ 'emails.primaryEmail[eq]:\"' + ($('Map Person Body').item.json.email || '__no_email__') + '\"' }}"
+              "value": "={{ 'or(emails.primaryEmail[eq]:\"' + ($('Map Person Body').item.json.email || '__no_email__') + '\",leadoceanpersonid[eq]:\"' + ($('Map Person Body').item.json.body.leadoceanpersonid || '__no_id__') + '\")' }}"
             }
           ]
         },
@@ -824,6 +825,113 @@
         "amount": 3,
         "unit": "seconds"
       }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000030",
+      "name": "Drop Repeats",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3240,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// The same person can come back twice in one run, before Twenty knows about them.\nconst seen = new Set(), out = [];\n$input.all().forEach((item, i) => {\n  if (!Array.isArray(item.json.data?.people)) throw new Error('Twenty person lookup failed: ' + JSON.stringify(item.json).slice(0, 300));\n  const { body, email } = $('Map Person Body').itemMatching(i).json;\n  const keys = [email && 'e:' + email, body.leadoceanpersonid && 'l:' + body.leadoceanpersonid].filter(Boolean);\n  if (keys.some(k => seen.has(k))) return;\n  keys.forEach(k => seen.add(k));\n  out.push({ json: { body }, pairedItem: { item: i } });\n});\nreturn out;"
+      }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000031",
+      "name": "Sort Rejected People",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3640,
+        120
+      ],
+      "parameters": {
+        "jsCode": "// A refused phone number moves to unmatchedphones and the person is tried once more. Anything else is reported.\nreturn $input.all().map((item, i) => {\n  const body = $('Drop Repeats').itemMatching(i).json.body;\n  const reason = JSON.stringify(item.json.error ?? item.json);\n  const retry = /phone/i.test(reason) && !!body.phones;\n  if (!retry) return { json: { retry, body, reason }, pairedItem: { item: i } };\n  const { phones, ...rest } = body;\n  const moved = [phones.primaryPhoneNumber, ...phones.additionalPhones.map(x => x.number), rest.unmatchedphones].filter(Boolean).join(', ');\n  return { json: { retry, reason, body: { ...rest, unmatchedphones: moved } }, pairedItem: { item: i } };\n});"
+      }
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000032",
+      "name": "Retry Without Phone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3860,
+        120
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e1000000-0000-4000-8000-000000000033",
+              "leftValue": "={{ $json.retry }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:3000/rest/people",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1500
+            }
+          }
+        }
+      },
+      "id": "e1000000-0000-4000-8000-000000000034",
+      "name": "Twenty Create Person Retry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4080,
+        40
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "Twenty GTM"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "e1000000-0000-4000-8000-000000000035",
+      "name": "People Not Created",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4300,
+        200
+      ],
+      "parameters": {
+        "jsCode": "// Runs last. Duplicates are fine to skip; anything else stops the run here, so the same fault is not repeated on every page.\nconst rows = $input.all().map(item => {\n  const reason = item.json.reason ?? JSON.stringify(item.json.error ?? item.json);\n  return { duplicate: /duplicate/i.test(reason), reason: reason.slice(0, 400) };\n});\nconst bad = rows.filter(r => !r.duplicate);\nif (bad.length) throw new Error(bad.length + ' people were not created. The rest of this page was; later pages were not run. First reason: ' + bad[0].reason);\nreturn rows.map(json => ({ json }));"
+      }
     }
   ],
   "connections": {
@@ -1031,7 +1139,7 @@
       "main": [
         [
           {
-            "node": "Twenty Create Person",
+            "node": "Drop Repeats",
             "type": "main",
             "index": 0
           }
@@ -1129,6 +1237,70 @@
         [
           {
             "node": "LeadOcean Search Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Drop Repeats": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Person",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Create Person": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Sort Rejected People",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort Rejected People": {
+      "main": [
+        [
+          {
+            "node": "Retry Without Phone?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Without Phone?": {
+      "main": [
+        [
+          {
+            "node": "Twenty Create Person Retry",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "People Not Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Twenty Create Person Retry": {
+      "main": [
+        [],
+        [
+          {
+            "node": "People Not Created",
             "type": "main",
             "index": 0
           }
