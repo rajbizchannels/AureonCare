@@ -73,6 +73,7 @@ Create these in Twenty under **Settings → Data model** before running. Names m
 - New companies scoring below `minIcpScore`, or graded Reject, are not created in Twenty.
 - `segment` is `practice` (default) or `group`. Group scores 16-50 staff as the right size, adds points for several sites, and looks up three senior people instead of two.
 - LeadOcean tags no longer remove a company whose industry is health care, because clinics are often tagged wrongly.
+- W1 waits 3 seconds between LeadOcean pages, and each LeadOcean step retries up to 5 times, 5 seconds apart. If "too many requests" still appears, read `code` in the error details: `fair_use_paced` or `key_quota` means wait until the reset time shown.
 - Grade A needs private-payment wording in the LeadOcean text. Without it the grade stays at B until a person checks the website.
 - A grade already in Twenty is never overwritten. Change it by hand after checking the website, or clear `icpgrade` to have W1 score the company again.
 - People are only looked up for companies that qualify. For existing companies that means grade A or B.
