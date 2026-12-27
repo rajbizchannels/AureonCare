@@ -71,6 +71,8 @@ Create these in Twenty under **Settings → Data model** before running. Names m
 
 - `ICP Score` gives each company 0-100 points, a grade and the reasons, following `docs/gtm/ICP.md` section 8.
 - New companies scoring below `minIcpScore`, or graded Reject, are not created in Twenty.
+- `segment` is `practice` (default) or `group`. Group scores 16-50 staff as the right size, adds points for several sites, and looks up three senior people instead of two.
+- LeadOcean tags no longer remove a company whose industry is health care, because clinics are often tagged wrongly.
 - Grade A needs private-payment wording in the LeadOcean text. Without it the grade stays at B until a person checks the website.
 - A grade already in Twenty is never overwritten. Change it by hand after checking the website, or clear `icpgrade` to have W1 score the company again.
 - People are only looked up for companies that qualify. For existing companies that means grade A or B.

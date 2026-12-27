@@ -1,6 +1,6 @@
 # Ideal customer profile (ICP): AureonCare
 
-Version 1, 27 Dec 2026. Internal.
+Version 1.1, 27 Dec 2026 (adds clinic groups). Internal.
 
 **Basis:** what the product does today, plan prices, and free LeadOcean counts. It is not based on won and lost deals, because there are not enough yet. Review it after 20 demos or 5 paying practices, whichever is first.
 
@@ -23,6 +23,7 @@ Version 1, 27 Dec 2026. Internal.
 | Tier | Segment | Market | Size | Why | Watch out for |
 |---|---|---|---|---|---|
 | **1** | Physio, osteo and chiro clinics | UK, IE | 2-10 practitioners | Best product, price and contact fit | Clinics that live on private medical insurance claims |
+| **1G** | Clinic groups: physio, osteo, chiro, then private mental health | UK, IE | 10-25 practitioners, often 2-5 sites | One 15-practitioner deal equals five normal ones; one patient record across sites | Slower decisions, more people involved, data to move, insurer contracts |
 | **2A** | Private therapy, psychology and psychiatry group practices | UK, IE | 2-10 practitioners | Private notes, scored measures, video visits, forms | Many "groups" are associates who each choose their own tools |
 | **2B** | Private-only dental practices | UK, IE | 1-4 dentists | Dental chart, plan to invoice, gum charting, recalls | No direct X-ray sensor link; hard to switch; most mix in NHS work |
 | **3** | Self-pay osteopaths, Heilpraktiker, nutrition and homeopathy practices | DE, AT, CH | 1-5 practitioners | German interface, data stored in the EU | Consent before email; no GebueH billing; cheap local rivals |
@@ -33,6 +34,7 @@ Market size (LeadOcean, keyword match, upper bounds):
 | Segment | Filter | Companies |
 |---|---|---|
 | Tier 1 | UK and IE, 2-15 staff | 3,088 |
+| Tier 1G | UK and IE, 16-50 staff | 372 (234 physio, osteo, chiro; 138 mental health) |
 | Tier 2A | UK and IE, 2-15 staff | 1,262 |
 | Tier 2B | UK, 1-50 staff, includes NHS practices | 4,206 |
 | Tier 3 | DE, AT, CH, 1-50 staff, German keywords | 4,606 |
@@ -45,9 +47,9 @@ Tier 1 owners, founders, partners and directors: 3,140 people, of whom **644 at 
 Reject if any one is true:
 
 1. Income is mostly NHS, statutory insurance (GKV) or another payer that needs a national billing format.
-2. Belongs to a chain or corporate group, or software is chosen by a head office.
+2. Belongs to a national chain or an investor-owned group. An owner-led group is fine.
 3. Hospital, NHS trust, university, charity or public body.
-4. More than 10 practitioners. Handle as a one-off Enterprise conversation, not outbound.
+4. More than 25 practitioners or 50 staff.
 5. Must have: direct X-ray sensor link, SMS reminders, controlled-drug e-prescribing, or insurer e-claims in its country.
 6. Is a supplier, trainer, recruiter, agency, vet or software company.
 
@@ -56,6 +58,7 @@ Reject if any one is true:
 | Role | Titles | Cares about |
 |---|---|---|
 | **Decision maker** | Owner, Founder, Clinic Director, Principal Physiotherapist / Osteopath / Dentist, Inhaber/in | Empty slots, monthly cost, time lost to admin, risk of switching |
+| **Group decision makers** | Founder or Managing Director, Operations Manager, Clinical Director | Same process at every site, reporting, cost per practitioner, a safe move |
 | **Champion** | Practice Manager, Clinic Manager, Praxismanager/in | Fewer systems, less chasing of payments and forms |
 | **Can block** | Associate clinicians | Faster notes; not losing old records |
 
@@ -75,6 +78,7 @@ Look for these on the website or LinkedIn:
 | Segment | Problem to open with | What to show |
 |---|---|---|
 | Tier 1 | "Patients drop off before finishing their plan" | Book the whole series, score pain each visit, recall list, membership |
+| Tier 1G | "Each site runs its own diary and nobody sees the whole picture" | Locations, shared patient record, roles, reports |
 | Tier 2A | "Forms, notes and video sit in three tools" | Intake form, private notes, PHQ-9/GAD-7 trend, video visit |
 | Tier 2B | "Agreed treatment that never gets booked or paid" | Tooth chart, treatment plan, invoice, recall |
 | Tier 3 | "Termine, Akte und Rechnung an drei Stellen" | German interface, body chart, invoice, EU storage |
@@ -86,7 +90,7 @@ Do not claim: NHS or statutory billing, any certification, SMS reminders, clinic
 | Check | Points |
 |---|---|
 | Specialty: physio, osteo, chiro 25; private mental health or private-only dental 18; nutrition or homeopathy 8 | 25 |
-| Size: 2-10 practitioners 20; solo 8 | 20 |
+| Size: 2-10 practitioners 20; solo 8. With `segment` group: 16-50 staff 20 | 20 |
 | Payment: prices shown and self-pay 20; mixed 8 | 20 |
 | Market: UK or IE 15; DE, AT, CH 8; other EU 4 | 15 |
 | Reach: owner or manager named with a usable channel | 10 |
@@ -111,6 +115,7 @@ One run per row. Leave `revealContacts` off until the lead scores 50 or more.
 | `keywords` | `=["physiotherapy clinic","physiotherapist"]` | `=["osteopath","osteopathy"]` | `=["chiropractor","chiropractic"]` | `=["psychotherapy","private psychology","psychologist"]` |
 | `employeeRange` | `=["1-10"]` | `=["1-10"]` | `=["1-10"]` | `=["1-10"]` |
 
+- **Clinic groups (Tier 1G):** use the Tier 1 values with `segment` `group`, `employeeRange` `=["11-50"]`, `minEmployees` 16 and `maxEmployees` 50. W1 then looks for up to three senior people at each group. Set `segment` back to `practice` for the other tiers.
 - **Ireland:** run it separately with `market` `EU` and `hqCountry` `=["IE"]`. It is not under UK email rules.
 - **Tier 2B:** `specialty` `dental`, `keywords` `=["private dentist","private dental practice"]`.
 - **Tier 3:** `market` `DE`, `hqCountry` `=["DE"]`, `keywords` `=["Osteopathie","Heilpraktiker","Privatpraxis"]`. German keywords find far more than the English ones used in the pipeline spec.
@@ -127,6 +132,13 @@ Prices come from third-party comparison pages and conflict in places. Check the 
 | WriteUpp | Group GBP 45.95 per user ([source](https://www.medesk.net/en/blog/writeupp-alternatives/)) | Ours is cheaper for teams. Theirs is cheaper for solos |
 | Nookal | About GBP 29 per practitioner ([source](https://www.socialux.ie/resources/cliniko-vs-jane-vs-nookal)) | Has insurer claiming. Leave insurer-heavy clinics to them |
 | Lemniscus, lucar (DE) | From about EUR 13; EUR 59 for one, 99 for up to three ([1](https://patientify.io/vergleich/praxissoftware), [2](https://www.drweb.de/lucar/)) | Local billing beats us. Compete only on self-pay teams |
+
+### Offer for groups
+
+- Enterprise is EUR 119 a month with 5 practitioners and 3 locations, then EUR 29 a practitioner and EUR 19 a location. For 15 practitioners at 3 sites that is **EUR 409**.
+- Pro stops at 10 practitioners and 3 locations. Ten practitioners on Pro cost EUR 254.
+- Sell a paid pilot at one site for 30 days, then roll out site by site.
+- Do not promise single sign-on or automatic transfer of clinical notes.
 
 ## 11. Checks
 

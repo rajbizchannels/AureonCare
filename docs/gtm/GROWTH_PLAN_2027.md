@@ -49,6 +49,8 @@ Calls alone cannot do it. 815 dials a week is roughly two full-time callers.
 
 Rows 1-4 are targets we set, not forecasts.
 
+**Groups are a short list.** LeadOcean has 372 in the UK and Ireland, and about 200 look like a real fit. At the base rates (10% demo, 25% paid) that is about 5 groups, or 75 practitioners, so the target of 6 needs slightly better results than the base case. Work the list by hand, and find more through group websites and partners.
+
 **Not yet:**
 - **Italy, Netherlands, Portugal, Belgium** (3,908 companies): the product has no Italian, Dutch or Portuguese.
 - **Australia, Canada, New Zealand, South Africa** (7,414 companies): a large English-speaking pool, but local health-data and insurance-claim rules need checking first.
