@@ -21,6 +21,8 @@ Stack: LeadOcean MCP (data) → n8n (orchestration) → Twenty (CRM) → Listmon
 | 3 | Rest of EU | `EU` | Country-by-country check before any send. |
 | 3 | United States | `US` | Large pool, heavy competition. CAN-SPAM, TCPA, CCPA, HIPAA for product. See §6. |
 
+Who to target first, and how to score a lead: see [ICP.md](ICP.md).
+
 Specialty order: dental → physiotherapy → mental health and psychiatry → chiropractic and osteopathy → nutrition, dietetics and homeopathy.
 
 Sizing (free LeadOcean counts, 1–50 staff, keyword match, upper bound):
