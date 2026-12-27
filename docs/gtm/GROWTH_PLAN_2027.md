@@ -1,6 +1,6 @@
 # Growth plan 2027: can we reach 500?
 
-27 Dec 2026. Internal. **"500" here means 500 billable practitioners on paid plans at 31 Dec 2027.** 500 practices would be three times harder (section 2).
+27 Dec 2026. Internal. **Goal, confirmed 27 Dec 2026: 500 billable practitioners on paid plans at 31 Dec 2027.** 500 practices would be three times harder (section 2).
 
 This is a planning model. We have no conversion history yet, so replace the assumptions with our own numbers at each checkpoint.
 
@@ -77,7 +77,7 @@ Rows 1-4 are targets we set, not forecasts.
 
 | Date | Practitioners paying | Must be true | If not |
 |---|---|---|---|
-| 31 Mar | 20 | 300 companies worked, 25 demos, 5 practices paying | Fix the offer or the demo. Do not add markets |
+| 31 Mar | 20 | 300 companies worked, 28 demos, 7 practices paying | Fix the offer or the demo. Do not add markets |
 | 30 Jun | 90 | Demo to paid at 20% or better; churn under 4% a month | Hold Spain; work on onboarding |
 | 30 Sep | 260 | 2 groups signed; partners bring 5 practices a month | Reset the year to about 250 |
 | 31 Dec | 500 | | |
