@@ -121,6 +121,24 @@ One run per row. Leave `revealContacts` off until the lead scores 50 or more.
 - **Tier 3:** `market` `DE`, `hqCountry` `=["DE"]`, `keywords` `=["Osteopathie","Heilpraktiker","Privatpraxis"]`. German keywords find far more than the English ones used in the pipeline spec.
 - `minEmployees` 2 and `maxEmployees` 15 leave out one-person firms. Headcount includes reception staff, so 15 staff is roughly 10 practitioners. For Tier 4, set `minEmployees` to 1 and `minIcpScore` to 40.
 
+### Combined keywords: UK, Ireland, Spain, Italy, Netherlands, Belgium, Portugal
+
+Use with `market` `EU`, `hqCountry` `=["GB","IE","ES","IT","NL","BE","PT"]` and `minIcpScore` 40. LeadOcean ignores accents, so none are needed. Companies are free counts for 2-15 staff, before website checks.
+
+| `specialty` | `keywords` | Companies |
+|---|---|---|
+| `physio` | `=["physiotherapy clinic","physiotherapist","fisioterapia","fisioterapeuta","fisioterapista","fysiotherapie","fysiotherapeut","kinesitherapie","kinesitherapeute","kinesist"]` | 7,290 |
+| `osteo` | `=["osteopath","osteopathy","osteopatia","osteopata","osteopathie","osteopaat","osteopathe"]` | 2,259 |
+| `chiro` | `=["chiropractor","chiropractic","quiropractica","quiropractico","chiropratica","chiropratico","chiropractie","chiropraxie","chiropracteur","quiropraxia"]` | 924 |
+| `mental_health` | `=["psychotherapy","private psychology","psychologist","psicologia","psicologo","psicologos","psicoterapia","psycholoog","psychologenpraktijk","psychotherapie","psychologue"]` | 8,105 |
+| `psychiatry` | `=["private psychiatry","psychiatrist","psiquiatra","psiquiatria","psichiatra","psichiatria","psychiater","psychiatrie","psychiatre"]` | 977 |
+| `dental` | `=["private dentist","private dental practice","clinica dental","dentista","odontologia","studio dentistico","odontoiatria","tandarts","tandartspraktijk","dentiste","cabinet dentaire","clinica dentaria","medicina dentaria"]` | 6,717 |
+| `nutrition` | `=["nutritionist","nutritional therapist","nutricionista","nutrizionista","voedingsdeskundige","nutritionniste"]` | 574 |
+| `dietetics` | `=["dietitian","dietician","dietista","dietist","dietistenpraktijk","dieteticien","dieteticienne"]` | 380 |
+| `homeopathy` | `=["homeopath","homeopathy","homeopatia","homeopata","omeopatia","omeopata","homeopathie","homeopaat","homeopathe"]` | 479 |
+
+Every lead from this run is marked `market` EU, UK ones included. Run the UK separately when you plan to email. Check each country's rules before any cold email or call.
+
 ## 10. Competition for this customer
 
 Prices come from third-party comparison pages and conflict in places. Check the vendor's own page before quoting one.
