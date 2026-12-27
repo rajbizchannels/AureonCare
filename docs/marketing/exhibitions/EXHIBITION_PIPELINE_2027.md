@@ -7,7 +7,7 @@ Source key: **O** = read on the organiser's or exhibitor's own page. **S** = sea
 
 | # | Event | Dates 2027 | Place | Who is there | Fit | Entry | Source |
 |---|---|---|---|---|---|---|---|
-| 1 | therapro | 29-31 Jan | Stuttgart | Physio, ergo, speech, massage practices | 5 | **Free via ETL ADVISION** on request, while stocks last. Otherwise about EUR 28 (S) | [O](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/) |
+| 1 | therapro | 29-31 Jan | Stuttgart | Physio, ergo, speech, massage practices | 3 customers, 4 partners | **Free via ETL ADVISION** on request, while stocks last. Otherwise about EUR 28 (S) | [O](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/) |
 | 2 | BDIA Dental Showcase | 5-6 Mar | ExCeL London | UK dental practices | 4 | **Free with registration** (S) | [S](https://10times.com/dental-showcase) |
 | 3 | IDS | 16-20 Mar | Cologne | Dental, worldwide | 5 | EUR 17 day, 21 two days, 26 season. Codes accepted | [O](https://www.english.ids-cologne.de/trade-fair/tickets/buy-tickets/) |
 | 4 | DMEA | 13-15 Apr | Munich | Digital health, hospitals, health IT | 3 customers, 5 partners | EUR 259. Free with an exhibitor voucher | [O](https://dmea.de/en/trade-fair/tickets/) |
@@ -16,6 +16,8 @@ Source key: **O** = read on the organiser's or exhibitor's own page. **S** = sea
 | 7 | infotage FACHDENTAL Stuttgart | 8-9 Oct | Stuttgart | Regional dental practices | 4 | Not published | [S](https://www.humanchemie.de/event/infotage-fachdental-stuttgart-2027/) |
 | 8 | infotage FACHDENTAL Wiesbaden | 22-23 Oct | Wiesbaden | Regional dental practices | 4 | Not published | [S](https://www.messe-stuttgart.de/infotagefachdental-wiesbaden/) |
 | 9 | Therapy Show | 25-26 Nov | NEC Birmingham | Physio, osteo, sports therapy | 5 | Price not stated. The organiser's group page says 24-25 Nov, so confirm | [O](https://www.therapyshow.co.uk/) |
+
+Fit follows `docs/gtm/ICP.md`. therapro is lower because many German therapy practices bill statutory insurers, which AureonCare does not support; look for self-pay practices there. The UK shows match the ICP best.
 
 ## 2. Dubai
 
