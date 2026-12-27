@@ -38,6 +38,13 @@ router.post('/', WRITE, wrap(async (req, res) => {
   res.status(201).json({ ...view(row), licenceText: row.licence_text });
 }));
 
+// AureonCare Connect: installations relaying WhatsApp and Zoom through the cloud (migration 159).
+// What waits for them is sealed to their key, so only counts are shown.
+router.get('/connect', READ, wrap(async (req, res) => {
+  try { res.json(await require('../services/connectRelay').listRelays(req.app.locals.pool)); }
+  catch (e) { if (e.code === '42P01') return res.json([]); throw e; }
+}));
+
 router.get('/:id', READ, wrap(async (req, res) => {
   const row = await lic.get(req.app.locals.pool, req.params.id);
   res.json({ ...view(row), licenceText: row.licence_text });

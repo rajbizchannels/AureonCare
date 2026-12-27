@@ -29,8 +29,16 @@ router.post('/', async (req, res) => {
     // AureonCare's app secret, or the own-app secret of the practice whose number the delivery names.
     const allowed = await wa.authorisedNumbers(req.app.locals.pool, raw, req.headers['x-hub-signature-256'], payload);
     if (!allowed) return res.sendStatus(401);
+    // Numbers of installed servers that use AureonCare Connect: their changes are sealed to that
+    // installation and wait for it (services/connectRelay.js). Only for deliveries signed with
+    // AureonCare's own app secret, which is the app those numbers are connected through.
+    let diverted = 0;
+    if (allowed === 'all' && process.env.AC_SELF_HOSTED !== '1') {
+      const d = await require('../services/connectRelay').divertWhatsApp(req.app.locals.pool, payload);
+      payload = d.payload; diverted = d.diverted;
+    }
     const out = await wa.handleWebhook(req.app.locals.pool, payload, allowed);
-    res.json({ received: true, ...out });
+    res.json({ received: true, ...out, ...(diverted ? { relayed: diverted } : {}) });
   } catch (e) {
     console.error('[whatsapp-webhook] failed:', e.message);
     res.sendStatus(500); // Meta retries

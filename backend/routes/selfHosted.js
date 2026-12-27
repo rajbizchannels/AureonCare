@@ -68,4 +68,50 @@ router.put('/licence', onlyInstalled, authenticate, authorize('admin'), express.
   }
 });
 
+// ── AureonCare Connect (services/connectClient.js) ────────────────────────────
+
+const connect = require('../services/connectClient');
+const connectFail = (res, e, what) => {
+  if (e instanceof connect.ConnectError) return res.status(e.status).json({ error: e.message });
+  if (e && e.code === '42703') return res.status(503).json({ error: 'Update this server first (database step 159 is missing).' });
+  console.error(`[connect] ${what}:`, e.message);
+  return res.status(500).json({ error: `Could not ${what}.` });
+};
+const connectAdmin = [onlyInstalled, authenticate, authorize('admin')];
+
+router.get('/connect', connectAdmin, async (req, res) => {
+  try { res.json(await connect.status(req.app.locals.pool)); } catch (e) { connectFail(res, e, 'read AureonCare Connect'); }
+});
+
+router.post('/connect/enable', connectAdmin, async (req, res) => {
+  const b = req.body || {};
+  if (b.accept !== true) return res.status(400).json({ error: 'Read and accept how AureonCare Connect handles your messages first.' });
+  try {
+    const who = req.user && [req.user.first_name, req.user.last_name].filter(Boolean).join(' ');
+    const s = await connect.enable(req.app.locals.pool, { services: b.services, acceptedBy: `${who || 'Administrator'} <${(req.user && req.user.email) || req.user.id}>` });
+    await req.app.locals.pool.query(
+      `INSERT INTO control.audit_log (operator_id, action, target_type, target_id, detail) VALUES (NULL, 'selfhosted.connect_on', 'connect', NULL, $1)`,
+      [JSON.stringify({ by: req.user && req.user.id, services: s.services })]).catch(() => {});
+    res.json(s);
+  } catch (e) { connectFail(res, e, 'switch AureonCare Connect on'); }
+});
+
+router.put('/connect/services', connectAdmin, async (req, res) => {
+  try { res.json(await connect.setServices(req.app.locals.pool, (req.body || {}).services)); } catch (e) { connectFail(res, e, 'save the services'); }
+});
+
+router.post('/connect/disable', connectAdmin, async (req, res) => {
+  try {
+    const s = await connect.disable(req.app.locals.pool);
+    await req.app.locals.pool.query(
+      `INSERT INTO control.audit_log (operator_id, action, target_type, target_id, detail) VALUES (NULL, 'selfhosted.connect_off', 'connect', NULL, $1)`,
+      [JSON.stringify({ by: req.user && req.user.id })]).catch(() => {});
+    res.json(s);
+  } catch (e) { connectFail(res, e, 'switch AureonCare Connect off'); }
+});
+
+router.post('/connect/session', connectAdmin, async (req, res) => {
+  try { res.json(await connect.startSession(req.app.locals.pool, String((req.body || {}).kind || ''))); } catch (e) { connectFail(res, e, 'start the connection'); }
+});
+
 module.exports = router;

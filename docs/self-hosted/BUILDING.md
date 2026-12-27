@@ -70,7 +70,7 @@ shipped inside every installer and are not confidential.
 | `AC_DESKTOP_MS_CID` | Microsoft Entra admin centre → *App registrations* → *New registration*, name "AureonCare installed server", accounts in **any organisational directory and personal Microsoft accounts**. Under *Authentication* → *Add a platform* → **Mobile and desktop applications**, add the redirect URI `http://127.0.0.1/oauth/return`, and set *Allow public client flows* to **Yes**. Under *API permissions* add Microsoft Graph delegated `OnlineMeetings.ReadWrite`, `User.Read`, `Files.ReadWrite`, `offline_access`. Copy the *Application (client) ID*. Do not create a client secret. |
 
 Without them the installers still build; Google Meet, Google Drive, Microsoft Teams and OneDrive
-are then hidden on installed servers. Zoom needs AureonCare Connect (below); Webex is not offered.
+are then hidden on installed servers. Zoom and WhatsApp use AureonCare Connect ([CONNECT.md](CONNECT.md)); Webex is not offered.
 
 ### Locally
 

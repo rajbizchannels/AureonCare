@@ -428,7 +428,12 @@ function friendlySendError(raw, { name, language } = {}) {
   return `WhatsApp did not accept the message: ${e}`;
 }
 
-async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, pin, userId }) {
+/**
+ * The part of Embedded Signup that needs AureonCare's Meta app secret: exchange the sign-up code
+ * for the business's token and, with a PIN, register the number. → token. Used by
+ * connectEmbedded below and, for installed servers, by AureonCare Connect in the cloud.
+ */
+async function exchangeEmbedded({ code, phoneNumberId, pin }) {
   const cfg = embeddedSignupConfig();
   if (!cfg) throw new WhatsAppError('WhatsApp Embedded Signup is not set up on this server yet. Connect with your own token instead.', 503, 'embedded_not_configured');
   if (!code) throw new WhatsAppError('Meta did not return a sign-up code. Try again.', 400, 'code');
@@ -440,6 +445,11 @@ async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, 
     const reg = await graph('POST', `${digits(phoneNumberId)}/register`, { token, body: { messaging_product: 'whatsapp', pin: String(pin) }, timeoutMs: 25000 });
     if (!reg.ok) throw new WhatsAppError(`Meta could not register the number: ${graphError(reg)}`, 400, 'register_failed');
   }
+  return token;
+}
+
+async function connectEmbedded(pool, practiceId, { code, phoneNumberId, wabaId, pin, userId }) {
+  const token = await exchangeEmbedded({ code, phoneNumberId, pin });
   const view = await connect(pool, practiceId, { phoneNumberId, wabaId, accessToken: token, via: 'embedded', userId });
   await setupTemplates(pool, practiceId).catch((e) => console.error('[whatsapp] template setup failed:', e.message));
   return publicView(await loadConnection(pool, practiceId));
@@ -845,7 +855,7 @@ async function sendTestMessage(pool, practiceId, { to, templateName, language })
 
 module.exports = {
   WhatsAppError, setTransport, embeddedSignupConfig, webhookConfigured, publicView,
-  loadConnection, connect, connectEmbedded, updateSettings, disconnect, sendTestMessage,
+  loadConnection, connect, connectEmbedded, exchangeEmbedded, updateSettings, disconnect, sendTestMessage,
   startVerification, contactStatus, setNotify, forget,
   handleWebhook, verifySignature, authorisedNumbers, verifyTokenMatches, notifyNewMessage,
   setupTemplates, templateStatus, friendlySendError, PRACTICE_TEMPLATES, ALERT_NAMES,

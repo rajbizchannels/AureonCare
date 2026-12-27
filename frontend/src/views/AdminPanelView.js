@@ -42,6 +42,7 @@ import ApiWebhooksTab from '../components/admin/ApiWebhooksTab';
 import MfaResetModal from '../components/admin/MfaResetModal';
 import CardPaymentsTab from '../components/admin/CardPaymentsTab';
 import WhatsAppTab from '../components/admin/WhatsAppTab';
+import ConnectTab from '../components/admin/ConnectTab';
 import BaaTab from '../components/admin/BaaTab';
 import EuErxTab from '../components/admin/EuErxTab';
 import PracticeOptionsCard from '../components/admin/PracticeOptionsCard';
@@ -488,6 +489,8 @@ const AdminPanelView = ({
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.PLANS, label: selfHosted ? 'Licence' : (t.subscriptionPlans || 'Subscription Plans'), icon: CreditCard }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.CARD_PAYMENTS, label: t.cardPayments || 'Card payments', icon: CreditCard }] : []),
       ...(isAdmin(user) && whatsappAvailable ? [{ id: ADMIN_TABS.WHATSAPP, label: 'WhatsApp', icon: MessageCircle }] : []),
+      // Installed servers only: the opt-in relay for WhatsApp and Zoom (backend/services/connectClient.js).
+      ...(isAdmin(user) && selfHosted ? [{ id: ADMIN_TABS.CONNECT, label: 'AureonCare Connect', icon: Cloud }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.SMS, label: 'SMS reminders', icon: MessageCircle }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.SPEECH_TO_TEXT, label: 'Speech-to-text', icon: Video }] : []),
       ...(isAdmin(user) ? [{ id: ADMIN_TABS.DPA, label: 'Data processing agreement', icon: Shield }] : []),
@@ -3981,6 +3984,7 @@ const AdminPanelView = ({
           {activeTab === ADMIN_TABS.CARD_PAYMENTS && (isAdmin(user)
             ? <CardPaymentsTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can set up card payments.</p>)}
+          {activeTab === ADMIN_TABS.CONNECT && isAdmin(user) && selfHosted && <ConnectTab theme={theme} addNotification={addNotification} />}
           {activeTab === ADMIN_TABS.WHATSAPP && (isAdmin(user)
             ? <WhatsAppTab theme={theme} addNotification={addNotification} />
             : <p className={theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}>Only practice administrators can connect WhatsApp.</p>)}

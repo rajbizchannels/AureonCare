@@ -103,6 +103,22 @@ The sign-in comes back to the computer you clicked on and goes from there to you
 server. Your account's tokens are kept on your server only. Use the AureonCare app for this, not
 a web browser pointed at the server, which cannot receive the sign-in.
 
+## WhatsApp and Zoom (AureonCare Connect)
+
+WhatsApp replies and Zoom need to reach your server from the internet, which an office computer
+normally cannot be. *Settings → AureonCare Connect* lets them reach it through AureonCare's
+cloud, with no router or firewall changes:
+
+1. Choose WhatsApp and/or Zoom, read the box *Before you switch it on*, tick it and click
+   **Switch on**.
+2. On *Settings → WhatsApp* or *Settings → Telehealth Setup*, click **Connect**. The sign-up
+   opens in your browser on AureonCare's site; finish it there. AureonCare shows the connection
+   within a minute.
+
+Messages for those services are encrypted with a key only your server holds while they wait,
+and deleted once your server collects them. Your records stay on your server. You can switch it
+off at any time. Details: [CONNECT.md](CONNECT.md).
+
 ## Email (optional)
 
 So AureonCare can send appointment reminders, invoices and password resets, enter your email

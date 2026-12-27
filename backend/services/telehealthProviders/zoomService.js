@@ -192,6 +192,24 @@ class ZoomService {
     }
   }
 
+  async connectToken() {
+    if (this._cachedToken && Date.now() < this._tokenExpiresAt - 60000) return this._cachedToken;
+    const accessToken = this.config.access_token || this.config.settings.access_token;
+    const refreshToken = this.config.refresh_token || this.config.settings.refresh_token;
+    const expiresAt = Number(this.config.token_expires_at || this.config.settings.expires_at) || 0;
+    if (accessToken && expiresAt && Date.now() < expiresAt - 60000) {
+      this._cachedToken = accessToken; this._tokenExpiresAt = expiresAt;
+      return accessToken;
+    }
+    if (!refreshToken) throw new Error('The Zoom connection has expired. Connect Zoom again in Settings → Telehealth Setup.');
+    const t = await require('../connectClient').zoomRefresh(refreshToken);
+    const newExpiresAt = Date.now() + (t.expiresIn || 3600) * 1000;
+    await this.persistTokens({ access_token: t.accessToken, refresh_token: t.refreshToken || refreshToken, expires_at: newExpiresAt, scope: t.scope, token_type: t.tokenType || 'Bearer' });
+    this.config.access_token = t.accessToken; this.config.refresh_token = t.refreshToken || refreshToken; this.config.token_expires_at = newExpiresAt;
+    this._cachedToken = t.accessToken; this._tokenExpiresAt = newExpiresAt;
+    return t.accessToken;
+  }
+
   /**
    * Refresh an expired OAuth access token using a refresh token.
    */
@@ -215,6 +233,9 @@ class ZoomService {
    * Resolve a valid Bearer token using the best available auth method
    */
   async getToken() {
+    // Installed server, connected through AureonCare Connect: the stored sign-in is used, and
+    // refreshed through AureonCare (Zoom's refresh needs AureonCare's Zoom secret).
+    if (this.config.settings && this.config.settings.via === 'connect') return this.connectToken();
     const hasOAuth = this.config.client_id && this.config.client_secret;
     const hasJwt = this.config.api_key && this.config.api_secret;
 
