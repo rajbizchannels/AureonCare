@@ -7,6 +7,7 @@
  *   web/                     the web app (frontend/build, which must be built first)
  *   pg/                      PostgreSQL for this platform, with links replaced by real files
  *   licence-public-key.pem   AureonCare's licence-checking key
+ *   oauth-clients.json       AureonCare's Google/Microsoft desktop sign-in app ids
  *
  * The licence key comes from AC_LICENCE_PUBKEY_FILE, or is downloaded from
  * AC_LICENCE_PUBKEY_URL (default https://app.aureoncare.tech/api/self-hosted/public-key).
@@ -159,6 +160,17 @@ async function main() {
     if (!r.ok || !/BEGIN PUBLIC KEY/.test(text)) throw new Error(`Could not get AureonCare's licence key from ${url} (${r.status}). Apply migration 158 and redeploy, or set AC_LICENCE_PUBKEY_FILE.`);
     fs.writeFileSync(keyOut, text);
   }
+
+  // 6. AureonCare's sign-in apps for installed servers (Google "Desktop app" client and a
+  //    Microsoft public client). These identify the app, they do not protect anything: Google
+  //    documents a desktop client's secret as not confidential, and the Microsoft client has
+  //    none. Without them the installed server hides Google and Microsoft connections.
+  const clients = {
+    google: process.env.AC_DESKTOP_GG_CID ? { id: process.env.AC_DESKTOP_GG_CID, secret: process.env.AC_DESKTOP_GG_CSK || '' } : null,
+    microsoft: process.env.AC_DESKTOP_MS_CID ? { id: process.env.AC_DESKTOP_MS_CID } : null,
+  };
+  fs.writeFileSync(path.join(out, 'oauth-clients.json'), JSON.stringify(clients, null, 2));
+  log(`sign-in apps: Google ${clients.google ? 'yes' : 'no'}, Microsoft ${clients.microsoft ? 'yes' : 'no'}`);
 
   const size = (d) => { let n = 0; for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); n += e.isDirectory() ? size(p) : fs.statSync(p).size; } return n; };
   log(`done: ${Math.round(size(out) / 1048576)} MB in ${out}`);

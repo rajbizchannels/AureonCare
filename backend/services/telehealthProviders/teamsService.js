@@ -89,7 +89,10 @@ class TeamsService {
     const clientId = this.config.client_id;
     const clientSecret = this.config.client_secret;
 
-    if (!clientId || !clientSecret) {
+    // On an installed server Teams signs in through AureonCare's desktop app, a public
+    // client with no secret (services/nativeOAuth.js).
+    const native = require('../nativeOAuth');
+    if (!clientId || (!clientSecret && !native.publicClient('microsoft_teams'))) {
       throw new Error(
         'Microsoft Teams client credentials are missing. ' +
         'Please set REACT_APP_MS_CID and AC_MS_CSK environment variables, or reconnect Teams in Admin Settings.'
@@ -100,13 +103,13 @@ class TeamsService {
       // Must match the authority the code was exchanged against (see
       // OAUTH_CONFIGS.microsoft_teams in routes/integrationOAuth.js).
       'https://login.microsoftonline.com/organizations/oauth2/v2.0/token',
-      new URLSearchParams({
+      new URLSearchParams(native.tokenFields('microsoft_teams', {
         grant_type: 'refresh_token',
         refresh_token: refreshToken,
         client_id: clientId,
         client_secret: clientSecret,
         scope: 'https://graph.microsoft.com/OnlineMeetings.ReadWrite https://graph.microsoft.com/User.Read offline_access',
-      }).toString(),
+      })).toString(),
       { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }
     );
 

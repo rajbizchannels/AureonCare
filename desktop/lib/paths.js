@@ -25,8 +25,9 @@ const backend = process.env.AC_DESKTOP_BACKEND || (res ? path.join(res, 'backend
 const web = process.env.AC_DESKTOP_WEB || (res ? path.join(res, 'web') : path.join(repo, 'frontend', 'build'));
 const pgRoot = process.env.AC_DESKTOP_PG || (res ? path.join(res, 'pg') : pgPlatformDir());
 const licenceKey = process.env.AC_DESKTOP_LICENCE_KEY || (res ? path.join(res, 'licence-public-key.pem') : path.join(__dirname, '..', 'build', 'licence-public-key.pem'));
+const oauthClients = process.env.AC_DESKTOP_OAUTH_CLIENTS || (res ? path.join(res, 'oauth-clients.json') : path.join(__dirname, '..', 'resources', 'oauth-clients.json'));
 const ui = path.join(__dirname, '..', 'ui');
 
 const exe = (name) => path.join(pgRoot, 'bin', process.platform === 'win32' ? `${name}.exe` : name);
 
-module.exports = { installed, backend, web, pgRoot, licenceKey, ui, exe };
+module.exports = { installed, backend, web, pgRoot, licenceKey, oauthClients, ui, exe };

@@ -85,6 +85,13 @@ jobs:
 
       - name: Gather the server, PostgreSQL and the licence key
         working-directory: desktop
+        # AureonCare's desktop sign-in apps for Google and Microsoft connections (optional: without
+        # them the installed server hides those connections). Repository variables, not secrets:
+        # a desktop app's ids are not confidential (docs/self-hosted/BUILDING.md).
+        env:
+          AC_DESKTOP_GG_CID: ${{ vars.AC_DESKTOP_GG_CID }}
+          AC_DESKTOP_GG_CSK: ${{ vars.AC_DESKTOP_GG_CSK }}
+          AC_DESKTOP_MS_CID: ${{ vars.AC_DESKTOP_MS_CID }}
         run: node build/prepare-resources.js --platform ${{ matrix.platform }} --arch ${{ matrix.arch }}
 
       - name: Build the installers

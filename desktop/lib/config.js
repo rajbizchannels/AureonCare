@@ -30,7 +30,7 @@ function defaults() {
     version: 1,
     mode: null,                 // 'server' (this computer runs AureonCare) or 'client' (connects to one)
     setupComplete: false,
-    ports: { db: 54329, app: 47311, lan: 47312 },
+    ports: { db: 54329, app: 47311, lan: 47312, oauth: 47314 },
     lanEnabled: false,
     dbPassword: rand(24, 'hex'),
     secrets: {

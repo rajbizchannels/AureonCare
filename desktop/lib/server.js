@@ -12,6 +12,14 @@ const pg = require('./postgres');
 
 const VERSION = (() => { try { return require('../package.json').version; } catch (_) { return null; } })();
 
+let clientsCache;
+function oauthClients() {
+  if (clientsCache === undefined) {
+    try { clientsCache = JSON.parse(fs.readFileSync(paths.oauthClients, 'utf8')) || {}; } catch (_) { clientsCache = {}; }
+  }
+  return clientsCache;
+}
+
 function baseEnv(dataDir, cfg) {
   const lanUrl = cfg.lanEnabled && cfg.lanHost ? `https://${cfg.lanHost}:${cfg.ports.lan}` : null;
   const localUrl = `http://127.0.0.1:${cfg.ports.app}`;
@@ -34,6 +42,21 @@ function baseEnv(dataDir, cfg) {
     ...cfg.secrets,
     CRON_SECRET: cfg.secrets.AC_CRON_S,
   };
+  // Google and Microsoft connections sign in through AureonCare's desktop apps and come back
+  // to this computer (http://127.0.0.1:<oauth port>/oauth/return), see lib/oauthReturn.js.
+  const clients = oauthClients();
+  if (clients.google || clients.microsoft) {
+    env.AC_NATIVE_OAUTH = '1';
+    env.AC_OAUTH_LOOPBACK_PORT = String((cfg.ports && cfg.ports.oauth) || 47314);
+  }
+  if (clients.google) {
+    for (const k of ['AC_GM_CID', 'AC_GG_CID', 'REACT_APP_GG_CID']) env[k] = clients.google.id;
+    for (const k of ['AC_GM_CSK', 'AC_GD_CSK']) env[k] = clients.google.secret || '';
+  }
+  if (clients.microsoft) {
+    for (const k of ['AC_MS_CID', 'REACT_APP_MS_CID']) env[k] = clients.microsoft.id;
+    for (const k of ['AC_MS_CSK', 'AC_OD_CSK']) delete env[k];
+  }
   if (cfg.smtp && cfg.smtp.host) {
     Object.assign(env, { AC_SM_H: cfg.smtp.host, AC_SM_P: String(cfg.smtp.port || 587), AC_SM_U: cfg.smtp.user || '', AC_SM_W: cfg.smtp.pass || '', AC_ADMIN_EMAIL: cfg.smtp.from || '' });
   }
@@ -148,4 +171,4 @@ function runJob(cfg, job) {
   });
 }
 
-module.exports = { AppServer, migrate, runScript, runJob, baseEnv, VERSION };
+module.exports = { oauthClients, AppServer, migrate, runScript, runJob, baseEnv, VERSION };

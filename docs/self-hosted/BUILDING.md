@@ -51,6 +51,27 @@ publisher is unknown. To sign, add these repository secrets:
 | `MAC_CSC_LINK`, `MAC_CSC_KEY_PASSWORD` | Apple *Developer ID Application* certificate (`.p12`, base64) and its password. |
 | `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` | To notarise the Mac app, so it opens without the right-click step. |
 
+### Google and Microsoft connections
+
+An installed server has no public web address, so it cannot use AureonCare's cloud sign-in apps.
+It signs in through two *desktop* sign-in apps instead (the way installed mail and calendar
+programs do, RFC 8252). The sign-in opens in the person's browser and comes back to
+`http://127.0.0.1:47314/oauth/return` on that computer, where the AureonCare app hands it to the
+practice's server. Every sign-in uses PKCE. Tokens go from Google or Microsoft straight to the
+practice's server; nothing passes through AureonCare.
+
+Create these once, then add their ids as **repository variables** (Settings → Secrets and
+variables → Actions → *Variables*). They are variables, not secrets: a desktop app's ids are
+shipped inside every installer and are not confidential.
+
+| Variable | Where it comes from |
+|---|---|
+| `AC_DESKTOP_GG_CID`, `AC_DESKTOP_GG_CSK` | Google Cloud console → the AureonCare project → *APIs & Services* → *Credentials* → *Create credentials* → *OAuth client ID* → type **Desktop app**, name "AureonCare installed server". Copy its client ID and client secret (Google documents a desktop client's secret as not confidential). It uses the project's existing consent screen and scopes (Calendar, Meet spaces, Drive files). Google's verification of the app covers the new client; if Google asks, add it to the verification request. |
+| `AC_DESKTOP_MS_CID` | Microsoft Entra admin centre → *App registrations* → *New registration*, name "AureonCare installed server", accounts in **any organisational directory and personal Microsoft accounts**. Under *Authentication* → *Add a platform* → **Mobile and desktop applications**, add the redirect URI `http://127.0.0.1/oauth/return`, and set *Allow public client flows* to **Yes**. Under *API permissions* add Microsoft Graph delegated `OnlineMeetings.ReadWrite`, `User.Read`, `Files.ReadWrite`, `offline_access`. Copy the *Application (client) ID*. Do not create a client secret. |
+
+Without them the installers still build; Google Meet, Google Drive, Microsoft Teams and OneDrive
+are then hidden on installed servers. Zoom needs AureonCare Connect (below); Webex is not offered.
+
 ### Locally
 
 ```
