@@ -70,8 +70,14 @@ async function ensureStore(archiveSchema) {
   requireConfigured();
   if (ready.has(archiveSchema)) return;
   const s = q(archiveSchema);
-  await archivePool.query(`CREATE SCHEMA IF NOT EXISTS ${s}`);
-  await archivePool.query(`CREATE TABLE IF NOT EXISTS ${s}.archive_metadata (
+  // One transaction under a lock: two requests at once (the list and the statistics load together)
+  // would otherwise both create the tables and one fails on pg_type's unique index.
+  const c = await archivePool.connect();
+  try {
+  await c.query('BEGIN');
+  await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`archive_store:${archiveSchema}`]);
+  await c.query(`CREATE SCHEMA IF NOT EXISTS ${s}`);
+  await c.query(`CREATE TABLE IF NOT EXISTS ${s}.archive_metadata (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       practice_id uuid NOT NULL,
       archive_name text NOT NULL,
@@ -87,13 +93,15 @@ async function ensureStore(archiveSchema) {
       archive_date timestamptz NOT NULL DEFAULT now(),
       restored_at timestamptz,
       restored_by text)`);
-  await archivePool.query(`CREATE TABLE IF NOT EXISTS ${s}.archived_rows (
+  await c.query(`CREATE TABLE IF NOT EXISTS ${s}.archived_rows (
       archive_id uuid NOT NULL REFERENCES ${s}.archive_metadata(id) ON DELETE CASCADE,
       table_name text NOT NULL,
       row_key text NOT NULL,
       payload jsonb NOT NULL,
       archived_at timestamptz NOT NULL DEFAULT now(),
       PRIMARY KEY (archive_id, table_name, row_key))`);
+  await c.query('COMMIT');
+  } catch (e) { await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
   ready.add(archiveSchema);
 }
 

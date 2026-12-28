@@ -25,6 +25,13 @@ const fail = (res, e, what) => {
   if (e.statusCode && e.statusCode < 500) return res.status(e.statusCode).json({ error: e.message, code: e.code });
   if (e.statusCode === 503) return res.status(503).json({ error: e.message, code: e.code });
   console.error(`[archive] ${what}:`, e.message);
+  // The archive database cannot be reached: say so (no address or password in the message).
+  if (['ENOTFOUND', 'ECONNREFUSED', 'ETIMEDOUT', 'EHOSTUNREACH', 'ENETUNREACH', '28P01', '28000', '3D000'].includes(e.code)) {
+    const why = /^28/.test(e.code) ? 'the user name or password in AC_ARCH_URI was refused'
+      : e.code === '3D000' ? 'the database named in AC_ARCH_URI does not exist'
+        : 'its address could not be reached (with Supabase, use the connection pooler address, not db.<ref>.supabase.co)';
+    return res.status(503).json({ error: `The archive database is not reachable: ${why}.`, code: 'ARCHIVE_UNREACHABLE' });
+  }
   return res.status(500).json({ error: `Failed to ${what}` });
 };
 
