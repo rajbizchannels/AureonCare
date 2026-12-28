@@ -54,6 +54,26 @@ Sie benötigen ein eigenes Ticket für die therapro. Dies ist ein Treffen von Au
 >
 > #therapro #Physiotherapie #Privatpraxis #Praxissoftware
 
-## English meaning of the description
+## Description (English)
 
-Meet AureonCare at therapro in Stuttgart. In 20 minutes I show how appointments, notes and invoices work together. For owners of physiotherapy, osteopathy and other therapy practices with mostly private or self-paying patients. AureonCare does not bill German statutory insurers. Friday 29 January, 10:00-16:00, Hall 6. We are visitors without a stand, so we agree a meeting point in advance by message. You need your own therapro ticket. This is an AureonCare meet-up, not an official therapro event.
+Event name: AureonCare at therapro 2027: 20-minute demo for private practices
+
+```text
+Meet AureonCare at therapro in Stuttgart.
+
+In 20 minutes, I'll show you how appointments, clinical notes and invoices work together in AureonCare. Your questions come first.
+
+WHO IS IT FOR?
+Owners of physiotherapy, osteopathy and other therapy practices with mostly private or self-paying patients. AureonCare does not offer billing to German statutory health insurers.
+
+WHEN AND WHERE?
+Friday, 29 January 2027, 10:00 to 16:00
+Messe Stuttgart, Hall 6
+We are attending as visitors and do not have a stand. We'll agree on a meeting point in advance.
+
+HOW TO BOOK A MEETING
+Send <Name> a message on LinkedIn with your preferred time: 10:30, 11:15 or 15:00.
+
+GOOD TO KNOW
+You need your own ticket for therapro. This is an AureonCare meet-up and not an official event of therapro or Messe Stuttgart.
+```
