@@ -63,12 +63,15 @@ function outcome(r) {
 }
 
 /** XML (or why not) and PDF for an invoice. */
+const T = require('./invoiceTexts');
 async function invoiceFiles(inv, s) {
   const doc = E.invoiceDoc(inv, s);
   let xml = null; let missing = [];
   try { xml = E.buildXml('invoice', doc); } catch (e) { missing = e.missing || [e.message]; }
+  const vars = { amount: P.money(inv.balance_minor != null ? inv.balance_minor : inv.total_minor, inv.currency), due: P.de(inv.due_date), number: inv.invoice_number };
   const pdf = await P.invoicePdf({ ...doc, paidMinor: inv.paid_minor, creditedMinor: inv.credited_minor,
-    balanceMinor: inv.balance_minor, footerText: s.invoice_footer, xml: Boolean(xml) });
+    balanceMinor: inv.balance_minor, howToPayText: Number(inv.balance_minor) > 0 ? T.howToPay(s, vars) : null,
+    footerText: T.footer(s, vars), xml: Boolean(xml) });
   return { doc, xml, pdf, missing };
 }
 async function creditNoteFiles(cn, s) {
@@ -78,7 +81,7 @@ async function creditNoteFiles(cn, s) {
   const doc = E.creditNoteDoc(cn, s, E.buyerFrom(prof), inv);
   let xml = null; let missing = [];
   try { xml = E.buildXml('credit_note', doc); } catch (e) { missing = e.missing || [e.message]; }
-  const pdf = await P.creditNotePdf({ ...doc, footerText: s.invoice_footer, xml: Boolean(xml) });
+  const pdf = await P.creditNotePdf({ ...doc, footerText: T.footer(s, { number: cn.credit_note_number }), xml: Boolean(xml) });
   return { doc, xml, pdf, missing };
 }
 

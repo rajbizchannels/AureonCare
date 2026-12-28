@@ -234,6 +234,7 @@ async function journal({ from, to, source, tenantId, account, q, limit = 50, off
 }
 
 // ── settings, accounts, periods ───────────────────────────────────────────────────────────
+const T = require('./invoiceTexts');
 async function settings(q = pool) {
   const { rows: [s] } = await q.query('SELECT * FROM control.gl_settings WHERE id');
   return s;
@@ -1166,6 +1167,7 @@ async function invoiceHtml(id) {
   const s = await settings();
   const stamp = i.status === 'void' ? '<div class="stamp void">VOID</div>' : i.status === 'paid' ? '<div class="stamp paid">PAID</div>' : '';
   const rows = i.lines.map((l) => `<tr><td>${h(l.description)}</td><td class="n">${Number(l.quantity)}</td><td class="n">${money(l.unit_minor, i.currency)}</td><td class="n">${money(l.amount_minor, i.currency)}</td></tr>`).join('');
+  const tv = { amount: money(i.balance_minor, i.currency), due: toYmd(i.due_date), number: i.invoice_number };
   const body = `${header(s, 'Invoice', i.invoice_number)}
 <div class="grid">${billTo(i.bill_to)}<div style="text-align:right"><div><span class="muted">Issued</span> ${h(toYmd(i.issue_date))}</div><div><span class="muted">Due</span> ${h(toYmd(i.due_date))}</div>${i.period_start ? `<div><span class="muted">Period</span> ${h(toYmd(i.period_start))} to ${h(toYmd(i.period_end))}</div>` : `<div><span class="muted">Service date</span> ${h(toYmd(i.issue_date))}</div>`}${stamp}</div></div>
 <table><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody>
@@ -1176,8 +1178,8 @@ ${Number(i.paid_minor) ? `<tr><td colspan="3" class="n">Paid</td><td class="n">�
 ${Number(i.credited_minor) ? `<tr><td colspan="3" class="n">Credited</td><td class="n">−${money(i.credited_minor, i.currency)}</td></tr>` : ''}
 ${Number(i.written_off_minor) ? `<tr><td colspan="3" class="n">Written off</td><td class="n">−${money(i.written_off_minor, i.currency)}</td></tr>` : ''}
 <tr class="tot"><td colspan="3" class="n">Amount due</td><td class="n">${money(i.balance_minor, i.currency)}</td></tr></tfoot></table>
-${i.tax_exemption_reason ? `<p><em>${h(i.tax_exemption_reason)}</em></p>` : ''}${i.notes ? `<p>${nl(i.notes)}</p>` : ''}${s.bank_details || s.iban ? `<p><strong>How to pay</strong><br>${s.iban ? `IBAN ${h(s.iban)}${s.bic ? `, BIC ${h(s.bic)}` : ''}${s.bank_name ? `, ${h(s.bank_name)}` : ''}<br>` : ''}${nl(s.bank_details || '')}<br>Please quote ${h(i.invoice_number)}.</p>` : ''}
-${s.invoice_footer ? `<p class="muted">${nl(s.invoice_footer)}</p>` : ''}`;
+${i.tax_exemption_reason ? `<p><em>${h(i.tax_exemption_reason)}</em></p>` : ''}${i.notes ? `<p>${nl(i.notes)}</p>` : ''}${Number(i.balance_minor) > 0 ? `<p><strong>Zahlung / How to pay</strong><br>${nl(T.howToPay(s, tv))}</p>` : ''}
+<p class="muted">${nl(T.footer(s, tv))}</p>${T.account(s) ? `<p class="muted" style="text-align:center;font-size:12px">${h(T.account(s))}</p>` : ''}`;
   return page(`Invoice ${i.invoice_number}`, body);
 }
 
@@ -1205,7 +1207,7 @@ async function statementHtml(opts) {
 <table><thead><tr><th>Date</th><th>Description</th><th class="n">Charges</th><th class="n">Payments and credits</th><th class="n">Balance</th></tr></thead>
 <tbody><tr><td>${h(st.from)}</td><td>Opening balance</td><td></td><td></td><td class="n">${money(st.opening, st.currency)}</td></tr>${rows}
 <tr class="tot"><td>${h(st.to)}</td><td>Closing balance${st.closing < 0 ? ' (in your favour)' : ''}</td><td></td><td></td><td class="n">${money(st.closing, st.currency)}</td></tr></tbody></table>
-${s.bank_details && st.closing > 0 ? `<p><strong>How to pay</strong><br>${nl(s.bank_details)}</p>` : ''}`;
+${st.closing > 0 && T.account(s) ? `<p><strong>Zahlung / How to pay</strong><br>${h(T.account(s))}</p>` : ''}`;
   return page('Statement', body);
 }
 

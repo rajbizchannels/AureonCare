@@ -124,7 +124,7 @@ function invoicePdf(d) {
     footer(doc, s, [
       d.reason,
       d.note,
-      s.iban ? `Bitte überweisen Sie ${money(d.balanceMinor != null ? d.balanceMinor : net + Number(d.taxMinor), cur)} bis ${de(d.dueDate)} unter Angabe von ${d.number}. / Please pay by ${ymd(d.dueDate)}, quoting ${d.number}.` : null,
+      d.howToPayText !== undefined ? d.howToPayText : s.iban ? `Bitte überweisen Sie ${money(d.balanceMinor != null ? d.balanceMinor : net + Number(d.taxMinor), cur)} bis ${de(d.dueDate)} unter Angabe von ${d.number}. / Please pay by ${ymd(d.dueDate)}, quoting ${d.number}.` : null,
       d.xml ? 'Diese Rechnung liegt auch als E-Rechnung (XRechnung, XML) bei; maßgeblich ist die XML-Datei. / This invoice is also attached as an e-invoice (XRechnung XML), which is the legal invoice.' : null,
       d.footerText,
     ]);

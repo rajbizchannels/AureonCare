@@ -170,6 +170,18 @@ function validate(xml, name) {
     await pool.query(`UPDATE control.gl_settings SET ${cols.map((c, i) => `${c} = $${i + 1}`).join(', ')} WHERE id`, cols.map((c) => saved[c]));
   }
 
+  {
+    const T = require(path.join(BACKEND, 'services/invoiceTexts.js'));
+    const base = { company_name: 'AureonCare, Inh. Max Mustermann', company_email: 'b@x.test', iban: 'DE89370400440532013000', bic: 'COBADEFFXXX' };
+    const v = { amount: '78,85 €', due: '15.01.2027', number: 'AC-1' };
+    const def = T.howToPay(base, v);
+    check('how to pay defaults to a bilingual transfer request with the amount, date, account and reference',
+      /Bitte überweisen Sie 78,85 € .*15\.01\.2027/.test(def) && def.includes('IBAN DE89 3704 0044 0532 0130 00') && def.includes('Verwendungszweck: AC-1') && /Please transfer/.test(def));
+    check('an operator\'s own text replaces the default, with placeholders filled',
+      T.howToPay({ ...base, bank_details: 'Pay {amount} to {account} ref {number}' }, v).startsWith('Pay 78,85 € to Kontoinhaber'));
+    check('the footer defaults to a thank-you with the billing email', /Vielen Dank.*b@x\.test/.test(T.footer(base, v)));
+    check('an unknown placeholder is left as typed', T.footer({ ...base, invoice_footer: 'Hi {nope}' }, v) === 'Hi {nope}');
+  }
   let failed = 0;
   for (const [name, ok] of results) { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) failed += 1; }
   console.log(failed ? `\n${failed} of ${results.length} checks FAILED` : `\nAll ${results.length} checks passed`);

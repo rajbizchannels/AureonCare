@@ -691,6 +691,12 @@
   async function settings() {
     var s = state.settings = await api(BASE + '/settings');
     function inp(k, label, extra) { return '<label>' + label + '<input name="' + k + '" value="' + esc(s[k] == null ? '' : s[k]) + '" ' + (extra || '') + '></label>'; }
+    var defs = s.text_defaults || {}; var ph = s.text_placeholders || {};
+    function textArea(k, label, rows) {
+      var v = s[k] && String(s[k]).trim() ? s[k] : (defs[k] || '');
+      return '<label style="width:98%">' + label + ' <a href="#" class="small lgDefText" data-k="' + k + '">Use the default text</a>' +
+        '<textarea name="' + k + '" rows="' + rows + '" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">' + esc(v) + '</textarea></label>';
+    }
     function area(k, label) { return '<label style="width:98%">' + label + '<textarea name="' + k + '" rows="3" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">' + esc(s[k] || '') + '</textarea></label>'; }
     body().innerHTML = '<form class="card inline" id="lgSetF"><h3>Company and invoices</h3>' +
       inp('company_name', 'Company name (a sole trader includes their full name, e.g. AureonCare, Inh. Max Mustermann)', 'required') + inp('company_email', 'Billing email', 'type="email"') + inp('company_tax_id', 'Tax number (Steuernummer)') +
@@ -701,7 +707,9 @@
       inp('invoice_prefix', 'Invoice number prefix', 'maxlength="10"') + inp('credit_note_prefix', 'Credit note prefix', 'maxlength="10"') +
       inp('payment_terms_days', 'Payment terms (days)', 'type="number" min="0" max="120"') + inp('tax_label', 'Tax name (VAT, GST, sales tax)') +
       inp('default_tax_rate', 'Default tax %', 'type="number" min="0" max="99" step="0.001"') +
-      area('company_address', 'Company address') + area('bank_details', 'How to pay (bank details shown on invoices)') + area('invoice_footer', 'Invoice footer') +
+      area('company_address', 'Company address') + textArea('bank_details', 'How to pay (printed on unpaid invoices)', 6) + textArea('invoice_footer', 'Invoice footer', 3) +
+      '<p class="small muted" style="width:98%">Placeholders, filled in on each invoice: ' + Object.keys(ph).map(function (k) { return '<code>{' + esc(k) + '}</code> ' + esc(ph[k]); }).join(', ') +
+      '. Your address, tax number, VAT ID, bank account and contact are printed at the bottom of every invoice anyway, so these texts don\'t need to repeat them.</p>' +
       '<label class="check"><input type="checkbox" name="auto_invoice"' + (s.auto_invoice ? ' checked' : '') + '> Issue the month\'s subscription invoices automatically on the 1st (practices not billed by Stripe)</label>' +
       '<label class="check"><input type="checkbox" name="small_business"' + (s.small_business ? ' checked' : '') + '> Small business, no VAT charged (§ 19 UStG)</label>' +
       '<h3 style="width:100%;margin-top:12px">Billing emails</h3>' +
@@ -711,6 +719,9 @@
       '<div id="lgSetReady" style="width:100%"></div>' +
       '<button type="submit" class="primary">Save settings</button></form>';
     var f = $('lgSetF');
+    f.querySelectorAll('.lgDefText').forEach(function (l) {
+      l.addEventListener('click', function (e) { e.preventDefault(); f[l.dataset.k].value = defs[l.dataset.k] || ''; f[l.dataset.k].focus(); });
+    });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       busy(f.querySelector('button'), async function () {
