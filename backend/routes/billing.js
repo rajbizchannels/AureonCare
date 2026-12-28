@@ -278,6 +278,7 @@ router.post('/quotes/:id/convert', async (req, res) => {
       LEFT JOIN users u ON i.provider_id = u.id
       WHERE i.id = $1
     `, [invoice.id]);
+    await require('../services/patientBillingEmails').invoiceIssued(pool, fullResult.rows[0]);
     res.status(201).json(toCamelCase(fullResult.rows[0]));
   } catch (error) {
     await client.query('ROLLBACK');
@@ -426,6 +427,7 @@ router.post('/invoices', async (req, res) => {
       LEFT JOIN users u ON i.provider_id = u.id
       WHERE i.id = $1
     `, [invoice.id]);
+    await require('../services/patientBillingEmails').invoiceIssued(pool, fullResult.rows[0]);
     res.status(201).json({ ...toCamelCase(fullResult.rows[0]), adjustments: adjusted && adjusted.changed ? adjusted.notes : [] });
   } catch (error) {
     await client.query('ROLLBACK');
@@ -577,6 +579,8 @@ router.put('/invoices/:id', async (req, res) => {
     // SEC-05: scope this transaction to the caller's tenant schema (SET LOCAL auto-reverts).
     const _schema = (req.tenant && /^[a-z_][a-z0-9_]*$/.test(req.tenant.schemaName || '')) ? req.tenant.schemaName : 'public';
     await client.query(`SET LOCAL search_path TO ${_schema}, public, control`);
+    // A draft becoming 'sent' is when the patient hears about it.
+    const { rows: [before] } = await client.query('SELECT status FROM billing_invoices WHERE id = $1', [req.params.id]);
     const invoiceResult = await client.query(`
       UPDATE billing_invoices SET
         patient_id = COALESCE($1, patient_id),
@@ -626,6 +630,9 @@ router.put('/invoices/:id', async (req, res) => {
       LEFT JOIN users u ON i.provider_id = u.id
       WHERE i.id = $1
     `, [req.params.id]);
+    if (before && before.status !== 'sent' && fullResult.rows[0] && fullResult.rows[0].status === 'sent') {
+      await require('../services/patientBillingEmails').invoiceIssued(pool, fullResult.rows[0]);
+    }
     res.json(toCamelCase(fullResult.rows[0]));
   } catch (error) {
     await client.query('ROLLBACK');
