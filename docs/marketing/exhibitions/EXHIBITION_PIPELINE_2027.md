@@ -66,7 +66,7 @@ Routes not used:
 
 | Company | Type | Event and stand | Idea | Status |
 |---|---|---|---|---|
-| ETL ADVISION | Tax adviser for therapy practices | therapro, Hall 6, 6A60 | Mutual referral, practice-founder clients | **Meeting agreed**, time to confirm |
+| ETL ADVISION | Tax adviser for therapy practices | therapro, Hall 6, 6A60 | Mutual referral, practice-founder clients | **Meeting agreed: Fri 29 Jan, 15:00** |
 | Physio Deutschland | Physiotherapy association | therapro, speaks at 6A60 on Friday 13:15 | Reach member practices | Contacted, waiting for a reply |
 | IFK | Association of self-employed physiotherapists | therapro, 2027 stand not confirmed | Reach practice owners | Identified (draft 8) |
 | DZR Deutsches Zahnaerztliches Rechenzentrum | Dental billing | IDS, Hall 11.2, R020 S021 | Referral, billing hand-over | Identified |

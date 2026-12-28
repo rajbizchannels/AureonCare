@@ -104,7 +104,7 @@ Send through the association's contact form, one at a time. For IFK, replace the
 
 > Guten Tag `<Name>`,
 >
-> vielen Dank für die Zusage, ich freue mich auf das Gespräch. Ich halte kurz fest: Freitag, 29. Januar, `<14:15>` Uhr, an Ihrem Stand 6A60 in Halle 6, etwa 20 Minuten.
+> vielen Dank für die Zusage, ich freue mich auf das Gespräch. Ich halte kurz fest: Freitag, 29. Januar, 15:00 Uhr, an Ihrem Stand 6A60 in Halle 6, etwa 20 Minuten.
 >
 > Mich interessiert vor allem, welche Software Ihre Mandanten mit Privatpraxis nutzen und wo es bei Rechnungen und Buchhaltung hakt. Gern zeige ich Ihnen AureonCare auch kurz.
 >

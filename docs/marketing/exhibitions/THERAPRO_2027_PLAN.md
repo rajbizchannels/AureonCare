@@ -1,6 +1,6 @@
 # therapro 2027: visit plan
 
-29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **1** (ETL ADVISION; exact time to confirm). Physio Deutschland contacted, no reply yet.
+29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **1** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60). Physio Deutschland contacted, no reply yet.
 
 The therapro ticket also covers the parallel **medizin** fair, but not the congresses ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/)).
 
@@ -24,8 +24,8 @@ Before contacting an association, check whether it already recommends a software
 | 10:00 | Hall 6: find the stands, check IFK |
 | 11:15 | Meeting slot: IFK or a practice |
 | 13:15 | Workshop at ETL's stand, then introduce yourself to the speaker |
-| 14:15 | Meeting slot: ETL ADVISION |
-| 15:00 | Meeting slot: practice |
+| 14:15 | Meeting slot: practice |
+| 15:00 | **ETL ADVISION, agreed**, stand 6A60 |
 | 16:00 | Enter notes in Twenty |
 
 Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a good place to meet practice owners. Attend one of the two days.
@@ -64,7 +64,7 @@ Ask before writing down contact details: "Darf ich Ihnen dazu per E-Mail schreib
 ## 5. Before you go
 
 - [x] ETL ADVISION agreed to meet
-- [ ] By 4 Jan: confirm ETL's time, place and contact in writing (draft 9)
+- [ ] By 4 Jan: confirm ETL's place and contact in writing (draft 9)
 - [x] Physio Deutschland contacted
 - [ ] By 8 Jan: message IFK (draft 8)
 - [ ] 13 Jan: one follow-up to Physio Deutschland if there is no reply (draft 10), then stop
