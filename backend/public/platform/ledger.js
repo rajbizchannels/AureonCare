@@ -693,8 +693,8 @@
     function inp(k, label, extra) { return '<label>' + label + '<input name="' + k + '" value="' + esc(s[k] == null ? '' : s[k]) + '" ' + (extra || '') + '></label>'; }
     function area(k, label) { return '<label style="width:98%">' + label + '<textarea name="' + k + '" rows="3" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">' + esc(s[k] || '') + '</textarea></label>'; }
     body().innerHTML = '<form class="card inline" id="lgSetF"><h3>Company and invoices</h3>' +
-      inp('company_name', 'Company name', 'required') + inp('company_email', 'Billing email', 'type="email"') + inp('company_tax_id', 'Tax number (Steuernummer)') +
-      inp('company_vat_id', 'VAT ID (USt-IdNr.)') + inp('company_registration', 'Commercial register (e.g. HRB 12345, Amtsgericht Berlin)') +
+      inp('company_name', 'Company name (a sole trader includes their full name, e.g. AureonCare, Inh. Max Mustermann)', 'required') + inp('company_email', 'Billing email', 'type="email"') + inp('company_tax_id', 'Tax number (Steuernummer)') +
+      inp('company_vat_id', 'VAT ID (USt-IdNr.)') + inp('company_registration', 'Commercial register, if registered (e.g. HRB 12345, Amtsgericht Berlin); leave empty for a sole trader') +
       inp('company_street', 'Street') + inp('company_postcode', 'Postcode') + inp('company_city', 'City') + inp('company_country', 'Country', 'maxlength="2"') +
       inp('company_contact_name', 'Billing contact name') + inp('company_phone', 'Billing contact phone') +
       inp('iban', 'IBAN') + inp('bic', 'BIC') + inp('bank_name', 'Bank') +

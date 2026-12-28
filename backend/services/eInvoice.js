@@ -105,8 +105,9 @@ function problems({ seller: s, buyer: b, category, rate }) {
   if (!s.iban) out.push('IBAN');
   else if (!ibanOk(s.iban)) out.push('IBAN (not a valid IBAN)');
   if (category !== 'O' && !s.vatId && !s.taxNumber) out.push('VAT ID or tax number (Steuernummer)');
-  // Without VAT IDs (category O), the seller is identified by its commercial register entry.
-  if (category === 'O' && !s.registration) out.push('Commercial register number (Handelsregister), needed for practices outside the EU');
+  // Without VAT IDs (category O), the seller is identified by its commercial register entry or, for a
+  // business not in the register (a sole trader), by its tax number (BR-CO-26).
+  if (category === 'O' && !s.registration && !s.taxNumber) out.push('Tax number (Steuernummer) or commercial register number, needed for practices outside the EU');
   if (category === 'AE' && !s.vatId) out.push('Company VAT ID (needed for reverse charge)');
   if (!b) return out.concat(['Practice billing details']);
   if (!b.name) out.push("Practice's billing name");
@@ -159,6 +160,7 @@ ${d.periodStart && d.periodEnd ? `<cac:InvoicePeriod><cbc:StartDate>${ymd(d.peri
 ${d.invoiceRef ? `<cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${x(d.invoiceRef.number)}</cbc:ID>${d.invoiceRef.issueDate ? `<cbc:IssueDate>${ymd(d.invoiceRef.issueDate)}</cbc:IssueDate>` : ''}</cac:InvoiceDocumentReference></cac:BillingReference>` : ''}
 <cac:AccountingSupplierParty><cac:Party>
 <cbc:EndpointID schemeID="EM">${x(s.email)}</cbc:EndpointID>
+${noVatIds && !s.registration && s.taxNumber ? `<cac:PartyIdentification><cbc:ID>${x(s.taxNumber)}</cbc:ID></cac:PartyIdentification>` : ''}
 <cac:PartyName><cbc:Name>${x(s.name)}</cbc:Name></cac:PartyName>
 ${sp.addr}
 ${!noVatIds && s.vatId ? `<cac:PartyTaxScheme><cbc:CompanyID>${x(s.vatId)}</cbc:CompanyID><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:PartyTaxScheme>` : ''}
