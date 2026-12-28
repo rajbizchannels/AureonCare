@@ -401,10 +401,16 @@
   }
   async function statement(tenantId, from, to) {
     from = from || yearStart(); to = to || today();
-    var res = await Promise.all([
-      api(BASE + '/practices/' + tenantId + '/statement' + q({ currency: state.currency, from: from, to: to })),
-      api(BASE + '/practices/' + tenantId + '/billing'),
-    ]);
+    var res;
+    try {
+      res = await Promise.all([
+        api(BASE + '/practices/' + tenantId + '/statement' + q({ currency: state.currency, from: from, to: to })),
+        api(BASE + '/practices/' + tenantId + '/billing'),
+      ]);
+    } catch (e) {
+      $('lgStmt').innerHTML = '<div class="card"><p class="neg">Could not load this practice: ' + esc((e && e.message) || 'error') + '</p></div>';
+      return;
+    }
     var st = res[0], b = res[1];
     var el = $('lgStmt');
     el.innerHTML = '<div class="card"><div class="row between"><h3>' + esc(b.name) + '</h3><div class="row">' +
