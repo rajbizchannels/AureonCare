@@ -229,6 +229,9 @@
     var el = $('lgInvDetail');
     el.innerHTML = '<div class="card"><div class="row between"><h3>' + esc(i.invoice_number) + ' · ' + esc(i.tenant_name) + ' ' + pill(i.status, i.due_date) + '</h3>' +
       '<div class="row"><a href="' + esc(printUrl('/invoices/' + i.id + '/print')) + '" target="_blank" rel="noopener">Print</a>' +
+      '<a href="' + esc(printUrl('/invoices/' + i.id + '/pdf')) + '" download>PDF</a>' +
+      '<a href="' + esc(printUrl('/invoices/' + i.id + '/xrechnung.xml')) + '" download title="E-invoice (XRechnung 3.0, EN 16931)">XRechnung</a>' +
+      (i.status !== 'void' ? '<button data-a="email">Email</button>' : '') +
       (open ? '<button data-a="pay">Record payment</button>' : '') +
       (i.status !== 'void' ? '<button data-a="credit">Credit note</button>' : '') +
       (open ? '<button data-a="writeoff">Write off</button>' : '') +
@@ -249,14 +252,24 @@
       (i.allocations.length ? '<h3 style="margin-top:12px">Applied</h3>' + table([
         { h: 'From', v: function (a) { return a.credit_note_number ? 'Credit note ' + esc(a.credit_note_number) : 'Payment ' + day(a.received_on) + ' ' + esc(a.method || '') + (a.reference ? ' (' + esc(a.reference) + ')' : ''); } },
         { h: 'Amount', n: true, v: function (a) { return money(a.amount_minor, i.currency); } },
-      ], i.allocations) : '') + '<div id="lgInvAct"></div></div>';
+      ], i.allocations) : '') + '<div id="lgInvMail"></div><div id="lgInvAct"></div></div>';
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    emailHistory($('lgInvMail'), i.id);
     el.onclick = function (e) {
       var b = e.target.closest('button[data-a]');
       if (!b) return;
       var a = b.dataset.a;
       if (a === 'pay') return paymentForm($('lgInvAct'), { tenantId: i.tenant_id, invoiceId: i.id, amount: i.balance_minor / 100, currency: i.currency, after: function () { invoices(); } });
       if (a === 'credit') return creditForm($('lgInvAct'), { invoice: i, after: function () { invoices(); } });
+      if (a === 'email') {
+        return busy(b, async function () {
+          try {
+            var r = await api(BASE + '/invoices/' + i.id + '/email', { method: 'POST' });
+            toast('Emailed to ' + r.recipient + (r.eInvoice ? ' with the e-invoice' : ''));
+          } catch (err) { toast(err.message, true); }
+          emailHistory($('lgInvMail'), i.id);
+        });
+      }
       var reason = ask(a === 'void' ? 'Why is this invoice being voided?' : 'Why is this invoice being written off?');
       if (!reason) return;
       busy(b, async function () {
@@ -350,8 +363,20 @@
         { h: 'Invoice', v: function (c) { return esc(c.invoice_number || ''); } },
         { h: 'Reason', v: function (c) { return esc(c.reason); } },
         { h: 'Total', n: true, v: function (c) { return money(c.total_minor, c.currency); } },
+        { h: '', v: function (c) {
+          return '<a href="' + esc(printUrl('/credit-notes/' + c.id + '/pdf')) + '" download>PDF</a> · <a href="' + esc(printUrl('/credit-notes/' + c.id + '/xrechnung.xml')) + '" download>XRechnung</a> · ' +
+            '<button class="small" data-cnmail="' + esc(c.id) + '">Email</button>';
+        } },
       ], rows, { empty: 'No credit notes in ' + state.currency.toUpperCase() + '.' });
     $('lgNewCn').addEventListener('click', function () { creditForm($('lgCnForm')); });
+    body().onclick = function (e) {
+      var b = e.target.closest('button[data-cnmail]');
+      if (!b) return;
+      busy(b, async function () {
+        try { var r = await api(BASE + '/credit-notes/' + b.dataset.cnmail + '/email', { method: 'POST' }); toast('Emailed to ' + r.recipient); }
+        catch (err) { toast(err.message, true); }
+      });
+    };
   }
 
   // ── receivables and statements ─────────────────────────────────────────────
@@ -396,14 +421,27 @@
       '<form class="inline" id="lgBillF" style="margin-top:12px"><h3>Billing details</h3>' +
       '<label>Bill to name<input name="billing_name" value="' + esc(b.billing_name || '') + '" placeholder="' + esc(b.name) + '"></label>' +
       '<label>Billing email<input name="billing_email" type="email" value="' + esc(b.billing_email || '') + '" placeholder="' + esc(b.admin_email || '') + '"></label>' +
-      '<label>Address<input name="billing_address" value="' + esc(b.billing_address || '') + '"></label>' +
-      '<label>Tax / VAT ID<input name="tax_id" value="' + esc(b.tax_id || '') + '"></label>' +
+      '<label>E-invoice email <span class="small">(blank: billing email)</span><input name="einvoice_email" type="email" value="' + esc(b.einvoice_email || '') + '"></label>' +
+      '<label>Street<input name="street" value="' + esc(b.street || '') + '"></label>' +
+      '<label>Postcode<input name="postcode" value="' + esc(b.postcode || '') + '" style="width:7em"></label>' +
+      '<label>City<input name="city" value="' + esc(b.city || '') + '"></label>' +
+      '<label>Country<input name="country" maxlength="2" placeholder="DE" value="' + esc(b.country || '') + '" style="width:4em"></label>' +
+      '<label>VAT ID (USt-IdNr.)<input name="vat_id" value="' + esc(b.vat_id || '') + '"></label>' +
+      '<label>Their reference <span class="small">(Leitweg-ID or order no.)</span><input name="buyer_reference" value="' + esc(b.buyer_reference || '') + '"></label>' +
+      '<label>Tax treatment<select name="tax_category">' + [['', 'Automatic'], ['S', 'Standard rate (S)'], ['AE', 'Reverse charge, EU business (AE)'], ['O', 'Outside EU, not subject to German VAT (O)'], ['E', 'Exempt (E)'], ['Z', 'Zero rated (Z)']].map(function (o) {
+        return '<option value="' + o[0] + '"' + ((b.tax_category || '') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Address as text <span class="small">(older invoices)</span><input name="billing_address" value="' + esc(b.billing_address || '') + '"></label>' +
+      '<label>Tax number<input name="tax_id" value="' + esc(b.tax_id || '') + '"></label>' +
       '<label>Tax % for this practice <span class="small">(blank: default)</span><input name="tax_rate" type="number" min="0" max="99" step="0.001" value="' + esc(b.tax_rate == null ? '' : Number(b.tax_rate)) + '"></label>' +
       '<label>Tax note on invoices <span class="small">(e.g. reverse charge)</span><input name="tax_note" value="' + esc(b.tax_note || '') + '"></label>' +
       '<label>Payment terms, days <span class="small">(blank: default)</span><input name="payment_terms_days" type="number" min="0" max="120" value="' + esc(b.payment_terms_days == null ? '' : b.payment_terms_days) + '"></label>' +
       '<label class="check"><input type="checkbox" name="no_subscription_invoices"' + (b.no_subscription_invoices ? ' checked' : '') + '> Never invoice this practice for its subscription (e.g. AureonCare\'s own practice)</label>' +
-      '<p style="width:100%"><button type="submit" class="primary">Save billing details</button></p></form></div>';
+      '<label class="check"><input type="checkbox" name="no_billing_emails"' + (b.no_billing_emails ? ' checked' : '') + '> Send this practice no billing emails (invoices are still issued)</label>' +
+      '<p style="width:100%"><button type="submit" class="primary">Save billing details</button></p><div id="lgBillReady" style="width:100%"></div></form>' +
+      '<div id="lgBillMail"></div></div>';
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    readiness($('lgBillReady'), tenantId);
+    emailHistory($('lgBillMail'), null, tenantId);
     function reload() { statement(tenantId, $('lgStF').value, $('lgStTo').value); }
     $('lgStF').addEventListener('change', reload); $('lgStTo').addEventListener('change', reload);
     var f = $('lgBillF');
@@ -411,10 +449,13 @@
       e.preventDefault();
       busy(f.querySelector('button'), async function () {
         var data = {};
-        ['billing_name', 'billing_email', 'billing_address', 'tax_id', 'tax_rate', 'tax_note', 'payment_terms_days'].forEach(function (k) { data[k] = f[k].value; });
+        ['billing_name', 'billing_email', 'billing_address', 'tax_id', 'tax_rate', 'tax_note', 'payment_terms_days',
+          'einvoice_email', 'street', 'postcode', 'city', 'country', 'vat_id', 'buyer_reference', 'tax_category'].forEach(function (k) { data[k] = f[k].value; });
         data.no_subscription_invoices = f.no_subscription_invoices.checked;
+        data.no_billing_emails = f.no_billing_emails.checked;
         await api(BASE + '/practices/' + tenantId + '/billing', { method: 'PUT', body: data });
         toast('Billing details saved');
+        readiness($('lgBillReady'), tenantId);
       });
     });
   }
@@ -641,12 +682,22 @@
     function inp(k, label, extra) { return '<label>' + label + '<input name="' + k + '" value="' + esc(s[k] == null ? '' : s[k]) + '" ' + (extra || '') + '></label>'; }
     function area(k, label) { return '<label style="width:98%">' + label + '<textarea name="' + k + '" rows="3" style="width:100%;margin-top:4px;padding:8px;border:1px solid var(--line);border-radius:6px;font:inherit">' + esc(s[k] || '') + '</textarea></label>'; }
     body().innerHTML = '<form class="card inline" id="lgSetF"><h3>Company and invoices</h3>' +
-      inp('company_name', 'Company name', 'required') + inp('company_email', 'Billing email', 'type="email"') + inp('company_tax_id', 'Company tax / VAT ID') +
+      inp('company_name', 'Company name', 'required') + inp('company_email', 'Billing email', 'type="email"') + inp('company_tax_id', 'Tax number (Steuernummer)') +
+      inp('company_vat_id', 'VAT ID (USt-IdNr.)') + inp('company_registration', 'Commercial register (e.g. HRB 12345, Amtsgericht Berlin)') +
+      inp('company_street', 'Street') + inp('company_postcode', 'Postcode') + inp('company_city', 'City') + inp('company_country', 'Country', 'maxlength="2"') +
+      inp('company_contact_name', 'Billing contact name') + inp('company_phone', 'Billing contact phone') +
+      inp('iban', 'IBAN') + inp('bic', 'BIC') + inp('bank_name', 'Bank') +
       inp('invoice_prefix', 'Invoice number prefix', 'maxlength="10"') + inp('credit_note_prefix', 'Credit note prefix', 'maxlength="10"') +
       inp('payment_terms_days', 'Payment terms (days)', 'type="number" min="0" max="120"') + inp('tax_label', 'Tax name (VAT, GST, sales tax)') +
       inp('default_tax_rate', 'Default tax %', 'type="number" min="0" max="99" step="0.001"') +
       area('company_address', 'Company address') + area('bank_details', 'How to pay (bank details shown on invoices)') + area('invoice_footer', 'Invoice footer') +
       '<label class="check"><input type="checkbox" name="auto_invoice"' + (s.auto_invoice ? ' checked' : '') + '> Issue the month\'s subscription invoices automatically on the 1st (practices not billed by Stripe)</label>' +
+      '<label class="check"><input type="checkbox" name="small_business"' + (s.small_business ? ' checked' : '') + '> Small business, no VAT charged (§ 19 UStG)</label>' +
+      '<h3 style="width:100%;margin-top:12px">Billing emails</h3>' +
+      ['email_invoices:Email each invoice when it is issued (PDF and XRechnung)', 'email_credit_notes:Email credit notes', 'email_receipts:Email a receipt when a payment is recorded', 'email_reminders:Send payment reminders (before the due date, and 1 and 14 days after it)'].map(function (x) {
+        var k = x.split(':')[0]; return '<label class="check"><input type="checkbox" name="' + k + '"' + (s[k] ? ' checked' : '') + '> ' + esc(x.slice(k.length + 1)) + '</label>'; }).join('') +
+      inp('reminder_days_before', 'Reminder, days before due', 'type="number" min="0" max="30"') + inp('email_bcc', 'Send a copy of each to', 'type="email"') +
+      '<div id="lgSetReady" style="width:100%"></div>' +
       '<button type="submit" class="primary">Save settings</button></form>';
     var f = $('lgSetF');
     f.addEventListener('submit', function (e) {
@@ -654,12 +705,40 @@
       busy(f.querySelector('button'), async function () {
         var data = {};
         ['company_name', 'company_email', 'company_tax_id', 'invoice_prefix', 'credit_note_prefix', 'payment_terms_days', 'tax_label', 'default_tax_rate',
-          'company_address', 'bank_details', 'invoice_footer'].forEach(function (k) { data[k] = f[k].value; });
-        data.auto_invoice = f.auto_invoice.checked;
+          'company_address', 'bank_details', 'invoice_footer', 'company_vat_id', 'company_registration', 'company_street', 'company_postcode',
+          'company_city', 'company_country', 'company_contact_name', 'company_phone', 'iban', 'bic', 'bank_name', 'reminder_days_before', 'email_bcc'].forEach(function (k) { data[k] = f[k].value; });
+        ['auto_invoice', 'small_business', 'email_invoices', 'email_credit_notes', 'email_receipts', 'email_reminders'].forEach(function (k) { data[k] = f[k].checked; });
         state.settings = await api(BASE + '/settings', { method: 'PUT', body: data });
         toast('Settings saved');
+        readiness($('lgSetReady'));
       });
     });
+    readiness($('lgSetReady'));
+  }
+
+  // What the e-invoice (XRechnung) still needs, for the company or one practice.
+  async function readiness(el, tenantId) {
+    if (!el) return;
+    try {
+      var r = await api(BASE + '/einvoice/readiness' + (tenantId ? '?tenantId=' + encodeURIComponent(tenantId) : ''));
+      el.innerHTML = r.missing.length
+        ? '<p class="error small">E-invoice (XRechnung) not ready' + (tenantId ? ' for this practice' : '') + '. Missing: ' + esc(r.missing.join(', ')) + '. German practices get no invoice email until this is complete.</p>'
+        : '<p class="small" style="color:var(--ok,#047857)">E-invoice (XRechnung 3.0) ready' + (tenantId ? ', tax treatment ' + esc(r.category) : '') + '.</p>';
+    } catch (e) { el.innerHTML = ''; }
+  }
+
+  var STAGES = { issued: 'Invoice', resend: 'Sent again', reminder: 'Reminder', overdue_1: 'Overdue', overdue_14: 'Second reminder', receipt: 'Receipt', credit_note: 'Credit note' };
+  async function emailHistory(el, docId, tenantId) {
+    if (!el) return;
+    try {
+      var rows = await api(BASE + '/emails' + q({ docId: docId || '', tenantId: tenantId || '', limit: 20 }));
+      el.innerHTML = rows.length ? '<h3 style="margin-top:12px">Emails</h3>' + table([
+        { h: 'When', v: function (r) { return esc(new Date(r.created_at).toLocaleString()); } },
+        { h: 'What', v: function (r) { return esc(STAGES[r.stage] || r.stage); } },
+        { h: 'To', v: function (r) { return esc(r.recipient || ''); } },
+        { h: 'Result', v: function (r) { return (r.status === 'sent' ? 'Sent' : r.status === 'failed' ? '<span class="error">Failed</span>' : 'Not sent') + (r.detail ? '<div class="small muted">' + esc(r.detail) + '</div>' : ''); } },
+      ], rows) : '';
+    } catch (e) { el.innerHTML = ''; }
   }
 
   window.ACLedger = { load: load };

@@ -365,6 +365,17 @@ async function recordRefund(pool, event) {
          WHERE id = $2`, [delta, pay.invoice_id]);
     }
     await client.query('COMMIT');
+    // Tell the patient (search_path is reset by COMMIT, so name the schema).
+    try {
+      const { rows: [info] } = await pool.query(
+        `SELECT p.patient_id, p.payment_number, i.invoice_number FROM ${schema}.billing_payments p
+           LEFT JOIN ${schema}.billing_invoices i ON i.id = p.invoice_id WHERE p.id = $1`, [pay.id]);
+      if (info) {
+        const { withTenant } = require('../db/tenantClient');
+        await withTenant(pool, schema, (db) => require('./patientBillingEmails').refundIssued(db, {
+          patientId: info.patient_id, amount: delta, invoiceNumber: info.invoice_number, paymentNumber: info.payment_number }));
+      }
+    } catch (e) { console.error('[refund email]', e.message); }
     return { recorded: true, paymentId: pay.id, refunded: total, delta };
   } catch (e) {
     await client.query('ROLLBACK').catch(() => {});

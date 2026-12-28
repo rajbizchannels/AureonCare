@@ -213,7 +213,11 @@ async function runBilling(pool, { today } = {}) {
             }
             const { rows: [plan] } = await db.query('SELECT * FROM membership_plans WHERE id = $1', [m.plan_id]);
             const start = ymd(m.current_period_end); const end = addInterval(start, m.billing_interval);
-            await invoiceForPeriod(db, m, plan, start, end);
+            const issued = await invoiceForPeriod(db, m, plan, start, end);
+            if (issued) {
+              await require('./patientBillingEmails').membershipCharged(db, { patientId: m.patient_id, planName: plan.name, amount: issued.total_amount,
+                periodStart: start, periodEnd: end, invoiceNumber: issued.invoice_number, paid: false });
+            }
             await db.query('UPDATE patient_memberships SET current_period_start = $2, current_period_end = $3, sessions_used = 0, updated_at = now() WHERE id = $1', [m.id, start, end]);
             out.renewed += 1;
           }
@@ -378,6 +382,8 @@ async function onInvoicePaid(pool, event) {
          VALUES ($1, $2, $3, $4, 'credit_card', now(), 'completed', $5, 'Membership paid by card (Stripe)', $6, $5)
          ON CONFLICT (stripe_invoice_id) WHERE stripe_invoice_id IS NOT NULL DO NOTHING`,
         [number, local.id, m.patient_id, amount, inv.id, intent]);
+      await require('./patientBillingEmails').membershipCharged(db, { patientId: m.patient_id, planName: plan.name, amount,
+        periodStart: pStart, periodEnd: pEnd, invoiceNumber: local.invoice_number, paid: true });
     }
     const newPeriod = !m.current_period_start || ymd(m.current_period_start) !== pStart;
     await db.query(
@@ -391,7 +397,18 @@ async function onInvoiceFailed(pool, event) {
   const subId = subIdOf(event.data.object);
   const t = subId && await schemaForAccount(pool, event.account);
   if (!t) return { handled: false };
-  const r = await pool.query(`UPDATE ${t.schema_name}.patient_memberships SET status = 'past_due', updated_at = now() WHERE stripe_subscription_id = $1 AND status = 'active'`, [subId]);
+  const r = await pool.query(`UPDATE ${t.schema_name}.patient_memberships SET status = 'past_due', updated_at = now() WHERE stripe_subscription_id = $1 AND status = 'active'
+    RETURNING patient_id, plan_id`, [subId]);
+  // Told once, when it first goes past due (Stripe's retries do not repeat it).
+  if (r.rows[0]) {
+    try {
+      const { withTenant } = require('../db/tenantClient');
+      await withTenant(pool, t.schema_name, async (db) => {
+        const { rows: [plan] } = await db.query('SELECT name FROM membership_plans WHERE id = $1', [r.rows[0].plan_id]);
+        await require('./patientBillingEmails').membershipChargeFailed(db, { patientId: r.rows[0].patient_id, planName: (plan && plan.name) || 'membership' });
+      });
+    } catch (e) { console.error('[membership email]', e.message); }
+  }
   return { handled: r.rowCount > 0 };
 }
 

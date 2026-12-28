@@ -81,6 +81,8 @@ router.get('/memberships', cronAuth, async (req, res) => {
         const run = await L.runSubscriptionInvoicing({ dryRun: false, by: { label: 'Monthly invoicing' } });
         out.ledger.invoiced = run.results.filter((r) => r.invoiceId).length;
       }
+      // Payment reminders before and after the due date (switched in the ledger settings).
+      out.ledger.reminders = await require('../services/platformBillingEmails').runReminders();
     } catch (e) { console.error('[cron] ledger failed:', e.message); }
     // Archive rules that have fallen due, each into its own practice's archive; /archive runs them alone.
     try { out.archive = await require('../services/archiveScheduler').runAll(req.app.locals.pool, { budgetMs: 20000 }); } catch (e) { console.error('[cron] archive rules failed:', e.message); }

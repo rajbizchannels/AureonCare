@@ -62,6 +62,8 @@ const ROUTING = {
     title: 'A tenant payment failed' },
   'subscription.canceled': { roles: ['owner', 'billing'], severity: 'warning', alsoActor: false,
     title: 'A subscription was canceled' },
+  'billing.email_problem': { roles: ['owner', 'billing'], severity: 'warning', alsoActor: false,
+    title: 'An invoice was not emailed: its e-invoice (XRechnung) is incomplete' },
 };
 
 const COLOURS = { info: '#2563eb', warning: '#d97706', critical: '#dc2626' };

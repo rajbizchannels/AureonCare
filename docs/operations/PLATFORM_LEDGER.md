@@ -24,7 +24,54 @@ Every change goes into the platform audit log.
    - its own payment terms, if they differ.
 
    For AureonCare's own practice, or any practice you don't charge, tick **Never invoice this practice for its subscription**.
+   For XRechnung (below), each practice also needs street, postcode, city, two-letter country and a billing email; a VAT ID for EU practices outside Germany; and, if it asks for one, **Their reference** (a Leitweg-ID for public bodies, or an order number). The box under the form says what is still missing.
 3. **Opening balances (optional).** If you already have balances, post one manual journal against **3000 Owner's equity**, dated the day before you start. For example, money in the bank: Dr 1000 Bank, Cr 3000 Owner's equity.
+
+## E-invoices (XRechnung) and billing emails
+
+German B2B invoices must be e-invoices: every business must be able to receive them since 2025, and they must be issued as e-invoices from 2027 (turnover over €800,000) and 2028 (everyone). An e-invoice is structured XML; a PDF is only a copy, and where both exist the XML is the invoice.
+
+Every invoice and credit note is produced as **XRechnung 3.0** (the German version of EN 16931, UBL syntax) with a PDF copy. Open an invoice to download either (**PDF**, **XRechnung**). The XML passes the official EN 16931 and XRechnung 3.0 rules (checked in the tests with the Mustang validator, which bundles the KoSIT rules).
+
+**Settings needed once (Ledger → Settings):** company name, street, postcode, city, country, VAT ID (USt-IdNr.) or tax number (Steuernummer), commercial register entry, billing contact name and phone, billing email, IBAN and BIC. Without all of these the box under the form lists what is missing. Practices outside the EU also need the commercial register entry: their invoices may not carry VAT IDs.
+
+**Tax treatment**, chosen when the document is issued and kept with it, together with the seller and buyer details as they were:
+
+| Practice | Treatment | On the invoice |
+|---|---|---|
+| In Germany | Standard rate (S), default rate | VAT charged |
+| Another EU country, with a VAT ID, rate 0 | Reverse charge (AE) | "Steuerschuldnerschaft des Leistungsempfängers / Reverse charge" and both VAT IDs |
+| Outside the EU, rate 0 | Not subject to German VAT (O) | "Nicht im Inland steuerbare Leistung"; no VAT IDs |
+| You are a small business (Settings) | Exempt (E) | "Kleinunternehmer gemäß § 19 UStG" |
+
+**Tax treatment** on a practice's billing details overrides the automatic choice.
+
+**Emails**, each switched on or off in Settings → Billing emails:
+
+| When | What | Attachments |
+|---|---|---|
+| An invoice is issued (by hand or by the monthly run) | The invoice | PDF and XRechnung XML |
+| A credit note is issued | The credit note | PDF and XRechnung XML |
+| A payment is recorded | A receipt naming the invoices it paid | none |
+| N days before the due date (default 3) | A reminder | none |
+| 1 day and 14 days after the due date | An overdue notice, then a second reminder | none |
+
+Emails go to the practice's **E-invoice email**, or else its billing email, or else its first administrator. **Send a copy of each to** BCCs your own mailbox. Reminders go only for invoices that were emailed when issued, and each stage goes once; **Email** on an invoice sends it again at any time. Tick **Send this practice no billing emails** to stop them for one practice. Invoices are still issued.
+
+**A German practice gets no invoice email without a valid e-invoice.** If the XRechnung is incomplete, the email is not sent: the invoice's email history says what is missing, and the owner and billing operators are emailed. Complete the details, then click **Email**.
+
+Each invoice, and each practice's billing details, shows its **email history**: what was sent, to whom, and anything not sent with the reason.
+
+### What practices send their patients
+
+These are separate from AureonCare's books. Practices' own invoices to patients are emailed automatically:
+- a new invoice, with a link to view and pay it in the patient portal (for patients with automatic payment on, it says the card will be charged);
+- a refund (card refunds made in Stripe);
+- a membership renewal (a receipt when paid by card, or an invoice);
+- a membership card charge that failed;
+- an automatic card payment that failed after the last retry.
+
+Like the existing payment receipt, these give only the invoice number, amounts and dates, never the care. A patient who has switched email notifications off gets none. E-invoicing does not apply: invoices to private patients are B2C, and most medical care is VAT exempt (§ 4 Nr. 14 UStG).
 
 ## Every month
 
