@@ -99,3 +99,27 @@ Send through the association's contact form, one at a time. For IFK, replace the
 >
 > Freundliche Grüße
 > `<Name>`, AureonCare, `<Telefon>`
+
+## 9. ETL ADVISION: confirm the meeting (German)
+
+> Guten Tag `<Name>`,
+>
+> vielen Dank für die Zusage, ich freue mich auf das Gespräch. Ich halte kurz fest: Freitag, 29. Januar, `<14:15>` Uhr, an Ihrem Stand 6A60 in Halle 6, etwa 20 Minuten.
+>
+> Mich interessiert vor allem, welche Software Ihre Mandanten mit Privatpraxis nutzen und wo es bei Rechnungen und Buchhaltung hakt. Gern zeige ich Ihnen AureonCare auch kurz.
+>
+> Wer wird von Ihrer Seite dabei sein? Mich erreichen Sie am Messetag unter `<Telefon>`.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare
+
+## 10. Physio Deutschland: one follow-up (German)
+
+> Guten Tag,
+>
+> ich komme kurz auf meine Nachricht zur therapro zurück. Am Freitag, 29. Januar, bin ich um 13:15 Uhr bei Ihrem Beitrag am Stand von ETL ADVISION. Hätten Sie direkt danach, um 13:45 Uhr, 10 Minuten Zeit?
+>
+> Falls jemand anderes bei Ihnen für das Thema Praxissoftware zuständig ist, freue ich mich über einen Hinweis.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare, `<Telefon>`
