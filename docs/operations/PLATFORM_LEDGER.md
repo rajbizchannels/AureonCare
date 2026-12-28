@@ -82,7 +82,8 @@ Like the existing payment receipt, these give only the invoice number, amounts a
    - Plan switches follow the subscription rules: the new price applies from the next month.
    - A practice is never invoiced twice for the same month.
    - To have this done automatically on the 1st, tick the option in Settings.
-2. **Send the invoices.** Open each invoice, use the browser's Print command to save it as a PDF, and email it to the practice. Practice administrators can also see their invoices in their own Settings → Subscription Plans.
+   - To check next month before the 1st, choose it in **Month** and click **Preview**. Next month can be previewed but not issued until it begins.
+2. **Send the invoices.** Issued invoices are emailed automatically, with the PDF and XRechnung attached (see E-invoices above). **Email** on an invoice sends it again. Practice administrators can also see their invoices in their own Settings → Subscription Plans.
 3. **Record payments as they arrive.**
    - From an invoice: **Record payment**.
    - From Payments → **Record payment**: the money is applied to the practice's oldest unpaid invoices, and anything extra stays as credit for its next invoice.

@@ -833,7 +833,11 @@ async function subscriptionDraft(q, sub, periodStart) {
 async function runSubscriptionInvoicing({ period, dryRun = false, tenantIds = null, by } = {}) {
   const periodStart = period ? `${String(period).slice(0, 7)}-01` : firstOfMonth(today());
   if (!isDate(periodStart)) throw err(400, 'Give the period as YYYY-MM.');
-  if (periodStart > firstOfMonth(today())) throw err(400, 'A future month cannot be invoiced yet.');
+  // Next month can be previewed (to check it before the 1st), but only issued once it has begun.
+  const thisMonth = firstOfMonth(today());
+  if (periodStart > (dryRun ? addMonths(thisMonth, 1) : thisMonth)) {
+    throw err(400, dryRun ? 'Only this month and next month can be previewed.' : 'A future month cannot be invoiced yet. You can preview next month.');
+  }
   if (!dryRun) {
     // Scheduled plan switches due by now must be applied first, so the right plan is billed.
     try { await require('./planSwitch').applyDue(pool); } catch (e) { /* best effort; reported by the cron */ }
