@@ -53,7 +53,7 @@ function parties(doc, s, b, meta) {
 
 function linesTable(doc, rows, cur) {
   const W = doc.page.width - 100; const L = 50;
-  const cols = [W * 0.52, W * 0.1, W * 0.18, W * 0.2];
+  const cols = [W * 0.47, W * 0.14, W * 0.19, W * 0.2];
   let y = doc.y;
   doc.rect(L, y, W, 18).fill('#F1F5F4');
   doc.fillColor('#333').font('Helvetica-Bold').fontSize(8);
