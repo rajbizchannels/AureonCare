@@ -49,7 +49,7 @@ No 2027 date found: DGPPN (psychiatry, Berlin, usually late November), therapie 
 
 | Event | Route | Status | Do by |
 |---|---|---|---|
-| therapro | Email ETL ADVISION (draft 1) | Draft ready | **4 Jan** |
+| therapro | None. See `THERAPRO_2027_PLAN.md` | **Tickets received 27 Dec** | Done |
 | AEEDC | Register as Exhibition Visitor; any fee shows in the form | Needs your details | **5 Jan** |
 | BDIA Showcase | Register at dentalshowcase.com | Needs your details | 31 Jan |
 | IDS | Ask DZR, BFS or 4Denta for a code (draft 2); otherwise pay EUR 17 | Draft ready | 31 Jan |
@@ -66,7 +66,9 @@ Routes not used:
 
 | Company | Type | Event and stand | Idea | Status |
 |---|---|---|---|---|
-| ETL ADVISION | Tax adviser for therapy practices | therapro, Hall 6, 6A60 | Mutual referral, practice-founder clients | Identified |
+| ETL ADVISION | Tax adviser for therapy practices | therapro, Hall 6, 6A60 | Mutual referral, practice-founder clients | Meeting to request (draft 7) |
+| Physio Deutschland | Physiotherapy association | therapro, speaks at 6A60 on Friday 13:15 | Reach member practices | Identified (draft 8) |
+| IFK | Association of self-employed physiotherapists | therapro, 2027 stand not confirmed | Reach practice owners | Identified (draft 8) |
 | DZR Deutsches Zahnaerztliches Rechenzentrum | Dental billing | IDS, Hall 11.2, R020 S021 | Referral, billing hand-over | Identified |
 | BFS health finance | Factoring | IDS, Hall 11.3, C041 / K008 | Referral, patient payment | Identified |
 | 4Denta Abrechnungsservice | Dental billing service | IDS, Hall 11.3, C041 | Referral, billing hand-over | Identified |

@@ -121,6 +121,35 @@ One run per row. Leave `revealContacts` off until the lead scores 50 or more.
 - **Tier 3:** `market` `DE`, `hqCountry` `=["DE"]`, `keywords` `=["Osteopathie","Heilpraktiker","Privatpraxis"]`. German keywords find far more than the English ones used in the pipeline spec.
 - `minEmployees` 2 and `maxEmployees` 15 leave out one-person firms. Headcount includes reception staff, so 15 staff is roughly 10 practitioners. For Tier 4, set `minEmployees` to 1 and `minIcpScore` to 40.
 
+### Combined keywords: ten countries
+
+One list per specialty works for every country below. Set `minIcpScore` to 40. LeadOcean ignores accents and umlauts, so none are needed.
+
+| Run | `market` | `hqCountry` |
+|---|---|---|
+| Germany | `DE` | `=["DE"]` |
+| Austria | `AT` | `=["AT"]` |
+| Switzerland | `CH` | `=["CH"]` |
+| UK | `UK` | `=["GB"]` |
+| Rest of the EU list | `EU` | `=["IE","ES","IT","NL","BE","PT"]` |
+| All ten at once | `EU` | `=["GB","IE","ES","IT","NL","BE","PT","DE","AT","CH"]` |
+
+Companies are free counts for 2-15 staff, before website checks. The first figure is GB, IE, ES, IT, NL, BE and PT, counted before the German terms were added.
+
+| `specialty` | `keywords` | First seven countries | DE, AT, CH |
+|---|---|---|---|
+| `physio` | `=["physiotherapy clinic","physiotherapist","fisioterapia","fisioterapeuta","fisioterapista","fysiotherapie","fysiotherapeut","kinesitherapie","kinesitherapeute","kinesist","physiotherapie","physiotherapeut","physiotherapiepraxis","krankengymnastik","physiotherapeute"]` | 7,290 | 1,927 |
+| `osteo` | `=["osteopath","osteopathy","osteopatia","osteopata","osteopathie","osteopaat","osteopathe","osteopathiepraxis"]` | 2,259 | 371 |
+| `chiro` | `=["chiropractor","chiropractic","quiropractica","quiropractico","chiropratica","chiropratico","chiropractie","chiropraxie","chiropracteur","quiropraxia","chiropraktik","chiropraktiker","chiropraktor","chiropraticien"]` | 924 | 90 |
+| `mental_health` | `=["psychotherapy","private psychology","psychologist","psicologia","psicologo","psicologos","psicoterapia","psycholoog","psychologenpraktijk","psychotherapie","psychologue","psychotherapeut","psychologe","psychologische praxis","psychologische beratung"]` | 8,105 | 934 |
+| `psychiatry` | `=["private psychiatry","psychiatrist","psiquiatra","psiquiatria","psichiatra","psichiatria","psychiater","psychiatrie","psychiatre","facharzt psychiatrie"]` | 977 | 284 |
+| `dental` | `=["private dentist","private dental practice","clinica dental","dentista","odontologia","studio dentistico","odontoiatria","tandarts","tandartspraktijk","dentiste","cabinet dentaire","clinica dentaria","medicina dentaria","zahnarzt","zahnarztpraxis","zahnmedizin","zahnarzte","zahnaerzte","kieferorthopadie"]` | 6,717 | 1,405 |
+| `nutrition` | `=["nutritionist","nutritional therapist","nutricionista","nutrizionista","voedingsdeskundige","nutritionniste","ernahrungsberatung","ernahrungsberater","ernahrungsberaterin","ernahrungstherapie"]` | 574 | 397 |
+| `dietetics` | `=["dietitian","dietician","dietista","dietist","dietistenpraktijk","dieteticien","dieteticienne","diatassistent","diatassistentin","diatologe","diatologin","diatologie"]` | 380 | 19 |
+| `homeopathy` | `=["homeopath","homeopathy","homeopatia","homeopata","omeopatia","omeopata","homeopathie","homeopaat","homeopathe","homoopathie","homoopath","homoopathin"]` | 479 | 155 |
+
+The all-ten run marks every lead `EU`, so per-country rules and lists no longer apply automatically. Use separate runs when you plan to contact people. Germany, Austria and Switzerland need consent before any cold email or call.
+
 ## 10. Competition for this customer
 
 Prices come from third-party comparison pages and conflict in places. Check the vendor's own page before quoting one.
