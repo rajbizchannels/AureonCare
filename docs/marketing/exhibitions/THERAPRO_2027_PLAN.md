@@ -50,6 +50,7 @@ Ask before writing down contact details: "Darf ich Ihnen dazu per E-Mail schreib
 - [ ] By 4 Jan: ask ETL for a meeting (draft 7), unless one is already fixed
 - [ ] By 8 Jan: message Physio Deutschland and IFK (draft 8)
 - [ ] By 8 Jan: have a booking page people can open. Cal.com only runs on the PC
+- [ ] By 11 Jan: publish the LinkedIn event (`LINKEDIN_EVENT_THERAPRO_2027.md`)
 - [ ] From 11 Jan: LinkedIn notes to practice owners, by hand (draft 4)
 - [ ] By 15 Jan: book hotel and travel
 - [ ] By 22 Jan: demo in German on a laptop that works offline or on a phone hotspot, with invented patient data only

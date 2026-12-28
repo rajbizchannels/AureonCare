@@ -1,0 +1,59 @@
+# LinkedIn event: therapro 2027
+
+Draft, not published. The event is an AureonCare meet-up at the fair, not the fair itself. Replace `<...>` first.
+
+## Fields
+
+| Field | Enter |
+|---|---|
+| Cover image | `assets/linkedin-event-therapro-2027.png` (1920 x 1080, 16:9) |
+| Alt text | AureonCare-Logo mit dem Text: Treffen Sie AureonCare auf der therapro 2027, Freitag, 29. Januar, Messe Stuttgart, Halle 6 |
+| Organizer | AureonCare company page |
+| Event type | In person |
+| Event name | AureonCare auf der therapro 2027: 20 Minuten Demo für Privatpraxen |
+| Timezone | (UTC+01:00) Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna |
+| Start | 29 January 2027, 10:00 |
+| End | 29 January 2027, 16:00 |
+| Address | Messepiazza 1, 70629 Stuttgart, Germany |
+| Venue | Messe Stuttgart, Halle 6 |
+| External event link | https://www.messe-stuttgart.de/therapro/ |
+| Registration form | Off. It would need a privacy policy and a consent text |
+| Speakers | `<your LinkedIn profile>` only. Do not add ETL ADVISION, Physio Deutschland or IFK without their agreement |
+
+## Description (German)
+
+```text
+Treffen Sie AureonCare auf der therapro in Stuttgart.
+
+In 20 Minuten zeige ich Ihnen, wie Termine, Dokumentation und Rechnungen in AureonCare zusammenlaufen. Ihre Fragen haben Vorrang.
+
+FÜR WEN?
+Für Inhaberinnen und Inhaber von Praxen für Physiotherapie, Osteopathie und andere Therapien mit überwiegend Privatpatienten oder Selbstzahlern. Eine Abrechnung mit gesetzlichen Krankenkassen bietet AureonCare nicht.
+
+WANN UND WO?
+Freitag, 29. Januar 2027, 10:00 bis 16:00 Uhr
+Messe Stuttgart, Halle 6
+Wir sind als Besucher vor Ort und haben keinen eigenen Stand. Den Treffpunkt vereinbaren wir vorab.
+
+SO VEREINBAREN SIE EINEN TERMIN
+Schreiben Sie <Name> eine Nachricht auf LinkedIn mit Ihrer Wunschzeit: 10:30, 11:15 oder 15:00 Uhr.
+
+GUT ZU WISSEN
+Sie benötigen ein eigenes Ticket für die therapro. Dies ist ein Treffen von AureonCare und keine offizielle Veranstaltung der therapro oder der Messe Stuttgart.
+```
+
+## Post to publish with the event (German)
+
+> Ich bin am Freitag, 29. Januar, auf der therapro in Stuttgart.
+>
+> Ich möchte vor allem zuhören: Womit planen Sie heute Termine, Dokumentation und Rechnungen, und was kostet Sie dabei die meiste Zeit?
+>
+> Wenn Sie eine Praxis mit überwiegend Privatpatienten oder Selbstzahlern führen, zeige ich Ihnen AureonCare gern in 20 Minuten.
+>
+> Sind Sie auch dort? Dann schreiben Sie mir einen Kommentar oder eine Nachricht.
+>
+> #therapro #Physiotherapie #Privatpraxis #Praxissoftware
+
+## English meaning of the description
+
+Meet AureonCare at therapro in Stuttgart. In 20 minutes I show how appointments, notes and invoices work together. For owners of physiotherapy, osteopathy and other therapy practices with mostly private or self-paying patients. AureonCare does not bill German statutory insurers. Friday 29 January, 10:00-16:00, Hall 6. We are visitors without a stand, so we agree a meeting point in advance by message. You need your own therapro ticket. This is an AureonCare meet-up, not an official therapro event.
