@@ -131,7 +131,7 @@ router.post('/invoices', WRITE, wrap(async (req, res) => {
   const b = req.body || {};
   if (!UUID.test(b.tenantId || '')) return res.status(400).json({ error: 'Choose a practice.' });
   const i = await L.createInvoice({ tenantId: b.tenantId, issueDate: b.issueDate, dueDate: b.dueDate, currency: b.currency,
-    lines: b.lines, taxRate: b.taxRate, notes: b.notes, by: by(req) });
+    lines: b.lines, taxRate: b.taxRate, notes: b.notes, email: b.sendEmail !== false, by: by(req) });
   await audit(req, 'invoice.issued', 'platform_invoice', i.id, i.tenant_id, { number: i.invoice_number, total: Number(i.total_minor) / 100, currency: i.currency });
   res.status(201).json(i);
 }));
@@ -155,6 +155,49 @@ router.post('/invoices/:id/write-off', WRITE, idParam, wrap(async (req, res) => 
   await audit(req, 'invoice.written_off', 'platform_invoice', i.id, i.tenant_id, { number: i.invoice_number, amount: Number(i.written_off_minor) / 100, reason: (req.body || {}).reason });
   res.json(i);
 }));
+
+// ── e-invoices (XRechnung) and billing emails ─────────────────────────────────────────────
+const BE = () => require('../services/platformBillingEmails');
+const file = (res, name, type, body) => {
+  res.set('Content-Type', type);
+  res.set('Content-Disposition', `attachment; filename="${String(name).replace(/[^A-Za-z0-9._-]/g, '_')}"`);
+  res.set('Cache-Control', 'no-store');
+  res.send(body);
+};
+router.get('/invoices/:id/xrechnung.xml', READ, idParam, wrap(async (req, res) => {
+  const i = await L.invoice(req.params.id);
+  file(res, `${i.invoice_number}.xml`, 'application/xml; charset=utf-8', await BE().invoiceXml(req.params.id));
+}));
+router.get('/invoices/:id/pdf', READ, idParam, wrap(async (req, res) => {
+  const i = await L.invoice(req.params.id);
+  file(res, `${i.invoice_number}.pdf`, 'application/pdf', await BE().invoicePdf(req.params.id));
+}));
+router.post('/invoices/:id/email', WRITE, idParam, wrap(async (req, res) => {
+  const r = await BE().sendInvoice(req.params.id, { stage: 'resend', by: by(req) });
+  await audit(req, 'invoice.emailed', 'platform_invoice', req.params.id, null, { status: r.status, to: r.recipient });
+  res.status(r.status === 'sent' ? 200 : 409).json({ ...r, error: r.status === 'sent' ? undefined : (r.detail || 'Not sent.') });
+}));
+router.get('/credit-notes/:id/xrechnung.xml', READ, idParam, wrap(async (req, res) => {
+  const c = await L.creditNote(req.params.id);
+  file(res, `${c.credit_note_number}.xml`, 'application/xml; charset=utf-8', await BE().creditNoteXml(req.params.id));
+}));
+router.get('/credit-notes/:id/pdf', READ, idParam, wrap(async (req, res) => {
+  const c = await L.creditNote(req.params.id);
+  file(res, `${c.credit_note_number}.pdf`, 'application/pdf', await BE().creditNotePdf(req.params.id));
+}));
+router.post('/credit-notes/:id/email', WRITE, idParam, wrap(async (req, res) => {
+  const r = await BE().sendCreditNote(req.params.id, { stage: 'resend', by: by(req) });
+  await audit(req, 'credit_note.emailed', 'platform_credit_note', req.params.id, null, { status: r.status, to: r.recipient });
+  res.status(r.status === 'sent' ? 200 : 409).json({ ...r, error: r.status === 'sent' ? undefined : (r.detail || 'Not sent.') });
+}));
+router.post('/payments/:id/email', WRITE, idParam, wrap(async (req, res) => {
+  const r = await BE().sendReceipt(req.params.id, { stage: 'resend', by: by(req) });
+  res.status(r.status === 'sent' ? 200 : 409).json({ ...r, error: r.status === 'sent' ? undefined : (r.detail || 'Not sent.') });
+}));
+router.get('/emails', READ, wrap(async (req, res) => res.json(await BE().emailLog({
+  tenantId: UUID.test(req.query.tenantId || '') ? req.query.tenantId : null,
+  docId: UUID.test(req.query.docId || '') ? req.query.docId : null, limit: req.query.limit }))));
+router.get('/einvoice/readiness', READ, wrap(async (req, res) => res.json(await BE().readiness(UUID.test(req.query.tenantId || '') ? req.query.tenantId : null))));
 
 // ── payments ──────────────────────────────────────────────────────────────────────────────
 router.get('/payments', READ, wrap(async (req, res) => res.json(await L.payments({

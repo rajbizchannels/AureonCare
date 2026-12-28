@@ -239,7 +239,12 @@ async function settings(q = pool) {
   return s;
 }
 const SETTING_FIELDS = ['company_name', 'company_address', 'company_tax_id', 'company_email', 'bank_details',
-  'invoice_prefix', 'credit_note_prefix', 'payment_terms_days', 'tax_label', 'default_tax_rate', 'auto_invoice', 'invoice_footer'];
+  'invoice_prefix', 'credit_note_prefix', 'payment_terms_days', 'tax_label', 'default_tax_rate', 'auto_invoice', 'invoice_footer',
+  // Migration 160: structured seller details for XRechnung, and the billing email switches.
+  'company_street', 'company_postcode', 'company_city', 'company_country', 'company_vat_id', 'company_registration',
+  'company_contact_name', 'company_phone', 'iban', 'bic', 'bank_name', 'small_business',
+  'email_invoices', 'email_credit_notes', 'email_receipts', 'email_reminders', 'reminder_days_before', 'email_bcc'];
+const BOOL_SETTINGS = ['auto_invoice', 'small_business', 'email_invoices', 'email_credit_notes', 'email_receipts', 'email_reminders'];
 async function updateSettings(patch, by) {
   const sets = []; const args = [];
   for (const f of SETTING_FIELDS) {
@@ -250,7 +255,13 @@ async function updateSettings(patch, by) {
       if (!/^[A-Z0-9]{1,10}$/.test(v)) throw err(400, 'Prefixes are 1-10 letters or digits.');
     }
     if (f === 'company_name' && !String(v).trim()) throw err(400, 'Company name is required.');
-    if (f === 'auto_invoice') v = Boolean(v);
+    if (BOOL_SETTINGS.includes(f)) v = Boolean(v);
+    if (['company_country'].includes(f) && v) { v = String(v).trim().toUpperCase(); if (!/^[A-Z]{2}$/.test(v)) throw err(400, 'Country is a two-letter code, e.g. DE.'); }
+    if (f === 'iban' && v) { v = String(v).replace(/\s+/g, '').toUpperCase(); if (!require('./eInvoice').ibanOk(v)) throw err(400, 'That IBAN is not valid.'); }
+    if (f === 'bic' && v) { v = String(v).replace(/\s+/g, '').toUpperCase(); if (!/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(v)) throw err(400, 'That BIC is not valid.'); }
+    if (f === 'company_vat_id' && v) v = String(v).replace(/\s+/g, '').toUpperCase();
+    if (['company_email', 'email_bcc'].includes(f) && v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw err(400, 'That email address does not look right.');
+    if (f === 'reminder_days_before') v = Number(v);
     args.push(v === '' ? null : v); sets.push(`${f} = $${args.length}`);
   }
   if (!sets.length) return settings();
@@ -339,6 +350,10 @@ async function billingProfile(q, tenantId) {
   const { rows: [t] } = await q.query(
     `SELECT t.id, t.name, t.practice_id, b.billing_name, b.billing_email, b.billing_address, b.tax_id, b.tax_rate,
             b.tax_note, b.payment_terms_days, COALESCE(b.no_subscription_invoices, false) AS no_subscription_invoices,
+            to_jsonb(b)->>'street' AS street, to_jsonb(b)->>'postcode' AS postcode, to_jsonb(b)->>'city' AS city,
+            to_jsonb(b)->>'country' AS country, to_jsonb(b)->>'vat_id' AS vat_id, to_jsonb(b)->>'buyer_reference' AS buyer_reference,
+            to_jsonb(b)->>'tax_category' AS tax_category, to_jsonb(b)->>'einvoice_email' AS einvoice_email,
+            COALESCE((to_jsonb(b)->>'no_billing_emails')::boolean, false) AS no_billing_emails,
             (SELECT u.email FROM public.users u WHERE u.practice_id = t.practice_id AND u.role = 'admin' AND u.status = 'active'
               ORDER BY u.created_at LIMIT 1) AS admin_email
        FROM control.tenants t LEFT JOIN control.gl_tenant_billing b ON b.tenant_id = t.id WHERE t.id = $1`, [tenantId]);
@@ -346,19 +361,43 @@ async function billingProfile(q, tenantId) {
   return t;
 }
 async function updateBillingProfile(tenantId, p, by) {
-  await billingProfile(pool, tenantId);
-  const rate = p.tax_rate === '' || p.tax_rate == null ? null : Number(p.tax_rate);
+  const cur0 = await billingProfile(pool, tenantId);
+  // Only the fields given change, so a form that sends some fields leaves the rest alone.
+  const has = (k) => p[k] !== undefined;
+  const pick = (k) => (has(k) ? p[k] : cur0[k]);
+  const rateIn = pick('tax_rate');
+  const rate = rateIn === '' || rateIn == null ? null : Number(rateIn);
   if (rate != null && !(rate >= 0 && rate < 100)) throw err(400, 'Tax rate must be between 0 and 100.');
-  const terms = p.payment_terms_days === '' || p.payment_terms_days == null ? null : Number(p.payment_terms_days);
+  const termsIn = pick('payment_terms_days');
+  const terms = termsIn === '' || termsIn == null ? null : Number(termsIn);
   if (terms != null && !(Number.isInteger(terms) && terms >= 0 && terms <= 120)) throw err(400, 'Payment terms are 0-120 days.');
-  if (p.billing_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.billing_email)) throw err(400, 'That billing email does not look right.');
+  const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (has('billing_email') && p.billing_email && !EMAIL.test(p.billing_email)) throw err(400, 'That billing email does not look right.');
+  // Migration 160 fields.
+  const extra = {};
+  for (const f of ['street', 'postcode', 'city', 'country', 'vat_id', 'buyer_reference', 'tax_category', 'einvoice_email', 'no_billing_emails']) {
+    if (!has(f)) continue;
+    let v = p[f] === '' ? null : p[f];
+    if (f === 'country' && v) { v = String(v).trim().toUpperCase(); if (!/^[A-Z]{2}$/.test(v)) throw err(400, 'Country is a two-letter code, e.g. DE.'); }
+    if (f === 'vat_id' && v) v = String(v).replace(/\s+/g, '').toUpperCase();
+    if (f === 'tax_category' && v && !['S', 'Z', 'E', 'AE', 'O'].includes(v)) throw err(400, 'Tax category must be S, Z, E, AE or O.');
+    if (f === 'einvoice_email' && v && !EMAIL.test(v)) throw err(400, 'That e-invoice email does not look right.');
+    if (f === 'no_billing_emails') v = v === true;
+    extra[f] = v;
+  }
+  const str = (k) => { const v = pick(k); return v === '' || v == null ? null : v; };
   await pool.query(
     `INSERT INTO control.gl_tenant_billing (tenant_id, billing_name, billing_email, billing_address, tax_id, tax_rate, tax_note, payment_terms_days, updated_by, no_subscription_invoices)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
      ON CONFLICT (tenant_id) DO UPDATE SET billing_name=$2, billing_email=$3, billing_address=$4, tax_id=$5, tax_rate=$6,
        tax_note=$7, payment_terms_days=$8, updated_by=$9, no_subscription_invoices=$10, updated_at=now()`,
-    [tenantId, p.billing_name || null, p.billing_email || null, p.billing_address || null, p.tax_id || null, rate,
-     p.tax_note || null, terms, (by && by.id) || null, p.no_subscription_invoices === true]);
+    [tenantId, str('billing_name'), str('billing_email'), str('billing_address'), str('tax_id'), rate,
+     str('tax_note'), terms, (by && by.id) || null, has('no_subscription_invoices') ? p.no_subscription_invoices === true : cur0.no_subscription_invoices === true]);
+  const keys = Object.keys(extra);
+  if (keys.length) {
+    await pool.query(`UPDATE control.gl_tenant_billing SET ${keys.map((k, i) => `${k} = $${i + 2}`).join(', ')}, updated_at = now() WHERE tenant_id = $1`,
+      [tenantId, ...keys.map((k) => extra[k])]);
+  }
   return billingProfile(pool, tenantId);
 }
 
@@ -464,15 +503,20 @@ async function createInvoiceIn(client, { tenantId, issueDate, dueDate, currency,
   const tax = Math.round(subtotal * rate / 100);
   const number = await nextNumber(client, 'invoice', s.invoice_prefix, issue);
   const who = actor(by);
-  const billTo = { name: prof.billing_name || prof.name, email: prof.billing_email || prof.admin_email || null,
-    address: prof.billing_address || null, taxId: prof.tax_id || null, taxNote: prof.tax_note || null };
+  const E = require('./eInvoice');
+  const seller = E.sellerFrom(s);
+  const billTo = E.buyerFrom(prof);
+  // The tax category is fixed at issue, with the seller and buyer as they were (§14 UStG).
+  const tc = E.taxCategory({ seller, buyer: billTo, rate });
   const { rows: [inv] } = await client.query(
     `INSERT INTO control.platform_invoices
        (invoice_number, tenant_id, practice_id, issue_date, due_date, period_start, period_end, currency,
-        subtotal_minor, tax_rate, tax_label, tax_minor, total_minor, kind, bill_to, notes, created_by, created_by_label)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18) RETURNING *`,
+        subtotal_minor, tax_rate, tax_label, tax_minor, total_minor, kind, bill_to, notes, created_by, created_by_label,
+        seller, tax_category, tax_exemption_reason)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21) RETURNING *`,
     [number, tenantId, prof.practice_id, issue, due, periodStart, periodEnd, c, subtotal, rate, s.tax_label, tax,
-     subtotal + tax, kind, JSON.stringify(billTo), notes || null, who.id, who.label]);
+     subtotal + tax, kind, JSON.stringify(billTo), notes || null, who.id, who.label,
+     JSON.stringify(seller), tc.category, tc.reason]);
   for (const l of clean) {
     await client.query(
       `INSERT INTO control.platform_invoice_lines (invoice_id, line_no, description, quantity, unit_minor, amount_minor, account_code)
@@ -493,9 +537,13 @@ async function createInvoiceIn(client, { tenantId, issueDate, dueDate, currency,
   return inv;
 }
 
+const emails = () => require('./platformBillingEmails');
+
 async function createInvoice(opts) {
   const inv = await withTx((c) => createInvoiceIn(c, opts));
-  return invoice(inv.id);
+  // Emailed after the books are written; a failed email never undoes the invoice.
+  const emailed = opts.email === false ? null : await emails().quietly(() => emails().sendInvoice(inv.id, { by: opts.by }));
+  return { ...(await invoice(inv.id)), email: emailed };
 }
 
 async function invoice(id) {
@@ -610,7 +658,8 @@ async function recordPayment({ tenantId, receivedOn, amount, currency, method = 
     await applyCredits(client, tenantId, c);
     return p.id;
   });
-  return payment(id);
+  const emailed = await emails().quietly(() => emails().sendReceipt(id, { by }));
+  return { ...(await payment(id)), email: emailed };
 }
 
 async function payment(id) {
@@ -681,11 +730,17 @@ async function createCreditNote({ tenantId, invoiceId, amount, taxRate, reason, 
     }
     const number = await nextNumber(client, 'credit_note', s.credit_note_prefix, d);
     const who = actor(by);
+    const E = require('./eInvoice');
+    const seller = E.sellerFrom(s);
+    const buyer = (inv && inv.bill_to && inv.bill_to.country !== undefined) ? inv.bill_to : E.buyerFrom(prof);
+    // A credit against an invoice keeps that invoice's tax treatment.
+    const tc = inv && inv.tax_category ? { category: inv.tax_category, reason: inv.tax_exemption_reason } : E.taxCategory({ seller, buyer, rate });
     const { rows: [cn] } = await client.query(
       `INSERT INTO control.platform_credit_notes (credit_note_number, tenant_id, invoice_id, issue_date, currency, subtotal_minor,
-         tax_rate, tax_minor, total_minor, reason, created_by, created_by_label)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING *`,
-      [number, tenantId, invoiceId || null, d, c, net, rate, tax, net + tax, String(reason).trim(), who.id, who.label]);
+         tax_rate, tax_minor, total_minor, reason, created_by, created_by_label, seller, bill_to, tax_category, tax_exemption_reason)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *`,
+      [number, tenantId, invoiceId || null, d, c, net, rate, tax, net + tax, String(reason).trim(), who.id, who.label,
+       JSON.stringify(seller), JSON.stringify(buyer), tc.category, tc.reason]);
     await post(client, {
       date: d, currency: c, tenantId, by, source: 'credit_note', sourceRef: cn.id,
       memo: `Credit note ${number}${inv ? ` against ${inv.invoice_number}` : ''}: ${String(reason).trim()}`,
@@ -705,7 +760,8 @@ async function createCreditNote({ tenantId, invoiceId, amount, taxRate, reason, 
     await applyCredits(client, tenantId, c);
     return cn.id;
   });
-  return creditNote(id);
+  const emailed = await emails().quietly(() => emails().sendCreditNote(id, { by }));
+  return { ...(await creditNote(id)), email: emailed };
 }
 
 async function creditNote(id) {
@@ -806,7 +862,9 @@ async function runSubscriptionInvoicing({ period, dryRun = false, tenantIds = nu
         issueDate: today(),
         periodStart: r.draft.periodStart, periodEnd: r.draft.periodEnd, by,
       }));
-      out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, invoiceId: inv.id, invoiceNumber: inv.invoice_number, totalMinor: Number(inv.total_minor), currency: inv.currency });
+      const emailed = await emails().quietly(() => emails().sendInvoice(inv.id, { by }));
+      out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, invoiceId: inv.id, invoiceNumber: inv.invoice_number, totalMinor: Number(inv.total_minor), currency: inv.currency,
+        email: emailed && emailed.status });
     } catch (e) {
       if (e.code === '23505') { out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, skipped: 'Already invoiced' }); continue; }
       out.push({ tenantId: sub.tenant_id, tenantName: sub.tenant_name, error: e.message });
@@ -1087,12 +1145,16 @@ td.n,th.n{text-align:right;white-space:nowrap}.grid{display:flex;justify-content
 </style></head><body><p class="noprint muted">Use your browser's Print command (Ctrl+P or ⌘P) to print or save as PDF.</p>${body}</body></html>`;
 }
 function header(s, docTitle, number) {
-  return `<div class="grid"><div><h1>${h(s.company_name)}</h1><div class="muted">${nl(s.company_address)}${s.company_tax_id ? `<br>Tax ID ${h(s.company_tax_id)}` : ''}${s.company_email ? `<br>${h(s.company_email)}` : ''}</div></div>
+  const addr = s.company_street || s.company_city
+    ? [s.company_street, [s.company_postcode, s.company_city].filter(Boolean).join(' '), s.company_country].filter(Boolean).map(h).join('<br>')
+    : nl(s.company_address);
+  return `<div class="grid"><div><h1>${h(s.company_name)}</h1><div class="muted">${addr}${s.company_vat_id ? `<br>USt-IdNr. ${h(s.company_vat_id)}` : ''}${s.company_tax_id ? `<br>Steuernummer ${h(s.company_tax_id)}` : ''}${s.company_registration ? `<br>${h(s.company_registration)}` : ''}${s.company_email ? `<br>${h(s.company_email)}` : ''}</div></div>
 <div style="text-align:right"><h1>${h(docTitle)}</h1><div>${h(number)}</div></div></div>`;
 }
 function billTo(b) {
   b = b || {};
-  return `<div><div class="muted">Bill to</div><strong>${h(b.name)}</strong><br>${nl(b.address)}${b.taxId ? `<br>Tax ID ${h(b.taxId)}` : ''}${b.email ? `<br>${h(b.email)}` : ''}${b.taxNote ? `<br><em>${h(b.taxNote)}</em>` : ''}</div>`;
+  const addr = b.street || b.city ? [b.street, [b.postcode, b.city].filter(Boolean).join(' '), b.country].filter(Boolean).map(h).join('<br>') : nl(b.address);
+  return `<div><div class="muted">Bill to</div><strong>${h(b.name)}</strong><br>${addr}${b.vatId ? `<br>USt-IdNr. / VAT ID ${h(b.vatId)}` : ''}${b.taxId ? `<br>Tax ID ${h(b.taxId)}` : ''}${b.email ? `<br>${h(b.email)}` : ''}${b.taxNote ? `<br><em>${h(b.taxNote)}</em>` : ''}</div>`;
 }
 
 async function invoiceHtml(id) {
@@ -1101,7 +1163,7 @@ async function invoiceHtml(id) {
   const stamp = i.status === 'void' ? '<div class="stamp void">VOID</div>' : i.status === 'paid' ? '<div class="stamp paid">PAID</div>' : '';
   const rows = i.lines.map((l) => `<tr><td>${h(l.description)}</td><td class="n">${Number(l.quantity)}</td><td class="n">${money(l.unit_minor, i.currency)}</td><td class="n">${money(l.amount_minor, i.currency)}</td></tr>`).join('');
   const body = `${header(s, 'Invoice', i.invoice_number)}
-<div class="grid">${billTo(i.bill_to)}<div style="text-align:right"><div><span class="muted">Issued</span> ${h(toYmd(i.issue_date))}</div><div><span class="muted">Due</span> ${h(toYmd(i.due_date))}</div>${i.period_start ? `<div><span class="muted">Period</span> ${h(toYmd(i.period_start))} to ${h(toYmd(i.period_end))}</div>` : ''}${stamp}</div></div>
+<div class="grid">${billTo(i.bill_to)}<div style="text-align:right"><div><span class="muted">Issued</span> ${h(toYmd(i.issue_date))}</div><div><span class="muted">Due</span> ${h(toYmd(i.due_date))}</div>${i.period_start ? `<div><span class="muted">Period</span> ${h(toYmd(i.period_start))} to ${h(toYmd(i.period_end))}</div>` : `<div><span class="muted">Service date</span> ${h(toYmd(i.issue_date))}</div>`}${stamp}</div></div>
 <table><thead><tr><th>Description</th><th class="n">Qty</th><th class="n">Unit price</th><th class="n">Amount</th></tr></thead><tbody>${rows}</tbody>
 <tfoot><tr><td colspan="3" class="n">Subtotal</td><td class="n">${money(i.subtotal_minor, i.currency)}</td></tr>
 <tr><td colspan="3" class="n">${h(i.tax_label || 'Tax')} ${Number(i.tax_rate)}%</td><td class="n">${money(i.tax_minor, i.currency)}</td></tr>
@@ -1110,7 +1172,7 @@ ${Number(i.paid_minor) ? `<tr><td colspan="3" class="n">Paid</td><td class="n">�
 ${Number(i.credited_minor) ? `<tr><td colspan="3" class="n">Credited</td><td class="n">−${money(i.credited_minor, i.currency)}</td></tr>` : ''}
 ${Number(i.written_off_minor) ? `<tr><td colspan="3" class="n">Written off</td><td class="n">−${money(i.written_off_minor, i.currency)}</td></tr>` : ''}
 <tr class="tot"><td colspan="3" class="n">Amount due</td><td class="n">${money(i.balance_minor, i.currency)}</td></tr></tfoot></table>
-${i.notes ? `<p>${nl(i.notes)}</p>` : ''}${s.bank_details ? `<p><strong>How to pay</strong><br>${nl(s.bank_details)}<br>Please quote ${h(i.invoice_number)}.</p>` : ''}
+${i.tax_exemption_reason ? `<p><em>${h(i.tax_exemption_reason)}</em></p>` : ''}${i.notes ? `<p>${nl(i.notes)}</p>` : ''}${s.bank_details || s.iban ? `<p><strong>How to pay</strong><br>${s.iban ? `IBAN ${h(s.iban)}${s.bic ? `, BIC ${h(s.bic)}` : ''}${s.bank_name ? `, ${h(s.bank_name)}` : ''}<br>` : ''}${nl(s.bank_details || '')}<br>Please quote ${h(i.invoice_number)}.</p>` : ''}
 ${s.invoice_footer ? `<p class="muted">${nl(s.invoice_footer)}</p>` : ''}`;
   return page(`Invoice ${i.invoice_number}`, body);
 }
@@ -1119,12 +1181,13 @@ async function creditNoteHtml(id) {
   const c = await creditNote(id);
   const s = await settings();
   const prof = await billingProfile(pool, c.tenant_id);
-  const b = { name: prof.billing_name || prof.name, address: prof.billing_address, taxId: prof.tax_id, email: prof.billing_email || prof.admin_email };
+  const b = c.bill_to || require('./eInvoice').buyerFrom(prof);
   const body = `${header(s, 'Credit note', c.credit_note_number)}
 <div class="grid">${billTo(b)}<div style="text-align:right"><div><span class="muted">Issued</span> ${h(toYmd(c.issue_date))}</div>${c.invoice_number ? `<div><span class="muted">Against invoice</span> ${h(c.invoice_number)}</div>` : ''}</div></div>
 <table><tbody><tr><td>${h(c.reason)}</td><td class="n">${money(c.subtotal_minor, c.currency)}</td></tr>
 <tr><td class="n">${h(s.tax_label)} ${Number(c.tax_rate)}%</td><td class="n">${money(c.tax_minor, c.currency)}</td></tr>
-<tr class="tot"><td class="n">Total credited</td><td class="n">${money(c.total_minor, c.currency)}</td></tr></tbody></table>`;
+<tr class="tot"><td class="n">Total credited</td><td class="n">${money(c.total_minor, c.currency)}</td></tr></tbody></table>
+${c.tax_exemption_reason ? `<p><em>${h(c.tax_exemption_reason)}</em></p>` : ''}`;
   return page(`Credit note ${c.credit_note_number}`, body);
 }
 
