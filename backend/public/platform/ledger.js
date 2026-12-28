@@ -150,7 +150,12 @@
         (skipped.length ? '<details><summary class="small muted">' + skipped.length + ' practice(s) not invoiced: ' +
           esc(Object.keys(reasons).map(function (k) { return reasons[k] + ' ' + k.toLowerCase(); }).join(', ')) + '</summary>' +
           table([{ h: 'Practice', v: function (x) { return esc(x.tenantName); } }, { h: 'Why not', v: function (x) { return esc(x.skipped); } }], skipped) + '</details>' : '');
-      $('lgRunIssue').hidden = !dryRun || !drafts.length;
+      var future = $('lgRunMonth').value > today().slice(0, 7);
+      if (dryRun && future) {
+        $('lgRunOut').insertAdjacentHTML('afterbegin', '<p class="small muted">A preview of next month. These invoices can be issued from the 1st' +
+          (state.settings && state.settings.auto_invoice ? ', when the automatic run issues them.' : '.') + '</p>');
+      }
+      $('lgRunIssue').hidden = !dryRun || !drafts.length || future;
       if (!dryRun) { toast(drafts.length + ' invoice(s) issued'); state.settings = await api(BASE + '/settings'); }
     });
   }

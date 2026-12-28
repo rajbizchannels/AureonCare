@@ -101,6 +101,15 @@ const C = 'chf';
   const exRun = await api('POST', '/api/platform/ledger/invoices/run', { dryRun: true, tenantIds: [extra.tenant.id] }, billingOp);
   check('a practice set never to be invoiced is skipped', ex.status === 200 && ex.body.no_subscription_invoices === true && /not to be invoiced/.test(byT(exRun, extra.tenant.id).skipped || ''));
 
+  const nm = new Date(); nm.setUTCDate(1); nm.setUTCMonth(nm.getUTCMonth() + 1);
+  const nextMonth = nm.toISOString().slice(0, 7);
+  const nmDry = await api('POST', '/api/platform/ledger/invoices/run', { period: nextMonth, dryRun: true, tenantIds: ids }, billingOp);
+  check('next month can be previewed', nmDry.status === 200 && nmDry.body.results.some((x) => x.draft && x.draft.periodStart === `${nextMonth}-01`));
+  const nmIssue = await api('POST', '/api/platform/ledger/invoices/run', { period: nextMonth, dryRun: false, tenantIds: ids }, billingOp);
+  check('but not issued before it begins', nmIssue.status === 400);
+  const nm2 = new Date(nm); nm2.setUTCMonth(nm2.getUTCMonth() + 1);
+  const farDry = await api('POST', '/api/platform/ledger/invoices/run', { period: nm2.toISOString().slice(0, 7), dryRun: true, tenantIds: ids }, billingOp);
+  check('and the month after cannot be previewed', farDry.status === 400);
   const run = await api('POST', '/api/platform/ledger/invoices/run', { dryRun: false, tenantIds: ids }, billingOp);
   const inv1 = byT(run, T.manual);
   check('the run issues the manual practice its invoice', run.status === 200 && inv1.invoiceId && /^ACT-\d{4}-\d{4}$/.test(inv1.invoiceNumber));
