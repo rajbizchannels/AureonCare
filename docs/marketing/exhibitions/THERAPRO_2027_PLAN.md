@@ -1,6 +1,6 @@
 # therapro 2027: visit plan
 
-29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
+29-31 January 2027, Messe Stuttgart. Open Friday 10:00-18:00, Saturday 09:00-18:00, Sunday 10:00-16:00 ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/tickets-oeffnungszeiten/)). An earlier version said 16:00 for every day; that was wrong for Friday and Saturday. **Visiting Friday and Saturday.** Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
 
 The therapro ticket also covers the parallel **medizin** fair, but not the congresses ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/)).
 
@@ -12,23 +12,37 @@ The therapro ticket also covers the parallel **medizin** fair, but not the congr
 |---|---|---|---|
 | 1 | ETL ADVISION, tax adviser for therapists | Hall 6, 6A60 | Advises practice founders. Ask about mutual referrals |
 | 2 | Physio Deutschland, association | Speaks at 6A60, Friday 13:15-13:45, "Digitalisierung & Personal" | Reaches member practices. Its own stand is not confirmed |
-| 3 | IFK, association of self-employed physiotherapists | 2026 stand was Hall 6, 6B74. Check 2027 | Members own their practices |
+| 3 | IFK, association of self-employed physiotherapists | Speaks Saturday 12:15, FitLife Stage, Hall 4, 4D70. 2027 stand not confirmed | Members own their practices |
 | 4 | Practice owners | Talks and stands in Hall 6 | Self-pay practices only |
 
 Before contacting an association, check whether it already recommends a software partner.
 
-## 2. Friday, the main day
+## 2. Friday: partners first
 
 | Time | What |
 |---|---|
-| 10:00 | Hall 6: find the stands, check IFK |
-| 11:15 | Meeting slot: IFK or a practice |
-| 13:15 | Workshop at ETL's stand, then introduce yourself to the speaker |
+| 10:00 | Hall 6: find the stands |
+| 10:30 | Meeting slot: practice |
+| 11:15 | Meeting slot: practice |
+| 13:15 | Workshop at ETL's stand |
+| 13:45 | Physio Deutschland, agreed, time proposed |
 | 14:15 | Meeting slot: practice |
 | 15:00 | **ETL ADVISION, agreed**, stand 6A60 |
-| 16:00 | Enter notes in Twenty |
+| 15:45 | Meeting slot: practice |
+| 16:45-17:15 | Talk for practice founders, therapro Cube, Hall 6, 6A79: meet owners there |
+| Evening | Enter notes in Twenty |
 
-Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a good place to meet practice owners. Attend one of the two days.
+## Saturday: practice owners and IFK
+
+| Time | What |
+|---|---|
+| 09:30 | Meeting slot: practice |
+| 11:00-11:30 | ETL's tax workshop for owners, stand 6A60: meet owners there |
+| 12:15-13:00 | Panel with IFK, Physio Deutschland and VPT, FitLife Stage, Hall 4, 4D70 |
+| 13:00 | IFK, if they agree (draft 12) |
+| 14:00 | Meeting slot: practice |
+| 14:45-15:30 | Talk on founding or expanding a practice, Hall 4, 4E54: meet owners there |
+| 15:45 | Meeting slot: practice |
 
 ## ETL ADVISION meeting brief (20 minutes)
 
@@ -61,6 +75,19 @@ Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a g
 - Do not say or write that the association recommends AureonCare, and do not use its logo, without written agreement.
 - Do not ask for member contact details.
 
+## Where practice owners will be
+
+From the [official programme](https://www.messe-stuttgart.de/therapro/programm/programmsuche/#/program), read 29 December 2026. It is still being added to.
+
+| Friday | Session | Place |
+|---|---|---|
+| 10:45 | Leading a practice | Hall 4, 4E54 |
+| 11:45 | Business basics for practice owners | Hall 4, 4E54 |
+| 14:45 | Founding or expanding a practice | Hall 4, 4E54 (clashes with ETL; go on Saturday, same time) |
+| 16:45 | Founding a practice | Hall 6, 6A79 |
+
+IFK speaks on Saturday at 12:15, FitLife Stage, Hall 4. Names of speakers and prospects belong in Twenty, not in this file.
+
 ## 3. Opening line and three questions
 
 > Guten Tag, ich bin von AureonCare, einer Praxissoftware für kleinere Praxen. Darf ich Ihnen drei kurze Fragen stellen?
@@ -81,13 +108,13 @@ Ask before writing down contact details: "Darf ich Ihnen dazu per E-Mail schreib
 - [x] ETL ADVISION agreed to meet
 - [ ] By 4 Jan: confirm ETL's place and contact in writing (draft 9)
 - [x] Physio Deutschland contacted
-- [ ] By 8 Jan: message IFK (draft 8)
+- [ ] By 8 Jan: ask IFK to meet on Saturday after the panel (draft 12)
 - [x] Physio Deutschland agreed to meet
 - [ ] By 5 Jan: confirm Physio Deutschland's time, place and contact in writing (draft 11)
 - [ ] By 8 Jan: have a booking page people can open. Cal.com only runs on the PC
 - [ ] By 11 Jan: publish the LinkedIn event (`LINKEDIN_EVENT_THERAPRO_2027.md`)
 - [ ] From 11 Jan: LinkedIn notes to practice owners, by hand (draft 4)
-- [ ] By 15 Jan: book hotel and travel
+- [ ] By 15 Jan: book travel and a hotel for Friday night, plus Thursday night if needed
 - [ ] By 22 Jan: demo in German on a laptop that works offline or on a phone hotspot, with invented patient data only
 - [ ] By 22 Jan: one-page German handout with a QR code, 50 copies
 - [ ] 28 Jan: print or save the tickets

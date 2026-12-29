@@ -138,3 +138,16 @@ Not needed any more: they agreed to meet. Use draft 11.
 >
 > Freundliche Grüße
 > `<Name>`, AureonCare
+
+## 12. IFK: meeting on Saturday (German)
+
+Use this instead of draft 8 for IFK.
+
+> Guten Tag,
+>
+> ich vertrete AureonCare, eine Praxissoftware für kleinere Praxen, und bin am 29. und 30. Januar auf der therapro.
+>
+> Am Samstag höre ich mir um 12:15 Uhr die Runde „Von der Lücke zur Lösung“ mit Ihrer Beteiligung an. Hätte jemand vom IFK direkt danach, um 13:00 Uhr, 15 Minuten Zeit? Mich interessiert, was Ihre Mitglieder von einer Praxissoftware erwarten und wie Sie mit Anbietern zusammenarbeiten.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare, `<Telefon>`
