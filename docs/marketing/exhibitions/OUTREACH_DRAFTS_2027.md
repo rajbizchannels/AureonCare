@@ -115,6 +115,8 @@ Send through the association's contact form, one at a time. For IFK, replace the
 
 ## 10. Physio Deutschland: one follow-up (German)
 
+Not needed any more: they agreed to meet. Use draft 11.
+
 > Guten Tag,
 >
 > ich komme kurz auf meine Nachricht zur therapro zurück. Am Freitag, 29. Januar, bin ich um 13:15 Uhr bei Ihrem Beitrag am Stand von ETL ADVISION. Hätten Sie direkt danach, um 13:45 Uhr, 10 Minuten Zeit?
@@ -123,3 +125,16 @@ Send through the association's contact form, one at a time. For IFK, replace the
 >
 > Freundliche Grüße
 > `<Name>`, AureonCare, `<Telefon>`
+
+## 11. Physio Deutschland: confirm the meeting (German)
+
+> Guten Tag `<Name>`,
+>
+> vielen Dank für die Zusage, ich freue mich auf das Gespräch. Passt es Ihnen am Freitag, 29. Januar, um 13:45 Uhr, direkt nach dem Beitrag „Digitalisierung & Personal“? Ich bin dann ohnehin am Stand 6A60 in Halle 6. Gern komme ich auch an einen anderen Treffpunkt.
+>
+> 15 Minuten genügen. Mich interessiert vor allem, was Ihre Mitglieder mit eigener Praxis von einer Software erwarten und wie Sie mit Anbietern zusammenarbeiten.
+>
+> Mich erreichen Sie am Messetag unter `<Telefon>`.
+>
+> Freundliche Grüße
+> `<Name>`, AureonCare

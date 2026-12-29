@@ -1,6 +1,6 @@
 # therapro 2027: visit plan
 
-29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **1** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60). Physio Deutschland contacted, no reply yet.
+29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
 
 The therapro ticket also covers the parallel **medizin** fair, but not the congresses ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/)).
 
@@ -46,6 +46,21 @@ Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a g
 - Do not offer commission. German tax advisers face professional limits on referral fees, so ask what they are allowed to do.
 - Ask whether they already recommend a software partner.
 
+## Physio Deutschland meeting brief (15 minutes)
+
+**Goal:** learn what practice owners need, and find the right contact for a next step.
+
+| Minutes | Topic |
+|---|---|
+| 0-5 | What do members with their own practice ask about software? How many work mostly with private patients? |
+| 5-10 | How does the association work with software providers: rules, costs, existing partners? |
+| 10-15 | Agree one next step, such as a call with the person in charge or a talk or article for members |
+
+- Listen first and show the demo only if they ask.
+- Say early that AureonCare does not bill German statutory insurers. Many members will need that.
+- Do not say or write that the association recommends AureonCare, and do not use its logo, without written agreement.
+- Do not ask for member contact details.
+
 ## 3. Opening line and three questions
 
 > Guten Tag, ich bin von AureonCare, einer Praxissoftware für kleinere Praxen. Darf ich Ihnen drei kurze Fragen stellen?
@@ -67,7 +82,8 @@ Ask before writing down contact details: "Darf ich Ihnen dazu per E-Mail schreib
 - [ ] By 4 Jan: confirm ETL's place and contact in writing (draft 9)
 - [x] Physio Deutschland contacted
 - [ ] By 8 Jan: message IFK (draft 8)
-- [ ] 13 Jan: one follow-up to Physio Deutschland if there is no reply (draft 10), then stop
+- [x] Physio Deutschland agreed to meet
+- [ ] By 5 Jan: confirm Physio Deutschland's time, place and contact in writing (draft 11)
 - [ ] By 8 Jan: have a booking page people can open. Cal.com only runs on the PC
 - [ ] By 11 Jan: publish the LinkedIn event (`LINKEDIN_EVENT_THERAPRO_2027.md`)
 - [ ] From 11 Jan: LinkedIn notes to practice owners, by hand (draft 4)
