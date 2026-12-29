@@ -1,6 +1,6 @@
 # therapro 2027: visit plan
 
-29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
+29-31 January 2027, Messe Stuttgart. Open Friday 10:00-18:00, Saturday 09:00-18:00, Sunday 10:00-16:00 ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/tickets-oeffnungszeiten/)). An earlier version said 16:00 for every day; that was wrong for Friday and Saturday. Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
 
 The therapro ticket also covers the parallel **medizin** fair, but not the congresses ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/)).
 
@@ -26,6 +26,8 @@ Before contacting an association, check whether it already recommends a software
 | 13:15 | Workshop at ETL's stand, then introduce yourself to the speaker |
 | 14:15 | Meeting slot: practice |
 | 15:00 | **ETL ADVISION, agreed**, stand 6A60 |
+| 15:45 | Meeting slot: practice |
+| 16:45-17:15 | Talk for practice founders, therapro Cube, Hall 6, 6A79: meet owners there |
 | 16:00 | Enter notes in Twenty |
 
 Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a good place to meet practice owners. Attend one of the two days.
@@ -60,6 +62,19 @@ Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a g
 - Say early that AureonCare does not bill German statutory insurers. Many members will need that.
 - Do not say or write that the association recommends AureonCare, and do not use its logo, without written agreement.
 - Do not ask for member contact details.
+
+## Where practice owners will be
+
+From the [official programme](https://www.messe-stuttgart.de/therapro/programm/programmsuche/#/program), read 29 December 2026. It is still being added to.
+
+| Friday | Session | Place |
+|---|---|---|
+| 10:45 | Leading a practice | Hall 4, 4E54 |
+| 11:45 | Business basics for practice owners | Hall 4, 4E54 |
+| 14:45 | Founding or expanding a practice | Hall 4, 4E54 (clashes with ETL at 15:00) |
+| 16:45 | Founding a practice | Hall 6, 6A79 |
+
+IFK speaks on Saturday at 12:15, FitLife Stage, Hall 4. Names of speakers and prospects belong in Twenty, not in this file.
 
 ## 3. Opening line and three questions
 
