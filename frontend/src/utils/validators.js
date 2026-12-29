@@ -56,8 +56,10 @@ export const validatePhone = (phone) => {
     return { isValid: false, error: ERROR_MESSAGES.REQUIRED_FIELD };
   }
 
-  if (!VALIDATION_PATTERNS.PHONE.test(phone)) {
-    return { isValid: false, error: ERROR_MESSAGES.INVALID_PHONE };
+  // Any country: "+49 30 1234567", "0049 30 …", "030 1234567" or "(555) 123-4567" (the old pattern
+  // accepted only US numbers, so a practice outside the US could never save its settings).
+  if (!isPhoneValid(phone)) {
+    return { isValid: false, error: 'Enter a valid phone number, e.g. +49 30 1234567' };
   }
 
   return { isValid: true, error: null };
