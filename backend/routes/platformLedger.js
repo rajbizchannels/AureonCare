@@ -104,11 +104,13 @@ router.post('/periods/:period/reopen', requireOperatorRole('owner'), wrap(async 
 }));
 
 // ── settings and practice billing details ─────────────────────────────────────────────────
-router.get('/settings', READ, wrap(async (req, res) => res.json(await L.settings())));
+const TEXTS = require('../services/invoiceTexts');
+const withDefaults = (s) => ({ ...s, text_defaults: TEXTS.DEFAULTS, text_placeholders: TEXTS.PLACEHOLDERS });
+router.get('/settings', READ, wrap(async (req, res) => res.json(withDefaults(await L.settings()))));
 router.put('/settings', WRITE, wrap(async (req, res) => {
   const s = await L.updateSettings(req.body || {}, by(req));
   await audit(req, 'settings.updated', 'ledger', null, null, Object.keys(req.body || {}));
-  res.json(s);
+  res.json(withDefaults(s));
 }));
 router.get('/practices/:id/billing', READ, idParam, wrap(async (req, res) => res.json(await L.billingProfile(req.params.id))));
 router.put('/practices/:id/billing', WRITE, idParam, wrap(async (req, res) => {

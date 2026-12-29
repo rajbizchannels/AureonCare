@@ -33,7 +33,11 @@ German B2B invoices must be e-invoices: every business must be able to receive t
 
 Every invoice and credit note is produced as **XRechnung 3.0** (the German version of EN 16931, UBL syntax) with a PDF copy. Open an invoice to download either (**PDF**, **XRechnung**). The XML passes the official EN 16931 and XRechnung 3.0 rules (checked in the tests with the Mustang validator, which bundles the KoSIT rules).
 
-**Settings needed once (Ledger → Settings):** company name, street, postcode, city, country, VAT ID (USt-IdNr.) or tax number (Steuernummer), commercial register entry, billing contact name and phone, billing email, IBAN and BIC. Without all of these the box under the form lists what is missing. Practices outside the EU also need the commercial register entry: their invoices may not carry VAT IDs.
+**Settings needed once (Ledger → Settings):** company name, street, postcode, city, country, VAT ID (USt-IdNr.) or tax number (Steuernummer), commercial register entry, billing contact name and phone, billing email, IBAN and BIC. Without all of these the box under the form lists what is missing. The commercial register entry is only for registered businesses (GmbH, UG, AG, e.K.); a sole trader not in the register leaves it empty. Invoices to practices outside the EU may not carry VAT IDs, so they identify AureonCare by the register entry or, without one, by the tax number (Steuernummer).
+
+**A sole trader's company name** must include the owner's full first and last name (§ 14 UStG asks for the full name of the business owner), for example "AureonCare, Inh. Max Mustermann".
+
+**How to pay and the invoice footer** start with bilingual default texts; edit them in Settings, or click **Use the default text** to go back. Placeholders are filled in on each invoice: `{amount}`, `{due}`, `{number}`, `{company}`, `{account}` (account holder, IBAN, BIC and bank) and `{email}`. How to pay is printed only while an invoice is unpaid. The legal details (address, tax number, VAT ID, bank account and contact) are printed at the bottom of every invoice anyway, so the texts don't need to repeat them.
 
 **Tax treatment**, chosen when the document is issued and kept with it, together with the seller and buyer details as they were:
 

@@ -221,8 +221,8 @@ const C = 'chf';
   // ── documents and export ──
   const pr = await fetch(`${BASE}/api/platform/ledger/invoices/${inv1.invoiceId}/print`, { headers: { Authorization: 'Bearer ' + readonly } });
   const prHtml = await pr.text();
-  check('the invoice prints with its number, company and bank details', pr.status === 200 && prHtml.includes(inv1.invoiceNumber)
-    && prHtml.includes('AureonCare Test Ltd') && prHtml.includes('IBAN CH00') && prHtml.includes('PAID'));
+  check('the invoice prints with its number and company, and asks for no payment once paid', pr.status === 200 && prHtml.includes(inv1.invoiceNumber)
+    && prHtml.includes('AureonCare Test Ltd') && prHtml.includes('PAID') && !prHtml.includes('How to pay'));
   const sh = await fetch(`${BASE}/api/platform/ledger/practices/${T.trial}/statement.html?currency=${C}&from=${monthStart}`, { headers: { Authorization: 'Bearer ' + readonly } });
   check('a statement prints', sh.status === 200 && (await sh.text()).includes('Closing balance'));
   await api('POST', '/api/platform/ledger/journal', { date: today, currency: C, memo: '=HYPERLINK("http://x")',
