@@ -21,3 +21,14 @@ test('other countries still checked, and nonsense refused', () => {
   expect(validateOptionalPhone('12345')).toMatch(/country code/);
   expect(validateOptionalPhone('')).toBeNull();
 });
+
+describe('validatePhone (practice settings)', () => {
+  const { validatePhone } = require('./validators');
+  it.each(['+49 30 1234567', '+49 (0)30 1234567', '0049 30 1234567', '030 1234567', '+44 20 7946 0958', '(555) 123-4567', '+1 555 123 4567'])('accepts %s', (n) => {
+    expect(validatePhone(n).isValid).toBe(true);
+  });
+  it.each(['12', 'abc', '+49 1'])('rejects %s', (n) => {
+    expect(validatePhone(n).isValid).toBe(false);
+  });
+  it('requires a number', () => { expect(validatePhone('').isValid).toBe(false); });
+});
