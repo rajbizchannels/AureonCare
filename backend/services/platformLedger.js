@@ -347,7 +347,7 @@ async function reopenPeriod(period, reason, by) {
 }
 
 // ── practice billing details ──────────────────────────────────────────────────────────────
-async function billingProfile(q, tenantId) {
+async function billingProfile(q, tenantId, { stored = false } = {}) {
   const { rows: [t] } = await q.query(
     `SELECT t.id, t.name, t.practice_id, b.billing_name, b.billing_email, b.billing_address, b.tax_id, b.tax_rate,
             b.tax_note, b.payment_terms_days, COALESCE(b.no_subscription_invoices, false) AS no_subscription_invoices,
@@ -356,13 +356,36 @@ async function billingProfile(q, tenantId) {
             to_jsonb(b)->>'tax_category' AS tax_category, to_jsonb(b)->>'einvoice_email' AS einvoice_email,
             COALESCE((to_jsonb(b)->>'no_billing_emails')::boolean, false) AS no_billing_emails,
             (SELECT u.email FROM public.users u WHERE u.practice_id = t.practice_id AND u.role = 'admin' AND u.status = 'active'
-              ORDER BY u.created_at LIMIT 1) AS admin_email
-       FROM control.tenants t LEFT JOIN control.gl_tenant_billing b ON b.tenant_id = t.id WHERE t.id = $1`, [tenantId]);
+              ORDER BY u.created_at LIMIT 1) AS admin_email,
+            pr.address AS practice_address, pr.country AS practice_country, pr.email AS practice_email
+       FROM control.tenants t LEFT JOIN control.gl_tenant_billing b ON b.tenant_id = t.id
+       LEFT JOIN public.practices pr ON pr.id = t.practice_id WHERE t.id = $1`, [tenantId]);
   if (!t) throw err(404, 'Practice not found.');
-  return t;
+  if (stored) { delete t.practice_address; delete t.practice_country; delete t.practice_email; return t; }
+  return withPracticeDefaults(t);
+}
+/**
+ * Billing details left blank fall back to what the practice entered in its own Practice Settings
+ * (street, postcode, city, country, email), so an invoice can be issued without typing them twice.
+ * `from_practice` lists the fields that came from there; the stored billing details are unchanged.
+ */
+function withPracticeDefaults(t) {
+  const a = t.practice_address && typeof t.practice_address === 'object' ? t.practice_address : {};
+  const own = {
+    street: typeof t.practice_address === 'string' ? t.practice_address : a.street,
+    postcode: a.postcode || a.zip, city: a.city, country: t.practice_country, billing_email: t.practice_email,
+  };
+  const from = [];
+  const out = { ...t };
+  for (const [k, v] of Object.entries(own)) {
+    if ((out[k] == null || String(out[k]).trim() === '') && v && String(v).trim()) { out[k] = String(v).trim(); from.push(k); }
+  }
+  if (out.country) out.country = String(out.country).toUpperCase();
+  delete out.practice_address; delete out.practice_country; delete out.practice_email;
+  return { ...out, from_practice: from };
 }
 async function updateBillingProfile(tenantId, p, by) {
-  const cur0 = await billingProfile(pool, tenantId);
+  const cur0 = await billingProfile(pool, tenantId, { stored: true });
   // Only the fields given change, so a form that sends some fields leaves the rest alone.
   const has = (k) => p[k] !== undefined;
   const pick = (k) => (has(k) ? p[k] : cur0[k]);

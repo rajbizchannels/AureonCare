@@ -62,6 +62,8 @@ router.get('/', async (req, res) => {
       phone: p.phone || '',
       email: p.email || '',
       address: typeof p.address === 'string' ? p.address : (p.address?.street || ''),
+      postcode: (p.address && typeof p.address === 'object' && (p.address.postcode || p.address.zip)) || '',
+      city: (p.address && typeof p.address === 'object' && p.address.city) || '',
       country: p.country || '',
       // IANA zone (e.g. Europe/Dublin): appointment times, reminders and the portal follow it.
       timezone: p.timezone || '',
@@ -85,7 +87,7 @@ router.get('/', async (req, res) => {
 router.post('/', adminOnly, async (req, res) => {
   try {
     const pool = req.db || req.app.locals.pool; // SEC-05: tenant-scoped per request
-    const { name, address, phone, email, website, taxId, npi, currency, country, timezone } = req.body || {};
+    const { name, address, postcode, city, phone, email, website, taxId, npi, currency, country, timezone } = req.body || {};
     // Optional on a save (older screens do not send it); when sent it must be a real IANA zone.
     if (timezone !== undefined && timezone !== null && timezone !== '' && !require('../utils/wallClock').validZone(String(timezone))) {
       return res.status(400).json({ error: 'Time zone must be a valid zone such as Europe/Dublin or America/New_York.', field: 'timezone' });
@@ -102,6 +104,17 @@ router.post('/', adminOnly, async (req, res) => {
     if (!country || !String(country).trim()) return res.status(400).json({ error: 'Country is required.', field: 'country' });
     if (!countryCode) return res.status(400).json({ error: 'Country must be a 2-letter ISO code (e.g. US, DE).', field: 'country' });
     if (npi && !isValidNpi(npi)) return res.status(400).json({ error: 'That is not a valid NPI (10 digits with a check digit).' });
+    // Postcode and city (sent by the current screen): invoices and e-invoices need them separately.
+    // An older screen that sends neither keeps the ones already saved.
+    const { rows: [prev] } = await pool.query('SELECT address FROM public.practices WHERE id::text = $1::text', [practiceId]);
+    const old = prev && prev.address && typeof prev.address === 'object' ? prev.address : {};
+    const sent = postcode !== undefined || city !== undefined;
+    const pc = sent ? String(postcode || '').trim() : String(old.postcode || old.zip || '');
+    const ct = sent ? String(city || '').trim() : String(old.city || '');
+    if (sent && !pc) return res.status(400).json({ error: 'Postcode is required.', field: 'postcode' });
+    if (sent && !ct) return res.status(400).json({ error: 'City is required.', field: 'city' });
+    if (pc.length > 16 || ct.length > 100) return res.status(400).json({ error: 'Postcode or city is too long.' });
+    const addressJson = { ...old, street: String(address).trim(), ...(pc ? { postcode: pc } : {}), ...(ct ? { city: ct } : {}) };
 
     const { rowCount } = await pool.query(
       `UPDATE public.practices
@@ -111,7 +124,7 @@ router.post('/', adminOnly, async (req, res) => {
               updated_at = CURRENT_TIMESTAMP
         WHERE id::text = $9::text`,
       [String(name).trim(), taxId || null, phone || null, email || null,
-       JSON.stringify({ street: String(address).trim() }), npi || null, website || null,
+       JSON.stringify(addressJson), npi || null, website || null,
        (currency || 'USD').toUpperCase(), practiceId, countryCode]);
     if (!rowCount) return res.status(404).json({ error: 'Practice not found.' });
     if (timezone) {

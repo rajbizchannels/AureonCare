@@ -24,6 +24,8 @@ Every change goes into the platform audit log.
    - its own payment terms, if they differ.
 
    For AureonCare's own practice, or any practice you don't charge, tick **Never invoice this practice for its subscription**.
+   Anything left blank here is taken from the practice's own **Practice Settings** (street, postcode, city, country and email); the form says which. Details entered here win.
+
    For XRechnung (below), each practice also needs street, postcode, city, two-letter country and a billing email; a VAT ID for EU practices outside Germany; and, if it asks for one, **Their reference** (a Leitweg-ID for public bodies, or an order number). The box under the form says what is still missing.
 3. **Opening balances (optional).** If you already have balances, post one manual journal against **3000 Owner's equity**, dated the day before you start. For example, money in the bank: Dr 1000 Bank, Cr 3000 Owner's equity.
 

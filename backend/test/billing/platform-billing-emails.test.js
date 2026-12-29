@@ -69,6 +69,29 @@ function validate(xml, name) {
     const keep = await L.billingProfile(de);
     check('a form without the new fields leaves them alone', keep.buyer_reference === 'PO-4711' && keep.city === 'Köln');
 
+    // ── billing details from the practice's own Practice Settings ──
+    {
+      const prov = (await provisionTenant(pool, { name: `Practice Settings Only ${RUN}` })).tenant;
+      const ps = prov.id; const pid = prov.practice_id || prov.practiceId;
+      await pool.query(`UPDATE public.practices SET address = '{"street":"Ring 9"}'::jsonb, country = 'DE', email = $2 WHERE id = $1`, [pid, `ps.${RUN}@example.org`]);
+      sent.length = 0;
+      const early = await L.createInvoice({ tenantId: ps, currency: 'eur', lines: [{ description: 'Pro plan', quantity: 1, unitPrice: 79 }], by, email: false });
+      const held = await BE.sendInvoice(early.id, { stage: 'resend', by });
+      check('without a postcode and city the e-invoice is held back, naming them', held.status === 'skipped' && /postcode/i.test(held.detail || '') && /city/i.test(held.detail || ''));
+      await pool.query(`UPDATE public.practices SET address = '{"street":"Ring 9","postcode":"50667","city":"Köln"}'::jsonb WHERE id = $1`, [pid]);
+      const prof = await L.billingProfile(ps);
+      check('blank billing details are taken from Practice Settings, and say so', prof.city === 'Köln' && prof.postcode === '50667' && prof.country === 'DE'
+        && prof.billing_email === `ps.${RUN}@example.org` && prof.from_practice.includes('city'));
+      const storedRow = (await pool.query('SELECT city FROM control.gl_tenant_billing WHERE tenant_id = $1', [ps])).rows[0];
+      check('without being copied into the stored billing details', !storedRow || storedRow.city == null);
+      const ok = await BE.sendInvoice(early.id, { stage: 'resend', by });
+      const bt = (await pool.query('SELECT bill_to FROM control.platform_invoices WHERE id = $1', [early.id])).rows[0].bill_to;
+      check('an invoice issued before then is completed and sent', ok.status === 'sent' && bt.city === 'Köln' && bt.postcode === '50667' && bt.street === 'Ring 9'
+        && sent.some((m) => m.to === `ps.${RUN}@example.org`));
+      await L.updateBillingProfile(ps, { city: 'Bonn' }, by);
+      check('billing details entered in the ledger win', (await L.billingProfile(ps)).city === 'Bonn');
+    }
+
     // ── invoice to a German practice ──
     sent.length = 0;
     const line = [{ description: 'Pro plan, Dezember', quantity: 1, unitPrice: 99 }, { description: 'Extra provider', quantity: 2, unitPrice: 15 }];

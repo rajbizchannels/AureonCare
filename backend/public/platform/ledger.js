@@ -430,6 +430,8 @@
         { h: 'Balance', n: true, v: function (l) { return money(l.balance); } },
       ], [{ date: from, memo: 'Opening balance', balance: st.opening }].concat(st.lines), { foot: '<tr class="tot"><td>' + esc(to) + '</td><td>Closing balance</td><td></td><td></td><td class="n">' + money(st.closing) + '</td></tr>' }) +
       '<form class="inline" id="lgBillF" style="margin-top:12px"><h3>Billing details</h3>' +
+      ((b.from_practice || []).length ? '<p class="small muted" style="width:100%">Filled in from the practice\'s own Practice Settings: ' +
+        esc(b.from_practice.join(', ').replace('billing_email', 'billing email')) + '. Invoices use these until you enter different ones here.</p>' : '') +
       '<label>Bill to name<input name="billing_name" value="' + esc(b.billing_name || '') + '" placeholder="' + esc(b.name) + '"></label>' +
       '<label>Billing email<input name="billing_email" type="email" value="' + esc(b.billing_email || '') + '" placeholder="' + esc(b.admin_email || '') + '"></label>' +
       '<label>E-invoice email <span class="small">(blank: billing email)</span><input name="einvoice_email" type="email" value="' + esc(b.einvoice_email || '') + '"></label>' +

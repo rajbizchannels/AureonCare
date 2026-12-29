@@ -64,7 +64,27 @@ function outcome(r) {
 
 /** XML (or why not) and PDF for an invoice. */
 const T = require('./invoiceTexts');
+/**
+ * An issued invoice keeps the buyer's details as they were. Address fields that were blank then
+ * (street, postcode, city, country, email) are completed from the current billing details, and
+ * saved, so the invoice, its PDF and its e-invoice agree. Filled-in values are never changed.
+ */
+const ADDRESS_KEYS = ['street', 'postcode', 'city', 'country', 'email'];
+async function completeBuyer(inv) {
+  const bt = inv.bill_to || {};
+  const blank = ADDRESS_KEYS.filter((k) => !bt[k] || !String(bt[k]).trim());
+  if (!blank.length || !inv.tenant_id) return inv;
+  const Ledger = await L();
+  const live = E.buyerFrom(await Ledger.billingProfile(inv.tenant_id));
+  const add = {};
+  for (const k of blank) if (live[k]) add[k] = live[k];
+  if (!Object.keys(add).length) return inv;
+  const next = { ...bt, ...add };
+  await pool.query('UPDATE control.platform_invoices SET bill_to = $2::jsonb WHERE id = $1', [inv.id, JSON.stringify(next)]).catch(() => {});
+  return { ...inv, bill_to: next };
+}
 async function invoiceFiles(inv, s) {
+  inv = await completeBuyer(inv);
   const doc = E.invoiceDoc(inv, s);
   let xml = null; let missing = [];
   try { xml = E.buildXml('invoice', doc); } catch (e) { missing = e.missing || [e.message]; }
@@ -248,7 +268,7 @@ async function emailLog({ tenantId, docId, limit = 100 } = {}) {
 /** For the console: the XML, or what it is missing. */
 async function invoiceXml(invoiceId) {
   const Ledger = await L();
-  const inv = await Ledger.invoice(invoiceId);
+  const inv = await completeBuyer(await Ledger.invoice(invoiceId));
   return E.buildXml('invoice', E.invoiceDoc(inv, await Ledger.settings()));
 }
 async function creditNoteXml(id) {
