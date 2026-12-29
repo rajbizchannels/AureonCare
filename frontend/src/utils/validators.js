@@ -266,7 +266,14 @@ export const validateClinicSettings = (settings) => {
   // Required: the country decides tax, identifiers and the practice's Stripe account; the address
   // appears on invoices and the public page.
   if (!String(settings.address || '').trim()) {
-    errors.address = 'Address is required';
+    errors.address = 'Street is required';
+  }
+  // Invoices and German e-invoices (XRechnung) need the postcode and city as separate fields.
+  if (!String(settings.postcode || '').trim()) {
+    errors.postcode = 'Postcode is required';
+  }
+  if (!String(settings.city || '').trim()) {
+    errors.city = 'City is required';
   }
   if (!/^[A-Za-z]{2}$/.test(String(settings.country || '').trim())) {
     errors.country = 'Country is required';

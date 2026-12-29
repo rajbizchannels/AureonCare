@@ -91,6 +91,14 @@ const report = (err) => {
   check('an invalid time zone is refused (400)', (await api('POST', '/clinic-settings', A.token, { name: 'X', address: '1 High St', country: 'US', timezone: 'Mars/Olympus' })).status === 400);
   check('a save without a time zone keeps the one set', (await api('POST', '/clinic-settings', A.token, { name: `Alpha Clinic ${RUN}`, address: '1 High St, Springfield', country: 'US' })).status === 200
     && (await pool.query('SELECT timezone FROM public.practices WHERE id::text = $1', [A.t.practiceId])).rows[0].timezone === 'America/Chicago');
+  // Postcode and city: saved separately (invoices and e-invoices need them), kept by a save that omits them.
+  const pc = await api('POST', '/clinic-settings', B.token, { name: `Beta Clinic ${RUN}`, address: 'Ring 9', postcode: '50667', city: 'Köln', country: 'DE' });
+  const pcGet = obj((await api('GET', '/clinic-settings', B.token)).body);
+  check('postcode and city are saved and returned', pc.status === 200 && pcGet.address === 'Ring 9' && pcGet.postcode === '50667' && pcGet.city === 'Köln');
+  await api('POST', '/clinic-settings', B.token, { name: `Beta Clinic ${RUN}`, address: 'Ring 10', country: 'DE' });
+  const kept = (await pool.query('SELECT address FROM public.practices WHERE id::text = $1', [B.t.practiceId])).rows[0].address;
+  check('a save that omits them keeps them', kept.street === 'Ring 10' && kept.postcode === '50667' && kept.city === 'Köln');
+  check('a city is required when the postcode is sent', (await api('POST', '/clinic-settings', B.token, { name: 'X', address: 'Ring 9', postcode: '50667', city: '', country: 'DE' })).status === 400);
   check('name required (400)', (await api('POST', '/clinic-settings', A.token, { name: ' ', address: '1 High St', country: 'US' })).status === 400);
   report();
 })().catch((e) => report(e));

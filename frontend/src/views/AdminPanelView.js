@@ -1872,12 +1872,14 @@ const AdminPanelView = ({
           <label
             className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}
           >
-            Address *
+            Street and number *
           </label>
-          <textarea
+          <input
+            type="text"
             value={clinicSettings.address}
             onChange={(e) => updateClinicSetting('address', e.target.value)}
-            rows={3}
+            placeholder="Hauptstraße 1"
+            autoComplete="street-address"
             required
             aria-invalid={Boolean(validationErrors.address)}
             className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
@@ -1886,6 +1888,52 @@ const AdminPanelView = ({
           />
           {validationErrors.address && (
             <p className="text-red-500 text-sm mt-1">{validationErrors.address}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}
+          >
+            Postcode *
+          </label>
+          <input
+            type="text"
+            value={clinicSettings.postcode || ''}
+            onChange={(e) => updateClinicSetting('postcode', e.target.value)}
+            placeholder="10115"
+            autoComplete="postal-code"
+            required
+            aria-invalid={Boolean(validationErrors.postcode)}
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'
+            } ${validationErrors.postcode ? 'border-red-500' : theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}
+          />
+          {validationErrors.postcode && (
+            <p className="text-red-500 text-sm mt-1">{validationErrors.postcode}</p>
+          )}
+        </div>
+
+        <div>
+          <label
+            className={`block text-sm font-medium mb-2 ${theme === 'dark' ? 'text-slate-400' : 'text-gray-600'}`}
+          >
+            City *
+          </label>
+          <input
+            type="text"
+            value={clinicSettings.city || ''}
+            onChange={(e) => updateClinicSetting('city', e.target.value)}
+            placeholder="Berlin"
+            autoComplete="address-level2"
+            required
+            aria-invalid={Boolean(validationErrors.city)}
+            className={`w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 ${
+              theme === 'dark' ? 'bg-slate-800 text-white' : 'bg-white text-gray-900'
+            } ${validationErrors.city ? 'border-red-500' : theme === 'dark' ? 'border-slate-700' : 'border-gray-300'}`}
+          />
+          {validationErrors.city && (
+            <p className="text-red-500 text-sm mt-1">{validationErrors.city}</p>
           )}
         </div>
 
