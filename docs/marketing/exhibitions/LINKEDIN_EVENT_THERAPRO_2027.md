@@ -36,7 +36,7 @@ Messe Stuttgart, Halle 6
 Wir sind als Besucher vor Ort und haben keinen eigenen Stand. Den Treffpunkt vereinbaren wir vorab.
 
 SO VEREINBAREN SIE EINEN TERMIN
-Schreiben Sie <Name> eine Nachricht auf LinkedIn mit Ihrer Wunschzeit: 10:30, 11:15 oder 15:00 Uhr.
+Schreiben Sie <Name> eine Nachricht auf LinkedIn mit Ihrer Wunschzeit: 10:30, 11:15 oder 14:15 Uhr.
 
 GUT ZU WISSEN
 Sie benötigen ein eigenes Ticket für die therapro. Dies ist ein Treffen von AureonCare und keine offizielle Veranstaltung der therapro oder der Messe Stuttgart.
@@ -72,7 +72,7 @@ Messe Stuttgart, Hall 6
 We are attending as visitors and do not have a stand. We'll agree on a meeting point in advance.
 
 HOW TO BOOK A MEETING
-Send <Name> a message on LinkedIn with your preferred time: 10:30, 11:15 or 15:00.
+Send <Name> a message on LinkedIn with your preferred time: 10:30, 11:15 or 14:15.
 
 GOOD TO KNOW
 You need your own ticket for therapro. This is an AureonCare meet-up and not an official event of therapro or Messe Stuttgart.

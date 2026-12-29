@@ -1,6 +1,6 @@
 # therapro 2027: visit plan
 
-29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings booked: **0**.
+29-31 January 2027, Messe Stuttgart, 10:00-16:00 ([ETL page](https://www.etl-advision.de/veranstaltungen/therapro-2027-etl/)). Tickets received 27 Dec 2026. Meetings agreed: **2** (ETL ADVISION, Friday 29 January, 15:00, stand 6A60; Physio Deutschland, time and place to confirm).
 
 The therapro ticket also covers the parallel **medizin** fair, but not the congresses ([Messe Stuttgart](https://www.messe-stuttgart.de/therapro/)).
 
@@ -24,11 +24,42 @@ Before contacting an association, check whether it already recommends a software
 | 10:00 | Hall 6: find the stands, check IFK |
 | 11:15 | Meeting slot: IFK or a practice |
 | 13:15 | Workshop at ETL's stand, then introduce yourself to the speaker |
-| 14:15 | Meeting slot: ETL ADVISION |
-| 15:00 | Meeting slot: practice |
+| 14:15 | Meeting slot: practice |
+| 15:00 | **ETL ADVISION, agreed**, stand 6A60 |
 | 16:00 | Enter notes in Twenty |
 
 Saturday and Sunday: ETL repeats its tax workshop for owners at 11:00-11:30, a good place to meet practice owners. Attend one of the two days.
+
+## ETL ADVISION meeting brief (20 minutes)
+
+**Goal:** agree one small test, such as introducing each other to 2 clients by the end of February.
+
+| Minutes | Topic |
+|---|---|
+| 0-5 | Their work: how many therapy practices, how many mostly private, how many founders a year? |
+| 5-10 | Which software do clients use, and what goes wrong with invoices and bookkeeping hand-over? |
+| 10-15 | Short demo: appointment, note, invoice |
+| 15-20 | Agree the test, one contact on each side and a call date in February |
+
+- Say early that AureonCare does not bill German statutory insurers.
+- Do not promise a DATEV export or any other accounting link. Note what they need and check it afterwards.
+- Do not offer commission. German tax advisers face professional limits on referral fees, so ask what they are allowed to do.
+- Ask whether they already recommend a software partner.
+
+## Physio Deutschland meeting brief (15 minutes)
+
+**Goal:** learn what practice owners need, and find the right contact for a next step.
+
+| Minutes | Topic |
+|---|---|
+| 0-5 | What do members with their own practice ask about software? How many work mostly with private patients? |
+| 5-10 | How does the association work with software providers: rules, costs, existing partners? |
+| 10-15 | Agree one next step, such as a call with the person in charge or a talk or article for members |
+
+- Listen first and show the demo only if they ask.
+- Say early that AureonCare does not bill German statutory insurers. Many members will need that.
+- Do not say or write that the association recommends AureonCare, and do not use its logo, without written agreement.
+- Do not ask for member contact details.
 
 ## 3. Opening line and three questions
 
@@ -47,8 +78,12 @@ Ask before writing down contact details: "Darf ich Ihnen dazu per E-Mail schreib
 
 ## 5. Before you go
 
-- [ ] By 4 Jan: ask ETL for a meeting (draft 7), unless one is already fixed
-- [ ] By 8 Jan: message Physio Deutschland and IFK (draft 8)
+- [x] ETL ADVISION agreed to meet
+- [ ] By 4 Jan: confirm ETL's place and contact in writing (draft 9)
+- [x] Physio Deutschland contacted
+- [ ] By 8 Jan: message IFK (draft 8)
+- [x] Physio Deutschland agreed to meet
+- [ ] By 5 Jan: confirm Physio Deutschland's time, place and contact in writing (draft 11)
 - [ ] By 8 Jan: have a booking page people can open. Cal.com only runs on the PC
 - [ ] By 11 Jan: publish the LinkedIn event (`LINKEDIN_EVENT_THERAPRO_2027.md`)
 - [ ] From 11 Jan: LinkedIn notes to practice owners, by hand (draft 4)
